@@ -48,10 +48,10 @@
       <para>The lifecycle of an accessibility service is managed exclusively by the system and
             follows the established service life cycle. Starting an accessibility service is triggered
             exclusively by the user explicitly turning the service on in device settings. After the system
-            binds to a service, it calls <c>AccessibilityService#onServiceConnected()</c>. This method can
+            binds to a service, it calls <see cref="M:Android.AccessibilityServices.AccessibilityService.OnServiceConnected" />. This method can
             be overridden by clients that want to perform post binding setup.</para>
       <para>An accessibility service stops either when the user turns it off in device settings or when
-            it calls <c>AccessibilityService#disableSelf()</c>.</para>
+            it calls <see cref="M:Android.AccessibilityServices.AccessibilityService.DisableSelf" />.</para>
       <para>&lt;h3&gt;Declaration&lt;/h3&gt;</para>
       <para>An accessibility service is declared as any other service in an AndroidManifest.xml, but it
             must do two things:
@@ -61,7 +61,7 @@
                     <c>android.content.Intent</c>.
                 &lt;/li&gt;
                 &lt;li&gt;
-                    Request the <c>android.Manifest.permission#BIND_ACCESSIBILITY_SERVICE</c> permission to
+                    Request the <see cref="F:Android.Manifest.Permission.BindAccessibilityService" /> permission to
                     ensure that only the system can bind to it.
                 &lt;/li&gt;
             &lt;/ul&gt;
@@ -81,7 +81,7 @@
       <para>There are two approaches for configuring an accessibility service:</para>
       <para>&lt;ul&gt;
             &lt;li&gt;
-            Providing a <c>#SERVICE_META_DATA meta-data</c> entry in the manifest when declaring
+            Providing a <see cref="F:Android.AccessibilityServices.AccessibilityService.ServiceMetaData" /> meta-data entry in the manifest when declaring
             the service. A service declaration with a meta-data tag is presented below:</para>
       <code lang="text/java">&lt;service android:name=".MyAccessibilityService"&gt;
                 &lt;intent-filter&gt;
@@ -90,18 +90,18 @@
                 &lt;meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibilityservice" /&gt;
             &lt;/service&gt;</code>
       <para><b>Note:</b> This approach enables setting all properties.</para>
-      <para>For more details refer to <c>#SERVICE_META_DATA</c> and
-            <c>&lt;{@link android.R.styleable#AccessibilityService accessibility-service}&gt;</c>.</para>
+      <para>For more details refer to <see cref="F:Android.AccessibilityServices.AccessibilityService.ServiceMetaData" /> and
+            <c>&lt;accessibility-service&gt;</c>.</para>
       <para>&lt;/li&gt;
             &lt;li&gt;
-            Calling <c>AccessibilityService#setServiceInfo(AccessibilityServiceInfo)</c>. Note
+            Calling <see cref="M:Android.AccessibilityServices.AccessibilityService.SetServiceInfo(Android.AccessibilityServices.AccessibilityServiceInfo)" />. Note
             that this method can be called any time to dynamically change the service configuration.</para>
       <para><b>Note:</b> This approach enables setting only dynamically configurable properties:
-            <c>AccessibilityServiceInfo#eventTypes</c>,
-            <c>AccessibilityServiceInfo#feedbackType</c>,
-            <c>AccessibilityServiceInfo#flags</c>,
-            <c>AccessibilityServiceInfo#notificationTimeout</c>,
-            <c>AccessibilityServiceInfo#packageNames</c></para>
+            <see cref="P:Android.AccessibilityServices.AccessibilityServiceInfo.EventTypes" />,
+            <see cref="P:Android.AccessibilityServices.AccessibilityServiceInfo.FeedbackType" />,
+            <see cref="P:Android.AccessibilityServices.AccessibilityServiceInfo.Flags" />,
+            <see cref="P:Android.AccessibilityServices.AccessibilityServiceInfo.NotificationTimeout" />,
+            <see cref="P:Android.AccessibilityServices.AccessibilityServiceInfo.PackageNames" /></para>
       <para>For more details refer to <c>AccessibilityServiceInfo</c>.</para>
       <para>&lt;/li&gt;
             &lt;/ul&gt;
@@ -110,12 +110,12 @@
             content which is represented as a tree of <c>AccessibilityWindowInfo</c> and
             <c>AccessibilityNodeInfo</c> objects. Note that
             declaring this capability requires that the service declares its configuration via
-            an XML resource referenced by <c>#SERVICE_META_DATA</c>.</para>
+            an XML resource referenced by <see cref="F:Android.AccessibilityServices.AccessibilityService.ServiceMetaData" />.</para>
       <para>Window content may be retrieved with
-            <c>AccessibilityEvent#getSource() AccessibilityEvent.getSource()</c>,
-            <c>AccessibilityService#findFocus(int)</c>,
-            <c>AccessibilityService#getWindows()</c>, or
-            <c>AccessibilityService#getRootInActiveWindow()</c>.</para>
+            <see cref="P:Android.Views.Accessibility.AccessibilityRecord.Source" />,
+            <see cref="M:Android.AccessibilityServices.AccessibilityService.FindFocus(Android.Views.Accessibility.NodeFocus)" />,
+            <see cref="P:Android.AccessibilityServices.AccessibilityService.Windows" />, or
+            <see cref="P:Android.AccessibilityServices.AccessibilityService.RootInActiveWindow" />.</para>
       <para><b>Note</b> An accessibility service may have requested to be notified for
             a subset of the event types, and thus be unaware when the node hierarchy has changed. It is also
             possible for a node to contain outdated information because the window content may change at any
@@ -131,15 +131,15 @@
             The overlay will maintain the same relative position within the window bounds as the window
             moves. The overlay will also maintain the same relative position within the window bounds if
             the window is resized.
-            To attach an overlay to a window, use <c>#attachAccessibilityOverlayToWindow</c>.
+            To attach an overlay to a window, use <see cref="M:Android.AccessibilityServices.AccessibilityService.AttachAccessibilityOverlayToWindow(System.Int32,Android.Views.SurfaceControl)" />.
             Attaching an overlay to the display means that the overlay is independent of the active
             windows on that display.
-            To attach an overlay to a display, use <c>#attachAccessibilityOverlayToDisplay</c>.</para>
+            To attach an overlay to a display, use <see cref="M:Android.AccessibilityServices.AccessibilityService.AttachAccessibilityOverlayToDisplay(System.Int32,Android.Views.SurfaceControl)" />.</para>
       <para>When positioning an overlay that is attached to a window, the service must use window
             coordinates. In order to position an overlay on top of an existing UI element it is necessary
             to know the bounds of that element in window coordinates. To find the bounds in window
             coordinates of an element, find the corresponding <c>AccessibilityNodeInfo</c> as discussed
-            above and call <c>AccessibilityNodeInfo#getBoundsInWindow</c>.</para>
+            above and call <see cref="M:Android.Views.Accessibility.AccessibilityNodeInfo.GetBoundsInWindow(Android.Graphics.Rect)" />.</para>
       <para>&lt;h3&gt;Notification strategy&lt;/h3&gt;</para>
       <para>All accessibility services are notified of all events they have requested, regardless of their
             feedback type.</para>
@@ -149,37 +149,37 @@
             event generation has settled down.</para>
       <para>&lt;h3&gt;Event types&lt;/h3&gt;
             &lt;ul&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_VIEW_CLICKED</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_VIEW_LONG_CLICKED</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_VIEW_FOCUSED</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_VIEW_SELECTED</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_VIEW_TEXT_CHANGED</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_WINDOW_STATE_CHANGED</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_NOTIFICATION_STATE_CHANGED</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_TOUCH_EXPLORATION_GESTURE_START</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_TOUCH_EXPLORATION_GESTURE_END</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_VIEW_HOVER_ENTER</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_VIEW_HOVER_EXIT</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_VIEW_SCROLLED</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_VIEW_TEXT_SELECTION_CHANGED</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_WINDOW_CONTENT_CHANGED</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_ANNOUNCEMENT</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_GESTURE_DETECTION_START</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_GESTURE_DETECTION_END</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_TOUCH_INTERACTION_START</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_TOUCH_INTERACTION_END</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_VIEW_ACCESSIBILITY_FOCUSED</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_WINDOWS_CHANGED</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityEvent#TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED</c>&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewClicked" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewLongClicked" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewFocused" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewSelected" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewTextChanged" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.WindowStateChanged" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.NotificationStateChanged" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.TouchExplorationGestureStart" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.TouchExplorationGestureEnd" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewHoverEnter" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewHoverExit" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewScrolled" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewTextSelectionChanged" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.WindowContentChanged" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.Announcement" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.GestureDetectionStart" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.GestureDetectionEnd" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.TouchInteractionStart" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.TouchInteractionEnd" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewAccessibilityFocused" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.WindowsChanged" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewAccessibilityFocusCleared" />&lt;/li&gt;
             &lt;/ul&gt;
             &lt;h3&gt;Feedback types&lt;/h3&gt;
             &lt;ul&gt;
-            &lt;li&gt;<c>AccessibilityServiceInfo#FEEDBACK_AUDIBLE</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityServiceInfo#FEEDBACK_HAPTIC</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityServiceInfo#FEEDBACK_SPOKEN</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityServiceInfo#FEEDBACK_VISUAL</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityServiceInfo#FEEDBACK_GENERIC</c>&lt;/li&gt;
-            &lt;li&gt;<c>AccessibilityServiceInfo#FEEDBACK_BRAILLE</c>&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.AccessibilityServices.FeedbackFlags.Audible" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.AccessibilityServices.FeedbackFlags.Haptic" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.AccessibilityServices.FeedbackFlags.Spoken" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.AccessibilityServices.FeedbackFlags.Visual" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.AccessibilityServices.FeedbackFlags.Generic" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.AccessibilityServices.FeedbackFlags.Braille" />&lt;/li&gt;
             &lt;/ul&gt;</para>
       <para>
         <format type="text/html">
@@ -272,7 +272,7 @@
           <para>Returns the controller for the accessibility button within the system's navigation area.
             This instance may be used to query the accessibility button's state and register listeners
             for interactions with and state changes for the accessibility button when
-            <c>AccessibilityServiceInfo#FLAG_REQUEST_ACCESSIBILITY_BUTTON</c> is set.</para>
+            <see cref="F:Android.AccessibilityServices.AccessibilityServiceFlags.RequestAccessibilityButton" /> is set.</para>
           <para><b>Note:</b> Not all devices are capable of displaying the accessibility button
             within a navigation area, and as such, use of this class should be considered only as an
             optional feature or shortcut on supported device implementations.</para>
@@ -961,14 +961,14 @@
             across all windows.</para>
           <para><b>Note:</b> In order to access the windows your service has
             to declare the capability to retrieve window content by setting the
-            <c>android.R.styleable#AccessibilityService_canRetrieveWindowContent</c>
-            property in its meta-data. For details refer to <c>#SERVICE_META_DATA</c>.
+            <see cref="F:Android.Resource.Attribute.CanRetrieveWindowContent" />
+            property in its meta-data. For details refer to <see cref="F:Android.AccessibilityServices.AccessibilityService.ServiceMetaData" />.
             Also the service has to opt-in to retrieve the interactive windows by
-            setting the <c>AccessibilityServiceInfo#FLAG_RETRIEVE_INTERACTIVE_WINDOWS</c>
+            setting the <see cref="F:Android.AccessibilityServices.AccessibilityServiceFlags.RetrieveInteractiveWindows" />
             flag. Otherwise, the search will be performed only in the active window.</para>
-          <para><b>Note:</b> If the view with <c>AccessibilityNodeInfo#FOCUS_INPUT</c>
+          <para><b>Note:</b> If the view with <see cref="F:Android.Views.Accessibility.NodeFocus.Input" />
             is on an embedded view hierarchy which is embedded in a <c>android.view.SurfaceView</c> via
-            <c>android.view.SurfaceView#setChildSurfacePackage</c>, there is a limitation that this API
+            <see cref="M:Android.Views.SurfaceView.SetChildSurfacePackage(Android.Views.SurfaceControlViewHost.SurfacePackage)" />, there is a limitation that this API
             won't be able to find the node for the view. It's because views don't know about
             the embedded hierarchies. Instead, you could traverse all the nodes to find the
             focus.</para>
@@ -1018,7 +1018,7 @@
         <summary>Get the controller for fingerprint gestures.</summary>
         <value>The controller for fingerprint gestures, or <c>null</c> if gestures are unavailable.</value>
         <remarks>
-          <para>Get the controller for fingerprint gestures. This feature requires <c>AccessibilityServiceInfo#CAPABILITY_CAN_REQUEST_FINGERPRINT_GESTURES</c>.
+          <para>Get the controller for fingerprint gestures. This feature requires <see cref="F:Android.AccessibilityServices.AccessibilityServiceCapabilities.CanRequestFingerprintGestures" />.
             
             <b>Note: </b> The service must be connected before this method is called.</para>
           <para>
@@ -3093,7 +3093,7 @@
           <para>Returns the controller of specified logical display for the accessibility button within the
             system's navigation area. This instance may be used to query the accessibility button's
             state and register listeners for interactions with and state changes for the accessibility
-            button when <c>AccessibilityServiceInfo#FLAG_REQUEST_ACCESSIBILITY_BUTTON</c> is set.</para>
+            button when <see cref="F:Android.AccessibilityServices.AccessibilityServiceFlags.RequestAccessibilityButton" /> is set.</para>
           <para><b>Note:</b> Not all devices are capable of displaying the accessibility button
             within a navigation area, and as such, use of this class should be considered only as an
             optional feature or shortcut on supported device implementations.</para>
@@ -4268,7 +4268,7 @@
         <summary>Action to toggle docking the current app's window.</summary>
         <remarks>
           <para>Action to toggle docking the current app's window.</para>
-          <para><b>Note:</b>  It is effective only if it appears in <c>#getSystemActions()</c>.</para>
+          <para><b>Note:</b>  It is effective only if it appears in <see cref="P:Android.AccessibilityServices.AccessibilityService.SystemActions" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/accessibilityservice/AccessibilityService#GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN" title="Reference documentation">Java documentation for <code>android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN</code>.</a>
@@ -4633,9 +4633,9 @@
             specific touch screen.</para>
           <para><b>Note:</b> To receive gestures an accessibility service must
             request that the device is in touch exploration mode by setting the
-            <c>AccessibilityServiceInfo#FLAG_REQUEST_TOUCH_EXPLORATION_MODE</c>
+            <see cref="F:Android.AccessibilityServices.AccessibilityServiceFlags.RequestTouchExplorationMode" />
             flag.</para>
-          <para><b>Note:</b> The default implementation calls <c>#onGesture(int)</c> when the
+          <para><b>Note:</b> The default implementation calls the deprecated <c>OnGesture(Int32)</c> overload when the
             touch screen is default display.</para>
           <para>
             <format type="text/html">
@@ -4682,14 +4682,14 @@
             gesture on the default display.</summary>
         <returns>Whether the gesture was handled.</returns>
         <remarks>
-          <para>Called by <c>#onGesture(AccessibilityGestureEvent)</c> when the user performs a specific
+          <para>Called by <see cref="M:Android.AccessibilityServices.AccessibilityService.OnGesture(Android.AccessibilityServices.AccessibilityGestureEvent)" /> when the user performs a specific
             gesture on the default display.
             
             <b>Note:</b> To receive gestures an accessibility service must
             request that the device is in touch exploration mode by setting the
-            <c>AccessibilityServiceInfo#FLAG_REQUEST_TOUCH_EXPLORATION_MODE</c>
+            <see cref="F:Android.AccessibilityServices.AccessibilityServiceFlags.RequestTouchExplorationMode" />
             flag.</para>
-          <para>This member is deprecated. Override <c>#onGesture(AccessibilityGestureEvent)</c> instead.</para>
+          <para>This member is deprecated. Override <see cref="M:Android.AccessibilityServices.AccessibilityService.OnGesture(Android.AccessibilityServices.AccessibilityGestureEvent)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/accessibilityservice/AccessibilityService#onGesture(int)" title="Reference documentation">Java documentation for <code>android.accessibilityservice.AccessibilityService.onGesture(int)</code>.</a>
@@ -4854,13 +4854,13 @@
           <para>Callback that allows an accessibility service to observe generic <c>MotionEvent</c>s.</para>
           <para>Prefer <c>TouchInteractionController</c> to observe and control touchscreen events,
             including touch gestures. If this or any enabled service is using
-            <c>AccessibilityServiceInfo#FLAG_REQUEST_TOUCH_EXPLORATION_MODE</c> then
-            <c>#onMotionEvent</c> will not receive touchscreen events.</para>
-          <para><b>Note:</b> The service must first request to listen to events using
-            <c>AccessibilityServiceInfo#setMotionEventSources</c>.
-            <c>MotionEvent</c>s from sources in <c>AccessibilityServiceInfo#getMotionEventSources()</c>
-            are not sent to the rest of the system. To stop listening to events from a given source, call
-            <c>AccessibilityServiceInfo#setMotionEventSources</c> with that source removed.</para>
+            <see cref="F:Android.AccessibilityServices.AccessibilityServiceFlags.RequestTouchExplorationMode" /> then
+            <see cref="M:Android.AccessibilityServices.AccessibilityService.OnMotionEvent(Android.Views.MotionEvent)" /> will not receive touchscreen events.</para>
+          <para><b>Note:</b> The service must first request to listen to events by setting
+            <see cref="P:Android.AccessibilityServices.AccessibilityServiceInfo.MotionEventSources" />.
+            <c>MotionEvent</c>s from sources in <see cref="P:Android.AccessibilityServices.AccessibilityServiceInfo.MotionEventSources" />
+            are not sent to the rest of the system. To stop listening to events from a given source, set
+            <see cref="P:Android.AccessibilityServices.AccessibilityServiceInfo.MotionEventSources" /> to a source mask with that source removed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/accessibilityservice/AccessibilityService#onMotionEvent(android.view.MotionEvent)" title="Reference documentation">Java documentation for <code>android.accessibilityservice.AccessibilityService.onMotionEvent(android.view.MotionEvent)</code>.</a>
@@ -5057,8 +5057,8 @@
             touching any window. It could be from any logical display.</para>
           <para><b>Note:</b> In order to access the root node your service has
             to declare the capability to retrieve window content by setting the
-            <c>android.R.styleable#AccessibilityService_canRetrieveWindowContent</c>
-            property in its meta-data. For details refer to <c>#SERVICE_META_DATA</c>.</para>
+            <see cref="F:Android.Resource.Attribute.CanRetrieveWindowContent" />
+            property in its meta-data. For details refer to <see cref="F:Android.AccessibilityServices.AccessibilityService.ServiceMetaData" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/accessibilityservice/AccessibilityService#getRootInActiveWindow()" title="Reference documentation">Java documentation for <code>android.accessibilityservice.AccessibilityService.getRootInActiveWindow()</code>.</a>
@@ -5186,7 +5186,7 @@
         <remarks>
           <para>Name under which an AccessibilityService component publishes information
             about itself. This meta-data must reference an XML resource containing an
-            <c>&lt;{@link android.R.styleable#AccessibilityService accessibility-service}&gt;</c>
+            <c>&lt;accessibility-service&gt;</c>
             tag. This is a sample XML file configuring an accessibility service:</para>
           <code lang="text/java">&lt;accessibility-service
                 android:accessibilityEventTypes="typeViewClicked|typeViewFocused"
@@ -5887,10 +5887,10 @@
             window is always returned (even if covered by a modal window).</para>
           <para><b>Note:</b> In order to access the windows your service has
             to declare the capability to retrieve window content by setting the
-            <c>android.R.styleable#AccessibilityService_canRetrieveWindowContent</c>
-            property in its meta-data. For details refer to <c>#SERVICE_META_DATA</c>.
+            <see cref="F:Android.Resource.Attribute.CanRetrieveWindowContent" />
+            property in its meta-data. For details refer to <see cref="F:Android.AccessibilityServices.AccessibilityService.ServiceMetaData" />.
             Also the service has to opt-in to retrieve the interactive windows by
-            setting the <c>AccessibilityServiceInfo#FLAG_RETRIEVE_INTERACTIVE_WINDOWS</c>
+            setting the <see cref="F:Android.AccessibilityServices.AccessibilityServiceFlags.RetrieveInteractiveWindows" />
             flag.</para>
           <para>
             <format type="text/html">
@@ -5944,10 +5944,10 @@
             window is always returned (even if covered by a modal window).</para>
           <para><b>Note:</b> In order to access the windows your service has
             to declare the capability to retrieve window content by setting the
-            <c>android.R.styleable#AccessibilityService_canRetrieveWindowContent</c>
-            property in its meta-data. For details refer to <c>#SERVICE_META_DATA</c>.
+            <see cref="F:Android.Resource.Attribute.CanRetrieveWindowContent" />
+            property in its meta-data. For details refer to <see cref="F:Android.AccessibilityServices.AccessibilityService.ServiceMetaData" />.
             Also the service has to opt-in to retrieve the interactive windows by
-            setting the <c>AccessibilityServiceInfo#FLAG_RETRIEVE_INTERACTIVE_WINDOWS</c>
+            setting the <see cref="F:Android.AccessibilityServices.AccessibilityServiceFlags.RetrieveInteractiveWindows" />
             flag.</para>
           <para>
             <format type="text/html">
