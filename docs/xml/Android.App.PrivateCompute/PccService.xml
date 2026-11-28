@@ -81,7 +81,7 @@
       </Parameters>
       <Docs>
         <param name="javaReference">A JNI reference to the Java object.</param>
-        <param name="transfer">Specifies whether ownership of the JNI reference transfers to this instance.</param>
+        <param name="transfer">Specifies how the runtime handles the JNI reference, including its release and peer registration.</param>
         <summary>Creates a managed instance that represents an existing Java object.</summary>
         <remarks>
           <para>The runtime calls this constructor to create a managed representation of an existing Java object.</para>
@@ -155,9 +155,7 @@
       <Docs>
         <param name="intent">The Intent that was used to bind to this service.</param>
         <summary>Returns the communication channel to the service.</summary>
-        <returns>An IBinder through which clients can call back to the service. A system proxy binder
-            will be returned to the caller, if it is not executing in a PCC UID, or isn't a trusted
-            component.</returns>
+        <returns>The service's binder. The system can replace it with a proxy binder for untrusted clients.</returns>
         <remarks>
           <para>Returns the communication channel to the service.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/app/privatecompute/PccService#onBind(android.content.Intent)" title="Reference documentation">Android reference for <code>android.app.privatecompute.PccService.onBind</code>.</a></format></para>
@@ -198,9 +196,9 @@
         <summary>This method is the data ingress point for a PCC service.</summary>
         <remarks>
           <para>This method is the data ingress point for a PCC service. When a client sends data via the sendData api, the service will receive that data in this endpoint and can process it.</para>
-          <para>The data Bundle is already sanitised by the system if sent from outside PCC sandbox. This sanitization process makes sure that any object to establish 2 way communication are not passed.</para>
+          <para>The system sanitizes the data Bundle for callers that are not allowed two-way communication with PCC components. This prevents objects that could establish two-way communication from being passed.</para>
           <para>To enforce a strictly one-way data flow, if the caller isn't allowed two way communication with PCC components, the Bundle is sanitized to prevent objects that can be used to establish a two-way communication channel like IBinder, Messenger, etc.</para>
-          <para>Allowed data types are: Primitives and their arrays (e.g., int, char, boolean, String, byte[]); PersistableBundle; Read-only ParcelFileDescriptor; SharedMemory. If it has write access, it will be silently restricted to read-only; Bitmap; Custom Parcelable objects must be serialized as a byte []; Nested Bundle objects, which are recursively sanitized up to a depth of 100</para>
+          <para>Allowed data types are: Primitives and their arrays (e.g., int, char, boolean, String, byte[]); PersistableBundle; Read-only ParcelFileDescriptor; SharedMemory, which must be read-only when PCC framework support is enabled, and otherwise has its write access restricted to read-only; Bitmap; Custom Parcelable objects must be serialized as a byte []; Nested Bundle objects, which are recursively sanitized up to a depth of 100</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/app/privatecompute/PccService#onReceiveData(android.os.Bundle,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.privatecompute.PccService.onReceiveData</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
