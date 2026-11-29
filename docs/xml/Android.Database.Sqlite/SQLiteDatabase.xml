@@ -444,7 +444,7 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>On current Android versions, releases a reference to the database and closes it when the last reference is released. On checked Android 2.2 through 4.0 releases, closes the database regardless of its reference count.</summary>
+        <summary>Releases a reference to the database and closes it when the last reference is released.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1109,38 +1109,31 @@
             significantly faster in most scenarios.
             
             &lt;h3&gt;Benefits and Best Practices&lt;/h3&gt;</para>
-          <para>Write-ahead logging is not enabled by default. However it is generally recommended for
+          <para>The default journal mode can vary by device. It is generally recommended for
             apps to enable write-ahead logging, unless the app uses SQLite features that are not
             compatible with write-ahead logging.</para>
           <para>When write-ahead logging is enabled, write operations occur in a separate log file, which
-            allows reads in other threads to proceed concurrently. While a write is in progress, readers
-            on other threads will perceive the state of the database as it was before the write began.
-            When the write completes, readers on other threads will then perceive the new state of the
-            database.</para>
+            allows reads in other threads to proceed concurrently. A read transaction continues to see
+            its earlier snapshot after another transaction commits.
+            A new read transaction can see the committed changes.</para>
           <para>Another benefit of write-ahead logging is that it reduces the number of <c>fsync</c>
             calls to the underlying file system. Calling <c>fsync</c> may block on system locks and has
             poor tail latency on devices with slow filesystems.</para>
-          <para>The most efficient way to enable write-ahead logging is to pass the <c>#ENABLE_WRITE_AHEAD_LOGGING</c> flag to <c>#openDatabase</c>. This is more efficient than
-            calling <c>#enableWriteAheadLogging</c>. <c>&lt;pre&gt;
+          <para>The most efficient way to enable write-ahead logging is to pass <see cref="F:Android.Database.Sqlite.DatabaseOpenFlags.EnableWriteAheadLogging" /> to <see cref="M:Android.Database.Sqlite.SQLiteDatabase.OpenDatabase(System.String,Android.Database.Sqlite.SQLiteDatabase.ICursorFactory,Android.Database.Sqlite.DatabaseOpenFlags,Android.Database.IDatabaseErrorHandler)" />. This is more efficient than
+            calling <see cref="M:Android.Database.Sqlite.SQLiteDatabase.EnableWriteAheadLogging" />. The following example uses Java: <c>&lt;pre&gt;
                 SQLiteDatabase db = SQLiteDatabase.openDatabase("db_filename", cursorFactory,
                         SQLiteDatabase.CREATE_IF_NECESSARY | SQLiteDatabase.ENABLE_WRITE_AHEAD_LOGGING,
                         myDatabaseErrorHandler);
             &lt;/pre&gt;</c>&lt;h3&gt;Disabling Write-ahead Logging&lt;/h3&gt;
             
-            If the database has any attached databases, then execution of queries in parallel is NOT
-            possible. Likewise, write-ahead logging is not supported for read-only databases or memory
-            databases. In such cases, <c>#enableWriteAheadLogging()</c> returns false.</para>
-          <para>When write-ahead logging is not enabled (the default, or after calling <c>#disableWriteAheadLogging</c>), it is not possible for reads and writes to occur on the database
-            at the same time. Before modifying the database, the writer implicitly acquires an exclusive
-            lock on the database which prevents readers from accessing the database until the write is
-            completed.</para>
+            If write-ahead logging is not already enabled, this method returns <see langword="false" /> for a read-only database, an in-memory database, or a database with attached databases.</para>
+          <para>Without write-ahead logging, a writer must obtain exclusive access before it writes changes to the database file. Active readers can delay that step.</para>
           <para>Write-ahead logging slightly increases the memory usage by SQLite. You can measure the
             impact on memory using tools like <see href="https://developer.android.com/tools/dumpsys#meminfo">meminfo</see>.
             
             &lt;h3&gt;Usage&lt;/h3&gt;</para>
-          <para>After opening a database with the <c>#ENABLE_WRITE_AHEAD_LOGGING</c> flag or by calling
-            this method, execution of queries in parallel is enabled as long as the database remains
-            open. To disable execution of queries in parallel, either call <c>#disableWriteAheadLogging</c> or close the database and reopen it.</para>
+          <para>When this method enables write-ahead logging, queries can run in parallel. <see cref="M:Android.Database.Sqlite.SQLiteDatabase.DisableWriteAheadLogging" /> clears the flags that enable write-ahead logging.
+            On Android 13 and later, an explicitly configured WAL journal mode can keep write-ahead logging enabled after that call.</para>
           <para>Parallel execution of queries is performed by opening multiple connections to the database
             and using a different database connection for each query. The database journal mode is also
             changed to enable writes to proceed concurrently with reads. The maximum number of
@@ -1148,11 +1141,8 @@
             possibly other properties.</para>
           <para>If a query is part of a transaction, then it is executed on the same database handle the
             transaction was begun.</para>
-          <para>Writers should use <c>#beginTransactionNonExclusive()</c> or <c>#beginTransactionWithListenerNonExclusive(SQLiteTransactionListener)</c> to start a transaction.
+          <para>Writers should use <see cref="M:Android.Database.Sqlite.SQLiteDatabase.BeginTransactionNonExclusive" /> or <see cref="M:Android.Database.Sqlite.SQLiteDatabase.BeginTransactionWithListenerNonExclusive(Android.Database.Sqlite.ISQLiteTransactionListener)" /> to start a transaction.
             Non-exclusive mode allows database file to be in readable by other threads executing queries.</para>
-          <para>If the database has any attached databases, then execution of queries in parallel is NOT
-            possible. Likewise, write-ahead logging is not supported for read-only databases or memory
-            databases. In such cases, <c>#enableWriteAheadLogging</c> returns false.</para>
           <para>See also <see href="http://sqlite.org/wal.html">SQLite Write-Ahead Logging</see> for more
             details about how write-ahead logging works.</para>
           <para>
@@ -4650,7 +4640,7 @@
       </ReturnValue>
       <Docs>
         <summary>Deprecated.</summary>
-        <value>On checked Android 1.6 through 2.3 releases, a map from synchronized table names to their deleted-table names. On checked Android 3.2 and later releases, an empty map.</value>
+        <value>An empty map.</value>
         <remarks>
           <para>Deprecated.</para>
           <para>This member is deprecated. This method no longer serves any useful purpose and has been deprecated.</para>
