@@ -20907,7 +20907,7 @@ static partial class ImporterProgram
                     "BiometricPrompt.Builder registered production pipeline succeeds");
                 return JsonDocument.Parse(File.ReadAllText(report + ".json"));
             }
-            void AssertCompleteContract(string text, string assertion)
+            void AssertCompleteContract(string text, string expectedAvailability, string assertion)
             {
                 var member = XDocument.Parse(text).Root!.Element("Members")!.Elements("Member")
                     .Single(candidate => candidate.Elements("MemberSignature").Any(signature =>
@@ -20918,7 +20918,7 @@ static partial class ImporterProgram
                 Assert(
                     remarks.Contains(BiometricAllowedAuthenticatorsWeakDefault, StringComparison.Ordinal) &&
                     remarks.Contains(BiometricAllowedAuthenticatorsStrongDefault, StringComparison.Ordinal) &&
-                    remarks.Contains(BiometricAllowedAuthenticatorsAvailability, StringComparison.Ordinal) &&
+                    remarks.Contains(expectedAvailability, StringComparison.Ordinal) &&
                     remarks.Contains(BiometricAllowedAuthenticatorsCredential, StringComparison.Ordinal) &&
                     remarks.Contains(BiometricAllowedAuthenticatorsKeyGeneration, StringComparison.Ordinal),
                     assertion);
@@ -20983,6 +20983,8 @@ static partial class ImporterProgram
             Assert(File.ReadAllBytes(path).SequenceEqual(originalBytes),
                 "BiometricPrompt.Builder production guard preserves source reference, attribution, ordering and every existing byte");
             AssertCompleteContract(File.ReadAllText(path),
+                BiometricAllowedAuthenticatorsAvailability.Replace(
+                    "BiometricPrompt#authenticate", "BiometricPrompt.authenticate", StringComparison.Ordinal),
                 "BiometricPrompt.Builder guard preserves both defaults and the availability, credential and key-generation conditions");
             using (var repeat = Run("guarded-repeat"))
             {
@@ -21023,6 +21025,7 @@ static partial class ImporterProgram
             }
             var correctedText = File.ReadAllText(path);
             AssertCompleteContract(correctedText,
+                BiometricAllowedAuthenticatorsAvailability,
                 "BiometricPrompt.Builder complete future source persists both defaults and every remaining safety condition");
             var correctedBytes = File.ReadAllBytes(path);
             using (var correctedRepeat = Run("future-placeholder-repeat"))
