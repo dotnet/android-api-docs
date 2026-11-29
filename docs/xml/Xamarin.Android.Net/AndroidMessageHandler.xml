@@ -260,7 +260,7 @@
             operation of the returned socket factory.
             </summary>
         <returns>Instance of SSLSocketFactory ready to use with the HTTPS connection.</returns>
-        <remarks><para>The default implementation returns <see langword="null" />. A non-null override result is assigned to the HTTPS connection and ends the handler's socket-factory setup. That path skips key-store, key-manager, trust-manager, client-certificate, and custom certificate callback setup by the handler.</para></remarks>
+        <remarks><para>The default implementation returns <see langword="null" />. A non-null override result is assigned to the HTTPS connection and ends the handler's socket-factory setup. That path skips key-store, key-manager, trust-manager, client-certificate, and certificate-callback trust-manager setup by the handler. It does not skip the hostname verifier that GetSSLHostnameVerifier returns.</para></remarks>
       </Docs>
     </Member>
     <Member MemberName="ConfigureKeyManagerFactory">
@@ -597,7 +597,7 @@
             Gets or sets the maximum number of allowed HTTP redirects. The default value is 50.
             </summary>
         <value>The positive redirect-count threshold. The default is 50.</value>
-        <remarks><para>The setter rejects values less than or equal to zero. During automatic redirect handling, the handler increments its counter after it finds a nonempty Location header and throws <see cref="T:System.Net.Http.HttpRequestException" /> when the counter reaches this value. A value of 1 therefore rejects the first such redirect.</para></remarks>
+        <remarks><para>The setter rejects values less than or equal to zero. During automatic redirect handling, the handler increments its counter after it finds a nonempty Location header and throws an exception when the counter reaches this value. A value of 1 therefore rejects the first such redirect.</para></remarks>
         <exception cref="T:System.ArgumentOutOfRangeException">
             The specified value is less than or equal to 0.
             </exception>
@@ -710,7 +710,7 @@
             </para>
         </summary>
         <value>The pre authentication data.</value>
-        <remarks><para>Assigning a non-null value initializes the built-in Basic and Digest authentication modules when needed. The handler uses this data only when PreAuthenticate is enabled. For an unsupported scheme, it uses the AuthModule supplied in the data. Server credentials come from Credentials; proxy credentials come from Proxy.Credentials.</para></remarks>
+        <remarks><para>The handler uses this data only when PreAuthenticate is enabled. For an unsupported scheme, it uses the AuthModule supplied in the data. Server credentials come from Credentials; proxy credentials come from Proxy.Credentials.</para></remarks>
       </Docs>
     </Member>
     <Member MemberName="Properties">
@@ -918,7 +918,7 @@
             Creates, configures and processes an asynchronous request to the indicated resource.
             </summary>
         <returns>Task in which the request is executed</returns>
-        <remarks><para>The request must be non-null and have an absolute RequestUri. The handler checks disposal before processing the request. It returns an AndroidHttpResponseMessage, including for HTTP error status codes, and exposes collected authentication challenges on that response.</para><para>The cancellation token is used during proxy creation, connection, upload, and response-code retrieval. Cancellation requests disconnect the native connection during connection and upload work. Response-body reads use the token supplied to the read operation and can also be interrupted by disposing the response.</para><para>Connection failures are reported as HttpRequestException. Java socket-timeout, service, security, and I/O failures caught by the send loop are wrapped in HttpRequestException with a WebException inner exception. Other connection failures can retain the original exception directly as the inner exception. Cancellation is reported as OperationCanceledException on the supported cancellation paths. With the Negotiate authentication feature enabled, the handler can perform additional authentication requests.</para></remarks>
+        <remarks><para>The request must be non-null and have an absolute RequestUri. The handler checks disposal before processing the request. It returns an AndroidHttpResponseMessage, including for HTTP error status codes, and exposes collected authentication challenges on that response.</para><para>The cancellation token is used during proxy creation, connection, upload, and response-code retrieval. Cancellation requests disconnect the native connection during connection and upload work. Response-body reads use the token supplied to the read operation.</para><para>Connection failures are reported as HttpRequestException. Java socket-timeout, service, security, and I/O failures caught by the send loop are reported through a WebException that contains the Java exception. Depending on the release, the handler throws that WebException directly or wraps it in HttpRequestException. Other connection failures can retain the original exception directly as the inner exception. Cancellation is reported as OperationCanceledException on the supported cancellation paths. With the Negotiate authentication feature enabled, the handler can perform additional authentication requests.</para></remarks>
       </Docs>
     </Member>
     <Member MemberName="ServerCertificateCustomValidationCallback">
@@ -1186,7 +1186,7 @@
         <param name="cancellationToken">The token passed to the asynchronous content copy.</param>
         <summary>Copies the request content to the native connection's output stream.</summary>
         <returns>A task that completes when the upload and any stream rewind have finished. If the request has no content, no data is written.</returns>
-        <remarks><para>The default implementation obtains the content stream and copies it with a 4096-byte buffer and the supplied token. It attempts to rewind a seekable content stream to position zero in a finally block so the content can be used again for a redirect or retry. It does not dispose that stream.</para><para>If upload fails and rewind also fails, the rewind failure is logged without replacing the upload failure. A rewind failure after a successful copy is propagated. Supported transport failures during cancellation are converted to OperationCanceledException; other managed I/O failures are wrapped in HttpRequestException with a WebException inner exception.</para></remarks>
+        <remarks><para>The default implementation obtains the content stream and copies it with a 4096-byte buffer and the supplied token. It attempts to rewind a seekable content stream to position zero after the copy so the content can be used again for a redirect or retry. It does not dispose that stream.</para><para>A rewind failure after a successful copy is propagated.</para></remarks>
       </Docs>
     </Member>
   </Members>
