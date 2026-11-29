@@ -335,18 +335,13 @@
         <ReturnType>System.Int32</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>The maximum read ahead allowed after a call to the
-            <c>mark</c> method before subsequent calls to the
-            <c>reset</c> method fail.</summary>
-        <value>The maximum read ahead allowed after a call to the <c>mark</c> method before subsequent calls to the <c>reset</c> method fail.</value>
+        <summary>The read-ahead limit set by the <c>mark</c> method.</summary>
+        <value>The read-ahead limit set by <c>mark</c>. A later buffer refill may invalidate the mark when the limit is reached, but the mark can remain valid after the limit is exceeded.</value>
         <remarks>
-          <para>The maximum read ahead allowed after a call to the
-            <c>mark</c> method before subsequent calls to the
-            <c>reset</c> method fail.
-            Whenever the difference between <c>pos</c>
-            and <c>markpos</c> exceeds <c>marklimit</c>,
-            then the  mark may be dropped by setting
-            <c>markpos</c> to <c>-1</c>.</para>
+          <para>The read-ahead limit set by the <c>mark</c> method.
+            When the buffer is full, a later refill may invalidate the mark by
+            setting <c>markpos</c> to <c>-1</c>. Exceeding the limit does not
+            necessarily invalidate the mark immediately.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/BufferedInputStream#marklimit" title="Reference documentation">Java documentation for <code>java.io.BufferedInputStream.marklimit</code>.</a>
@@ -381,12 +376,10 @@
         <ReturnType>System.Int32</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>The value of the <c>pos</c> field at the time the last
-            <c>mark</c> method was called.</summary>
-        <value>The value of the <c>pos</c> field at the time the last <c>mark</c> method was called.</value>
+        <summary>The buffer index of the marked position.</summary>
+        <value>The buffer index set from <c>pos</c> by <c>mark</c>. It can change when the buffer is shifted, or become <c>-1</c> when the mark is invalidated.</value>
         <remarks>
-          <para>The value of the <c>pos</c> field at the time the last
-            <c>mark</c> method was called.</para>
+          <para>The buffer index of the marked position.</para>
           <para>This value is always
             in the range <c>-1</c> through <c>pos</c>.
             If there is no marked position in  the input
@@ -402,10 +395,8 @@
             moved to  another place in the buffer array,
             with suitable adjustments to the values
             of <c>count</c>,  <c>pos</c>,
-            and <c>markpos</c>); they may not
-            be discarded unless and until the difference
-            between <c>pos</c> and <c>markpos</c>
-            exceeds <c>marklimit</c>.</para>
+            and <c>markpos</c>). A later refill can discard them when the
+            mark is invalidated.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/BufferedInputStream#markpos" title="Reference documentation">Java documentation for <code>java.io.BufferedInputStream.markpos</code>.</a>
