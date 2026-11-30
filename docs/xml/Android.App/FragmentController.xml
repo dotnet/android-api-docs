@@ -63,11 +63,10 @@
       </Parameters>
       <Docs>
         <param name="javaReference">The Java Native Interface object reference.</param>
-        <param name="transfer">The ownership transfer to apply to the Java Native Interface object reference.</param>
+        <param name="transfer">Specifies how the runtime handles the JNI reference, including its release and peer registration.</param>
         <summary>Initializes a managed representation of an existing Java Native Interface object.</summary>
         <remarks>
           <para>This constructor is called by the .NET for Android binding runtime when it creates a managed peer for an existing Java object.</para>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -284,7 +283,7 @@
         <returns>
           <c>true</c> if the context menu selection event was consumed</returns>
         <remarks>
-          <para>Sends a context item selection event to the Fragments managed by the controller's FragmentManager. Once the event has been consumed, no additional handling will be performed. Call immediately after an options menu item has been selected</para>
+          <para>Sends a context item selection event to the Fragments managed by the controller's FragmentManager. Once the event has been consumed, no additional handling will be performed. Call immediately after a context menu item has been selected.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentController#dispatchContextItemSelected(android.view.MenuItem)" title="Reference documentation">Android reference for <code>android.app.FragmentController.dispatchContextItemSelected</code>.</a>
@@ -546,7 +545,7 @@
         <summary>Lets all Fragments managed by the controller's FragmentManager know the multi-window mode of
             the activity changed.</summary>
         <remarks>
-          <para>This method was deprecated in API level 26. use dispatchMultiWindowModeChanged(boolean,Configuration)</para>
+          <para>This method was deprecated in API level 26. Use <see cref="M:Android.App.FragmentController.DispatchMultiWindowModeChanged(System.Boolean,Android.Content.Res.Configuration)" /> instead.</para>
           <para>Lets all Fragments managed by the controller's FragmentManager know the multi-window mode of the activity changed. Call when the multi-window mode of the activity changed.</para>
           <para>
             <format type="text/html">
@@ -773,7 +772,7 @@
         <summary>Lets all Fragments managed by the controller's FragmentManager know the picture-in-picture
             mode of the activity changed.</summary>
         <remarks>
-          <para>This method was deprecated in API level 26. use dispatchPictureInPictureModeChanged(boolean,Configuration)</para>
+          <para>This method was deprecated in API level 26. Use <see cref="M:Android.App.FragmentController.DispatchPictureInPictureModeChanged(System.Boolean,Android.Content.Res.Configuration)" /> instead.</para>
           <para>Lets all Fragments managed by the controller's FragmentManager know the picture-in-picture mode of the activity changed. Call when the picture-in-picture mode of the activity changed.</para>
           <para>
             <format type="text/html">
@@ -1078,9 +1077,9 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Destroys the loaders and, if their state is not being retained, removes them.</summary>
+        <summary>Destroys the host's loaders that are not being retained.</summary>
         <remarks>
-          <para>Destroys the loaders and, if their state is not being retained, removes them.</para>
+          <para>Destroys and removes the host's inactive loaders. Active loaders are also destroyed and removed unless the loader manager is retaining them.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentController#doLoaderDestroy()" title="Reference documentation">Android reference for <code>android.app.FragmentController.doLoaderDestroy</code>.</a>
@@ -1164,9 +1163,9 @@
       <Docs>
         <param name="retain">When <c>true</c>, the loaders aren't stopped, but, their instances
             are retained in a started state</param>
-        <summary>Stops the loaders, optionally retaining their state.</summary>
+        <summary>Stops or retains the host's loaders.</summary>
         <remarks>
-          <para>Stops the loaders, optionally retaining their state. This is useful for keeping the loader state across configuration changes.</para>
+          <para>Stops the host's loaders, or retains them without stopping them when <paramref name="retain" /> is <see langword="true" />. Retaining them is useful for keeping their state across configuration changes.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentController#doLoaderStop(boolean)" title="Reference documentation">Android reference for <code>android.app.FragmentController.doLoaderStop</code>.</a>
@@ -1663,7 +1662,7 @@
         <param name="nonConfigList">List</param>
         <summary>Restores the saved state for all Fragments.</summary>
         <remarks>
-          <para>This method was deprecated in API level 24. use restoreAllState(Parcelable,FragmentManagerNonConfig)</para>
+          <para>This method was deprecated in API level 24. Use <see cref="M:Android.App.FragmentController.RestoreAllState(Android.OS.IParcelable,Android.App.FragmentManagerNonConfig)" /> instead.</para>
           <para>Restores the saved state for all Fragments. The given Fragment list are Fragment instances retained across configuration changes.</para>
           <para>
             <format type="text/html">
@@ -1708,7 +1707,7 @@
         <param name="loaderManagers">ArrayMap</param>
         <summary>Restores the saved state for all LoaderManagers.</summary>
         <remarks>
-          <para>Restores the saved state for all LoaderManagers. The given LoaderManager list are LoaderManager instances retained across configuration changes.</para>
+          <para>Restores the saved state for the loader managers in <paramref name="loaderManagers" />. The map contains loader-manager instances retained across configuration changes.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentController#restoreLoaderNonConfig(android.util.ArrayMap&lt;java.lang.String,android.app.LoaderManager&gt;)" title="Reference documentation">Android reference for <code>android.app.FragmentController.restoreLoaderNonConfig</code>.</a>
@@ -1747,11 +1746,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a list of LoaderManagers that have opted to retain their instance across
-            configuration changes.</summary>
+        <summary>Returns a map of loader managers retained across configuration changes.</summary>
         <returns>The host's retained loader-manager map, or <see langword="null" /> when no loader managers are retained.</returns>
         <remarks>
-          <para>Returns a list of LoaderManagers that have opted to retain their instance across configuration changes.</para>
+          <para>Returns a map of loader managers retained across configuration changes.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentController#retainLoaderNonConfig()" title="Reference documentation">Android reference for <code>android.app.FragmentController.retainLoaderNonConfig</code>.</a>
@@ -1839,7 +1837,7 @@
             configuration changes.</summary>
         <returns>The top-level fragment list from the host's retained-state container.</returns>
         <remarks>
-          <para>This method was deprecated in API level 24. use retainNestedNonConfig() to also track retained nested child fragments</para>
+          <para>This method was deprecated in API level 24. Use <see cref="M:Android.App.FragmentController.RetainNestedNonConfig" /> to also track retained nested child fragments.</para>
           <para>Returns a list of Fragments that have opted to retain their instance across configuration changes.</para>
           <para>
             <format type="text/html">

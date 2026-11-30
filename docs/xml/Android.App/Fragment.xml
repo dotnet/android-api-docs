@@ -53,9 +53,11 @@
             that can be placed in an <c>Activity</c>.</summary>
     <remarks>
       <para>This class was deprecated in API level 28. Use the <see href="https://developer.android.com/jetpack">Jetpack Fragment Library</see> <c>androidx.fragment.app.Fragment</c> for consistent behavior across all devices and access to <see href="https://developer.android.com/topic/libraries/architecture/lifecycle.html">Lifecycle</see>.</para>
-      <para>A Fragment is a piece of an application's user interface or behavior that can be placed in an Activity. Interaction with fragments is done through FragmentManager, which can be obtained via Activity.getFragmentManager() and Fragment.getFragmentManager(). The Fragment class can be used many ways to achieve a wide variety of results. In its core, it represents a particular operation or interface that is running within a larger Activity. A Fragment is closely tied to the Activity it is in, and can not be used apart from one. Though Fragment defines its own lifecycle, that lifecycle is dependent on its activity: if the activity is stopped, no fragments inside of it can be started; when the activity is destroyed, all fragments will be destroyed. All subclasses of Fragment must include a public no-argument constructor. The framework will often re-instantiate a fragment class when needed, in particular during state restore, and needs to be able to find this constructor to instantiate it. If the no-argument constructor is not available, a runtime exception will occur in some cases during state restore.</para>
+      <para>A fragment is a piece of an application's user interface or behavior that can be placed in an activity. Fragments are managed through a <see cref="T:Android.App.FragmentManager" />, which an activity or fragment exposes through its <see cref="P:Android.App.Activity.FragmentManager" /> or <see cref="P:Android.App.Fragment.FragmentManager" /> property. On Android 6.0 and later, other objects can host fragments through <see cref="T:Android.App.FragmentHostCallback" />. A fragment has its own lifecycle, which depends on its host. When an activity stops, its fragments cannot remain started. When the activity is destroyed, a retained fragment instance can survive its recreation. For the framework to recreate a fragment, the fragment class must have a public no-argument constructor. If that constructor is not available, state restoration can fail with a runtime exception.</para>
       <para>For more information about using fragments, read the <see href="https://developer.android.com/guide/components/fragments.html">Fragments</see> developer guide.</para>
-      <para>Though a Fragment's lifecycle is tied to its owning activity, it has its own wrinkle on the standard activity lifecycle. It includes basic activity lifecycle methods such as onResume(), but also important are methods related to interactions with the activity and UI generation. The core series of lifecycle methods that are called to bring a fragment up to resumed state (interacting with the user) are: onAttach(Activity) called once the fragment is associated with its activity. onCreate(Bundle) called to do initial creation of the fragment. onCreateView(LayoutInflater, ViewGroup, Bundle) creates and returns the view hierarchy associated with the fragment. onActivityCreated(Bundle) tells the fragment that its activity has completed its own Activity.onCreate(). onViewStateRestored(Bundle) tells the fragment that all of the saved state of its view hierarchy has been restored. onStart() makes the fragment visible to the user (based on its containing activity being started). onResume() makes the fragment begin interacting with the user (based on its containing activity being resumed). As a fragment is no longer being used, it goes through a reverse series of callbacks: onPause() fragment is no longer interacting with the user either because its activity is being paused or a fragment operation is modifying it in the activity. onStop() fragment is no longer visible to the user either because its activity is being stopped or a fragment operation is modifying it in the activity. onDestroyView() allows the fragment to clean up resources associated with its View. onDestroy() called to do final cleanup of the fragment's state. onDetach() called immediately prior to the fragment no longer being associated with its activity. Layout Fragments can be used as part of your application's layout, allowing you to better modularize your code and more easily adjust your user interface to the screen it is running on. As an example, we can look at a simple program consisting of a list of items, and display of the details of each item.</para>
+      <para>A fragment's lifecycle includes callbacks for attachment, creation, its view, and user interaction. On Android 6.0 and later, <see cref="M:Android.App.Fragment.OnAttach(Android.Content.Context)" /> associates the fragment with its host. On Android 5.0 and 5.1, the callback is <see cref="M:Android.App.Fragment.OnAttach(Android.App.Activity)" />. <see cref="M:Android.App.Fragment.OnCreate(Android.OS.Bundle)" /> performs initial creation, and <see cref="M:Android.App.Fragment.OnCreateView(Android.Views.LayoutInflater,Android.Views.ViewGroup,Android.OS.Bundle)" /> can create its view hierarchy. <see cref="M:Android.App.Fragment.OnActivityCreated(Android.OS.Bundle)" /> follows the activity's creation; <see cref="M:Android.App.Fragment.OnViewStateRestored(Android.OS.Bundle)" /> follows restoration of the view state when a view exists. <see cref="M:Android.App.Fragment.OnStart" /> starts the fragment, and <see cref="M:Android.App.Fragment.OnResume" /> starts user interaction.</para>
+      <para>When the fragment is no longer in use, <see cref="M:Android.App.Fragment.OnPause" /> and <see cref="M:Android.App.Fragment.OnStop" /> stop its interaction and lifecycle. <see cref="M:Android.App.Fragment.OnDestroyView" /> allows it to clean up view resources, <see cref="M:Android.App.Fragment.OnDestroy" /> performs final cleanup, and <see cref="M:Android.App.Fragment.OnDetach" /> precedes removal of its host association. A retained instance does not receive another <c>OnCreate</c> or an <c>OnDestroy</c> during activity recreation.</para>
+      <para>Fragments can be used as part of an application's layout to organize the interface and adapt it to the screen. The following example displays a list of items and the details of each item.</para>
       <para>An activity's layout XML can include &lt;fragment&gt; tags to embed fragment instances inside of the layout. For example, here is a simple layout that embeds one fragment:</para>
       <code lang="text/xml">&lt;FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"&gt;
@@ -232,7 +234,10 @@ protected void onCreate(Bundle savedInstanceState) {
             android:background="?android:attr/detailsElementBackground" /&gt;
 
 &lt;/LinearLayout&gt;</code>
-      <para>Note how the prior code will adjust to this alternative UI flow: the titles fragment will now embed the details fragment inside of this activity, and the details activity will finish itself if it is running in a configuration where the details can be shown in-place. When a configuration change causes the activity hosting these fragments to restart, its new instance may use a different layout that doesn't include the same fragments as the previous layout. In this case all of the previous fragments will still be instantiated and running in the new instance. However, any that are no longer associated with a &lt;fragment&gt; tag in the view hierarchy will not have their content view created and will return false from isInLayout(). (The code here also shows how you can determine if a fragment placed in a container is no longer running in a layout with that container and avoid creating its view hierarchy in that case.) The attributes of the &lt;fragment&gt; tag are used to control the LayoutParams provided when attaching the fragment's view to the parent container. They can also be parsed by the fragment in onInflate(Activity, AttributeSet, Bundle) as parameters. The fragment being instantiated must have some kind of unique identifier so that it can be re-associated with a previous instance if the parent activity needs to be destroyed and recreated. This can be provided these ways: If nothing is explicitly supplied, the view ID of the container will be used. android:tag can be used in &lt;fragment&gt; to provide a specific tag name for the fragment. android:id can be used in &lt;fragment&gt; to provide a specific identifier for the fragment. Back Stack The transaction in which fragments are modified can be placed on an internal back-stack of the owning activity. When the user presses back in the activity, any transactions on the back stack are popped off before the activity itself is finished. For example, consider this simple fragment that is instantiated with an integer argument and displays that in a TextView in its UI:</para>
+      <para>The titles fragment embeds the details fragment when the container exists. The details activity finishes if the details can be shown in place.</para>
+      <para>When a configuration change recreates the activity, its new layout may omit a fragment that was created from a &lt;fragment&gt; tag. The fragment can be restored, but it does not advance to the created state or create its view until it appears in the layout. Its <see cref="P:Android.App.Fragment.IsInLayout" /> property is false. The example also shows how to avoid creating a view when a dynamically added fragment's container is absent.</para>
+      <para>Attributes on the &lt;fragment&gt; tag control the layout parameters used when attaching its view. The fragment can also parse attributes in <see cref="M:Android.App.Fragment.OnInflate(Android.Content.Context,Android.Util.IAttributeSet,Android.OS.Bundle)" /> on Android 6.0 and later, or in <see cref="M:Android.App.Fragment.OnInflate(Android.App.Activity,Android.Util.IAttributeSet,Android.OS.Bundle)" /> on Android 5.0 and 5.1. A fragment needs an identifier so it can be associated with a previous instance after activity recreation. Specify <c>android:tag</c> or <c>android:id</c>, or use the container's view ID.</para>
+      <para>A transaction can be placed on the activity's back stack. When the user presses back, transactions on the stack are popped before the activity finishes. The following fragment takes an integer argument and displays it in a text view:</para>
       <code lang="text/java">public static class CountingFragment extends Fragment {
     int mNum;
 
@@ -289,7 +294,7 @@ protected void onCreate(Bundle savedInstanceState) {
     ft.addToBackStack(null);
     ft.commit();
 }</code>
-      <para>After each call to this function, a new entry is on the stack, and pressing back will pop it to return the user to whatever previous state the activity UI was in. Fragments appearing or disappearing do not generate system events for accessibility, so set a title on your fragments with View.setAccessibilityPaneTitle(CharSequence) to notify accessibility users of these UI transitions.</para>
+      <para>After each call to this function, a new entry is on the stack, and pressing back will pop it to return the user to whatever previous state the activity UI was in. Fragments appearing or disappearing do not generate system events for accessibility. On Android 9.0 (API level 28) or later, set <see cref="P:Android.Views.View.AccessibilityPaneTitle" /> on the fragment's view to notify accessibility users of these UI transitions.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/app/Fragment" title="Reference documentation">Android reference for <code>android.app.Fragment</code>.</a>
@@ -323,7 +328,7 @@ protected void onCreate(Bundle savedInstanceState) {
       <Docs>
         <summary>Default constructor.</summary>
         <remarks>
-          <para>Default constructor. Every fragment must have an empty constructor, so it can be instantiated when restoring its activity's state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with setArguments(Bundle) and later retrieved by the Fragment with getArguments(). Applications should generally not implement a constructor. Prefer onAttach(Context) instead. It is the first place application code can run where the fragment is ready to be used - the point where the fragment is actually associated with its context. Some applications may also want to implement onInflate(Activity, AttributeSet, Bundle) to retrieve attributes from a layout resource, although note this happens when the fragment is attached.</para>
+          <para>The framework uses a public no-argument constructor when it recreates a fragment. It is strongly recommended that subclasses do not use constructors with parameters, because those constructors are not called when the fragment is recreated. Instead, supply and retrieve arguments through <see cref="P:Android.App.Fragment.Arguments" />. For initialization that requires an attached context, use <see cref="M:Android.App.Fragment.OnAttach(Android.Content.Context)" /> on Android 6.0 and later, or <see cref="M:Android.App.Fragment.OnAttach(Android.App.Activity)" /> on Android 5.0 and 5.1. To read layout attributes before attachment, override <see cref="M:Android.App.Fragment.OnInflate(Android.Content.Context,Android.Util.IAttributeSet,Android.OS.Bundle)" /> on Android 6.0 and later, or <see cref="M:Android.App.Fragment.OnInflate(Android.App.Activity,Android.Util.IAttributeSet,Android.OS.Bundle)" /> on Android 5.0 and 5.1.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#Fragment()" title="Reference documentation">Android reference for <code>android.app.Fragment.Fragment</code>.</a>
@@ -350,11 +355,10 @@ protected void onCreate(Bundle savedInstanceState) {
       </Parameters>
       <Docs>
         <param name="javaReference">The Java Native Interface object reference.</param>
-        <param name="transfer">The ownership transfer to apply to the Java Native Interface object reference.</param>
+        <param name="transfer">Specifies how the runtime handles the JNI reference, including its release and peer registration.</param>
         <summary>Initializes a managed representation of an existing Java Native Interface object.</summary>
         <remarks>
           <para>This constructor is called by the .NET for Android binding runtime when it creates a managed peer for an existing Java object.</para>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -517,9 +521,9 @@ protected void onCreate(Bundle savedInstanceState) {
       </ReturnValue>
       <Docs>
         <summary>Return the arguments supplied to <c>#setArguments</c>, if any. -or- Supply the construction arguments for this fragment.</summary>
-        <value>The bundle stored for this fragment's construction arguments.</value>
+        <value>The bundle stored for this fragment's construction arguments, or <see langword="null" /> if none was supplied.</value>
         <remarks>
-          <para>Returns the construction arguments supplied to this fragment, if any. The arguments are retained across fragment destruction and creation. When the fragment has been added to a fragment manager, the arguments cannot be changed after its state has been saved. Before Android 8.0, they could only be set before the fragment was added to a fragment manager.</para>
+          <para>Returns the construction arguments supplied to this fragment, if any. The arguments are retained across fragment destruction and creation. When the fragment has been added to a fragment manager, the arguments cannot be changed after its state has been saved. On Android 5.0 through Android 7.1, they could only be set before the fragment was added to a fragment manager.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#getArguments()" title="Reference documentation">Android reference for <code>android.app.Fragment.getArguments</code>.</a>
@@ -697,7 +701,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Returns the Transition that will be used to move Views into the initial scene. -or- Sets the Transition that will be used to move Views into the initial scene.</summary>
         <value>the Transition to use to move Views into the initial Scene.</value>
         <remarks>
-          <para>Returns the Transition that will be used to move Views into the initial scene. The entering Views will be those that are regular Views or ViewGroups that have ViewGroup.isTransitionGroup return true. Typical Transitions will extend Visibility as entering is governed by changing visibility from View.INVISIBLE to View.VISIBLE. If the transition is null, entering views remain unaffected.</para>
+          <para>Returns the transition used to move views into the initial scene. The entering views are regular views or view groups whose <see cref="P:Android.Views.ViewGroup.TransitionGroup" /> property is true. Typical transitions animate the entering views as they become visible. If the transition is null, the views are not animated by an enter transition.</para>
           <para>Related XML Attributes:</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/app/Fragment#attr_android:fragmentEnterTransition">android:fragmentEnterTransition</a></format></para>
           <para>
@@ -738,9 +742,9 @@ protected void onCreate(Bundle savedInstanceState) {
       <Docs>
         <param name="o">Object: This value may be null.</param>
         <summary>Subclasses can not override equals().</summary>
-        <returns><see langword="true" /> if this object is the same as <paramref name="o" />; otherwise, <see langword="false" />.</returns>
+        <returns><see langword="true" /> if this instance and <paramref name="o" /> represent the same Java object; otherwise, <see langword="false" />.</returns>
         <remarks>
-          <para>Subclasses can not override equals().</para>
+          <para>Subclasses cannot override this method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#equals(java.lang.Object)" title="Reference documentation">Android reference for <code>android.app.Fragment.equals</code>.</a>
@@ -787,7 +791,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <value>the Transition to use to move Views out of the Scene when the Fragment
                     is being closed not due to popping the back stack.</value>
         <remarks>
-          <para>Returns the Transition that will be used to move Views out of the scene when the fragment is removed, hidden, or detached when not popping the back stack. The exiting Views will be those that are regular Views or ViewGroups that have ViewGroup.isTransitionGroup return true. Typical Transitions will extend Visibility as exiting is governed by changing visibility from View.VISIBLE to View.INVISIBLE. If transition is null, the views will remain unaffected.</para>
+          <para>Returns the transition used to move views out of the scene when the fragment is removed, hidden, or detached without popping the back stack. The exiting views are regular views or view groups whose <see cref="P:Android.Views.ViewGroup.TransitionGroup" /> property is true. Typical transitions animate the exiting views as they become invisible. If the transition is null, the views are not animated by an exit transition.</para>
           <para>Related XML Attributes:</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/app/Fragment#attr_android:fragmentExitTransition">android:fragmentExitTransition</a></format></para>
           <para>
@@ -825,9 +829,9 @@ protected void onCreate(Bundle savedInstanceState) {
       <Docs>
         <summary>Return the FragmentManager for interacting with fragments associated
             with this fragment's activity.</summary>
-        <value>The manager associated with this fragment; for a nested fragment, this is its parent's child-fragment manager.</value>
+        <value>The manager associated with this fragment, or <see langword="null" /> if it has no manager. For a nested fragment, this is its parent's child-fragment manager.</value>
         <remarks>
-          <para>Return the FragmentManager for interacting with fragments associated with this fragment's activity. Note that this will be non-null slightly before getActivity(), during the time from when the fragment is placed in a FragmentTransaction until it is committed and attached to its activity. If this Fragment is a child of another Fragment, the FragmentManager returned here will be the parent's getChildFragmentManager().</para>
+          <para>Return the FragmentManager for interacting with fragments associated with this fragment's activity. Note that this will be non-null slightly before <see cref="P:Android.App.Fragment.Activity" />, during the time from when the fragment is placed in a FragmentTransaction until it is committed and attached to its activity. If this Fragment is a child of another Fragment, the FragmentManager returned here will be the parent's <see cref="P:Android.App.Fragment.ChildFragmentManager" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#getFragmentManager()" title="Reference documentation">Android reference for <code>android.app.Fragment.getFragmentManager</code>.</a>
@@ -866,7 +870,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Subclasses can not override hashCode().</summary>
         <returns>a hash code value for this object.</returns>
         <remarks>
-          <para>Subclasses can not override hashCode().</para>
+          <para>Subclasses cannot override this method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#hashCode()" title="Reference documentation">Android reference for <code>android.app.Fragment.hashCode</code>.</a>
@@ -1161,7 +1165,7 @@ protected void onCreate(Bundle savedInstanceState) {
             argument Bundle.</summary>
         <returns>A newly instantiated Fragment.</returns>
         <remarks>
-          <para>Like instantiate(Context,String,Bundle) but with a null argument Bundle.</para>
+          <para>Like <see cref="M:Android.App.Fragment.Instantiate(Android.Content.Context,System.String,Android.OS.Bundle)" /> but with a null argument bundle.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#instantiate(android.content.Context,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.Fragment.instantiate</code>.</a>
@@ -1210,7 +1214,6 @@ protected void onCreate(Bundle savedInstanceState) {
         <returns>Returns a new fragment instance.</returns>
         <remarks>
           <para>Create a new instance of a Fragment with the given class name. This is the same as calling its empty constructor.</para>
-          <para>Throws: Fragment.InstantiationException If there is a failure in instantiating the given fragment class. This is a runtime exception; it is not normally expected to happen.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#instantiate(android.content.Context,%20java.lang.String,%20android.os.Bundle)" title="Reference documentation">Android reference for <code>android.app.Fragment.instantiate</code>.</a>
@@ -1219,6 +1222,7 @@ protected void onCreate(Bundle savedInstanceState) {
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 11" />
+        <exception cref="T:Android.App.Fragment.InstantiationException">If there is a failure in instantiating the given fragment class. This is a runtime exception; it is not normally expected to happen.</exception>
       </Docs>
     </Member>
     <Member MemberName="IsAdded">
@@ -1245,10 +1249,10 @@ protected void onCreate(Bundle savedInstanceState) {
         <ReturnType>System.Boolean</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Return true if the fragment is currently added to its activity.</summary>
+        <summary>Gets whether the fragment has a host and is marked as added.</summary>
         <value><see langword="true" /> when the fragment has a host and is marked as added; otherwise, <see langword="false" />.</value>
         <remarks>
-          <para>Return true if the fragment is currently added to its activity.</para>
+          <para>Returns true when the fragment has a host and is marked as added.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#isAdded()" title="Reference documentation">Android reference for <code>android.app.Fragment.isAdded</code>.</a>
@@ -1286,7 +1290,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Return true if the fragment has been explicitly detached from the UI.</summary>
         <value><see langword="true" /> when the fragment is marked as explicitly detached; otherwise, <see langword="false" />.</value>
         <remarks>
-          <para>Return true if the fragment has been explicitly detached from the UI. That is, FragmentTransaction.detach(Fragment) has been used on it.</para>
+          <para>Returns true if the fragment has been explicitly detached from the UI with <see cref="M:Android.App.FragmentTransaction.Detach(Android.App.Fragment)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#isDetached()" title="Reference documentation">Android reference for <code>android.app.Fragment.isDetached</code>.</a>
@@ -1324,7 +1328,8 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Return true if the fragment has been hidden.</summary>
         <value>The fragment's own hidden-state flag, independent of its other lifecycle states.</value>
         <remarks>
-          <para>Return true if the fragment has been hidden. By default fragments are shown. You can find out about changes to this state with onHiddenChanged(boolean). Note that the hidden state is orthogonal to other states -- that is, to be visible to the user, a fragment must be both started and not hidden.</para>
+          <para>Return true if the fragment has been hidden. By default fragments are shown. You can find out about changes to this state with <see cref="M:Android.App.Fragment.OnHiddenChanged(System.Boolean)" />. The hidden state is independent of other states.</para>
+          <para><see cref="P:Android.App.Fragment.IsVisible" /> checks the fragment's added and hidden states and its view, but does not check the lifecycle state.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#isHidden()" title="Reference documentation">Android reference for <code>android.app.Fragment.isHidden</code>.</a>
@@ -1359,11 +1364,10 @@ protected void onCreate(Bundle savedInstanceState) {
         <ReturnType>System.Boolean</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Return true if the layout is included as part of an activity view
-            hierarchy via the &lt;fragment&gt; tag.</summary>
+        <summary>Gets whether the fragment is marked as included in the current layout.</summary>
         <value><see langword="true" /> when the fragment is marked as included in the current layout; otherwise, <see langword="false" />.</value>
         <remarks>
-          <para>Return true if the layout is included as part of an activity view hierarchy via the &lt;fragment&gt; tag. This will always be true when fragments are created through the &lt;fragment&gt; tag, except in the case where an old fragment is restored from a previous state and it does not appear in the layout of the current state.</para>
+          <para>Returns true when the fragment is marked as included through a &lt;fragment&gt; element in the current layout. A fragment restored from a previous state can return false if it does not appear in the current layout.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#isInLayout()" title="Reference documentation">Android reference for <code>android.app.Fragment.isInLayout</code>.</a>
@@ -1398,11 +1402,10 @@ protected void onCreate(Bundle savedInstanceState) {
         <ReturnType>System.Boolean</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Return true if this fragment is currently being removed from its
-            activity.</summary>
+        <summary>Gets whether the fragment is marked for removal.</summary>
         <value><see langword="true" /> while the fragment is marked for removal from its host; otherwise, <see langword="false" />.</value>
         <remarks>
-          <para>Return true if this fragment is currently being removed from its activity. This is not whether its activity is finishing, but rather whether it is in the process of being removed from its activity.</para>
+          <para>Returns the fragment's removal flag. This flag does not indicate whether its activity is finishing.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#isRemoving()" title="Reference documentation">Android reference for <code>android.app.Fragment.isRemoving</code>.</a>
@@ -1440,7 +1443,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Return true if the fragment is in the resumed state.</summary>
         <value><see langword="true" /> when the fragment's lifecycle state is at least the resumed state; otherwise, <see langword="false" />.</value>
         <remarks>
-          <para>Return true if the fragment is in the resumed state. This is true for the duration of onResume() and onPause() as well.</para>
+          <para>Returns true while the fragment is in the resumed state, including during <see cref="M:Android.App.Fragment.OnResume" />. The fragment leaves that state before <see cref="M:Android.App.Fragment.OnPause" /> is called.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#isResumed()" title="Reference documentation">Android reference for <code>android.app.Fragment.isResumed</code>.</a>
@@ -1479,11 +1482,10 @@ protected void onCreate(Bundle savedInstanceState) {
         <ReturnType>System.Boolean</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Returns true if this fragment is added and its state has already been saved
-            by its host.</summary>
-        <value>true if this fragment's state has already been saved by its host</value>
+        <summary>Gets whether the fragment manager has saved its state.</summary>
+        <value><see langword="true" /> if the fragment has a manager and that manager has saved its state; otherwise, <see langword="false" />.</value>
         <remarks>
-          <para>Returns true if this fragment is added and its state has already been saved by its host. Any operations that would change saved state should not be performed if this method returns true, and some operations such as setArguments(Bundle) will fail.</para>
+          <para>Returns whether the fragment manager has saved its state, or false if this fragment has no manager. Avoid operations that change saved state while this property is true. For example, changing <see cref="P:Android.App.Fragment.Arguments" /> fails if the fragment is already active.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#isStateSaved()" title="Reference documentation">Android reference for <code>android.app.Fragment.isStateSaved</code>.</a>
@@ -1520,7 +1522,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Return true if the fragment is currently visible to the user.</summary>
         <value><see langword="true" /> when the fragment is added, is not hidden, and has a view marked visible with a non-null window token; otherwise, <see langword="false" />.</value>
         <remarks>
-          <para>Return true if the fragment is currently visible to the user. This means it: (1) has been added, (2) has its view attached to the window, and (3) is not hidden.</para>
+          <para>Returns true if the fragment is added and not hidden, and its view has a window token and a visible state.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#isVisible()" title="Reference documentation">Android reference for <code>android.app.Fragment.isVisible</code>.</a>
@@ -1629,7 +1631,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Returns the cached LayoutInflater used to inflate Views of this Fragment.</summary>
         <value>The LayoutInflater used to inflate Views of this Fragment.</value>
         <remarks>
-          <para>Returns the cached LayoutInflater used to inflate Views of this Fragment. If onGetLayoutInflater(Bundle) has not been called onGetLayoutInflater(Bundle) will be called with a null argument and that value will be cached. The cached LayoutInflater will be replaced immediately prior to onCreateView(LayoutInflater,ViewGroup,Bundle) and cleared immediately after onDetach().</para>
+          <para>Returns the cached layout inflater used to inflate this fragment's views. If no inflater is cached, <see cref="M:Android.App.Fragment.OnGetLayoutInflater(Android.OS.Bundle)" /> is called with a null argument and its result is cached. The cached inflater is replaced immediately before <see cref="M:Android.App.Fragment.OnCreateView(Android.Views.LayoutInflater,Android.Views.ViewGroup,Android.OS.Bundle)" /> and cleared immediately after <see cref="M:Android.App.Fragment.OnDetach" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#getLayoutInflater()" title="Reference documentation">Android reference for <code>android.app.Fragment.getLayoutInflater</code>.</a>
@@ -1707,10 +1709,9 @@ protected void onCreate(Bundle savedInstanceState) {
       <Docs>
         <param name="savedInstanceState">If the fragment is being re-created from
             a previous saved state, this is the state.</param>
-        <summary>Called when the fragment's activity has been created and this
-            fragment's view hierarchy instantiated.</summary>
+        <summary>Called after the fragment's activity is created and the fragment's view, if any, is created.</summary>
         <remarks>
-          <para>Called when the fragment's activity has been created and this fragment's view hierarchy instantiated. It can be used to do final initialization once these pieces are in place, such as retrieving views or restoring state. It is also useful for fragments that use setRetainInstance(boolean) to retain their instance, as this callback tells the fragment when it is fully associated with the new activity instance. This is called after onCreateView(LayoutInflater, ViewGroup, Bundle) and before onViewStateRestored(Bundle). If you override this method you must call through to the superclass implementation.</para>
+          <para>Called after the fragment's activity is created and the fragment's view, if any, is created. It can be used to do final initialization once these pieces are in place, such as retrieving views or restoring state. It is also useful for fragments that use <see cref="P:Android.App.Fragment.RetainInstance" /> to retain their instance, as this callback tells the fragment when it is fully associated with the new activity instance. This is called after <see cref="M:Android.App.Fragment.OnCreateView(Android.Views.LayoutInflater,Android.Views.ViewGroup,Android.OS.Bundle)" /> and, if there is a view, before <see cref="M:Android.App.Fragment.OnViewStateRestored(Android.OS.Bundle)" />. If you override this method you must call through to the superclass implementation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onActivityCreated(android.os.Bundle)" title="Reference documentation">Android reference for <code>android.app.Fragment.onActivityCreated</code>.</a>
@@ -1767,7 +1768,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Receive the result from a previous call to
             <c>#startActivityForResult(Intent, int)</c>.</summary>
         <remarks>
-          <para>Receive the result from a previous call to startActivityForResult(Intent,int). This follows the related Activity API as described there in Activity.onActivityResult(int,int,Intent).</para>
+          <para>Receives the result from a previous call to <see cref="M:Android.App.Fragment.StartActivityForResult(Android.Content.Intent,System.Int32)" />. See <see cref="M:Android.App.Activity.OnActivityResult(System.Int32,Android.App.Result,Android.Content.Intent)" /> for the related activity callback.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onActivityResult(int,%20int,%20android.content.Intent)" title="Reference documentation">Android reference for <code>android.app.Fragment.onActivityResult</code>.</a>
@@ -1806,9 +1807,9 @@ protected void onCreate(Bundle savedInstanceState) {
       </Parameters>
       <Docs>
         <param name="activity">Activity</param>
-        <summary>This method was deprecated in API level 23.</summary>
+        <summary>This method was deprecated in API level 23. On Android 6.0 and later, override <see cref="M:Android.App.Fragment.OnAttach(Android.Content.Context)" /> instead.</summary>
         <remarks>
-          <para>This method was deprecated in API level 23. Use onAttach(Context) instead.</para>
+          <para>This method was deprecated in API level 23. On Android 6.0 and later, use <see cref="M:Android.App.Fragment.OnAttach(Android.Content.Context)" /> instead. Android 5.0 and 5.1 call this overload.</para>
           <para>If you override this method you must call through to the superclass implementation.</para>
           <para>
             <format type="text/html">
@@ -1854,7 +1855,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <param name="context">Context</param>
         <summary>Called when a fragment is first attached to its context.</summary>
         <remarks>
-          <para>Called when a fragment is first attached to its context. onCreate(Bundle) will be called after this. If you override this method you must call through to the superclass implementation.</para>
+          <para>Called when a fragment is first attached to its context. <see cref="M:Android.App.Fragment.OnCreate(Android.OS.Bundle)" /> follows if the fragment has not already been created. It is not called again for a retained instance. If you override this method you must call through to the superclass implementation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onAttach(android.content.Context)" title="Reference documentation">Android reference for <code>android.app.Fragment.onAttach</code>.</a>
@@ -1898,7 +1899,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <param name="childFragment">child fragment being attached</param>
         <summary>Called when a fragment is attached as a child of this fragment.</summary>
         <remarks>
-          <para>Called when a fragment is attached as a child of this fragment. This is called after the attached fragment's onAttach and before the attached fragment's onCreate if the fragment has not yet had a previous call to onCreate.</para>
+          <para>Called when a fragment is attached as a child of this fragment. This is called after the child's <see cref="M:Android.App.Fragment.OnAttach(Android.Content.Context)" /> and, if the child has not yet been created, before its <see cref="M:Android.App.Fragment.OnCreate(Android.OS.Bundle)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onAttachFragment(android.app.Fragment)" title="Reference documentation">Android reference for <code>android.app.Fragment.onAttachFragment</code>.</a>
@@ -1941,7 +1942,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <param name="newConfig">Configuration: The new device configuration. This value cannot be null.</param>
         <summary>Called by the system when the device configuration changes while your component is running.</summary>
         <remarks>
-          <para>Called by the system when the device configuration changes while your component is running. Note that, unlike activities, other components are never restarted when a configuration changes: they must always deal with the results of the change, such as by re-retrieving resources. At the time that this function has been called, your Resources object will have been updated to return resource values matching the new configuration. For more information, read Handling Runtime Changes. If you override this method you must call through to the superclass implementation.</para>
+          <para>Called when a configuration change is dispatched to this fragment. The fragment's resources have been updated for the new configuration. If you override this method, you must call through to the superclass implementation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onConfigurationChanged(android.content.res.Configuration)" title="Reference documentation">Android reference for <code>android.app.Fragment.onConfigurationChanged</code>.</a>
@@ -1984,7 +1985,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <returns>boolean Return false to allow normal context menu processing to
                     proceed, true to consume it here.</returns>
         <remarks>
-          <para>This hook is called whenever an item in a context menu is selected. The default implementation simply returns false to have the normal processing happen (calling the item's Runnable or sending a message to its Handler as appropriate). You can use this method for any items for which you would like to do processing without those other facilities. Use MenuItem.getMenuInfo() to get extra information set by the View that added this menu item. Derived classes should call through to the base class for it to perform the default menu handling.</para>
+          <para>This hook is called whenever an item in a context menu is selected. The default implementation returns false to allow normal processing, such as calling the item's Runnable or sending a message to its Handler. You can use this method for items that need other processing. Use <see cref="P:Android.Views.IMenuItem.MenuInfo" /> to get extra information set by the view that added the item. Derived classes should call the base class for the default menu handling.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onContextItemSelected(android.view.MenuItem)" title="Reference documentation">Android reference for <code>android.app.Fragment.onContextItemSelected</code>.</a>
@@ -2026,7 +2027,8 @@ protected void onCreate(Bundle savedInstanceState) {
             a previous saved state, this is the state.</param>
         <summary>Called to do initial creation of a fragment.</summary>
         <remarks>
-          <para>Called to do initial creation of a fragment. This is called after onAttach(Activity) and before onCreateView(LayoutInflater,ViewGroup,Bundle), but is not called if the fragment instance is retained across Activity re-creation (see setRetainInstance(boolean)). Note that this can be called while the fragment's activity is still in the process of being created. As such, you can not rely on things like the activity's content view hierarchy being initialized at this point. If you want to do work once the activity itself is created, see onActivityCreated(Bundle). If your app's targetSdkVersion is Build.VERSION_CODES.M or lower, child fragments being restored from the savedInstanceState are restored after onCreate returns. When targeting Build.VERSION_CODES.N or above and running on an N or newer platform version they are restored by Fragment.onCreate.</para>
+          <para>Called for initial creation of a fragment, after attachment and before <see cref="M:Android.App.Fragment.OnCreateView(Android.Views.LayoutInflater,Android.Views.ViewGroup,Android.OS.Bundle)" />. It is not called again for an instance retained across activity recreation; see <see cref="P:Android.App.Fragment.RetainInstance" />. The activity can still be in the process of being created, so its content view hierarchy might not be initialized. For work after the activity is created, see <see cref="M:Android.App.Fragment.OnActivityCreated(Android.OS.Bundle)" />.</para>
+          <para>On Android 5.0 through Android 6.0, child fragments are restored from <paramref name="savedInstanceState" /> after this method returns. On Android 7.0 and later, this also applies to apps targeting API level 23 or lower; for apps targeting API level 24 or higher, the base implementation restores them during this method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onCreate(android.os.Bundle)" title="Reference documentation">Android reference for <code>android.app.Fragment.onCreate</code>.</a>
@@ -2127,7 +2129,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <param name="menuInfo">ContextMenu.ContextMenuInfo: Extra information about the item for which the context menu should be shown. This information will vary depending on the class of v.</param>
         <summary>Called when a context menu for the view is about to be shown.</summary>
         <remarks>
-          <para>Called when a context menu for the view is about to be shown. Unlike onCreateOptionsMenu(Menu, MenuInflater), this will be called every time the context menu is about to be shown and should be populated for the view (or item inside the view for AdapterView subclasses, this can be found in the menuInfo)). Use onContextItemSelected(android.view.MenuItem) to know when an item has been selected. The default implementation calls up to Activity.onCreateContextMenu, though you can not call this implementation if you don't want that behavior. It is not safe to hold onto the context menu after this method returns. Called when the context menu for this view is being built. It is not safe to hold onto the menu after this method returns.</para>
+          <para>Called each time a context menu for the view is about to be shown. Unlike <see cref="M:Android.App.Fragment.OnCreateOptionsMenu(Android.Views.IMenu,Android.Views.MenuInflater)" />, this method should populate the menu for the view or its item. For an adapter view, <paramref name="menuInfo" /> identifies the item. Use <see cref="M:Android.App.Fragment.OnContextItemSelected(Android.Views.IMenuItem)" /> to handle selection. The default implementation calls <see cref="M:Android.App.Activity.OnCreateContextMenu(Android.Views.IContextMenu,Android.Views.View,Android.Views.IContextMenuContextMenuInfo)" />; omit the base call if that behavior is not wanted. Do not retain the menu after this method returns.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onCreateContextMenu(android.view.ContextMenu,%20android.view.View,%20android.view.ContextMenu.ContextMenuInfo)" title="Reference documentation">Android reference for <code>android.app.Fragment.onCreateContextMenu</code>.</a>
@@ -2170,7 +2172,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <param name="menu">The options menu in which you place your items.</param>
         <summary>Initialize the contents of the Activity's standard options menu.</summary>
         <remarks>
-          <para>Initialize the contents of the Activity's standard options menu. You should place your menu items in to menu. For this method to be called, you must have first called setHasOptionsMenu(boolean). See Activity.onCreateOptionsMenu for more information.</para>
+          <para>Initializes the activity's standard options menu. Add menu items to <paramref name="menu" />. For this method to be called, first call <see cref="M:Android.App.Fragment.SetHasOptionsMenu(System.Boolean)" /> with <see langword="true" />. The fragment must not be hidden, and its menu must be visible. See <see cref="M:Android.App.Activity.OnCreateOptionsMenu(Android.Views.IMenu)" /> for more information.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onCreateOptionsMenu(android.view.Menu,%20android.view.MenuInflater)" title="Reference documentation">Android reference for <code>android.app.Fragment.onCreateOptionsMenu</code>.</a>
@@ -2223,7 +2225,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Called to have the fragment instantiate its user interface view.</summary>
         <returns>Return the View for the fragment's UI, or null.</returns>
         <remarks>
-          <para>Called to have the fragment instantiate its user interface view. This is optional, and non-graphical fragments can return null (which is the default implementation). This will be called between onCreate(Bundle) and onActivityCreated(Bundle). If you return a View from here, you will later be called in onDestroyView() when the view is being released.</para>
+          <para>Called to create the fragment's user interface view. This is optional; the default implementation returns null. It is called after initial creation and before <see cref="M:Android.App.Fragment.OnActivityCreated(Android.OS.Bundle)" />. A retained instance can recreate its view without another <see cref="M:Android.App.Fragment.OnCreate(Android.OS.Bundle)" /> call. If this method returns a view, <see cref="M:Android.App.Fragment.OnDestroyView" /> is called when the view is released.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onCreateView(android.view.LayoutInflater,%20android.view.ViewGroup,%20android.os.Bundle)" title="Reference documentation">Android reference for <code>android.app.Fragment.onCreateView</code>.</a>
@@ -2261,7 +2263,7 @@ protected void onCreate(Bundle savedInstanceState) {
       <Docs>
         <summary>Called when the fragment is no longer in use.</summary>
         <remarks>
-          <para>Called when the fragment is no longer in use. This is called after onStop() and before onDetach(). If you override this method you must call through to the superclass implementation.</para>
+          <para>Called when the fragment is no longer in use. If the fragment was started, this follows <see cref="M:Android.App.Fragment.OnStop" />. It precedes <see cref="M:Android.App.Fragment.OnDetach" />. If you override this method, call the base implementation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onDestroy()" title="Reference documentation">Android reference for <code>android.app.Fragment.onDestroy</code>.</a>
@@ -2300,7 +2302,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Called when this fragment's option menu items are no longer being
             included in the overall options menu.</summary>
         <remarks>
-          <para>Called when this fragment's option menu items are no longer being included in the overall options menu. Receiving this call means that the menu needed to be rebuilt, but this fragment's items were not included in the newly built menu (its onCreateOptionsMenu(Menu,MenuInflater) was not called).</para>
+          <para>Called when this fragment's options menu items are no longer included in the overall options menu. The menu was rebuilt without calling this fragment's <see cref="M:Android.App.Fragment.OnCreateOptionsMenu(Android.Views.IMenu,Android.Views.MenuInflater)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onDestroyOptionsMenu()" title="Reference documentation">Android reference for <code>android.app.Fragment.onDestroyOptionsMenu</code>.</a>
@@ -2336,10 +2338,9 @@ protected void onCreate(Bundle savedInstanceState) {
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Called when the view previously created by <c>#onCreateView</c> has
-            been detached from the fragment.</summary>
+        <summary>Called when the fragment's view is being released.</summary>
         <remarks>
-          <para>Called when the view previously created by onCreateView(LayoutInflater, ViewGroup, Bundle) has been detached from the fragment. The next time the fragment needs to be displayed, a new view will be created. This is called after onStop() and before onDestroy(). It is called regardless of whether onCreateView(LayoutInflater, ViewGroup, Bundle) returned a non-null view. Internally it is called after the view's state has been saved but before it has been removed from its parent. If you override this method you must call through to the superclass implementation.</para>
+          <para>Called when the fragment's view is being released. The next time the fragment needs a view, <see cref="M:Android.App.Fragment.OnCreateView(Android.Views.LayoutInflater,Android.Views.ViewGroup,Android.OS.Bundle)" /> is called again. If the fragment was started, this callback follows <see cref="M:Android.App.Fragment.OnStop" />. It precedes <see cref="M:Android.App.Fragment.OnDestroy" /> when that callback occurs, and is called even if <c>OnCreateView</c> returned null. If the view state is saved, that occurs before this callback; removal from its parent occurs afterward. If you override this method, call the base implementation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onDestroyView()" title="Reference documentation">Android reference for <code>android.app.Fragment.onDestroyView</code>.</a>
@@ -2375,9 +2376,9 @@ protected void onCreate(Bundle savedInstanceState) {
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Called when the fragment is no longer attached to its activity.</summary>
+        <summary>Called when the fragment is being detached from its host.</summary>
         <remarks>
-          <para>Called when the fragment is no longer attached to its activity. This is called after onDestroy(), except in the cases where the fragment instance is retained across Activity re-creation (see setRetainInstance(boolean)), in which case it is called after onStop(). If you override this method you must call through to the superclass implementation.</para>
+          <para>Called when the fragment is being detached from its host. This is called after <see cref="M:Android.App.Fragment.OnDestroy" />, except when the fragment instance is retained across activity recreation; see <see cref="P:Android.App.Fragment.RetainInstance" />. If you override this method, call the base implementation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onDetach()" title="Reference documentation">Android reference for <code>android.app.Fragment.onDetach</code>.</a>
@@ -2464,7 +2465,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Called when the hidden state (as returned by <c>#isHidden()</c> of
             the fragment has changed.</summary>
         <remarks>
-          <para>Called when the hidden state (as returned by isHidden() of the fragment has changed. Fragments start out not hidden; this will be called whenever the fragment changes state from that.</para>
+          <para>Called when the fragment's hidden state, returned by <see cref="P:Android.App.Fragment.IsHidden" />, changes. Fragments start out not hidden.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onHiddenChanged(boolean)" title="Reference documentation">Android reference for <code>android.app.Fragment.onHiddenChanged</code>.</a>
@@ -2505,9 +2506,9 @@ protected void onCreate(Bundle savedInstanceState) {
       <Docs>
         <param name="attrs">AttributeSet</param>
         <param name="savedInstanceState">Bundle</param>
-        <summary>This method was deprecated in API level 15.</summary>
+        <summary>This overload is deprecated. Override an overload that accepts a host instead.</summary>
         <remarks>
-          <para>This method was deprecated in API level 15. Use onInflate(Context,AttributeSet,Bundle) instead.</para>
+          <para>This overload is deprecated. On Android 6.0 and later, use <see cref="M:Android.App.Fragment.OnInflate(Android.Content.Context,Android.Util.IAttributeSet,Android.OS.Bundle)" /> instead. On Android 5.0 and 5.1, use <see cref="M:Android.App.Fragment.OnInflate(Android.App.Activity,Android.Util.IAttributeSet,Android.OS.Bundle)" />.</para>
           <para>If you override this method you must call through to the superclass implementation.</para>
           <para>
             <format type="text/html">
@@ -2551,9 +2552,9 @@ protected void onCreate(Bundle savedInstanceState) {
         <param name="activity">Activity</param>
         <param name="attrs">AttributeSet</param>
         <param name="savedInstanceState">Bundle</param>
-        <summary>This method was deprecated in API level 23.</summary>
+        <summary>This method was deprecated in API level 23. On Android 6.0 and later, override <see cref="M:Android.App.Fragment.OnInflate(Android.Content.Context,Android.Util.IAttributeSet,Android.OS.Bundle)" /> instead.</summary>
         <remarks>
-          <para>This method was deprecated in API level 23. Use onInflate(Context,AttributeSet,Bundle) instead.</para>
+          <para>This method was deprecated in API level 23. On Android 6.0 and later, use <see cref="M:Android.App.Fragment.OnInflate(Android.Content.Context,Android.Util.IAttributeSet,Android.OS.Bundle)" /> instead. Android 5.0 and 5.1 call this overload.</para>
           <para>If you override this method you must call through to the superclass implementation.</para>
           <para>
             <format type="text/html">
@@ -2606,7 +2607,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Called when a fragment is being created as part of a view layout
             inflation, typically from setting the content view of an activity.</summary>
         <remarks>
-          <para>Called when a fragment is being created as part of a view layout inflation, typically from setting the content view of an activity. This may be called immediately after the fragment is created from a tag in a layout file. Note this is before the fragment's onAttach(Activity) has been called; all you should do here is parse the attributes and save them away. This is called every time the fragment is inflated, even if it is being inflated into a new instance with saved state. It typically makes sense to re-parse the parameters each time, to allow them to change with different configurations.</para>
+          <para>Called when a fragment is being created as part of a view layout inflation, typically from setting the content view of an activity. This may be called immediately after the fragment is created from a tag in a layout file. This is before the fragment's <see cref="M:Android.App.Fragment.OnAttach(Android.Content.Context)" /> has been called; parse the attributes and save them here. It is called for a new instance, including one created from saved state, but not when an existing instance is retained. Re-parse the parameters when this method is called to allow them to change with different configurations.</para>
           <para>Here is a typical implementation of a fragment that can take parameters both through attributes supplied here as well from getArguments():</para>
           <code lang="text/java">public static class MyFragment extends Fragment {
     CharSequence mLabel;
@@ -2627,11 +2628,11 @@ protected void onCreate(Bundle savedInstanceState) {
      * Parse attributes during inflation from a view hierarchy into the
      * arguments we handle.
      */
-    @Override public void onInflate(Activity activity, AttributeSet attrs,
+    @Override public void onInflate(Context context, AttributeSet attrs,
             Bundle savedInstanceState) {
-        super.onInflate(activity, attrs, savedInstanceState);
+        super.onInflate(context, attrs, savedInstanceState);
 
-        TypedArray a = activity.obtainStyledAttributes(attrs,
+        TypedArray a = context.obtainStyledAttributes(attrs,
                 R.styleable.FragmentArguments);
         mLabel = a.getText(R.styleable.FragmentArguments_android_label);
         a.recycle();
@@ -2770,8 +2771,8 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Called when the Fragment's activity changes from fullscreen mode to multi-window mode and
             visa-versa.</summary>
         <remarks>
-          <para>This method was deprecated in API level 26. Use onMultiWindowModeChanged(boolean,Configuration) instead.</para>
-          <para>Called when the Fragment's activity changes from fullscreen mode to multi-window mode and visa-versa. This is generally tied to Activity.onMultiWindowModeChanged of the containing Activity.</para>
+          <para>This method was deprecated in API level 26. Use <see cref="M:Android.App.Fragment.OnMultiWindowModeChanged(System.Boolean,Android.Content.Res.Configuration)" /> instead.</para>
+          <para>Called when the fragment's activity enters or leaves multi-window mode. This is generally tied to <see cref="M:Android.App.Activity.OnMultiWindowModeChanged(System.Boolean)" /> of the containing activity.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onMultiWindowModeChanged(boolean)" title="Reference documentation">Android reference for <code>android.app.Fragment.onMultiWindowModeChanged</code>.</a>
@@ -2819,7 +2820,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Called when the Fragment's activity changes from fullscreen mode to multi-window mode and
             visa-versa.</summary>
         <remarks>
-          <para>Called when the Fragment's activity changes from fullscreen mode to multi-window mode and visa-versa. This is generally tied to Activity.onMultiWindowModeChanged of the containing Activity. This method provides the same configuration that will be sent in the following onConfigurationChanged(Configuration) call after the activity enters this mode.</para>
+          <para>Called when the fragment's activity enters or leaves multi-window mode. This is generally tied to <see cref="M:Android.App.Activity.OnMultiWindowModeChanged(System.Boolean,Android.Content.Res.Configuration)" /> of the containing activity. If <see cref="M:Android.App.Fragment.OnConfigurationChanged(Android.Content.Res.Configuration)" /> follows, it receives the same configuration.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onMultiWindowModeChanged(boolean,%20android.content.res.Configuration)" title="Reference documentation">Android reference for <code>android.app.Fragment.onMultiWindowModeChanged</code>.</a>
@@ -2987,8 +2988,8 @@ protected void onCreate(Bundle savedInstanceState) {
         <param name="isInPictureInPictureMode">True if the activity is in picture-in-picture mode.</param>
         <summary>Called by the system when the activity changes to and from picture-in-picture mode.</summary>
         <remarks>
-          <para>This method was deprecated in API level 26. Use onPictureInPictureModeChanged(boolean,Configuration) instead.</para>
-          <para>Called by the system when the activity changes to and from picture-in-picture mode. This is generally tied to Activity.onPictureInPictureModeChanged of the containing Activity.</para>
+          <para>This method was deprecated in API level 26. Use <see cref="M:Android.App.Fragment.OnPictureInPictureModeChanged(System.Boolean,Android.Content.Res.Configuration)" /> instead.</para>
+          <para>Called by the system when the activity changes to and from picture-in-picture mode. This is generally tied to <see cref="M:Android.App.Activity.OnPictureInPictureModeChanged(System.Boolean)" /> of the containing activity.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onPictureInPictureModeChanged(boolean)" title="Reference documentation">Android reference for <code>android.app.Fragment.onPictureInPictureModeChanged</code>.</a>
@@ -3035,7 +3036,7 @@ protected void onCreate(Bundle savedInstanceState) {
                              <c>isInPictureInPictureMode</c>.</param>
         <summary>Called by the system when the activity changes to and from picture-in-picture mode.</summary>
         <remarks>
-          <para>Called by the system when the activity changes to and from picture-in-picture mode. This is generally tied to Activity.onPictureInPictureModeChanged of the containing Activity. This method provides the same configuration that will be sent in the following onConfigurationChanged(Configuration) call after the activity enters this mode.</para>
+          <para>Called by the system when the activity changes to and from picture-in-picture mode. This is generally tied to <see cref="M:Android.App.Activity.OnPictureInPictureModeChanged(System.Boolean,Android.Content.Res.Configuration)" /> of the containing activity. If <see cref="M:Android.App.Fragment.OnConfigurationChanged(Android.Content.Res.Configuration)" /> follows, it receives the same configuration.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onPictureInPictureModeChanged(boolean,%20android.content.res.Configuration)" title="Reference documentation">Android reference for <code>android.app.Fragment.onPictureInPictureModeChanged</code>.</a>
@@ -3139,7 +3140,7 @@ protected void onCreate(Bundle savedInstanceState) {
                 or <c>android.content.pm.PackageManager#PERMISSION_DENIED</c>. Never null.</param>
         <summary>Callback for the result from requesting permissions.</summary>
         <remarks>
-          <para>Callback for the result from requesting permissions. This method is invoked for every call on requestPermissions(String[],int). Note: It is possible that the permissions request interaction with the user is interrupted. In this case you will receive empty permissions and results arrays which should be treated as a cancellation.</para>
+          <para>Callback for the result of a permission request. The host handles the request; the default <see cref="T:Android.App.FragmentHostCallback" /> does not implement permission requests. If the permission request is interrupted, the permissions and results arrays can be empty, which should be treated as a cancellation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onRequestPermissionsResult(int,%20java.lang.String[],%20int[])" title="Reference documentation">Android reference for <code>android.app.Fragment.onRequestPermissionsResult</code>.</a>
@@ -3174,9 +3175,9 @@ protected void onCreate(Bundle savedInstanceState) {
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Called when the fragment is visible to the user and actively running.</summary>
+        <summary>Called when the fragment enters the resumed state.</summary>
         <remarks>
-          <para>Called when the fragment is visible to the user and actively running. This is generally tied to Activity.onResume of the containing Activity's lifecycle. If you override this method you must call through to the superclass implementation.</para>
+          <para>Called when the fragment enters the resumed state. This is generally tied to <see cref="M:Android.App.Activity.OnResume" /> of the containing activity. A resumed fragment can still be hidden or have no view. If you override this method, call the base implementation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onResume()" title="Reference documentation">Android reference for <code>android.app.Fragment.onResume</code>.</a>
@@ -3219,7 +3220,7 @@ protected void onCreate(Bundle savedInstanceState) {
             can later be reconstructed in a new instance of its process is
             restarted.</summary>
         <remarks>
-          <para>Called to ask the fragment to save its current dynamic state, so it can later be reconstructed in a new instance of its process is restarted. If a new instance of the fragment later needs to be created, the data you place in the Bundle here will be available in the Bundle given to onCreate(Bundle), onCreateView(LayoutInflater,ViewGroup,Bundle), and onActivityCreated(Bundle). This corresponds to Activity.onSaveInstanceState(Bundle) and most of the discussion there applies here as well. Note however: this method may be called at any time before onDestroy(). There are many situations where a fragment may be mostly torn down (such as when placed on the back stack with no UI showing), but its state will not be saved until its owning activity actually needs to save its state.</para>
+          <para>Called to ask the fragment to save its current dynamic state so it can be reconstructed if its process is restarted. The saved data is provided to <see cref="M:Android.App.Fragment.OnCreate(Android.OS.Bundle)" />, <see cref="M:Android.App.Fragment.OnCreateView(Android.Views.LayoutInflater,Android.Views.ViewGroup,Android.OS.Bundle)" />, and <see cref="M:Android.App.Fragment.OnActivityCreated(Android.OS.Bundle)" /> when a new instance is created. This corresponds to <see cref="M:Android.App.Activity.OnSaveInstanceState(Android.OS.Bundle)" />. This method can be called at any time before <see cref="M:Android.App.Fragment.OnDestroy" />; for example, a fragment on the back stack may have no UI but its state may not be saved until its host needs to save state.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onSaveInstanceState(android.os.Bundle)" title="Reference documentation">Android reference for <code>android.app.Fragment.onSaveInstanceState</code>.</a>
@@ -3255,9 +3256,9 @@ protected void onCreate(Bundle savedInstanceState) {
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Called when the Fragment is visible to the user.</summary>
+        <summary>Called when the fragment enters the started state.</summary>
         <remarks>
-          <para>Called when the Fragment is visible to the user. This is generally tied to Activity.onStart of the containing Activity's lifecycle. If you override this method you must call through to the superclass implementation.</para>
+          <para>Called when the fragment enters the started state. This is generally tied to <see cref="M:Android.App.Activity.OnStart" /> of the containing activity. A started fragment can still be hidden or have no view. If you override this method, call the base implementation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onStart()" title="Reference documentation">Android reference for <code>android.app.Fragment.onStart</code>.</a>
@@ -3391,7 +3392,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Called immediately after <c>#onCreateView(LayoutInflater, ViewGroup, Bundle)</c>
             has returned, but before any saved state has been restored in to the view.</summary>
         <remarks>
-          <para>Called immediately after onCreateView(LayoutInflater,ViewGroup,Bundle) has returned, but before any saved state has been restored in to the view. This gives subclasses a chance to initialize themselves once they know their view hierarchy has been completely created. The fragment's view hierarchy is not however attached to its parent at this point.</para>
+          <para>Called after <see cref="M:Android.App.Fragment.OnCreateView(Android.Views.LayoutInflater,Android.Views.ViewGroup,Android.OS.Bundle)" /> returns a view and before saved state is restored to it. This gives subclasses a chance to initialize the view hierarchy. The view can already be attached to its parent when this callback runs.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#onViewCreated(android.view.View,%20android.os.Bundle)" title="Reference documentation">Android reference for <code>android.app.Fragment.onViewCreated</code>.</a>
@@ -3470,7 +3471,7 @@ protected void onCreate(Bundle savedInstanceState) {
       </ReturnValue>
       <Docs>
         <summary>Returns the parent Fragment containing this Fragment.</summary>
-        <value>The parent fragment that contains this fragment, or <see langword="null" /> if this fragment is attached directly to an activity.</value>
+        <value>The parent fragment that contains this fragment, or <see langword="null" /> if it has no parent fragment.</value>
         <remarks>
           <para>Returns the parent Fragment containing this Fragment. If this Fragment is attached directly to an Activity, returns null.</para>
           <para>
@@ -3515,7 +3516,8 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Postpone the entering Fragment transition until <c>#startPostponedEnterTransition()</c>
             or <c>FragmentManager#executePendingTransactions()</c> has been called.</summary>
         <remarks>
-          <para>Postpone the entering Fragment transition until startPostponedEnterTransition() or FragmentManager.executePendingTransactions() has been called. This method gives the Fragment the ability to delay Fragment animations until all data is loaded. Until then, the added, shown, and attached Fragments will be INVISIBLE and removed, hidden, and detached Fragments won't be have their Views removed. The transaction runs when all postponed added Fragments in the transaction have called startPostponedEnterTransition(). This method should be called before being added to the FragmentTransaction or in onCreate(Bundle), onAttach(Context), or onCreateView(LayoutInflater,ViewGroup,Bundle)}. startPostponedEnterTransition() must be called to allow the Fragment to start the transitions. When a FragmentTransaction is started that may affect a postponed FragmentTransaction, based on which containers are in their operations, the postponed FragmentTransaction will have its start triggered. The early triggering may result in faulty or nonexistent animations in the postponed transaction. FragmentTransactions that operate only on independent containers will not interfere with each other's postponement. Calling postponeEnterTransition on Fragments with a null View will not postpone the transition. Likewise, postponement only works if FragmentTransaction optimizations are enabled.</para>
+          <para>Postpones the entering fragment transition until <see cref="M:Android.App.Fragment.StartPostponedEnterTransition" /> or <see cref="M:Android.App.FragmentManager.ExecutePendingTransactions" /> is called. Until then, added, shown, and attached fragments are invisible, and views of removed, hidden, and detached fragments are not removed. The transaction runs when all postponed added fragments in it have called <c>StartPostponedEnterTransition</c>.</para>
+          <para>Call this method before adding the fragment to the transaction, or in <see cref="M:Android.App.Fragment.OnAttach(Android.Content.Context)" />, <see cref="M:Android.App.Fragment.OnCreate(Android.OS.Bundle)" />, or <see cref="M:Android.App.Fragment.OnCreateView(Android.Views.LayoutInflater,Android.Views.ViewGroup,Android.OS.Bundle)" />. A later transaction that affects the same containers can start the postponed transaction early, which can cause incorrect or missing animations. Transactions on independent containers do not interfere. A fragment with no view cannot postpone its transition. The transaction must also permit reordering; see <see cref="M:Android.App.FragmentTransaction.SetReorderingAllowed(System.Boolean)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#postponeEnterTransition()" title="Reference documentation">Android reference for <code>android.app.Fragment.postponeEnterTransition</code>.</a>
@@ -3553,15 +3555,13 @@ protected void onCreate(Bundle savedInstanceState) {
         <ReturnType>Android.Transitions.Transition</ReturnType>
       </ReturnValue>
       <Docs>
-        <param name="transition">The Transition to use to move Views into the scene when reentering from a
-                              previously-started Activity.</param>
+        <param name="transition">The transition used to move views into the scene when the fragment reenters after the back stack is popped.</param>
         <summary>Returns the Transition that will be used to move Views in to the scene when returning due
             to popping a back stack. -or- Sets the Transition that will be used to move Views in to the scene when returning due
             to popping a back stack.</summary>
-        <value>the Transition to use to move Views into the scene when reentering from a
-                              previously-started Activity.</value>
+        <value>The transition used to move views into the scene when the fragment reenters after the back stack is popped.</value>
         <remarks>
-          <para>Returns the Transition that will be used to move Views in to the scene when returning due to popping a back stack. The entering Views will be those that are regular Views or ViewGroups that have ViewGroup.isTransitionGroup return true. Typical Transitions will extend Visibility as exiting is governed by changing visibility from View.VISIBLE to View.INVISIBLE. If transition is null, the views will remain unaffected. If nothing is set, the default will be to use the same transition as setExitTransition(android.transition.Transition).</para>
+          <para>Returns the transition used to move views into the scene when returning due to popping the back stack. The entering views are regular views or view groups whose <see cref="P:Android.Views.ViewGroup.TransitionGroup" /> property is true. Typical transitions animate the entering views as they become visible. If the transition is null, the views are not animated by a reenter transition. If nothing is set, the default is the value of <see cref="P:Android.App.Fragment.ExitTransition" />.</para>
           <para>Related XML Attributes:</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/app/Fragment#attr_android:fragmentReenterTransition">android:fragmentReenterTransition</a></format></para>
           <para>
@@ -3658,13 +3658,13 @@ protected void onCreate(Bundle savedInstanceState) {
                Should be &gt;= 0.</param>
         <summary>Requests permissions to be granted to this application.</summary>
         <remarks>
-          <para>Requests permissions to be granted to this application. These permissions must be requested in your manifest, they should not be granted to your app, and they should have protection level PROTECTION_DANGEROUS dangerous, regardless whether they are declared by the platform or a third-party app. Normal permissions PermissionInfo.PROTECTION_NORMAL are granted at install time if requested in the manifest. Signature permissions PermissionInfo.PROTECTION_SIGNATURE are granted at install time if requested in the manifest and the signature of your app matches the signature of the app declaring the permissions.</para>
-          <para>Call shouldShowRequestPermissionRationale(String) before calling this API to check if the system recommends to show a rationale UI before asking for a permission.</para>
-          <para>If your app does not have the requested permissions the user will be presented with UI for accepting them. After the user has accepted or rejected the requested permissions you will receive a callback on onRequestPermissionsResult(int,String[],int[]) reporting whether the permissions were granted or not.</para>
+          <para>Requests permissions for this application. For runtime permission prompts, request permissions declared in your manifest with the dangerous protection level. Normal permissions are granted at install time when requested in the manifest. Signature permissions are granted at install time when requested in the manifest and the app's signature matches the signature of the app declaring the permissions.</para>
+          <para>Call <see cref="M:Android.App.Fragment.ShouldShowRequestPermissionRationale(System.String)" /> to check whether the system recommends showing a rationale before requesting a permission.</para>
+          <para>The host handles the request. An activity host may present UI and deliver the result to <see cref="M:Android.App.Fragment.OnRequestPermissionsResult(System.Int32,System.String[],Android.Content.PM.Permission[])" />. The default <see cref="T:Android.App.FragmentHostCallback" /> does not implement permission requests.</para>
           <para>Note that requesting a permission does not guarantee it will be granted and your app should be able to run without having this permission.</para>
           <para>This method may start an activity allowing the user to choose which permissions to grant and which to reject. Hence, you should be prepared that your activity may be paused and resumed. Further, granting some permissions may require a restart of you application. In such a case, the system will recreate the activity stack before delivering the result to onRequestPermissionsResult(int,String[],int[]).</para>
-          <para>When checking whether you have a permission you should use android.content.Context.checkSelfPermission(String).</para>
-          <para>Calling this API for permissions already granted to your app would show UI to the user to decide whether the app can still hold these permissions. This can be useful if the way your app uses data guarded by the permissions changes significantly.</para>
+          <para>Use <see cref="M:Android.Content.Context.CheckSelfPermission(System.String)" /> to check whether a permission is granted.</para>
+          <para>Requesting an already granted permission does not always show a prompt.</para>
           <para>You cannot request a permission if your activity sets noHistory to true because in this case the activity would not receive result callbacks including onRequestPermissionsResult(int,String[],int[]).</para>
           <para>
             <format type="text/html">
@@ -3702,7 +3702,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Gets the resources associated with the fragment's host.</summary>
         <value>The resources obtained from the fragment host's context.</value>
         <remarks>
-          <para>Returns the resources associated with the fragment's host. Throws an <c>IllegalStateException</c> if the fragment is not attached.</para>
+          <para>Returns the resources associated with the fragment's host. Throws a <see cref="T:Java.Lang.IllegalStateException" /> if the fragment is not attached.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#getResources()" title="Reference documentation">Android reference for <code>android.app.Fragment.getResources</code>.</a>
@@ -3792,7 +3792,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <value>the Transition to use to move Views out of the Scene when the Fragment
                     is preparing to close.</value>
         <remarks>
-          <para>Returns the Transition that will be used to move Views out of the scene when the Fragment is preparing to be removed, hidden, or detached because of popping the back stack. The exiting Views will be those that are regular Views or ViewGroups that have ViewGroup.isTransitionGroup return true. Typical Transitions will extend Visibility as entering is governed by changing visibility from View.VISIBLE to View.INVISIBLE. If transition is null, entering Views will remain unaffected. If no return transition is set, the enter transition is used by default.</para>
+          <para>Returns the transition used to move views out of the scene when the fragment is removed, hidden, or detached because of popping the back stack. The exiting views are regular views or view groups whose <see cref="P:Android.Views.ViewGroup.TransitionGroup" /> property is true. Typical transitions animate the exiting views as they become invisible. If the transition is null, the views are not animated by a return transition. If no return transition is set, the enter transition is used by default.</para>
           <para>Related XML Attributes:</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/R.attr#fragmentReturnTransition">android:fragmentReturnTransition</a></format></para>
           <para>
@@ -3833,10 +3833,9 @@ protected void onCreate(Bundle savedInstanceState) {
       <Docs>
         <param name="callback">Used to manipulate the shared element transitions on this Fragment
                             when added not as a pop from the back stack.</param>
-        <summary>When custom transitions are used with Fragments, the enter transition callback
-            is called when this Fragment is attached or detached when not popping the back stack.</summary>
+        <summary>Sets this fragment's enter shared element callback.</summary>
         <remarks>
-          <para>When custom transitions are used with Fragments, the enter transition callback is called when this Fragment is attached or detached when not popping the back stack.</para>
+          <para>For a forward transaction, the callback maps shared elements entering with this fragment. When the back stack is popped, it maps shared elements leaving with this fragment. It can also receive shared-element start and end callbacks.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#setEnterSharedElementCallback(android.app.SharedElementCallback)" title="Reference documentation">Android reference for <code>android.app.Fragment.setEnterSharedElementCallback</code>.</a>
@@ -3875,10 +3874,9 @@ protected void onCreate(Bundle savedInstanceState) {
       <Docs>
         <param name="callback">Used to manipulate the shared element transitions on this Fragment
                             when added as a pop from the back stack.</param>
-        <summary>When custom transitions are used with Fragments, the exit transition callback
-            is called when this Fragment is attached or detached when popping the back stack.</summary>
+        <summary>Sets this fragment's exit shared element callback.</summary>
         <remarks>
-          <para>When custom transitions are used with Fragments, the exit transition callback is called when this Fragment is attached or detached when popping the back stack.</para>
+          <para>For a forward transaction, the callback maps shared elements leaving with this fragment. When the back stack is popped, it maps shared elements entering with this fragment.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#setExitSharedElementCallback(android.app.SharedElementCallback)" title="Reference documentation">Android reference for <code>android.app.Fragment.setExitSharedElementCallback</code>.</a>
@@ -4142,7 +4140,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <value>The Transition to use for shared elements transferred out of the content
                               Scene.</value>
         <remarks>
-          <para>Return the Transition that will be used for shared elements transferred back during a pop of the back stack. This Transition acts in the leaving Fragment. Typical Transitions will affect size and location, such as ChangeBounds. A null value will cause transferred shared elements to blink to the final position. If no value is set, the default will be to use the same value as setSharedElementEnterTransition(android.transition.Transition).</para>
+          <para>Return the Transition that will be used for shared elements transferred back during a pop of the back stack. This Transition acts in the leaving Fragment. Typical Transitions will affect size and location, such as ChangeBounds. A null value will cause transferred shared elements to blink to the final position. If no value is set, the default is the value of <see cref="P:Android.App.Fragment.SharedElementEnterTransition" />.</para>
           <para>Related XML Attributes:</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/app/Fragment#attr_android:fragmentSharedElementReturnTransition">android:fragmentSharedElementReturnTransition</a></format></para>
           <para>
@@ -4231,10 +4229,9 @@ protected void onCreate(Bundle savedInstanceState) {
       </Parameters>
       <Docs>
         <param name="intent">The intent to start.</param>
-        <summary>Call <c>Activity#startActivity(Intent)</c> from the fragment's
-            containing Activity.</summary>
+        <summary>Starts an activity through the fragment's host.</summary>
         <remarks>
-          <para>Call Activity.startActivity(Intent) from the fragment's containing Activity.</para>
+          <para>Starts an activity through the fragment's host. An activity host forwards the request to its activity; the default <see cref="T:Android.App.FragmentHostCallback" /> uses its context.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#startActivity(android.content.Intent)" title="Reference documentation">Android reference for <code>android.app.Fragment.startActivity</code>.</a>
@@ -4277,10 +4274,9 @@ protected void onCreate(Bundle savedInstanceState) {
         <param name="options">Additional options for how the Activity should be started.
             See <c>android.content.Context#startActivity(Intent, Bundle)</c>
             Context.startActivity(Intent, Bundle)} for more details.</param>
-        <summary>Call <c>Activity#startActivity(Intent, Bundle)</c> from the fragment's
-            containing Activity.</summary>
+        <summary>Starts an activity through the fragment's host.</summary>
         <remarks>
-          <para>Call Activity.startActivity(Intent,Bundle) from the fragment's containing Activity.</para>
+          <para>Starts an activity through the fragment's host. An activity host forwards the options; the default <see cref="T:Android.App.FragmentHostCallback" /> starts the activity from its context without the options.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#startActivity(android.content.Intent,%20android.os.Bundle)" title="Reference documentation">Android reference for <code>android.app.Fragment.startActivity</code>.</a>
@@ -4321,10 +4317,9 @@ protected void onCreate(Bundle savedInstanceState) {
       <Docs>
         <param name="intent">Intent</param>
         <param name="requestCode">int</param>
-        <summary>Call <c>Activity#startActivityForResult(Intent, int)</c> from the fragment's
-            containing Activity.</summary>
+        <summary>Starts an activity through the fragment's host, optionally for a result.</summary>
         <remarks>
-          <para>Call Activity.startActivityForResult(Intent,int) from the fragment's containing Activity.</para>
+          <para>Starts an activity through the fragment's host. An activity host supports result requests. The default <see cref="T:Android.App.FragmentHostCallback" /> throws if <paramref name="requestCode" /> is not -1.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#startActivityForResult(android.content.Intent,%20int)" title="Reference documentation">Android reference for <code>android.app.Fragment.startActivityForResult</code>.</a>
@@ -4367,10 +4362,9 @@ protected void onCreate(Bundle savedInstanceState) {
         <param name="intent">Intent</param>
         <param name="requestCode">int</param>
         <param name="options">Bundle</param>
-        <summary>Call <c>Activity#startActivityForResult(Intent, int, Bundle)</c> from the fragment's
-            containing Activity.</summary>
+        <summary>Starts an activity through the fragment's host, optionally for a result.</summary>
         <remarks>
-          <para>Call Activity.startActivityForResult(Intent,int,Bundle) from the fragment's containing Activity.</para>
+          <para>Starts an activity through the fragment's host. An activity host forwards the options and supports result requests. The default <see cref="T:Android.App.FragmentHostCallback" /> throws if <paramref name="requestCode" /> is not -1 and does not forward the options.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#startActivityForResult(android.content.Intent,%20int,%20android.os.Bundle)" title="Reference documentation">Android reference for <code>android.app.Fragment.startActivityForResult</code>.</a>
@@ -4439,10 +4433,9 @@ protected void onCreate(Bundle savedInstanceState) {
         <param name="flagsValues">int</param>
         <param name="extraFlags">int</param>
         <param name="options">Bundle</param>
-        <summary>Call <c>Activity#startIntentSenderForResult(IntentSender, int, Intent, int, int, int,
-            Bundle)</c> from the fragment's containing Activity.</summary>
+        <summary>Starts an intent sender through the fragment's host, optionally for a result.</summary>
         <remarks>
-          <para>Call Activity.startIntentSenderForResult(IntentSender,int,Intent,int,int,int,Bundle) from the fragment's containing Activity.</para>
+          <para>Starts an intent sender through the fragment's host. An activity host supports result requests. The default <see cref="T:Android.App.FragmentHostCallback" /> throws if <paramref name="requestCode" /> is not -1.</para>
           <para>Throws: IntentSender.SendIntentException</para>
           <para>
             <format type="text/html">
@@ -4484,7 +4477,7 @@ protected void onCreate(Bundle savedInstanceState) {
       <Docs>
         <summary>Begin postponed transitions after <c>#postponeEnterTransition()</c> was called.</summary>
         <remarks>
-          <para>Begin postponed transitions after postponeEnterTransition() was called. If postponeEnterTransition() was called, you must call startPostponedEnterTransition() or FragmentManager.executePendingTransactions() to complete the FragmentTransaction. If postponement was interrupted with FragmentManager.executePendingTransactions(), before startPostponedEnterTransition(), animations may not run or may execute improperly.</para>
+          <para>Begins postponed transitions after <see cref="M:Android.App.Fragment.PostponeEnterTransition" /> was called. Call this method or <see cref="M:Android.App.FragmentManager.ExecutePendingTransactions" /> to complete the transaction. If pending transactions execute before this method is called, animations may not run or may run incorrectly.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#startPostponedEnterTransition()" title="Reference documentation">Android reference for <code>android.app.Fragment.startPostponedEnterTransition</code>.</a>
@@ -4559,7 +4552,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Return the target fragment set by <c>#setTargetFragment</c>.</summary>
         <value>The target fragment set by <see cref="M:Android.App.Fragment.SetTargetFragment(Android.App.Fragment,System.Int32)" />, or <see langword="null" /> if no target fragment is set.</value>
         <remarks>
-          <para>Return the target fragment set by setTargetFragment(Fragment, int).</para>
+          <para>Returns the target fragment set by <see cref="M:Android.App.Fragment.SetTargetFragment(Android.App.Fragment,System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#getTargetFragment()" title="Reference documentation">Android reference for <code>android.app.Fragment.getTargetFragment</code>.</a>
@@ -4597,7 +4590,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <summary>Return the target request code set by <c>#setTargetFragment</c>.</summary>
         <value>The request code recorded by <see cref="M:Android.App.Fragment.SetTargetFragment(Android.App.Fragment,System.Int32)" />.</value>
         <remarks>
-          <para>Return the target request code set by setTargetFragment(Fragment, int).</para>
+          <para>Returns the target request code set by <see cref="M:Android.App.Fragment.SetTargetFragment(Android.App.Fragment,System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#getTargetRequestCode()" title="Reference documentation">Android reference for <code>android.app.Fragment.getTargetRequestCode</code>.</a>
@@ -4757,7 +4750,7 @@ protected void onCreate(Bundle savedInstanceState) {
         <value>The current value of the user-visible hint on this fragment.</value>
         <remarks>
           <para>The hint defaults to <see langword="true" /> and is retained when the fragment's state is saved and restored. Set it to <see langword="false" /> when the fragment's UI is not directly visible. The system may use the hint to prioritize lifecycle updates or loader ordering.</para>
-          <para>This property can be set outside the fragment lifecycle, so its setter has no ordering guarantees relative to lifecycle methods. Before Android 7.0, setting the hint could start a fragment before its transaction was committed; this behavior is preserved for apps targeting API level 23 or lower.</para>
+          <para>This property can be set outside the fragment lifecycle, so its setter has no ordering guarantees relative to lifecycle methods. On Android 5.0 through Android 6.0, setting the hint can start a fragment before its transaction is committed. On Android 7.0 and later, this behavior is preserved for apps targeting API level 23 or lower.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#getUserVisibleHint()" title="Reference documentation">Android reference for <code>android.app.Fragment.getUserVisibleHint</code>.</a>
@@ -4797,7 +4790,7 @@ protected void onCreate(Bundle savedInstanceState) {
             if provided.</summary>
         <value>The fragment's root view, or null if it has no layout.</value>
         <remarks>
-          <para>Get the root view for the fragment's layout (the one returned by onCreateView(LayoutInflater, ViewGroup, Bundle)), if provided.</para>
+          <para>Gets the root view returned by <see cref="M:Android.App.Fragment.OnCreateView(Android.Views.LayoutInflater,Android.Views.ViewGroup,Android.OS.Bundle)" />, or <see langword="null" /> when the view has not been created or has been destroyed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Fragment#getView()" title="Reference documentation">Android reference for <code>android.app.Fragment.getView</code>.</a>

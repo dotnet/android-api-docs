@@ -67,11 +67,10 @@
       </Parameters>
       <Docs>
         <param name="javaReference">The Java Native Interface object reference.</param>
-        <param name="transfer">The ownership transfer to apply to the Java Native Interface object reference.</param>
+        <param name="transfer">Specifies how the runtime handles the JNI reference, including its release and peer registration.</param>
         <summary>Initializes a managed representation of an existing Java Native Interface object.</summary>
         <remarks>
           <para>This constructor is called by the .NET for Android binding runtime when it creates a managed peer for an existing Java object.</para>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -115,7 +114,6 @@
               <a href="https://developer.android.com/reference/android/app/FragmentHostCallback#FragmentHostCallback(android.content.Context,%20android.os.Handler,%20int)" title="Reference documentation">Android reference for <code>android.app.FragmentHostCallback.FragmentHostCallback</code>.</a>
             </format>
           </para>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -191,11 +189,9 @@
       </Parameters>
       <Docs>
         <param name="fragment">Fragment</param>
-        <summary>Called when a <c>Fragment</c> is being attached to this host, immediately
-            after the call to its <c>Fragment#onAttach(Context)</c> method and before
-            <c>Fragment#onCreate(Bundle)</c>.</summary>
+        <summary>Called when a fragment has been attached to this host.</summary>
         <remarks>
-          <para>Called when a Fragment is being attached to this host, immediately after the call to its Fragment.onAttach(Context) method and before Fragment.onCreate(Bundle).</para>
+          <para>Called after the fragment's <see cref="M:Android.App.Fragment.OnAttach(Android.Content.Context)" /> method and, if the fragment has not yet been created, before its <see cref="M:Android.App.Fragment.OnCreate(Android.OS.Bundle)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentHostCallback#onAttachFragment(android.app.Fragment)" title="Reference documentation">Android reference for <code>android.app.FragmentHostCallback.onAttachFragment</code>.</a>
@@ -253,7 +249,7 @@
         <param name="args">additional arguments to the dump request.</param>
         <summary>Print internal state into the given stream.</summary>
         <remarks>
-          <para>Print internal state into the given stream.</para>
+          <para>Override this method to print internal state into the given stream. The default implementation does nothing.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentHostCallback#onDump(java.lang.String,%20java.io.FileDescriptor,%20java.io.PrintWriter,%20java.lang.String[])" title="Reference documentation">Android reference for <code>android.app.FragmentHostCallback.onDump</code>.</a>
@@ -382,7 +378,7 @@
         <summary>Return a <c>LayoutInflater</c>.</summary>
         <returns>The layout-inflater system service obtained from the host's context by the default implementation.</returns>
         <remarks>
-          <para>Return a LayoutInflater. See Activity.getLayoutInflater().</para>
+          <para>Returns a layout inflater. The default implementation obtains it from the host context. See also <see cref="P:Android.App.Activity.LayoutInflater" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentHostCallback#onGetLayoutInflater()" title="Reference documentation">Android reference for <code>android.app.FragmentHostCallback.onGetLayoutInflater</code>.</a>
@@ -463,10 +459,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Return true if the container holds any view.</summary>
+        <summary>Indicates whether the container holds a view.</summary>
         <returns>The default implementation returns <see langword="true" /> without inspecting a view hierarchy.</returns>
         <remarks>
-          <para>Return true if the container holds any view.</para>
+          <para>Indicates whether the container holds a view. The default implementation returns <see langword="true" /> without checking a view hierarchy.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentHostCallback#onHasView()" title="Reference documentation">Android reference for <code>android.app.FragmentHostCallback.onHasView</code>.</a>
@@ -505,10 +501,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Return <c>true</c> if there are window animations.</summary>
+        <summary>Indicates whether the host has window animations.</summary>
         <returns>The default implementation returns <see langword="true" /> even when the stored window-animation value is zero.</returns>
         <remarks>
-          <para>Return true if there are window animations.</para>
+          <para>Indicates whether the host has window animations. The default implementation returns <see langword="true" /> even if the stored animation value is zero.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentHostCallback#onHasWindowAnimations()" title="Reference documentation">Android reference for <code>android.app.FragmentHostCallback.onHasWindowAnimations</code>.</a>
@@ -547,9 +543,9 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Invalidates the activity's options menu.</summary>
+        <summary>Called to invalidate the host's options menu.</summary>
         <remarks>
-          <para>Invalidates the activity's options menu. See Activity.invalidateOptionsMenu()</para>
+          <para>Called to invalidate the host's options menu. The default implementation does nothing. An activity host can override this method to call <see cref="M:Android.App.Activity.InvalidateOptionsMenu" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentHostCallback#onInvalidateOptionsMenu()" title="Reference documentation">Android reference for <code>android.app.FragmentHostCallback.onInvalidateOptionsMenu</code>.</a>
@@ -599,9 +595,9 @@
         <param name="fragment">Fragment: This value cannot be null.</param>
         <param name="permissions">String: This value cannot be null.</param>
         <param name="requestCode">int</param>
-        <summary>Requests permissions from the given fragment.</summary>
+        <summary>Called to request permissions on behalf of a fragment.</summary>
         <remarks>
-          <para>Requests permissions from the given fragment. See Activity.requestPermissions(String[],int)</para>
+          <para>Called to request permissions on behalf of a fragment. The default implementation does nothing. An activity host can override this method to request permissions; see <see cref="M:Android.App.Activity.RequestPermissions(System.String[],System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentHostCallback#onRequestPermissionsFromFragment(android.app.Fragment,%20java.lang.String[],%20int)" title="Reference documentation">Android reference for <code>android.app.FragmentHostCallback.onRequestPermissionsFromFragment</code>.</a>
@@ -696,7 +692,7 @@
         <param name="options">Bundle</param>
         <summary>Starts a new <c>Activity</c> from the given fragment.</summary>
         <remarks>
-          <para>Starts a new Activity from the given fragment. See Activity.startActivityForResult(Intent,int).</para>
+          <para>Starts an activity on behalf of the fragment. The default implementation requires <paramref name="requestCode" /> to be -1, starts the activity from the host context, and does not use <paramref name="options" />. Override this method to support a request code or options.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentHostCallback#onStartActivityFromFragment(android.app.Fragment,%20android.content.Intent,%20int,%20android.os.Bundle)" title="Reference documentation">Android reference for <code>android.app.FragmentHostCallback.onStartActivityFromFragment</code>.</a>
@@ -704,6 +700,7 @@
           </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">The default implementation receives a <paramref name="requestCode" /> other than -1.</exception>
       </Docs>
     </Member>
     <Member MemberName="OnStartIntentSenderFromFragment">
@@ -768,8 +765,7 @@
         <param name="options">Bundle</param>
         <summary>Starts a new <c>IntentSender</c> from the given fragment.</summary>
         <remarks>
-          <para>Starts a new IntentSender from the given fragment. See Activity.startIntentSender(IntentSender,Intent,int,int,int,Bundle).</para>
-          <para>Throws: IntentSender.SendIntentException</para>
+          <para>Starts an intent sender on behalf of the fragment. The default implementation requires <paramref name="requestCode" /> to be -1 and forwards the remaining launch arguments to the host context.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentHostCallback#onStartIntentSenderFromFragment(android.app.Fragment,%20android.content.IntentSender,%20int,%20android.content.Intent,%20int,%20int,%20int,%20android.os.Bundle)" title="Reference documentation">Android reference for <code>android.app.FragmentHostCallback.onStartIntentSenderFromFragment</code>.</a>
@@ -777,6 +773,8 @@
           </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.IntentSender.SendIntentException">The intent sender cannot be sent.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">The default implementation receives a <paramref name="requestCode" /> other than -1.</exception>
       </Docs>
     </Member>
     <Member MemberName="OnUseFragmentManagerInflaterFactory">

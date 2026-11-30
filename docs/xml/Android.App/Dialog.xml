@@ -50,7 +50,8 @@
   <Docs since="1">
     <summary>Base class for Dialogs.</summary>
     <remarks>
-      <para>Base class for Dialogs. Note: Activities provide a facility to manage the creation, saving and restoring of dialogs. See Activity.onCreateDialog(int), Activity.onPrepareDialog(int,Dialog), Activity.showDialog(int), and Activity.dismissDialog(int). If these methods are used, getOwnerActivity() will return the Activity that managed this dialog. Often you will want to have a Dialog display on top of the current input method, because there is no reason for it to accept text. You can do this by setting the WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM window flag (assuming your Dialog takes input focus, as it the default) with the following code:</para>
+      <para>Activities provide deprecated APIs to manage the creation, saving and restoration of dialogs. When those APIs are used, the default preparation callback sets <see cref="P:Android.App.Dialog.OwnerActivity" /> to the managing activity. For new code, use an <see href="https://developer.android.com/guide/fragments/dialogs">AndroidX DialogFragment</see>.</para>
+      <para>To display a dialog above the current input method, set the <see cref="F:Android.Views.WindowManagerFlags.AltFocusableIm" /> window flag, assuming that the dialog takes input focus, as it does by default. The following Java example sets the flag:</para>
       <code lang="text/java">getWindow().setFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM,
         WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);</code>
       <para>For more information about creating dialogs, read the <see href="https://developer.android.com/guide/topics/ui/dialogs.html">Dialogs developer guide</see>.</para>
@@ -151,11 +152,10 @@
       </Parameters>
       <Docs>
         <param name="javaReference">The Java Native Interface object reference.</param>
-        <param name="transfer">The ownership transfer to apply to the Java Native Interface object reference.</param>
+        <param name="transfer">Specifies how the runtime handles the JNI reference, including its release and peer registration.</param>
         <summary>Initializes a managed representation of an existing Java Native Interface object.</summary>
         <remarks>
           <para>This constructor is called by the .NET for Android binding runtime when it creates a managed peer for an existing Java object.</para>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -342,7 +342,7 @@
       <Docs>
         <summary>Cancel the dialog.</summary>
         <remarks>
-          <para>Cancel the dialog. This is essentially the same as calling dismiss(), but it will also call your DialogInterface.OnCancelListener (if registered).</para>
+          <para>Cancel the dialog. This is essentially the same as calling <see cref="M:Android.App.Dialog.Dismiss" />, but it will also call your <see cref="T:Android.Content.IDialogInterfaceOnCancelListener" /> (if registered).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#cancel()" title="Reference documentation">Android reference for <code>android.app.Dialog.cancel</code>.</a>
@@ -368,9 +368,7 @@
       </ReturnValue>
       <Docs>
         <summary>Forwards the dialog cancellation callback as a managed event.</summary>
-        <remarks>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
-        </remarks>
+        <remarks />
       </Docs>
     </Member>
     <Member MemberName="CloseOptionsMenu">
@@ -464,7 +462,7 @@
       <Docs>
         <summary>Forces immediate creation of the dialog.</summary>
         <remarks>
-          <para>Forces immediate creation of the dialog. Note that you should not override this method to perform dialog creation. Rather, override onCreate(Bundle).</para>
+          <para>Forces immediate creation of the dialog. Note that you should not override this method to perform dialog creation. Rather, override <see cref="M:Android.App.Dialog.OnCreate(Android.OS.Bundle)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#create()" title="Reference documentation">Android reference for <code>android.app.Dialog.create</code>.</a>
@@ -502,11 +500,10 @@
         <ReturnType>Android.Views.View</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Call <c>android.view.Window#getCurrentFocus</c> on the
-            Window if this Activity to return the currently focused view.</summary>
+        <summary>Gets the currently focused view in the dialog's window.</summary>
         <value>View The current View with focus or null.</value>
         <remarks>
-          <para>Call Window.getCurrentFocus() on the Window if this Activity to return the currently focused view.</para>
+          <para>Gets the currently focused view from the dialog's window, or <c>null</c> if there is no focused view.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#getCurrentFocus()" title="Reference documentation">Android reference for <code>android.app.Dialog.getCurrentFocus</code>.</a>
@@ -545,7 +542,7 @@
       <Docs>
         <summary>Dismiss this dialog, removing it from the screen.</summary>
         <remarks>
-          <para>Dismiss this dialog, removing it from the screen. This method can be invoked safely from any thread. Note that you should not override this method to do cleanup when the dialog is dismissed, instead implement that in onStop().</para>
+          <para>Dismiss this dialog, removing it from the screen. This method can be invoked safely from any thread. Note that you should not override this method to do cleanup when the dialog is dismissed; instead, implement that in <see cref="M:Android.App.Dialog.OnStop" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#dismiss()" title="Reference documentation">Android reference for <code>android.app.Dialog.dismiss</code>.</a>
@@ -571,9 +568,7 @@
       </ReturnValue>
       <Docs>
         <summary>Forwards the dialog dismissal callback as a managed event.</summary>
-        <remarks>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
-        </remarks>
+        <remarks />
       </Docs>
     </Member>
     <Member MemberName="DispatchGenericMotionEvent">
@@ -852,13 +847,10 @@
       </Parameters>
       <Docs>
         <param name="id">the ID to search for</param>
-        <summary>Finds the first descendant view with the given ID or <c>null</c> if the
-            ID is invalid (&lt; 0), there is no matching view in the hierarchy, or the
-            dialog has not yet been fully created (for example, via <c>#show()</c>
-            or <c>#create()</c>).</summary>
+        <summary>Finds the first view with the given ID in the dialog's window, or <c>null</c> if no view matches.</summary>
         <returns>a view with given ID if found, or <c>null</c> otherwise</returns>
         <remarks>
-          <para>Finds the first descendant view with the given ID or null if the ID is invalid (&lt; 0), there is no matching view in the hierarchy, or the dialog has not yet been fully created (for example, via show() or create()). Note: In most cases -- depending on compiler support -- the resulting view is automatically cast to the target class type. If the target class type is unconstrained, an explicit cast may be necessary.</para>
+          <para>The lookup searches the dialog window's view hierarchy. Use <see cref="M:Android.App.Dialog.FindViewById``1(System.Int32)" /> to find a view and cast it to a managed view type.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#findViewById(int)" title="Reference documentation">Android reference for <code>android.app.Dialog.findViewById</code>.</a>
@@ -915,9 +907,7 @@
         <param name="id">The resource ID forwarded to the non-generic view lookup.</param>
         <summary>Finds a view by resource ID and casts the result to the requested view type.</summary>
         <returns>The view returned by the non-generic lookup, cast to <typeparamref name="T" />.</returns>
-        <remarks>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
-        </remarks>
+        <remarks>This overload calls <see cref="M:Android.App.Dialog.FindViewById(System.Int32)" /> and casts the result to <typeparamref name="T" />.</remarks>
       </Docs>
     </Member>
     <Member MemberName="Hide">
@@ -1095,9 +1085,7 @@
       </ReturnValue>
       <Docs>
         <summary>Forwards the dialog's key-listener callback as a managed event.</summary>
-        <remarks>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
-        </remarks>
+        <remarks />
       </Docs>
     </Member>
     <Member MemberName="LayoutInflater">
@@ -1169,7 +1157,7 @@
             Note that if you override this method you should always call through
             to the superclass implementation by calling super.</summary>
         <remarks>
-          <para>Called when an action mode has been finished. The appropriate mode callback method will have already been invoked. Note that if you override this method you should always call through to the superclass implementation by calling super.onActionModeFinished(mode). If you override this method you must call through to the superclass implementation.</para>
+          <para>Called when an action mode has finished, after the appropriate mode callback has been invoked. An override must call the base implementation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onActionModeFinished(android.view.ActionMode)" title="Reference documentation">Android reference for <code>android.app.Dialog.onActionModeFinished</code>.</a>
@@ -1216,7 +1204,7 @@
             Note that if you override this method you should always call through
             to the superclass implementation by calling super.</summary>
         <remarks>
-          <para>Called when an action mode has been started. The appropriate mode callback method will have already been invoked. Note that if you override this method you should always call through to the superclass implementation by calling super.onActionModeStarted(mode). If you override this method you must call through to the superclass implementation.</para>
+          <para>Called when an action mode has started, after the appropriate mode callback has been invoked. An override must call the base implementation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onActionModeStarted(android.view.ActionMode)" title="Reference documentation">Android reference for <code>android.app.Dialog.onActionModeStarted</code>.</a>
@@ -1253,7 +1241,7 @@
       <Docs>
         <summary>Called when the window has been attached to the window manager.</summary>
         <remarks>
-          <para>Called when the window has been attached to the window manager. See View.onAttachedToWindow() for more information.</para>
+          <para>Called when the window has been attached to the window manager. See <see cref="M:Android.Views.View.OnAttachedToWindow" /> for more information.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onAttachedToWindow()" title="Reference documentation">Android reference for <code>android.app.Dialog.onAttachedToWindow</code>.</a>
@@ -1330,8 +1318,8 @@
         <summary>Called when the dialog has detected the user's press of the back
             key.</summary>
         <remarks>
-          <para>This method was deprecated in API level 33. Use OnBackInvokedCallback or androidx.activity.OnBackPressedCallback to handle back navigation instead. Starting from Android 13 (API level 33), back event handling is moving to an ahead-of-time model and onBackPressed() and KeyEvent.KEYCODE_BACK should not be used to handle back events (back gesture or back button click). Instead, an OnBackInvokedCallback should be registered using Dialog.getOnBackInvokedDispatcher() .registerOnBackInvokedCallback(priority, callback).</para>
-          <para>Called when the dialog has detected the user's press of the back key. The default implementation simply cancels the dialog (only if it is cancelable), but you can override this to do whatever you want. If you target version Build.VERSION_CODES.TIRAMISU or later, you should not use this method but register an OnBackInvokedCallback on an OnBackInvokedDispatcher that you can retrieve using getOnBackInvokedDispatcher(). You should also set android:enableOnBackInvokedCallback="true" in the application manifest. Alternatively, you can use androidx.activity.ComponentDialog.getOnBackPressedDispatcher() for backward compatibility.</para>
+          <para>This method was deprecated in API level 33. Use <see cref="T:Android.Window.IOnBackInvokedCallback" /> or an AndroidX OnBackPressedCallback to handle back navigation instead.</para>
+          <para>The default implementation cancels the dialog only if it is cancelable. When targeting Android 13 or later, set <c>android:enableOnBackInvokedCallback="true"</c> in the application manifest and register a callback through <see cref="P:Android.App.Dialog.OnBackInvokedDispatcher" />. Alternatively, use the AndroidX ComponentDialog back-pressed dispatcher for backward compatibility.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onBackPressed()" title="Reference documentation">Android reference for <code>android.app.Dialog.onBackPressed</code>.</a>
@@ -1366,9 +1354,9 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>This hook is called whenever the content view of the screen changes (due to a call to Window.setContentView or Window.addContentView).</summary>
+        <summary>This hook is called whenever the content view of the screen changes, such as after a call to <see cref="M:Android.Views.Window.SetContentView(Android.Views.View,Android.Views.ViewGroup.LayoutParams)" /> or <see cref="M:Android.Views.Window.AddContentView(Android.Views.View,Android.Views.ViewGroup.LayoutParams)" />.</summary>
         <remarks>
-          <para>This hook is called whenever the content view of the screen changes (due to a call to Window.setContentView or Window.addContentView).</para>
+          <para>This hook is called whenever the content view of the screen changes, such as after a call to <see cref="M:Android.Views.Window.SetContentView(Android.Views.View,Android.Views.ViewGroup.LayoutParams)" /> or <see cref="M:Android.Views.Window.AddContentView(Android.Views.View,Android.Views.ViewGroup.LayoutParams)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onContentChanged()" title="Reference documentation">Android reference for <code>android.app.Dialog.onContentChanged</code>.</a>
@@ -1488,7 +1476,7 @@
         <summary>Similar to <c>Activity#onCreate</c>, you should initialize your dialog
             in this method, including calling <c>#setContentView</c>.</summary>
         <remarks>
-          <para>Similar to Activity.onCreate, you should initialize your dialog in this method, including calling setContentView(View).</para>
+          <para>Similar to <see cref="M:Android.App.Activity.OnCreate(Android.OS.Bundle)" />, you should initialize your dialog in this method, including calling <see cref="M:Android.App.Dialog.SetContentView(Android.Views.View)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onCreate(android.os.Bundle)" title="Reference documentation">Android reference for <code>android.app.Dialog.onCreate</code>.</a>
@@ -1576,7 +1564,7 @@
             menu for this Dialog.</summary>
         <returns><see langword="true" /> in the default implementation.</returns>
         <remarks>
-          <para>It is usually safe to proxy this call to the owner activity's Activity.onCreateOptionsMenu(Menu) if the client desires the same menu for this Dialog.</para>
+          <para>If the owner activity is not <see langword="null" />, you can usually call its <see cref="M:Android.App.Activity.OnCreateOptionsMenu(Android.Views.IMenu)" /> method to use the same menu for this dialog.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onCreateOptionsMenu(android.view.Menu)" title="Reference documentation">Android reference for <code>android.app.Dialog.onCreateOptionsMenu</code>.</a>
@@ -1621,7 +1609,7 @@
         <summary>Initialize the contents of the menu for panel 'featureId'.</summary>
         <returns>boolean You must return true for the panel to be displayed; if you return false it will not be shown.</returns>
         <remarks>
-          <para>Initialize the contents of the menu for panel 'featureId'. This is called if onCreatePanelView() returns null, giving you a standard menu in which you can place your items. It is only called once for the panel, the first time it is shown. You can safely hold on to menu (and any items created from it), making modifications to it as desired, until the next time onCreatePanelMenu() is called for this feature.</para>
+          <para>Initialize the contents of the menu for the panel identified by <paramref name="featureId" />. This method is called if <see cref="M:Android.App.Dialog.OnCreatePanelView(System.Int32)" /> returns <see langword="null" />, giving you a standard menu in which you can place your items. The menu can be rebuilt after it is invalidated, such as by <see cref="M:Android.App.Dialog.InvalidateOptionsMenu" />. You can hold on to <paramref name="menu" /> and its items until the next call for this feature.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onCreatePanelMenu(int,%20android.view.Menu)" title="Reference documentation">Android reference for <code>android.app.Dialog.onCreatePanelMenu</code>.</a>
@@ -1664,7 +1652,7 @@
       <Docs>
         <param name="featureId">int: Which panel is being created.</param>
         <summary>Instantiate the view to display in the panel for 'featureId'.</summary>
-        <returns>view The top-level view to place in the panel.</returns>
+        <returns>The top-level view to place in the panel, or <see langword="null" /> to use the default content. The default implementation returns <see langword="null" />.</returns>
         <remarks>
           <para>Instantiate the view to display in the panel for 'featureId'. You can return null, in which case the default content (typically a menu) will be created for you.</para>
           <para>
@@ -1704,7 +1692,7 @@
       <Docs>
         <summary>Called when the window has been detached from the window manager.</summary>
         <remarks>
-          <para>Called when the window has been detached from the window manager. See View.onDetachedFromWindow() for more information.</para>
+          <para>Called when the window has been detached from the window manager. See <see cref="M:Android.Views.View.OnDetachedFromWindow" /> for more information.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onDetachedFromWindow()" title="Reference documentation">Android reference for <code>android.app.Dialog.onDetachedFromWindow</code>.</a>
@@ -1745,9 +1733,9 @@
         <returns>Return true if you have consumed the event, false if you haven't.
             The default implementation always returns false.</returns>
         <remarks>
-          <para>Called when a generic motion event was not handled by any of the views inside of the dialog. Generic motion events describe joystick movements, mouse hovers, track pad touches, scroll wheel movements and other input events. The source of the motion event specifies the class of input that was received. Implementations of this method must examine the bits in the source before processing the event. The following code example shows how this is done.</para>
-          <para>Generic motion events with source class InputDevice.SOURCE_CLASS_POINTER are delivered to the view under the pointer. All other generic motion events are delivered to the focused view.</para>
-          <para>See View.onGenericMotionEvent(MotionEvent) for an example of how to handle this event.</para>
+          <para>Called when a generic motion event was not handled by any of the views inside of the dialog. Generic motion events describe joystick movements, mouse hovers, track pad touches, scroll wheel movements and other input events. The source of the motion event specifies the class of input that was received. Implementations of this method must examine the bits in the source before processing the event.</para>
+          <para>Generic motion events with source class <see cref="F:Android.Views.InputSourceType.ClassPointer" /> are delivered to the view under the pointer. All other generic motion events are delivered to the focused view.</para>
+          <para>See <see cref="M:Android.Views.View.OnGenericMotionEvent(Android.Views.MotionEvent)" /> for an example of how to handle this event.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onGenericMotionEvent(android.view.MotionEvent)" title="Reference documentation">Android reference for <code>android.app.Dialog.onGenericMotionEvent</code>.</a>
@@ -1797,7 +1785,7 @@
         <summary>A key was pressed down.</summary>
         <returns>If you handled the event, return true. If you want to allow the event to be handled by the next receiver, return false.</returns>
         <remarks>
-          <para>A key was pressed down. If the focused view didn't want this event, this method is called. Default implementation consumes KEYCODE_BACK and, as of P, KEYCODE_ESCAPE to later handle them in onKeyUp(int, KeyEvent).</para>
+          <para>A key was pressed down. If the focused view did not handle the event, this method is called. The default implementation tracks and consumes <see cref="F:Android.Views.Keycode.Back" /> key-down events. On Android 9 through Android 14, it also tracks and consumes <see cref="F:Android.Views.Keycode.Escape" /> key-down events. On Android 15 and later, Escape cancels a cancelable dialog, dismisses a dialog whose window is configured to close on outside touch, or is not consumed if neither condition applies.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onKeyDown(int,%20android.view.KeyEvent)" title="Reference documentation">Android reference for <code>android.app.Dialog.onKeyDown</code>.</a>
@@ -1850,7 +1838,7 @@
             the event).</summary>
         <returns>If you handled the event, return true. If you want to allow the event to be handled by the next receiver, return false.</returns>
         <remarks>
-          <para>Default implementation of KeyEvent.Callback.onKeyLongPress(): always returns false (doesn't handle the event).</para>
+          <para>The default implementation of <see cref="M:Android.Views.KeyEvent.ICallback.OnKeyLongPress(Android.Views.Keycode,Android.Views.KeyEvent)" /> returns <see langword="false" /> and does not handle the event.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onKeyLongPress(int,%20android.view.KeyEvent)" title="Reference documentation">Android reference for <code>android.app.Dialog.onKeyLongPress</code>.</a>
@@ -1897,14 +1885,14 @@
       </Parameters>
       <Docs>
         <param name="keyCode">The value of <see cref="P:Android.Views.KeyEvent.KeyCode" /> for the event.</param>
-        <param name="repeatCount">int: Number of pairs as returned by event.getRepeatCount().</param>
+        <param name="repeatCount">Number of pairs as returned by <see cref="P:Android.Views.KeyEvent.RepeatCount" />.</param>
         <param name="e">The repeated-key event supplied with the key code and count.</param>
         <summary>Default implementation of <c>KeyEvent.Callback#onKeyMultiple(int, int, KeyEvent)
             KeyEvent.Callback.onKeyMultiple()</c>: always returns false (doesn't handle
             the event).</summary>
         <returns>If you handled the event, return true. If you want to allow the event to be handled by the next receiver, return false.</returns>
         <remarks>
-          <para>Default implementation of KeyEvent.Callback.onKeyMultiple(): always returns false (doesn't handle the event).</para>
+          <para>The default implementation of <see cref="M:Android.Views.KeyEvent.ICallback.OnKeyMultiple(Android.Views.Keycode,System.Int32,Android.Views.KeyEvent)" /> returns <see langword="false" /> and does not handle the event.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onKeyMultiple(int,%20int,%20android.view.KeyEvent)" title="Reference documentation">Android reference for <code>android.app.Dialog.onKeyMultiple</code>.</a>
@@ -2002,7 +1990,7 @@
         <summary>A key was released.</summary>
         <returns>If you handled the event, return true. If you want to allow the event to be handled by the next receiver, return false.</returns>
         <remarks>
-          <para>A key was released. Default implementation consumes KEYCODE_BACK and, as of P, KEYCODE_ESCAPE to close the dialog.</para>
+          <para>A key was released. The default implementation can call <see cref="M:Android.App.Dialog.OnBackPressed" /> for a tracked, uncanceled <see cref="F:Android.Views.Keycode.Back" /> key-up, depending on the platform back-navigation configuration. On Android 9 through Android 14, it can also handle a tracked, uncanceled <see cref="F:Android.Views.Keycode.Escape" /> key-up this way. On Android 15 and later, Escape can be handled on key-down instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onKeyUp(int,%20android.view.KeyEvent)" title="Reference documentation">Android reference for <code>android.app.Dialog.onKeyUp</code>.</a>
@@ -2246,7 +2234,7 @@
             same menu for this Dialog.</summary>
         <returns><see langword="true" /> in the default implementation.</returns>
         <remarks>
-          <para>It is usually safe to proxy this call to the owner activity's Activity.onPrepareOptionsMenu(Menu) if the client desires the same menu for this Dialog.</para>
+          <para>If the owner activity is not <see langword="null" />, you can usually call its <see cref="M:Android.App.Activity.OnPrepareOptionsMenu(Android.Views.IMenu)" /> method to use the same menu for this dialog.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onPrepareOptionsMenu(android.view.Menu)" title="Reference documentation">Android reference for <code>android.app.Dialog.onPrepareOptionsMenu</code>.</a>
@@ -2300,7 +2288,7 @@
         <summary>Prepare a panel to be displayed.</summary>
         <returns>boolean You must return true for the panel to be displayed; if you return false it will not be shown.</returns>
         <remarks>
-          <para>Prepare a panel to be displayed. This is called right before the panel window is shown, every time it is shown.</para>
+          <para>Called when a panel is prepared for display. An invalidation can also trigger preparation before the panel is opened.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onPreparePanel(int,%20android.view.View,%20android.view.Menu)" title="Reference documentation">Android reference for <code>android.app.Dialog.onPreparePanel</code>.</a>
@@ -2409,7 +2397,7 @@
       <Parameters />
       <Docs>
         <summary>This hook is called when the user signals the desire to start a search.</summary>
-        <returns>true if search launched, false if activity refuses (blocks)</returns>
+        <returns><see langword="true" /> if the search was started; otherwise, <see langword="false" />. The default implementation returns <see langword="false" /> if no associated activity with searchable information is found.</returns>
         <remarks>
           <para>This hook is called when the user signals the desire to start a search.</para>
           <para>
@@ -2454,7 +2442,7 @@
       <Docs>
         <param name="searchEvent">SearchEvent: This value cannot be null.</param>
         <summary>This hook is called when the user signals the desire to start a search.</summary>
-        <returns>true if search launched, false if activity refuses (blocks)</returns>
+        <returns>Whether the search was started. The default implementation returns the result of <see cref="M:Android.App.Dialog.OnSearchRequested" />.</returns>
         <remarks>
           <para>This hook is called when the user signals the desire to start a search.</para>
           <para>
@@ -2561,11 +2549,9 @@
         <param name="event">The touch screen event being processed.</param>
         <summary>Called when a touch screen event was not handled by any of the views
             under it.</summary>
-        <returns>Return true if you have consumed the event, false if you haven't.
-                    The default implementation will cancel the dialog when a touch
-                    happens outside of the window bounds.</returns>
+        <returns>Return <c>true</c> if the event was consumed; otherwise, return <c>false</c>.</returns>
         <remarks>
-          <para>Called when a touch screen event was not handled by any of the views under it. This is most useful to process touch events that happen outside of your window bounds, where there is no view to receive it.</para>
+          <para>Called when a touch screen event was not handled by any of the views under it. This is most useful to process touch events that happen outside of your window bounds, where there is no view to receive it. If the dialog is showing and cancelable, the default implementation cancels it and returns <c>true</c> when the window treats the touch as an outside touch that should close it; otherwise, it returns <c>false</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onTouchEvent(android.view.MotionEvent)" title="Reference documentation">Android reference for <code>android.app.Dialog.onTouchEvent</code>.</a>
@@ -2601,12 +2587,11 @@
       <Docs>
         <param name="e">The trackball motion event delivered to the dialog.</param>
         <param name="event">The trackball event being processed.</param>
-        <summary>Called when the trackball was moved and not handled by any of the
-            views inside of the activity.</summary>
+        <summary>Called when the trackball was moved and not handled by any of the views inside the dialog.</summary>
         <returns>Return true if you have consumed the event, false if you haven't.
             The default implementation always returns false.</returns>
         <remarks>
-          <para>Called when the trackball was moved and not handled by any of the views inside of the activity. So, for example, if the trackball moves while focus is on a button, you will receive a call here because buttons do not normally do anything with trackball events. The call here happens before trackball movements are converted to DPAD key events, which then get sent back to the view hierarchy, and will be processed at the point for things like focus navigation.</para>
+          <para>Called when the trackball was moved and not handled by any of the views inside the dialog. For example, if the trackball moves while focus is on a button, you will receive a call here because buttons do not normally do anything with trackball events. The call happens before trackball movements are converted to DPAD key events and sent back to the view hierarchy for processing, such as focus navigation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onTrackballEvent(android.view.MotionEvent)" title="Reference documentation">Android reference for <code>android.app.Dialog.onTrackballEvent</code>.</a>
@@ -2690,7 +2675,7 @@
         <param name="hasFocus">boolean: Whether the window now has focus.</param>
         <summary>This hook is called whenever the window focus changes.</summary>
         <remarks>
-          <para>This hook is called whenever the window focus changes. See View.onWindowFocusChangedNotLocked(boolean) for more information.</para>
+          <para>This hook is called whenever the window focus changes. See <see cref="M:Android.Views.View.OnWindowFocusChanged(System.Boolean)" /> for more information.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onWindowFocusChanged(boolean)" title="Reference documentation">Android reference for <code>android.app.Dialog.onWindowFocusChanged</code>.</a>
@@ -2733,9 +2718,9 @@
       <Docs>
         <param name="callback">ActionMode.Callback: Callback to control the lifecycle of this action mode</param>
         <summary>Called when an action mode is being started for this window.</summary>
-        <returns>The ActionMode that was started, or null if the system should present it</returns>
+        <returns>The ActionMode that was started, or <see langword="null" /> to let the system decide whether and how to present it.</returns>
         <remarks>
-          <para>Called when an action mode is being started for this window. Gives the callback an opportunity to handle the action mode in its own unique and beautiful way. If this method returns null the system can choose a way to present the mode or choose not to start the mode at all. This is equivalent to onWindowStartingActionMode(android.view.ActionMode.Callback, int) with type ActionMode.TYPE_PRIMARY.</para>
+          <para>Called when an action mode is being started for this window. If this method returns <c>null</c>, the system can choose how to present the mode or choose not to start it. This is equivalent to <see cref="M:Android.App.Dialog.OnWindowStartingActionMode(Android.Views.ActionMode.ICallback,Android.Views.ActionModeType)" /> with type <see cref="F:Android.Views.ActionModeType.Primary" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#onWindowStartingActionMode(android.view.ActionMode.Callback)" title="Reference documentation">Android reference for <code>android.app.Dialog.onWindowStartingActionMode</code>.</a>
@@ -2789,9 +2774,9 @@
       </Parameters>
       <Docs>
         <param name="callback">ActionMode.Callback: Callback to control the lifecycle of this action mode</param>
-        <param name="type">Either <see cref="F:Android.Views.ActionModeType.Primary" /> or <see cref="F:Android.Views.ActionModeType.Floating" />.</param>
+        <param name="type">The action-mode type. Documented values are <see cref="F:Android.Views.ActionModeType.Primary" /> and <see cref="F:Android.Views.ActionModeType.Floating" />.</param>
         <summary>Called when an action mode is being started for this window.</summary>
-        <returns>The ActionMode that was started, or null if the system should present it</returns>
+        <returns>The ActionMode that was started, or <see langword="null" /> to let the system decide whether and how to present it.</returns>
         <remarks>
           <para>Called when an action mode is being started for this window. Gives the callback an opportunity to handle the action mode in its own unique and beautiful way. If this method returns null the system can choose a way to present the mode or choose not to start the mode at all.</para>
           <para>
@@ -2914,7 +2899,7 @@
         <summary>Returns the Activity that owns this Dialog. -or- Sets the Activity that owns this dialog.</summary>
         <value>The Activity that owns this Dialog.</value>
         <remarks>
-          <para>Returns the Activity that owns this Dialog. For example, if Activity.showDialog(int) is used to show this Dialog, that Activity will be the owner (by default). Depending on how this dialog was created, this may return null. Setting the owner also sets the dialog window's volume control stream to the owner's suggested stream.</para>
+          <para>Gets or sets the activity that owns this dialog. The getter can return <c>null</c>. The setter requires a non-null activity and also sets the dialog window's volume control stream to the owner's suggested stream. The default preparation callback for the deprecated activity-managed dialog APIs sets the owner to the managing activity.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#getOwnerActivity()" title="Reference documentation">Android reference for <code>android.app.Dialog.getOwnerActivity</code>.</a>
@@ -2991,7 +2976,7 @@
         <returns>Returns true if the requested feature is supported and now
                     enabled.</returns>
         <remarks>
-          <para>Enable extended window features. This is a convenience for calling getWindow().requestFeature().</para>
+          <para>Enable extended window features. This is a convenience for calling <see cref="M:Android.Views.Window.RequestFeature(Android.Views.WindowFeatures)" /> on the dialog's window.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#requestWindowFeature(int)" title="Reference documentation">Android reference for <code>android.app.Dialog.requestWindowFeature</code>.</a>
@@ -3035,12 +3020,10 @@
       </Parameters>
       <Docs>
         <param name="id">the ID to search for</param>
-        <summary>Finds the first descendant view with the given ID or throws an IllegalArgumentException if
-            the ID is invalid (&lt; 0), there is no matching view in the hierarchy, or the dialog has not
-            yet been fully created (for example, via <c>#show()</c> or <c>#create()</c>).</summary>
+        <summary>Finds the first view with the given ID in the dialog's window, or throws <see cref="T:Java.Lang.IllegalArgumentException" /> if no view matches.</summary>
         <returns>a view with given ID</returns>
         <remarks>
-          <para>Finds the first descendant view with the given ID or throws an IllegalArgumentException if the ID is invalid (&lt; 0), there is no matching view in the hierarchy, or the dialog has not yet been fully created (for example, via show() or create()). Note: In most cases -- depending on compiler support -- the resulting view is automatically cast to the target class type. If the target class type is unconstrained, an explicit cast may be necessary.</para>
+          <para>The lookup searches the dialog window's view hierarchy and throws <see cref="T:Java.Lang.IllegalArgumentException" /> when no view with the specified ID is found.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#requireViewById(int)" title="Reference documentation">Android reference for <code>android.app.Dialog.requireViewById</code>.</a>
@@ -3082,11 +3065,10 @@
         <ReturnType>Android.Views.SearchEvent</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>During the onSearchRequested() callbacks, this function will return the
-            <c>SearchEvent</c> that triggered the callback, if it exists.</summary>
-        <value>SearchEvent The SearchEvent that triggered the <c>#onSearchRequested</c> callback.</value>
+        <summary>Gets the search event most recently passed to the base search callback.</summary>
+        <value>The most recent search event passed to the base callback, or <see langword="null" /> if none has been supplied.</value>
         <remarks>
-          <para>During the onSearchRequested() callbacks, this function will return the SearchEvent that triggered the callback, if it exists.</para>
+          <para>Gets the search event most recently passed to the base implementation of <see cref="M:Android.App.Dialog.OnSearchRequested(Android.Views.SearchEvent)" />, or <see langword="null" /> if none has been supplied. That implementation stores the event before it calls <see cref="M:Android.App.Dialog.OnSearchRequested" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#getSearchEvent()" title="Reference documentation">Android reference for <code>android.app.Dialog.getSearchEvent</code>.</a>
@@ -3409,7 +3391,7 @@
         <summary>Convenience for calling
             <c>android.view.Window#setFeatureDrawable(int, Drawable)</c>.</summary>
         <remarks>
-          <para>Convenience for calling android.view.Window.setFeatureDrawable(int,Drawable).</para>
+          <para>Passes the supplied values to <see cref="M:Android.Views.Window.SetFeatureDrawable(Android.Views.WindowFeatures,Android.Graphics.Drawables.Drawable)" /> on the dialog's window.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#setFeatureDrawable(int,%20android.graphics.drawable.Drawable)" title="Reference documentation">Android reference for <code>android.app.Dialog.setFeatureDrawable</code>.</a>
@@ -3449,7 +3431,7 @@
         <summary>Convenience for calling
             <c>android.view.Window#setFeatureDrawableAlpha</c>.</summary>
         <remarks>
-          <para>Convenience for calling Window.setFeatureDrawableAlpha(int, int).</para>
+          <para>Passes the supplied values to <see cref="M:Android.Views.Window.SetFeatureDrawableAlpha(Android.Views.WindowFeatures,System.Int32)" /> on the dialog's window.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#setFeatureDrawableAlpha(int,%20int)" title="Reference documentation">Android reference for <code>android.app.Dialog.setFeatureDrawableAlpha</code>.</a>
@@ -3489,7 +3471,7 @@
         <summary>Convenience for calling
             <c>android.view.Window#setFeatureDrawableResource</c>.</summary>
         <remarks>
-          <para>Convenience for calling Window.setFeatureDrawableResource(int, int).</para>
+          <para>Passes the supplied values to <see cref="M:Android.Views.Window.SetFeatureDrawableResource(Android.Views.WindowFeatures,System.Int32)" /> on the dialog's window.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#setFeatureDrawableResource(int,%20int)" title="Reference documentation">Android reference for <code>android.app.Dialog.setFeatureDrawableResource</code>.</a>
@@ -3533,7 +3515,7 @@
         <summary>Convenience for calling
             <c>android.view.Window#setFeatureDrawableUri</c>.</summary>
         <remarks>
-          <para>Convenience for calling Window.setFeatureDrawableUri(int, Uri).</para>
+          <para>Passes the supplied values to <see cref="M:Android.Views.Window.SetFeatureDrawableUri(Android.Views.WindowFeatures,Android.Net.Uri)" /> on the dialog's window.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#setFeatureDrawableUri(int,%20android.net.Uri)" title="Reference documentation">Android reference for <code>android.app.Dialog.setFeatureDrawableUri</code>.</a>
@@ -3574,7 +3556,7 @@
         <param name="listener">DialogInterface.OnCancelListener: The DialogInterface.OnCancelListener to use. This value may be null.</param>
         <summary>Set a listener to be invoked when the dialog is canceled.</summary>
         <remarks>
-          <para>Set a listener to be invoked when the dialog is canceled. This will only be invoked when the dialog is canceled. Cancel events alone will not capture all ways that the dialog might be dismissed. If the creator needs to know when a dialog is dismissed in general, use setOnDismissListener(OnDismissListener).</para>
+          <para>Set a listener to be invoked when the dialog is canceled. Cancel events alone do not capture all ways that the dialog might be dismissed. To be notified when a dialog is dismissed in general, use <see cref="M:Android.App.Dialog.SetOnDismissListener(Android.Content.IDialogInterfaceOnDismissListener)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#setOnCancelListener(android.content.DialogInterface.OnCancelListener)" title="Reference documentation">Android reference for <code>android.app.Dialog.setOnCancelListener</code>.</a>
@@ -3582,6 +3564,7 @@
           </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">The dialog's cancel and dismiss listeners are owned by another component.</exception>
         <since version="Added in API level 1" />
       </Docs>
     </Member>
@@ -3623,6 +3606,7 @@
           </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">The dialog's cancel and dismiss listeners are owned by another component.</exception>
         <since version="Added in API level 1" />
       </Docs>
     </Member>
@@ -3845,7 +3829,7 @@
       <Docs>
         <summary>Start the dialog and display it on screen.</summary>
         <remarks>
-          <para>Start the dialog and display it on screen. The window is placed in the application layer and opaque. Note that you should not override this method to do initialization when the dialog is shown, instead implement that in onStart().</para>
+          <para>Start the dialog and display it on screen. The window is added with its current attributes. If the dialog is already showing, this method makes an existing decor view visible without calling <see cref="M:Android.App.Dialog.OnStart" /> again. Perform initialization in <see cref="M:Android.App.Dialog.OnStart" /> rather than overriding this method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#show()" title="Reference documentation">Android reference for <code>android.app.Dialog.show</code>.</a>
@@ -3871,9 +3855,7 @@
       </ReturnValue>
       <Docs>
         <summary>Forwards the dialog's shown callback as a managed event.</summary>
-        <remarks>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
-        </remarks>
+        <remarks />
       </Docs>
     </Member>
     <Member MemberName="TakeKeyEvents">
@@ -3902,7 +3884,7 @@
         <param name="get">true if the dialog should receive key events, false otherwise</param>
         <summary>Request that key events come to this dialog.</summary>
         <remarks>
-          <para>Request that key events come to this dialog. Use this if your dialog has no views with focus, but the dialog still wants a chance to process key events.</para>
+          <para>Request that key events come to this dialog. Use this if your dialog has no views with focus, but the dialog still wants a chance to process key events. This calls <see cref="M:Android.Views.Window.TakeKeyEvents(System.Boolean)" /> on the dialog's window.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#takeKeyEvents(boolean)" title="Reference documentation">Android reference for <code>android.app.Dialog.takeKeyEvents</code>.</a>
@@ -4082,11 +4064,10 @@
         <ReturnType>Android.Views.Window</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Retrieve the current Window for the activity.</summary>
-        <value>Window The current window, or null if the activity is not
-                    visual.</value>
+        <summary>Gets the window associated with the dialog.</summary>
+        <value>The dialog's window, or <c>null</c>.</value>
         <remarks>
-          <para>Retrieve the current Window for the activity. This can be used to directly access parts of the Window API that are not available through Activity/Screen.</para>
+          <para>Gets the dialog's window, which provides access to the window API.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Dialog#getWindow()" title="Reference documentation">Android reference for <code>android.app.Dialog.getWindow</code>.</a>
