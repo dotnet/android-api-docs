@@ -40126,7 +40126,8 @@ static partial class ImporterProgram
         ["C:Javax.Xml.Namespace.QName(System.String, System.String)"] =
             "M:Javax.Xml.Namespace.QName.#ctor(System.String,System.String)",
     };
-    static readonly Regex ConstructorCrefRegex = new("cref=\"(?<value>C:[^\"]*)\"", RegexOptions.CultureInvariant);
+    static readonly Regex ConstructorCrefRegex = new(
+        "(?<=\\s)cref\\s*=\\s*(?:\"(?<value>C:[^\"]*)\"|'(?<value>C:[^']*)')", RegexOptions.CultureInvariant);
     static readonly string[] DocumentationRepairPatterns =
     [
         EnumValueListsPattern,
@@ -40698,43 +40699,7 @@ static partial class ImporterProgram
                 if (patterns.Contains(BindServiceLinksPattern))
                     FindBindServiceLinkRepairs(text, id, target, span, index, edits, Skip);
                 if (patterns.Contains(ConstructorCrefsPattern))
-                {
-                    var whole = text[span.Start..span.End];
-                    var matches = ConstructorCrefRegex.Matches(whole);
-                    // A raw match that is not a parsed cref attribute is in a comment, CDATA or other literal text.
-                    var attributeCounts = channel.DescendantsAndSelf().Attributes("cref")
-                        .GroupBy(attribute => attribute.Value, StringComparer.Ordinal)
-                        .ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
-                    var matchCounts = matches.GroupBy(match => match.Groups["value"].Value, StringComparer.Ordinal)
-                        .ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
-                    foreach (Match match in matches)
-                    {
-                        var valueGroup = match.Groups["value"];
-                        if (attributeCounts.GetValueOrDefault(valueGroup.Value) != matchCounts[valueGroup.Value])
-                        {
-                            Skip(id, target, ConstructorCrefsPattern, "not_attribute",
-                                $"{valueGroup.Value} also occurs outside a parsed cref attribute.");
-                            continue;
-                        }
-                        if (!ConstructorCrefRepairs.TryGetValue(valueGroup.Value, out var docId))
-                        {
-                            Skip(id, target, ConstructorCrefsPattern, "unmapped_cref",
-                                $"{valueGroup.Value} has no exact replacement DocId.");
-                            continue;
-                        }
-                        if (!index.DocIds.Contains(docId))
-                        {
-                            Skip(id, target, ConstructorCrefsPattern, "unresolved_target",
-                                $"{docId} is not a DocId in docs/xml.");
-                            continue;
-                        }
-                        edits.Add(new DocumentationRepairEdit(
-                            span.Start + valueGroup.Index,
-                            span.Start + valueGroup.Index + valueGroup.Length,
-                            docId, ConstructorCrefsPattern, id, target, "constructor_docid",
-                            $"{valueGroup.Value} -> {docId}", [docId]));
-                    }
-                }
+                    FindConstructorCrefRepairs(text, id, target, span, index, edits, Skip);
                 for (var editIndex = firstEdit; editIndex < edits.Count; editIndex++)
                     edits[editIndex] = edits[editIndex] with { Channel = ordinal };
             }
@@ -40742,6 +40707,57 @@ static partial class ImporterProgram
                 FindRestoreAltmemberRepairs(text, lineStarts, id, docs, baseline, index, edits, Skip);
         }
         return edits;
+    }
+
+    // Looks for C: cref values only inside start tags, so text in comments, CDATA,
+    // processing instructions and element content is never changed.
+    static void FindConstructorCrefRepairs(
+        string text,
+        string id,
+        string target,
+        RawElementSpan span,
+        DocumentationRepairIndex index,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        for (var position = text.IndexOf('<', span.Start, span.End - span.Start);
+            position >= 0 && position < span.End;
+            position = position < span.End ? text.IndexOf('<', position, span.End - position) : -1)
+        {
+            int end;
+            if (text.AsSpan(position).StartsWith("<!--", StringComparison.Ordinal))
+                end = text.IndexOf("-->", position + 4, StringComparison.Ordinal) + 3;
+            else if (text.AsSpan(position).StartsWith("<![CDATA[", StringComparison.Ordinal))
+                end = text.IndexOf("]]>", position + 9, StringComparison.Ordinal) + 3;
+            else if (text.AsSpan(position).StartsWith("<?", StringComparison.Ordinal))
+                end = text.IndexOf("?>", position + 2, StringComparison.Ordinal) + 2;
+            else if (!TryFindMarkupEnd(text, position, out end))
+                return;
+            if (end <= position || end > span.End)
+                return;
+            if (text[position + 1] is '!' or '?' or '/')
+            {
+                position = end;
+                continue;
+            }
+            foreach (Match match in ConstructorCrefRegex.Matches(text[position..end]))
+            {
+                var value = match.Groups["value"];
+                if (!ConstructorCrefRepairs.TryGetValue(value.Value, out var docId))
+                {
+                    skip(id, target, ConstructorCrefsPattern, "unmapped_cref", $"{value.Value} has no exact replacement DocId.");
+                    continue;
+                }
+                if (!index.DocIds.Contains(docId))
+                {
+                    skip(id, target, ConstructorCrefsPattern, "unresolved_target", $"{docId} is not a DocId in docs/xml.");
+                    continue;
+                }
+                edits.Add(new DocumentationRepairEdit(position + value.Index, position + value.Index + value.Length,
+                    docId, ConstructorCrefsPattern, id, target, "constructor_docid", $"{value.Value} -> {docId}", [docId]));
+            }
+            position = end;
+        }
     }
 
     static void FindBindServiceLinkRepairs(
@@ -42417,16 +42433,22 @@ static partial class ImporterProgram
                 Count(constructorUnresolved, "skipped", "constructor-crefs:unresolved_target") == 1 &&
                 File.ReadAllText(path).Contains("cref=\"C:Android.OS.Handler\"", StringComparison.Ordinal),
                 "constructor-crefs skips a missing target");
-            File.WriteAllText(path, constructorSample.Replace(
+            var constructorLiteralTail = "<!-- cref=\"C:Android.OS.Handler\" --><![CDATA[cref=\"C:Android.OS.Handler\"]]> cref=\"C:Android.OS.Handler\"";
+            var constructorLiteralSample = constructorSample.Replace(
                 "<see cref=\"C:Android.OS.Handler()\" />.",
-                "<see cref=\"C:Android.OS.Handler()\" />. <!-- <see cref=\"C:Android.OS.Handler\" /> --><![CDATA[cref=\"C:Android.OS.Handler\"]]>",
-                StringComparison.Ordinal), new UTF8Encoding(true));
+                "<see cref = 'C:Android.OS.Handler' />" + constructorLiteralTail,
+                StringComparison.Ordinal);
+            File.WriteAllText(path, constructorLiteralSample, new UTF8Encoding(true));
             var constructorLiteralBytes = File.ReadAllBytes(path);
             var constructorLiteral = Run("--pattern", ConstructorCrefsPattern).Report;
-            Assert(constructorLiteral.GetProperty("wouldApplyCount").GetInt32() == 2 &&
-                Count(constructorLiteral, "skipped", "constructor-crefs:not_attribute") == 2 &&
+            Assert(constructorLiteral.GetProperty("wouldApplyCount").GetInt32() == 3 &&
                 File.ReadAllBytes(path).SequenceEqual(constructorLiteralBytes),
-                "constructor-crefs skips C: values in comments and CDATA");
+                "constructor-crefs finds single-quoted crefs with spaces and ignores literal text");
+            Assert(Run("--pattern", ConstructorCrefsPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 3 &&
+                File.ReadAllText(path) == constructorExpected.Replace(
+                    "<see cref=\"C:Android.OS.Handler()\" />.",
+                    "<see cref = 'T:Android.OS.Handler' />" + constructorLiteralTail, StringComparison.Ordinal),
+                "constructor-crefs keeps C: values in comments, CDATA and element text");
 
             File.WriteAllText(path, sample);
             RepairIndexOverride.DocIds.Remove("F:Fixture.RepairDocs.SampleMode.ModeA");
