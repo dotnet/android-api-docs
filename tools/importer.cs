@@ -41632,6 +41632,9 @@ static partial class ImporterProgram
         RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
     static readonly Regex MarkupDiscussionRegex = new(
         @"(?i)\bhtml\b|\btags?\b", RegexOptions.CultureInvariant);
+    // An escaped tag used as a name, as in "texts inside &lt;li&gt; elements".
+    static readonly Regex EscapedTagNameRegex = new(
+        @"&gt;\s*elements?\b", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
     static readonly HashSet<string> EscapedBlockInlineElements = new(StringComparer.Ordinal)
     {
         "c", "see", "i", "b", "paramref", "typeparamref", "sup", "sub",
@@ -41763,7 +41766,7 @@ static partial class ImporterProgram
                     reason = "tag_residue";
                 else if (blocks.Count == 0 && channel.Elements().Count() == region.Count)
                     reason = "empty_remarks";
-                else if (EscapingDiscussionRegex.IsMatch(WebUtility.HtmlDecode(regionText)) ||
+                else if (EscapingDiscussionRegex.IsMatch(WebUtility.HtmlDecode(regionText)) || EscapedTagNameRegex.IsMatch(regionText) ||
                     MarkupDiscussionRegex.IsMatch(MarkupTagRegex.Replace(WebUtility.HtmlDecode(MarkupTagRegex.Replace(regionText, "")), "")))
                     reason = "discusses_markup";
                 else if (blocks.Any(block => block.Kind == "para" && block.Text[0] is '.' or ',' or ';' or ':' or ')'))
@@ -42695,6 +42698,8 @@ static partial class ImporterProgram
                           <para>Plain.</para>
                           <para>Write the HTML &lt;ul&gt;&lt;li&gt;a&lt;/ul&gt; here.</para>
                           <para>Plain.</para>
+                          <para>Texts inside &lt;li&gt; elements are split.</para>
+                          <para>Plain.</para>
                           <para><i>&lt;br&gt;</i> &lt;p&gt;x</para>
                           <para>Plain.</para>
                           <para>&lt;table&gt;&lt;tr&gt;&lt;td&gt;cell</para>
@@ -42777,7 +42782,7 @@ static partial class ImporterProgram
                 ("skipped", "escaped-html-blocks:nested_list", 1),
                 ("skipped", "escaped-html-blocks:unsupported_escaped_tag", 1),
                 ("skipped", "escaped-html-blocks:inside_escaped_block", 2),
-                ("skipped", "escaped-html-blocks:discusses_markup", 1),
+                ("skipped", "escaped-html-blocks:discusses_markup", 2),
                 ("skipped", "escaped-html-blocks:tag_inside_element", 1),
                 ("skipped", "escaped-html-blocks:open_list", 2),
                 ("skipped", "escaped-html-blocks:tag_residue", 3),
