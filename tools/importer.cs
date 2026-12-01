@@ -40700,9 +40700,22 @@ static partial class ImporterProgram
                 if (patterns.Contains(ConstructorCrefsPattern))
                 {
                     var whole = text[span.Start..span.End];
-                    foreach (Match match in ConstructorCrefRegex.Matches(whole))
+                    var matches = ConstructorCrefRegex.Matches(whole);
+                    // A raw match that is not a parsed cref attribute is in a comment, CDATA or other literal text.
+                    var attributeCounts = channel.DescendantsAndSelf().Attributes("cref")
+                        .GroupBy(attribute => attribute.Value, StringComparer.Ordinal)
+                        .ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
+                    var matchCounts = matches.GroupBy(match => match.Groups["value"].Value, StringComparer.Ordinal)
+                        .ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
+                    foreach (Match match in matches)
                     {
                         var valueGroup = match.Groups["value"];
+                        if (attributeCounts.GetValueOrDefault(valueGroup.Value) != matchCounts[valueGroup.Value])
+                        {
+                            Skip(id, target, ConstructorCrefsPattern, "not_attribute",
+                                $"{valueGroup.Value} also occurs outside a parsed cref attribute.");
+                            continue;
+                        }
                         if (!ConstructorCrefRepairs.TryGetValue(valueGroup.Value, out var docId))
                         {
                             Skip(id, target, ConstructorCrefsPattern, "unmapped_cref",
@@ -42404,6 +42417,16 @@ static partial class ImporterProgram
                 Count(constructorUnresolved, "skipped", "constructor-crefs:unresolved_target") == 1 &&
                 File.ReadAllText(path).Contains("cref=\"C:Android.OS.Handler\"", StringComparison.Ordinal),
                 "constructor-crefs skips a missing target");
+            File.WriteAllText(path, constructorSample.Replace(
+                "<see cref=\"C:Android.OS.Handler()\" />.",
+                "<see cref=\"C:Android.OS.Handler()\" />. <!-- <see cref=\"C:Android.OS.Handler\" /> --><![CDATA[cref=\"C:Android.OS.Handler\"]]>",
+                StringComparison.Ordinal), new UTF8Encoding(true));
+            var constructorLiteralBytes = File.ReadAllBytes(path);
+            var constructorLiteral = Run("--pattern", ConstructorCrefsPattern).Report;
+            Assert(constructorLiteral.GetProperty("wouldApplyCount").GetInt32() == 2 &&
+                Count(constructorLiteral, "skipped", "constructor-crefs:not_attribute") == 2 &&
+                File.ReadAllBytes(path).SequenceEqual(constructorLiteralBytes),
+                "constructor-crefs skips C: values in comments and CDATA");
 
             File.WriteAllText(path, sample);
             RepairIndexOverride.DocIds.Remove("F:Fixture.RepairDocs.SampleMode.ModeA");
