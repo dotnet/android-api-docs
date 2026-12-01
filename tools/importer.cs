@@ -40127,7 +40127,7 @@ static partial class ImporterProgram
             "M:Javax.Xml.Namespace.QName.#ctor(System.String,System.String)",
     };
     static readonly Regex ConstructorCrefRegex = new(
-        "(?<=\\s)cref\\s*=\\s*(?:\"(?<value>C:[^\"]*)\"|'(?<value>C:[^']*)')", RegexOptions.CultureInvariant);
+        "\\G\\s+(?<name>[^\\s=/>]+)\\s*=\\s*(?:\"(?<value>[^\"]*)\"|'(?<value>[^']*)')", RegexOptions.CultureInvariant);
     static readonly string[] DocumentationRepairPatterns =
     [
         EnumValueListsPattern,
@@ -40740,9 +40740,17 @@ static partial class ImporterProgram
                 position = end;
                 continue;
             }
-            foreach (Match match in ConstructorCrefRegex.Matches(text[position..end]))
+            // Read the attributes in order, so text inside another quoted value is not taken as an attribute.
+            var tag = text[position..end];
+            var nameEnd = position + 1;
+            while (nameEnd < end && !char.IsWhiteSpace(text[nameEnd]) && text[nameEnd] is not ('/' or '>'))
+                nameEnd++;
+            for (var match = ConstructorCrefRegex.Match(tag, nameEnd - position); match.Success;
+                match = ConstructorCrefRegex.Match(tag, match.Index + match.Length))
             {
                 var value = match.Groups["value"];
+                if (match.Groups["name"].Value != "cref" || !value.Value.StartsWith("C:", StringComparison.Ordinal))
+                    continue;
                 if (!ConstructorCrefRepairs.TryGetValue(value.Value, out var docId))
                 {
                     skip(id, target, ConstructorCrefsPattern, "unmapped_cref", $"{value.Value} has no exact replacement DocId.");
@@ -42436,7 +42444,7 @@ static partial class ImporterProgram
             var constructorLiteralTail = "<!-- cref=\"C:Android.OS.Handler\" --><![CDATA[cref=\"C:Android.OS.Handler\"]]> cref=\"C:Android.OS.Handler\"";
             var constructorLiteralSample = constructorSample.Replace(
                 "<see cref=\"C:Android.OS.Handler()\" />.",
-                "<see cref = 'C:Android.OS.Handler' />" + constructorLiteralTail,
+                "<see cref = 'C:Android.OS.Handler' title=\" cref='C:Android.OS.Handler'\" />" + constructorLiteralTail,
                 StringComparison.Ordinal);
             File.WriteAllText(path, constructorLiteralSample, new UTF8Encoding(true));
             var constructorLiteralBytes = File.ReadAllBytes(path);
@@ -42447,8 +42455,8 @@ static partial class ImporterProgram
             Assert(Run("--pattern", ConstructorCrefsPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 3 &&
                 File.ReadAllText(path) == constructorExpected.Replace(
                     "<see cref=\"C:Android.OS.Handler()\" />.",
-                    "<see cref = 'T:Android.OS.Handler' />" + constructorLiteralTail, StringComparison.Ordinal),
-                "constructor-crefs keeps C: values in comments, CDATA and element text");
+                    "<see cref = 'T:Android.OS.Handler' title=\" cref='C:Android.OS.Handler'\" />" + constructorLiteralTail, StringComparison.Ordinal),
+                "constructor-crefs keeps C: values in comments, CDATA, element text and other attribute values");
 
             File.WriteAllText(path, sample);
             RepairIndexOverride.DocIds.Remove("F:Fixture.RepairDocs.SampleMode.ModeA");
