@@ -257,7 +257,7 @@
       </Parameters>
       <Docs>
         <param name="javaReference">The Java Native Interface object reference.</param>
-        <param name="transfer">The ownership transfer to apply to the Java Native Interface object reference.</param>
+        <param name="transfer">Specifies how to release the incoming JNI reference and whether to register the managed peer. The peer creates its own JNI reference.</param>
         <summary>Initializes a managed representation of an existing Java Native Interface object.</summary>
         <remarks>
           <para>This constructor is called by the .NET for Android binding runtime when it creates a managed peer for an existing Java object.</para>
@@ -1056,7 +1056,6 @@
       </Parameters>
       <Docs>
         <param name="e">The key event passed through the activity's dispatch path.</param>
-        <param name="event">The key event.</param>
         <summary>Called to process key events.</summary>
         <returns>boolean Return true if this event was consumed.</returns>
         <remarks>
@@ -1098,7 +1097,6 @@
       </Parameters>
       <Docs>
         <param name="e">The key event supplied for shortcut dispatch.</param>
-        <param name="event">The key shortcut event.</param>
         <summary>Called to process a key shortcut event.</summary>
         <returns>True if this event was consumed.</returns>
         <remarks>
@@ -2111,7 +2109,7 @@
       </ReturnValue>
       <Docs>
         <summary>Gets the legacy platform activity debugging counter.</summary>
-        <value>The legacy counter, which remains zero in the Android 2.3.7 implementation because instance tracking is disabled.</value>
+        <value>The legacy activity debugging counter. API level 21 and later do not have the Java <c>getInstanceCount</c> method, so this property is not supported.</value>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -3807,7 +3805,7 @@
       </Parameters>
       <Docs>
         <param name="childActivity">Activity</param>
-        <param name="title">CharSequence</param>
+        <param name="title">The new title of the child activity.</param>
         <summary>Forwards a child-activity title change supplied as a managed string.</summary>
         <remarks>
           <para>
@@ -4764,7 +4762,6 @@
       </Parameters>
       <Docs>
         <param name="e">The generic-motion event left unhandled by the activity's views.</param>
-        <param name="event">The generic motion event being processed.</param>
         <summary>Called when a generic motion event was not handled by any of the
             views inside of the activity.</summary>
         <returns>Return true if you have consumed the event, false if you haven't.
@@ -5071,7 +5068,6 @@
       <Docs>
         <param name="e">The key event describing the shortcut offered to the activity.</param>
         <param name="keyCode">The value in event.getKeyCode().</param>
-        <param name="event">Description of the key event.</param>
         <summary>Called when a key shortcut event is not handled by any of the views in the Activity.</summary>
         <returns>True if the key shortcut was handled.</returns>
         <remarks>
@@ -7213,7 +7209,7 @@
         <Parameter Name="color" Type="Android.Graphics.Color" />
       </Parameters>
       <Docs>
-        <param name="title">CharSequence</param>
+        <param name="title">The new title.</param>
         <param name="color">int</param>
         <summary>Forwards a title change supplied as a managed string to the character-sequence callback.</summary>
         <remarks>
@@ -7294,7 +7290,6 @@
       </Parameters>
       <Docs>
         <param name="e">The touch event delivered to the activity for handling.</param>
-        <param name="event">The touch screen event being processed.</param>
         <summary>Called when a touch screen event was not handled by any of the views
             inside of the activity.</summary>
         <returns>Return true if you have consumed the event, false if you haven't.</returns>
@@ -7334,7 +7329,6 @@
       </Parameters>
       <Docs>
         <param name="e">The trackball motion event delivered to the activity.</param>
-        <param name="event">The trackball event being processed.</param>
         <summary>Called when the trackball was moved and not handled by any of the
             views inside of the activity.</summary>
         <returns>Return true if you have consumed the event, false if you haven't.
@@ -7880,7 +7874,7 @@
         <param name="exitAnim">The resource ID of the animation for the outgoing activity. Use 0 for no
             animation.</param>
         <param name="backgroundColor">The background color to display during the animation. Set to
-            <c>Color#TRANSPARENT</c> to use the default background color.</param>
+            <see cref="P:Android.Graphics.Color.Transparent" /> to use the default background color.</param>
         <summary>Customizes the animation and background color for activity transitions.</summary>
         <remarks>
           <para>Customizes the animation and background color for activity transitions. This method provides a robust way to override transition animations at runtime and can be called at any point in the activity's lifecycle. It is particularly useful for handling predictive back animations, for which overridePendingTransition(int, int) is not suitable.</para>
@@ -8571,7 +8565,6 @@
       </Parameters>
       <Docs>
         <param name="e">The drag event supplying the content-URI permission information.</param>
-        <param name="event">Drag event</param>
         <summary>Create <c>DragAndDropPermissions</c> object bound to this activity and controlling the
             access permissions for content URIs associated with the <c>DragEvent</c>.</summary>
         <returns>The <c>DragAndDropPermissions</c> object used to control access to the content URIs.
@@ -8676,7 +8669,7 @@
                                     or lower, where the behavior is undefined. If the request is
                                     rejected, the Throwable provided will be an
                                     <c>IllegalStateException</c> with a detailed message can be
-                                    retrieved by <c>Throwable#getMessage()</c>.</param>
+                                    retrieved by <see cref="P:Java.Lang.Throwable.Message" />.</param>
         <summary>Request to put the activity into fullscreen.</summary>
         <remarks>
           <para>Request to put the activity into fullscreen. The requester must be pinned or the top-most activity of the focused display which can be verified using onTopResumedActivityChanged(boolean). The request should also be a response to a user input. When getting fullscreen and receiving corresponding onConfigurationChanged(Configuration) and onMultiWindowModeChanged(boolean,Configuration), the activity should relayout itself and the system bars' visibilities can be controlled as usual fullscreen apps. Calling it again with the exit request can restore the activity to the previous status. This will only happen when it got into fullscreen through this API.</para>
@@ -9075,7 +9068,6 @@
         <summary>Performs a typed view lookup and throws if the result is null.</summary>
         <returns>The non-null view obtained by the typed lookup.</returns>
         <remarks>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
