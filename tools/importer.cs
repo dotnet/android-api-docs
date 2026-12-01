@@ -41726,6 +41726,7 @@ static partial class ImporterProgram
         Action<string, string, string, string, string> skip)
     {
         HashSet<int>? topLevel = null;
+        var removed = new List<(int Start, int End)>();
         foreach (Match paragraph in JavaDocumentationParagraphRegex.Matches(content))
         {
             topLevel ??= TopLevelElementStarts(content);
@@ -41754,12 +41755,22 @@ static partial class ImporterProgram
                     "The link paragraph shares a line with other content.");
                 continue;
             }
-            if (OnlyContent(text, span, start, end))
+            // Count earlier removals in the same remarks, so that at least one paragraph stays.
+            var remaining = new StringBuilder();
+            var kept = span.ContentStart;
+            foreach (var (removedStart, removedEnd) in removed.Append((start, end)))
+            {
+                remaining.Append(text, kept, removedStart - kept);
+                kept = removedEnd;
+            }
+            remaining.Append(text, kept, span.ContentEnd - kept);
+            if (string.IsNullOrWhiteSpace(remaining.ToString()))
             {
                 skip(id, "remarks", MissingReferencePagesPattern, "only_content",
                     "The link paragraph is the only content of the remarks.");
                 continue;
             }
+            removed.Add((start, end));
             edits.Add(new DocumentationRepairEdit(
                 start, end, "", MissingReferencePagesPattern, id, "remarks", "missing_page",
                 $"Removed a link to {href}; the reference page does not exist.", []));
@@ -42353,6 +42364,8 @@ static partial class ImporterProgram
             static string MissingLink(string page) =>
                 $"          <para>\n            <format type=\"text/html\">\n              <a href=\"https://developer.android.com/reference/{page}\" title=\"Reference documentation\">Java documentation for <code>{page}</code>.</a>\n            </format>\n          </para>\n";
             var missingPage = MissingLink("java/lang/AbstractStringBuilder#append(int)");
+            var missingPageLong = MissingLink("java/lang/AbstractStringBuilder#append(long)");
+            var missingPageFloat = MissingLink("java/lang/AbstractStringBuilder#append(float)");
             var existingPage = MissingLink("java/lang/StringBuilder#append(int)");
             var missing = $$"""
                 <Type Name="Sample" FullName="Fixture.RepairDocs.Sample">
@@ -42373,20 +42386,24 @@ static partial class ImporterProgram
 
                 """.ReplaceLineEndings("\n") + Member("Only", "public void Only ();", "M:Fixture.RepairDocs.Sample.Only",
                     "[Android.Runtime.Register(\"only\", \"()V\", \"\")]", "System.Void", "",
-                    "        <summary>Only.</summary>\n        <remarks>\n" + missingPage + "        </remarks>") + """
+                    "        <summary>Only.</summary>\n        <remarks>\n" + missingPage + "        </remarks>") + "\n" +
+                    Member("Two", "public void Two ();", "M:Fixture.RepairDocs.Sample.Two",
+                    "[Android.Runtime.Register(\"two\", \"()V\", \"\")]", "System.Void", "",
+                    "        <summary>Two.</summary>\n        <remarks>\n" + missingPageLong + missingPageFloat + "        </remarks>") + """
 
                   </Members>
                 </Type>
                 """.ReplaceLineEndings("\n");
             File.WriteAllText(path, missing);
             var pages = Run("--pattern", MissingReferencePagesPattern).Report;
-            Assert(Count(pages, "would_apply", "missing-reference-pages:missing_page") == 1 &&
-                Count(pages, "skipped", "missing-reference-pages:only_content") == 1 &&
-                File.ReadAllText(path) == missing, "missing-reference-pages dry run finds only the removable link");
+            Assert(Count(pages, "would_apply", "missing-reference-pages:missing_page") == 2 &&
+                Count(pages, "skipped", "missing-reference-pages:only_content") == 2 &&
+                File.ReadAllText(path) == missing, "missing-reference-pages dry run finds only the removable links");
             Assert(Run("--pattern", MissingReferencePagesPattern, "--apply").Report
-                .GetProperty("appliedCount").GetInt32() == 1 &&
-                File.ReadAllText(path) == missing.Remove(missing.IndexOf(missingPage, StringComparison.Ordinal), missingPage.Length),
-                "missing-reference-pages removes only the top-level paragraph that links to a missing page and keeps comments, CDATA, and nested elements");
+                .GetProperty("appliedCount").GetInt32() == 2 &&
+                File.ReadAllText(path) == missing.Remove(missing.IndexOf(missingPage, StringComparison.Ordinal), missingPage.Length)
+                    .Replace(missingPageLong, "", StringComparison.Ordinal),
+                "missing-reference-pages removes only top-level link paragraphs, keeps comments, CDATA, and nested elements, and keeps the last paragraph of the remarks");
             Assert(Run("--pattern", MissingReferencePagesPattern, "--apply").Report
                 .GetProperty("appliedCount").GetInt32() == 0, "missing-reference-pages is idempotent");
 
