@@ -41354,10 +41354,11 @@ static partial class ImporterProgram
         var links = JavaDocumentationLinkWithCodeRegex.Matches(content);
         if (links.Count == 0)
             return;
-        if (content.Contains("<!--", StringComparison.Ordinal) || content.Contains("<![CDATA[", StringComparison.Ordinal))
+        if (content.Contains("<!--", StringComparison.Ordinal) || content.Contains("<![CDATA[", StringComparison.Ordinal) ||
+            content.Contains("<?", StringComparison.Ordinal))
         {
-            skip(id, target, OverloadLinksPattern, "comment_or_cdata",
-                "The channel has an XML comment or CDATA section, so a link match can be text that is not a link.");
+            skip(id, target, OverloadLinksPattern, "comment_cdata_or_pi",
+                "The channel has an XML comment, CDATA section or processing instruction, so a link match can be text that is not a link.");
             return;
         }
         var typeRegister = CSharpAttributes(root).Select(attribute => RegisterAttributeRegex.Match(attribute))
@@ -42500,6 +42501,7 @@ static partial class ImporterProgram
                 {{OverloadMember("Stop", "stop", "(I)V", "stop()", "start()")}}
                 {{OverloadMember("Keep", "keep", "(I)V", "keep(int)", "keep(int)")}}
                 {{OverloadMember("Note", "note", "(I)V", "note()", "note()", prefix: "<!-- note() -->")}}
+                {{OverloadMember("Mark", "mark", "(I)V", "mark()", "mark()", prefix: "<?doc mark() ?>")}}
                 """);
             File.WriteAllText(path, overloads);
             var overloadReport = Run("--pattern", OverloadLinksPattern).Report;
@@ -42508,7 +42510,7 @@ static partial class ImporterProgram
                 ("would_apply", "overload-links:registration_parameters", 2),
                 ("skipped", "overload-links:generic_anchor", 1),
                 ("skipped", "overload-links:code_text_mismatch", 1),
-                ("skipped", "overload-links:comment_or_cdata", 1),
+                ("skipped", "overload-links:comment_cdata_or_pi", 2),
             })
             {
                 Assert(Count(overloadReport, status, reason) == expectedCount, $"overload-links records {status} {reason}");
@@ -42521,6 +42523,7 @@ static partial class ImporterProgram
                 overloaded.Contains("Sample#join(java.lang.String[])\" title=\"Reference documentation\">Java documentation for <code>fixture.repair.Sample.join(java.lang.String[])</code>", StringComparison.Ordinal) &&
                 overloaded.Contains("Sample#put(java.util.List%3CT%3E)", StringComparison.Ordinal) &&
                 overloaded.Contains("Sample#stop()\" title=\"Reference documentation\">Java documentation for <code>fixture.repair.Sample.start()</code>", StringComparison.Ordinal) &&
+                overloaded.Contains("<?doc mark() ?><para><format type=\"text/html\"><a href=\"https://developer.android.com/reference/fixture/repair/Sample#mark()\"", StringComparison.Ordinal) &&
                 overloaded.Contains("Sample#keep(int)\" title=\"Reference documentation\">Java documentation for <code>fixture.repair.Sample.keep(int)</code>", StringComparison.Ordinal),
                 "overload-links writes only the expected changes");
             Assert(Run("--pattern", OverloadLinksPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0 &&
