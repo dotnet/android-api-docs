@@ -39,20 +39,23 @@
             example, when the user receives a restaurant address in a chat app and switches to a map app
             to search for that restaurant, the intelligence service could offer an autofill dialog to
             let the user automatically select its address.</para>
-      <para>Content capture was designed with two major concerns in mind: privacy and performance.
-            
-            &lt;ul&gt;
-              &lt;li&gt;&lt;b&gt;Privacy:&lt;/b&gt; the intelligence service is a trusted component provided that is provided
+      <para>Content capture was designed with two major concerns in mind: privacy and performance.</para>
+      <list type="bullet">
+        <item>
+          <description><b>Privacy:</b> the intelligence service is a trusted component provided that is provided
               by the device manufacturer and that cannot be changed by the user (although the user can
               globaly disable content capture using the Android Settings app). This service can only use the
               data for in-device machine learning, which is enforced both by process isolation and
-              <see href="https://source.android.com/compatibility/cdd">CDD requirements</see>.
-              &lt;li&gt;&lt;b&gt;Performance:&lt;/b&gt; content capture is highly optimized to minimize its impact in the app
+              <see href="https://source.android.com/compatibility/cdd">CDD requirements</see>.</description>
+        </item>
+        <item>
+          <description><b>Performance:</b> content capture is highly optimized to minimize its impact in the app
               jankiness and overall device system health. For example, its only enabled on apps (or even
               specific activities from an app) that were explicitly allowlisted by the intelligence service,
               and it buffers the events so they are sent in a batch to the service (see
-              <c>#isContentCaptureEnabled()</c> for other cases when its disabled).
-            &lt;/ul&gt;</para>
+              <c>#isContentCaptureEnabled()</c> for other cases when its disabled).</description>
+        </item>
+      </list>
       <para>In fact, before using this manager, the app developer should check if it's available. Example:</para>
       <code lang="text/java">&lt;code&gt;
              ContentCaptureManager mgr = context.getSystemService(ContentCaptureManager.class);
@@ -119,13 +122,18 @@
       <para>If your activity has custom views (i.e., views that extend <c>View</c> directly and provide
             just one logical view, not a virtual tree hiearchy) and it provides content that's relevant for
             content capture (as of <c>android.os.Build.VERSION_CODES#Q Android Q</c>, the only relevant
-            content is text), then your view implementation should:
-            
-            &lt;ul&gt;
-              &lt;li&gt;Set it as important for content capture.
-              &lt;li&gt;Fill <c>ViewStructure</c> used for content capture.
-              &lt;li&gt;Notify the <c>ContentCaptureSession</c> when the text is changed by user input.
-            &lt;/ul&gt;</para>
+            content is text), then your view implementation should:</para>
+      <list type="bullet">
+        <item>
+          <description>Set it as important for content capture.</description>
+        </item>
+        <item>
+          <description>Fill <c>ViewStructure</c> used for content capture.</description>
+        </item>
+        <item>
+          <description>Notify the <c>ContentCaptureSession</c> when the text is changed by user input.</description>
+        </item>
+      </list>
       <para>Here's an example of the relevant methods for an <c>EditText</c>-like view:</para>
       <code lang="text/java">&lt;code&gt;
             public class MyEditText extends View {
@@ -265,16 +273,30 @@
         <remarks>
           <para>Property getter documentation:</para>
           <para>Checks whether content capture is enabled for this activity.</para>
-          <para>There are many reasons it could be disabled, such as:
-            &lt;ul&gt;
-              &lt;li&gt;App itself disabled content capture through <c>#setContentCaptureEnabled(boolean)</c>.
-              &lt;li&gt;Intelligence service did not allowlist content capture for this activity's package.
-              &lt;li&gt;Intelligence service did not allowlist content capture for this specific activity.
-              &lt;li&gt;Intelligence service disabled content capture globally.
-              &lt;li&gt;User disabled content capture globally through the Android Settings app.
-              &lt;li&gt;Device manufacturer (OEM) disabled content capture globally.
-              &lt;li&gt;Transient errors, such as intelligence service package being updated.
-            &lt;/ul&gt;</para>
+          <para>There are many reasons it could be disabled, such as:</para>
+          <list type="bullet">
+            <item>
+              <description>App itself disabled content capture through <c>#setContentCaptureEnabled(boolean)</c>.</description>
+            </item>
+            <item>
+              <description>Intelligence service did not allowlist content capture for this activity's package.</description>
+            </item>
+            <item>
+              <description>Intelligence service did not allowlist content capture for this specific activity.</description>
+            </item>
+            <item>
+              <description>Intelligence service disabled content capture globally.</description>
+            </item>
+            <item>
+              <description>User disabled content capture globally through the Android Settings app.</description>
+            </item>
+            <item>
+              <description>Device manufacturer (OEM) disabled content capture globally.</description>
+            </item>
+            <item>
+              <description>Transient errors, such as intelligence service package being updated.</description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/contentcapture/ContentCaptureManager#isContentCaptureEnabled()" title="Reference documentation">Java documentation for <code>android.view.contentcapture.ContentCaptureManager.isContentCaptureEnabled()</code>.</a>

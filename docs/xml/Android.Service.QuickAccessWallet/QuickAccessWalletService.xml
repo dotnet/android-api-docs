@@ -55,32 +55,51 @@
             &lt;/ol&gt;
             
             "BasicUsage"&gt;&lt;h3&gt;Basic usage&lt;/h3&gt;</para>
-      <para>The basic Quick Access Wallet process is defined by the workflow below:
-            &lt;ol&gt;
-              &lt;li&gt;User performs a gesture to bring up the Quick Access Wallet, which is displayed by the
-              Android System.
-              &lt;li&gt;The Android System creates a <c>GetWalletCardsRequest</c>, binds to the
-              <c>QuickAccessWalletService</c>, and delivers the request.
-              &lt;li&gt;The service receives the request through <c>#onWalletCardsRequested</c>&lt;li&gt;The service responds by calling <c>GetWalletCardsCallback#onSuccess</c> with a
+      <para>The basic Quick Access Wallet process is defined by the workflow below:</para>
+      <list type="number">
+        <item>
+          <description>User performs a gesture to bring up the Quick Access Wallet, which is displayed by the
+              Android System.</description>
+        </item>
+        <item>
+          <description>The Android System creates a <c>GetWalletCardsRequest</c>, binds to the
+              <c>QuickAccessWalletService</c>, and delivers the request.</description>
+        </item>
+        <item>
+          <description>The service receives the request through <c>#onWalletCardsRequested</c></description>
+        </item>
+        <item>
+          <description>The service responds by calling <c>GetWalletCardsCallback#onSuccess</c> with a
               <c>GetWalletCardsResponse response</c> that contains between 1 and
-              <c>GetWalletCardsRequest#getMaxCards() maxCards</c> cards.
-              &lt;li&gt;The Android System displays the Quick Access Wallet containing the provided cards. The
+              <c>GetWalletCardsRequest#getMaxCards() maxCards</c> cards.</description>
+        </item>
+        <item>
+          <description>The Android System displays the Quick Access Wallet containing the provided cards. The
               card at the <c>GetWalletCardsResponse#getSelectedIndex() selectedIndex</c> will initially
-              be presented as the 'selected' card.
-              &lt;li&gt;As soon as the cards are displayed, the Android System will notify the service that the
-              card at the selected index has been selected through <c>#onWalletCardSelected</c>.
-              &lt;li&gt;The user interacts with the wallet and may select one or more cards in sequence. Each time
+              be presented as the 'selected' card.</description>
+        </item>
+        <item>
+          <description>As soon as the cards are displayed, the Android System will notify the service that the
+              card at the selected index has been selected through <c>#onWalletCardSelected</c>.</description>
+        </item>
+        <item>
+          <description>The user interacts with the wallet and may select one or more cards in sequence. Each time
               a new card is selected, the Android System will notify the service through
               <c>#onWalletCardSelected</c> and will provide the <c>WalletCard#getCardId() cardId</c> of the
-              card that is now selected.
-              &lt;li&gt;If the user commences an NFC payment, the service may send a <c>WalletServiceEvent</c>
+              card that is now selected.</description>
+        </item>
+        <item>
+          <description>If the user commences an NFC payment, the service may send a <c>WalletServiceEvent</c>
               to the System indicating that the wallet application now needs to show the activity associated
               with making a payment. Sending a <c>WalletServiceEvent</c> of type
               <c>WalletServiceEvent#TYPE_NFC_PAYMENT_STARTED</c> should cause the quick access wallet UI
-              to be dismissed.
-              &lt;li&gt;When the wallet is dismissed, the Android System will notify the service through
-              <c>#onWalletDismissed</c>.
-            &lt;/ol&gt;</para>
+              to be dismissed.</description>
+        </item>
+        <item>
+          <description>When the wallet is dismissed, the Android System will notify the service through
+              <c>#onWalletDismissed</c>.</description>
+        </item>
+      </list>
       <para>The workflow is designed to minimize the time that the Android System is bound to the
             service, but connections may be cached and reused to improve performance and conserve memory.
             All calls should be considered stateless: if the service needs to keep state between calls, it

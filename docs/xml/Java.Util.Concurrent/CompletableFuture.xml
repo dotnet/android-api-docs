@@ -68,14 +68,16 @@
             a CompletableFuture, only one of them succeeds.</para>
       <para>In addition to these and related methods for directly
             manipulating status and results, CompletableFuture implements
-            interface <c>CompletionStage</c> with the following policies: &lt;ul&gt;
-            
-            &lt;li&gt;Actions supplied for dependent completions of
+            interface <c>CompletionStage</c> with the following policies:</para>
+      <list type="bullet">
+        <item>
+          <description>Actions supplied for dependent completions of
             <i>non-async</i> methods may be performed by the thread that
             completes the current CompletableFuture, or by any other caller of
-            a completion method.
-            
-            &lt;li&gt;All <i>async</i> methods without an explicit Executor
+            a completion method.</description>
+        </item>
+        <item>
+          <description>All <i>async</i> methods without an explicit Executor
             argument are performed using the <c>ForkJoinPool#commonPool()</c>
             (unless it does not support a parallelism level of at least two, in
             which case, a new Thread is created to run each task).
@@ -86,32 +88,36 @@
             example: <c>supplyAsync(supplier, delayedExecutor(timeout,
             timeUnit))</c>.  To support methods with delays and timeouts, this
             class maintains at most one daemon thread for triggering and
-            cancelling actions, not for running them.
-            
-            &lt;li&gt;All CompletionStage methods are implemented independently of
+            cancelling actions, not for running them.</description>
+        </item>
+        <item>
+          <description>All CompletionStage methods are implemented independently of
             other public methods, so the behavior of one method is not impacted
-            by overrides of others in subclasses.
-            
-            &lt;/ul&gt;</para>
+            by overrides of others in subclasses.</description>
+        </item>
+      </list>
       <para>CompletableFuture also implements <c>Future</c> with the following
-            policies: &lt;ul&gt;
-            
-            &lt;li&gt;Since (unlike <c>FutureTask</c>) this class has no direct
+            policies:</para>
+      <list type="bullet">
+        <item>
+          <description>Since (unlike <c>FutureTask</c>) this class has no direct
             control over the computation that causes it to be completed,
             cancellation is treated as just another form of exceptional
             completion.  Method <c>#cancel cancel</c> has the same effect as
             <c>completeExceptionally(new CancellationException())</c>. Method
             <c>#isCompletedExceptionally</c> can be used to determine if a
-            CompletableFuture completed in any exceptional fashion.
-            
-            &lt;li&gt;In case of exceptional completion with a CompletionException,
+            CompletableFuture completed in any exceptional fashion.</description>
+        </item>
+        <item>
+          <description>In case of exceptional completion with a CompletionException,
             methods <c>#get()</c> and <c>#get(long, TimeUnit)</c> throw an
             <c>ExecutionException</c> with the same cause as held in the
             corresponding CompletionException.  To simplify usage in most
             contexts, this class also defines methods <c>#join()</c> and
             <c>#getNow</c> that instead throw the CompletionException directly
-            in these cases.
-            &lt;/ul&gt;</para>
+            in these cases.</description>
+        </item>
+      </list>
       <para>Arguments used to pass a completion result (that is, for
             parameters of type <c>T</c>) for methods accepting them may be
             null, but passing a null value for any other parameter will result

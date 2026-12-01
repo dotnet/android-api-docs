@@ -41,10 +41,9 @@
             #asType conversion,
             #bindTo insertion,
             java.lang.invoke.MethodHandles#dropArguments deletion,
-            and java.lang.invoke.MethodHandles#filterArguments substitution.
-            
-            &lt;h1&gt;Method handle contents&lt;/h1&gt;
-            Method handles are dynamically and strongly typed according to their parameter and return types.
+            and java.lang.invoke.MethodHandles#filterArguments substitution.</para>
+      <para><b>Method handle contents</b></para>
+      <para>Method handles are dynamically and strongly typed according to their parameter and return types.
             They are not distinguished by the name or the defining class of their underlying methods.
             A method handle must be invoked using a symbolic type descriptor which matches
             the method handle's own #type type descriptor.</para>
@@ -73,10 +72,9 @@
             which may be visible via the <c>java.lang.Object#getClass Object.getClass</c>
             operation.  The programmer should not draw conclusions about a method handle
             from its specific class, as the method handle class hierarchy (if any)
-            may change from time to time or across implementations from different vendors.
-            
-            &lt;h1&gt;Method handle compilation&lt;/h1&gt;
-            A Java method call expression naming <c>invokeExact</c> or <c>invoke</c>
+            may change from time to time or across implementations from different vendors.</para>
+      <para><b>Method handle compilation</b></para>
+      <para>A Java method call expression naming <c>invokeExact</c> or <c>invoke</c>
             can invoke a method handle from Java source code.
             From the viewpoint of source code, these methods can take any arguments
             and their result can be cast to any return type.
@@ -100,10 +98,9 @@
       <para>As a corner case, an uncasted <c>null</c> argument is given
             a symbolic type descriptor of <c>java.lang.Void</c>.
             The ambiguity with the type <c>Void</c> is harmless, since there are no references of type
-            <c>Void</c> except the null reference.
-            
-            &lt;h1&gt;Method handle invocation&lt;/h1&gt;
-            The first time a <c>invokevirtual</c> instruction is executed
+            <c>Void</c> except the null reference.</para>
+      <para><b>Method handle invocation</b></para>
+      <para>The first time a <c>invokevirtual</c> instruction is executed
             it is linked, by symbolically resolving the names in the instruction
             and verifying that the method call is statically legal.
             This is true of calls to <c>invokeExact</c> and <c>invoke</c>.
@@ -138,10 +135,9 @@
             This allows a more powerful negotiation of method type
             between caller and callee.</para>
       <para>(<i>Note:</i> The adjusted method handle <c>M2</c> is not directly observable,
-            and implementations are therefore not required to materialize it.)
-            
-            &lt;h1&gt;Invocation checking&lt;/h1&gt;
-            In typical programs, method handle type matching will usually succeed.
+            and implementations are therefore not required to materialize it.)</para>
+      <para><b>Invocation checking</b></para>
+      <para>In typical programs, method handle type matching will usually succeed.
             But if a match fails, the JVM will throw a <c>WrongMethodTypeException</c>,
             either directly (in the case of <c>invokeExact</c>) or indirectly as if
             by a failed call to <c>asType</c> (in the case of <c>invoke</c>).</para>
@@ -174,10 +170,9 @@
       <para>Thus, handles to non-public methods, or to methods in non-public classes,
             should generally be kept secret.
             They should not be passed to untrusted code unless their use from
-            the untrusted code would be harmless.
-            
-            &lt;h1&gt;Method handle creation&lt;/h1&gt;
-            Java code can create a method handle that directly accesses
+            the untrusted code would be harmless.</para>
+      <para><b>Method handle creation</b></para>
+      <para>Java code can create a method handle that directly accesses
             any method, constructor, or field that is accessible to that code.
             This is done via a reflective, capability-based API called
             <c>java.lang.invoke.MethodHandles.Lookup MethodHandles.Lookup</c>
@@ -304,10 +299,9 @@
       <para>Bytecode generators, including the compiler back end, are required to emit
             untransformed symbolic type descriptors for these methods.
             Tools which determine symbolic linkage are required to accept such
-            untransformed descriptors, without reporting linkage errors.
-            
-            &lt;h1&gt;Interoperation between method handles and the Core Reflection API&lt;/h1&gt;
-            Using factory methods in the <c>java.lang.invoke.MethodHandles.Lookup Lookup</c> API,
+            untransformed descriptors, without reporting linkage errors.</para>
+      <para><b>Interoperation between method handles and the Core Reflection API</b></para>
+      <para>Using factory methods in the <c>java.lang.invoke.MethodHandles.Lookup Lookup</c> API,
             any class member represented by a Core Reflection API object
             can be converted to a behaviorally equivalent method handle.
             For example, a reflective <c>java.lang.reflect.Method Method</c> can
@@ -342,10 +336,9 @@
             The <c>java.lang.invoke.MethodHandles.Lookup#findVirtual Lookup.findVirtual</c>
             API is also able to return a method handle
             to call <c>invokeExact</c> or plain <c>invoke</c>,
-            for any specified type descriptor .
-            
-            &lt;h1&gt;Interoperation between method handles and Java generics&lt;/h1&gt;
-            A method handle can be obtained on a method, constructor, or field
+            for any specified type descriptor .</para>
+      <para><b>Interoperation between method handles and Java generics</b></para>
+      <para>A method handle can be obtained on a method, constructor, or field
             which is declared with Java generic types.
             As with the Core Reflection API, the type of the method handle
             will constructed from the erasure of the source-level type.
@@ -878,14 +871,20 @@
             which is equal to the desired new type.</para>
           <para>If the original type and new type are equal, returns <c>this</c>.</para>
           <para>The new method handle, when invoked, will perform the following
-            steps:
-            &lt;ul&gt;
-            &lt;li&gt;Convert the incoming argument list to match the original
-                method handle's argument list.
-            &lt;li&gt;Invoke the original method handle on the converted argument list.
-            &lt;li&gt;Convert any result returned by the original method handle
-                to the return type of new method handle.
-            &lt;/ul&gt;</para>
+            steps:</para>
+          <list type="bullet">
+            <item>
+              <description>Convert the incoming argument list to match the original
+                method handle's argument list.</description>
+            </item>
+            <item>
+              <description>Invoke the original method handle on the converted argument list.</description>
+            </item>
+            <item>
+              <description>Convert any result returned by the original method handle
+                to the return type of new method handle.</description>
+            </item>
+          </list>
           <para>This method provides the crucial behavioral difference between
             <c>#invokeExact invokeExact</c> and plain, inexact <c>#invoke invoke</c>.
             The two methods
@@ -911,19 +910,26 @@
             If the types are the same, the new method handle makes no change
             to the corresponding argument or return value (if any).
             Otherwise, one of the following conversions is applied
-            if possible:
-            &lt;ul&gt;
-            &lt;li&gt;If <i>T0</i> and <i>T1</i> are references, then a cast to <i>T1</i> is applied.
+            if possible:</para>
+          <list type="bullet">
+            <item>
+              <description>If <i>T0</i> and <i>T1</i> are references, then a cast to <i>T1</i> is applied.
                 (The types do not need to be related in any particular way.
-                This is because a dynamic value of null can convert to any reference type.)
-            &lt;li&gt;If <i>T0</i> and <i>T1</i> are primitives, then a Java method invocation
+                This is because a dynamic value of null can convert to any reference type.)</description>
+            </item>
+            <item>
+              <description>If <i>T0</i> and <i>T1</i> are primitives, then a Java method invocation
                 conversion (JLS 5.3) is applied, if one exists.
-                (Specifically, <i>T0</i> must convert to <i>T1</i> by a widening primitive conversion.)
-            &lt;li&gt;If <i>T0</i> is a primitive and <i>T1</i> a reference,
+                (Specifically, <i>T0</i> must convert to <i>T1</i> by a widening primitive conversion.)</description>
+            </item>
+            <item>
+              <description>If <i>T0</i> is a primitive and <i>T1</i> a reference,
                 a Java casting conversion (JLS 5.5) is applied if one exists.
                 (Specifically, the value is boxed from <i>T0</i> to its wrapper class,
-                which is then widened as needed to <i>T1</i>.)
-            &lt;li&gt;If <i>T0</i> is a reference and <i>T1</i> a primitive, an unboxing
+                which is then widened as needed to <i>T1</i>.)</description>
+            </item>
+            <item>
+              <description>If <i>T0</i> is a reference and <i>T1</i> a primitive, an unboxing
                 conversion will be applied at runtime, possibly followed
                 by a Java method invocation conversion (JLS 5.3)
                 on the primitive value.  (These are the primitive widening conversions.)
@@ -933,13 +939,20 @@
                 The unboxing conversion must have a possibility of success, which means that
                 if <i>T0</i> is not itself a wrapper class, there must exist at least one
                 wrapper class <i>TW</i> which is a subtype of <i>T0</i> and whose unboxed
-                primitive value can be widened to <i>T1</i>.
-            &lt;li&gt;If the return type <i>T1</i> is marked as void, any returned value is discarded
-            &lt;li&gt;If the return type <i>T0</i> is void and <i>T1</i> a reference, a null value is introduced.
-            &lt;li&gt;If the return type <i>T0</i> is void and <i>T1</i> a primitive,
-                a zero value is introduced.
-            &lt;/ul&gt;
-            (<i>Note:</i> Both <i>T0</i> and <i>T1</i> may be regarded as static types,
+                primitive value can be widened to <i>T1</i>.</description>
+            </item>
+            <item>
+              <description>If the return type <i>T1</i> is marked as void, any returned value is discarded</description>
+            </item>
+            <item>
+              <description>If the return type <i>T0</i> is void and <i>T1</i> a reference, a null value is introduced.</description>
+            </item>
+            <item>
+              <description>If the return type <i>T0</i> is void and <i>T1</i> a primitive,
+                a zero value is introduced.</description>
+            </item>
+          </list>
+          <para>(<i>Note:</i> Both <i>T0</i> and <i>T1</i> may be regarded as static types,
             because neither corresponds specifically to the <i>dynamic type</i> of any
             actual argument or return value.)</para>
           <para>The method handle conversion cannot be made if any one of the required
@@ -1461,13 +1474,20 @@
         <remarks>
           <para>Determines if this method handle
             supports #asVarargsCollector variable arity calls.
-            Such method handles arise from the following sources:
-            &lt;ul&gt;
-            &lt;li&gt;a call to #asVarargsCollector asVarargsCollector&lt;li&gt;a call to a java.lang.invoke.MethodHandles.Lookup lookup method
-                which resolves to a variable arity Java method or constructor
-            &lt;li&gt;an <c>ldc</c> instruction of a <c>CONSTANT_MethodHandle</c>
-                which resolves to a variable arity Java method or constructor
-            &lt;/ul&gt;</para>
+            Such method handles arise from the following sources:</para>
+          <list type="bullet">
+            <item>
+              <description>a call to #asVarargsCollector asVarargsCollector</description>
+            </item>
+            <item>
+              <description>a call to a java.lang.invoke.MethodHandles.Lookup lookup method
+                which resolves to a variable arity Java method or constructor</description>
+            </item>
+            <item>
+              <description>an <c>ldc</c> instruction of a <c>CONSTANT_MethodHandle</c>
+                which resolves to a variable arity Java method or constructor</description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/invoke/MethodHandle#isVarargsCollector()" title="Reference documentation">Java documentation for <code>java.lang.invoke.MethodHandle.isVarargsCollector()</code>.</a>

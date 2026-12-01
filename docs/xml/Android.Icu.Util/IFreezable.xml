@@ -43,8 +43,8 @@
             the object returns internal objects, or if anyone has references to those internal
             objects, that those internal objects must either be immutable, or must also
             raise exceptions if any attempt to modify them is made. Of course, the object
-            can return clones of internal objects, since those are safe.
-            &lt;h2&gt;Background&lt;/h2&gt;</para>
+            can return clones of internal objects, since those are safe.</para>
+      <para><b>Background</b></para>
       <para>There are often times when you need objects to be objects 'safe', so that
             they can't be modified. Examples are when objects need to be thread-safe, or
             in writing robust code, or in caches. If you are only creating your own
@@ -110,23 +110,31 @@
             &lt;li&gt;Cloning. Where you need an object to be safe, you clone it.&lt;/li&gt;
             &lt;/ol&gt;</para>
       <para>There are advantages and disadvantages of each of these.</para>
-      <para>&lt;ol&gt;
-            &lt;li&gt;Const provides a certain level of protection, but since const can be and
+      <list type="number">
+        <item>
+          <description>Const provides a certain level of protection, but since const can be and
             is often cast away, it only protects against most inadvertent mistakes. It
             also offers no threading protection, since anyone who has a pointer to the
-            (unconst) object in another thread can mess you up.&lt;/li&gt;
-            &lt;li&gt;Immutable wrappers are safer than const in that the constness can't be
+            (unconst) object in another thread can mess you up.</description>
+        </item>
+        <item>
+          <description>Immutable wrappers are safer than const in that the constness can't be
             cast away. But other than that they have all the same problems: not safe if
             someone else keeps hold of the original object, or if any of the objects
-            returned by the class are mutable.&lt;/li&gt;
-            &lt;li&gt;Always-Immutable Objects are safe, but usage can require excessive
-            object creation.&lt;/li&gt;
-            &lt;li&gt;Cloning is only safe if the object truly has a 'safe' clone; defined as
+            returned by the class are mutable.</description>
+        </item>
+        <item>
+          <description>Always-Immutable Objects are safe, but usage can require excessive
+            object creation.</description>
+        </item>
+        <item>
+          <description>Cloning is only safe if the object truly has a 'safe' clone; defined as
             one that <i>ensures that no change to the clone affects the original</i>.
             Unfortunately, many objects don't have a 'safe' clone, and always cloning can
-            require excessive object creation.&lt;/li&gt;
-            &lt;/ol&gt;
-            &lt;h2&gt;Freezable Model&lt;/h2&gt;</para>
+            require excessive object creation.</description>
+        </item>
+      </list>
+      <para><b>Freezable Model</b></para>
       <para>The <c>Freezable</c> model supplements these choices by giving you
             the ability to build up an object by calling various methods, then when it is
             in a final state, you can <i>make</i> it immutable. Once immutable, an
@@ -191,7 +199,7 @@
             internal marker to the last code point accessed. In this case, the field is
             not externally visible, so the only thing you need to do is to synchronize
             the field for thread safety.</para>
-      <para>&lt;h4&gt;Unsafe Internal Access&lt;/h4&gt;</para>
+      <para><b>Unsafe Internal Access</b></para>
       <para>Internal fields are called <i>safe</i> if they are either
             <c>frozen</c> or immutable (such as String or primitives). If you've
             never allowed internal access to these, then you are all done. For example,

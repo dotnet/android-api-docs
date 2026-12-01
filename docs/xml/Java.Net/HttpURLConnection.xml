@@ -32,24 +32,34 @@
             <see href="http://www.w3.org/pub/WWW/Protocols/"> the spec </see> for
             details.</para>
       <para />
-      <para>Uses of this class follow a pattern:
-            &lt;ol&gt;
-              &lt;li&gt;Obtain a new <c>HttpURLConnection</c> by calling <c>URL#openConnection() URL.openConnection()</c> and casting the result to
-                  <c>HttpURLConnection</c>.
-              &lt;li&gt;Prepare the request. The primary property of a request is its URI.
+      <para>Uses of this class follow a pattern:</para>
+      <list type="number">
+        <item>
+          <description>Obtain a new <c>HttpURLConnection</c> by calling <c>URL#openConnection() URL.openConnection()</c> and casting the result to
+                  <c>HttpURLConnection</c>.</description>
+        </item>
+        <item>
+          <description>Prepare the request. The primary property of a request is its URI.
                   Request headers may also include metadata such as credentials, preferred
-                  content types, and session cookies.
-              &lt;li&gt;Optionally upload a request body. Instances must be configured with
+                  content types, and session cookies.</description>
+        </item>
+        <item>
+          <description>Optionally upload a request body. Instances must be configured with
                   <c>#setDoOutput(boolean) setDoOutput(true)</c> if they include a
-                  request body. Transmit data by writing to the stream returned by <c>#getOutputStream()</c>.
-              &lt;li&gt;Read the response. Response headers typically include metadata such as
+                  request body. Transmit data by writing to the stream returned by <c>#getOutputStream()</c>.</description>
+        </item>
+        <item>
+          <description>Read the response. Response headers typically include metadata such as
                   the response body's content type and length, modified dates and session
                   cookies. The response body may be read from the stream returned by <c>#getInputStream()</c>. If the response has no body, that method returns an
-                  empty stream.
-              &lt;li&gt;Disconnect. Once the response body has been read, the <c>HttpURLConnection</c> should be closed by calling <c>#disconnect()</c>.
+                  empty stream.</description>
+        </item>
+        <item>
+          <description>Disconnect. Once the response body has been read, the <c>HttpURLConnection</c> should be closed by calling <c>#disconnect()</c>.
                   Disconnecting releases the resources held by a connection so they may
-                  be closed or reused.
-            &lt;/ol&gt;</para>
+                  be closed or reused.</description>
+        </item>
+      </list>
       <para>For example, to retrieve the webpage at <c>http://www.android.com/</c>:</para>
       <code lang="text/java">{@code
               URL url = new URL("http://www.android.com/");
@@ -61,8 +71,8 @@
                 urlConnection.disconnect();
               }
             }</code>
-      <para>&lt;h3&gt;Secure Communication with HTTPS&lt;/h3&gt;
-            Calling <c>URL#openConnection()</c> on a URL with the "https"
+      <para><b>Secure Communication with HTTPS</b></para>
+      <para>Calling <c>URL#openConnection()</c> on a URL with the "https"
             scheme will return an <c>HttpsURLConnection</c>, which allows for
             overriding the default <c>javax.net.ssl.HostnameVerifier
             HostnameVerifier</c> and <c>javax.net.ssl.SSLSocketFactory
@@ -72,17 +82,15 @@
             X509TrustManager</c> for verifying certificate chains and a custom
             <c>javax.net.ssl.X509KeyManager X509KeyManager</c> for supplying
             client certificates. See <c>javax.net.ssl.HttpsURLConnection
-            HttpsURLConnection</c> for more details.
-            
-            &lt;h3&gt;Response Handling&lt;/h3&gt;
-            <c>HttpURLConnection</c> will follow up to five HTTP redirects. It will
+            HttpsURLConnection</c> for more details.</para>
+      <para><b>Response Handling</b></para>
+      <para><c>HttpURLConnection</c> will follow up to five HTTP redirects. It will
             follow redirects from one origin server to another. This implementation
             doesn't follow redirects from HTTPS to HTTP or vice versa.</para>
       <para>If the HTTP response indicates that an error occurred, <c>#getInputStream()</c> will throw an <c>IOException</c>. Use <c>#getErrorStream()</c> to read the error response. The headers can be read in
-            the normal way using <c>#getHeaderFields()</c>,
-            
-            &lt;h3&gt;Posting Content&lt;/h3&gt;
-            To upload data to a web server, configure the connection for output using
+            the normal way using <c>#getHeaderFields()</c>,</para>
+      <para><b>Posting Content</b></para>
+      <para>To upload data to a web server, configure the connection for output using
             <c>#setDoOutput(boolean) setDoOutput(true)</c>.</para>
       <para>For best performance, you should call either <c>#setFixedLengthStreamingMode(int)</c> when the body length is known in advance,
             or <c>#setChunkedStreamingMode(int)</c> when it is not. Otherwise <c>HttpURLConnection</c> will be forced to buffer the complete request body in
@@ -104,8 +112,8 @@
                 urlConnection.disconnect();
               }
             }</code>
-      <para>&lt;h3&gt;Performance&lt;/h3&gt;
-            The input and output streams returned by this class are &lt;strong&gt;not
+      <para><b>Performance</b></para>
+      <para>The input and output streams returned by this class are &lt;strong&gt;not
             buffered&lt;/strong&gt;. Most callers should wrap the returned streams with <c>java.io.BufferedInputStream BufferedInputStream</c> or <c>java.io.BufferedOutputStream BufferedOutputStream</c>. Callers that do only bulk
             reads or writes may omit buffering.</para>
       <para>When transferring large amounts of data to or from a server, use streams
@@ -128,14 +136,12 @@
             decompression and leaves the response headers intact; callers must handle
             decompression as needed, according to the Content-Encoding header of the
             response.</para>
-      <para>
-        <c>#getContentLength()</c> returns the number of bytes transmitted and
+      <para><c>#getContentLength()</c> returns the number of bytes transmitted and
             cannot be used to predict how many bytes can be read from
             <c>#getInputStream()</c> for compressed streams. Instead, read that stream
-            until it is exhausted, i.e. when <c>InputStream#read</c> returns -1.
-            
-            &lt;h3&gt;Handling Network Sign-On&lt;/h3&gt;
-            Some Wi-Fi networks block Internet access until the user clicks through a
+            until it is exhausted, i.e. when <c>InputStream#read</c> returns -1.</para>
+      <para><b>Handling Network Sign-On</b></para>
+      <para>Some Wi-Fi networks block Internet access until the user clicks through a
             sign-on page. Such sign-on pages are typically presented by using HTTP
             redirects. You can use <c>#getURL()</c> to test if your connection has been
             unexpectedly redirected. This check is not valid until &lt;strong&gt;after&lt;/strong&gt;
@@ -154,8 +160,8 @@
                 urlConnection.disconnect();
               }
             }</code>
-      <para>&lt;h3&gt;HTTP Authentication&lt;/h3&gt;
-            <c>HttpURLConnection</c> supports <see href="http://www.ietf.org/rfc/rfc2617">HTTP basic authentication</see>. Use
+      <para><b>HTTP Authentication</b></para>
+      <para><c>HttpURLConnection</c> supports <see href="http://www.ietf.org/rfc/rfc2617">HTTP basic authentication</see>. Use
             <c>Authenticator</c> to set the VM-wide authentication handler:</para>
       <code lang="text/java">{@code
               Authenticator.setDefault(new Authenticator() {
@@ -166,10 +172,9 @@
             }</code>
       <para>Unless paired with HTTPS, this is &lt;strong&gt;not&lt;/strong&gt; a secure mechanism for
             user authentication. In particular, the username, password, request and
-            response are all transmitted over the network without encryption.
-            
-            &lt;h3&gt;Sessions with Cookies&lt;/h3&gt;
-            To establish and maintain a potentially long-lived session between client
+            response are all transmitted over the network without encryption.</para>
+      <para><b>Sessions with Cookies</b></para>
+      <para>To establish and maintain a potentially long-lived session between client
             and server, <c>HttpURLConnection</c> includes an extensible cookie manager.
             Enable VM-wide cookie management using <c>CookieHandler</c> and <c>CookieManager</c>:</para>
       <code lang="text/java">{@code
@@ -197,29 +202,24 @@
               cookie.setVersion(0);
               cookieManager.getCookieStore().add(new URI("http://twitter.com/"), cookie);
             }</code>
-      <para>&lt;h3&gt;HTTP Methods&lt;/h3&gt;</para>
-      <para>
-        <c>HttpURLConnection</c> uses the <c>GET</c> method by default. It will
+      <para><b>HTTP Methods</b></para>
+      <para><c>HttpURLConnection</c> uses the <c>GET</c> method by default. It will
             use <c>POST</c> if <c>#setDoOutput setDoOutput(true)</c> has been called.
-            Other HTTP methods (<c>OPTIONS</c>, <c>HEAD</c>, <c>PUT</c>, <c>DELETE</c> and <c>TRACE</c>) can be used with <c>#setRequestMethod</c>.
-            
-            &lt;h3&gt;Proxies&lt;/h3&gt;
-            By default, this class will connect directly to the <see href="http://www.w3.org/Protocols/rfc2616/rfc2616-sec1.html">origin
+            Other HTTP methods (<c>OPTIONS</c>, <c>HEAD</c>, <c>PUT</c>, <c>DELETE</c> and <c>TRACE</c>) can be used with <c>#setRequestMethod</c>.</para>
+      <para><b>Proxies</b></para>
+      <para>By default, this class will connect directly to the <see href="http://www.w3.org/Protocols/rfc2616/rfc2616-sec1.html">origin
             server</see>. It can also connect via an <c>Proxy.Type#HTTP HTTP</c> or <c>Proxy.Type#SOCKS SOCKS</c> proxy. To use a proxy, use <c>URL#openConnection(Proxy) URL.openConnection(Proxy)</c> when creating the
-            connection.
-            
-            &lt;h3&gt;IPv6 Support&lt;/h3&gt;</para>
+            connection.</para>
+      <para><b>IPv6 Support</b></para>
       <para>This class includes transparent support for IPv6. For hosts with both IPv4
             and IPv6 addresses, it will attempt to connect to each of a host's addresses
-            until a connection is established.
-            
-            &lt;h3&gt;Response Caching&lt;/h3&gt;
-            Android 4.0 (Ice Cream Sandwich, API level 15) includes a response cache. See
+            until a connection is established.</para>
+      <para><b>Response Caching</b></para>
+      <para>Android 4.0 (Ice Cream Sandwich, API level 15) includes a response cache. See
             <c>android.net.http.HttpResponseCache</c> for instructions on enabling HTTP
-            caching in your application.
-            
-            &lt;h3&gt;Avoiding Bugs In Earlier Releases&lt;/h3&gt;
-            Prior to Android 2.2 (Froyo), this class had some frustrating bugs. In
+            caching in your application.</para>
+      <para><b>Avoiding Bugs In Earlier Releases</b></para>
+      <para>Prior to Android 2.2 (Froyo), this class had some frustrating bugs. In
             particular, calling <c>close()</c> on a readable <c>InputStream</c> could
             poison the
             connection pool. Work around this by disabling connection pooling:</para>
@@ -2290,16 +2290,31 @@
             </format>
           </para>
           <para>Property setter documentation:</para>
-          <para>Set the method for the URL request, one of:
-            &lt;UL&gt;
-             &lt;LI&gt;GET
-             &lt;LI&gt;POST
-             &lt;LI&gt;HEAD
-             &lt;LI&gt;OPTIONS
-             &lt;LI&gt;PUT
-             &lt;LI&gt;DELETE
-             &lt;LI&gt;TRACE
-            &lt;/UL&gt; are legal, subject to protocol restrictions.  The default
+          <para>Set the method for the URL request, one of:</para>
+          <list type="bullet">
+            <item>
+              <description>GET</description>
+            </item>
+            <item>
+              <description>POST</description>
+            </item>
+            <item>
+              <description>HEAD</description>
+            </item>
+            <item>
+              <description>OPTIONS</description>
+            </item>
+            <item>
+              <description>PUT</description>
+            </item>
+            <item>
+              <description>DELETE</description>
+            </item>
+            <item>
+              <description>TRACE</description>
+            </item>
+          </list>
+          <para>are legal, subject to protocol restrictions.  The default
             method is GET.</para>
           <para>
             <format type="text/html">

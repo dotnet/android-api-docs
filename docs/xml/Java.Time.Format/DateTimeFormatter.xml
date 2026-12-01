@@ -34,12 +34,18 @@
     <remarks>
       <para>Formatter for printing and parsing date-time objects.</para>
       <para>This class provides the main application entry point for printing and parsing
-            and provides common implementations of <c>DateTimeFormatter</c>:
-            &lt;ul&gt;
-            &lt;li&gt;Using predefined constants, such as <c>#ISO_LOCAL_DATE</c>&lt;/li&gt;
-            &lt;li&gt;Using pattern letters, such as <c>uuuu-MMM-dd</c>&lt;/li&gt;
-            &lt;li&gt;Using localized styles, such as <c>long</c> or <c>medium</c>&lt;/li&gt;
-            &lt;/ul&gt;</para>
+            and provides common implementations of <c>DateTimeFormatter</c>:</para>
+      <list type="bullet">
+        <item>
+          <description>Using predefined constants, such as <c>#ISO_LOCAL_DATE</c></description>
+        </item>
+        <item>
+          <description>Using pattern letters, such as <c>uuuu-MMM-dd</c></description>
+        </item>
+        <item>
+          <description>Using localized styles, such as <c>long</c> or <c>medium</c></description>
+        </item>
+      </list>
       <para>More complex formatters are provided by
             <c>DateTimeFormatterBuilder DateTimeFormatterBuilder</c>.</para>
       <para>The main date-time classes provide two methods - one for formatting,
@@ -364,45 +370,65 @@
             If no resolver fields are set then both approaches must result in the same date.</para>
       <para>Resolving separate fields to form a complete date and time is a complex
             process with behaviour distributed across a number of classes.
-            It follows these steps:
-            &lt;ol&gt;
-            &lt;li&gt;The chronology is determined.
+            It follows these steps:</para>
+      <list type="number">
+        <item>
+          <description>The chronology is determined.
             The chronology of the result is either the chronology that was parsed,
             or if no chronology was parsed, it is the chronology set on this class,
-            or if that is null, it is <c>IsoChronology</c>.
-            &lt;li&gt;The <c>ChronoField</c> date fields are resolved.
+            or if that is null, it is <c>IsoChronology</c>.</description>
+        </item>
+        <item>
+          <description>The <c>ChronoField</c> date fields are resolved.
             This is achieved using <c>Chronology#resolveDate(Map, ResolverStyle)</c>.
             Documentation about field resolution is located in the implementation
-            of <c>Chronology</c>.
-            &lt;li&gt;The <c>ChronoField</c> time fields are resolved.
-            This is documented on <c>ChronoField</c> and is the same for all chronologies.
-            &lt;li&gt;Any fields that are not <c>ChronoField</c> are processed.
+            of <c>Chronology</c>.</description>
+        </item>
+        <item>
+          <description>The <c>ChronoField</c> time fields are resolved.
+            This is documented on <c>ChronoField</c> and is the same for all chronologies.</description>
+        </item>
+        <item>
+          <description>Any fields that are not <c>ChronoField</c> are processed.
             This is achieved using <c>TemporalField#resolve(Map, TemporalAccessor, ResolverStyle)</c>.
             Documentation about field resolution is located in the implementation
-            of <c>TemporalField</c>.
-            &lt;li&gt;The <c>ChronoField</c> date and time fields are re-resolved.
+            of <c>TemporalField</c>.</description>
+        </item>
+        <item>
+          <description>The <c>ChronoField</c> date and time fields are re-resolved.
             This allows fields in step four to produce <c>ChronoField</c> values
-            and have them be processed into dates and times.
-            &lt;li&gt;A <c>LocalTime</c> is formed if there is at least an hour-of-day available.
-            This involves providing default values for minute, second and fraction of second.
-            &lt;li&gt;Any remaining unresolved fields are cross-checked against any
+            and have them be processed into dates and times.</description>
+        </item>
+        <item>
+          <description>A <c>LocalTime</c> is formed if there is at least an hour-of-day available.
+            This involves providing default values for minute, second and fraction of second.</description>
+        </item>
+        <item>
+          <description>Any remaining unresolved fields are cross-checked against any
             date and/or time that was resolved. Thus, an earlier stage would resolve
             (year + month + day-of-month) to a date, and this stage would check that
-            day-of-week was valid for the date.
-            &lt;li&gt;If an #parsedExcessDays() excess number of days
-            was parsed then it is added to the date if a date is available.
-            &lt;li&gt; If a second-based field is present, but <c>LocalTime</c> was not parsed,
+            day-of-week was valid for the date.</description>
+        </item>
+        <item>
+          <description>If an #parsedExcessDays() excess number of days
+            was parsed then it is added to the date if a date is available.</description>
+        </item>
+        <item>
+          <description>If a second-based field is present, but <c>LocalTime</c> was not parsed,
             then the resolver ensures that milli, micro and nano second values are
             available to meet the contract of <c>ChronoField</c>.
-            These will be set to zero if missing.
-            &lt;li&gt;If both date and time were parsed and either an offset or zone is present,
+            These will be set to zero if missing.</description>
+        </item>
+        <item>
+          <description>If both date and time were parsed and either an offset or zone is present,
             the field <c>ChronoField#INSTANT_SECONDS</c> is created.
             If an offset was parsed then the offset will be combined with the
             <c>LocalDateTime</c> to form the instant, with any zone ignored.
             If a <c>ZoneId</c> was parsed without an offset then the zone will be
             combined with the <c>LocalDateTime</c> to form the instant using the rules
-            of <c>ChronoLocalDateTime#atZone(ZoneId)</c>.
-            &lt;/ol&gt;</para>
+            of <c>ChronoLocalDateTime#atZone(ZoneId)</c>.</description>
+        </item>
+      </list>
       <para>Added in 1.8.</para>
       <para>
         <format type="text/html">
@@ -450,20 +476,30 @@
             offset, such as '20111203' or '20111203+0100'.</para>
           <para>This returns an immutable formatter capable of formatting and parsing
             the ISO-8601 basic date format with an optional offset.
-            The format consists of:
-            &lt;ul&gt;
-            &lt;li&gt;Four digits for the <c>ChronoField#YEAR year</c>.
-             Only years in the range 0000 to 9999 are supported.
-            &lt;li&gt;Two digits for the <c>ChronoField#MONTH_OF_YEAR month-of-year</c>.
-             This is pre-padded by zero to ensure two digits.
-            &lt;li&gt;Two digits for the <c>ChronoField#DAY_OF_MONTH day-of-month</c>.
-             This is pre-padded by zero to ensure two digits.
-            &lt;li&gt;If the offset is not available to format or parse then the format is complete.
-            &lt;li&gt;The <c>ZoneOffset#getId() offset ID</c> without colons. If the offset has
+            The format consists of:</para>
+          <list type="bullet">
+            <item>
+              <description>Four digits for the <c>ChronoField#YEAR year</c>.
+             Only years in the range 0000 to 9999 are supported.</description>
+            </item>
+            <item>
+              <description>Two digits for the <c>ChronoField#MONTH_OF_YEAR month-of-year</c>.
+             This is pre-padded by zero to ensure two digits.</description>
+            </item>
+            <item>
+              <description>Two digits for the <c>ChronoField#DAY_OF_MONTH day-of-month</c>.
+             This is pre-padded by zero to ensure two digits.</description>
+            </item>
+            <item>
+              <description>If the offset is not available to format or parse then the format is complete.</description>
+            </item>
+            <item>
+              <description>The <c>ZoneOffset#getId() offset ID</c> without colons. If the offset has
              seconds then they will be handled even though this is not part of the ISO-8601 standard.
              The offset parsing is lenient, which allows the minutes and seconds to be optional.
-             Parsing is case insensitive.
-            &lt;/ul&gt;</para>
+             Parsing is case insensitive.</description>
+            </item>
+          </list>
           <para>As this formatter has an optional element, it may be necessary to parse using
             <c>DateTimeFormatter#parseBest</c>.</para>
           <para>The returned formatter has a chronology of ISO set to ensure dates in
@@ -698,13 +734,20 @@
             offset if available, such as '2011-12-03' or '2011-12-03+01:00'.</para>
           <para>This returns an immutable formatter capable of formatting and parsing
             the ISO-8601 extended date format.
-            The format consists of:
-            &lt;ul&gt;
-            &lt;li&gt;The <c>#ISO_LOCAL_DATE</c>&lt;li&gt;If the offset is not available then the format is complete.
-            &lt;li&gt;The <c>ZoneOffset#getId() offset ID</c>. If the offset has seconds then
+            The format consists of:</para>
+          <list type="bullet">
+            <item>
+              <description>The <c>#ISO_LOCAL_DATE</c></description>
+            </item>
+            <item>
+              <description>If the offset is not available then the format is complete.</description>
+            </item>
+            <item>
+              <description>The <c>ZoneOffset#getId() offset ID</c>. If the offset has seconds then
              they will be handled even though this is not part of the ISO-8601 standard.
-             Parsing is case insensitive.
-            &lt;/ul&gt;</para>
+             Parsing is case insensitive.</description>
+            </item>
+          </list>
           <para>As this formatter has an optional element, it may be necessary to parse using
             <c>DateTimeFormatter#parseBest</c>.</para>
           <para>The returned formatter has a chronology of ISO set to ensure dates in
@@ -760,17 +803,32 @@
           <para>This returns an immutable formatter capable of formatting and parsing
             the ISO-8601 extended local or offset date-time format, as well as the
             extended non-ISO form specifying the time-zone.
-            The format consists of:
-            &lt;ul&gt;
-            &lt;li&gt;The <c>#ISO_LOCAL_DATE_TIME</c>&lt;li&gt;If the offset is not available to format or parse then the format is complete.
-            &lt;li&gt;The <c>ZoneOffset#getId() offset ID</c>. If the offset has seconds then
-             they will be handled even though this is not part of the ISO-8601 standard.
-            &lt;li&gt;If the zone ID is not available or is a <c>ZoneOffset</c> then the format is complete.
-            &lt;li&gt;An open square bracket '['.
-            &lt;li&gt;The <c>ZoneId#getId() zone ID</c>. This is not part of the ISO-8601 standard.
-             Parsing is case sensitive.
-            &lt;li&gt;A close square bracket ']'.
-            &lt;/ul&gt;</para>
+            The format consists of:</para>
+          <list type="bullet">
+            <item>
+              <description>The <c>#ISO_LOCAL_DATE_TIME</c></description>
+            </item>
+            <item>
+              <description>If the offset is not available to format or parse then the format is complete.</description>
+            </item>
+            <item>
+              <description>The <c>ZoneOffset#getId() offset ID</c>. If the offset has seconds then
+             they will be handled even though this is not part of the ISO-8601 standard.</description>
+            </item>
+            <item>
+              <description>If the zone ID is not available or is a <c>ZoneOffset</c> then the format is complete.</description>
+            </item>
+            <item>
+              <description>An open square bracket '['.</description>
+            </item>
+            <item>
+              <description>The <c>ZoneId#getId() zone ID</c>. This is not part of the ISO-8601 standard.
+             Parsing is case sensitive.</description>
+            </item>
+            <item>
+              <description>A close square bracket ']'.</description>
+            </item>
+          </list>
           <para>As this formatter has an optional element, it may be necessary to parse using
             <c>DateTimeFormatter#parseBest</c>.</para>
           <para>The returned formatter has a chronology of ISO set to ensure dates in
@@ -837,12 +895,14 @@
             formatted as a date or time without providing some form of time-zone.
             This formatter allows the <c>Instant</c> to be formatted, by providing
             a suitable conversion using <c>ZoneOffset.UTC</c>.</para>
-          <para>The format consists of:
-            &lt;ul&gt;
-            &lt;li&gt;The <c>#ISO_OFFSET_DATE_TIME</c> where the instant is converted from
+          <para>The format consists of:</para>
+          <list type="bullet">
+            <item>
+              <description>The <c>#ISO_OFFSET_DATE_TIME</c> where the instant is converted from
              <c>ChronoField#INSTANT_SECONDS</c> and <c>ChronoField#NANO_OF_SECOND</c>
-             using the <c>UTC</c> offset. Parsing is case insensitive.
-            &lt;/ul&gt;</para>
+             using the <c>UTC</c> offset. Parsing is case insensitive.</description>
+            </item>
+          </list>
           <para>The returned formatter has no override chronology or zone.
             It uses the <c>ResolverStyle#STRICT STRICT</c> resolver style.</para>
           <para>
@@ -891,18 +951,28 @@
             offset, such as '2011-12-03'.</para>
           <para>This returns an immutable formatter capable of formatting and parsing
             the ISO-8601 extended local date format.
-            The format consists of:
-            &lt;ul&gt;
-            &lt;li&gt;Four digits or more for the <c>ChronoField#YEAR year</c>.
+            The format consists of:</para>
+          <list type="bullet">
+            <item>
+              <description>Four digits or more for the <c>ChronoField#YEAR year</c>.
             Years in the range 0000 to 9999 will be pre-padded by zero to ensure four digits.
-            Years outside that range will have a prefixed positive or negative symbol.
-            &lt;li&gt;A dash
-            &lt;li&gt;Two digits for the <c>ChronoField#MONTH_OF_YEAR month-of-year</c>.
-             This is pre-padded by zero to ensure two digits.
-            &lt;li&gt;A dash
-            &lt;li&gt;Two digits for the <c>ChronoField#DAY_OF_MONTH day-of-month</c>.
-             This is pre-padded by zero to ensure two digits.
-            &lt;/ul&gt;</para>
+            Years outside that range will have a prefixed positive or negative symbol.</description>
+            </item>
+            <item>
+              <description>A dash</description>
+            </item>
+            <item>
+              <description>Two digits for the <c>ChronoField#MONTH_OF_YEAR month-of-year</c>.
+             This is pre-padded by zero to ensure two digits.</description>
+            </item>
+            <item>
+              <description>A dash</description>
+            </item>
+            <item>
+              <description>Two digits for the <c>ChronoField#DAY_OF_MONTH day-of-month</c>.
+             This is pre-padded by zero to ensure two digits.</description>
+            </item>
+          </list>
           <para>The returned formatter has a chronology of ISO set to ensure dates in
             other calendar systems are correctly converted.
             It has no override zone and uses the <c>ResolverStyle#STRICT STRICT</c> resolver style.</para>
@@ -952,10 +1022,18 @@
             an offset, such as '2011-12-03T10:15:30'.</para>
           <para>This returns an immutable formatter capable of formatting and parsing
             the ISO-8601 extended local date-time format.
-            The format consists of:
-            &lt;ul&gt;
-            &lt;li&gt;The <c>#ISO_LOCAL_DATE</c>&lt;li&gt;The letter 'T'. Parsing is case insensitive.
-            &lt;li&gt;The <c>#ISO_LOCAL_TIME</c>&lt;/ul&gt;</para>
+            The format consists of:</para>
+          <list type="bullet">
+            <item>
+              <description>The <c>#ISO_LOCAL_DATE</c></description>
+            </item>
+            <item>
+              <description>The letter 'T'. Parsing is case insensitive.</description>
+            </item>
+            <item>
+              <description>The <c>#ISO_LOCAL_TIME</c></description>
+            </item>
+          </list>
           <para>The returned formatter has a chronology of ISO set to ensure dates in
             other calendar systems are correctly converted.
             It has no override zone and uses the <c>ResolverStyle#STRICT STRICT</c> resolver style.</para>
@@ -1005,22 +1083,40 @@
             offset, such as '10:15' or '10:15:30'.</para>
           <para>This returns an immutable formatter capable of formatting and parsing
             the ISO-8601 extended local time format.
-            The format consists of:
-            &lt;ul&gt;
-            &lt;li&gt;Two digits for the <c>ChronoField#HOUR_OF_DAY hour-of-day</c>.
-             This is pre-padded by zero to ensure two digits.
-            &lt;li&gt;A colon
-            &lt;li&gt;Two digits for the <c>ChronoField#MINUTE_OF_HOUR minute-of-hour</c>.
-             This is pre-padded by zero to ensure two digits.
-            &lt;li&gt;If the second-of-minute is not available then the format is complete.
-            &lt;li&gt;A colon
-            &lt;li&gt;Two digits for the <c>ChronoField#SECOND_OF_MINUTE second-of-minute</c>.
-             This is pre-padded by zero to ensure two digits.
-            &lt;li&gt;If the nano-of-second is zero or not available then the format is complete.
-            &lt;li&gt;A decimal point
-            &lt;li&gt;One to nine digits for the <c>ChronoField#NANO_OF_SECOND nano-of-second</c>.
-             As many digits will be output as required.
-            &lt;/ul&gt;</para>
+            The format consists of:</para>
+          <list type="bullet">
+            <item>
+              <description>Two digits for the <c>ChronoField#HOUR_OF_DAY hour-of-day</c>.
+             This is pre-padded by zero to ensure two digits.</description>
+            </item>
+            <item>
+              <description>A colon</description>
+            </item>
+            <item>
+              <description>Two digits for the <c>ChronoField#MINUTE_OF_HOUR minute-of-hour</c>.
+             This is pre-padded by zero to ensure two digits.</description>
+            </item>
+            <item>
+              <description>If the second-of-minute is not available then the format is complete.</description>
+            </item>
+            <item>
+              <description>A colon</description>
+            </item>
+            <item>
+              <description>Two digits for the <c>ChronoField#SECOND_OF_MINUTE second-of-minute</c>.
+             This is pre-padded by zero to ensure two digits.</description>
+            </item>
+            <item>
+              <description>If the nano-of-second is zero or not available then the format is complete.</description>
+            </item>
+            <item>
+              <description>A decimal point</description>
+            </item>
+            <item>
+              <description>One to nine digits for the <c>ChronoField#NANO_OF_SECOND nano-of-second</c>.
+             As many digits will be output as required.</description>
+            </item>
+          </list>
           <para>The returned formatter has no override chronology or zone.
             It uses the <c>ResolverStyle#STRICT STRICT</c> resolver style.</para>
           <para>
@@ -1069,12 +1165,17 @@
             offset, such as '2011-12-03+01:00'.</para>
           <para>This returns an immutable formatter capable of formatting and parsing
             the ISO-8601 extended offset date format.
-            The format consists of:
-            &lt;ul&gt;
-            &lt;li&gt;The <c>#ISO_LOCAL_DATE</c>&lt;li&gt;The <c>ZoneOffset#getId() offset ID</c>. If the offset has seconds then
+            The format consists of:</para>
+          <list type="bullet">
+            <item>
+              <description>The <c>#ISO_LOCAL_DATE</c></description>
+            </item>
+            <item>
+              <description>The <c>ZoneOffset#getId() offset ID</c>. If the offset has seconds then
              they will be handled even though this is not part of the ISO-8601 standard.
-             Parsing is case insensitive.
-            &lt;/ul&gt;</para>
+             Parsing is case insensitive.</description>
+            </item>
+          </list>
           <para>The returned formatter has a chronology of ISO set to ensure dates in
             other calendar systems are correctly converted.
             It has no override zone and uses the <c>ResolverStyle#STRICT STRICT</c> resolver style.</para>
@@ -1124,13 +1225,18 @@
             offset, such as '2011-12-03T10:15:30+01:00'.</para>
           <para>This returns an immutable formatter capable of formatting and parsing
             the ISO-8601 extended offset date-time format.
-            The format consists of:
-            &lt;ul&gt;
-            &lt;li&gt;The <c>#ISO_LOCAL_DATE_TIME</c>&lt;li&gt;The <c>ZoneOffset#getId() offset ID</c>. If the offset has seconds then
+            The format consists of:</para>
+          <list type="bullet">
+            <item>
+              <description>The <c>#ISO_LOCAL_DATE_TIME</c></description>
+            </item>
+            <item>
+              <description>The <c>ZoneOffset#getId() offset ID</c>. If the offset has seconds then
              they will be handled even though this is not part of the ISO-8601 standard.
              The offset parsing is lenient, which allows the minutes and seconds to be optional.
-             Parsing is case insensitive.
-            &lt;/ul&gt;</para>
+             Parsing is case insensitive.</description>
+            </item>
+          </list>
           <para>The returned formatter has a chronology of ISO set to ensure dates in
             other calendar systems are correctly converted.
             It has no override zone and uses the <c>ResolverStyle#STRICT STRICT</c> resolver style.</para>
@@ -1180,12 +1286,17 @@
             offset, such as '10:15+01:00' or '10:15:30+01:00'.</para>
           <para>This returns an immutable formatter capable of formatting and parsing
             the ISO-8601 extended offset time format.
-            The format consists of:
-            &lt;ul&gt;
-            &lt;li&gt;The <c>#ISO_LOCAL_TIME</c>&lt;li&gt;The <c>ZoneOffset#getId() offset ID</c>. If the offset has seconds then
+            The format consists of:</para>
+          <list type="bullet">
+            <item>
+              <description>The <c>#ISO_LOCAL_TIME</c></description>
+            </item>
+            <item>
+              <description>The <c>ZoneOffset#getId() offset ID</c>. If the offset has seconds then
              they will be handled even though this is not part of the ISO-8601 standard.
-             Parsing is case insensitive.
-            &lt;/ul&gt;</para>
+             Parsing is case insensitive.</description>
+            </item>
+          </list>
           <para>The returned formatter has no override chronology or zone.
             It uses the <c>ResolverStyle#STRICT STRICT</c> resolver style.</para>
           <para>
@@ -1234,19 +1345,29 @@
             with an optional offset, such as '2012-337' or '2012-337+01:00'.</para>
           <para>This returns an immutable formatter capable of formatting and parsing
             the ISO-8601 extended ordinal date format.
-            The format consists of:
-            &lt;ul&gt;
-            &lt;li&gt;Four digits or more for the <c>ChronoField#YEAR year</c>.
+            The format consists of:</para>
+          <list type="bullet">
+            <item>
+              <description>Four digits or more for the <c>ChronoField#YEAR year</c>.
             Years in the range 0000 to 9999 will be pre-padded by zero to ensure four digits.
-            Years outside that range will have a prefixed positive or negative symbol.
-            &lt;li&gt;A dash
-            &lt;li&gt;Three digits for the <c>ChronoField#DAY_OF_YEAR day-of-year</c>.
-             This is pre-padded by zero to ensure three digits.
-            &lt;li&gt;If the offset is not available to format or parse then the format is complete.
-            &lt;li&gt;The <c>ZoneOffset#getId() offset ID</c>. If the offset has seconds then
+            Years outside that range will have a prefixed positive or negative symbol.</description>
+            </item>
+            <item>
+              <description>A dash</description>
+            </item>
+            <item>
+              <description>Three digits for the <c>ChronoField#DAY_OF_YEAR day-of-year</c>.
+             This is pre-padded by zero to ensure three digits.</description>
+            </item>
+            <item>
+              <description>If the offset is not available to format or parse then the format is complete.</description>
+            </item>
+            <item>
+              <description>The <c>ZoneOffset#getId() offset ID</c>. If the offset has seconds then
              they will be handled even though this is not part of the ISO-8601 standard.
-             Parsing is case insensitive.
-            &lt;/ul&gt;</para>
+             Parsing is case insensitive.</description>
+            </item>
+          </list>
           <para>As this formatter has an optional element, it may be necessary to parse using
             <c>DateTimeFormatter#parseBest</c>.</para>
           <para>The returned formatter has a chronology of ISO set to ensure dates in
@@ -1298,13 +1419,20 @@
             offset if available, such as '10:15', '10:15:30' or '10:15:30+01:00'.</para>
           <para>This returns an immutable formatter capable of formatting and parsing
             the ISO-8601 extended offset time format.
-            The format consists of:
-            &lt;ul&gt;
-            &lt;li&gt;The <c>#ISO_LOCAL_TIME</c>&lt;li&gt;If the offset is not available then the format is complete.
-            &lt;li&gt;The <c>ZoneOffset#getId() offset ID</c>. If the offset has seconds then
+            The format consists of:</para>
+          <list type="bullet">
+            <item>
+              <description>The <c>#ISO_LOCAL_TIME</c></description>
+            </item>
+            <item>
+              <description>If the offset is not available then the format is complete.</description>
+            </item>
+            <item>
+              <description>The <c>ZoneOffset#getId() offset ID</c>. If the offset has seconds then
              they will be handled even though this is not part of the ISO-8601 standard.
-             Parsing is case insensitive.
-            &lt;/ul&gt;</para>
+             Parsing is case insensitive.</description>
+            </item>
+          </list>
           <para>As this formatter has an optional element, it may be necessary to parse using
             <c>DateTimeFormatter#parseBest</c>.</para>
           <para>The returned formatter has no override chronology or zone.
@@ -1355,23 +1483,39 @@
             with an optional offset, such as '2012-W48-6' or '2012-W48-6+01:00'.</para>
           <para>This returns an immutable formatter capable of formatting and parsing
             the ISO-8601 extended week-based date format.
-            The format consists of:
-            &lt;ul&gt;
-            &lt;li&gt;Four digits or more for the <c>IsoFields#WEEK_BASED_YEAR week-based-year</c>.
+            The format consists of:</para>
+          <list type="bullet">
+            <item>
+              <description>Four digits or more for the <c>IsoFields#WEEK_BASED_YEAR week-based-year</c>.
             Years in the range 0000 to 9999 will be pre-padded by zero to ensure four digits.
-            Years outside that range will have a prefixed positive or negative symbol.
-            &lt;li&gt;A dash
-            &lt;li&gt;The letter 'W'. Parsing is case insensitive.
-            &lt;li&gt;Two digits for the <c>IsoFields#WEEK_OF_WEEK_BASED_YEAR week-of-week-based-year</c>.
-             This is pre-padded by zero to ensure two digits.
-            &lt;li&gt;A dash
-            &lt;li&gt;One digit for the <c>ChronoField#DAY_OF_WEEK day-of-week</c>.
-             The value run from Monday (1) to Sunday (7).
-            &lt;li&gt;If the offset is not available to format or parse then the format is complete.
-            &lt;li&gt;The <c>ZoneOffset#getId() offset ID</c>. If the offset has seconds then
+            Years outside that range will have a prefixed positive or negative symbol.</description>
+            </item>
+            <item>
+              <description>A dash</description>
+            </item>
+            <item>
+              <description>The letter 'W'. Parsing is case insensitive.</description>
+            </item>
+            <item>
+              <description>Two digits for the <c>IsoFields#WEEK_OF_WEEK_BASED_YEAR week-of-week-based-year</c>.
+             This is pre-padded by zero to ensure two digits.</description>
+            </item>
+            <item>
+              <description>A dash</description>
+            </item>
+            <item>
+              <description>One digit for the <c>ChronoField#DAY_OF_WEEK day-of-week</c>.
+             The value run from Monday (1) to Sunday (7).</description>
+            </item>
+            <item>
+              <description>If the offset is not available to format or parse then the format is complete.</description>
+            </item>
+            <item>
+              <description>The <c>ZoneOffset#getId() offset ID</c>. If the offset has seconds then
              they will be handled even though this is not part of the ISO-8601 standard.
-             Parsing is case insensitive.
-            &lt;/ul&gt;</para>
+             Parsing is case insensitive.</description>
+            </item>
+          </list>
           <para>As this formatter has an optional element, it may be necessary to parse using
             <c>DateTimeFormatter#parseBest</c>.</para>
           <para>The returned formatter has a chronology of ISO set to ensure dates in
@@ -1428,14 +1572,25 @@
             a format that extends the ISO-8601 extended offset date-time format
             to add the time-zone.
             The section in square brackets is not part of the ISO-8601 standard.
-            The format consists of:
-            &lt;ul&gt;
-            &lt;li&gt;The <c>#ISO_OFFSET_DATE_TIME</c>&lt;li&gt;If the zone ID is not available or is a <c>ZoneOffset</c> then the format is complete.
-            &lt;li&gt;An open square bracket '['.
-            &lt;li&gt;The <c>ZoneId#getId() zone ID</c>. This is not part of the ISO-8601 standard.
-             Parsing is case sensitive.
-            &lt;li&gt;A close square bracket ']'.
-            &lt;/ul&gt;</para>
+            The format consists of:</para>
+          <list type="bullet">
+            <item>
+              <description>The <c>#ISO_OFFSET_DATE_TIME</c></description>
+            </item>
+            <item>
+              <description>If the zone ID is not available or is a <c>ZoneOffset</c> then the format is complete.</description>
+            </item>
+            <item>
+              <description>An open square bracket '['.</description>
+            </item>
+            <item>
+              <description>The <c>ZoneId#getId() zone ID</c>. This is not part of the ISO-8601 standard.
+             Parsing is case sensitive.</description>
+            </item>
+            <item>
+              <description>A close square bracket ']'.</description>
+            </item>
+          </list>
           <para>The returned formatter has a chronology of ISO set to ensure dates in
             other calendar systems are correctly converted.
             It has no override zone and uses the <c>ResolverStyle#STRICT STRICT</c> resolver style.</para>
@@ -2451,17 +2606,20 @@
           <para>This returns a singleton TemporalQuery query that provides
             access to additional information from the parse. The query always returns
             a non-null period, with a zero period returned instead of null.</para>
-          <para>There are two situations where this query may return a non-zero period.
-            &lt;ul&gt;
-            &lt;li&gt;If the <c>ResolverStyle</c> is <c>LENIENT</c> and a time is parsed
+          <para>There are two situations where this query may return a non-zero period.</para>
+          <list type="bullet">
+            <item>
+              <description>If the <c>ResolverStyle</c> is <c>LENIENT</c> and a time is parsed
              without a date, then the complete result of the parse consists of a
-             <c>LocalTime</c> and an excess <c>Period</c> in days.
-            
-            &lt;li&gt;If the <c>ResolverStyle</c> is <c>SMART</c> and a time is parsed
+             <c>LocalTime</c> and an excess <c>Period</c> in days.</description>
+            </item>
+            <item>
+              <description>If the <c>ResolverStyle</c> is <c>SMART</c> and a time is parsed
              without a date where the time is 24:00:00, then the complete result of
              the parse consists of a <c>LocalTime</c> of 00:00:00 and an excess
-             <c>Period</c> of one day.
-            &lt;/ul&gt;</para>
+             <c>Period</c> of one day.</description>
+            </item>
+          </list>
           <para>In both cases, if a complete <c>ChronoLocalDateTime</c> or <c>Instant</c>
             is parsed, then the excess days are added to the date part.
             As a result, this query will return a zero period.</para>
@@ -2823,32 +2981,68 @@
             This implementation requires a four digit year.
             This implementation also does not handle North American or military zone
             names, only 'GMT' and offset amounts.</para>
-          <para>The format consists of:
-            &lt;ul&gt;
-            &lt;li&gt;If the day-of-week is not available to format or parse then jump to day-of-month.
-            &lt;li&gt;Three letter <c>ChronoField#DAY_OF_WEEK day-of-week</c> in English.
-            &lt;li&gt;A comma
-            &lt;li&gt;A space
-            &lt;li&gt;One or two digits for the <c>ChronoField#DAY_OF_MONTH day-of-month</c>.
-            &lt;li&gt;A space
-            &lt;li&gt;Three letter <c>ChronoField#MONTH_OF_YEAR month-of-year</c> in English.
-            &lt;li&gt;A space
-            &lt;li&gt;Four digits for the <c>ChronoField#YEAR year</c>.
-             Only years in the range 0000 to 9999 are supported.
-            &lt;li&gt;A space
-            &lt;li&gt;Two digits for the <c>ChronoField#HOUR_OF_DAY hour-of-day</c>.
-             This is pre-padded by zero to ensure two digits.
-            &lt;li&gt;A colon
-            &lt;li&gt;Two digits for the <c>ChronoField#MINUTE_OF_HOUR minute-of-hour</c>.
-             This is pre-padded by zero to ensure two digits.
-            &lt;li&gt;If the second-of-minute is not available then jump to the next space.
-            &lt;li&gt;A colon
-            &lt;li&gt;Two digits for the <c>ChronoField#SECOND_OF_MINUTE second-of-minute</c>.
-             This is pre-padded by zero to ensure two digits.
-            &lt;li&gt;A space
-            &lt;li&gt;The <c>ZoneOffset#getId() offset ID</c> without colons or seconds.
-             An offset of zero uses "GMT". North American zone names and military zone names are not handled.
-            &lt;/ul&gt;</para>
+          <para>The format consists of:</para>
+          <list type="bullet">
+            <item>
+              <description>If the day-of-week is not available to format or parse then jump to day-of-month.</description>
+            </item>
+            <item>
+              <description>Three letter <c>ChronoField#DAY_OF_WEEK day-of-week</c> in English.</description>
+            </item>
+            <item>
+              <description>A comma</description>
+            </item>
+            <item>
+              <description>A space</description>
+            </item>
+            <item>
+              <description>One or two digits for the <c>ChronoField#DAY_OF_MONTH day-of-month</c>.</description>
+            </item>
+            <item>
+              <description>A space</description>
+            </item>
+            <item>
+              <description>Three letter <c>ChronoField#MONTH_OF_YEAR month-of-year</c> in English.</description>
+            </item>
+            <item>
+              <description>A space</description>
+            </item>
+            <item>
+              <description>Four digits for the <c>ChronoField#YEAR year</c>.
+             Only years in the range 0000 to 9999 are supported.</description>
+            </item>
+            <item>
+              <description>A space</description>
+            </item>
+            <item>
+              <description>Two digits for the <c>ChronoField#HOUR_OF_DAY hour-of-day</c>.
+             This is pre-padded by zero to ensure two digits.</description>
+            </item>
+            <item>
+              <description>A colon</description>
+            </item>
+            <item>
+              <description>Two digits for the <c>ChronoField#MINUTE_OF_HOUR minute-of-hour</c>.
+             This is pre-padded by zero to ensure two digits.</description>
+            </item>
+            <item>
+              <description>If the second-of-minute is not available then jump to the next space.</description>
+            </item>
+            <item>
+              <description>A colon</description>
+            </item>
+            <item>
+              <description>Two digits for the <c>ChronoField#SECOND_OF_MINUTE second-of-minute</c>.
+             This is pre-padded by zero to ensure two digits.</description>
+            </item>
+            <item>
+              <description>A space</description>
+            </item>
+            <item>
+              <description>The <c>ZoneOffset#getId() offset ID</c> without colons or seconds.
+             An offset of zero uses "GMT". North American zone names and military zone names are not handled.</description>
+            </item>
+          </list>
           <para>Parsing is case insensitive.</para>
           <para>The returned formatter has a chronology of ISO set to ensure dates in
             other calendar systems are correctly converted.

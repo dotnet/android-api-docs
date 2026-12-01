@@ -77,9 +77,8 @@
              <c>ImageReader</c> class to access unsecured decoded (raw) video frames. This may still be more
              efficient than using ByteBuffers, as some native buffers may be mapped into ByteBuffer#isDirect direct ByteBuffers. When using ByteBuffer mode, you can access raw video
              frames using the <c>Image</c> class and <c>#getInputImage getInput</c>/<c>#getOutputImage
-             OutputImage(int)</c>.
-            
-             &lt;h4&gt;Compressed Buffers&lt;/h4&gt;</para>
+             OutputImage(int)</c>.</para>
+      <para><b>Compressed Buffers</b></para>
       <para>Input buffers (for decoders) and output buffers (for encoders) contain compressed data according
              to the MediaFormat#KEY_MIME format's type. For video types this is normally a single
              compressed video frame. For audio data this is normally a single access unit (an encoded audio
@@ -121,23 +120,28 @@
                }
                return res;
              }</code>
-      <para>&lt;h4&gt;Raw Video Buffers&lt;/h4&gt;</para>
+      <para><b>Raw Video Buffers</b></para>
       <para>In ByteBuffer mode video buffers are laid out according to their MediaFormat#KEY_COLOR_FORMAT color format. You can get the supported color formats as an array
              from <c>#getCodecInfo</c><c>.</c><c>MediaCodecInfo#getCapabilitiesForType
              getCapabilitiesForType(&amp;hellip;)</c><c>.</c><c>CodecCapabilities#colorFormats colorFormats</c>.
-             Video codecs may support three kinds of color formats:
-             &lt;ul&gt;
-             &lt;li&gt;&lt;strong&gt;native raw video format:&lt;/strong&gt; This is marked by <c>CodecCapabilities#COLOR_FormatSurface</c> and it can be used with an input or output Surface.&lt;/li&gt;
-             &lt;li&gt;&lt;strong&gt;flexible YUV buffers&lt;/strong&gt; (such as <c>CodecCapabilities#COLOR_FormatYUV420Flexible</c>): These can be used with an input/output Surface,
+             Video codecs may support three kinds of color formats:</para>
+      <list type="bullet">
+        <item>
+          <description>&lt;strong&gt;native raw video format:&lt;/strong&gt; This is marked by <c>CodecCapabilities#COLOR_FormatSurface</c> and it can be used with an input or output Surface.</description>
+        </item>
+        <item>
+          <description>&lt;strong&gt;flexible YUV buffers&lt;/strong&gt; (such as <c>CodecCapabilities#COLOR_FormatYUV420Flexible</c>): These can be used with an input/output Surface,
              as well as in ByteBuffer mode, by using <c>#getInputImage getInput</c>/<c>#getOutputImage
-             OutputImage(int)</c>.&lt;/li&gt;
-             &lt;li&gt;&lt;strong&gt;other, specific formats:&lt;/strong&gt; These are normally only supported in ByteBuffer
+             OutputImage(int)</c>.</description>
+        </item>
+        <item>
+          <description>&lt;strong&gt;other, specific formats:&lt;/strong&gt; These are normally only supported in ByteBuffer
              mode. Some color formats are vendor specific. Others are defined in <c>CodecCapabilities</c>.
-             For color formats that are equivalent to a flexible format, you can still use <c>#getInputImage getInput</c>/<c>#getOutputImage OutputImage(int)</c>.&lt;/li&gt;
-             &lt;/ul&gt;</para>
-      <para>All video codecs support flexible YUV 4:2:0 buffers since <c>android.os.Build.VERSION_CODES#LOLLIPOP_MR1</c>.
-            
-             &lt;h4&gt;Accessing Raw Video ByteBuffers on Older Devices&lt;/h4&gt;</para>
+             For color formats that are equivalent to a flexible format, you can still use <c>#getInputImage getInput</c>/<c>#getOutputImage OutputImage(int)</c>.</description>
+        </item>
+      </list>
+      <para>All video codecs support flexible YUV 4:2:0 buffers since <c>android.os.Build.VERSION_CODES#LOLLIPOP_MR1</c>.</para>
+      <para><b>Accessing Raw Video ByteBuffers on Older Devices</b></para>
       <para>Prior to <c>android.os.Build.VERSION_CODES#LOLLIPOP</c> and <c>Image</c> support, you need to
              use the <c>MediaFormat#KEY_STRIDE</c> and <c>MediaFormat#KEY_SLICE_HEIGHT</c> output format
              values to understand the layout of the raw output buffers.</para>
@@ -204,9 +208,8 @@
              </code>
       <para>Also note that the meaning of <c>BufferInfo#offset BufferInfo.offset</c> was not consistent across
              devices. On some devices the offset pointed to the top-left pixel of the crop rectangle, while on
-             most devices it pointed to the top-left pixel of the entire frame.
-            
-             &lt;h3&gt;States&lt;/h3&gt;</para>
+             most devices it pointed to the top-left pixel of the entire frame.</para>
+      <para><b>States</b></para>
       <para>During its life a codec conceptually exists in one of three states: Stopped, Executing or
              Released. The Stopped collective state is actually the conglomeration of three states:
              Uninitialized, Configured and Error, whereas the Executing state conceptually progresses through
@@ -235,9 +238,8 @@
              communicated using an invalid return value from a queuing operation, or sometimes via an
              exception. Call <c>#reset</c> to make the codec usable again. You can call it from any state to
              move the codec back to the Uninitialized state. Otherwise, call <c>#release</c> to move to the
-             terminal Released state.
-            
-             &lt;h3&gt;Creation&lt;/h3&gt;</para>
+             terminal Released state.</para>
+      <para><b>Creation</b></para>
       <para>Use <c>MediaCodecList</c> to create a MediaCodec for a specific <c>MediaFormat</c>. When
              decoding a file or a stream, you can get the desired format from <c>MediaExtractor#getTrackFormat MediaExtractor.getTrackFormat</c>. Inject any specific features that
              you want to add using <c>MediaFormat#setFeatureEnabled MediaFormat.setFeatureEnabled</c>, then
@@ -257,9 +259,8 @@
              not be listed in <c>MediaCodecList</c>, but may still be available on the system. Secure codecs
              that exist can be instantiated by name only, by appending <c>".secure"</c> to the name of a
              regular codec (the name of all secure codecs must end in <c>".secure"</c>.) <c>#createByCodecName</c> will throw an <c>IOException</c> if the codec is not present on the system.</para>
-      <para>From <c>android.os.Build.VERSION_CODES#LOLLIPOP</c> onwards, you should use the <c>CodecCapabilities#FEATURE_SecurePlayback</c> feature in the media format to create a secure decoder.
-            
-             &lt;h3&gt;Initialization&lt;/h3&gt;</para>
+      <para>From <c>android.os.Build.VERSION_CODES#LOLLIPOP</c> onwards, you should use the <c>CodecCapabilities#FEATURE_SecurePlayback</c> feature in the media format to create a secure decoder.</para>
+      <para><b>Initialization</b></para>
       <para>After creating the codec, you can set a callback using <c>#setCallback setCallback</c> if you
              want to process data asynchronously. Then, #configure configure the codec using the
              specific media format. This is when you can specify the output <c>Surface</c> for video
@@ -512,7 +513,7 @@
              // wait for processing to complete
              codec.stop();
              codec.release();</code>
-      <para>&lt;h4&gt;Synchronous Processing using Buffers&lt;/h4&gt;</para>
+      <para><b>Synchronous Processing using Buffers</b></para>
       <para>Since <c>android.os.Build.VERSION_CODES#LOLLIPOP</c>, you should retrieve input and output
              buffers using <c>#getInputBuffer getInput</c>/<c>#getOutputBuffer OutputBuffer(int)</c> and/or
              <c>#getInputImage getInput</c>/<c>#getOutputImage OutputImage(int)</c> even when using the
@@ -550,7 +551,7 @@
              }
              codec.stop();
              codec.release();</code>
-      <para>&lt;h4&gt;Synchronous Processing using Buffer Arrays (deprecated)&lt;/h4&gt;</para>
+      <para><b>Synchronous Processing using Buffer Arrays (deprecated)</b></para>
       <para>In versions <c>android.os.Build.VERSION_CODES#KITKAT_WATCH</c> and before, the set of input and
              output buffers are represented by the <c>ByteBuffer[]</c> arrays. After a successful call to
              <c>#start</c>, retrieve the buffer arrays using <c>#getInputBuffers getInput</c>/<c>#getOutputBuffers OutputBuffers()</c>. Use the buffer ID-s as indices into these arrays (when
@@ -583,7 +584,7 @@
              }
              codec.stop();
              codec.release();</code>
-      <para>&lt;h4&gt;End-of-stream Handling&lt;/h4&gt;</para>
+      <para><b>End-of-stream Handling</b></para>
       <para>When you reach the end of the input data, you must signal it to the codec by specifying the
              <c>#BUFFER_FLAG_END_OF_STREAM</c> flag in the call to <c>#queueInputBuffer
              queueInputBuffer</c>. You can do this on the last valid input buffer, or by submitting an additional
@@ -594,20 +595,25 @@
              onOutputBufferAvailable</c>. This can be set on the last valid output buffer, or on an empty buffer
              after the last valid output buffer. The timestamp of such empty buffer should be ignored.</para>
       <para>Do not submit additional input buffers after signaling the end of the input stream, unless the
-             codec has been flushed, or stopped and restarted.
-            
-             &lt;h4&gt;Using an Output Surface&lt;/h4&gt;</para>
+             codec has been flushed, or stopped and restarted.</para>
+      <para><b>Using an Output Surface</b></para>
       <para>The data processing is nearly identical to the ByteBuffer mode when using an output <c>Surface</c>; however, the output buffers will not be accessible, and are represented as <c>null</c>
              values. E.g. <c>#getOutputBuffer getOutputBuffer</c>/<c>#getOutputImage Image(int)</c> will
              return <c>null</c> and <c>#getOutputBuffers</c> will return an array containing only <c>null</c>-s.</para>
       <para>When using an output Surface, you can select whether or not to render each output buffer on the
-             surface. You have three choices:
-             &lt;ul&gt;
-             &lt;li&gt;&lt;strong&gt;Do not render the buffer:&lt;/strong&gt; Call <c>#releaseOutputBuffer(int, boolean)
-             releaseOutputBuffer(bufferId, false)</c>.&lt;/li&gt;
-             &lt;li&gt;&lt;strong&gt;Render the buffer with the default timestamp:&lt;/strong&gt; Call <c>#releaseOutputBuffer(int, boolean) releaseOutputBuffer(bufferId, true)</c>.&lt;/li&gt;
-             &lt;li&gt;&lt;strong&gt;Render the buffer with a specific timestamp:&lt;/strong&gt; Call <c>#releaseOutputBuffer(int, long) releaseOutputBuffer(bufferId, timestamp)</c>.&lt;/li&gt;
-             &lt;/ul&gt;</para>
+             surface. You have three choices:</para>
+      <list type="bullet">
+        <item>
+          <description>&lt;strong&gt;Do not render the buffer:&lt;/strong&gt; Call <c>#releaseOutputBuffer(int, boolean)
+             releaseOutputBuffer(bufferId, false)</c>.</description>
+        </item>
+        <item>
+          <description>&lt;strong&gt;Render the buffer with the default timestamp:&lt;/strong&gt; Call <c>#releaseOutputBuffer(int, boolean) releaseOutputBuffer(bufferId, true)</c>.</description>
+        </item>
+        <item>
+          <description>&lt;strong&gt;Render the buffer with a specific timestamp:&lt;/strong&gt; Call <c>#releaseOutputBuffer(int, long) releaseOutputBuffer(bufferId, timestamp)</c>.</description>
+        </item>
+      </list>
       <para>Since <c>android.os.Build.VERSION_CODES#M</c>, the default timestamp is the BufferInfo#presentationTimeUs presentation timestamp of the buffer (converted to nanoseconds).
              It was not defined prior to that.</para>
       <para>Also since <c>android.os.Build.VERSION_CODES#M</c>, you can change the output Surface
@@ -621,11 +627,9 @@
              excessive frames. Applications can opt out of this behavior for non-View surfaces (such as
              ImageReader or SurfaceTexture) by targeting SDK <c>android.os.Build.VERSION_CODES#Q</c> and
              setting the key <c>MediaFormat#KEY_ALLOW_FRAME_DROP</c> to <c>0</c>
-             in their configure format.
-            
-             &lt;h4&gt;Transformations When Rendering onto Surface&lt;/h4&gt;
-            
-             If the codec is configured into Surface mode, any crop rectangle, MediaFormat#KEY_ROTATION rotation and #setVideoScalingMode video scaling
+             in their configure format.</para>
+      <para><b>Transformations When Rendering onto Surface</b></para>
+      <para>If the codec is configured into Surface mode, any crop rectangle, MediaFormat#KEY_ROTATION rotation and #setVideoScalingMode video scaling
              mode will be automatically applied with one exception:</para>
       <para>Prior to the <c>android.os.Build.VERSION_CODES#M</c> release, software decoders may not
              have applied the rotation when being rendered onto a Surface. Unfortunately, there is no standard
@@ -641,16 +645,15 @@
              by 90 or 270 degrees.</para>
       <para>When setting the video scaling mode, note that it must be reset after each time the output
              buffers change. Since the <c>#INFO_OUTPUT_BUFFERS_CHANGED</c> event is deprecated, you can
-             do this after each time the output format changes.
-            
-             &lt;h4&gt;Using an Input Surface&lt;/h4&gt;</para>
+             do this after each time the output format changes.</para>
+      <para><b>Using an Input Surface</b></para>
       <para>When using an input Surface, there are no accessible input buffers, as buffers are automatically
              passed from the input surface to the codec. Calling <c>#dequeueInputBuffer
              dequeueInputBuffer</c> will throw an <c>IllegalStateException</c>, and <c>#getInputBuffers</c>
              returns a bogus <c>ByteBuffer[]</c> array that &lt;strong&gt;MUST NOT&lt;/strong&gt; be written into.</para>
       <para>Call <c>#signalEndOfInputStream</c> to signal end-of-stream. The input surface will stop
              submitting data to the codec immediately after this call.</para>
-      <para>&lt;h3&gt;Seeking &amp;amp; Adaptive Playback Support&lt;/h3&gt;</para>
+      <para><b>Seeking &amp;amp; Adaptive Playback Support</b></para>
       <para>Video decoders (and in general codecs that consume compressed video data) behave differently
              regarding seek and format change whether or not they support and are configured for adaptive
              playback. You can check if a decoder supports CodecCapabilities#FEATURE_AdaptivePlayback adaptive playback via <c>CodecCapabilities#isFeatureSupported CodecCapabilities.isFeatureSupported(String)</c>. Adaptive
@@ -703,9 +706,8 @@
       <para>&lt;strong&gt;Note:&lt;/strong&gt; the format of the data submitted after a flush must not change; <c>#flush</c> does not support format discontinuities; for that, a full <c>#stop</c> - <c>#configure configure(&amp;hellip;)</c> - <c>#start</c> cycle is necessary.</para>
       <para>&lt;strong&gt;Also note:&lt;/strong&gt; if you flush the codec too soon after <c>#start</c> &amp;ndash;
              generally, before the first output buffer or output format change is received &amp;ndash; you
-             will need to resubmit the codec-specific-data to the codec. See the codec-specific-data section for more info.
-            
-             &lt;h4&gt;For decoders that support and are configured for adaptive playback&lt;/h4&gt;</para>
+             will need to resubmit the codec-specific-data to the codec. See the codec-specific-data section for more info.</para>
+      <para><b>For decoders that support and are configured for adaptive playback</b></para>
       <para>In order to start decoding data that is not adjacent to previously submitted data (i.e. after a
              seek) it is &lt;em&gt;not necessary&lt;/em&gt; to flush the decoder; however, input data after the
              discontinuity must start at a suitable stream boundary/key frame.</para>
@@ -719,9 +721,8 @@
       <para>&lt;strong&gt;Note:&lt;/strong&gt; just as the case for codec-specific data, be careful when calling
              <c>#flush</c> shortly after you have changed the picture size. If you have not received
              confirmation of the picture size change, you will need to repeat the request for the new picture
-             size.
-            
-             &lt;h3&gt;Error handling&lt;/h3&gt;</para>
+             size.</para>
+      <para><b>Error handling</b></para>
       <para>The factory methods <c>#createByCodecName createByCodecName</c> and <c>#createDecoderByType
              createDecoder</c>/<c>#createEncoderByType EncoderByType</c> throw <c>IOException</c> on failure
              which you must catch or declare to pass up. MediaCodec methods throw <c>IllegalStateException</c> when the method is called from a codec state that does not allow it; this
@@ -730,16 +731,22 @@
       <para>Internal codec errors result in a <c>CodecException</c>, which may be due to media content
              corruption, hardware failure, resource exhaustion, and so forth, even when the application is
              correctly using the API. The recommended action when receiving a <c>CodecException</c>
-             can be determined by calling <c>CodecException#isRecoverable</c> and <c>CodecException#isTransient</c>:
-             &lt;ul&gt;
-             &lt;li&gt;&lt;strong&gt;recoverable errors:&lt;/strong&gt; If <c>isRecoverable()</c> returns true, then call
-             <c>#stop</c>, <c>#configure configure(&amp;hellip;)</c>, and <c>#start</c> to recover.&lt;/li&gt;
-             &lt;li&gt;&lt;strong&gt;transient errors:&lt;/strong&gt; If <c>isTransient()</c> returns true, then resources are
-             temporarily unavailable and the method may be retried at a later time.&lt;/li&gt;
-             &lt;li&gt;&lt;strong&gt;fatal errors:&lt;/strong&gt; If both <c>isRecoverable()</c> and <c>isTransient()</c>
+             can be determined by calling <c>CodecException#isRecoverable</c> and <c>CodecException#isTransient</c>:</para>
+      <list type="bullet">
+        <item>
+          <description>&lt;strong&gt;recoverable errors:&lt;/strong&gt; If <c>isRecoverable()</c> returns true, then call
+             <c>#stop</c>, <c>#configure configure(&amp;hellip;)</c>, and <c>#start</c> to recover.</description>
+        </item>
+        <item>
+          <description>&lt;strong&gt;transient errors:&lt;/strong&gt; If <c>isTransient()</c> returns true, then resources are
+             temporarily unavailable and the method may be retried at a later time.</description>
+        </item>
+        <item>
+          <description>&lt;strong&gt;fatal errors:&lt;/strong&gt; If both <c>isRecoverable()</c> and <c>isTransient()</c>
              return false, then the <c>CodecException</c> is fatal and the codec must be #reset
-             reset or #release released.&lt;/li&gt;
-             &lt;/ul&gt;</para>
+             reset or #release released.</description>
+        </item>
+      </list>
       <para>Both <c>isRecoverable()</c> and <c>isTransient()</c> do not return true at the same time.
             
              &lt;h2 id=History&gt;"History"&gt;Valid API Calls and API History&lt;/h2&gt;</para>
@@ -2125,9 +2132,39 @@
         <summary>If this codec is to be used with <c>LinearBlock</c> and/or <c>HardwareBuffer</c>, pass this flag.</summary>
         <remarks>
           <para>If this codec is to be used with <c>LinearBlock</c> and/or <c>HardwareBuffer</c>, pass this flag.</para>
-          <para>When this flag is set, the following APIs throw <c>IncompatibleWithBlockModelException</c>.
-            &lt;ul&gt;
-            &lt;li&gt;<c>#getInputBuffer</c>&lt;li&gt;<c>#getInputImage</c>&lt;li&gt;<c>#getInputBuffers</c>&lt;li&gt;<c>#getOutputBuffer</c>&lt;li&gt;<c>#getOutputImage</c>&lt;li&gt;<c>#getOutputBuffers</c>&lt;li&gt;<c>#queueInputBuffer</c>&lt;li&gt;<c>#queueSecureInputBuffer</c>&lt;li&gt;<c>#dequeueInputBuffer</c>&lt;li&gt;<c>#dequeueOutputBuffer</c>&lt;/ul&gt;</para>
+          <para>When this flag is set, the following APIs throw <c>IncompatibleWithBlockModelException</c>.</para>
+          <list type="bullet">
+            <item>
+              <description><c>#getInputBuffer</c></description>
+            </item>
+            <item>
+              <description><c>#getInputImage</c></description>
+            </item>
+            <item>
+              <description><c>#getInputBuffers</c></description>
+            </item>
+            <item>
+              <description><c>#getOutputBuffer</c></description>
+            </item>
+            <item>
+              <description><c>#getOutputImage</c></description>
+            </item>
+            <item>
+              <description><c>#getOutputBuffers</c></description>
+            </item>
+            <item>
+              <description><c>#queueInputBuffer</c></description>
+            </item>
+            <item>
+              <description><c>#queueSecureInputBuffer</c></description>
+            </item>
+            <item>
+              <description><c>#dequeueInputBuffer</c></description>
+            </item>
+            <item>
+              <description><c>#dequeueOutputBuffer</c></description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/MediaCodec#CONFIGURE_FLAG_USE_BLOCK_MODEL" title="Reference documentation">Java documentation for <code>android.media.MediaCodec.CONFIGURE_FLAG_USE_BLOCK_MODEL</code>.</a>
@@ -2271,24 +2308,49 @@
         <remarks>
           <para>Instantiate the preferred decoder supporting input data of the given mime type.
             
-            The following is a partial list of defined mime types and their semantics:
-            &lt;ul&gt;
-            &lt;li&gt;"video/x-vnd.on2.vp8" - VP8 video (i.e. video in .webm)
-            &lt;li&gt;"video/x-vnd.on2.vp9" - VP9 video (i.e. video in .webm)
-            &lt;li&gt;"video/avc" - H.264/AVC video
-            &lt;li&gt;"video/hevc" - H.265/HEVC video
-            &lt;li&gt;"video/mp4v-es" - MPEG4 video
-            &lt;li&gt;"video/3gpp" - H.263 video
-            &lt;li&gt;"audio/3gpp" - AMR narrowband audio
-            &lt;li&gt;"audio/amr-wb" - AMR wideband audio
-            &lt;li&gt;"audio/mpeg" - MPEG1/2 audio layer III
-            &lt;li&gt;"audio/mp4a-latm" - AAC audio (note, this is raw AAC packets, not packaged in LATM!)
-            &lt;li&gt;"audio/vorbis" - vorbis audio
-            &lt;li&gt;"audio/g711-alaw" - G.711 alaw audio
-            &lt;li&gt;"audio/g711-mlaw" - G.711 ulaw audio
-            &lt;/ul&gt;
-            
-            <b>Note:</b> It is preferred to use <c>MediaCodecList#findDecoderForFormat</c>
+            The following is a partial list of defined mime types and their semantics:</para>
+          <list type="bullet">
+            <item>
+              <description>"video/x-vnd.on2.vp8" - VP8 video (i.e. video in .webm)</description>
+            </item>
+            <item>
+              <description>"video/x-vnd.on2.vp9" - VP9 video (i.e. video in .webm)</description>
+            </item>
+            <item>
+              <description>"video/avc" - H.264/AVC video</description>
+            </item>
+            <item>
+              <description>"video/hevc" - H.265/HEVC video</description>
+            </item>
+            <item>
+              <description>"video/mp4v-es" - MPEG4 video</description>
+            </item>
+            <item>
+              <description>"video/3gpp" - H.263 video</description>
+            </item>
+            <item>
+              <description>"audio/3gpp" - AMR narrowband audio</description>
+            </item>
+            <item>
+              <description>"audio/amr-wb" - AMR wideband audio</description>
+            </item>
+            <item>
+              <description>"audio/mpeg" - MPEG1/2 audio layer III</description>
+            </item>
+            <item>
+              <description>"audio/mp4a-latm" - AAC audio (note, this is raw AAC packets, not packaged in LATM!)</description>
+            </item>
+            <item>
+              <description>"audio/vorbis" - vorbis audio</description>
+            </item>
+            <item>
+              <description>"audio/g711-alaw" - G.711 alaw audio</description>
+            </item>
+            <item>
+              <description>"audio/g711-mlaw" - G.711 ulaw audio</description>
+            </item>
+          </list>
+          <para><b>Note:</b> It is preferred to use <c>MediaCodecList#findDecoderForFormat</c>
             and <c>#createByCodecName</c> to ensure that the resulting codec can handle a
             given format.</para>
           <para>

@@ -41,32 +41,58 @@
             mapping between code points in the source and destination strings.</para>
       <para>After all edits have been added, instances of this class should be considered immutable, and an
             <c>Edits.Iterator</c> can be used for queries.</para>
-      <para>There are four flavors of Edits.Iterator:
-            &lt;ul&gt;
-            &lt;li&gt;<c>#getFineIterator()</c> retains full granularity of change edits.
-            &lt;li&gt;<c>#getFineChangesIterator()</c> retains full granularity of change edits, and when calling
-            next() on the iterator, skips over no-change edits (unchanged regions).
-            &lt;li&gt;<c>#getCoarseIterator()</c> treats adjacent change edits as a single edit. (Adjacent no-change
-            edits are automatically merged during the construction phase.)
-            &lt;li&gt;<c>#getCoarseChangesIterator()</c> treats adjacent change edits as a single edit, and when
-            calling next() on the iterator, skips over no-change edits (unchanged regions).
-            &lt;/ul&gt;</para>
+      <para>There are four flavors of Edits.Iterator:</para>
+      <list type="bullet">
+        <item>
+          <description><c>#getFineIterator()</c> retains full granularity of change edits.</description>
+        </item>
+        <item>
+          <description><c>#getFineChangesIterator()</c> retains full granularity of change edits, and when calling
+            next() on the iterator, skips over no-change edits (unchanged regions).</description>
+        </item>
+        <item>
+          <description><c>#getCoarseIterator()</c> treats adjacent change edits as a single edit. (Adjacent no-change
+            edits are automatically merged during the construction phase.)</description>
+        </item>
+        <item>
+          <description><c>#getCoarseChangesIterator()</c> treats adjacent change edits as a single edit, and when
+            calling next() on the iterator, skips over no-change edits (unchanged regions).</description>
+        </item>
+      </list>
       <para>For example, consider the string "abcßDeF", which case-folds to "abcssdef". This string has the
-            following fine edits:
-            &lt;ul&gt;
-            &lt;li&gt;abc ⇨ abc (no-change)
-            &lt;li&gt;ß ⇨ ss (change)
-            &lt;li&gt;D ⇨ d (change)
-            &lt;li&gt;e ⇨ e (no-change)
-            &lt;li&gt;F ⇨ f (change)
-            &lt;/ul&gt;
-            and the following coarse edits (note how adjacent change edits get merged together):
-            &lt;ul&gt;
-            &lt;li&gt;abc ⇨ abc (no-change)
-            &lt;li&gt;ßD ⇨ ssd (change)
-            &lt;li&gt;e ⇨ e (no-change)
-            &lt;li&gt;F ⇨ f (change)
-            &lt;/ul&gt;</para>
+            following fine edits:</para>
+      <list type="bullet">
+        <item>
+          <description>abc ⇨ abc (no-change)</description>
+        </item>
+        <item>
+          <description>ß ⇨ ss (change)</description>
+        </item>
+        <item>
+          <description>D ⇨ d (change)</description>
+        </item>
+        <item>
+          <description>e ⇨ e (no-change)</description>
+        </item>
+        <item>
+          <description>F ⇨ f (change)</description>
+        </item>
+      </list>
+      <para>and the following coarse edits (note how adjacent change edits get merged together):</para>
+      <list type="bullet">
+        <item>
+          <description>abc ⇨ abc (no-change)</description>
+        </item>
+        <item>
+          <description>ßD ⇨ ssd (change)</description>
+        </item>
+        <item>
+          <description>e ⇨ e (no-change)</description>
+        </item>
+        <item>
+          <description>F ⇨ f (change)</description>
+        </item>
+      </list>
       <para>The "fine changes" and "coarse changes" iterators will step through only the change edits when their
             <c>Edits.Iterator#next()</c> methods are called. They are identical to the non-change iterators when
             their <c>Edits.Iterator#findSourceIndex(int)</c> or <c>Edits.Iterator#findDestinationIndex(int)</c>
@@ -505,12 +531,12 @@
         <remarks>
           <para>Merges the two input Edits and appends the result to this object.</para>
           <para>Consider two string transformations (for example, normalization and case mapping)
-            where each records Edits in addition to writing an output string.&lt;br&gt;
-            Edits ab reflect how substrings of input string a
-            map to substrings of intermediate string b.&lt;br&gt;
-            Edits bc reflect how substrings of intermediate string b
-            map to substrings of output string c.&lt;br&gt;
-            This function merges ab and bc such that the additional edits
+            where each records Edits in addition to writing an output string.</para>
+          <para>Edits ab reflect how substrings of input string a
+            map to substrings of intermediate string b.</para>
+          <para>Edits bc reflect how substrings of intermediate string b
+            map to substrings of output string c.</para>
+          <para>This function merges ab and bc such that the additional edits
             recorded in this object reflect how substrings of input string a
             map to substrings of output string c.</para>
           <para>If unrelated Edits are passed in where the output string of the first

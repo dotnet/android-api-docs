@@ -35,56 +35,69 @@
             &lt;ul&gt;
               &lt;li&gt;Request profiling and listen for results.</summary>
     <remarks>
-      <para>This class allows the caller to:
-            &lt;ul&gt;
-            &lt;li&gt;Request profiling and listen for results. Profiling types supported are: system traces,
-                java heap dumps, heap profiles, and stack traces.&lt;/li&gt;
-            &lt;li&gt;Register triggers for the system to capture profiling on the apps behalf.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+      <para>This class allows the caller to:</para>
+      <list type="bullet">
+        <item>
+          <description>Request profiling and listen for results. Profiling types supported are: system traces,
+                java heap dumps, heap profiles, and stack traces.</description>
+        </item>
+        <item>
+          <description>Register triggers for the system to capture profiling on the apps behalf.</description>
+        </item>
+      </list>
       <para>The <c>#requestProfiling</c> API can be used to begin profiling. Profiling may be ended manually
             using the CancellationSignal provided in the request, or as a result of a timeout. The timeout
             may be either the system default or caller defined in the parameter bundle for select types.</para>
       <para>The profiling results are delivered to the requesting app's data directory and a pointer to the
             file will be received using the app provided listeners.</para>
-      <para>Apps can provide listeners in one or both of two ways:
-            &lt;ul&gt;
-            &lt;li&gt;A request-specific listener included with the request. This will trigger only with a result
-                from the request it was provided with.&lt;/li&gt;
-            &lt;li&gt;A global listener provided by <c>#registerForAllProfilingResults</c>. This will be triggered
+      <para>Apps can provide listeners in one or both of two ways:</para>
+      <list type="bullet">
+        <item>
+          <description>A request-specific listener included with the request. This will trigger only with a result
+                from the request it was provided with.</description>
+        </item>
+        <item>
+          <description>A global listener provided by <c>#registerForAllProfilingResults</c>. This will be triggered
                 for all results belonging to your app. This listener is the only way to receive results from
-                system triggered profiling instances set up with <c>#addProfilingTriggers</c>.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+                system triggered profiling instances set up with <c>#addProfilingTriggers</c>.</description>
+        </item>
+      </list>
       <para>Requests are rate limited and not guaranteed to be filled. Rate limiting can be disabled for
             local testing of <c>#requestProfiling</c> using the shell command
             <c>device_config put profiling_testing rate_limiter.disabled true</c></para>
       <para>For local testing, profiling results can be accessed more easily by enabling debug mode. This
             will retain output files in a temporary system directory. The locations of the retained files
-            will be available in logcat. The behavior and command varies by version:
-            &lt;ul&gt;
-            &lt;li&gt;For Android versions 16 and above, debug mode will retain both unredacted (where applicable)
+            will be available in logcat. The behavior and command varies by version:</para>
+      <list type="bullet">
+        <item>
+          <description>For Android versions 16 and above, debug mode will retain both unredacted (where applicable)
             and redacted results in the temporary directory. It can be enabled with the shell command
             <c>device_config put profiling_testing delete_temporary_results.disabled true</c> and disabled
-            by setting that same value back to false. Retained results are accessible on all build types.
-            &lt;/li&gt;
-            &lt;li&gt;For Android version 15, debug mode will retain only the unredacted result (where applicable)
+            by setting that same value back to false. Retained results are accessible on all build types.</description>
+        </item>
+        <item>
+          <description>For Android version 15, debug mode will retain only the unredacted result (where applicable)
             in the temporary directory. It can be enabled with the shell command
             <c>device_config put profiling_testing delete_unredacted_trace.disabled true</c> and disabled
             by setting that same value back to false. The retained unredacted file can only be accessed on
             builds with root access. To access the redacted output file on an unrooted device, apps can copy
-            the file from <c>/pkg/files/profiling/file.type</c> to <c>/pkg/cache/file.type</c>.
-            &lt;/li&gt;
-            &lt;/ul&gt;</para>
+            the file from <c>/pkg/files/profiling/file.type</c> to <c>/pkg/cache/file.type</c>.</description>
+        </item>
+      </list>
       <para>In order to test profiling triggers, enable testing mode for your app with the shell command
             <c>device_config put profiling_testing system_triggered_profiling.testing_package_name
-            com.your.app</c> which will:
-            &lt;ul&gt;
-            &lt;li&gt;Ensure that a background trace is running.&lt;/li&gt;
-            &lt;li&gt;Allow all triggers for the provided package name to pass the system level rate limiter.
+            com.your.app</c> which will:</para>
+      <list type="bullet">
+        <item>
+          <description>Ensure that a background trace is running.</description>
+        </item>
+        <item>
+          <description>Allow all triggers for the provided package name to pass the system level rate limiter.
                 This mode will continue until manually stopped with the shell command
                 <c>device_config delete profiling_testing
-                system_triggered_profiling.testing_package_name</c>.
-                &lt;/li&gt;
-            &lt;/ul&gt;</para>
+                system_triggered_profiling.testing_package_name</c>.</description>
+        </item>
+      </list>
       <para>Results are redacted and contain specific information about the requesting process only.</para>
       <para>
         <format type="text/html">
@@ -180,13 +193,17 @@
             profiling data when any of the registered triggers occur. There is no guarantee that these
             triggers will be filled. Results, if available, will be delivered only to a global listener
             added using <c>#registerForAllProfilingResults</c>.</para>
-          <para>Only one of each trigger type can be added at a time.
-            &lt;ul&gt;
-            &lt;li&gt;If the provided list contains a trigger type that is already registered then the new one
-                will replace the existing one.&lt;/li&gt;
-            &lt;li&gt;If the provided list contains more than one trigger object for a trigger type then only
-                one will be kept.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+          <para>Only one of each trigger type can be added at a time.</para>
+          <list type="bullet">
+            <item>
+              <description>If the provided list contains a trigger type that is already registered then the new one
+                will replace the existing one.</description>
+            </item>
+            <item>
+              <description>If the provided list contains more than one trigger object for a trigger type then only
+                one will be kept.</description>
+            </item>
+          </list>
           <para>Apps can define their own per-trigger rate limiting to help ensure they receive results
             aligned with their needs. More details can be found at
             <c>ProfilingTrigger.Builder#setRateLimitingPeriodHours</c>.</para>

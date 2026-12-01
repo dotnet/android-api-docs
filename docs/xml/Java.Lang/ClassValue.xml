@@ -321,16 +321,37 @@
             and retry the <c>get</c> operation.</para>
           <para>Discarding and retrying is an important proviso,
             since otherwise <c>T</c> could potentially install
-            a disastrously stale value.  For example:
-            &lt;ul&gt;
-            &lt;li&gt;<c>T</c> calls <c>CV.get(C)</c> and sees state <c>2N</c>&lt;li&gt;<c>T</c> quickly computes a time-dependent value <c>V0</c> and gets ready to install it
-            &lt;li&gt;<c>T</c> is hit by an unlucky paging or scheduling event, and goes to sleep for a long time
-            &lt;li&gt;...meanwhile, <c>T2</c> also calls <c>CV.get(C)</c> and sees state <c>2N</c>&lt;li&gt;<c>T2</c> quickly computes a similar time-dependent value <c>V1</c> and installs it on <c>CV.get(C)</c>&lt;li&gt;<c>T2</c> (or a third thread) then calls <c>CV.remove(C)</c>, undoing <c>T2</c>'s work
-            &lt;li&gt; the previous actions of <c>T2</c> are repeated several times
-            &lt;li&gt; also, the relevant computed values change over time: <c>V1</c>, <c>V2</c>, ...
-            &lt;li&gt;...meanwhile, <c>T</c> wakes up and attempts to install <c>V0</c>; <i>this must fail</i>
-            &lt;/ul&gt;
-            We can assume in the above scenario that <c>CV.computeValue</c> uses locks to properly
+            a disastrously stale value.  For example:</para>
+          <list type="bullet">
+            <item>
+              <description><c>T</c> calls <c>CV.get(C)</c> and sees state <c>2N</c></description>
+            </item>
+            <item>
+              <description><c>T</c> quickly computes a time-dependent value <c>V0</c> and gets ready to install it</description>
+            </item>
+            <item>
+              <description><c>T</c> is hit by an unlucky paging or scheduling event, and goes to sleep for a long time</description>
+            </item>
+            <item>
+              <description>...meanwhile, <c>T2</c> also calls <c>CV.get(C)</c> and sees state <c>2N</c></description>
+            </item>
+            <item>
+              <description><c>T2</c> quickly computes a similar time-dependent value <c>V1</c> and installs it on <c>CV.get(C)</c></description>
+            </item>
+            <item>
+              <description><c>T2</c> (or a third thread) then calls <c>CV.remove(C)</c>, undoing <c>T2</c>'s work</description>
+            </item>
+            <item>
+              <description>the previous actions of <c>T2</c> are repeated several times</description>
+            </item>
+            <item>
+              <description>also, the relevant computed values change over time: <c>V1</c>, <c>V2</c>, ...</description>
+            </item>
+            <item>
+              <description>...meanwhile, <c>T</c> wakes up and attempts to install <c>V0</c>; <i>this must fail</i></description>
+            </item>
+          </list>
+          <para>We can assume in the above scenario that <c>CV.computeValue</c> uses locks to properly
             observe the time-dependent states as it computes <c>V1</c>, etc.
             This does not remove the threat of a stale value, since there is a window of time
             between the return of <c>computeValue</c> in <c>T</c> and the installation

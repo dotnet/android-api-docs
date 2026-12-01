@@ -34,52 +34,73 @@
             
             This is an implementation of the Unicode Bidirectional Algorithm.</summary>
     <remarks>
-      <para>&lt;h2&gt;Bidi algorithm for ICU&lt;/h2&gt;
-            
-            This is an implementation of the Unicode Bidirectional Algorithm. The
+      <para><b>Bidi algorithm for ICU</b></para>
+      <para>This is an implementation of the Unicode Bidirectional Algorithm. The
             algorithm is defined in the <see href="https://www.unicode.org/reports/tr9/">Unicode Standard Annex #9</see>.</para>
       <para>Note: Libraries that perform a bidirectional algorithm and reorder strings
             accordingly are sometimes called "Storage Layout Engines". ICU's Bidi and
             shaping (ArabicShaping) classes can be used at the core of such "Storage
-            Layout Engines".
-            
-            &lt;h3&gt;General remarks about the API:&lt;/h3&gt;
-            
-            The &quot;limit&quot; of a sequence of characters is the position just after
+            Layout Engines".</para>
+      <para><b>General remarks about the API:</b></para>
+      <para>The &quot;limit&quot; of a sequence of characters is the position just after
             their last character, i.e., one more than that position.</para>
       <para>Some of the API methods provide access to &quot;runs&quot;. Such a
             &quot;run&quot; is defined as a sequence of characters that are at the same
-            embedding level after performing the Bidi algorithm.
-            
-            &lt;h3&gt;Basic concept: paragraph&lt;/h3&gt;
-            A piece of text can be divided into several paragraphs by characters
+            embedding level after performing the Bidi algorithm.</para>
+      <para><b>Basic concept: paragraph</b></para>
+      <para>A piece of text can be divided into several paragraphs by characters
             with the Bidi class <c>Block Separator</c>. For handling of
-            paragraphs, see:
-            &lt;ul&gt;
-            &lt;li&gt;<c>#countParagraphs</c>&lt;li&gt;<c>#getParaLevel</c>&lt;li&gt;<c>#getParagraph</c>&lt;li&gt;<c>#getParagraphByIndex</c>&lt;/ul&gt;
-            
-            &lt;h3&gt;Basic concept: text direction&lt;/h3&gt;
-            The direction of a piece of text may be:
-            &lt;ul&gt;
-            &lt;li&gt;<c>#LTR</c>&lt;li&gt;<c>#RTL</c>&lt;li&gt;<c>#MIXED</c>&lt;li&gt;<c>#NEUTRAL</c>&lt;/ul&gt;
-            
-            &lt;h3&gt;Basic concept: levels&lt;/h3&gt;
-            
-            Levels in this API represent embedding levels according to the Unicode
+            paragraphs, see:</para>
+      <list type="bullet">
+        <item>
+          <description><c>#countParagraphs</c></description>
+        </item>
+        <item>
+          <description><c>#getParaLevel</c></description>
+        </item>
+        <item>
+          <description><c>#getParagraph</c></description>
+        </item>
+        <item>
+          <description><c>#getParagraphByIndex</c></description>
+        </item>
+      </list>
+      <para><b>Basic concept: text direction</b></para>
+      <para>The direction of a piece of text may be:</para>
+      <list type="bullet">
+        <item>
+          <description><c>#LTR</c></description>
+        </item>
+        <item>
+          <description><c>#RTL</c></description>
+        </item>
+        <item>
+          <description><c>#MIXED</c></description>
+        </item>
+        <item>
+          <description><c>#NEUTRAL</c></description>
+        </item>
+      </list>
+      <para><b>Basic concept: levels</b></para>
+      <para>Levels in this API represent embedding levels according to the Unicode
             Bidirectional Algorithm.
             Their low-order bit (even/odd value) indicates the visual direction.</para>
       <para>Levels can be abstract values when used for the
             <c>paraLevel</c> and <c>embeddingLevels</c>
-            arguments of <c>setPara()</c>; there:
-            &lt;ul&gt;
-            &lt;li&gt;the high-order bit of an <c>embeddingLevels[]</c>
+            arguments of <c>setPara()</c>; there:</para>
+      <list type="bullet">
+        <item>
+          <description>the high-order bit of an <c>embeddingLevels[]</c>
             value indicates whether the using application is
             specifying the level of a character to <i>override</i> whatever the
-            Bidi implementation would resolve it to.&lt;/li&gt;
-            &lt;li&gt;<c>paraLevel</c> can be set to the
+            Bidi implementation would resolve it to.</description>
+        </item>
+        <item>
+          <description><c>paraLevel</c> can be set to the
             pseudo-level values <c>LEVEL_DEFAULT_LTR</c>
-            and <c>LEVEL_DEFAULT_RTL</c>.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+            and <c>LEVEL_DEFAULT_RTL</c>.</description>
+        </item>
+      </list>
       <para>The related constants are not real, valid level values.
             <c>DEFAULT_XXX</c> can be used to specify
             a default for the paragraph level for
@@ -94,45 +115,100 @@
       <para>Note: The numeric values of the related constants will not change:
             They are tied to the use of 7-bit byte values (plus the override bit)
             and of the byte data type in this API.</para>
-      <para><b>See Also:</b>
-            &lt;ul&gt;
-            &lt;li&gt;<c>#LEVEL_DEFAULT_LTR</c>&lt;li&gt;<c>#LEVEL_DEFAULT_RTL</c>&lt;li&gt;<c>#LEVEL_OVERRIDE</c>&lt;li&gt;<c>#MAX_EXPLICIT_LEVEL</c>&lt;li&gt;<c>#setPara</c>&lt;/ul&gt;
-            
-            &lt;h3&gt;Basic concept: Reordering Mode&lt;/h3&gt;
-            Reordering mode values indicate which variant of the Bidi algorithm to
+      <para><b>See Also:</b></para>
+      <list type="bullet">
+        <item>
+          <description><c>#LEVEL_DEFAULT_LTR</c></description>
+        </item>
+        <item>
+          <description><c>#LEVEL_DEFAULT_RTL</c></description>
+        </item>
+        <item>
+          <description><c>#LEVEL_OVERRIDE</c></description>
+        </item>
+        <item>
+          <description><c>#MAX_EXPLICIT_LEVEL</c></description>
+        </item>
+        <item>
+          <description><c>#setPara</c></description>
+        </item>
+      </list>
+      <para><b>Basic concept: Reordering Mode</b></para>
+      <para>Reordering mode values indicate which variant of the Bidi algorithm to
             use.
             
-            <b>See Also:</b>
-            &lt;ul&gt;
-            &lt;li&gt;<c>#setReorderingMode</c>&lt;li&gt;<c>#REORDER_DEFAULT</c>&lt;li&gt;<c>#REORDER_NUMBERS_SPECIAL</c>&lt;li&gt;<c>#REORDER_GROUP_NUMBERS_WITH_R</c>&lt;li&gt;<c>#REORDER_RUNS_ONLY</c>&lt;li&gt;<c>#REORDER_INVERSE_NUMBERS_AS_L</c>&lt;li&gt;<c>#REORDER_INVERSE_LIKE_DIRECT</c>&lt;li&gt;<c>#REORDER_INVERSE_FOR_NUMBERS_SPECIAL</c>&lt;/ul&gt;
+            <b>See Also:</b></para>
+      <list type="bullet">
+        <item>
+          <description><c>#setReorderingMode</c></description>
+        </item>
+        <item>
+          <description><c>#REORDER_DEFAULT</c></description>
+        </item>
+        <item>
+          <description><c>#REORDER_NUMBERS_SPECIAL</c></description>
+        </item>
+        <item>
+          <description><c>#REORDER_GROUP_NUMBERS_WITH_R</c></description>
+        </item>
+        <item>
+          <description><c>#REORDER_RUNS_ONLY</c></description>
+        </item>
+        <item>
+          <description><c>#REORDER_INVERSE_NUMBERS_AS_L</c></description>
+        </item>
+        <item>
+          <description><c>#REORDER_INVERSE_LIKE_DIRECT</c></description>
+        </item>
+        <item>
+          <description><c>#REORDER_INVERSE_FOR_NUMBERS_SPECIAL</c></description>
+        </item>
+      </list>
+      <para><b>Basic concept: Reordering Options</b></para>
+      <para>Reordering options can be applied during Bidi text transformations.
             
-            &lt;h3&gt;Basic concept: Reordering Options&lt;/h3&gt;
-            Reordering options can be applied during Bidi text transformations.
-            
-            <b>See Also:</b>
-            &lt;ul&gt;
-            &lt;li&gt;<c>#setReorderingOptions</c>&lt;li&gt;<c>#OPTION_DEFAULT</c>&lt;li&gt;<c>#OPTION_INSERT_MARKS</c>&lt;li&gt;<c>#OPTION_REMOVE_CONTROLS</c>&lt;li&gt;<c>#OPTION_STREAMING</c>&lt;/ul&gt;
-            
-            &lt;h4&gt; Sample code for the ICU Bidi API &lt;/h4&gt;
-            
-            &lt;h5&gt;Rendering a paragraph with the ICU Bidi API&lt;/h5&gt;
-            
-            This is (hypothetical) sample code that illustrates how the ICU Bidi API
+            <b>See Also:</b></para>
+      <list type="bullet">
+        <item>
+          <description><c>#setReorderingOptions</c></description>
+        </item>
+        <item>
+          <description><c>#OPTION_DEFAULT</c></description>
+        </item>
+        <item>
+          <description><c>#OPTION_INSERT_MARKS</c></description>
+        </item>
+        <item>
+          <description><c>#OPTION_REMOVE_CONTROLS</c></description>
+        </item>
+        <item>
+          <description><c>#OPTION_STREAMING</c></description>
+        </item>
+      </list>
+      <para><b>Sample code for the ICU Bidi API</b></para>
+      <para><b>Rendering a paragraph with the ICU Bidi API</b></para>
+      <para>This is (hypothetical) sample code that illustrates how the ICU Bidi API
             could be used to render a paragraph of text. Rendering code depends highly on
             the graphics system, therefore this sample code must make a lot of
             assumptions, which may or may not match any existing graphics system's
             properties.</para>
-      <para>The basic assumptions are:
-            
-            &lt;ul&gt;
-            &lt;li&gt;Rendering is done from left to right on a horizontal line.&lt;/li&gt;
-            &lt;li&gt;A run of single-style, unidirectional text can be rendered at once.
-            &lt;/li&gt;
-            &lt;li&gt;Such a run of text is passed to the graphics system with characters
-            (code units) in logical order.&lt;/li&gt;
-            &lt;li&gt;The line-breaking algorithm is very complicated and Locale-dependent -
-            and therefore its implementation omitted from this sample code.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+      <para>The basic assumptions are:</para>
+      <list type="bullet">
+        <item>
+          <description>Rendering is done from left to right on a horizontal line.</description>
+        </item>
+        <item>
+          <description>A run of single-style, unidirectional text can be rendered at once.</description>
+        </item>
+        <item>
+          <description>Such a run of text is passed to the graphics system with characters
+            (code units) in logical order.</description>
+        </item>
+        <item>
+          <description>The line-breaking algorithm is very complicated and Locale-dependent -
+            and therefore its implementation omitted from this sample code.</description>
+        </item>
+      </list>
       <code lang="text/java">package android.icu.dev.test.bidi;
             
              import android.icu.text.Bidi;
@@ -1730,8 +1806,8 @@
                    <c>embeddingLevel</c> will receive the level of the paragraph.</returns>
         <remarks>
           <para>Get a paragraph, given a position within the text.
-            This method returns information about a paragraph.&lt;br&gt;
-            Note: if the paragraph index is known, it is more efficient to
+            This method returns information about a paragraph.</para>
+          <para>Note: if the paragraph index is known, it is more efficient to
             retrieve the paragraph information using getParagraphByIndex().</para>
           <para />
           <para>
@@ -2363,8 +2439,8 @@
           <para>Calling this method with argument <c>isInverse</c> set to
             <c>true</c> is equivalent to calling <c>setReorderingMode</c>
             with argument <c>reorderingMode</c>
-            set to <c>REORDER_INVERSE_NUMBERS_AS_L</c>.&lt;br&gt;
-            Calling this method with argument <c>isInverse</c> set to
+            set to <c>REORDER_INVERSE_NUMBERS_AS_L</c>.</para>
+          <para>Calling this method with argument <c>isInverse</c> set to
             <c>false</c> is equivalent to calling <c>setReorderingMode</c>
             with argument <c>reorderingMode</c>
             set to <c>REORDER_DEFAULT</c>.</para>
@@ -2934,15 +3010,19 @@
       <Docs>
         <summary>Left-to-right text.</summary>
         <remarks>
-          <para>Left-to-right text.
-            &lt;ul&gt;
-            &lt;li&gt;As return value for <c>getDirection()</c>, it means
+          <para>Left-to-right text.</para>
+          <list type="bullet">
+            <item>
+              <description>As return value for <c>getDirection()</c>, it means
                 that the source string contains no right-to-left characters, or
-                that the source string is empty and the paragraph level is even.
-            &lt;li&gt;As return value for <c>getBaseDirection()</c>, it
+                that the source string is empty and the paragraph level is even.</description>
+            </item>
+            <item>
+              <description>As return value for <c>getBaseDirection()</c>, it
                 means that the first strong character of the source string has
-                a left-to-right direction.
-            &lt;/ul&gt;</para>
+                a left-to-right direction.</description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/text/Bidi#LTR" title="Reference documentation">Java documentation for <code>android.icu.text.Bidi.LTR</code>.</a>
@@ -3226,13 +3306,21 @@
           <para>This option must be set or reset before calling
             <c>setPara</c>.</para>
           <para>This option is significant only with reordering modes which generate
-            a result with Logical order, specifically.
-            &lt;ul&gt;
-              &lt;li&gt;<c>REORDER_RUNS_ONLY</c>&lt;/li&gt;
-              &lt;li&gt;<c>REORDER_INVERSE_NUMBERS_AS_L</c>&lt;/li&gt;
-              &lt;li&gt;<c>REORDER_INVERSE_LIKE_DIRECT</c>&lt;/li&gt;
-              &lt;li&gt;<c>REORDER_INVERSE_FOR_NUMBERS_SPECIAL</c>&lt;/li&gt;
-            &lt;/ul&gt;</para>
+            a result with Logical order, specifically.</para>
+          <list type="bullet">
+            <item>
+              <description><c>REORDER_RUNS_ONLY</c></description>
+            </item>
+            <item>
+              <description><c>REORDER_INVERSE_NUMBERS_AS_L</c></description>
+            </item>
+            <item>
+              <description><c>REORDER_INVERSE_LIKE_DIRECT</c></description>
+            </item>
+            <item>
+              <description><c>REORDER_INVERSE_FOR_NUMBERS_SPECIAL</c></description>
+            </item>
+          </list>
           <para>If this option is set in conjunction with reordering mode
             <c>REORDER_INVERSE_NUMBERS_AS_L</c> or with calling
             <c>setInverse(true)</c>, it implies option
@@ -3370,17 +3458,23 @@
             resubmitted in following calls to <c>setPara</c>. The
             processed length may be less than the length of the source text if a
             character preceding the last character of the source text constitutes a
-            reasonable boundary (like a block separator) for text to be continued.&lt;br&gt;
-            If the last character of the source text constitutes a reasonable
-            boundary, the whole text will be processed at once.&lt;br&gt;
-            If nowhere in the source text there exists
-            such a reasonable boundary, the processed length will be zero.&lt;br&gt;
-            The caller should check for such an occurrence and do one of the following:
-            &lt;ul&gt;&lt;li&gt;submit a larger amount of text with a better chance to include
-                    a reasonable boundary.&lt;/li&gt;
-                &lt;li&gt;resubmit the same text after turning off option
-                    <c>OPTION_STREAMING</c>.&lt;/li&gt;&lt;/ul&gt;
-            In all cases, this option should be turned off before processing the last
+            reasonable boundary (like a block separator) for text to be continued.</para>
+          <para>If the last character of the source text constitutes a reasonable
+            boundary, the whole text will be processed at once.</para>
+          <para>If nowhere in the source text there exists
+            such a reasonable boundary, the processed length will be zero.</para>
+          <para>The caller should check for such an occurrence and do one of the following:</para>
+          <list type="bullet">
+            <item>
+              <description>submit a larger amount of text with a better chance to include
+                    a reasonable boundary.</description>
+            </item>
+            <item>
+              <description>resubmit the same text after turning off option
+                    <c>OPTION_STREAMING</c>.</description>
+            </item>
+          </list>
+          <para>In all cases, this option should be turned off before processing the last
             part of the text.</para>
           <para>When the <c>OPTION_STREAMING</c> option is used, it is
             recommended to call <c>orderParagraphsLTR(true)</c> before calling
@@ -3579,30 +3673,45 @@
           <para>Get the length of the source text processed by the last call to
             <c>setPara()</c>. This length may be different from the length of
             the source text if option <c>OPTION_STREAMING</c> has been
-            set.
-            &lt;br&gt;
-            Note that whenever the length of the text affects the execution or the
+            set.</para>
+          <para>Note that whenever the length of the text affects the execution or the
             result of a method, it is the processed length which must be considered,
             except for <c>setPara</c> (which receives unprocessed source text)
             and <c>getLength</c> (which returns the original length of the
-            source text).&lt;br&gt;
-            In particular, the processed length is the one to consider in the
-            following cases:
-            &lt;ul&gt;
-            &lt;li&gt;maximum value of the <c>limit</c> argument of
-            <c>setLine</c>&lt;/li&gt;
-            &lt;li&gt;maximum value of the <c>charIndex</c> argument of
-            <c>getParagraph</c>&lt;/li&gt;
-            &lt;li&gt;maximum value of the <c>charIndex</c> argument of
-            <c>getLevelAt</c>&lt;/li&gt;
-            &lt;li&gt;number of elements in the array returned by <c>getLevels</c>&lt;/li&gt;
-            &lt;li&gt;maximum value of the <c>logicalStart</c> argument of
-            <c>getLogicalRun</c>&lt;/li&gt;
-            &lt;li&gt;maximum value of the <c>logicalIndex</c> argument of
-            <c>getVisualIndex</c>&lt;/li&gt;
-            &lt;li&gt;number of elements returned by <c>getLogicalMap</c>&lt;/li&gt;
-            &lt;li&gt;length of text processed by <c>writeReordered</c>&lt;/li&gt;
-            &lt;/ul&gt;</para>
+            source text).</para>
+          <para>In particular, the processed length is the one to consider in the
+            following cases:</para>
+          <list type="bullet">
+            <item>
+              <description>maximum value of the <c>limit</c> argument of
+            <c>setLine</c></description>
+            </item>
+            <item>
+              <description>maximum value of the <c>charIndex</c> argument of
+            <c>getParagraph</c></description>
+            </item>
+            <item>
+              <description>maximum value of the <c>charIndex</c> argument of
+            <c>getLevelAt</c></description>
+            </item>
+            <item>
+              <description>number of elements in the array returned by <c>getLevels</c></description>
+            </item>
+            <item>
+              <description>maximum value of the <c>logicalStart</c> argument of
+            <c>getLogicalRun</c></description>
+            </item>
+            <item>
+              <description>maximum value of the <c>logicalIndex</c> argument of
+            <c>getVisualIndex</c></description>
+            </item>
+            <item>
+              <description>number of elements returned by <c>getLogicalMap</c></description>
+            </item>
+            <item>
+              <description>length of text processed by <c>writeReordered</c></description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/text/Bidi#getProcessedLength()" title="Reference documentation">Java documentation for <code>android.icu.text.Bidi.getProcessedLength()</code>.</a>
@@ -3924,8 +4033,8 @@
             keep in mind that in "inverse Bidi" modes the input is actually visually
             ordered text and reordered output returned by <c>getVisualRun()</c>
             or <c>writeReordered()</c> are actually runs or character string
-            of logically ordered output.&lt;br&gt;
-            For all the "inverse Bidi" modes, the source text should not contain
+            of logically ordered output.</para>
+          <para>For all the "inverse Bidi" modes, the source text should not contain
             Bidi control characters other than LRM or RLM.</para>
           <para>Note that option <c>OUTPUT_REVERSE</c> of
             <c>writeReordered</c> has no useful meaning and should not be used
@@ -4262,8 +4371,8 @@
             to the logical RTL string with the same display, or vice-versa.</summary>
         <remarks>
           <para>Reordering mode: Reorder runs only to transform a Logical LTR string
-            to the logical RTL string with the same display, or vice-versa.&lt;br&gt;
-            If this mode is set together with option
+            to the logical RTL string with the same display, or vice-versa.</para>
+          <para>If this mode is set together with option
             <c>OPTION_INSERT_MARKS</c>, some Bidi controls in the source
             text may be removed and other controls may be added to produce the
             minimum combination which has the required display.</para>
@@ -4485,15 +4594,18 @@
           <para>Get the length of the reordered text resulting from the last call to
             <c>setPara()</c>. This length may be different from the length
             of the source text if option <c>OPTION_INSERT_MARKS</c>
-            or option <c>OPTION_REMOVE_CONTROLS</c> has been set.
-            &lt;br&gt;
-            This resulting length is the one to consider in the following cases:
-            &lt;ul&gt;
-            &lt;li&gt;maximum value of the <c>visualIndex</c> argument of
-            <c>getLogicalIndex</c>&lt;/li&gt;
-            &lt;li&gt;number of elements returned by <c>getVisualMap</c>&lt;/li&gt;
-            &lt;/ul&gt;
-            Note that this length stays identical to the source text length if
+            or option <c>OPTION_REMOVE_CONTROLS</c> has been set.</para>
+          <para>This resulting length is the one to consider in the following cases:</para>
+          <list type="bullet">
+            <item>
+              <description>maximum value of the <c>visualIndex</c> argument of
+            <c>getLogicalIndex</c></description>
+            </item>
+            <item>
+              <description>number of elements returned by <c>getVisualMap</c></description>
+            </item>
+          </list>
+          <para>Note that this length stays identical to the source text length if
             Bidi marks are inserted or removed using option bits of
             <c>writeReordered</c>, or if option
             <c>REORDER_INVERSE_NUMBERS_AS_L</c> has been set.</para>
@@ -4537,15 +4649,19 @@
       <Docs>
         <summary>Right-to-left text.</summary>
         <remarks>
-          <para>Right-to-left text.
-            &lt;ul&gt;
-            &lt;li&gt;As return value for <c>getDirection()</c>, it means
+          <para>Right-to-left text.</para>
+          <list type="bullet">
+            <item>
+              <description>As return value for <c>getDirection()</c>, it means
                 that the source string contains no left-to-right characters, or
-                that the source string is empty and the paragraph level is odd.
-            &lt;li&gt;As return value for <c>getBaseDirection()</c>, it
+                that the source string is empty and the paragraph level is odd.</description>
+            </item>
+            <item>
+              <description>As return value for <c>getBaseDirection()</c>, it
                 means that the first strong character of the source string has
-                a right-to-left direction.
-            &lt;/ul&gt;</para>
+                a right-to-left direction.</description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/text/Bidi#RTL" title="Reference documentation">Java documentation for <code>android.icu.text.Bidi.RTL</code>.</a>
@@ -4674,16 +4790,16 @@
                     before a call to setPara() to perform e.g. a logical to visual
                     transformation, the resulting string may not be identical to what it
                     would have been if all the text, including prologue and epilogue, had
-                    been processed together.&lt;br&gt;
-            Example (upper case letters represent RTL characters):&lt;br&gt;
-            &amp;nbsp;&amp;nbsp;prologue = "<c>abc DE</c>"&lt;br&gt;
-            &amp;nbsp;&amp;nbsp;epilogue = none&lt;br&gt;
-            &amp;nbsp;&amp;nbsp;main text = "<c>FGH xyz</c>"&lt;br&gt;
-            &amp;nbsp;&amp;nbsp;paraLevel = LTR&lt;br&gt;
-            &amp;nbsp;&amp;nbsp;display without prologue = "<c>HGF xyz</c>"
-                        ("HGF" is adjacent to "xyz")&lt;br&gt;
-            &amp;nbsp;&amp;nbsp;display with prologue = "<c>abc HGFED xyz</c>"
-                        ("HGF" is not adjacent to "xyz")&lt;br&gt;</para>
+                    been processed together.</para>
+          <para>Example (upper case letters represent RTL characters):</para>
+          <para>&amp;nbsp;&amp;nbsp;prologue = "<c>abc DE</c>"</para>
+          <para>&amp;nbsp;&amp;nbsp;epilogue = none</para>
+          <para>&amp;nbsp;&amp;nbsp;main text = "<c>FGH xyz</c>"</para>
+          <para>&amp;nbsp;&amp;nbsp;paraLevel = LTR</para>
+          <para>&amp;nbsp;&amp;nbsp;display without prologue = "<c>HGF xyz</c>"
+                        ("HGF" is adjacent to "xyz")</para>
+          <para>&amp;nbsp;&amp;nbsp;display with prologue = "<c>abc HGFED xyz</c>"
+                        ("HGF" is not adjacent to "xyz")</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/text/Bidi#setContext(java.lang.String,%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.icu.text.Bidi.setContext(java.lang.String, java.lang.String)</code>.</a>
@@ -4825,8 +4941,8 @@
             If the entire text is all of the same directionality, then
             the method may not perform all the steps described by the algorithm,
             i.e., some levels may not be the same as if all steps were performed.
-            This is not relevant for unidirectional text.&lt;br&gt;
-            For example, in pure LTR text with numbers the numbers would get
+            This is not relevant for unidirectional text.</para>
+          <para>For example, in pure LTR text with numbers the numbers would get
             a resolved level of 2 higher than the surrounding text according to
             the algorithm. This implementation may set all resolved levels to
             the same value in such a case.</para>
@@ -4919,8 +5035,8 @@
           <para>If the entire text is all of the same directionality, then
             the method may not perform all the steps described by the algorithm,
             i.e., some levels may not be the same as if all steps were performed.
-            This is not relevant for unidirectional text.&lt;br&gt;
-            For example, in pure LTR text with numbers the numbers would get
+            This is not relevant for unidirectional text.</para>
+          <para>For example, in pure LTR text with numbers the numbers would get
             a resolved level of 2 higher than the surrounding text according to
             the algorithm. This implementation may set all resolved levels to
             the same value in such a case.</para>
@@ -5021,8 +5137,8 @@
           <para>If the entire text is all of the same directionality, then
             the method may not perform all the steps described by the algorithm,
             i.e., some levels may not be the same as if all steps were performed.
-            This is not relevant for unidirectional text.&lt;br&gt;
-            For example, in pure LTR text with numbers the numbers would get
+            This is not relevant for unidirectional text.</para>
+          <para>For example, in pure LTR text with numbers the numbers would get
             a resolved level of 2 higher than the surrounding text according to
             the algorithm. This implementation may set all resolved levels to
             the same value in such a case.</para>

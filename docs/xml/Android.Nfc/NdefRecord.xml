@@ -56,12 +56,18 @@
             (complete) records.</para>
       <para>A logical NDEF Record always contains a 3-bit TNF (Type Name Field)
             that provides high level typing for the rest of the record. The
-            remaining fields are variable length and not always present:
-            &lt;ul&gt;
-            &lt;li&gt;&lt;em&gt;type&lt;/em&gt;: detailed typing for the payload&lt;/li&gt;
-            &lt;li&gt;&lt;em&gt;id&lt;/em&gt;: identifier meta-data, not commonly used&lt;/li&gt;
-            &lt;li&gt;&lt;em&gt;payload&lt;/em&gt;: the actual payload&lt;/li&gt;
-            &lt;/ul&gt;</para>
+            remaining fields are variable length and not always present:</para>
+      <list type="bullet">
+        <item>
+          <description><i>type</i>: detailed typing for the payload</description>
+        </item>
+        <item>
+          <description><i>id</i>: identifier meta-data, not commonly used</description>
+        </item>
+        <item>
+          <description><i>payload</i>: the actual payload</description>
+        </item>
+      </list>
       <para>Helpers such as <c>NdefRecord#createUri</c>, <c>NdefRecord#createMime</c>
             and <c>NdefRecord#createExternal</c> are included to create well-formatted
             NDEF Records with correctly set tnf, type, id and payload fields, please
@@ -191,17 +197,25 @@
           <para>An <c>NdefRecord</c> represents a logical (complete)
             record, and cannot represent NDEF Record chunks.</para>
           <para>Basic validation of the tnf, type, id and payload is performed
-            as per the following rules:
-            &lt;ul&gt;
-            &lt;li&gt;The tnf paramter must be a 3-bit value.&lt;/li&gt;
-            &lt;li&gt;Records with a tnf of <c>#TNF_EMPTY</c> cannot have a type,
-            id or payload.&lt;/li&gt;
-            &lt;li&gt;Records with a tnf of <c>#TNF_UNKNOWN</c> or 0x07
-            cannot have a type.&lt;/li&gt;
-            &lt;li&gt;Records with a tnf of <c>#TNF_UNCHANGED</c> are not allowed
-            since this class only represents complete (unchunked) records.&lt;/li&gt;
-            &lt;/ul&gt;
-            This minimal validation is specified by
+            as per the following rules:</para>
+          <list type="bullet">
+            <item>
+              <description>The tnf paramter must be a 3-bit value.</description>
+            </item>
+            <item>
+              <description>Records with a tnf of <c>#TNF_EMPTY</c> cannot have a type,
+            id or payload.</description>
+            </item>
+            <item>
+              <description>Records with a tnf of <c>#TNF_UNKNOWN</c> or 0x07
+            cannot have a type.</description>
+            </item>
+            <item>
+              <description>Records with a tnf of <c>#TNF_UNCHANGED</c> are not allowed
+            since this class only represents complete (unchunked) records.</description>
+            </item>
+          </list>
+          <para>This minimal validation is specified by
             NFCForum-TS-NDEF_1.0 section 3.2.6 (Type Name Format).</para>
           <para>If any of the above validation
             steps fail then <c>IllegalArgumentException</c> is thrown.</para>
@@ -1652,16 +1666,23 @@
         <returns>URI, or null if this is not a URI record</returns>
         <remarks>
           <para>Map this record to a URI, or return null if it cannot be mapped.</para>
-          <para>Currently this method considers the following to be URI records:
-            &lt;ul&gt;
-            &lt;li&gt;<c>#TNF_ABSOLUTE_URI</c> records.&lt;/li&gt;
-            &lt;li&gt;<c>#TNF_WELL_KNOWN</c> with a type of <c>#RTD_URI</c>.&lt;/li&gt;
-            &lt;li&gt;<c>#TNF_WELL_KNOWN</c> with a type of <c>#RTD_SMART_POSTER</c>
-            and containing a URI record in the NDEF message nested in the payload.
-            &lt;/li&gt;
-            &lt;li&gt;<c>#TNF_EXTERNAL_TYPE</c> records.&lt;/li&gt;
-            &lt;/ul&gt;
-            If this is not a URI record by the above rules, then null is returned.</para>
+          <para>Currently this method considers the following to be URI records:</para>
+          <list type="bullet">
+            <item>
+              <description><c>#TNF_ABSOLUTE_URI</c> records.</description>
+            </item>
+            <item>
+              <description><c>#TNF_WELL_KNOWN</c> with a type of <c>#RTD_URI</c>.</description>
+            </item>
+            <item>
+              <description><c>#TNF_WELL_KNOWN</c> with a type of <c>#RTD_SMART_POSTER</c>
+            and containing a URI record in the NDEF message nested in the payload.</description>
+            </item>
+            <item>
+              <description><c>#TNF_EXTERNAL_TYPE</c> records.</description>
+            </item>
+          </list>
+          <para>If this is not a URI record by the above rules, then null is returned.</para>
           <para>This method does not perform validation that the URI is
             actually valid: it always attempts to create and return a URI if
             this record appears to be a URI record by the above rules.</para>

@@ -35,7 +35,7 @@
     <remarks>
       <para>A <c>RuntimeShader</c> calculates a per-pixel color based on the output of a user defined
             Android Graphics Shading Language (AGSL) function.</para>
-      <para>&lt;h3&gt;Android Graphics Shading Language&lt;/h3&gt;</para>
+      <para><b>Android Graphics Shading Language</b></para>
       <para>The AGSL syntax is very similar to OpenGL ES Shading Language, but there are some important
             differences that are highlighted here. Most of these differences are summed up in one basic fact:
             &lt;b&gt;With GPU shading languages, you are programming a stage of the GPU pipeline. With AGSL, you
@@ -47,18 +47,26 @@
             <c>Canvas</c> drawing operation, Android (generally) assembles a single GPU fragment shader to
             do all of the required work. This shader typically includes several pieces. For example, it might
             include:</para>
-      <para>&lt;ul&gt;
-             &lt;li&gt;Evaluating whether a pixel falls inside or outside of the shape being drawn (or on the
-             border, where it might apply antialiasing).&lt;/li&gt;
-             &lt;li&gt;Evaluating whether a pixel falls inside or outside of the clipping region (again, with
-             possible antialiasing logic for border pixels).&lt;/li&gt;
-             &lt;li&gt;Logic for the <c>Shader</c>, <c>ColorFilter</c>, and <c>BlendMode</c> on the
-             <c>Paint</c>.&lt;/li&gt;
-             &lt;li&gt;Color space conversion code, as part of Android's color management.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+      <list type="bullet">
+        <item>
+          <description>Evaluating whether a pixel falls inside or outside of the shape being drawn (or on the
+             border, where it might apply antialiasing).</description>
+        </item>
+        <item>
+          <description>Evaluating whether a pixel falls inside or outside of the clipping region (again, with
+             possible antialiasing logic for border pixels).</description>
+        </item>
+        <item>
+          <description>Logic for the <c>Shader</c>, <c>ColorFilter</c>, and <c>BlendMode</c> on the
+             <c>Paint</c>.</description>
+        </item>
+        <item>
+          <description>Color space conversion code, as part of Android's color management.</description>
+        </item>
+      </list>
       <para>A <c>RuntimeShader</c>, like other <c>Shader</c> types, effectively contributes a function
             to the GPU's fragment shader.</para>
-      <para>&lt;h3&gt;AGSL Shader Execution&lt;/h3&gt;</para>
+      <para><b>AGSL Shader Execution</b></para>
       <para>Just like a GLSL shader, an AGSL shader begins execution in a main function. Unlike GLSL, the
             function receives as an input parameter the position of the pixel within the <c>Canvas</c> or
             <c>RenderNode</c> coordinate space (similar to gl_fragCoord) and returns the color to be shaded
@@ -87,24 +95,27 @@
             <c>ColorSpace.Named#LINEAR_EXTENDED_SRGB</c> color space:</para>
       <code lang="text/java">vec3 toLinearSrgb(vec3 color);
             vec3 fromLinearSrgb(vec3 color);</code>
-      <para>&lt;h3&gt;AGSL and Premultiplied Alpha&lt;/h3&gt;</para>
+      <para><b>AGSL and Premultiplied Alpha</b></para>
       <para>When dealing with transparent colors, there are two (common) possible representations:
             straight (unassociated) alpha and premultiplied (associated) alpha. In ASGL the color returned
             by the main function is expected to be premultiplied.  AGSL's use of premultiplied alpha
             implies:</para>
-      <para>&lt;ul&gt;
-             &lt;li&gt;If your AGSL shader will return transparent colors, be sure to multiply the RGB by A.  The
-             resulting color should be [R*A, G*A, B*A, A], not [R, G, B, A].&lt;/li&gt;
-             &lt;li&gt;For more complex shaders, you must understand which of your colors are premultiplied vs.
-             straight. Many operations don't make sense if you mix both kinds of color together.&lt;/li&gt;
-            &lt;/ul&gt;
-            
-            &lt;h3&gt;Uniforms&lt;/h3&gt;</para>
+      <list type="bullet">
+        <item>
+          <description>If your AGSL shader will return transparent colors, be sure to multiply the RGB by A.  The
+             resulting color should be [R*A, G*A, B*A, A], not [R, G, B, A].</description>
+        </item>
+        <item>
+          <description>For more complex shaders, you must understand which of your colors are premultiplied vs.
+             straight. Many operations don't make sense if you mix both kinds of color together.</description>
+        </item>
+      </list>
+      <para><b>Uniforms</b></para>
       <para>AGSL, like GLSL, exposes the concept of uniforms. An AGSL uniform is defined as a read-only,
             global variable that is accessible by the AGSL code and is initialized by a number of setter
             methods on <c>RuntimeShader</c>. AGSL exposes two primitive uniform data types (float, int) and
             two specialized types (colors, shaders) that are outlined below.</para>
-      <para>&lt;h4&gt;Primitive Uniforms&lt;/h4&gt;</para>
+      <para><b>Primitive Uniforms</b></para>
       <para>There are two primitive uniform types supported by AGSL, float and int. For these types and
             uniforms representing a grouping of these types, like arrays and matrices, there are
             corresponding <c>RuntimeShader</c> methods to initialize them.
@@ -171,7 +182,7 @@
             and updated per frame by calling <c>RuntimeShader#setFloatUniform(String, float)</c> with the
             value of alpha.  The value of a primitive uniform defaults to 0 if it is declared in the AGSL
             shader but not initialized.</para>
-      <para>&lt;h4&gt;Color Uniforms&lt;/h4&gt;</para>
+      <para><b>Color Uniforms</b></para>
       <para>AGSL doesn't know if uniform variables contain colors, it won't automatically convert them to
             the working colorspace of the shader at runtime.  However, you can label your vec4 uniform with
             the "layout(color)" qualifier which lets Android know that the uniform will be used as a color.
@@ -189,8 +200,8 @@
             <c>RuntimeShader#setColorUniform(String, long)</c>, or
             <c>RuntimeShader#setColorUniform(String, Color)</c> with the desired colors.  The value of a
             color uniform is undefined if it is declared in the AGSL shader but not initialized.</para>
-      <para>&lt;h4&gt;Shader Uniforms&lt;/h4&gt;
-            In GLSL, a fragment shader can sample a texture. For AGSL instead of sampling textures you can
+      <para><b>Shader Uniforms</b></para>
+      <para>In GLSL, a fragment shader can sample a texture. For AGSL instead of sampling textures you can
             sample from any <c>Shader</c>, which includes but is not limited to <c>BitmapShader</c>. To
             make it clear that you are operating on an <c>Shader</c> object there is no "sample"
             method. Instead, the shader uniform has an "eval()" method. This distinction enables AGSL shaders
@@ -210,12 +221,16 @@
             (e.g. roughness), heightmaps, or any other purely mathematical data that happens to be stored in
             a bitmap. When using these kinds of shaders in AGSL, you probably want to initialize them with
             <c>#setInputBuffer(String, BitmapShader)</c>. Shaders initialized this way work much like
-            a regular <c>BitmapShader</c> (including filtering and tiling), with a few major differences:
-            &lt;ul&gt;
-             &lt;li&gt;No color space transformation is applied (the color space of the bitmap is ignored).&lt;/li&gt;
-             &lt;li&gt;Bitmaps that return false for <c>Bitmap#isPremultiplied()</c> are not automatically
-             premultiplied.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+            a regular <c>BitmapShader</c> (including filtering and tiling), with a few major differences:</para>
+      <list type="bullet">
+        <item>
+          <description>No color space transformation is applied (the color space of the bitmap is ignored).</description>
+        </item>
+        <item>
+          <description>Bitmaps that return false for <c>Bitmap#isPremultiplied()</c> are not automatically
+             premultiplied.</description>
+        </item>
+      </list>
       <para>In addition, when sampling from a <c>BitmapShader</c> be aware that the shader does not use
             normalized coordinates (like a texture in GLSL). It uses (0, 0) in the upper-left corner, and
             (width, height) in the bottom-right corner. Normally, this is exactly what you want. If you're
