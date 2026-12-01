@@ -40197,7 +40197,20 @@ static partial class ImporterProgram
     const string GetterSetterHrefsPattern = "getter-setter-hrefs";
     const string RestoreAltmemberPattern = "restore-altmember";
     const string JniTransferWordingPattern = "jni-transfer-wording";
+    const string BindServiceLinksPattern = "bindservice-links";
     const int MaximumRestoredSummaryLength = 400;
+    // An old conversion linked the unqualified Javadoc {@link Context#bindService} to this DocId, which does not exist.
+    const string BrokenBindServiceDocId =
+        "M:Android.Content.Context.BindService(Android.Content.Intent,Android.Content.IServiceConnection,Android.Content.IServiceConnection)";
+    // The primary overload bindService(Intent, ServiceConnection, int) (API level 1); the other overloads refer to it.
+    const string BindServiceDocId =
+        "M:Android.Content.Context.BindService(Android.Content.Intent,Android.Content.IServiceConnection,Android.Content.Bind)";
+    static readonly string BrokenBindServiceLink =
+        "<format type=\"text/html\"><a href=\"https://docs.microsoft.com/en-us/search/index?search='" +
+        BrokenBindServiceDocId.Replace('.', ' ') + "';scope=Xamarin\" title=\"" + BrokenBindServiceDocId + "\">" +
+        BrokenBindServiceDocId + "</a></format>";
+    static readonly string BrokenBindServiceCref =
+        "cref=\"" + BrokenBindServiceDocId.Replace(",", ", ", StringComparison.Ordinal) + "\"";
     static readonly string[] DocumentationRepairPatterns =
     [
         EnumValueListsPattern,
@@ -40212,6 +40225,7 @@ static partial class ImporterProgram
         GetterSetterHrefsPattern,
         RestoreAltmemberPattern,
         JniTransferWordingPattern,
+        BindServiceLinksPattern,
     ];
     // These patterns compare each file with a pre-AI copy of docs/xml (commit 86f7744a1).
     static readonly string[] BaselineRepairPatterns =
@@ -40796,6 +40810,8 @@ static partial class ImporterProgram
                             []));
                     }
                 }
+                if (patterns.Contains(BindServiceLinksPattern))
+                    FindBindServiceLinkRepairs(text, id, target, span, index, edits, Skip);
                 for (var editIndex = firstEdit; editIndex < edits.Count; editIndex++)
                     edits[editIndex] = edits[editIndex] with { Channel = ordinal };
             }
@@ -40803,6 +40819,42 @@ static partial class ImporterProgram
                 FindRestoreAltmemberRepairs(text, lineStarts, id, docs, baseline, index, edits, Skip);
         }
         return edits;
+    }
+
+    static void FindBindServiceLinkRepairs(
+        string text,
+        string id,
+        string target,
+        RawElementSpan span,
+        DocumentationRepairIndex index,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        var links = new List<(int Start, int End, string Replacement, string Reason)>();
+        for (var start = text.IndexOf(BrokenBindServiceLink, span.ContentStart, span.ContentEnd - span.ContentStart, StringComparison.Ordinal);
+            start >= 0;
+            start = text.IndexOf(BrokenBindServiceLink, start + 1, span.ContentEnd - start - 1, StringComparison.Ordinal))
+        {
+            links.Add((start, start + BrokenBindServiceLink.Length, $"<see cref=\"{BindServiceDocId}\" />", "search_link_to_cref"));
+        }
+        for (var start = text.IndexOf(BrokenBindServiceCref, span.Start, span.End - span.Start, StringComparison.Ordinal);
+            start >= 0;
+            start = text.IndexOf(BrokenBindServiceCref, start + 1, span.End - start - 1, StringComparison.Ordinal))
+        {
+            links.Add((start, start + BrokenBindServiceCref.Length, $"cref=\"{BindServiceDocId}\"", "cref_docid"));
+        }
+        if (links.Count == 0)
+            return;
+        if (!index.DocIds.Contains(BindServiceDocId))
+        {
+            skip(id, target, BindServiceLinksPattern, "unresolved_target", $"{BindServiceDocId} is not a DocId in docs/xml.");
+            return;
+        }
+        foreach (var (start, end, replacement, reason) in links)
+        {
+            edits.Add(new DocumentationRepairEdit(start, end, replacement, BindServiceLinksPattern, id, target, reason,
+                $"{BrokenBindServiceDocId} -> {BindServiceDocId}", [BindServiceDocId]));
+        }
     }
 
     static void FindEnumValueListRepair(
@@ -42445,6 +42497,57 @@ static partial class ImporterProgram
                 "jni-transfer-wording replaces only the exact constructor text with the base-specific wording");
             Assert(RunPeers("--apply").GetProperty("appliedCount").GetInt32() == 0,
                 "jni-transfer-wording is idempotent");
+            var nearMissLink = BrokenBindServiceLink.Replace("scope=Xamarin", "scope=Other", StringComparison.Ordinal);
+            var bindServiceSample = $$"""
+                <Type Name="Sample" FullName="Fixture.RepairDocs.Sample">
+                  <TypeSignature Language="C#" Value="public class Sample" />
+                  <TypeSignature Language="DocId" Value="T:Fixture.RepairDocs.Sample" />
+                  <Docs>
+                    <summary>Fixture.</summary>
+                  </Docs>
+                  <Members>
+                {{Member("OnBind", "public void OnBind (Android.Content.Intent intent);",
+                    "M:Fixture.RepairDocs.Sample.OnBind(Android.Content.Intent)",
+                    "[Android.Runtime.Register(\"onBind\", \"(Landroid/content/Intent;)V\", \"\")]", "System.Void",
+                    "<Parameter Name=\"intent\" Type=\"Android.Content.Intent\" />", $$"""
+                        <param name="intent">The Intent,
+                 as given to {{BrokenBindServiceLink}}.  Note.</param>
+                        <summary>Binds.</summary>
+                        <remarks>Near miss: {{nearMissLink}}.</remarks>
+                        <altmember {{BrokenBindServiceCref}} />
+                        <altmember cref="{{BrokenBindServiceDocId}}" />
+                """)}}
+                  </Members>
+                </Type>
+                """.ReplaceLineEndings("\r\n");
+            var bindServiceExpected = bindServiceSample
+                .Replace(BrokenBindServiceLink, $"<see cref=\"{BindServiceDocId}\" />", StringComparison.Ordinal)
+                .Replace(BrokenBindServiceCref, $"cref=\"{BindServiceDocId}\"", StringComparison.Ordinal);
+            File.WriteAllText(path, bindServiceSample, new UTF8Encoding(true));
+            var bindServiceBytes = File.ReadAllBytes(path);
+            var bindServicePreview = Run("--pattern", BindServiceLinksPattern).Report;
+            Assert(bindServicePreview.GetProperty("wouldApplyCount").GetInt32() == 2 &&
+                Count(bindServicePreview, "would_apply", "bindservice-links:search_link_to_cref") == 1 &&
+                Count(bindServicePreview, "would_apply", "bindservice-links:cref_docid") == 1 &&
+                File.ReadAllBytes(path).SequenceEqual(bindServiceBytes),
+                "bindservice-links dry run finds only the exact broken link and cref");
+            Assert(Run("--pattern", BindServiceLinksPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 2 &&
+                File.ReadAllText(path) == bindServiceExpected &&
+                File.ReadAllBytes(path).AsSpan().StartsWith(Encoding.UTF8.Preamble) &&
+                File.ReadAllText(path).Contains(nearMissLink, StringComparison.Ordinal) &&
+                File.ReadAllText(path).Contains($"<altmember cref=\"{BrokenBindServiceDocId}\" />", StringComparison.Ordinal),
+                "bindservice-links writes only the exact spans and keeps near misses, BOM and CRLF");
+            var bindServiceRepaired = File.ReadAllBytes(path);
+            Assert(Run("--pattern", BindServiceLinksPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0 &&
+                File.ReadAllBytes(path).SequenceEqual(bindServiceRepaired), "bindservice-links is idempotent");
+            File.WriteAllText(path, bindServiceSample, new UTF8Encoding(true));
+            RepairIndexOverride.DocIds.Remove(BindServiceDocId);
+            var bindServiceUnresolved = Run("--pattern", BindServiceLinksPattern, "--apply").Report;
+            RepairIndexOverride.DocIds.Add(BindServiceDocId);
+            Assert(bindServiceUnresolved.GetProperty("appliedCount").GetInt32() == 0 &&
+                Count(bindServiceUnresolved, "skipped", "bindservice-links:unresolved_target") == 2 &&
+                File.ReadAllBytes(path).SequenceEqual(bindServiceBytes),
+                "bindservice-links skips a missing target overload");
 
             File.WriteAllText(path, sample);
             RepairIndexOverride.DocIds.Remove("F:Fixture.RepairDocs.SampleMode.ModeA");
