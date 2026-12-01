@@ -252,10 +252,10 @@
             specified duration added.</para>
           <para>This source wraps another source, returning instants that are later by the
             specified duration. If the duration is negative, the instants will be
-            earlier than the current date and time.
+            earlier than those returned by the base source.
             The main use case for this is to simulate running in the future or in the past.</para>
           <para>A duration of zero would have no offsetting effect.
-            Passing zero will return the underlying source.</para>
+            Passing zero will return a source that returns the instants of the underlying source.</para>
           <para>The returned implementation is immutable, thread-safe and <c>Serializable</c>
             providing that the base source is.</para>
           <para>
@@ -359,13 +359,13 @@
           <para>This source will only tick as per the specified duration. Thus, if the
             duration is half a second, the source will return instants truncated to the
             half second.</para>
-          <para>The tick duration must be positive. If it has a part smaller than a whole
+          <para>The tick duration must not be negative. If it has a part smaller than a whole
             millisecond, then the whole duration must divide into one second without
             leaving a remainder. All normal tick durations will match these criteria,
             including any multiple of hours, minutes, seconds and milliseconds, and
             sensible nanosecond durations, such as 20ns, 250,000ns and 500,000ns.</para>
           <para>A duration of zero or one nanosecond would have no truncation effect. Passing
-            one of these will return the underlying source.</para>
+            one of these will return a source that returns the instants of the underlying source.</para>
           <para>Implementations may use a caching strategy for performance reasons. As such,
             it is possible that the start of the requested duration observed via this
             source will be later than that observed directly via the underlying source.</para>
@@ -382,6 +382,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the duration is negative, or has a part smaller than a whole millisecond such that the whole duration is not divisible into one second</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if the duration is too large to be represented as nanos</exception>
       </Docs>
     </Member>
     <Member MemberName="WithZone">
