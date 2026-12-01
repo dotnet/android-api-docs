@@ -40083,6 +40083,50 @@ static partial class ImporterProgram
         BrokenBindServiceDocId + "</a></format>";
     static readonly string BrokenBindServiceCref =
         "cref=\"" + BrokenBindServiceDocId.Replace(",", ", ", StringComparison.Ordinal) + "\"";
+    const string ConstructorCrefsPattern = "constructor-crefs";
+    // An old conversion wrote Javadoc constructor references as "C:" crefs, which are not DocIds.
+    // Each target is the constructor that the old value names, checked against the Javadoc @see tags in
+    // source-37.2_r01.zip. A third IAttributeSet parameter is the Javadoc int defStyleAttr parameter.
+    // Targets are not obsolete, except in Android.Preferences.Preference, where the whole type is obsolete.
+    static readonly Dictionary<string, string> ConstructorCrefRepairs = new(StringComparer.Ordinal)
+    {
+        ["C:Android.Animation.FloatArrayEvaluator(System.Single[])"] =
+            "M:Android.Animation.FloatArrayEvaluator.#ctor(System.Single[])",
+        ["C:Android.Animation.IntArrayEvaluator(System.Int32[])"] =
+            "M:Android.Animation.IntArrayEvaluator.#ctor(System.Int32[])",
+        ["C:Android.Content.IntentFilter(System.String, System.String)"] =
+            "M:Android.Content.IntentFilter.#ctor(System.String,System.String)",
+        ["C:Android.Hardware.Camera2.Params.ColorSpaceTransform(System.Int32[])"] =
+            "M:Android.Hardware.Camera2.Params.ColorSpaceTransform.#ctor(System.Int32[])",
+        ["C:Android.Media.AudioRecord(Android.Media.AudioSource, System.Int32, System.Int32, System.Int32, System.Int32)"] =
+            "M:Android.Media.AudioRecord.#ctor(Android.Media.AudioSource,System.Int32,Android.Media.ChannelIn,Android.Media.Encoding,System.Int32)",
+        // Javadoc ToneGenerator(int, int); the (Stream, Volume) overload is obsolete.
+        ["C:Android.Media.ToneGenerator(Android.Media.Stream, Android.Media.Volume)"] =
+            "M:Android.Media.ToneGenerator.#ctor(Android.Media.Stream,System.Int32)",
+        // Javadoc Handler#Handler() is obsolete since API level 30, so the link goes to the type.
+        ["C:Android.OS.Handler"] = "T:Android.OS.Handler",
+        // Javadoc Preference(Context, AttributeSet, int).
+        ["C:Android.Preferences.Preference(Android.Content.Context, Android.Util.IAttributeSet, Android.Util.IAttributeSet)"] =
+            "M:Android.Preferences.Preference.#ctor(Android.Content.Context,Android.Util.IAttributeSet,System.Int32)",
+        ["C:Android.Preferences.Preference(Android.Content.Context, Android.Util.IAttributeSet)"] =
+            "M:Android.Preferences.Preference.#ctor(Android.Content.Context,Android.Util.IAttributeSet)",
+        // Javadoc Scene(ViewGroup, View); the (ViewGroup, ViewGroup) overload is obsolete.
+        ["C:Android.Transitions.Scene(Android.Views.ViewGroup, Android.Views.ViewGroup)"] =
+            "M:Android.Transitions.Scene.#ctor(Android.Views.ViewGroup,Android.Views.View)",
+        // Javadoc View(Context, AttributeSet, int).
+        ["C:Android.Views.View(Android.Content.Context, Android.Util.IAttributeSet, Android.Util.IAttributeSet)"] =
+            "M:Android.Views.View.#ctor(Android.Content.Context,Android.Util.IAttributeSet,System.Int32)",
+        ["C:Android.Views.View(Android.Content.Context, Android.Util.IAttributeSet)"] =
+            "M:Android.Views.View.#ctor(Android.Content.Context,Android.Util.IAttributeSet)",
+        ["C:Java.IO.FileInputStream(System.String)"] = "M:Java.IO.FileInputStream.#ctor(System.String)",
+        ["C:Java.IO.FileOutputStream(System.String)"] = "M:Java.IO.FileOutputStream.#ctor(System.String)",
+        ["C:Java.Util.Zip.ZipInputStream(System.IO.Stream)"] = "M:Java.Util.Zip.ZipInputStream.#ctor(System.IO.Stream)",
+        ["C:Javax.Xml.Namespace.QName(System.String, System.String, System.String)"] =
+            "M:Javax.Xml.Namespace.QName.#ctor(System.String,System.String,System.String)",
+        ["C:Javax.Xml.Namespace.QName(System.String, System.String)"] =
+            "M:Javax.Xml.Namespace.QName.#ctor(System.String,System.String)",
+    };
+    static readonly Regex ConstructorCrefRegex = new("cref=\"(?<value>C:[^\"]*)\"", RegexOptions.CultureInvariant);
     static readonly string[] DocumentationRepairPatterns =
     [
         EnumValueListsPattern,
@@ -40097,6 +40141,7 @@ static partial class ImporterProgram
         GetterSetterHrefsPattern,
         RestoreAltmemberPattern,
         BindServiceLinksPattern,
+        ConstructorCrefsPattern,
     ];
     // These patterns compare each file with a pre-AI copy of docs/xml (commit 86f7744a1).
     static readonly string[] BaselineRepairPatterns =
@@ -40652,6 +40697,31 @@ static partial class ImporterProgram
                     FindGetterSetterHrefRepairs(id, span, content, baseline, edits, Skip);
                 if (patterns.Contains(BindServiceLinksPattern))
                     FindBindServiceLinkRepairs(text, id, target, span, index, edits, Skip);
+                if (patterns.Contains(ConstructorCrefsPattern))
+                {
+                    var whole = text[span.Start..span.End];
+                    foreach (Match match in ConstructorCrefRegex.Matches(whole))
+                    {
+                        var valueGroup = match.Groups["value"];
+                        if (!ConstructorCrefRepairs.TryGetValue(valueGroup.Value, out var docId))
+                        {
+                            Skip(id, target, ConstructorCrefsPattern, "unmapped_cref",
+                                $"{valueGroup.Value} has no exact replacement DocId.");
+                            continue;
+                        }
+                        if (!index.DocIds.Contains(docId))
+                        {
+                            Skip(id, target, ConstructorCrefsPattern, "unresolved_target",
+                                $"{docId} is not a DocId in docs/xml.");
+                            continue;
+                        }
+                        edits.Add(new DocumentationRepairEdit(
+                            span.Start + valueGroup.Index,
+                            span.Start + valueGroup.Index + valueGroup.Length,
+                            docId, ConstructorCrefsPattern, id, target, "constructor_docid",
+                            $"{valueGroup.Value} -> {docId}", [docId]));
+                    }
+                }
                 for (var editIndex = firstEdit; editIndex < edits.Count; editIndex++)
                     edits[editIndex] = edits[editIndex] with { Channel = ordinal };
             }
@@ -42285,6 +42355,55 @@ static partial class ImporterProgram
                 Count(bindServiceUnresolved, "skipped", "bindservice-links:unresolved_target") == 2 &&
                 File.ReadAllBytes(path).SequenceEqual(bindServiceBytes),
                 "bindservice-links skips a missing target overload");
+
+            var constructorSample = $$"""
+                <Type Name="Sample" FullName="Fixture.RepairDocs.Sample">
+                  <TypeSignature Language="C#" Value="public class Sample" />
+                  <TypeSignature Language="DocId" Value="T:Fixture.RepairDocs.Sample" />
+                  <Docs>
+                    <summary>Fixture.</summary>
+                  </Docs>
+                  <Members>
+                {{Member("Start", "public void Start (int value);",
+                    "M:Fixture.RepairDocs.Sample.Start(System.Int32)",
+                    "[Android.Runtime.Register(\"start\", \"(I)V\", \"\")]", "System.Void",
+                    "<Parameter Name=\"value\" Type=\"System.Int32\" />", """
+                        <param name="value">See <see cref="C:Android.OS.Handler" />.</param>
+                        <summary>Starts.</summary>
+                        <remarks>Near miss: <see cref="C:Android.OS.Handler()" />.</remarks>
+                        <altmember cref="C:Android.Media.ToneGenerator(Android.Media.Stream, Android.Media.Volume)" />
+                        <altmember cref="M:Android.Media.ToneGenerator.#ctor(Android.Media.Stream,Android.Media.Volume)" />
+                """)}}
+                  </Members>
+                </Type>
+                """.ReplaceLineEndings("\r\n");
+            var constructorExpected = constructorSample
+                .Replace("cref=\"C:Android.OS.Handler\"", "cref=\"T:Android.OS.Handler\"", StringComparison.Ordinal)
+                .Replace("cref=\"C:Android.Media.ToneGenerator(Android.Media.Stream, Android.Media.Volume)\"",
+                    "cref=\"M:Android.Media.ToneGenerator.#ctor(Android.Media.Stream,System.Int32)\"", StringComparison.Ordinal);
+            File.WriteAllText(path, constructorSample, new UTF8Encoding(true));
+            var constructorBytes = File.ReadAllBytes(path);
+            var constructorPreview = Run("--pattern", ConstructorCrefsPattern).Report;
+            Assert(constructorPreview.GetProperty("wouldApplyCount").GetInt32() == 2 &&
+                Count(constructorPreview, "would_apply", "constructor-crefs:constructor_docid") == 2 &&
+                Count(constructorPreview, "skipped", "constructor-crefs:unmapped_cref") == 1 &&
+                File.ReadAllBytes(path).SequenceEqual(constructorBytes),
+                "constructor-crefs dry run finds only mapped C: crefs and reports unmapped ones");
+            Assert(Run("--pattern", ConstructorCrefsPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 2 &&
+                File.ReadAllText(path) == constructorExpected &&
+                File.ReadAllBytes(path).AsSpan().StartsWith(Encoding.UTF8.Preamble),
+                "constructor-crefs writes only the exact cref values and keeps near misses, BOM and CRLF");
+            var constructorRepaired = File.ReadAllBytes(path);
+            Assert(Run("--pattern", ConstructorCrefsPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0 &&
+                File.ReadAllBytes(path).SequenceEqual(constructorRepaired), "constructor-crefs is idempotent");
+            File.WriteAllText(path, constructorSample, new UTF8Encoding(true));
+            RepairIndexOverride.DocIds.Remove("T:Android.OS.Handler");
+            var constructorUnresolved = Run("--pattern", ConstructorCrefsPattern, "--apply").Report;
+            RepairIndexOverride.DocIds.Add("T:Android.OS.Handler");
+            Assert(constructorUnresolved.GetProperty("appliedCount").GetInt32() == 1 &&
+                Count(constructorUnresolved, "skipped", "constructor-crefs:unresolved_target") == 1 &&
+                File.ReadAllText(path).Contains("cref=\"C:Android.OS.Handler\"", StringComparison.Ordinal),
+                "constructor-crefs skips a missing target");
 
             File.WriteAllText(path, sample);
             RepairIndexOverride.DocIds.Remove("F:Fixture.RepairDocs.SampleMode.ModeA");
