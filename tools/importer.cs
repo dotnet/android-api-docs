@@ -40717,7 +40717,7 @@ static partial class ImporterProgram
                 if (patterns.Contains(GetterSetterHrefsPattern) && baseline is not null && channel.Name == "remarks")
                     FindGetterSetterHrefRepairs(id, span, content, baseline, edits, Skip);
                 if (patterns.Contains(OverloadLinksPattern))
-                    FindOverloadLinkRepairs(file.Root, owner, id, target, span, content, index, edits, Skip);
+                    FindOverloadLinkRepairs(file.Root, owner, id, channel, target, span, content, index, edits, Skip);
                 if (patterns.Contains(MissingReferencePagesPattern) && channel.Name == "remarks")
                     FindMissingReferencePageRepairs(text, id, span, content, edits, Skip);
                 if (patterns.Contains(BindServiceLinksPattern))
@@ -41458,6 +41458,7 @@ static partial class ImporterProgram
         XElement root,
         XElement owner,
         string id,
+        XElement channel,
         string target,
         RawElementSpan span,
         string content,
@@ -41477,7 +41478,7 @@ static partial class ImporterProgram
                 "The channel has an XML comment, CDATA section or processing instruction, so a link match can be text that is not a link.");
             return;
         }
-        if (content.Contains("<example", StringComparison.Ordinal))
+        if (channel.Name == "example" || content.Contains("<example", StringComparison.Ordinal))
         {
             skip(id, target, OverloadLinksPattern, "example_channel",
                 "The channel has an example, which can refer to another overload on purpose.");
@@ -42903,6 +42904,16 @@ static partial class ImporterProgram
                 Run("--pattern", OverloadLinksPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0 &&
                 File.ReadAllText(path) == voice,
                 "overload-links keeps the onCreate() link for VoiceInteractionSession.onCreate(Bundle)");
+            var example = OverloadType("fixture/repair/Sample",
+                $"    {OverloadMember("Draw", "draw", "(I)V", "draw()", "draw()").Replace("remarks>", "example>", StringComparison.Ordinal)}");
+            File.WriteAllText(path, example);
+            var exampleBytes = File.ReadAllBytes(path);
+            var exampleReport = Run("--pattern", OverloadLinksPattern, "--apply").Report;
+            Assert(Count(exampleReport, "skipped", "overload-links:example_channel") == 1 &&
+                exampleReport.GetProperty("appliedCount").GetInt32() == 0 &&
+                Run("--pattern", OverloadLinksPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0 &&
+                File.ReadAllBytes(path).SequenceEqual(exampleBytes),
+                "overload-links keeps links in a direct Docs/example channel");
 
             File.WriteAllText(path, sample);
             RepairIndexOverride.DocIds.Remove("F:Fixture.RepairDocs.SampleMode.ModeA");
