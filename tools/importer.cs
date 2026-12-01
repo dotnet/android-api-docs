@@ -8427,14 +8427,14 @@ static partial class ImporterProgram
                     channels["remarks"] = "The runtime uses this metadata to invoke Java constructors, methods, and fields.";
                     break;
                 case ("ThresholdClass", "System.IntPtr", "protected override IntPtr ThresholdClass { get; }"):
-                    channels["summary"] = "Gets the Java class used for virtual method dispatch.";
-                    channels["value"] = "A JNI reference to the Java class for this binding type.";
-                    channels["remarks"] = "The runtime uses this class reference to dispatch calls to the Java implementation.";
+                    channels["summary"] = ThresholdClassSummary;
+                    channels["value"] = ThresholdClassValue;
+                    channels["remarks"] = ThresholdClassRemarks;
                     break;
                 case ("ThresholdType", "System.Type", "protected override Type ThresholdType { get; }"):
                     channels["summary"] = "Gets the managed type that declares this Java binding.";
                     channels["value"] = "The managed type associated with the JNI member metadata.";
-                    channels["remarks"] = "The runtime uses this type to preserve virtual method dispatch for the binding.";
+                    channels["remarks"] = ThresholdTypeRemarks;
                     break;
             }
         }
@@ -40069,6 +40069,43 @@ static partial class ImporterProgram
     const string EmptySeeAlsoPattern = "empty-see-also";
     const string GetterSetterHrefsPattern = "getter-setter-hrefs";
     const string RestoreAltmemberPattern = "restore-altmember";
+    const string ThresholdDispatchTextPattern = "threshold-dispatch-text";
+    // Sources (dotnet/android 9bc18c75): XAPeerMembers.cs:22-47 and
+    // external/Java.Interop/src/Java.Interop/Java.Interop/JniPeerMembers.JniInstanceMethods_Invoke.cs.
+    // ThresholdType selects a virtual or a non-virtual JNI call; ThresholdClass is read only for a non-virtual call.
+    const string ThresholdClassSummary = "Gets the Java class handle for this binding type.";
+    const string ThresholdClassValue = "A JNI reference to the Java class for this binding type.";
+    const string ThresholdClassRemarks = "The runtime uses this class reference only to make non-virtual JNI calls.";
+    const string ThresholdTypeRemarks = "When a bound virtual method is called, the runtime compares this type with the runtime type of the instance. " +
+        "If the types are the same, the runtime makes a virtual JNI call. If they are different, it makes a non-virtual JNI call.";
+    // Exact earlier texts that say ThresholdClass is used for virtual dispatch, or that describe ThresholdType vaguely.
+    // A rule replaces the whole trimmed channel content, or an exact <para> inside remarks.
+    static readonly (string Member, string Channel, string Old, string New)[] ThresholdDispatchTextRules =
+    [
+        ("ThresholdClass", "summary", "Gets the Java class used for virtual method dispatch.", ThresholdClassSummary),
+        ("ThresholdClass", "summary", "Gets the Java class handle used for virtual method dispatch.", ThresholdClassSummary),
+        ("ThresholdClass", "summary", "Gets the Java class used to dispatch virtual method calls.", ThresholdClassSummary),
+        ("ThresholdClass", "value", "The JNI class handle used when the runtime dispatches virtual members.", ThresholdClassValue),
+        ("ThresholdClass", "value", "the Java class used for virtual method dispatch.", ThresholdClassValue),
+        ("ThresholdClass", "value", "A JNI reference to the peer class used for virtual method dispatch.", ThresholdClassValue),
+        ("ThresholdClass", "value", "The Java class handle used for virtual method dispatch.", "The Java class handle for this binding type."),
+        ("ThresholdClass", "value", "The Java class used to dispatch virtual method calls.", "The Java class handle for this binding type."),
+        ("ThresholdClass", "remarks", "<para>The runtime uses this class reference to dispatch calls to the Java implementation.</para>",
+            $"<para>{ThresholdClassRemarks}</para>"),
+        ("ThresholdClass", "remarks",
+            "<para>This binding infrastructure identifies the Java class used when the runtime dispatches virtual members. It is not intended for application use.</para>",
+            "<para>This binding infrastructure identifies the Java class for this binding type. It is not intended for application use.</para>"),
+        ("ThresholdClass", "remarks",
+            "<para>The binding runtime uses this value to determine when to dispatch Java member access through a derived managed type.</para>",
+            $"<para>{ThresholdClassRemarks}</para>"),
+        ("ThresholdClass", "remarks", "This protected member supports virtual method dispatch in the .NET for Android binding runtime.",
+            "This protected member supports non-virtual method calls in the .NET for Android binding runtime."),
+        ("ThresholdType", "remarks", "<para>The runtime uses this type to preserve virtual method dispatch for the binding.</para>",
+            $"<para>{ThresholdTypeRemarks}</para>"),
+        ("ThresholdType", "remarks",
+            "<para>The binding runtime uses this type to determine when to dispatch Java member access through a derived managed type.</para>",
+            $"<para>{ThresholdTypeRemarks}</para>"),
+    ];
     const int MaximumRestoredSummaryLength = 400;
     static readonly string[] DocumentationRepairPatterns =
     [
@@ -40083,6 +40120,7 @@ static partial class ImporterProgram
         EmptySeeAlsoPattern,
         GetterSetterHrefsPattern,
         RestoreAltmemberPattern,
+        ThresholdDispatchTextPattern,
     ];
     // These patterns compare each file with a pre-AI copy of docs/xml (commit 86f7744a1).
     static readonly string[] BaselineRepairPatterns =
@@ -40636,6 +40674,8 @@ static partial class ImporterProgram
                     FindEmptySeeAlsoRepairs(text, lineStarts, id, channel, target, span, edits, Skip);
                 if (patterns.Contains(GetterSetterHrefsPattern) && baseline is not null && channel.Name == "remarks")
                     FindGetterSetterHrefRepairs(id, span, content, baseline, edits, Skip);
+                if (patterns.Contains(ThresholdDispatchTextPattern) && (string?)owner.Element("MemberType") == "Property")
+                    FindThresholdDispatchTextRepairs((string?)owner.Attribute("MemberName"), id, channel, target, span, content, edits);
                 for (var editIndex = firstEdit; editIndex < edits.Count; editIndex++)
                     edits[editIndex] = edits[editIndex] with { Channel = ordinal };
             }
@@ -41620,6 +41660,37 @@ static partial class ImporterProgram
         return head[(head.LastIndexOfAny(['.', '#']) + 1)..];
     }
 
+    static void FindThresholdDispatchTextRepairs(
+        string? memberName,
+        string id,
+        XElement channel,
+        string target,
+        RawElementSpan span,
+        string content,
+        List<DocumentationRepairEdit> edits)
+    {
+        var trimmed = content.Trim();
+        var trimmedStart = span.ContentStart + content.Length - content.TrimStart().Length;
+        foreach (var rule in ThresholdDispatchTextRules)
+        {
+            if (rule.Member != memberName || rule.Channel != channel.Name.LocalName)
+                continue;
+            if (!rule.Old.StartsWith("<para>", StringComparison.Ordinal))
+            {
+                if (trimmed == rule.Old)
+                    edits.Add(new DocumentationRepairEdit(trimmedStart, trimmedStart + trimmed.Length, rule.New,
+                        ThresholdDispatchTextPattern, id, target, "exact_text", $"{rule.Old} -> {rule.New}", []));
+                continue;
+            }
+            for (var at = content.IndexOf(rule.Old, StringComparison.Ordinal); at >= 0;
+                at = content.IndexOf(rule.Old, at + rule.Old.Length, StringComparison.Ordinal))
+            {
+                edits.Add(new DocumentationRepairEdit(span.ContentStart + at, span.ContentStart + at + rule.Old.Length, rule.New,
+                    ThresholdDispatchTextPattern, id, target, "exact_paragraph", $"{rule.Old} -> {rule.New}", []));
+            }
+        }
+    }
+
     static void FindGetterSetterHrefRepairs(
         string id,
         RawElementSpan span,
@@ -42181,6 +42252,49 @@ static partial class ImporterProgram
                 "new repair patterns write only the expected changes");
             Assert(Run([.. newPatterns, "--apply"]).Report.GetProperty("appliedCount").GetInt32() == 0 &&
                 File.ReadAllText(path) == repaired, "new repair patterns are idempotent");
+
+            const string OldClassRemarks = "<para>The runtime uses this class reference to dispatch calls to the Java implementation.</para>";
+            const string OldTypeRemarks = "<para>The runtime uses this type to preserve virtual method dispatch for the binding.</para>";
+            const string OldClassValue = "The Java class used to dispatch virtual method calls.";
+            string Threshold(string name, string summary, string value, string remarks) =>
+                Member(name, $"protected override IntPtr {name} {{ get; }}", $"P:Fixture.RepairDocs.Sample.{name}", "", "System.IntPtr", "", $$"""
+                        <summary>{{summary}}</summary>
+                        <value>{{value}}</value>
+                        <remarks>
+                          {{remarks}}
+                          <para>Kept.</para>
+                        </remarks>
+                """);
+            string Thresholds(bool repaired) => $$"""
+                <Type Name="Sample" FullName="Fixture.RepairDocs.Sample">
+                  <TypeSignature Language="C#" Value="public class Sample" />
+                  <TypeSignature Language="DocId" Value="T:Fixture.RepairDocs.Sample" />
+                  <Docs>
+                    <summary>Fixture.</summary>
+                  </Docs>
+                  <Members>
+                {{(repaired
+                    ? Threshold("ThresholdClass", $" {ThresholdClassSummary} ", "The Java class handle for this binding type.", $"<para>{ThresholdClassRemarks}</para>")
+                    : Threshold("ThresholdClass", " Gets the Java class used for virtual method dispatch. ", OldClassValue, OldClassRemarks))}}
+                {{Threshold("ThresholdType", "Gets the Java class used for virtual method dispatch.", OldClassValue,
+                    (repaired ? $"<para>{ThresholdTypeRemarks}</para>" : OldTypeRemarks) + OldClassRemarks)}}
+                {{Threshold("Other", "Gets the Java class used for virtual method dispatch.", OldClassValue, OldClassRemarks)}}
+                  </Members>
+                </Type>
+                """.ReplaceLineEndings("\n");
+            var thresholds = Thresholds(repaired: false);
+            File.WriteAllText(path, thresholds);
+            var thresholdPreview = Run("--pattern", ThresholdDispatchTextPattern).Report;
+            Assert(thresholdPreview.GetProperty("wouldApplyCount").GetInt32() == 4 &&
+                Count(thresholdPreview, "would_apply", "threshold-dispatch-text:exact_text") == 2 &&
+                Count(thresholdPreview, "would_apply", "threshold-dispatch-text:exact_paragraph") == 2 &&
+                File.ReadAllText(path) == thresholds,
+                "threshold repair finds only exact texts on the matching member and channel");
+            Assert(Run("--pattern", ThresholdDispatchTextPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 4 &&
+                File.ReadAllText(path) == Thresholds(repaired: true),
+                "threshold repair writes only the exact texts and keeps other members, channels and text");
+            Assert(Run("--pattern", ThresholdDispatchTextPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0,
+                "threshold repair is idempotent");
 
             File.WriteAllText(path, sample);
             RepairIndexOverride.DocIds.Remove("F:Fixture.RepairDocs.SampleMode.ModeA");
