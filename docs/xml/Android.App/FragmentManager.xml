@@ -74,7 +74,6 @@
               <a href="https://developer.android.com/reference/android/app/FragmentManager#FragmentManager()" title="Reference documentation">Android reference for <code>android.app.FragmentManager.FragmentManager</code>.</a>
             </format>
           </para>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 11" />
       </Docs>
@@ -95,11 +94,10 @@
       </Parameters>
       <Docs>
         <param name="javaReference">The Java Native Interface object reference.</param>
-        <param name="transfer">The ownership transfer to apply to the Java Native Interface object reference.</param>
+        <param name="transfer">Specifies how the runtime handles the JNI reference, including its release and peer registration.</param>
         <summary>Initializes a managed representation of an existing Java Native Interface object.</summary>
         <remarks>
           <para>This constructor is called by the .NET for Android binding runtime when it creates a managed peer for an existing Java object.</para>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -241,7 +239,7 @@
             this FragmentManager.</summary>
         <returns>A new fragment transaction associated with this manager.</returns>
         <remarks>
-          <para>Start a series of edit operations on the Fragments associated with this FragmentManager. Note: A fragment transaction can only be created/committed prior to an activity saving its state. If you try to commit a transaction after Activity.onSaveInstanceState() (and prior to a following Activity.onStart or Activity.onResume(), you will get an error. This is because the framework takes care of saving your current fragments in the state, and if changes are made after the state is saved then they will be lost.</para>
+          <para>Creates a transaction for changes to this manager's fragments. A transaction can be created after the manager saves its state, but <see cref="M:Android.App.FragmentTransaction.Commit" /> fails while the state is saved. <see cref="M:Android.App.FragmentTransaction.CommitAllowingStateLoss" /> permits the commit, but changes may be lost if the saved state is restored.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentManager#beginTransaction()" title="Reference documentation">Android reference for <code>android.app.FragmentManager.beginTransaction</code>.</a>
@@ -379,7 +377,7 @@
         <returns>Returns true if there were any pending transactions to be
             executed.</returns>
         <remarks>
-          <para>After a FragmentTransaction is committed with FragmentTransaction.commit(), it is scheduled to be executed asynchronously on the process's main thread. If you want to immediately executing any such pending operations, you can call this function (only from the main thread) to do so. Note that all callbacks and other related behavior will be done from within this call, so be careful about where this is called from. This also forces the start of any postponed Transactions where Fragment.postponeEnterTransition() has been called.</para>
+          <para>After a transaction is committed with <see cref="M:Android.App.FragmentTransaction.Commit" />, it is scheduled to execute on the process's main thread. Call this method on the main thread to execute pending operations immediately. Callbacks and related behavior run within this call. On API level 26 and later, it also forces the start of postponed transactions.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentManager#executePendingTransactions()" title="Reference documentation">Android reference for <code>android.app.FragmentManager.executePendingTransactions</code>.</a>
@@ -422,7 +420,7 @@
             from XML or as the container ID when added in a transaction.</summary>
         <returns>The fragment if found or null otherwise.</returns>
         <remarks>
-          <para>Finds a fragment that was identified by the given id either when inflated from XML or as the container ID when added in a transaction. This first searches through fragments that are currently added to the manager's activity; if no such fragment is found, then all fragments currently on the back stack associated with this ID are searched.</para>
+          <para>Finds a fragment identified by the given ID when inflated from XML or by the container ID when added in a transaction. The manager searches added fragments first, then its other active fragments, including detached fragments and fragments on the back stack.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentManager#findFragmentById(int)" title="Reference documentation">Android reference for <code>android.app.FragmentManager.findFragmentById</code>.</a>
@@ -523,7 +521,7 @@
             from XML or as supplied when added in a transaction.</summary>
         <returns>The fragment if found or null otherwise.</returns>
         <remarks>
-          <para>Finds a fragment that was identified by the given tag either when inflated from XML or as supplied when added in a transaction. This first searches through fragments that are currently added to the manager's activity; if no such fragment is found, then all fragments currently on the back stack are searched.</para>
+          <para>Finds a fragment identified by the given tag when inflated from XML or added in a transaction. The manager searches added fragments first, then its other active fragments, including detached fragments and fragments on the back stack.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentManager#findFragmentByTag(java.lang.String)" title="Reference documentation">Android reference for <code>android.app.FragmentManager.findFragmentByTag</code>.</a>
@@ -782,7 +780,7 @@
             </summary>
         <returns>
             The referenced fragment cast to <typeparamref name="T" />, or <see langword="null" />
-            if no fragment is associated with the given key.
+            if the bundle contains no fragment reference for the given key.
             </returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -814,9 +812,9 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Invalidate the attached activity's options menu as necessary.</summary>
+        <summary>Requests an options-menu invalidation.</summary>
         <remarks>
-          <para>Invalidate the attached activity's options menu as necessary. This may end up being deferred until we move to the resumed state.</para>
+          <para>On API levels 21 and 22, the manager requests invalidation from its activity. On API level 23 and later, it invokes the host's <see cref="M:Android.App.FragmentHostCallback.OnInvalidateOptionsMenu" /> callback, whose default implementation does nothing. If the manager is not resumed or has no host, it marks an invalidation as pending for a later resumed state.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentManager#invalidateOptionsMenu()" title="Reference documentation">Android reference for <code>android.app.FragmentManager.invalidateOptionsMenu</code>.</a>
@@ -847,10 +845,10 @@
         <ReturnType>System.Boolean</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Returns true if the final Activity.onDestroy() call has been made on the FragmentManager's Activity, so this instance is now dead.</summary>
+        <summary>Gets whether this fragment manager has been destroyed.</summary>
         <value>The manager's final-destruction flag, set after its final destruction lifecycle begins.</value>
         <remarks>
-          <para>Returns true if the final Activity.onDestroy() call has been made on the FragmentManager's Activity, so this instance is now dead.</para>
+          <para>The flag is set when this manager's destruction begins. A child fragment manager can be destroyed when its parent fragment is destroyed, even if the host activity continues.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentManager#isDestroyed()" title="Reference documentation">Android reference for <code>android.app.FragmentManager.isDestroyed</code>.</a>
@@ -965,7 +963,7 @@
       <Docs>
         <summary>Pop the top state off the back stack.</summary>
         <remarks>
-          <para>Pop the top state off the back stack. This function is asynchronous -- it enqueues the request to pop, but the action will not be performed until the application returns to its event loop.</para>
+          <para>Queues a request to pop the top back-stack entry. <see cref="M:Android.App.FragmentManager.ExecutePendingTransactions" /> can execute the request before the application returns to its event loop. On API level 26 and later, the primary navigation fragment's child manager gets the first opportunity to handle the request.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentManager#popBackStack()" title="Reference documentation">Android reference for <code>android.app.FragmentManager.popBackStack</code>.</a>
@@ -1011,16 +1009,11 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="id">Identifier of the stated to be popped. If no identifier exists,
-            false is returned.
-            The identifier is the number returned by
-            <c>FragmentTransaction#commit() FragmentTransaction.commit()</c>.  The
-            <c>#POP_BACK_STACK_INCLUSIVE</c> flag can be used to control whether
-            the named state itself is popped.</param>
-        <param name="flags">Either 0 or <c>#POP_BACK_STACK_INCLUSIVE</c>.</param>
+        <param name="id">A non-negative identifier returned by <see cref="M:Android.App.FragmentTransaction.Commit" />. If no entry has this identifier, no entry is popped.</param>
+        <param name="flags">Use <see cref="F:Android.App.PopBackStackFlags.Inclusive" /> to include the matching entry, or <see cref="F:Android.App.PopBackStackFlags.None" /> to leave it on the stack.</param>
         <summary>Pop all back stack states up to the one with the given identifier.</summary>
         <remarks>
-          <para>Pop all back stack states up to the one with the given identifier. This function is asynchronous -- it enqueues the request to pop, but the action will not be performed until the application returns to its event loop.</para>
+          <para>Queues a request to pop entries above the entry with the given identifier. <paramref name="flags" /> controls whether the matching entry is also popped. <see cref="M:Android.App.FragmentManager.ExecutePendingTransactions" /> can execute the request before the application returns to its event loop.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentManager#popBackStack(int,%20int)" title="Reference documentation">Android reference for <code>android.app.FragmentManager.popBackStack</code>.</a>
@@ -1028,6 +1021,7 @@
           </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="id" /> is negative.</exception>
         <since version="Added in API level 11" />
       </Docs>
     </Member>
@@ -1066,15 +1060,11 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="name">If non-null, this is the name of a previous back state
-            to look for; if found, all states up to that state will be popped.  The
-            <c>#POP_BACK_STACK_INCLUSIVE</c> flag can be used to control whether
-            the named state itself is popped. If null, only the top state is popped.</param>
-        <param name="flags">Either 0 or <c>#POP_BACK_STACK_INCLUSIVE</c>.</param>
-        <summary>Pop the last fragment transition from the manager's fragment
-            back stack.</summary>
+        <param name="name">The name of an entry to find. If <see langword="null" /> and a child manager does not handle the request, this manager pops its top entry, or all entries when <paramref name="flags" /> includes <see cref="F:Android.App.PopBackStackFlags.Inclusive" />.</param>
+        <param name="flags">Use <see cref="F:Android.App.PopBackStackFlags.Inclusive" /> to include matching entries, or <see cref="F:Android.App.PopBackStackFlags.None" /> to leave them on the stack.</param>
+        <summary>Queues a request to pop back-stack entries by name.</summary>
         <remarks>
-          <para>Pop the last fragment transition from the manager's fragment back stack. If there is nothing to pop, false is returned. This function is asynchronous -- it enqueues the request to pop, but the action will not be performed until the application returns to its event loop.</para>
+          <para>Queues a request to pop entries above the named entry. <paramref name="flags" /> controls whether matching entries are also popped. If <paramref name="name" /> is not <see langword="null" /> and no entry matches it, no entry is popped. <see cref="M:Android.App.FragmentManager.ExecutePendingTransactions" /> can execute the request before the application returns to its event loop. This method does not return a result.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentManager#popBackStack(java.lang.String,%20int)" title="Reference documentation">Android reference for <code>android.app.FragmentManager.popBackStack</code>.</a>
@@ -1114,7 +1104,7 @@
             inside of the call.</summary>
         <returns>Returns true if there was something popped, else false.</returns>
         <remarks>
-          <para>Like popBackStack(), but performs the operation immediately inside of the call. This is like calling executePendingTransactions() afterwards without forcing the start of postponed Transactions.</para>
+          <para>Executes pending operations and then pops synchronously, without forcing the start of all postponed transactions. On API level 26 and later, the primary navigation fragment's child manager gets the first opportunity to handle the pop.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentManager#popBackStackImmediate()" title="Reference documentation">Android reference for <code>android.app.FragmentManager.popBackStackImmediate</code>.</a>
@@ -1166,7 +1156,7 @@
             inside of the call.</summary>
         <returns>Returns true if there was something popped, else false.</returns>
         <remarks>
-          <para>Like popBackStack(int, int), but performs the operation immediately inside of the call. This is like calling executePendingTransactions() afterwards without forcing the start of postponed Transactions.</para>
+          <para>Executes pending operations and then pops to the specified identifier synchronously, without forcing the start of all postponed transactions.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentManager#popBackStackImmediate(int,%20int)" title="Reference documentation">Android reference for <code>android.app.FragmentManager.popBackStackImmediate</code>.</a>
@@ -1218,7 +1208,7 @@
             inside of the call.</summary>
         <returns>Returns true if there was something popped, else false.</returns>
         <remarks>
-          <para>Like popBackStack(String,int), but performs the operation immediately inside of the call. This is like calling executePendingTransactions() afterwards without forcing the start of postponed Transactions.</para>
+          <para>Executes pending operations and then pops to the specified name synchronously, without forcing the start of all postponed transactions. On API level 26 and later, if <paramref name="name" /> is <see langword="null" />, the primary navigation fragment's child manager gets the first opportunity to handle the pop.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentManager#popBackStackImmediate(java.lang.String,%20int)" title="Reference documentation">Android reference for <code>android.app.FragmentManager.popBackStackImmediate</code>.</a>
@@ -1386,10 +1376,10 @@
       </Parameters>
       <Docs>
         <param name="cb">FragmentManager.FragmentLifecycleCallbacks: Callbacks to register</param>
-        <param name="recursive">boolean: true to automatically register this callback for all child FragmentManagers</param>
+        <param name="recursive"><see langword="true" /> to also receive events from descendant fragment managers; otherwise, <see langword="false" />.</param>
         <summary>Registers a FragmentLifecycleCallbacks to listen to fragment lifecycle events happening in this FragmentManager.</summary>
         <remarks>
-          <para>Registers a FragmentLifecycleCallbacks to listen to fragment lifecycle events happening in this FragmentManager. All registered callbacks will be automatically unregistered when this FragmentManager is destroyed.</para>
+          <para>Registers a callback to listen to fragment lifecycle events in this manager. If <paramref name="recursive" /> is <see langword="true" />, it also receives events from descendant fragment managers.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentManager#registerFragmentLifecycleCallbacks(android.app.FragmentManager.FragmentLifecycleCallbacks,%20boolean)" title="Reference documentation">Android reference for <code>android.app.FragmentManager.registerFragmentLifecycleCallbacks</code>.</a>
@@ -1471,7 +1461,7 @@
         <summary>Save the current instance state of the given Fragment.</summary>
         <returns>The generated state. This will be null if there was no interesting state created by the fragment.</returns>
         <remarks>
-          <para>Save the current instance state of the given Fragment. This can be used later when creating a new instance of the Fragment and adding it to the fragment manager, to have it create itself to match the current state returned here. Note that there are limits on how this can be used: The Fragment must currently be attached to the FragmentManager. A new Fragment created using this saved state must be the same class type as the Fragment it was created from. The saved state can not contain dependencies on other fragments -- that is it can't use putFragment(Bundle,String,Fragment) to store a fragment reference because that reference may not be valid when this saved state is later used. Likewise the Fragment's target and result code are not included in this state.</para>
+          <para>Save the current instance state of the given Fragment. This can be used later when creating a new instance of the Fragment and adding it to the fragment manager, to have it create itself to match the current state returned here. Note that there are limits on how this can be used: The Fragment must be active in the FragmentManager. A new Fragment created using this saved state must be the same class type as the Fragment it was created from. The saved state can not contain dependencies on other fragments -- that is it can't use putFragment(Bundle,String,Fragment) to store a fragment reference because that reference may not be valid when this saved state is later used. Likewise the Fragment's target and result code are not included in this state.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentManager#saveFragmentInstanceState(android.app.Fragment)" title="Reference documentation">Android reference for <code>android.app.FragmentManager.saveFragmentInstanceState</code>.</a>
@@ -1588,7 +1578,7 @@
         <param name="cb">FragmentManager.FragmentLifecycleCallbacks: Callbacks to unregister</param>
         <summary>Unregisters a previously registered FragmentLifecycleCallbacks.</summary>
         <remarks>
-          <para>Unregisters a previously registered FragmentLifecycleCallbacks. If the callback was not previously registered this call has no effect. All registered callbacks will be automatically unregistered when this FragmentManager is destroyed.</para>
+          <para>Unregisters a previously registered callback. If the callback was not previously registered, this call has no effect.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/FragmentManager#unregisterFragmentLifecycleCallbacks(android.app.FragmentManager.FragmentLifecycleCallbacks)" title="Reference documentation">Android reference for <code>android.app.FragmentManager.unregisterFragmentLifecycleCallbacks</code>.</a>
