@@ -40069,6 +40069,7 @@ static partial class ImporterProgram
     const string EmptySeeAlsoPattern = "empty-see-also";
     const string GetterSetterHrefsPattern = "getter-setter-hrefs";
     const string RestoreAltmemberPattern = "restore-altmember";
+    const string OverloadLinksPattern = "overload-links";
     const int MaximumRestoredSummaryLength = 400;
     static readonly string[] DocumentationRepairPatterns =
     [
@@ -40083,6 +40084,7 @@ static partial class ImporterProgram
         EmptySeeAlsoPattern,
         GetterSetterHrefsPattern,
         RestoreAltmemberPattern,
+        OverloadLinksPattern,
     ];
     // These patterns compare each file with a pre-AI copy of docs/xml (commit 86f7744a1).
     static readonly string[] BaselineRepairPatterns =
@@ -40162,6 +40164,8 @@ static partial class ImporterProgram
         public HashSet<string> DocIds { get; } = new(StringComparer.Ordinal);
         public Dictionary<string, List<(string FieldId, string JavaName)>> EnumFields { get; } =
             new(StringComparer.Ordinal);
+        // Dotted Java type name -> true when the type declares Java type parameters.
+        public Dictionary<string, bool> JavaTypes { get; } = new(StringComparer.Ordinal);
 
         public static DocumentationRepairIndex Load(string docsRoot)
         {
@@ -40178,6 +40182,15 @@ static partial class ImporterProgram
                 var text = File.ReadAllText(path);
                 foreach (Match match in RepairDocIdRegex.Matches(text))
                     index.DocIds.Add(DecodeXmlAttribute(match.Groups["id"].Value));
+                var docsStart = text.IndexOf("<Docs>", StringComparison.Ordinal);
+                var header = docsStart < 0 ? text : text[..docsStart];
+                var typeRegister = TypeHeaderRegisterRegex.Match(header);
+                if (typeRegister.Success)
+                {
+                    var javaName = JavaTypeKey(typeRegister.Groups["name"].Value);
+                    index.JavaTypes[javaName] = index.JavaTypes.GetValueOrDefault(javaName) ||
+                        header.Contains("<AttributeName Language=\"C#\">[Java.Interop.JavaTypeParameters(", StringComparison.Ordinal);
+                }
                 if (!text.Contains("<BaseTypeName>System.Enum</BaseTypeName>", StringComparison.Ordinal))
                     continue;
                 XElement type;
@@ -40636,6 +40649,8 @@ static partial class ImporterProgram
                     FindEmptySeeAlsoRepairs(text, lineStarts, id, channel, target, span, edits, Skip);
                 if (patterns.Contains(GetterSetterHrefsPattern) && baseline is not null && channel.Name == "remarks")
                     FindGetterSetterHrefRepairs(id, span, content, baseline, edits, Skip);
+                if (patterns.Contains(OverloadLinksPattern))
+                    FindOverloadLinkRepairs(file.Root, owner, id, target, span, content, index, edits, Skip);
                 for (var editIndex = firstEdit; editIndex < edits.Count; editIndex++)
                     edits[editIndex] = edits[editIndex] with { Channel = ordinal };
             }
@@ -41246,6 +41261,154 @@ static partial class ImporterProgram
     static readonly Regex JavaDocumentationLinkWithCodeRegex = new(
         @"<a href=""(?<href>[^""]+)"" title=""Reference documentation"">Java documentation for <code>(?<code>[^<]*)</code>\.</a>",
         RegexOptions.CultureInvariant);
+    static readonly Regex TypeHeaderRegisterRegex = new(
+        @"<AttributeName Language=""C#"">\[Android\.Runtime\.Register\(""(?<name>[^""]+)""", RegexOptions.CultureInvariant);
+    static readonly HashSet<string> NonGenericUnboundJavaTypes = new(StringComparer.Ordinal)
+    {
+        "java.lang.String", "java.lang.CharSequence", "java.lang.Object",
+    };
+    static readonly HashSet<string> JavaPrimitiveTypes = new(StringComparer.Ordinal)
+    {
+        "boolean", "byte", "char", "short", "int", "long", "float", "double",
+    };
+
+    static string StripMonoInternal(string register) =>
+        register.StartsWith("mono/internal/", StringComparison.Ordinal) ? register["mono/internal/".Length..] : register;
+
+    static string JavaTypeKey(string register) => StripMonoInternal(register).Replace('/', '.').Replace('$', '.');
+
+    static void FindOverloadLinkRepairs(
+        XElement root,
+        XElement owner,
+        string id,
+        string target,
+        RawElementSpan span,
+        string content,
+        DocumentationRepairIndex index,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        if (owner == root || owner.Element("MemberType")?.Value is not ("Method" or "Constructor"))
+            return;
+        var links = JavaDocumentationLinkWithCodeRegex.Matches(content);
+        if (links.Count == 0)
+            return;
+        var typeRegister = CSharpAttributes(root).Select(attribute => RegisterAttributeRegex.Match(attribute))
+            .FirstOrDefault(match => match.Success)?.Groups["name"].Value;
+        var registrations = CSharpAttributes(owner).Select(attribute => MemberRegisterRegex.Match(attribute))
+            .Where(register => register.Success && register.Groups["signature"].Success).ToList();
+        if (typeRegister is null || registrations.Count != 1)
+        {
+            skip(id, target, OverloadLinksPattern, "no_single_registration",
+                "The member does not have exactly one Java method or constructor registration.");
+            return;
+        }
+        if (links.Count > 1)
+        {
+            skip(id, target, OverloadLinksPattern, "multiple_links",
+                "The channel has more than one Java documentation link, so the member link is not known.");
+            return;
+        }
+        var register = StripMonoInternal(typeRegister);
+        var memberName = registrations[0].Groups["name"].Value;
+        var signature = registrations[0].Groups["signature"].Value;
+        var link = links[0];
+        var href = link.Groups["href"].Value;
+        var code = link.Groups["code"].Value;
+        var decoded = DecodeXmlAttribute(href);
+        var hash = decoded.IndexOf('#');
+        if (!decoded.StartsWith(AndroidReference, StringComparison.Ordinal) || hash < 0 || href != decoded)
+            return;
+        var path = decoded[AndroidReference.Length..hash];
+        if (path != register.Replace('$', '.'))
+        {
+            if (!ReferenceMatchesRegistration(decoded, register, memberName, signature))
+                skip(id, target, OverloadLinksPattern, "other_type",
+                    $"{decoded} names another type than the registration {register}.");
+            return;
+        }
+        var fragment = Uri.UnescapeDataString(decoded[(hash + 1)..]);
+        var open = fragment.IndexOf('(');
+        var name = open < 0 ? fragment : fragment[..open];
+        var simpleName = path[(path.LastIndexOfAny(['/', '.']) + 1)..];
+        var nameMatches = memberName == ".ctor"
+            ? name == simpleName || name.Replace('$', '.') == path[(path.LastIndexOf('/') + 1)..]
+            : name == memberName;
+        if (open < 0 || !fragment.EndsWith(')') || !nameMatches)
+        {
+            skip(id, target, OverloadLinksPattern, "name_mismatch",
+                $"{decoded} does not name the registered member {memberName}.");
+            return;
+        }
+        // Accept the Outer$Inner constructor name form; only the parameter list is checked.
+        var simpleReference = $"{AndroidReference}{path}#{(memberName == ".ctor" ? simpleName : name)}{fragment[open..]}";
+        if (ReferenceMatchesRegistration(simpleReference, register, memberName, signature) &&
+            !fragment.Contains("...", StringComparison.Ordinal))
+            return;
+        if (fragment.Contains('<', StringComparison.Ordinal))
+        {
+            skip(id, target, OverloadLinksPattern, "generic_anchor",
+                $"{decoded} has generic parameter types that the JNI signature {signature} does not keep.");
+            return;
+        }
+        if (fragment[(open + 1)..^1].Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Select(parameter => parameter.Replace("[]", "", StringComparison.Ordinal).Replace("...", "", StringComparison.Ordinal))
+            .Any(parameter => !parameter.Contains('.', StringComparison.Ordinal) && !JavaPrimitiveTypes.Contains(parameter)))
+        {
+            skip(id, target, OverloadLinksPattern, "type_variable_anchor",
+                $"{decoded} has a Java type variable that the JNI signature {signature} does not keep.");
+            return;
+        }
+        var parameters = JniParameterTypes(signature)?.Select(parameter => parameter.Full).ToList();
+        if (parameters is null)
+            return;
+        if (memberName == ".ctor" && register.Contains('$', StringComparison.Ordinal) && parameters.Count > 0 &&
+            parameters[0] == JavaTypeKey(register[..register.LastIndexOf('$')]))
+        {
+            // The JNI signature of an inner (non-static) class constructor starts with the outer instance.
+            skip(id, target, OverloadLinksPattern, "outer_instance_parameter",
+                $"{decoded} does not match {signature}, but the first parameter can be the outer instance.");
+            return;
+        }
+        var typeParametersInScope = CSharpAttributes(owner).Any(attribute =>
+                attribute.StartsWith("[Java.Interop.JavaTypeParameters(", StringComparison.Ordinal)) ||
+            register.Select((character, position) => (character, position)).Where(pair => pair.character == '$')
+                .Select(pair => register[..pair.position]).Append(register)
+                .Any(type => index.JavaTypes.GetValueOrDefault(JavaTypeKey(type)));
+        foreach (var parameter in parameters)
+        {
+            var elementType = parameter.Replace("[]", "", StringComparison.Ordinal);
+            if (!elementType.Contains('.', StringComparison.Ordinal))
+                continue;
+            var reason = typeParametersInScope ? "type_parameters_in_scope"
+                : !index.JavaTypes.TryGetValue(elementType, out var generic)
+                    ? NonGenericUnboundJavaTypes.Contains(elementType) ? null : "unknown_parameter_type"
+                : generic ? "generic_parameter_type" : null;
+            if (reason is not null)
+            {
+                skip(id, target, OverloadLinksPattern, reason,
+                    $"{decoded} does not match {signature}, but the Java parameter type {elementType} may be generic.");
+                return;
+            }
+        }
+        var newFragment = $"{name}({string.Join(", ", parameters)})";
+        if (newFragment == fragment)
+            return;
+        var qualifiedType = path.Replace('/', '.');
+        if (DecodeXmlAttribute(code) != $"{qualifiedType}.{fragment}")
+        {
+            skip(id, target, OverloadLinksPattern, "code_text_mismatch",
+                $"The link text {code} does not name the same member as {href}.");
+            return;
+        }
+        var newHref = $"{href[..(hash + 1)]}{newFragment.Replace(" ", "%20", StringComparison.Ordinal)}";
+        var replacement = link.Value
+            .Replace($"href=\"{href}\"", $"href=\"{newHref}\"", StringComparison.Ordinal)
+            .Replace($"<code>{code}</code>", $"<code>{qualifiedType}.{newFragment}</code>", StringComparison.Ordinal);
+        edits.Add(new DocumentationRepairEdit(
+            span.ContentStart + link.Index, span.ContentStart + link.Index + link.Length, replacement,
+            OverloadLinksPattern, id, target, "registration_parameters", $"{fragment} -> {newFragment}", []));
+    }
 
     sealed class RepairBaseline
     {
@@ -42181,6 +42344,55 @@ static partial class ImporterProgram
                 "new repair patterns write only the expected changes");
             Assert(Run([.. newPatterns, "--apply"]).Report.GetProperty("appliedCount").GetInt32() == 0 &&
                 File.ReadAllText(path) == repaired, "new repair patterns are idempotent");
+
+            static string OverloadMember(string name, string jniName, string jni, string fragment, string code) =>
+                Member(name, $"public void {name} ();", $"M:Fixture.RepairDocs.Sample.{name}",
+                    $"[Android.Runtime.Register(\"{jniName}\", \"{jni}\", \"\")]",
+                    "System.Void", "", $"        <summary>{name}.</summary>\n        <remarks>{Link(fragment, code)}</remarks>");
+            var overloads = $$"""
+                <Type Name="Sample" FullName="Fixture.RepairDocs.Sample">
+                  <TypeSignature Language="C#" Value="public class Sample" />
+                  <TypeSignature Language="DocId" Value="T:Fixture.RepairDocs.Sample" />
+                  <Attributes>
+                    <Attribute>
+                      <AttributeName Language="C#">[Android.Runtime.Register("fixture/repair/Sample", DoNotGenerateAcw=true)]</AttributeName>
+                    </Attribute>
+                  </Attributes>
+                  <Docs>
+                    <summary>Fixture.</summary>
+                  </Docs>
+                  <Members>
+                {{OverloadMember("Find", "find", "(ILjava/lang/String;)V", "find(int)", "find(int)")}}
+                {{OverloadMember("Join", "join", "([Ljava/lang/String;)V", "join(java.lang.String...)", "join(java.lang.String...)")}}
+                {{OverloadMember("Put", "put", "(Ljava/lang/Object;)V", "put(java.util.List%3CT%3E)", "put(java.util.List&lt;T&gt;)")}}
+                {{OverloadMember("Stop", "stop", "(I)V", "stop()", "start()")}}
+                {{OverloadMember("Keep", "keep", "(I)V", "keep(int)", "keep(int)")}}
+                  </Members>
+                </Type>
+                """.ReplaceLineEndings("\n");
+            File.WriteAllText(path, overloads);
+            var overloadReport = Run("--pattern", OverloadLinksPattern).Report;
+            foreach (var (status, reason, expectedCount) in new[]
+            {
+                ("would_apply", "overload-links:registration_parameters", 2),
+                ("skipped", "overload-links:generic_anchor", 1),
+                ("skipped", "overload-links:code_text_mismatch", 1),
+            })
+            {
+                Assert(Count(overloadReport, status, reason) == expectedCount, $"overload-links records {status} {reason}");
+            }
+            Assert(Run("--pattern", OverloadLinksPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 2,
+                "overload-links applies the exact repairs");
+            var overloaded = File.ReadAllText(path);
+            XDocument.Parse(overloaded);
+            Assert(overloaded.Contains("Sample#find(int,%20java.lang.String)\" title=\"Reference documentation\">Java documentation for <code>fixture.repair.Sample.find(int, java.lang.String)</code>", StringComparison.Ordinal) &&
+                overloaded.Contains("Sample#join(java.lang.String[])\" title=\"Reference documentation\">Java documentation for <code>fixture.repair.Sample.join(java.lang.String[])</code>", StringComparison.Ordinal) &&
+                overloaded.Contains("Sample#put(java.util.List%3CT%3E)", StringComparison.Ordinal) &&
+                overloaded.Contains("Sample#stop()\" title=\"Reference documentation\">Java documentation for <code>fixture.repair.Sample.start()</code>", StringComparison.Ordinal) &&
+                overloaded.Contains("Sample#keep(int)\" title=\"Reference documentation\">Java documentation for <code>fixture.repair.Sample.keep(int)</code>", StringComparison.Ordinal),
+                "overload-links writes only the expected changes");
+            Assert(Run("--pattern", OverloadLinksPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0 &&
+                File.ReadAllText(path) == overloaded, "overload-links is idempotent");
 
             File.WriteAllText(path, sample);
             RepairIndexOverride.DocIds.Remove("F:Fixture.RepairDocs.SampleMode.ModeA");
