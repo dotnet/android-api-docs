@@ -41263,6 +41263,15 @@ static partial class ImporterProgram
         RegexOptions.CultureInvariant);
     static readonly Regex TypeHeaderRegisterRegex = new(
         @"<AttributeName Language=""C#"">\[Android\.Runtime\.Register\(""(?<name>[^""]+)""", RegexOptions.CultureInvariant);
+    // Registrations whose JNI signature is not the Java signature, so no anchor exists for it.
+    static readonly HashSet<string> OverloadLinkExclusions = new(StringComparer.Ordinal)
+    {
+        "android/text/method/MetaKeyKeyListener.clearMetaKeyState(II)J",
+        "android/text/method/MetaKeyKeyListener.getMetaState(I)I",
+        "android/text/method/MetaKeyKeyListener.getMetaState(II)I",
+        "android/service/voice/VoiceInteractionSession.onCreate(Landroid/os/Bundle;)V",
+    };
+
     static readonly HashSet<string> NonGenericUnboundJavaTypes = new(StringComparer.Ordinal)
     {
         "java.lang.String", "java.lang.CharSequence", "java.lang.Object",
@@ -41293,6 +41302,12 @@ static partial class ImporterProgram
         var links = JavaDocumentationLinkWithCodeRegex.Matches(content);
         if (links.Count == 0)
             return;
+        if (content.Contains("<!--", StringComparison.Ordinal) || content.Contains("<![CDATA[", StringComparison.Ordinal))
+        {
+            skip(id, target, OverloadLinksPattern, "comment_or_cdata",
+                "The channel has an XML comment or CDATA section, so a link match can be text that is not a link.");
+            return;
+        }
         var typeRegister = CSharpAttributes(root).Select(attribute => RegisterAttributeRegex.Match(attribute))
             .FirstOrDefault(match => match.Success)?.Groups["name"].Value;
         var registrations = CSharpAttributes(owner).Select(attribute => MemberRegisterRegex.Match(attribute))
@@ -41349,6 +41364,12 @@ static partial class ImporterProgram
         {
             skip(id, target, OverloadLinksPattern, "generic_anchor",
                 $"{decoded} has generic parameter types that the JNI signature {signature} does not keep.");
+            return;
+        }
+        if (OverloadLinkExclusions.Contains($"{register}.{memberName}{signature}"))
+        {
+            skip(id, target, OverloadLinksPattern, "known_binding_mismatch",
+                $"The binding JNI signature {signature} is not the Java signature, so developer.android.com has no such anchor.");
             return;
         }
         if (fragment[(open + 1)..^1].Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
@@ -42345,31 +42366,37 @@ static partial class ImporterProgram
             Assert(Run([.. newPatterns, "--apply"]).Report.GetProperty("appliedCount").GetInt32() == 0 &&
                 File.ReadAllText(path) == repaired, "new repair patterns are idempotent");
 
-            static string OverloadMember(string name, string jniName, string jni, string fragment, string code) =>
+            static string OverloadMember(string name, string jniName, string jni, string fragment, string code,
+                string type = "fixture/repair/Sample", string prefix = "") =>
                 Member(name, $"public void {name} ();", $"M:Fixture.RepairDocs.Sample.{name}",
                     $"[Android.Runtime.Register(\"{jniName}\", \"{jni}\", \"\")]",
-                    "System.Void", "", $"        <summary>{name}.</summary>\n        <remarks>{Link(fragment, code)}</remarks>");
-            var overloads = $$"""
+                    "System.Void", "", $"        <summary>{name}.</summary>\n        <remarks>{prefix}" +
+                    $"<para><format type=\"text/html\"><a href=\"https://developer.android.com/reference/{type}#{fragment}\" title=\"Reference documentation\">Java documentation for <code>{type.Replace('/', '.')}.{code}</code>.</a></format></para></remarks>");
+            static string OverloadType(string register, string members) => $$"""
                 <Type Name="Sample" FullName="Fixture.RepairDocs.Sample">
                   <TypeSignature Language="C#" Value="public class Sample" />
                   <TypeSignature Language="DocId" Value="T:Fixture.RepairDocs.Sample" />
                   <Attributes>
                     <Attribute>
-                      <AttributeName Language="C#">[Android.Runtime.Register("fixture/repair/Sample", DoNotGenerateAcw=true)]</AttributeName>
+                      <AttributeName Language="C#">[Android.Runtime.Register("{{register}}", DoNotGenerateAcw=true)]</AttributeName>
                     </Attribute>
                   </Attributes>
                   <Docs>
                     <summary>Fixture.</summary>
                   </Docs>
                   <Members>
+                {{members}}
+                  </Members>
+                </Type>
+                """.ReplaceLineEndings("\n");
+            var overloads = OverloadType("fixture/repair/Sample", $$"""
                 {{OverloadMember("Find", "find", "(ILjava/lang/String;)V", "find(int)", "find(int)")}}
                 {{OverloadMember("Join", "join", "([Ljava/lang/String;)V", "join(java.lang.String...)", "join(java.lang.String...)")}}
                 {{OverloadMember("Put", "put", "(Ljava/lang/Object;)V", "put(java.util.List%3CT%3E)", "put(java.util.List&lt;T&gt;)")}}
                 {{OverloadMember("Stop", "stop", "(I)V", "stop()", "start()")}}
                 {{OverloadMember("Keep", "keep", "(I)V", "keep(int)", "keep(int)")}}
-                  </Members>
-                </Type>
-                """.ReplaceLineEndings("\n");
+                {{OverloadMember("Note", "note", "(I)V", "note()", "note()", prefix: "<!-- note() -->")}}
+                """);
             File.WriteAllText(path, overloads);
             var overloadReport = Run("--pattern", OverloadLinksPattern).Report;
             foreach (var (status, reason, expectedCount) in new[]
@@ -42377,6 +42404,7 @@ static partial class ImporterProgram
                 ("would_apply", "overload-links:registration_parameters", 2),
                 ("skipped", "overload-links:generic_anchor", 1),
                 ("skipped", "overload-links:code_text_mismatch", 1),
+                ("skipped", "overload-links:comment_or_cdata", 1),
             })
             {
                 Assert(Count(overloadReport, status, reason) == expectedCount, $"overload-links records {status} {reason}");
@@ -42393,6 +42421,17 @@ static partial class ImporterProgram
                 "overload-links writes only the expected changes");
             Assert(Run("--pattern", OverloadLinksPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0 &&
                 File.ReadAllText(path) == overloaded, "overload-links is idempotent");
+            const string MetaKeys = "android/text/method/MetaKeyKeyListener";
+            var excluded = OverloadType(MetaKeys, $$"""
+                {{OverloadMember("Clear", "clearMetaKeyState", "(II)J", "clearMetaKeyState(long,%20int)", "clearMetaKeyState(long, int)", MetaKeys)}}
+                {{OverloadMember("Get", "getMetaState", "(I)I", "getMetaState(long)", "getMetaState(long)", MetaKeys)}}
+                {{OverloadMember("GetMeta", "getMetaState", "(II)I", "getMetaState(long)", "getMetaState(long)", MetaKeys)}}
+                """);
+            File.WriteAllText(path, excluded);
+            var excludedReport = Run("--pattern", OverloadLinksPattern, "--apply").Report;
+            Assert(Count(excludedReport, "skipped", "overload-links:known_binding_mismatch") == 3 &&
+                excludedReport.GetProperty("appliedCount").GetInt32() == 0 && File.ReadAllText(path) == excluded,
+                "overload-links keeps links for registrations whose JNI signature is not the Java signature");
 
             File.WriteAllText(path, sample);
             RepairIndexOverride.DocIds.Remove("F:Fixture.RepairDocs.SampleMode.ModeA");
