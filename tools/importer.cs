@@ -42893,6 +42893,16 @@ static partial class ImporterProgram
             Assert(Count(excludedReport, "skipped", "overload-links:known_binding_mismatch") == 3 &&
                 excludedReport.GetProperty("appliedCount").GetInt32() == 0 && File.ReadAllText(path) == excluded,
                 "overload-links keeps links for registrations whose JNI signature is not the Java signature");
+            const string Voice = "android/service/voice/VoiceInteractionSession";
+            var voice = OverloadType(Voice,
+                $"    {OverloadMember("OnCreate", "onCreate", "(Landroid/os/Bundle;)V", "onCreate()", "onCreate()", Voice)}");
+            File.WriteAllText(path, voice);
+            var voiceReport = Run("--pattern", OverloadLinksPattern, "--apply").Report;
+            Assert(Count(voiceReport, "skipped", "overload-links:known_binding_mismatch") == 1 &&
+                voiceReport.GetProperty("appliedCount").GetInt32() == 0 && File.ReadAllText(path) == voice &&
+                Run("--pattern", OverloadLinksPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0 &&
+                File.ReadAllText(path) == voice,
+                "overload-links keeps the onCreate() link for VoiceInteractionSession.onCreate(Bundle)");
 
             File.WriteAllText(path, sample);
             RepairIndexOverride.DocIds.Remove("F:Fixture.RepairDocs.SampleMode.ModeA");
