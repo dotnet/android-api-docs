@@ -811,7 +811,7 @@ static partial class ImporterProgram
                     if (options.ManagedOnly || options.RepeatedOnly)
                     {
                         var updated = options.ManagedOnly
-                            ? FillManagedPlaceholders(file, owner, text, report, ref remaining)
+                            ? FillManagedPlaceholders(file, owner, text, docsRoot, report, ref remaining)
                             : FillRepeatedPlaceholders(file, owner, text, pages, report, ref remaining);
                         fileChanged |= !updated.Equals(text, StringComparison.Ordinal);
                         text = updated;
@@ -8389,8 +8389,112 @@ static partial class ImporterProgram
         "https://github.com/dotnet/java-interop/blob/92b5d471f1e0f6164fc332b1f661b472f5cf3aad/" +
         "src/Java.Interop/Documentation/Java.Interop/IJavaPeerable.xml";
 
+    // Earlier importer output for the transfer parameter. It is wrong: transfer selects how the runtime
+    // releases the incoming JNI reference (and, for Java.Lang.Object, peer registration).
+    const string OwnershipTransferWording =
+        "Specifies whether ownership of the JNI reference transfers to this instance.";
+    // dotnet/android@9bc18c75 Object.cs:110-118 and JNIEnv.cs:360-393.
+    const string ObjectTransferWording =
+        "Specifies how the runtime handles the JNI reference, including its release and peer registration.";
+    // dotnet/android@9bc18c75 Throwable.cs:99-110: the peer always copies; transfer only releases.
+    const string ThrowableTransferWording =
+        "Specifies how the runtime releases the incoming JNI reference after the instance copies it.";
+    static readonly Regex PeerTypeNameRegex = new(
+        @"<Type Name=""[^""]*"" FullName=""(?<name>[^""]+)""", RegexOptions.CultureInvariant);
+    static readonly Regex PeerBaseTypeRegex = new(
+        @"<Base>\s*<BaseTypeName>(?<base>[^<]+)</BaseTypeName>", RegexOptions.CultureInvariant);
+    static readonly Dictionary<string, Dictionary<string, string>> PeerBaseTypeCache = new(StringComparer.Ordinal);
+
+    // Replaces each generic argument list with its arity, so "A<B<C,D>>" and "A<T>" both become "A`1".
+    static string GenericArityKey(string name)
+    {
+        if (!name.Contains('<', StringComparison.Ordinal))
+            return name;
+        var builder = new StringBuilder(name.Length);
+        var depth = 0;
+        var arity = 0;
+        foreach (var character in name)
+        {
+            if (character == '<')
+            {
+                if (depth++ == 0)
+                    arity = 1;
+            }
+            else if (character == '>')
+            {
+                if (--depth == 0)
+                    builder.Append('`').Append(arity);
+            }
+            else if (depth == 0)
+            {
+                builder.Append(character);
+            }
+            else if (depth == 1 && character == ',')
+            {
+                arity++;
+            }
+        }
+        return builder.ToString();
+    }
+
+    static void AddPeerBaseType(Dictionary<string, string> baseTypes, string text)
+    {
+        var name = PeerTypeNameRegex.Match(text);
+        var baseType = PeerBaseTypeRegex.Match(text);
+        if (!name.Success || !baseType.Success)
+            return;
+        var key = GenericArityKey(DecodeXmlAttribute(name.Groups["name"].Value));
+        var value = DecodeXmlAttribute(baseType.Groups["base"].Value);
+        // An empty value marks a type name with conflicting base types; the lookup then fails.
+        if (!baseTypes.TryAdd(key, value) && baseTypes[key] != value)
+            baseTypes[key] = "";
+    }
+
+    static Dictionary<string, string> PeerBaseTypes(string docsRoot)
+    {
+        var root = Path.GetFullPath(docsRoot);
+        lock (PeerBaseTypeCache)
+        {
+            if (PeerBaseTypeCache.TryGetValue(root, out var cached))
+                return cached;
+            var comparer = OperatingSystem.IsWindows()
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal;
+            var baseTypes = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var path in Directory.EnumerateFiles(root, "*.xml", SearchOption.AllDirectories)
+                .Order(StringComparer.Ordinal))
+            {
+                if (!IsNonApiDocumentationFile(Path.GetFullPath(path), root, comparer))
+                    AddPeerBaseType(baseTypes, File.ReadAllText(path));
+            }
+            PeerBaseTypeCache[root] = baseTypes;
+            return baseTypes;
+        }
+    }
+
+    // Selects the transfer wording from the first Java.Lang.Object or Java.Lang.Throwable in the base chain.
+    // The declaring file supplies the first base type; the index supplies the rest of the chain.
+    static string? PeerTransferWording(
+        XElement type, IReadOnlyDictionary<string, string> baseTypes)
+    {
+        var current = (string?)type.Attribute("FullName");
+        var next = type.Element("Base")?.Element("BaseTypeName")?.Value;
+        for (var depth = 0; depth < 64 && current is not null; depth++)
+        {
+            if (current == "Java.Lang.Object")
+                return ObjectTransferWording;
+            if (current == "Java.Lang.Throwable")
+                return ThrowableTransferWording;
+            if (next is null && (!baseTypes.TryGetValue(GenericArityKey(current), out next) || next.Length == 0))
+                return null;
+            current = next;
+            next = null;
+        }
+        return null;
+    }
+
     static (Dictionary<string, string> Channels, string Source)? ManagedDocumentation(
-        LoadedFile file, DocsOwner owner)
+        LoadedFile file, DocsOwner owner, string docsRoot)
     {
         var member = owner.Member;
         if (member is null || Registration.Type(file.Root) is null ||
@@ -8459,20 +8563,23 @@ static partial class ImporterProgram
             var shortName = ((string?)file.Root.Attribute("Name") ?? "").Split('+')[^1];
             if (signature != $"protected {shortName} (IntPtr {parameterName}, Android.Runtime.JniHandleOwnership transfer);")
                 return null;
+            var transferWording = PeerTransferWording(file.Root, PeerBaseTypes(docsRoot));
+            if (transferWording is null)
+                return null;
             channels["summary"] = "Creates a managed instance that represents an existing Java object.";
             channels["param:" + parameterName] = "A JNI reference to the Java object.";
-            channels["param:transfer"] = "Specifies whether ownership of the JNI reference transfers to this instance.";
+            channels["param:transfer"] = transferWording;
             channels["remarks"] = "The runtime calls this constructor to create a managed representation of an existing Java object.";
         }
         return channels.Count == 0 ? null : (channels, source);
     }
 
     static string FillManagedPlaceholders(
-        LoadedFile file, DocsOwner owner, string text, ImportReport report, ref int remaining)
+        LoadedFile file, DocsOwner owner, string text, string docsRoot, ImportReport report, ref int remaining)
     {
         if (owner.Placeholders.Count == 0)
             return text;
-        var documentation = ManagedDocumentation(file, owner);
+        var documentation = ManagedDocumentation(file, owner, docsRoot);
         foreach (var placeholder in owner.Placeholders)
         {
             var block = file.DocsBlocks[owner.Order];
@@ -8544,6 +8651,7 @@ static partial class ImporterProgram
                 ("Java.Time.Format", "TextStyle.xml", "ThresholdType", 3),
                 ("Javax.Crypto.Spec", "DHParameterSpec.xml", "Java.Interop.IJavaPeerable.UnregisterFromRuntime", 2),
                 ("Java.Time.Format", "DateTimeParseException.xml", ".ctor", 4),
+                ("Javax.Crypto.Spec", "DHParameterSpec.xml", ".ctor", 4),
                 ("Java.Nio.FileNio.Attributes", "AclEntry+Builder.xml", "JniPeerMembers", 3),
                 ("Java.Nio.FileNio.Attributes", "AclEntry+Builder.xml", "ThresholdClass", 3),
                 ("Java.Nio.FileNio.Attributes", "AclEntry+Builder.xml", "ThresholdType", 3),
@@ -8616,6 +8724,15 @@ static partial class ImporterProgram
                         LoadedFile.SelectNewline(resultText) == newline &&
                         !resultText.Contains("To be added.", StringComparison.Ordinal),
                         "managed production preserves encoding/newlines and fills every selected placeholder");
+                    if (memberName == ".ctor")
+                    {
+                        var transfer = filename == "DateTimeParseException.xml"
+                            ? ThrowableTransferWording
+                            : ObjectTransferWording;
+                        Assert(resultText.Contains($"<param name=\"transfer\">{transfer}</param>", StringComparison.Ordinal) &&
+                            !resultText.Contains(OwnershipTransferWording, StringComparison.Ordinal),
+                            "managed production selects the transfer wording from the Java.Lang base type");
+                    }
                     var repeat = Run("--apply");
                     Assert(repeat.GetProperty("appliedCount").GetInt32() == 0 &&
                         File.ReadAllBytes(path).SequenceEqual(resultBytes),
@@ -8682,6 +8799,16 @@ static partial class ImporterProgram
                     Assert(negative.GetProperty("appliedCount").GetInt32() == 0 &&
                         File.ReadAllBytes(path).SequenceEqual(bytes),
                         "managed production rejects altered declarations, assembly, registration, and DocIds");
+                }
+                if (memberName == ".ctor")
+                {
+                    var unknownBase = new XElement(root);
+                    RequiredElement(RequiredElement(unknownBase, "Base"), "BaseTypeName").Value = "Fixture.UnknownBase";
+                    File.WriteAllText(path, unknownBase.ToString(), new UTF8Encoding(false));
+                    var bytes = File.ReadAllBytes(path);
+                    Assert(Run("--apply").GetProperty("appliedCount").GetInt32() == 0 &&
+                        File.ReadAllBytes(path).SequenceEqual(bytes),
+                        "managed production skips a constructor whose base chain does not reach Java.Lang");
                 }
             }
             Console.WriteLine("Managed binding self-tests passed.");
@@ -40106,6 +40233,7 @@ static partial class ImporterProgram
             "<para>The binding runtime uses this type to determine when to dispatch Java member access through a derived managed type.</para>",
             $"<para>{ThresholdTypeRemarks}</para>"),
     ];
+    const string JniTransferWordingPattern = "jni-transfer-wording";
     const string MissingReferencePagesPattern = "missing-reference-pages";
     // Reference pages that return HTTP 404 (verified 2026-11-30). Package-private Java types have no page.
     static readonly HashSet<string> MissingReferencePages = new(StringComparer.Ordinal)
@@ -40185,6 +40313,7 @@ static partial class ImporterProgram
         GetterSetterHrefsPattern,
         RestoreAltmemberPattern,
         ThresholdDispatchTextPattern,
+        JniTransferWordingPattern,
         MissingReferencePagesPattern,
         BindServiceLinksPattern,
         ConstructorCrefsPattern,
@@ -40265,6 +40394,7 @@ static partial class ImporterProgram
     sealed class DocumentationRepairIndex
     {
         public HashSet<string> DocIds { get; } = new(StringComparer.Ordinal);
+        public Dictionary<string, string> BaseTypes { get; } = new(StringComparer.Ordinal);
         public Dictionary<string, List<(string FieldId, string JavaName)>> EnumFields { get; } =
             new(StringComparer.Ordinal);
 
@@ -40283,6 +40413,7 @@ static partial class ImporterProgram
                 var text = File.ReadAllText(path);
                 foreach (Match match in RepairDocIdRegex.Matches(text))
                     index.DocIds.Add(DecodeXmlAttribute(match.Groups["id"].Value));
+                AddPeerBaseType(index.BaseTypes, text);
                 if (!text.Contains("<BaseTypeName>System.Enum</BaseTypeName>", StringComparison.Ordinal))
                     continue;
                 XElement type;
@@ -40743,6 +40874,35 @@ static partial class ImporterProgram
                     FindGetterSetterHrefRepairs(id, span, content, baseline, edits, Skip);
                 if (patterns.Contains(ThresholdDispatchTextPattern) && (string?)owner.Element("MemberType") == "Property")
                     FindThresholdDispatchTextRepairs((string?)owner.Attribute("MemberName"), id, channel, target, span, content, edits);
+                if (patterns.Contains(JniTransferWordingPattern) && target == "param:transfer" &&
+                    content == OwnershipTransferWording)
+                {
+                    var parameters = owner.Element("Parameters")?.Elements("Parameter").ToArray() ?? [];
+                    if (owner.Element("MemberType")?.Value != "Constructor" || parameters.Length != 2 ||
+                        (string?)parameters[0].Attribute("Type") != "System.IntPtr" ||
+                        (string?)parameters[1].Attribute("Type") != "Android.Runtime.JniHandleOwnership" ||
+                        (string?)parameters[1].Attribute("Name") != "transfer")
+                    {
+                        Skip(id, target, JniTransferWordingPattern, "not_peer_constructor",
+                            "Only (IntPtr, JniHandleOwnership transfer) constructors are repaired.");
+                    }
+                    else if (PeerTransferWording(file.Root, index.BaseTypes) is not { } wording)
+                    {
+                        Skip(id, target, JniTransferWordingPattern, "unresolved_peer_base",
+                            "The base type chain does not reach Java.Lang.Object or Java.Lang.Throwable.");
+                    }
+                    else
+                    {
+                        var throwable = wording == ThrowableTransferWording;
+                        edits.Add(new DocumentationRepairEdit(
+                            span.ContentStart, span.ContentEnd, wording, JniTransferWordingPattern, id, target,
+                            throwable ? "throwable_peer_transfer" : "object_peer_transfer",
+                            throwable
+                                ? "Java.Lang.Throwable always copies the reference; transfer only releases it."
+                                : "Java.Lang.Object uses transfer for reference release and peer registration.",
+                            []));
+                    }
+                }
                 if (patterns.Contains(MissingReferencePagesPattern) && channel.Name == "remarks")
                     FindMissingReferencePageRepairs(text, id, span, content, edits, Skip);
                 if (patterns.Contains(BindServiceLinksPattern))
@@ -42581,6 +42741,110 @@ static partial class ImporterProgram
                 "threshold repair writes only the exact texts and keeps other members, channels and text");
             Assert(Run("--pattern", ThresholdDispatchTextPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0,
                 "threshold repair is idempotent");
+
+            static string PeerType(string name, string fullName, string baseType, string members) => $$"""
+                <Type Name="{{name}}" FullName="Fixture.RepairDocs.{{fullName}}">
+                  <TypeSignature Language="C#" Value="public class {{name}}" />
+                  <TypeSignature Language="DocId" Value="T:Fixture.RepairDocs.{{name}}" />
+                  <AssemblyInfo>
+                    <AssemblyName>Mono.Android</AssemblyName>
+                  </AssemblyInfo>
+                  <Base>
+                    <BaseTypeName>{{baseType}}</BaseTypeName>
+                  </Base>
+                  <Docs>
+                    <summary>Fixture.</summary>
+                  </Docs>
+                  <Members>{{members}}
+                  </Members>
+                </Type>
+                """;
+            static string PeerMember(string type, string name, string kind, string transfer) => $$"""
+
+                    <Member MemberName="{{name}}">
+                      <MemberSignature Language="C#" Value="protected {{type}} (IntPtr javaReference, Android.Runtime.JniHandleOwnership transfer);" />
+                      <MemberSignature Language="DocId" Value="M:Fixture.RepairDocs.{{type}}.{{(name == ".ctor" ? "#ctor" : name)}}(System.IntPtr,Android.Runtime.JniHandleOwnership)" />
+                      <MemberType>{{kind}}</MemberType>
+                      <Parameters>
+                        <Parameter Name="javaReference" Type="System.IntPtr" />
+                        <Parameter Name="transfer" Type="Android.Runtime.JniHandleOwnership" />
+                      </Parameters>
+                      <Docs>
+                        <param name="javaReference">A JNI reference to the Java object.</param>
+                        <param name="transfer">{{transfer}}</param>
+                        <summary>Fixture.</summary>
+                      </Docs>
+                    </Member>
+                """;
+            const string OtherTransfer = "Specifies how to handle the incoming JNI reference.";
+            var peerDirectory = Path.Combine(directory, "peers");
+            Directory.CreateDirectory(peerDirectory);
+            File.WriteAllText(Path.Combine(peerDirectory, "PeerMiddle.xml"),
+                PeerType("PeerMiddle", "PeerMiddle", "Java.Lang.Object", ""));
+            File.WriteAllText(Path.Combine(peerDirectory, "PeerList`1.xml"),
+                PeerType("PeerList&lt;T&gt;", "PeerList&lt;T&gt;", "Java.Lang.Throwable", ""));
+            var objectPeer = PeerType("ObjectPeer", "ObjectPeer", "Fixture.RepairDocs.PeerMiddle",
+                PeerMember("ObjectPeer", ".ctor", "Constructor", OwnershipTransferWording) +
+                PeerMember("ObjectPeer", "Wrap", "Method", OwnershipTransferWording) +
+                PeerMember("ObjectPeer", "Other", "Method", OtherTransfer));
+            var throwablePeer = PeerType("ThrowablePeer", "ThrowablePeer",
+                "Fixture.RepairDocs.PeerList&lt;Java.Lang.Object&gt;",
+                PeerMember("ThrowablePeer", ".ctor", "Constructor", OwnershipTransferWording));
+            var lostPeer = PeerType("LostPeer", "LostPeer", "Fixture.RepairDocs.Missing",
+                PeerMember("LostPeer", ".ctor", "Constructor", OwnershipTransferWording));
+            var objectPath = Path.Combine(peerDirectory, "ObjectPeer.xml");
+            var throwablePath = Path.Combine(peerDirectory, "ThrowablePeer.xml");
+            var lostPath = Path.Combine(peerDirectory, "LostPeer.xml");
+            File.WriteAllText(objectPath, objectPeer);
+            File.WriteAllText(throwablePath, throwablePeer);
+            File.WriteAllText(lostPath, lostPeer);
+            RepairIndexOverride = DocumentationRepairIndex.Load(docsRoot);
+            JsonElement RunPeers(params string[] extra)
+            {
+                var output = Console.Out;
+                using var captured = new StringWriter();
+                int result;
+                try
+                {
+                    Console.SetOut(captured);
+                    result = RunAsync(["--repair-docs", "--path", peerDirectory, "--pattern", JniTransferWordingPattern,
+                        "--max-changes", "100", "--report", reportPath, .. extra]).GetAwaiter().GetResult();
+                }
+                finally
+                {
+                    Console.SetOut(output);
+                }
+                Assert(result == 0, "jni-transfer-wording invocation: " + captured);
+                using var report = JsonDocument.Parse(File.ReadAllText(reportPath));
+                return report.RootElement.Clone();
+            }
+            var peers = RunPeers();
+            foreach (var (status, reason, expectedCount) in new[]
+            {
+                ("would_apply", "jni-transfer-wording:object_peer_transfer", 1),
+                ("would_apply", "jni-transfer-wording:throwable_peer_transfer", 1),
+                ("skipped", "jni-transfer-wording:unresolved_peer_base", 1),
+                ("skipped", "jni-transfer-wording:not_peer_constructor", 1),
+            })
+            {
+                Assert(Count(peers, status, reason) == expectedCount, $"repair report records {status} {reason}");
+            }
+            Assert(peers.GetProperty("wouldApplyCount").GetInt32() == 2 &&
+                peers.GetProperty("errorCount").GetInt32() == 0 &&
+                File.ReadAllText(objectPath) == objectPeer && File.ReadAllText(throwablePath) == throwablePeer,
+                "jni-transfer-wording dry run is read-only");
+            Assert(RunPeers("--apply").GetProperty("appliedCount").GetInt32() == 2,
+                "jni-transfer-wording applies both resolved constructors");
+            var objectOld = $"<param name=\"transfer\">{OwnershipTransferWording}</param>";
+            var objectIndex = objectPeer.IndexOf(objectOld, StringComparison.Ordinal);
+            Assert(File.ReadAllText(objectPath) == objectPeer.Remove(objectIndex, objectOld.Length)
+                    .Insert(objectIndex, $"<param name=\"transfer\">{ObjectTransferWording}</param>") &&
+                File.ReadAllText(throwablePath) == throwablePeer.Replace(objectOld,
+                    $"<param name=\"transfer\">{ThrowableTransferWording}</param>", StringComparison.Ordinal) &&
+                File.ReadAllText(lostPath) == lostPeer,
+                "jni-transfer-wording replaces only the exact constructor text with the base-specific wording");
+            Assert(RunPeers("--apply").GetProperty("appliedCount").GetInt32() == 0,
+                "jni-transfer-wording is idempotent");
 
             static string MissingLink(string page) =>
                 $"          <para>\n            <format type=\"text/html\">\n              <a href=\"https://developer.android.com/reference/{page}\" title=\"Reference documentation\">Java documentation for <code>{page}</code>.</a>\n            </format>\n          </para>\n";
