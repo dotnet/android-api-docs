@@ -40069,6 +40069,12 @@ static partial class ImporterProgram
     const string EmptySeeAlsoPattern = "empty-see-also";
     const string GetterSetterHrefsPattern = "getter-setter-hrefs";
     const string RestoreAltmemberPattern = "restore-altmember";
+    const string MissingReferencePagesPattern = "missing-reference-pages";
+    // Reference pages that return HTTP 404 (verified 2026-11-30). Package-private Java types have no page.
+    static readonly HashSet<string> MissingReferencePages = new(StringComparer.Ordinal)
+    {
+        "java/lang/AbstractStringBuilder",
+    };
     const int MaximumRestoredSummaryLength = 400;
     static readonly string[] DocumentationRepairPatterns =
     [
@@ -40083,6 +40089,7 @@ static partial class ImporterProgram
         EmptySeeAlsoPattern,
         GetterSetterHrefsPattern,
         RestoreAltmemberPattern,
+        MissingReferencePagesPattern,
     ];
     // These patterns compare each file with a pre-AI copy of docs/xml (commit 86f7744a1).
     static readonly string[] BaselineRepairPatterns =
@@ -40636,6 +40643,8 @@ static partial class ImporterProgram
                     FindEmptySeeAlsoRepairs(text, lineStarts, id, channel, target, span, edits, Skip);
                 if (patterns.Contains(GetterSetterHrefsPattern) && baseline is not null && channel.Name == "remarks")
                     FindGetterSetterHrefRepairs(id, span, content, baseline, edits, Skip);
+                if (patterns.Contains(MissingReferencePagesPattern) && channel.Name == "remarks")
+                    FindMissingReferencePageRepairs(text, id, span, content, edits, Skip);
                 for (var editIndex = firstEdit; editIndex < edits.Count; editIndex++)
                     edits[editIndex] = edits[editIndex] with { Channel = ordinal };
             }
@@ -41656,6 +41665,44 @@ static partial class ImporterProgram
         }
     }
 
+    static void FindMissingReferencePageRepairs(
+        string text,
+        string id,
+        RawElementSpan span,
+        string content,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        foreach (Match paragraph in JavaDocumentationParagraphRegex.Matches(content))
+        {
+            var link = JavaDocumentationLinkRegex.Match(paragraph.Value);
+            var href = DecodeXmlAttribute(link.Groups["href"].Value);
+            if (!href.StartsWith(AndroidReference, StringComparison.Ordinal))
+                continue;
+            var path = href[AndroidReference.Length..];
+            var hash = path.IndexOf('#');
+            if (!MissingReferencePages.Contains(hash < 0 ? path : path[..hash]))
+                continue;
+            var start = span.ContentStart + paragraph.Index;
+            var end = start + paragraph.Length;
+            if (start > 0 && text[start - 1] is not ('\n' or '\r'))
+            {
+                skip(id, "remarks", MissingReferencePagesPattern, "layout_unsupported",
+                    "The link paragraph shares a line with other content.");
+                continue;
+            }
+            if (OnlyContent(text, span, start, end))
+            {
+                skip(id, "remarks", MissingReferencePagesPattern, "only_content",
+                    "The link paragraph is the only content of the remarks.");
+                continue;
+            }
+            edits.Add(new DocumentationRepairEdit(
+                start, end, "", MissingReferencePagesPattern, id, "remarks", "missing_page",
+                $"Removed a link to {href}; the reference page does not exist.", []));
+        }
+    }
+
     static void FindRestoreAltmemberRepairs(
         string text,
         int[] lineStarts,
@@ -42181,6 +42228,43 @@ static partial class ImporterProgram
                 "new repair patterns write only the expected changes");
             Assert(Run([.. newPatterns, "--apply"]).Report.GetProperty("appliedCount").GetInt32() == 0 &&
                 File.ReadAllText(path) == repaired, "new repair patterns are idempotent");
+
+            static string MissingLink(string page) =>
+                $"          <para>\n            <format type=\"text/html\">\n              <a href=\"https://developer.android.com/reference/{page}\" title=\"Reference documentation\">Java documentation for <code>{page}</code>.</a>\n            </format>\n          </para>\n";
+            var missingPage = MissingLink("java/lang/AbstractStringBuilder#append(int)");
+            var existingPage = MissingLink("java/lang/StringBuilder#append(int)");
+            var missing = $$"""
+                <Type Name="Sample" FullName="Fixture.RepairDocs.Sample">
+                  <TypeSignature Language="C#" Value="public class Sample" />
+                  <TypeSignature Language="DocId" Value="T:Fixture.RepairDocs.Sample" />
+                  <Docs>
+                    <summary>Fixture.</summary>
+                    <remarks>
+                      <para>A fact.</para>
+
+                """.ReplaceLineEndings("\n") + missingPage + existingPage + """
+                    </remarks>
+                  </Docs>
+                  <Members>
+
+                """.ReplaceLineEndings("\n") + Member("Only", "public void Only ();", "M:Fixture.RepairDocs.Sample.Only",
+                    "[Android.Runtime.Register(\"only\", \"()V\", \"\")]", "System.Void", "",
+                    "        <summary>Only.</summary>\n        <remarks>\n" + missingPage + "        </remarks>") + """
+
+                  </Members>
+                </Type>
+                """.ReplaceLineEndings("\n");
+            File.WriteAllText(path, missing);
+            var pages = Run("--pattern", MissingReferencePagesPattern).Report;
+            Assert(Count(pages, "would_apply", "missing-reference-pages:missing_page") == 1 &&
+                Count(pages, "skipped", "missing-reference-pages:only_content") == 1 &&
+                File.ReadAllText(path) == missing, "missing-reference-pages dry run finds only the removable link");
+            Assert(Run("--pattern", MissingReferencePagesPattern, "--apply").Report
+                .GetProperty("appliedCount").GetInt32() == 1 &&
+                File.ReadAllText(path) == missing.Remove(missing.IndexOf(missingPage, StringComparison.Ordinal), missingPage.Length),
+                "missing-reference-pages removes only the paragraph that links to a missing page");
+            Assert(Run("--pattern", MissingReferencePagesPattern, "--apply").Report
+                .GetProperty("appliedCount").GetInt32() == 0, "missing-reference-pages is idempotent");
 
             File.WriteAllText(path, sample);
             RepairIndexOverride.DocIds.Remove("F:Fixture.RepairDocs.SampleMode.ModeA");

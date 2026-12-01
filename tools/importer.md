@@ -86,6 +86,7 @@ Select one or more patterns with `--pattern`. The default is all patterns:
 | `empty-see-also` | Removes a whole-line `<para>See also:</para>` heading that has no items after it. The targets are not restored here because the tool does not use the network; `restore-altmember` restores the `<altmember>` elements that the baseline had for the same members. | A summary that is only `See also:` (it must not become empty), and a heading followed by a list or by `see` elements. |
 | `getter-setter-hrefs` | For a property, restores the baseline `Java documentation for` href when the current href names another member than the code text, for example a setter anchor for `getFoo()`. Requires `--baseline`. | Methods and constructors, and links without exactly one matching baseline href. |
 | `restore-altmember` | Appends the baseline `<altmember>` elements after the last channel when the member has none now. Requires `--baseline`. | Members that keep some `<altmember>` elements, and crefs that are not a DocId in `docs/xml`. |
+| `missing-reference-pages` | Removes a whole-line `Java documentation for` link paragraph in `remarks` when its page is in a fixed list of reference pages that return HTTP 404 (now only `java/lang/AbstractStringBuilder`, a package-private class). | Remarks where the link is the only content, and link paragraphs that share a line with other content. |
 
 `ai-source-links`, `getter-setter-hrefs` and `restore-altmember` compare each
 file with the same file in `--baseline <directory>`, a copy of `docs\xml` from
