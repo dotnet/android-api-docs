@@ -41673,8 +41673,19 @@ static partial class ImporterProgram
         List<DocumentationRepairEdit> edits,
         Action<string, string, string, string, string> skip)
     {
+        HashSet<int>? topLevel = null;
         foreach (Match paragraph in JavaDocumentationParagraphRegex.Matches(content))
         {
+            topLevel ??= TopLevelElementStarts(content);
+            if (topLevel is null)
+            {
+                skip(id, "remarks", MissingReferencePagesPattern, "layout_unsupported",
+                    "The remarks markup could not be scanned for top-level paragraphs.");
+                return;
+            }
+            // Text in comments, CDATA, or nested elements such as code examples is not a link paragraph.
+            if (!topLevel.Contains(paragraph.Index + paragraph.Value.IndexOf('<')))
+                continue;
             var link = JavaDocumentationLinkRegex.Match(paragraph.Value);
             var href = DecodeXmlAttribute(link.Groups["href"].Value);
             if (!href.StartsWith(AndroidReference, StringComparison.Ordinal))
@@ -41701,6 +41712,64 @@ static partial class ImporterProgram
                 start, end, "", MissingReferencePagesPattern, id, "remarks", "missing_page",
                 $"Removed a link to {href}; the reference page does not exist.", []));
         }
+    }
+
+    static HashSet<int>? TopLevelElementStarts(string content)
+    {
+        var starts = new HashSet<int>();
+        var depth = 0;
+        var index = content.IndexOf('<');
+        while (index >= 0)
+        {
+            int end;
+            if (content.AsSpan(index).StartsWith("<!--", StringComparison.Ordinal))
+                end = Close(content.IndexOf("-->", index + 4, StringComparison.Ordinal), 3);
+            else if (content.AsSpan(index).StartsWith("<![CDATA[", StringComparison.Ordinal))
+                end = Close(content.IndexOf("]]>", index + 9, StringComparison.Ordinal), 3);
+            else if (content.AsSpan(index).StartsWith("<?", StringComparison.Ordinal))
+                end = Close(content.IndexOf("?>", index + 2, StringComparison.Ordinal), 2);
+            else
+            {
+                end = -1;
+                char? quote = null;
+                for (var i = index + 1; i < content.Length; i++)
+                {
+                    var c = content[i];
+                    if (quote is not null)
+                    {
+                        if (c == quote)
+                            quote = null;
+                    }
+                    else if (c is '"' or '\'')
+                        quote = c;
+                    else if (c == '>')
+                    {
+                        end = i + 1;
+                        break;
+                    }
+                }
+                if (end < 0)
+                    return null;
+                if (content[index + 1] == '/')
+                {
+                    if (--depth < 0)
+                        return null;
+                }
+                else
+                {
+                    if (depth == 0)
+                        starts.Add(index);
+                    if (content[end - 2] != '/')
+                        depth++;
+                }
+            }
+            if (end < 0)
+                return null;
+            index = content.IndexOf('<', end);
+        }
+        return depth == 0 ? starts : null;
+
+        static int Close(int found, int length) => found < 0 ? -1 : found + length;
     }
 
     static void FindRestoreAltmemberRepairs(
@@ -42242,7 +42311,10 @@ static partial class ImporterProgram
                     <remarks>
                       <para>A fact.</para>
 
-                """.ReplaceLineEndings("\n") + missingPage + existingPage + """
+                """.ReplaceLineEndings("\n") + missingPage + existingPage +
+                    "          <!--\n" + missingPage + "          -->\n" +
+                    "          <code lang=\"xml\"><![CDATA[\n" + missingPage + "]]></code>\n" +
+                    "          <list type=\"bullet\"><item><description>\n" + missingPage + "          </description></item></list>\n" + """
                     </remarks>
                   </Docs>
                   <Members>
@@ -42262,7 +42334,7 @@ static partial class ImporterProgram
             Assert(Run("--pattern", MissingReferencePagesPattern, "--apply").Report
                 .GetProperty("appliedCount").GetInt32() == 1 &&
                 File.ReadAllText(path) == missing.Remove(missing.IndexOf(missingPage, StringComparison.Ordinal), missingPage.Length),
-                "missing-reference-pages removes only the paragraph that links to a missing page");
+                "missing-reference-pages removes only the top-level paragraph that links to a missing page and keeps comments, CDATA, and nested elements");
             Assert(Run("--pattern", MissingReferencePagesPattern, "--apply").Report
                 .GetProperty("appliedCount").GetInt32() == 0, "missing-reference-pages is idempotent");
 
