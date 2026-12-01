@@ -40106,6 +40106,12 @@ static partial class ImporterProgram
             "<para>The binding runtime uses this type to determine when to dispatch Java member access through a derived managed type.</para>",
             $"<para>{ThresholdTypeRemarks}</para>"),
     ];
+    const string MissingReferencePagesPattern = "missing-reference-pages";
+    // Reference pages that return HTTP 404 (verified 2026-11-30). Package-private Java types have no page.
+    static readonly HashSet<string> MissingReferencePages = new(StringComparer.Ordinal)
+    {
+        "java/lang/AbstractStringBuilder",
+    };
     const string BindServiceLinksPattern = "bindservice-links";
     const int MaximumRestoredSummaryLength = 400;
     // An old conversion linked the unqualified Javadoc {@link Context#bindService} to this DocId, which does not exist.
@@ -40120,6 +40126,51 @@ static partial class ImporterProgram
         BrokenBindServiceDocId + "</a></format>";
     static readonly string BrokenBindServiceCref =
         "cref=\"" + BrokenBindServiceDocId.Replace(",", ", ", StringComparison.Ordinal) + "\"";
+    const string ConstructorCrefsPattern = "constructor-crefs";
+    // An old conversion wrote Javadoc constructor references as "C:" crefs, which are not DocIds.
+    // Each target is the constructor that the old value names, checked against the Javadoc @see tags in
+    // source-37.2_r01.zip. A third IAttributeSet parameter is the Javadoc int defStyleAttr parameter.
+    // Targets are not obsolete, except in Android.Preferences.Preference, where the whole type is obsolete.
+    static readonly Dictionary<string, string> ConstructorCrefRepairs = new(StringComparer.Ordinal)
+    {
+        ["C:Android.Animation.FloatArrayEvaluator(System.Single[])"] =
+            "M:Android.Animation.FloatArrayEvaluator.#ctor(System.Single[])",
+        ["C:Android.Animation.IntArrayEvaluator(System.Int32[])"] =
+            "M:Android.Animation.IntArrayEvaluator.#ctor(System.Int32[])",
+        ["C:Android.Content.IntentFilter(System.String, System.String)"] =
+            "M:Android.Content.IntentFilter.#ctor(System.String,System.String)",
+        ["C:Android.Hardware.Camera2.Params.ColorSpaceTransform(System.Int32[])"] =
+            "M:Android.Hardware.Camera2.Params.ColorSpaceTransform.#ctor(System.Int32[])",
+        ["C:Android.Media.AudioRecord(Android.Media.AudioSource, System.Int32, System.Int32, System.Int32, System.Int32)"] =
+            "M:Android.Media.AudioRecord.#ctor(Android.Media.AudioSource,System.Int32,Android.Media.ChannelIn,Android.Media.Encoding,System.Int32)",
+        // Javadoc ToneGenerator(int, int); the (Stream, Volume) overload is obsolete.
+        ["C:Android.Media.ToneGenerator(Android.Media.Stream, Android.Media.Volume)"] =
+            "M:Android.Media.ToneGenerator.#ctor(Android.Media.Stream,System.Int32)",
+        // Javadoc Handler#Handler() is obsolete since API level 30, so the link goes to the type.
+        ["C:Android.OS.Handler"] = "T:Android.OS.Handler",
+        // Javadoc Preference(Context, AttributeSet, int).
+        ["C:Android.Preferences.Preference(Android.Content.Context, Android.Util.IAttributeSet, Android.Util.IAttributeSet)"] =
+            "M:Android.Preferences.Preference.#ctor(Android.Content.Context,Android.Util.IAttributeSet,System.Int32)",
+        ["C:Android.Preferences.Preference(Android.Content.Context, Android.Util.IAttributeSet)"] =
+            "M:Android.Preferences.Preference.#ctor(Android.Content.Context,Android.Util.IAttributeSet)",
+        // Javadoc Scene(ViewGroup, View); the (ViewGroup, ViewGroup) overload is obsolete.
+        ["C:Android.Transitions.Scene(Android.Views.ViewGroup, Android.Views.ViewGroup)"] =
+            "M:Android.Transitions.Scene.#ctor(Android.Views.ViewGroup,Android.Views.View)",
+        // Javadoc View(Context, AttributeSet, int).
+        ["C:Android.Views.View(Android.Content.Context, Android.Util.IAttributeSet, Android.Util.IAttributeSet)"] =
+            "M:Android.Views.View.#ctor(Android.Content.Context,Android.Util.IAttributeSet,System.Int32)",
+        ["C:Android.Views.View(Android.Content.Context, Android.Util.IAttributeSet)"] =
+            "M:Android.Views.View.#ctor(Android.Content.Context,Android.Util.IAttributeSet)",
+        ["C:Java.IO.FileInputStream(System.String)"] = "M:Java.IO.FileInputStream.#ctor(System.String)",
+        ["C:Java.IO.FileOutputStream(System.String)"] = "M:Java.IO.FileOutputStream.#ctor(System.String)",
+        ["C:Java.Util.Zip.ZipInputStream(System.IO.Stream)"] = "M:Java.Util.Zip.ZipInputStream.#ctor(System.IO.Stream)",
+        ["C:Javax.Xml.Namespace.QName(System.String, System.String, System.String)"] =
+            "M:Javax.Xml.Namespace.QName.#ctor(System.String,System.String,System.String)",
+        ["C:Javax.Xml.Namespace.QName(System.String, System.String)"] =
+            "M:Javax.Xml.Namespace.QName.#ctor(System.String,System.String)",
+    };
+    static readonly Regex ConstructorCrefRegex = new(
+        "\\G\\s+(?<name>[^\\s=/>]+)\\s*=\\s*(?:\"(?<value>[^\"]*)\"|'(?<value>[^']*)')", RegexOptions.CultureInvariant);
     static readonly string[] DocumentationRepairPatterns =
     [
         EnumValueListsPattern,
@@ -40134,7 +40185,9 @@ static partial class ImporterProgram
         GetterSetterHrefsPattern,
         RestoreAltmemberPattern,
         ThresholdDispatchTextPattern,
+        MissingReferencePagesPattern,
         BindServiceLinksPattern,
+        ConstructorCrefsPattern,
     ];
     // These patterns compare each file with a pre-AI copy of docs/xml (commit 86f7744a1).
     static readonly string[] BaselineRepairPatterns =
@@ -40690,8 +40743,12 @@ static partial class ImporterProgram
                     FindGetterSetterHrefRepairs(id, span, content, baseline, edits, Skip);
                 if (patterns.Contains(ThresholdDispatchTextPattern) && (string?)owner.Element("MemberType") == "Property")
                     FindThresholdDispatchTextRepairs((string?)owner.Attribute("MemberName"), id, channel, target, span, content, edits);
+                if (patterns.Contains(MissingReferencePagesPattern) && channel.Name == "remarks")
+                    FindMissingReferencePageRepairs(text, id, span, content, edits, Skip);
                 if (patterns.Contains(BindServiceLinksPattern))
                     FindBindServiceLinkRepairs(text, id, target, span, index, edits, Skip);
+                if (patterns.Contains(ConstructorCrefsPattern))
+                    FindConstructorCrefRepairs(text, id, target, span, index, edits, Skip);
                 for (var editIndex = firstEdit; editIndex < edits.Count; editIndex++)
                     edits[editIndex] = edits[editIndex] with { Channel = ordinal };
             }
@@ -40699,6 +40756,65 @@ static partial class ImporterProgram
                 FindRestoreAltmemberRepairs(text, lineStarts, id, docs, baseline, index, edits, Skip);
         }
         return edits;
+    }
+
+    // Looks for C: cref values only inside start tags, so text in comments, CDATA,
+    // processing instructions and element content is never changed.
+    static void FindConstructorCrefRepairs(
+        string text,
+        string id,
+        string target,
+        RawElementSpan span,
+        DocumentationRepairIndex index,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        for (var position = text.IndexOf('<', span.Start, span.End - span.Start);
+            position >= 0 && position < span.End;
+            position = position < span.End ? text.IndexOf('<', position, span.End - position) : -1)
+        {
+            int end;
+            if (text.AsSpan(position).StartsWith("<!--", StringComparison.Ordinal))
+                end = text.IndexOf("-->", position + 4, StringComparison.Ordinal) + 3;
+            else if (text.AsSpan(position).StartsWith("<![CDATA[", StringComparison.Ordinal))
+                end = text.IndexOf("]]>", position + 9, StringComparison.Ordinal) + 3;
+            else if (text.AsSpan(position).StartsWith("<?", StringComparison.Ordinal))
+                end = text.IndexOf("?>", position + 2, StringComparison.Ordinal) + 2;
+            else if (!TryFindMarkupEnd(text, position, out end))
+                return;
+            if (end <= position || end > span.End)
+                return;
+            if (text[position + 1] is '!' or '?' or '/')
+            {
+                position = end;
+                continue;
+            }
+            // Read the attributes in order, so text inside another quoted value is not taken as an attribute.
+            var tag = text[position..end];
+            var nameEnd = position + 1;
+            while (nameEnd < end && !char.IsWhiteSpace(text[nameEnd]) && text[nameEnd] is not ('/' or '>'))
+                nameEnd++;
+            for (var match = ConstructorCrefRegex.Match(tag, nameEnd - position); match.Success;
+                match = ConstructorCrefRegex.Match(tag, match.Index + match.Length))
+            {
+                var value = match.Groups["value"];
+                if (match.Groups["name"].Value != "cref" || !value.Value.StartsWith("C:", StringComparison.Ordinal))
+                    continue;
+                if (!ConstructorCrefRepairs.TryGetValue(value.Value, out var docId))
+                {
+                    skip(id, target, ConstructorCrefsPattern, "unmapped_cref", $"{value.Value} has no exact replacement DocId.");
+                    continue;
+                }
+                if (!index.DocIds.Contains(docId))
+                {
+                    skip(id, target, ConstructorCrefsPattern, "unresolved_target", $"{docId} is not a DocId in docs/xml.");
+                    continue;
+                }
+                edits.Add(new DocumentationRepairEdit(position + value.Index, position + value.Index + value.Length,
+                    docId, ConstructorCrefsPattern, id, target, "constructor_docid", $"{value.Value} -> {docId}", [docId]));
+            }
+            position = end;
+        }
     }
 
     static void FindBindServiceLinkRepairs(
@@ -41779,6 +41895,124 @@ static partial class ImporterProgram
         }
     }
 
+    static void FindMissingReferencePageRepairs(
+        string text,
+        string id,
+        RawElementSpan span,
+        string content,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        HashSet<int>? topLevel = null;
+        var removed = new List<(int Start, int End)>();
+        foreach (Match paragraph in JavaDocumentationParagraphRegex.Matches(content))
+        {
+            topLevel ??= TopLevelElementStarts(content);
+            if (topLevel is null)
+            {
+                skip(id, "remarks", MissingReferencePagesPattern, "layout_unsupported",
+                    "The remarks markup could not be scanned for top-level paragraphs.");
+                return;
+            }
+            // Text in comments, CDATA, or nested elements such as code examples is not a link paragraph.
+            if (!topLevel.Contains(paragraph.Index + paragraph.Value.IndexOf('<')))
+                continue;
+            var link = JavaDocumentationLinkRegex.Match(paragraph.Value);
+            var href = DecodeXmlAttribute(link.Groups["href"].Value);
+            if (!href.StartsWith(AndroidReference, StringComparison.Ordinal))
+                continue;
+            var path = href[AndroidReference.Length..];
+            var hash = path.IndexOf('#');
+            if (!MissingReferencePages.Contains(hash < 0 ? path : path[..hash]))
+                continue;
+            var start = span.ContentStart + paragraph.Index;
+            var end = start + paragraph.Length;
+            if (start > 0 && text[start - 1] is not ('\n' or '\r'))
+            {
+                skip(id, "remarks", MissingReferencePagesPattern, "layout_unsupported",
+                    "The link paragraph shares a line with other content.");
+                continue;
+            }
+            // Count earlier removals in the same remarks, so that at least one paragraph stays.
+            var remaining = new StringBuilder();
+            var kept = span.ContentStart;
+            foreach (var (removedStart, removedEnd) in removed.Append((start, end)))
+            {
+                remaining.Append(text, kept, removedStart - kept);
+                kept = removedEnd;
+            }
+            remaining.Append(text, kept, span.ContentEnd - kept);
+            if (string.IsNullOrWhiteSpace(remaining.ToString()))
+            {
+                skip(id, "remarks", MissingReferencePagesPattern, "only_content",
+                    "The link paragraph is the only content of the remarks.");
+                continue;
+            }
+            removed.Add((start, end));
+            edits.Add(new DocumentationRepairEdit(
+                start, end, "", MissingReferencePagesPattern, id, "remarks", "missing_page",
+                $"Removed a link to {href}; the reference page does not exist.", []));
+        }
+    }
+
+    static HashSet<int>? TopLevelElementStarts(string content)
+    {
+        var starts = new HashSet<int>();
+        var depth = 0;
+        var index = content.IndexOf('<');
+        while (index >= 0)
+        {
+            int end;
+            if (content.AsSpan(index).StartsWith("<!--", StringComparison.Ordinal))
+                end = Close(content.IndexOf("-->", index + 4, StringComparison.Ordinal), 3);
+            else if (content.AsSpan(index).StartsWith("<![CDATA[", StringComparison.Ordinal))
+                end = Close(content.IndexOf("]]>", index + 9, StringComparison.Ordinal), 3);
+            else if (content.AsSpan(index).StartsWith("<?", StringComparison.Ordinal))
+                end = Close(content.IndexOf("?>", index + 2, StringComparison.Ordinal), 2);
+            else
+            {
+                end = -1;
+                char? quote = null;
+                for (var i = index + 1; i < content.Length; i++)
+                {
+                    var c = content[i];
+                    if (quote is not null)
+                    {
+                        if (c == quote)
+                            quote = null;
+                    }
+                    else if (c is '"' or '\'')
+                        quote = c;
+                    else if (c == '>')
+                    {
+                        end = i + 1;
+                        break;
+                    }
+                }
+                if (end < 0)
+                    return null;
+                if (content[index + 1] == '/')
+                {
+                    if (--depth < 0)
+                        return null;
+                }
+                else
+                {
+                    if (depth == 0)
+                        starts.Add(index);
+                    if (content[end - 2] != '/')
+                        depth++;
+                }
+            }
+            if (end < 0)
+                return null;
+            index = content.IndexOf('<', end);
+        }
+        return depth == 0 ? starts : null;
+
+        static int Close(int found, int length) => found < 0 ? -1 : found + length;
+    }
+
     static void FindRestoreAltmemberRepairs(
         string text,
         int[] lineStarts,
@@ -42348,6 +42582,52 @@ static partial class ImporterProgram
             Assert(Run("--pattern", ThresholdDispatchTextPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0,
                 "threshold repair is idempotent");
 
+            static string MissingLink(string page) =>
+                $"          <para>\n            <format type=\"text/html\">\n              <a href=\"https://developer.android.com/reference/{page}\" title=\"Reference documentation\">Java documentation for <code>{page}</code>.</a>\n            </format>\n          </para>\n";
+            var missingPage = MissingLink("java/lang/AbstractStringBuilder#append(int)");
+            var missingPageLong = MissingLink("java/lang/AbstractStringBuilder#append(long)");
+            var missingPageFloat = MissingLink("java/lang/AbstractStringBuilder#append(float)");
+            var existingPage = MissingLink("java/lang/StringBuilder#append(int)");
+            var missing = $$"""
+                <Type Name="Sample" FullName="Fixture.RepairDocs.Sample">
+                  <TypeSignature Language="C#" Value="public class Sample" />
+                  <TypeSignature Language="DocId" Value="T:Fixture.RepairDocs.Sample" />
+                  <Docs>
+                    <summary>Fixture.</summary>
+                    <remarks>
+                      <para>A fact.</para>
+
+                """.ReplaceLineEndings("\n") + missingPage + existingPage +
+                    "          <!--\n" + missingPage + "          -->\n" +
+                    "          <code lang=\"xml\"><![CDATA[\n" + missingPage + "]]></code>\n" +
+                    "          <list type=\"bullet\"><item><description>\n" + missingPage + "          </description></item></list>\n" + """
+                    </remarks>
+                  </Docs>
+                  <Members>
+
+                """.ReplaceLineEndings("\n") + Member("Only", "public void Only ();", "M:Fixture.RepairDocs.Sample.Only",
+                    "[Android.Runtime.Register(\"only\", \"()V\", \"\")]", "System.Void", "",
+                    "        <summary>Only.</summary>\n        <remarks>\n" + missingPage + "        </remarks>") + "\n" +
+                    Member("Two", "public void Two ();", "M:Fixture.RepairDocs.Sample.Two",
+                    "[Android.Runtime.Register(\"two\", \"()V\", \"\")]", "System.Void", "",
+                    "        <summary>Two.</summary>\n        <remarks>\n" + missingPageLong + missingPageFloat + "        </remarks>") + """
+
+                  </Members>
+                </Type>
+                """.ReplaceLineEndings("\n");
+            File.WriteAllText(path, missing);
+            var pages = Run("--pattern", MissingReferencePagesPattern).Report;
+            Assert(Count(pages, "would_apply", "missing-reference-pages:missing_page") == 2 &&
+                Count(pages, "skipped", "missing-reference-pages:only_content") == 2 &&
+                File.ReadAllText(path) == missing, "missing-reference-pages dry run finds only the removable links");
+            Assert(Run("--pattern", MissingReferencePagesPattern, "--apply").Report
+                .GetProperty("appliedCount").GetInt32() == 2 &&
+                File.ReadAllText(path) == missing.Remove(missing.IndexOf(missingPage, StringComparison.Ordinal), missingPage.Length)
+                    .Replace(missingPageLong, "", StringComparison.Ordinal),
+                "missing-reference-pages removes only top-level link paragraphs, keeps comments, CDATA, and nested elements, and keeps the last paragraph of the remarks");
+            Assert(Run("--pattern", MissingReferencePagesPattern, "--apply").Report
+                .GetProperty("appliedCount").GetInt32() == 0, "missing-reference-pages is idempotent");
+
             var nearMissLink = BrokenBindServiceLink.Replace("scope=Xamarin", "scope=Other", StringComparison.Ordinal);
             var bindServiceSample = $$"""
                 <Type Name="Sample" FullName="Fixture.RepairDocs.Sample">
@@ -42399,6 +42679,71 @@ static partial class ImporterProgram
                 Count(bindServiceUnresolved, "skipped", "bindservice-links:unresolved_target") == 2 &&
                 File.ReadAllBytes(path).SequenceEqual(bindServiceBytes),
                 "bindservice-links skips a missing target overload");
+
+            var constructorSample = $$"""
+                <Type Name="Sample" FullName="Fixture.RepairDocs.Sample">
+                  <TypeSignature Language="C#" Value="public class Sample" />
+                  <TypeSignature Language="DocId" Value="T:Fixture.RepairDocs.Sample" />
+                  <Docs>
+                    <summary>Fixture.</summary>
+                  </Docs>
+                  <Members>
+                {{Member("Start", "public void Start (int value);",
+                    "M:Fixture.RepairDocs.Sample.Start(System.Int32)",
+                    "[Android.Runtime.Register(\"start\", \"(I)V\", \"\")]", "System.Void",
+                    "<Parameter Name=\"value\" Type=\"System.Int32\" />", """
+                        <param name="value">See <see cref="C:Android.OS.Handler" />.</param>
+                        <summary>Starts.</summary>
+                        <remarks>Near miss: <see cref="C:Android.OS.Handler()" />.</remarks>
+                        <altmember cref="C:Android.Media.ToneGenerator(Android.Media.Stream, Android.Media.Volume)" />
+                        <altmember cref="M:Android.Media.ToneGenerator.#ctor(Android.Media.Stream,Android.Media.Volume)" />
+                """)}}
+                  </Members>
+                </Type>
+                """.ReplaceLineEndings("\r\n");
+            var constructorExpected = constructorSample
+                .Replace("cref=\"C:Android.OS.Handler\"", "cref=\"T:Android.OS.Handler\"", StringComparison.Ordinal)
+                .Replace("cref=\"C:Android.Media.ToneGenerator(Android.Media.Stream, Android.Media.Volume)\"",
+                    "cref=\"M:Android.Media.ToneGenerator.#ctor(Android.Media.Stream,System.Int32)\"", StringComparison.Ordinal);
+            File.WriteAllText(path, constructorSample, new UTF8Encoding(true));
+            var constructorBytes = File.ReadAllBytes(path);
+            var constructorPreview = Run("--pattern", ConstructorCrefsPattern).Report;
+            Assert(constructorPreview.GetProperty("wouldApplyCount").GetInt32() == 2 &&
+                Count(constructorPreview, "would_apply", "constructor-crefs:constructor_docid") == 2 &&
+                Count(constructorPreview, "skipped", "constructor-crefs:unmapped_cref") == 1 &&
+                File.ReadAllBytes(path).SequenceEqual(constructorBytes),
+                "constructor-crefs dry run finds only mapped C: crefs and reports unmapped ones");
+            Assert(Run("--pattern", ConstructorCrefsPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 2 &&
+                File.ReadAllText(path) == constructorExpected &&
+                File.ReadAllBytes(path).AsSpan().StartsWith(Encoding.UTF8.Preamble),
+                "constructor-crefs writes only the exact cref values and keeps near misses, BOM and CRLF");
+            var constructorRepaired = File.ReadAllBytes(path);
+            Assert(Run("--pattern", ConstructorCrefsPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0 &&
+                File.ReadAllBytes(path).SequenceEqual(constructorRepaired), "constructor-crefs is idempotent");
+            File.WriteAllText(path, constructorSample, new UTF8Encoding(true));
+            RepairIndexOverride.DocIds.Remove("T:Android.OS.Handler");
+            var constructorUnresolved = Run("--pattern", ConstructorCrefsPattern, "--apply").Report;
+            RepairIndexOverride.DocIds.Add("T:Android.OS.Handler");
+            Assert(constructorUnresolved.GetProperty("appliedCount").GetInt32() == 1 &&
+                Count(constructorUnresolved, "skipped", "constructor-crefs:unresolved_target") == 1 &&
+                File.ReadAllText(path).Contains("cref=\"C:Android.OS.Handler\"", StringComparison.Ordinal),
+                "constructor-crefs skips a missing target");
+            var constructorLiteralTail = "<!-- cref=\"C:Android.OS.Handler\" --><![CDATA[cref=\"C:Android.OS.Handler\"]]> cref=\"C:Android.OS.Handler\"";
+            var constructorLiteralSample = constructorSample.Replace(
+                "<see cref=\"C:Android.OS.Handler()\" />.",
+                "<see cref = 'C:Android.OS.Handler' title=\" cref='C:Android.OS.Handler'\" />" + constructorLiteralTail,
+                StringComparison.Ordinal);
+            File.WriteAllText(path, constructorLiteralSample, new UTF8Encoding(true));
+            var constructorLiteralBytes = File.ReadAllBytes(path);
+            var constructorLiteral = Run("--pattern", ConstructorCrefsPattern).Report;
+            Assert(constructorLiteral.GetProperty("wouldApplyCount").GetInt32() == 3 &&
+                File.ReadAllBytes(path).SequenceEqual(constructorLiteralBytes),
+                "constructor-crefs finds single-quoted crefs with spaces and ignores literal text");
+            Assert(Run("--pattern", ConstructorCrefsPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 3 &&
+                File.ReadAllText(path) == constructorExpected.Replace(
+                    "<see cref=\"C:Android.OS.Handler()\" />.",
+                    "<see cref = 'T:Android.OS.Handler' title=\" cref='C:Android.OS.Handler'\" />" + constructorLiteralTail, StringComparison.Ordinal),
+                "constructor-crefs keeps C: values in comments, CDATA, element text and other attribute values");
 
             File.WriteAllText(path, sample);
             RepairIndexOverride.DocIds.Remove("F:Fixture.RepairDocs.SampleMode.ModeA");
