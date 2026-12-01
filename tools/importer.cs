@@ -40070,6 +40070,12 @@ static partial class ImporterProgram
     const string GetterSetterHrefsPattern = "getter-setter-hrefs";
     const string RestoreAltmemberPattern = "restore-altmember";
     const string OverloadLinksPattern = "overload-links";
+    const string MissingReferencePagesPattern = "missing-reference-pages";
+    // Reference pages that return HTTP 404 (verified 2026-11-30). Package-private Java types have no page.
+    static readonly HashSet<string> MissingReferencePages = new(StringComparer.Ordinal)
+    {
+        "java/lang/AbstractStringBuilder",
+    };
     const string BindServiceLinksPattern = "bindservice-links";
     const int MaximumRestoredSummaryLength = 400;
     // An old conversion linked the unqualified Javadoc {@link Context#bindService} to this DocId, which does not exist.
@@ -40143,6 +40149,7 @@ static partial class ImporterProgram
         GetterSetterHrefsPattern,
         RestoreAltmemberPattern,
         OverloadLinksPattern,
+        MissingReferencePagesPattern,
         BindServiceLinksPattern,
         ConstructorCrefsPattern,
     ];
@@ -40711,6 +40718,8 @@ static partial class ImporterProgram
                     FindGetterSetterHrefRepairs(id, span, content, baseline, edits, Skip);
                 if (patterns.Contains(OverloadLinksPattern))
                     FindOverloadLinkRepairs(file.Root, owner, id, target, span, content, index, edits, Skip);
+                if (patterns.Contains(MissingReferencePagesPattern) && channel.Name == "remarks")
+                    FindMissingReferencePageRepairs(text, id, span, content, edits, Skip);
                 if (patterns.Contains(BindServiceLinksPattern))
                     FindBindServiceLinkRepairs(text, id, target, span, index, edits, Skip);
                 if (patterns.Contains(ConstructorCrefsPattern))
@@ -42006,6 +42015,124 @@ static partial class ImporterProgram
         }
     }
 
+    static void FindMissingReferencePageRepairs(
+        string text,
+        string id,
+        RawElementSpan span,
+        string content,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        HashSet<int>? topLevel = null;
+        var removed = new List<(int Start, int End)>();
+        foreach (Match paragraph in JavaDocumentationParagraphRegex.Matches(content))
+        {
+            topLevel ??= TopLevelElementStarts(content);
+            if (topLevel is null)
+            {
+                skip(id, "remarks", MissingReferencePagesPattern, "layout_unsupported",
+                    "The remarks markup could not be scanned for top-level paragraphs.");
+                return;
+            }
+            // Text in comments, CDATA, or nested elements such as code examples is not a link paragraph.
+            if (!topLevel.Contains(paragraph.Index + paragraph.Value.IndexOf('<')))
+                continue;
+            var link = JavaDocumentationLinkRegex.Match(paragraph.Value);
+            var href = DecodeXmlAttribute(link.Groups["href"].Value);
+            if (!href.StartsWith(AndroidReference, StringComparison.Ordinal))
+                continue;
+            var path = href[AndroidReference.Length..];
+            var hash = path.IndexOf('#');
+            if (!MissingReferencePages.Contains(hash < 0 ? path : path[..hash]))
+                continue;
+            var start = span.ContentStart + paragraph.Index;
+            var end = start + paragraph.Length;
+            if (start > 0 && text[start - 1] is not ('\n' or '\r'))
+            {
+                skip(id, "remarks", MissingReferencePagesPattern, "layout_unsupported",
+                    "The link paragraph shares a line with other content.");
+                continue;
+            }
+            // Count earlier removals in the same remarks, so that at least one paragraph stays.
+            var remaining = new StringBuilder();
+            var kept = span.ContentStart;
+            foreach (var (removedStart, removedEnd) in removed.Append((start, end)))
+            {
+                remaining.Append(text, kept, removedStart - kept);
+                kept = removedEnd;
+            }
+            remaining.Append(text, kept, span.ContentEnd - kept);
+            if (string.IsNullOrWhiteSpace(remaining.ToString()))
+            {
+                skip(id, "remarks", MissingReferencePagesPattern, "only_content",
+                    "The link paragraph is the only content of the remarks.");
+                continue;
+            }
+            removed.Add((start, end));
+            edits.Add(new DocumentationRepairEdit(
+                start, end, "", MissingReferencePagesPattern, id, "remarks", "missing_page",
+                $"Removed a link to {href}; the reference page does not exist.", []));
+        }
+    }
+
+    static HashSet<int>? TopLevelElementStarts(string content)
+    {
+        var starts = new HashSet<int>();
+        var depth = 0;
+        var index = content.IndexOf('<');
+        while (index >= 0)
+        {
+            int end;
+            if (content.AsSpan(index).StartsWith("<!--", StringComparison.Ordinal))
+                end = Close(content.IndexOf("-->", index + 4, StringComparison.Ordinal), 3);
+            else if (content.AsSpan(index).StartsWith("<![CDATA[", StringComparison.Ordinal))
+                end = Close(content.IndexOf("]]>", index + 9, StringComparison.Ordinal), 3);
+            else if (content.AsSpan(index).StartsWith("<?", StringComparison.Ordinal))
+                end = Close(content.IndexOf("?>", index + 2, StringComparison.Ordinal), 2);
+            else
+            {
+                end = -1;
+                char? quote = null;
+                for (var i = index + 1; i < content.Length; i++)
+                {
+                    var c = content[i];
+                    if (quote is not null)
+                    {
+                        if (c == quote)
+                            quote = null;
+                    }
+                    else if (c is '"' or '\'')
+                        quote = c;
+                    else if (c == '>')
+                    {
+                        end = i + 1;
+                        break;
+                    }
+                }
+                if (end < 0)
+                    return null;
+                if (content[index + 1] == '/')
+                {
+                    if (--depth < 0)
+                        return null;
+                }
+                else
+                {
+                    if (depth == 0)
+                        starts.Add(index);
+                    if (content[end - 2] != '/')
+                        depth++;
+                }
+            }
+            if (end < 0)
+                return null;
+            index = content.IndexOf('<', end);
+        }
+        return depth == 0 ? starts : null;
+
+        static int Close(int found, int length) => found < 0 ? -1 : found + length;
+    }
+
     static void FindRestoreAltmemberRepairs(
         string text,
         int[] lineStarts,
@@ -42531,6 +42658,52 @@ static partial class ImporterProgram
                 "new repair patterns write only the expected changes");
             Assert(Run([.. newPatterns, "--apply"]).Report.GetProperty("appliedCount").GetInt32() == 0 &&
                 File.ReadAllText(path) == repaired, "new repair patterns are idempotent");
+
+            static string MissingLink(string page) =>
+                $"          <para>\n            <format type=\"text/html\">\n              <a href=\"https://developer.android.com/reference/{page}\" title=\"Reference documentation\">Java documentation for <code>{page}</code>.</a>\n            </format>\n          </para>\n";
+            var missingPage = MissingLink("java/lang/AbstractStringBuilder#append(int)");
+            var missingPageLong = MissingLink("java/lang/AbstractStringBuilder#append(long)");
+            var missingPageFloat = MissingLink("java/lang/AbstractStringBuilder#append(float)");
+            var existingPage = MissingLink("java/lang/StringBuilder#append(int)");
+            var missing = $$"""
+                <Type Name="Sample" FullName="Fixture.RepairDocs.Sample">
+                  <TypeSignature Language="C#" Value="public class Sample" />
+                  <TypeSignature Language="DocId" Value="T:Fixture.RepairDocs.Sample" />
+                  <Docs>
+                    <summary>Fixture.</summary>
+                    <remarks>
+                      <para>A fact.</para>
+
+                """.ReplaceLineEndings("\n") + missingPage + existingPage +
+                    "          <!--\n" + missingPage + "          -->\n" +
+                    "          <code lang=\"xml\"><![CDATA[\n" + missingPage + "]]></code>\n" +
+                    "          <list type=\"bullet\"><item><description>\n" + missingPage + "          </description></item></list>\n" + """
+                    </remarks>
+                  </Docs>
+                  <Members>
+
+                """.ReplaceLineEndings("\n") + Member("Only", "public void Only ();", "M:Fixture.RepairDocs.Sample.Only",
+                    "[Android.Runtime.Register(\"only\", \"()V\", \"\")]", "System.Void", "",
+                    "        <summary>Only.</summary>\n        <remarks>\n" + missingPage + "        </remarks>") + "\n" +
+                    Member("Two", "public void Two ();", "M:Fixture.RepairDocs.Sample.Two",
+                    "[Android.Runtime.Register(\"two\", \"()V\", \"\")]", "System.Void", "",
+                    "        <summary>Two.</summary>\n        <remarks>\n" + missingPageLong + missingPageFloat + "        </remarks>") + """
+
+                  </Members>
+                </Type>
+                """.ReplaceLineEndings("\n");
+            File.WriteAllText(path, missing);
+            var pages = Run("--pattern", MissingReferencePagesPattern).Report;
+            Assert(Count(pages, "would_apply", "missing-reference-pages:missing_page") == 2 &&
+                Count(pages, "skipped", "missing-reference-pages:only_content") == 2 &&
+                File.ReadAllText(path) == missing, "missing-reference-pages dry run finds only the removable links");
+            Assert(Run("--pattern", MissingReferencePagesPattern, "--apply").Report
+                .GetProperty("appliedCount").GetInt32() == 2 &&
+                File.ReadAllText(path) == missing.Remove(missing.IndexOf(missingPage, StringComparison.Ordinal), missingPage.Length)
+                    .Replace(missingPageLong, "", StringComparison.Ordinal),
+                "missing-reference-pages removes only top-level link paragraphs, keeps comments, CDATA, and nested elements, and keeps the last paragraph of the remarks");
+            Assert(Run("--pattern", MissingReferencePagesPattern, "--apply").Report
+                .GetProperty("appliedCount").GetInt32() == 0, "missing-reference-pages is idempotent");
 
             var nearMissLink = BrokenBindServiceLink.Replace("scope=Xamarin", "scope=Other", StringComparison.Ordinal);
             var bindServiceSample = $$"""
