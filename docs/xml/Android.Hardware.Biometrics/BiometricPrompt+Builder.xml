@@ -310,7 +310,7 @@
         <remarks>
           <para>Optional: Specifies the type(s) of authenticators that may be invoked by BiometricPrompt to authenticate the user. Available authenticator types are defined in Authenticators and can be combined via bitwise OR. Defaults to: Authenticators.BIOMETRIC_WEAK for non-crypto authentication, or Authenticators.BIOMETRIC_STRONG for crypto-based authentication.</para>
           <para>If this method is used and no authenticator of any of the specified types is available at the time BiometricPrompt.authenticate(...) is called, authentication will be canceled and AuthenticationCallback.onAuthenticationError(int,CharSequence) will be invoked with an appropriate error code.</para>
-          <para>This method should be preferred over setDeviceCredentialAllowed(boolean) and overrides the latter if both are used. Using this method to enable device credential authentication (with Authenticators.DEVICE_CREDENTIAL) will replace the negative button on the prompt, making it an error to also call setNegativeButton(CharSequence,Executor,DialogInterface.OnClickListener).</para>
+          <para>This method should be preferred over setDeviceCredentialAllowed(boolean) and overrides the latter if both are used. Using this method to enable device credential authentication (with Authenticators.DEVICE_CREDENTIAL) will replace the negative button on the prompt. On API levels 30 through 35 and the initial Android 16 release (API 36.0), it is an error to also call setNegativeButton(CharSequence,Executor,DialogInterface.OnClickListener): Build() throws an IllegalArgumentException.</para>
           <para>If unlocking cryptographic operation(s), it is the application's responsibility to request authentication with the proper set of authenticators (e.g. match the authenticators specified during key generation).</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/biometrics/BiometricPrompt.Builder#setAllowedAuthenticators(int)" title="Reference documentation">Android reference for <code>android.hardware.biometrics.BiometricPrompt.Builder.setAllowedAuthenticators</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -549,7 +549,7 @@
         <remarks>
           <para>This method was deprecated in API level 30. Replaced by setAllowedAuthenticators(int).</para>
           <para>Optional: If enabled, the user will be given the option to authenticate with their device PIN, pattern, or password. Developers should first check BiometricManager.canAuthenticate(int) for Authenticators.DEVICE_CREDENTIAL before enabling. If the device is not secured with a credential, AuthenticationCallback.onAuthenticationError(int,CharSequence) will be invoked with BiometricPrompt.BIOMETRIC_ERROR_NO_DEVICE_CREDENTIAL. Defaults to false.</para>
-          <para>Note that enabling this option replaces the negative button on the prompt with one that allows the user to authenticate with their device credential, making it an error to call setNegativeButton(CharSequence,Executor,DialogInterface.OnClickListener).</para>
+          <para>Note that enabling this option replaces the negative button on the prompt with one that allows the user to authenticate with their device credential. On API levels 29 through 35 and the initial Android 16 release (API 36.0), it is an error to also call setNegativeButton(CharSequence,Executor,DialogInterface.OnClickListener): Build() throws an IllegalArgumentException.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/biometrics/BiometricPrompt.Builder#setDeviceCredentialAllowed(boolean)" title="Reference documentation">Android reference for <code>android.hardware.biometrics.BiometricPrompt.Builder.setDeviceCredentialAllowed</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -915,10 +915,10 @@
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Gets the Java class used for virtual method dispatch.</summary>
+        <summary>Gets the Java class handle for this binding type.</summary>
         <value>A JNI reference to the Java class for this binding type.</value>
         <remarks>
-          <para>The runtime uses this class reference to dispatch calls to the Java implementation.</para>
+          <para>The runtime uses this class reference only to make non-virtual JNI calls.</para>
         </remarks>
       </Docs>
     </Member>
@@ -949,7 +949,7 @@
         <summary>Gets the managed type that declares this Java binding.</summary>
         <value>The managed type associated with the JNI member metadata.</value>
         <remarks>
-          <para>The runtime uses this type to preserve virtual method dispatch for the binding.</para>
+          <para>When a bound virtual method is called, the runtime compares this type with the runtime type of the instance. If the types are the same, the runtime makes a virtual JNI call. If they are different, it makes a non-virtual JNI call.</para>
         </remarks>
       </Docs>
     </Member>

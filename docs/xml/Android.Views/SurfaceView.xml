@@ -52,20 +52,23 @@
             Surface is created and destroyed as the window is shown and hidden.</para>
       <para>One of the purposes of this class is to provide a surface in which a
             secondary thread can render into the screen. If you are going to use it
-            this way, you need to be aware of some threading semantics:
-            
-            &lt;ul&gt;
-            &lt;li&gt; All SurfaceView and
+            this way, you need to be aware of some threading semantics:</para>
+      <list type="bullet">
+        <item>
+          <description>All SurfaceView and
             <c>SurfaceHolder.Callback SurfaceHolder.Callback</c> methods will be called
             from the thread running the SurfaceView's window (typically the main thread
             of the application). They thus need to correctly synchronize with any
-            state that is also touched by the drawing thread.
-            &lt;li&gt; You must ensure that the drawing thread only touches the underlying
+            state that is also touched by the drawing thread.</description>
+        </item>
+        <item>
+          <description>You must ensure that the drawing thread only touches the underlying
             Surface while it is valid -- between
             <c>SurfaceHolder.Callback#surfaceCreated SurfaceHolder.Callback.surfaceCreated()</c>
             and
-            <c>SurfaceHolder.Callback#surfaceDestroyed SurfaceHolder.Callback.surfaceDestroyed()</c>.
-            &lt;/ul&gt;</para>
+            <c>SurfaceHolder.Callback#surfaceDestroyed SurfaceHolder.Callback.surfaceDestroyed()</c>.</description>
+        </item>
+      </list>
       <para><b>Note:</b> Starting in platform version
             <c>android.os.Build.VERSION_CODES#N</c>, SurfaceView's window position is
             updated synchronously with other View rendering. This means that translating
@@ -663,7 +666,7 @@
         <param name="executor">The executor on which the listener will be invoked. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use Context.getMainExecutor(). Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
         <param name="listener">The listener to add. This value cannot be null.</param>
         <summary>Registers a SurfaceControl.OnJankDataListener to receive jank classification data about rendered frames.</summary>
-        <returns>The SurfaceControl.OnJankDataListenerRegistration for the listener. This value cannot be null.</returns>
+        <returns>The SurfaceControl.OnJankDataListenerRegistration for the listener. This value cannot be null. If the SurfaceView does not have a surface, the method does not register the listener and returns a registration that does nothing.</returns>
         <remarks>
           <para>Registers a SurfaceControl.OnJankDataListener to receive jank classification data about rendered frames.</para>
           <para>Use <see cref="M:Android.Views.SurfaceControl.OnJankDataListenerRegistration.RemoveAfter(System.Int64)" /> to unregister the listener.</para>
@@ -1244,9 +1247,9 @@
       </ReturnValue>
       <Docs>
         <summary>Gets the JNI class handle used by the .NET for Android binding runtime.</summary>
-        <value>The JNI class handle used when the runtime dispatches virtual members.</value>
+        <value>A JNI reference to the Java class for this binding type.</value>
         <remarks>
-          <para>This binding infrastructure identifies the Java class used when the runtime dispatches virtual members. It is not intended for application use.</para>
+          <para>This binding infrastructure identifies the Java class for this binding type. It is not intended for application use.</para>
         </remarks>
       </Docs>
     </Member>

@@ -1527,7 +1527,7 @@
       </Parameters>
       <Docs>
         <param name="name">The binary name of the class</param>
-        <param name="resolve">If <c>true</c> then resolve the class</param>
+        <param name="resolve">If <c>true</c>, the caller requests class resolution. The Android base implementation ignores this value.</param>
         <summary>Loads the class with the specified binary name.</summary>
         <returns>The resulting <c>Class</c> object</returns>
         <remarks>
@@ -1554,8 +1554,8 @@
           <para>&lt;/li&gt;
             
             &lt;/ol&gt;</para>
-          <para>If the class was found using the above steps, and the
-            <c>resolve</c> flag is true, this method will then invoke the <c>#resolveClass(Class)</c> method on the resulting <c>Class</c> object.</para>
+          <para>The Android base implementation ignores the
+            <c>resolve</c> flag and does not call <c>#resolveClass(Class)</c>. It returns the <c>Class</c> object found by the above steps.</para>
           <para>Subclasses of <c>ClassLoader</c> are encouraged to override <c>#findClass(String)</c>, rather than this method.</para>
           <para>
             <format type="text/html">
@@ -1713,12 +1713,16 @@
           <para>Registers the caller as
             <c>#isRegisteredAsParallelCapable() parallel capable</c>.
             The registration succeeds if and only if all of the following
-            conditions are met:
-            &lt;ol&gt;
-            &lt;li&gt; no instance of the caller has been created&lt;/li&gt;
-            &lt;li&gt; all of the super classes (except class Object) of the caller are
-            registered as parallel capable&lt;/li&gt;
-            &lt;/ol&gt;</para>
+            conditions are met:</para>
+          <list type="number">
+            <item>
+              <description>no instance of the caller has been created</description>
+            </item>
+            <item>
+              <description>all of the super classes (except class Object) of the caller are
+            registered as parallel capable</description>
+            </item>
+          </list>
           <para>Note that once a class loader is registered as parallel capable, there
             is no way to change it back.</para>
           <para>Added in 1.7.</para>

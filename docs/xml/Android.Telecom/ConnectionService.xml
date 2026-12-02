@@ -35,16 +35,20 @@
                 &lt;li&gt;Can make phone calls (VoIP or otherwise) and want those calls to be integrated into the
                 built-in phone app.</summary>
     <remarks>
-      <para>An abstract service that should be implemented by any apps which either:
-            &lt;ol&gt;
-                &lt;li&gt;Can make phone calls (VoIP or otherwise) and want those calls to be integrated into the
-                built-in phone app.  Referred to as a <b>system managed</b> <c>ConnectionService</c>.&lt;/li&gt;
-                &lt;li&gt;Are a standalone calling app and don't want their calls to be integrated into the
-                built-in phone app.  Referred to as a <b>self managed</b> <c>ConnectionService</c>.&lt;/li&gt;
-            &lt;/ol&gt;
-            Once implemented, the <c>ConnectionService</c> needs to take the following steps so that Telecom
+      <para>An abstract service that should be implemented by any apps which either:</para>
+      <list type="number">
+        <item>
+          <description>Can make phone calls (VoIP or otherwise) and want those calls to be integrated into the
+                built-in phone app.  Referred to as a <b>system managed</b> <c>ConnectionService</c>.</description>
+        </item>
+        <item>
+          <description>Are a standalone calling app and don't want their calls to be integrated into the
+                built-in phone app.  Referred to as a <b>self managed</b> <c>ConnectionService</c>.</description>
+        </item>
+      </list>
+      <para>Once implemented, the <c>ConnectionService</c> needs to take the following steps so that Telecom
             will bind to it:</para>
-      <para>1. <i>Registration in AndroidManifest.xml</i>&lt;br/&gt;</para>
+      <para>1. <i>Registration in AndroidManifest.xml</i></para>
       <code lang="text/java">&lt;service android:name="com.example.package.MyConnectionService"
                android:label="@string/some_label_for_my_connection_service"
                android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE"&gt;
@@ -53,8 +57,8 @@
              &lt;/intent-filter&gt;
             &lt;/service&gt;
             </code>
-      <para>2. <i> Registration of <c>PhoneAccount</c> with <c>TelecomManager</c>.</i>&lt;br/&gt;
-            See <c>PhoneAccount</c> and <c>TelecomManager#registerPhoneAccount</c> for more information.</para>
+      <para>2. <i> Registration of <c>PhoneAccount</c> with <c>TelecomManager</c>.</i></para>
+      <para>See <c>PhoneAccount</c> and <c>TelecomManager#registerPhoneAccount</c> for more information.</para>
       <para>System managed <c>ConnectionService</c>s must be enabled by the user in the phone app settings
             before Telecom will bind to them.  Self-managed <c>ConnectionService</c>s must declare the
             <c>android.Manifest.permission#MANAGE_OWN_CALLS</c> permission in their manifest before Telecom
@@ -70,30 +74,40 @@
             <c>Connection</c> object that telecom receives state updates and the <c>ConnectionService</c>
             receives call-commands such as answer, reject, hold and disconnect.</para>
       <para>When there are no more live calls, telecom will unbind from the <c>ConnectionService</c>.</para>
-      <para>&lt;h1&gt;Self-Managed Connection Services&lt;/h1&gt;
-            A VoIP app can implement a <c>ConnectionService</c> to ensure that its calls are integrated
-            into the Android platform.  There are numerous benefits to using the Telecom APIs for a VoIP app:
-            &lt;ul&gt;
-                &lt;li&gt;Call concurrency is handled - the user is able to swap between calls in different
-                apps and on the mobile network.&lt;/li&gt;
-                &lt;li&gt;Simplified audio routing - the platform provides your app with a unified list of the
+      <para><b>Self-Managed Connection Services</b></para>
+      <para>A VoIP app can implement a <c>ConnectionService</c> to ensure that its calls are integrated
+            into the Android platform.  There are numerous benefits to using the Telecom APIs for a VoIP app:</para>
+      <list type="bullet">
+        <item>
+          <description>Call concurrency is handled - the user is able to swap between calls in different
+                apps and on the mobile network.</description>
+        </item>
+        <item>
+          <description>Simplified audio routing - the platform provides your app with a unified list of the
                 audio routes which are available
                 (e.g. <c>android.telecom.Connection#onAvailableCallEndpointsChanged(List)</c>) and a
                 standardized way to switch audio routes
                 (e.g. <c>android.telecom.Connection#requestCallEndpointChange(CallEndpoint, Executor,
-                OutcomeReceiver)</c> ).&lt;/li&gt;
-                &lt;li&gt;Bluetooth integration - your calls will be visible on and controllable via
-                bluetooth devices (e.g. car head units and headsets).&lt;/li&gt;
-                &lt;li&gt;Companion device integration - wearable devices such as watches which implement an
+                OutcomeReceiver)</c> ).</description>
+        </item>
+        <item>
+          <description>Bluetooth integration - your calls will be visible on and controllable via
+                bluetooth devices (e.g. car head units and headsets).</description>
+        </item>
+        <item>
+          <description>Companion device integration - wearable devices such as watches which implement an
                 <c>InCallService</c> can optionally subscribe to see self-managed calls.  Similar to a
                 bluetooth headunit, wearables will typically render your call using a generic call UX and
-                provide the user with basic call controls such as hangup, answer, reject.&lt;/li&gt;
-                &lt;li&gt;Automotive calling experiences - Android supports automotive optimized experiences which
+                provide the user with basic call controls such as hangup, answer, reject.</description>
+        </item>
+        <item>
+          <description>Automotive calling experiences - Android supports automotive optimized experiences which
                 provides a means for calls to be controlled and viewed in an automobile; these experiences
-                are capable of leveraging call metadata provided by your app.&lt;/li&gt;
-            &lt;/ul&gt;
-            &lt;h2&gt;Registering a Phone Account&lt;/h2&gt;
-            Before your app can handle incoming or outgoing calls through Telecom it needs to register a
+                are capable of leveraging call metadata provided by your app.</description>
+        </item>
+      </list>
+      <para><b>Registering a Phone Account</b></para>
+      <para>Before your app can handle incoming or outgoing calls through Telecom it needs to register a
             <c>PhoneAccount</c> with Telecom indicating to the platform that your app is capable of calling.</para>
       <para>Your app should create a new instance of <c>PhoneAccount</c> which meets the following
             requirements:
@@ -178,35 +192,42 @@
             who the call is being placed to, and specify the <c>PhoneAccountHandle</c> associated with the
             <c>PhoneAccount</c> you registered for your app using
             <c>TelecomManager#EXTRA_PHONE_ACCOUNT_HANDLE</c> in the <c>Bundle</c> parameter.</para>
-      <para>Telecom will bind to your app's <c>ConnectionService</c> implementation and call either:
-            &lt;ul&gt;
-                &lt;li&gt;<c>ConnectionService#onCreateOutgoingConnection(PhoneAccountHandle,
+      <para>Telecom will bind to your app's <c>ConnectionService</c> implementation and call either:</para>
+      <list type="bullet">
+        <item>
+          <description><c>ConnectionService#onCreateOutgoingConnection(PhoneAccountHandle,
                 ConnectionRequest)</c> - the <c>ConnectionRequest#getAddress()</c> will match the address
                 you specified when placing the call.  You should return a new instance of your app's
-                <c>Connection</c> class to represent the outgoing call.&lt;/li&gt;
-                &lt;li&gt;<c>ConnectionService#onCreateOutgoingConnectionFailed(PhoneAccountHandle,
+                <c>Connection</c> class to represent the outgoing call.</description>
+        </item>
+        <item>
+          <description><c>ConnectionService#onCreateOutgoingConnectionFailed(PhoneAccountHandle,
                 ConnectionRequest)</c> - your app should not place the call at this time; the call should be
-                cancelled and the user informed that the call cannot be placed.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+                cancelled and the user informed that the call cannot be placed.</description>
+        </item>
+      </list>
       <para>New outgoing calls will start in a <c>Connection#STATE_DIALING</c> state.  This state indicates
             that your app is in the process of connecting the call to the other party.</para>
       <para>Once the other party answers the call (or it is set up successfully), your app should call
-            <c>Connection#setActive()</c> to inform Telecom that the call is now active.
-
-            &lt;h2&gt;How to Add Incoming Calls&lt;/h2&gt;
-            When your app receives an incoming call, it should call
+            <c>Connection#setActive()</c> to inform Telecom that the call is now active.</para>
+      <para><b>How to Add Incoming Calls</b></para>
+      <para>When your app receives an incoming call, it should call
             <c>TelecomManager#addNewIncomingCall(PhoneAccountHandle, Bundle)</c>.  Set the
             <c>PhoneAccountHandle</c> parameter to the <c>PhoneAccountHandle</c> associated with your
             app's <c>PhoneAccount</c>.</para>
-      <para>Telecom will bind to your app's <c>ConnectionService</c> implementation and call either:
-            &lt;ul&gt;
-                &lt;li&gt;<c>ConnectionService#onCreateIncomingConnection(PhoneAccountHandle,
+      <para>Telecom will bind to your app's <c>ConnectionService</c> implementation and call either:</para>
+      <list type="bullet">
+        <item>
+          <description><c>ConnectionService#onCreateIncomingConnection(PhoneAccountHandle,
                 ConnectionRequest)</c> - You should return a new instance of your app's
-                <c>Connection</c> class to represent the incoming call.&lt;/li&gt;
-                &lt;li&gt;<c>ConnectionService#onCreateIncomingConnectionFailed(PhoneAccountHandle,
+                <c>Connection</c> class to represent the incoming call.</description>
+        </item>
+        <item>
+          <description><c>ConnectionService#onCreateIncomingConnectionFailed(PhoneAccountHandle,
                 ConnectionRequest)</c> - your app should not receive the call at this time; the call should be
-                rejected silently; the user may be informed of a missed call.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+                rejected silently; the user may be informed of a missed call.</description>
+        </item>
+      </list>
       <para>New incoming calls will start with a <c>Connection#STATE_RINGING</c> state.  This state
             indicates that your app has a new incoming call pending.  Telecom will NOT play a ringtone or
             post a notification for your app.  It is up to your app to post an incoming call notification
@@ -230,30 +251,32 @@
       <para>Additionally, your app should implement <c>Connection#onReject()</c> to handle requests to
             reject the call which are raised via Bluetooth or other calling surfaces.  Your app should call
             <c>Connection#setDisconnected(DisconnectCause)</c> and supply an instance of
-            <c>DisconnectCause</c> with <c>DisconnectCause#REJECTED</c> in this case.
-
-            &lt;h2&gt;Ending Calls&lt;/h2&gt;
-            When an ongoing active call (incoming or outgoing) has ended, your app is responsible for
+            <c>DisconnectCause</c> with <c>DisconnectCause#REJECTED</c> in this case.</para>
+      <para><b>Ending Calls</b></para>
+      <para>When an ongoing active call (incoming or outgoing) has ended, your app is responsible for
             informing Telecom that the call ended.</para>
-      <para>Your app calls:
-            &lt;ul&gt;
-                &lt;li&gt;<c>Connection#setDisconnected(DisconnectCause)</c> - this informs Telecom that the
+      <para>Your app calls:</para>
+      <list type="bullet">
+        <item>
+          <description><c>Connection#setDisconnected(DisconnectCause)</c> - this informs Telecom that the
                 call has terminated.  You should provide a new instance of <c>DisconnectCause</c> with
                 either <c>DisconnectCause#LOCAL</c> or <c>DisconnectCause#REMOTE</c> to indicate where the
                 call disconnection took place.  <c>DisconnectCause#LOCAL</c> indicates that the call
                 terminated in your app on the current device (i.e. via user action), where
-                <c>DisconnectCause#REMOTE</c> indicates that the call terminates on the remote device.&lt;/li&gt;
-                &lt;li&gt;<c>Connection#destroy()</c> - this informs Telecom that your call instance can be
-                cleaned up.  You should always call this when you are finished with a call.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+                <c>DisconnectCause#REMOTE</c> indicates that the call terminates on the remote device.</description>
+        </item>
+        <item>
+          <description><c>Connection#destroy()</c> - this informs Telecom that your call instance can be
+                cleaned up.  You should always call this when you are finished with a call.</description>
+        </item>
+      </list>
       <para>Similar to answering incoming calls, requests to disconnect your call may originate from outside
             your app.  You can handle these by implementing <c>Connection#onDisconnect()</c>.  Your app
             should call <c>Connection#setDisconnected(DisconnectCause)</c> with an instance of
             <c>DisconnectCause</c> and reason <c>DisconnectCause#LOCAL</c> to indicate to Telecom that your
-            app has disconnected the call as requested based on the user's request.
-
-            &lt;h2&gt;Holding and Unholding Calls&lt;/h2&gt;
-            When your app specifies <c>Connection#CAPABILITY_SUPPORT_HOLD</c> and
+            app has disconnected the call as requested based on the user's request.</para>
+      <para><b>Holding and Unholding Calls</b></para>
+      <para>When your app specifies <c>Connection#CAPABILITY_SUPPORT_HOLD</c> and
             <c>Connection#CAPABILITY_HOLD</c> on your <c>Connection</c> instance, it is telling Telecom
             that your calls can be placed into a suspended, or "held" state if required.  If your app
             supports holding its calls, it will be possible for the user to switch between calls in your app
@@ -2247,7 +2270,7 @@
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Gets the Java class used for virtual method dispatch.</summary>
+        <summary>Gets the Java class handle for this binding type.</summary>
         <value>A JNI reference to the Java class for this binding type.</value>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>

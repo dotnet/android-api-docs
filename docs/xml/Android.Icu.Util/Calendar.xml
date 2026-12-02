@@ -167,15 +167,18 @@
             month, day-of-month <i>and</i> day-of-week in some cases.</para>
       <para><b>Note:</b> There are certain possible ambiguities in
             interpretation of certain singular times, which are resolved in the
-            following ways:
-            &lt;ol&gt;
-                &lt;li&gt; 24:00:00 "belongs" to the following day. That is,
-                     23:59 on Dec 31, 1969 &lt; 24:00 on Jan 1, 1970 &lt; 24:01:00 on Jan 1, 1970
-            
-                &lt;li&gt; Although historically not precise, midnight also belongs to "am",
+            following ways:</para>
+      <list type="number">
+        <item>
+          <description>24:00:00 "belongs" to the following day. That is,
+                     23:59 on Dec 31, 1969 &lt; 24:00 on Jan 1, 1970 &lt; 24:01:00 on Jan 1, 1970</description>
+        </item>
+        <item>
+          <description>Although historically not precise, midnight also belongs to "am",
                      and noon belongs to "pm", so on the same day,
-                     12:00 am (midnight) &lt; 12:01 am, and 12:00 pm (noon) &lt; 12:01 pm
-            &lt;/ol&gt;</para>
+                     12:00 am (midnight) &lt; 12:01 am, and 12:00 pm (noon) &lt; 12:01 pm</description>
+        </item>
+      </list>
       <para>The date or time format strings are not part of the definition of a
             calendar, as those must be modifiable or overridable by the user at
             runtime. Use <c>DateFormat</c>
@@ -305,23 +308,24 @@
             <c>java.util.Calendar</c>.</para>
       <para>&lt;big&gt;&lt;b&gt;Changes&lt;/b&gt;&lt;/big&gt;</para>
       <para>Overview of changes between the classic <c>Calendar</c>
-            architecture and the new architecture.
-            
-            &lt;ul&gt;
-            
-              &lt;li&gt;The <c>fields[]</c> array is <c>private</c> now
+            architecture and the new architecture.</para>
+      <list type="bullet">
+        <item>
+          <description>The <c>fields[]</c> array is <c>private</c> now
                 instead of <c>protected</c>.  Subclasses must access it
                 using the methods <c>#internalSet</c> and
                 <c>#internalGet</c>.  <b>Motivation:</b> Subclasses should
-                not directly access data members.&lt;/li&gt;
-            
-              &lt;li&gt;The <c>time</c> long word is <c>private</c> now
+                not directly access data members.</description>
+        </item>
+        <item>
+          <description>The <c>time</c> long word is <c>private</c> now
                 instead of <c>protected</c>.  Subclasses may access it using
                 the method <c>#internalGetTimeInMillis</c>, which does not
                 provoke an update. <b>Motivation:</b> Subclasses should not
-                directly access data members.&lt;/li&gt;
-            
-              &lt;li&gt;The scope of responsibility of subclasses has been drastically
+                directly access data members.</description>
+        </item>
+        <item>
+          <description>The scope of responsibility of subclasses has been drastically
                 reduced. As much functionality as possible is implemented in the
                 <c>Calendar</c> base class. As a result, it is much easier
                 to subclass <c>Calendar</c>. <b>Motivation:</b> Subclasses
@@ -329,26 +333,30 @@
                 common across calendar systems: The definition and behavior of
                 week-related fields and time fields, the arithmetic
                 (<c>#add(int, int) add</c> and <c>#roll(int, int) roll</c>) behavior of many
-                fields, and the field validation system.&lt;/li&gt;
-            
-              &lt;li&gt;The subclassing API has been completely redesigned.&lt;/li&gt;
-            
-              &lt;li&gt;The <c>Calendar</c> base class contains some Gregorian
+                fields, and the field validation system.</description>
+        </item>
+        <item>
+          <description>The subclassing API has been completely redesigned.</description>
+        </item>
+        <item>
+          <description>The <c>Calendar</c> base class contains some Gregorian
                 calendar algorithmic support that subclasses can use (specifically
                 in <c>#handleComputeFields</c>).  Subclasses can use the
                 methods <c>getGregorianXxx()</c> to obtain precomputed
                 values. <b>Motivation:</b> This is required by all
                 <c>Calendar</c> subclasses in order to implement consistent
                 time zone behavior, and Gregorian-derived systems can use the
-                already computed data.&lt;/li&gt;
-            
-              &lt;li&gt;The <c>FIELD_COUNT</c> constant has been removed. Use
+                already computed data.</description>
+        </item>
+        <item>
+          <description>The <c>FIELD_COUNT</c> constant has been removed. Use
                 <c>#getFieldCount</c>.  In addition, framework API has been
                 added to allow subclasses to define additional fields.
                 &lt;b&gt;Motivation: &lt;/b&gt;The number of fields is not constant across
-                calendar systems.&lt;/li&gt;
-            
-              &lt;li&gt;The range of handled dates has been narrowed from +/-
+                calendar systems.</description>
+        </item>
+        <item>
+          <description>The range of handled dates has been narrowed from +/-
                 ~300,000,000 years to +/- ~5,000,000 years. In practical terms
                 this should not affect clients. However, it does mean that client
                 code cannot be guaranteed well-behaved results with dates such as
@@ -362,25 +370,29 @@
                 the supported range simplifies the computations by removing
                 special case code that was used to accommodate arithmetic overflow
                 at millis near <c>Long.MIN_VALUE</c> and
-                <c>Long.MAX_VALUE</c>.&lt;/li&gt;
-            
-              &lt;li&gt;New fields are implemented: <c>#JULIAN_DAY</c> defines
+                <c>Long.MAX_VALUE</c>.</description>
+        </item>
+        <item>
+          <description>New fields are implemented: <c>#JULIAN_DAY</c> defines
                 single-field specification of the
                 date. <c>#MILLISECONDS_IN_DAY</c> defines a single-field
                 specification of the wall time. <c>#DOW_LOCAL</c> and
                 <c>#YEAR_WOY</c> implement localized day-of-week and
-                week-of-year behavior.&lt;/li&gt;
-            
-              &lt;li&gt;Subclasses can access protected millisecond constants
-              defined in <c>Calendar</c>.&lt;/li&gt;
-            
-              &lt;li&gt;New API has been added to support calendar-specific subclasses
-                of <c>DateFormat</c>.&lt;/li&gt;
-            
-              &lt;li&gt;Several subclasses have been implemented, representing
-                various international calendar systems.&lt;/li&gt;
-            
-            &lt;/ul&gt;</para>
+                week-of-year behavior.</description>
+        </item>
+        <item>
+          <description>Subclasses can access protected millisecond constants
+              defined in <c>Calendar</c>.</description>
+        </item>
+        <item>
+          <description>New API has been added to support calendar-specific subclasses
+                of <c>DateFormat</c>.</description>
+        </item>
+        <item>
+          <description>Several subclasses have been implemented, representing
+                various international calendar systems.</description>
+        </item>
+      </list>
       <para>&lt;big&gt;&lt;b&gt;Subclass API&lt;/b&gt;&lt;/big&gt;</para>
       <para>The original <c>Calendar</c> API was based on the experience
             of implementing a only a single subclass,
@@ -408,11 +420,10 @@
             <c>#EXTENDED_YEAR</c>, <c>#MONTH</c>,
             <c>#DAY_OF_MONTH</c>, and <c>#DAY_OF_YEAR</c> fields are
             computed by the subclass, based on the Julian day. All other fields
-            are computed by <c>Calendar</c>.
-            
-            &lt;ul&gt;
-            
-              &lt;li&gt;Subclasses should implement <c>#handleComputeFields</c>
+            are computed by <c>Calendar</c>.</para>
+      <list type="bullet">
+        <item>
+          <description>Subclasses should implement <c>#handleComputeFields</c>
                 to compute the <c>#ERA</c>, <c>#YEAR</c>,
                 <c>#EXTENDED_YEAR</c>, <c>#MONTH</c>,
                 <c>#DAY_OF_MONTH</c>, and <c>#DAY_OF_YEAR</c> fields,
@@ -425,9 +436,9 @@
                 <c>Calendar</c> implements a proleptic Gregorian
                 calendar. Within this method, subclasses may call
                 <c>getGregorianXxx()</c> to obtain the Gregorian calendar
-                month, day of month, and extended year for the given date.&lt;/li&gt;
-            
-            &lt;/ul&gt;</para>
+                month, day of month, and extended year for the given date.</description>
+        </item>
+      </list>
       <para>&lt;b&gt;Subclass computation of fields <c>=&gt;</c> time&lt;/b&gt;</para>
       <para>The interpretation of most field values is handled entirely by
             <c>Calendar</c>. <c>Calendar</c> determines which fields
@@ -436,40 +447,41 @@
             from the time fields and handles the week-related fields. The only
             thing the subclass must do is determine the extended year, based on
             the year fields, and then, given an extended year and a month, it must
-            return a Julian day number.
-            
-            &lt;ul&gt;
-            
-              &lt;li&gt;Subclasses should implement <c>#handleGetExtendedYear</c>
+            return a Julian day number.</para>
+      <list type="bullet">
+        <item>
+          <description>Subclasses should implement <c>#handleGetExtendedYear</c>
                 to return the extended year for this calendar system, based on the
                 <c>#YEAR</c>, <c>#EXTENDED_YEAR</c>, and any fields that
                 the calendar system uses that are larger than a year, such as
-                <c>#ERA</c>.&lt;/li&gt;
-            
-              &lt;li&gt;Subclasses should implement <c>#handleComputeMonthStart</c>
+                <c>#ERA</c>.</description>
+        </item>
+        <item>
+          <description>Subclasses should implement <c>#handleComputeMonthStart</c>
                 to return the Julian day number
                 associated with a month and extended year. This is the Julian day
                 number of the day before the first day of the month. The month
                 number is zero-based. This computation should not depend on any
-                field values.&lt;/li&gt;
-            
-            &lt;/ul&gt;</para>
-      <para><b>Other methods</b>
-            
-            &lt;ul&gt;
-            
-              &lt;li&gt;Subclasses should implement <c>#handleGetMonthLength</c>
+                field values.</description>
+        </item>
+      </list>
+      <para><b>Other methods</b></para>
+      <list type="bullet">
+        <item>
+          <description>Subclasses should implement <c>#handleGetMonthLength</c>
                 to return the number of days in a
                 given month of a given extended year. The month number, as always,
-                is zero-based.&lt;/li&gt;
-            
-              &lt;li&gt;Subclasses should implement <c>#handleGetYearLength</c>
+                is zero-based.</description>
+        </item>
+        <item>
+          <description>Subclasses should implement <c>#handleGetYearLength</c>
                 to return the number of days in the given
                 extended year. This method is used by
                 <c>computeWeekFields</c> to compute the
-                <c>#WEEK_OF_YEAR</c> and <c>#YEAR_WOY</c> fields.&lt;/li&gt;
-            
-              &lt;li&gt;Subclasses should implement <c>#handleGetLimit</c>
+                <c>#WEEK_OF_YEAR</c> and <c>#YEAR_WOY</c> fields.</description>
+        </item>
+        <item>
+          <description>Subclasses should implement <c>#handleGetLimit</c>
                 to return the protected values of a field, depending on the value of
                 <c>limitType</c>. This method only needs to handle the
                 fields <c>#ERA</c>, <c>#YEAR</c>, <c>#MONTH</c>,
@@ -478,47 +490,50 @@
                 <c>#DAY_OF_WEEK_IN_MONTH</c>, <c>#YEAR_WOY</c>, and
                 <c>#EXTENDED_YEAR</c>.  Other fields are invariant (with
                 respect to calendar system) and are handled by the base
-                class.&lt;/li&gt;
-            
-              &lt;li&gt;Optionally, subclasses may override <c>#validateField</c>
+                class.</description>
+        </item>
+        <item>
+          <description>Optionally, subclasses may override <c>#validateField</c>
                 to check any subclass-specific fields. If the
                 field's value is out of range, the method should throw an
                 <c>IllegalArgumentException</c>. The method may call
                 <c>super.validateField(field)</c> to handle fields in a
                 generic way, that is, to compare them to the range
-                <c>getMinimum(field)</c>..<c>getMaximum(field)</c>.&lt;/li&gt;
-            
-              &lt;li&gt;Optionally, subclasses may override
+                <c>getMinimum(field)</c>..<c>getMaximum(field)</c>.</description>
+        </item>
+        <item>
+          <description>Optionally, subclasses may override
                 <c>#handleCreateFields</c> to create an <c>int[]</c>
                 array large enough to hold the calendar's fields. This is only
                 necessary if the calendar defines additional fields beyond those
                 defined by <c>Calendar</c>. The length of the result must be
-                be between the base and maximum field counts.&lt;/li&gt;
-            
-              &lt;li&gt;Optionally, subclasses may override
+                be between the base and maximum field counts.</description>
+        </item>
+        <item>
+          <description>Optionally, subclasses may override
                 <c>#handleGetDateFormat</c> to create a
                 <c>DateFormat</c> appropriate to this calendar. This is only
                 required if a calendar subclass redefines the use of a field (for
                 example, changes the <c>#ERA</c> field from a symbolic field
-                to a numeric one) or defines an additional field.&lt;/li&gt;
-            
-              &lt;li&gt;Optionally, subclasses may override <c>#roll roll</c> and
+                to a numeric one) or defines an additional field.</description>
+        </item>
+        <item>
+          <description>Optionally, subclasses may override <c>#roll roll</c> and
                 <c>#add add</c> to handle fields that are discontinuous. For
                 example, in the Hebrew calendar the month &quot;Adar I&quot; only
                 occurs in leap years; in other years the calendar jumps from
                 Shevat (month #4) to Adar (month #6). The <c>HebrewCalendar#add HebrewCalendar.add</c> and <c>HebrewCalendar#roll HebrewCalendar.roll</c> methods take this into
                 account, so that adding 1 month to Shevat gives the proper result
                 (Adar) in a non-leap year. The protected utility method <c>#pinField pinField</c> is often useful when implementing these two
-                methods. &lt;/li&gt;
-            
-            &lt;/ul&gt;</para>
+                methods.</description>
+        </item>
+      </list>
       <para>&lt;big&gt;&lt;b&gt;Normalized behavior&lt;/b&gt;&lt;/big&gt;</para>
       <para>The behavior of certain fields has been made consistent across all
-            calendar systems and implemented in <c>Calendar</c>.
-            
-            &lt;ul&gt;
-            
-              &lt;li&gt;Time is normalized. Even though some calendar systems transition
+            calendar systems and implemented in <c>Calendar</c>.</para>
+      <list type="bullet">
+        <item>
+          <description>Time is normalized. Even though some calendar systems transition
                 between days at sunset or at other times, all ICU4J calendars
                 transition between days at <i>local zone midnight</i>.  This
                 allows ICU4J to centralize the time computations in
@@ -526,17 +541,19 @@
                 between calendar systems. Affected fields: <c>#AM_PM</c>,
                 <c>#HOUR</c>, <c>#HOUR_OF_DAY</c>, <c>#MINUTE</c>,
                 <c>#SECOND</c>, <c>#MILLISECOND</c>,
-                <c>#ZONE_OFFSET</c>, and <c>#DST_OFFSET</c>.&lt;/li&gt;
-            
-              &lt;li&gt;DST behavior is normalized. Daylight savings time behavior is
+                <c>#ZONE_OFFSET</c>, and <c>#DST_OFFSET</c>.</description>
+        </item>
+        <item>
+          <description>DST behavior is normalized. Daylight savings time behavior is
                 computed the same for all calendar systems, and depends on the
                 value of several <c>GregorianCalendar</c> fields: the
                 <c>#YEAR</c>, <c>#MONTH</c>, and
                 <c>#DAY_OF_MONTH</c>. As a result, <c>Calendar</c>
                 always computes these fields, even for non-Gregorian calendar
-                systems. These fields are available to subclasses.&lt;/li&gt;
-            
-              &lt;li&gt;Weeks are normalized. Although locales define the week
+                systems. These fields are available to subclasses.</description>
+        </item>
+        <item>
+          <description>Weeks are normalized. Although locales define the week
                 differently, in terms of the day on which it starts, and the
                 designation of week number one of a month or year, they all use a
                 common mechanism. Furthermore, the day of the week has a simple
@@ -549,9 +566,9 @@
                 a consistent way in the base class, based on the
                 <c>#EXTENDED_YEAR</c>, <c>#DAY_OF_YEAR</c>,
                 <c>#MONTH</c>, and <c>#DAY_OF_MONTH</c>, which are
-                computed by the subclass.&lt;/li&gt;
-            
-            &lt;/ul&gt;</para>
+                computed by the subclass.</description>
+        </item>
+      </list>
       <para>&lt;big&gt;&lt;b&gt;Supported range&lt;/b&gt;&lt;/big&gt;</para>
       <para>The allowable range of <c>Calendar</c> has been
             narrowed. <c>GregorianCalendar</c> used to attempt to support
@@ -565,11 +582,10 @@
             corresponds to years from ~5,800,000 BCE to ~5,800,000 CE. Programmers
             should use the protected constants in <c>Calendar</c> to
             specify an extremely early or extremely late date.</para>
-      <para>&lt;big&gt;&lt;b&gt;General notes&lt;/b&gt;&lt;/big&gt;
-            
-            &lt;ul&gt;
-            
-              &lt;li&gt;Calendars implementations are <i>proleptic</i>. For example,
+      <para>&lt;big&gt;&lt;b&gt;General notes&lt;/b&gt;&lt;/big&gt;</para>
+      <list type="bullet">
+        <item>
+          <description>Calendars implementations are <i>proleptic</i>. For example,
                 even though the Gregorian calendar was not instituted until the
                 16th century, the <c>GregorianCalendar</c> class supports
                 dates before the historical onset of the calendar by extending the
@@ -581,9 +597,10 @@
                 <c>#handleGetLimit</c> to return appropriate limits on
                 <c>#YEAR</c>, <c>#ERA</c>, etc. fields. Then, if the
                 calendar is set to not be lenient, out-of-range field values will
-                trigger an exception.&lt;/li&gt;
-            
-              &lt;li&gt;Calendar system subclasses compute a <i>extended
+                trigger an exception.</description>
+        </item>
+        <item>
+          <description>Calendar system subclasses compute a <i>extended
                 year</i>. This differs from the <c>#YEAR</c> field in that
                 it ranges over all integer values, including zero and negative
                 values, and it encapsulates the information of the
@@ -595,9 +612,9 @@
                 <c>#EXTENDED_YEAR</c> is computed as <c>TUN + 20 * (KATUN
                 + 20 * BAKTUN)</c>. The <c>Calendar</c> base class uses
                 the <c>#EXTENDED_YEAR</c> field to compute the week-related
-                fields.&lt;/li&gt;
-            
-            &lt;/ul&gt;</para>
+                fields.</description>
+        </item>
+      </list>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/icu/util/Calendar" title="Reference documentation">Java documentation for <code>android.icu.util.Calendar</code>.</a>
@@ -820,8 +837,8 @@
             or days during non-leap years.  The subclasses' <c>add</c> and <c>roll</c>
             methods will take this into account, while simple arithmetic manipulations
             may give invalid results.</para>
-          <para>&lt;b&gt;Subclassing:&lt;/b&gt;&lt;br&gt;
-            This implementation of <c>add</c> assumes that the behavior of the
+          <para><b>Subclassing:</b></para>
+          <para>This implementation of <c>add</c> assumes that the behavior of the
             field is continuous between its minimum and maximum, which are found by
             calling <c>#getActualMinimum getActualMinimum</c> and
             <c>#getActualMaximum getActualMaximum</c>.
@@ -4326,16 +4343,28 @@
             specific to each calendar system.</summary>
         <remarks>
           <para>Subclasses may override this method to compute several fields
-            specific to each calendar system.  These are:
-            
-            &lt;ul&gt;&lt;li&gt;ERA
-            &lt;li&gt;YEAR
-            &lt;li&gt;MONTH
-            &lt;li&gt;DAY_OF_MONTH
-            &lt;li&gt;DAY_OF_YEAR
-            &lt;li&gt;EXTENDED_YEAR&lt;/ul&gt;
-            
-            Subclasses can refer to the DAY_OF_WEEK and DOW_LOCAL fields, which
+            specific to each calendar system.  These are:</para>
+          <list type="bullet">
+            <item>
+              <description>ERA</description>
+            </item>
+            <item>
+              <description>YEAR</description>
+            </item>
+            <item>
+              <description>MONTH</description>
+            </item>
+            <item>
+              <description>DAY_OF_MONTH</description>
+            </item>
+            <item>
+              <description>DAY_OF_YEAR</description>
+            </item>
+            <item>
+              <description>EXTENDED_YEAR</description>
+            </item>
+          </list>
+          <para>Subclasses can refer to the DAY_OF_WEEK and DOW_LOCAL fields, which
             will be set when this method is called.  Subclasses can also call
             the getGregorianXxx() methods to obtain Gregorian calendar
             equivalents for the given Julian day.</para>
@@ -7484,9 +7513,8 @@
             For example, in a Gregorian calendar pinning the <c>#DAY_OF_MONTH DAY_OF_MONTH</c>
             field for a calendar set to April 31 would cause it to be set
             to April 30.</para>
-          <para><b>Subclassing:</b>
-            &lt;br&gt;
-            This utility method is intended for use by subclasses that need to implement
+          <para><b>Subclassing:</b></para>
+          <para>This utility method is intended for use by subclasses that need to implement
             their own overrides of <c>#roll roll</c> and <c>#add add</c>.</para>
           <para><b>Note:</b>
             <c>pinField</c> is implemented in terms of
@@ -7972,8 +8000,8 @@
             or days during non-leap years.  The subclasses' <c>add</c> and <c>roll</c>
             methods will take this into account, while simple arithmetic manipulations
             may give invalid results.</para>
-          <para>&lt;b&gt;Subclassing:&lt;/b&gt;&lt;br&gt;
-            This implementation of <c>roll</c> assumes that the behavior of the
+          <para><b>Subclassing:</b></para>
+          <para>This implementation of <c>roll</c> assumes that the behavior of the
             field is continuous between its minimum and maximum, which are found by
             calling <c>#getActualMinimum getActualMinimum</c> and <c>#getActualMaximum getActualMaximum</c>.
             For most such fields, simple addition, subtraction, and modulus operations
@@ -8616,7 +8644,7 @@
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Gets the Java class used for virtual method dispatch.</summary>
+        <summary>Gets the Java class handle for this binding type.</summary>
         <value>A JNI reference to the Java class for this binding type.</value>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -9450,9 +9478,8 @@
             then the week number will be zero for those
             initial days. This method requires the day of week for the given date in order to
             determine the result.</para>
-          <para><b>Subclassing:</b>
-            &lt;br&gt;
-            This method is intended for use by subclasses in implementing their
+          <para><b>Subclassing:</b></para>
+          <para>This method is intended for use by subclasses in implementing their
             <c>#computeTime computeTime</c> and/or <c>#computeFields computeFields</c> methods.
             It is often useful in <c>#getActualMinimum getActualMinimum</c> and
             <c>#getActualMaximum getActualMaximum</c> as well.</para>
@@ -9524,9 +9551,8 @@
             initial days. This method requires the day number and day of week for some
             known date in the period in order to determine the day of week
             on the desired day.</para>
-          <para><b>Subclassing:</b>
-            &lt;br&gt;
-            This method is intended for use by subclasses in implementing their
+          <para><b>Subclassing:</b></para>
+          <para>This method is intended for use by subclasses in implementing their
             <c>#computeTime computeTime</c> and/or <c>#computeFields computeFields</c> methods.
             It is often useful in <c>#getActualMinimum getActualMinimum</c> and
             <c>#getActualMaximum getActualMaximum</c> as well.</para>

@@ -84,21 +84,31 @@
             certificate, then the certificate will be created with an invalid signature which will not
             verify. Such a certificate is still useful because it provides access to the public key. To
             generate a valid signature for the certificate the key needs to be authorized for all of the
-            following:
-            &lt;ul&gt;
-            &lt;li&gt;<c>KeyProperties#PURPOSE_SIGN</c>,&lt;/li&gt;
-            &lt;li&gt;operation without requiring the user to be authenticated (see
-            <c>Builder#setUserAuthenticationRequired(boolean)</c>),&lt;/li&gt;
-            &lt;li&gt;signing/origination at this moment in time (see <c>Builder#setKeyValidityStart(Date)</c>
-            and <c>Builder#setKeyValidityForOriginationEnd(Date)</c>),&lt;/li&gt;
-            &lt;li&gt;suitable digest,&lt;/li&gt;
-            &lt;li&gt;(RSA keys only) padding scheme <c>KeyProperties#SIGNATURE_PADDING_RSA_PKCS1</c>.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+            following:</para>
+      <list type="bullet">
+        <item>
+          <description><c>KeyProperties#PURPOSE_SIGN</c>,</description>
+        </item>
+        <item>
+          <description>operation without requiring the user to be authenticated (see
+            <c>Builder#setUserAuthenticationRequired(boolean)</c>),</description>
+        </item>
+        <item>
+          <description>signing/origination at this moment in time (see <c>Builder#setKeyValidityStart(Date)</c>
+            and <c>Builder#setKeyValidityForOriginationEnd(Date)</c>),</description>
+        </item>
+        <item>
+          <description>suitable digest,</description>
+        </item>
+        <item>
+          <description>(RSA keys only) padding scheme <c>KeyProperties#SIGNATURE_PADDING_RSA_PKCS1</c>.</description>
+        </item>
+      </list>
       <para>NOTE: The key material of the generated symmetric and private keys is not accessible. The key
             material of the public keys is accessible.</para>
       <para>Instances of this class are immutable.</para>
-      <para>&lt;h3&gt;Known issues&lt;/h3&gt;
-            A known bug in Android 6.0 (API Level 23) causes user authentication-related authorizations to be
+      <para><b>Known issues</b></para>
+      <para>A known bug in Android 6.0 (API Level 23) causes user authentication-related authorizations to be
             enforced even for public keys. To work around this issue extract the public key material to use
             outside of Android Keystore. For example:</para>
       <code lang="text/java">{@code
@@ -106,8 +116,8 @@
                     KeyFactory.getInstance(publicKey.getAlgorithm()).generatePublic(
                             new X509EncodedKeySpec(publicKey.getEncoded()));
             }</code>
-      <para>&lt;h3&gt;Example: NIST P-256 EC key pair for signing/verification using ECDSA&lt;/h3&gt;
-            This example illustrates how to generate a NIST P-256 (aka secp256r1 aka prime256v1) EC key pair
+      <para><b>Example: NIST P-256 EC key pair for signing/verification using ECDSA</b></para>
+      <para>This example illustrates how to generate a NIST P-256 (aka secp256r1 aka prime256v1) EC key pair
             in the Android KeyStore system under alias <c>key1</c> where the private key is authorized to be
             used only for signing using SHA-256, SHA-384, or SHA-512 digest and only if the user has been
             authenticated within the last five minutes. The use of the public key is unrestricted (See Known
@@ -139,8 +149,8 @@
             PrivateKey privateKey = (PrivateKey) keyStore.getKey("key1", null);
             PublicKey publicKey = keyStore.getCertificate("key1").getPublicKey();
             }</code>
-      <para>&lt;h3&gt;Example: RSA key pair for signing/verification using RSA-PSS&lt;/h3&gt;
-            This example illustrates how to generate an RSA key pair in the Android KeyStore system under
+      <para><b>Example: RSA key pair for signing/verification using RSA-PSS</b></para>
+      <para>This example illustrates how to generate an RSA key pair in the Android KeyStore system under
             alias <c>key1</c> authorized to be used only for signing using the RSA-PSS signature padding
             scheme with SHA-256 or SHA-512 digests. The use of the public key is unrestricted.</para>
       <code lang="text/java">{@code
@@ -164,8 +174,8 @@
             PrivateKey privateKey = (PrivateKey) keyStore.getKey("key1", null);
             PublicKey publicKey = keyStore.getCertificate("key1").getPublicKey();
             }</code>
-      <para>&lt;h3&gt;Example: RSA key pair for encryption/decryption using RSA OAEP&lt;/h3&gt;
-            This example illustrates how to generate an RSA key pair in the Android KeyStore system under
+      <para><b>Example: RSA key pair for encryption/decryption using RSA OAEP</b></para>
+      <para>This example illustrates how to generate an RSA key pair in the Android KeyStore system under
             alias <c>key1</c> where the private key is authorized to be used only for decryption using RSA
             OAEP encryption padding scheme with SHA-256 or SHA-512 digests. The use of the public key is
             unrestricted.</para>
@@ -190,8 +200,8 @@
             PrivateKey privateKey = (PrivateKey) keyStore.getKey("key1", null);
             PublicKey publicKey = keyStore.getCertificate("key1").getPublicKey();
             }</code>
-      <para>&lt;h3&gt;Example: AES key for encryption/decryption in GCM mode&lt;/h3&gt;
-            The following example illustrates how to generate an AES key in the Android KeyStore system under
+      <para><b>Example: AES key for encryption/decryption in GCM mode</b></para>
+      <para>The following example illustrates how to generate an AES key in the Android KeyStore system under
             alias <c>key2</c> authorized to be used only for encryption/decryption in GCM mode with no
             padding.</para>
       <code lang="text/java">{@code
@@ -214,8 +224,8 @@
             keyStore.load(null);
             key = (SecretKey) keyStore.getKey("key2", null);
             }</code>
-      <para>&lt;h3&gt;Example: HMAC key for generating a MAC using SHA-256&lt;/h3&gt;
-            This example illustrates how to generate an HMAC key in the Android KeyStore system under alias
+      <para><b>Example: HMAC key for generating a MAC using SHA-256</b></para>
+      <para>This example illustrates how to generate an HMAC key in the Android KeyStore system under alias
             <c>key2</c> authorized to be used only for generating an HMAC using SHA-256.</para>
       <code lang="text/java">{@code
             KeyGenerator keyGenerator = KeyGenerator.getInstance(
@@ -934,8 +944,10 @@
         <value><see langword="true" /> if invalidation on enrollment of a new biometric or removal of all biometrics is enabled; otherwise, <see langword="false" />.</value>
         <remarks>
           <para>Returns <c>true</c> if the key is irreversibly invalidated when a new biometric is
-            enrolled or all enrolled biometrics are removed. This has effect only for keys that
-            require biometric user authentication for every use.</para>
+            enrolled or all enrolled biometrics are removed. Before API level 30, this has effect only for keys that
+            require biometric user authentication for every use. On API level 30 and later, it also
+            has effect for time-bound keys that allow only biometric authentication (see
+            <c>KeyGenParameterSpec.Builder#setUserAuthenticationParameters(int, int)</c>).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec#isInvalidatedByBiometricEnrollment()" title="Reference documentation">Java documentation for <code>android.security.keystore.KeyGenParameterSpec.isInvalidatedByBiometricEnrollment()</code>.</a>
@@ -1775,7 +1787,7 @@
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Gets the Java class used for virtual method dispatch.</summary>
+        <summary>Gets the Java class handle for this binding type.</summary>
         <value>A JNI reference to the Java class for this binding type.</value>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>

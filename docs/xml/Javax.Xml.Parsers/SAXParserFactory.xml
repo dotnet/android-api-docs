@@ -125,13 +125,11 @@
         <Parameter Name="name" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="name">The non-null, fully qualified URI that names the feature to retrieve.</param>
-        <summary>Returns the value of a feature flag in the underlying
-            <c>org.xml.sax.XMLReader</c> implementation.</summary>
+        <param name="name">The name of the feature to retrieve.</param>
+        <summary>Returns the value of the named feature for this factory.</summary>
         <returns>The current value of the feature.</returns>
         <remarks>
-          <para>Returns the value of a feature flag in the underlying
-            implementation of org.xml.sax.XMLReader.</para>
+          <para>The default Android factory reads its own feature settings, not the settings of an XML reader. For names that start with <c>http://xml.org/sax/features/</c>, it returns <see langword="true" /> only when the feature has been set to <see langword="true" />. Other names are not recognized. A returned value does not mean that an XML reader supports the feature.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/javax/xml/parsers/SAXParserFactory#getFeature(java.lang.String)" title="Reference documentation">Java documentation for <code>javax.xml.parsers.SAXParserFactory.getFeature(java.lang.String)</code>.</a>
@@ -145,9 +143,9 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Javax.Xml.Parsers.ParserConfigurationException">if a parser cannot be created which satisfies the requested configuration.</exception>
-        <exception cref="T:Org.Xml.Sax.SAXNotRecognizedException">When the underlying XMLReader does not recognize the feature name.</exception>
-        <exception cref="T:Org.Xml.Sax.SAXNotSupportedException">When the underlying XMLReader recognizes the feature name but does not support the feature.</exception>
-        <exception cref="T:Java.Lang.NullPointerException">If the <c>name</c> parameter is null.</exception>
+        <exception cref="T:Org.Xml.Sax.SAXNotRecognizedException">When the factory does not recognize the feature name.</exception>
+        <exception cref="T:Org.Xml.Sax.SAXNotSupportedException">When the factory recognizes the feature name but cannot report its value.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">If <paramref name="name" /> is <see langword="null" /> in the default Android factory.</exception>
         <altmember cref="M:Org.Xml.Sax.IXMLReader.GetFeature(System.String)" />
       </Docs>
     </Member>
@@ -317,7 +315,7 @@
       </Parameters>
       <Docs>
         <param name="factoryClassName">The fully qualified name of the factory implementation class.</param>
-        <param name="classLoader">The class loader to use to load the factory class. If <c>null</c>, the current thread's context class loader is used to load the factory class.</param>
+        <param name="classLoader">The class loader used to load the factory class. If <see langword="null" />, the current thread's context class loader is used. If that is also <see langword="null" />, Android loads the class with <c>Class.forName</c>.</param>
         <summary>Returns an instance of the named implementation of <c>SAXParserFactory</c>.</summary>
         <returns>a new SAXParserFactory.</returns>
         <remarks>
@@ -451,7 +449,7 @@
             property in conjunction with a non-null <c>Schema</c> object.
             Such configuration will cause a <c>SAXException</c>
             exception when those properties are set on a <c>SAXParser</c>.</para>
-          <para>&lt;h4&gt;Note for implementors&lt;/h4&gt;</para>
+          <para><b>Note for implementors</b></para>
           <para>A parser must be able to work with any <c>Schema</c>
             implementation. However, parsers and schemas are allowed
             to use implementation-specific custom mechanisms

@@ -52,20 +52,20 @@
             be overridden by clients that want to perform post binding setup.</para>
       <para>An accessibility service stops either when the user turns it off in device settings or when
             it calls <see cref="M:Android.AccessibilityServices.AccessibilityService.DisableSelf" />.</para>
-      <para>&lt;h3&gt;Declaration&lt;/h3&gt;</para>
+      <para><b>Declaration</b></para>
       <para>An accessibility service is declared as any other service in an AndroidManifest.xml, but it
-            must do two things:
-            &lt;ul&gt;
-                &lt;li&gt;
-                    Specify that it handles the "android.accessibilityservice.AccessibilityService"
-                    <c>android.content.Intent</c>.
-                &lt;/li&gt;
-                &lt;li&gt;
-                    Request the <see cref="F:Android.Manifest.Permission.BindAccessibilityService" /> permission to
-                    ensure that only the system can bind to it.
-                &lt;/li&gt;
-            &lt;/ul&gt;
-            If either of these items is missing, the system will ignore the accessibility service.
+            must do two things:</para>
+      <list type="bullet">
+        <item>
+          <description>Specify that it handles the "android.accessibilityservice.AccessibilityService"
+                    <c>android.content.Intent</c>.</description>
+        </item>
+        <item>
+          <description>Request the <see cref="F:Android.Manifest.Permission.BindAccessibilityService" /> permission to
+                    ensure that only the system can bind to it.</description>
+        </item>
+      </list>
+      <para>If either of these items is missing, the system will ignore the accessibility service.
             Following is an example declaration:</para>
       <code lang="text/java">&lt;service android:name=".MyAccessibilityService"
                     android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"&gt;
@@ -74,7 +74,7 @@
                 &lt;/intent-filter&gt;
                 . . .
             &lt;/service&gt;</code>
-      <para>&lt;h3&gt;Configuration&lt;/h3&gt;</para>
+      <para><b>Configuration</b></para>
       <para>An accessibility service can be configured to receive specific types of accessibility events,
             listen only to specific packages, get events from each type only once in a given time frame,
             retrieve window content, specify a settings activity, etc.</para>
@@ -120,7 +120,7 @@
             a subset of the event types, and thus be unaware when the node hierarchy has changed. It is also
             possible for a node to contain outdated information because the window content may change at any
             time.</para>
-      <para>&lt;h3&gt;Drawing Accessibility Overlays&lt;/h3&gt;</para>
+      <para><b>Drawing Accessibility Overlays</b></para>
       <para>Accessibility services can draw overlays on top of existing screen contents.
             Accessibility overlays can be used to visually highlight items on the screen
             e.g. indicate the current item with accessibility focus.
@@ -140,47 +140,103 @@
             to know the bounds of that element in window coordinates. To find the bounds in window
             coordinates of an element, find the corresponding <c>AccessibilityNodeInfo</c> as discussed
             above and call <see cref="M:Android.Views.Accessibility.AccessibilityNodeInfo.GetBoundsInWindow(Android.Graphics.Rect)" />.</para>
-      <para>&lt;h3&gt;Notification strategy&lt;/h3&gt;</para>
+      <para><b>Notification strategy</b></para>
       <para>All accessibility services are notified of all events they have requested, regardless of their
             feedback type.</para>
       <para><b>Note:</b> The event notification timeout is useful to avoid propagating
             events to the client too frequently since this is accomplished via an expensive
             interprocess call. One can think of the timeout as a criterion to determine when
             event generation has settled down.</para>
-      <para>&lt;h3&gt;Event types&lt;/h3&gt;
-            &lt;ul&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewClicked" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewLongClicked" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewFocused" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewSelected" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewTextChanged" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.WindowStateChanged" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.NotificationStateChanged" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.TouchExplorationGestureStart" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.TouchExplorationGestureEnd" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewHoverEnter" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewHoverExit" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewScrolled" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewTextSelectionChanged" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.WindowContentChanged" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.Announcement" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.GestureDetectionStart" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.GestureDetectionEnd" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.TouchInteractionStart" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.TouchInteractionEnd" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewAccessibilityFocused" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.WindowsChanged" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Views.Accessibility.EventTypes.ViewAccessibilityFocusCleared" />&lt;/li&gt;
-            &lt;/ul&gt;
-            &lt;h3&gt;Feedback types&lt;/h3&gt;
-            &lt;ul&gt;
-            &lt;li&gt;<see cref="F:Android.AccessibilityServices.FeedbackFlags.Audible" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.AccessibilityServices.FeedbackFlags.Haptic" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.AccessibilityServices.FeedbackFlags.Spoken" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.AccessibilityServices.FeedbackFlags.Visual" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.AccessibilityServices.FeedbackFlags.Generic" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.AccessibilityServices.FeedbackFlags.Braille" />&lt;/li&gt;
-            &lt;/ul&gt;</para>
+      <para><b>Event types</b></para>
+      <list type="bullet">
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.ViewClicked" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.ViewLongClicked" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.ViewFocused" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.ViewSelected" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.ViewTextChanged" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.WindowStateChanged" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.NotificationStateChanged" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.TouchExplorationGestureStart" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.TouchExplorationGestureEnd" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.ViewHoverEnter" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.ViewHoverExit" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.ViewScrolled" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.ViewTextSelectionChanged" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.WindowContentChanged" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.Announcement" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.GestureDetectionStart" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.GestureDetectionEnd" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.TouchInteractionStart" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.TouchInteractionEnd" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.ViewAccessibilityFocused" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.WindowsChanged" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.Views.Accessibility.EventTypes.ViewAccessibilityFocusCleared" /></description>
+        </item>
+      </list>
+      <para><b>Feedback types</b></para>
+      <list type="bullet">
+        <item>
+          <description><see cref="F:Android.AccessibilityServices.FeedbackFlags.Audible" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.AccessibilityServices.FeedbackFlags.Haptic" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.AccessibilityServices.FeedbackFlags.Spoken" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.AccessibilityServices.FeedbackFlags.Visual" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.AccessibilityServices.FeedbackFlags.Generic" /></description>
+        </item>
+        <item>
+          <description><see cref="F:Android.AccessibilityServices.FeedbackFlags.Braille" /></description>
+        </item>
+      </list>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/accessibilityservice/AccessibilityService" title="Reference documentation">Java documentation for <code>android.accessibilityservice.AccessibilityService</code>.</a>

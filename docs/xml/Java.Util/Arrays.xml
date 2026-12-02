@@ -116,13 +116,15 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="a">the array by which the list will be backed</param>
-        <summary>Returns a fixed-size list backed by the specified array.</summary>
-        <returns>a list view of the specified array</returns>
+        <param name="a">the managed array whose elements are copied to the Java array that backs the list</param>
+        <summary>Returns a fixed-size list backed by a Java copy of the specified array.</summary>
+        <returns>a fixed-size list backed by a Java copy of the specified array</returns>
         <remarks>
-          <para>Returns a fixed-size list backed by the specified array. Changes made to
-            the array will be visible in the returned list, and changes made to the
-            list will be visible in the array. The returned list is
+          <para>Returns a fixed-size list backed by a Java copy of the specified array.
+            In .NET, the elements of <paramref name="a" /> are copied to a Java array when this
+            method is called. Replacing an array element after the call does not update
+            the returned list, and replacing a list item does not update the array.
+            The element objects themselves are shared, not copied. The returned list is
             <c>Serializable</c> and implements <c>RandomAccess</c>.</para>
           <para>The returned list implements the optional <c>Collection</c> methods, except
             those that would change the size of the returned list. Those methods leave
@@ -2192,8 +2194,8 @@
           <para>The comparison is consistent with
             <c>#equals(Object[], int, int, Object[], int, int) equals</c>, more
             specifically the following holds for arrays <c>a</c> and <c>b</c> with
-            specified ranges [<c>aFromIndex</c>, <c>atoIndex</c>) and
-            [<c>bFromIndex</c>, <c>btoIndex</c>) respectively:</para>
+            specified ranges [<c>aFromIndex</c>, <c>aToIndex</c>) and
+            [<c>bFromIndex</c>, <c>bToIndex</c>) respectively:</para>
           <code lang="text/java">{@code
                 Arrays.equals(a, aFromIndex, aToIndex, b, bFromIndex, bToIndex) ==
                     (Arrays.compare(a, aFromIndex, aToIndex, b, bFromIndex, bToIndex) == 0)
@@ -4809,15 +4811,25 @@
             number of elements and all corresponding pairs of elements in the two
             arrays are deeply equal.</para>
           <para>Two possibly <c>null</c> elements <c>e1</c> and <c>e2</c> are
-            deeply equal if any of the following conditions hold:
-            &lt;ul&gt;
-               &lt;li&gt; <c>e1</c> and <c>e2</c> are both arrays of object reference
-                    types, and <c>Arrays.deepEquals(e1, e2) would return true</c>&lt;li&gt; <c>e1</c> and <c>e2</c> are arrays of the same primitive
+            deeply equal if any of the following conditions hold:</para>
+          <list type="bullet">
+            <item>
+              <description><c>e1</c> and <c>e2</c> are both arrays of object reference
+                    types, and <c>Arrays.deepEquals(e1, e2) would return true</c></description>
+            </item>
+            <item>
+              <description><c>e1</c> and <c>e2</c> are arrays of the same primitive
                     type, and the appropriate overloading of
-                    <c>Arrays.equals(e1, e2)</c> would return true.
-               &lt;li&gt; <c>e1 == e2</c>&lt;li&gt; <c>e1.equals(e2)</c> would return true.
-            &lt;/ul&gt;
-            Note that this definition permits <c>null</c> elements at any depth.</para>
+                    <c>Arrays.equals(e1, e2)</c> would return true.</description>
+            </item>
+            <item>
+              <description><c>e1 == e2</c></description>
+            </item>
+            <item>
+              <description><c>e1.equals(e2)</c> would return true.</description>
+            </item>
+          </list>
+          <para>Note that this definition permits <c>null</c> elements at any depth.</para>
           <para>If either of the specified arrays contain themselves as elements
             either directly or indirectly through one or more levels of arrays,
             the behavior of this method is undefined.</para>
@@ -8587,8 +8599,8 @@
             larger range.
             Otherwise, there is no mismatch.</para>
           <para>Two non-<c>null</c> arrays, <c>a</c> and <c>b</c> with specified
-            ranges [<c>aFromIndex</c>, <c>atoIndex</c>) and
-            [<c>bFromIndex</c>, <c>btoIndex</c>) respectively, share a common
+            ranges [<c>aFromIndex</c>, <c>aToIndex</c>) and
+            [<c>bFromIndex</c>, <c>bToIndex</c>) respectively, share a common
             prefix of length <c>pl</c> if the following expression is true:</para>
           <code lang="text/java">{@code
                 pl &gt;= 0 &amp;&amp;
@@ -8599,13 +8611,13 @@
           <para>Note that a common prefix length of <c>0</c> indicates that the first
             elements from each array mismatch.</para>
           <para>Two non-<c>null</c> arrays, <c>a</c> and <c>b</c> with specified
-            ranges [<c>aFromIndex</c>, <c>atoIndex</c>) and
-            [<c>bFromIndex</c>, <c>btoIndex</c>) respectively, share a proper
+            ranges [<c>aFromIndex</c>, <c>aToIndex</c>) and
+            [<c>bFromIndex</c>, <c>bToIndex</c>) respectively, share a proper
             prefix if the following expression is true:</para>
           <code lang="text/java">{@code
                 (aToIndex - aFromIndex) != (bToIndex - bFromIndex) &amp;&amp;
-                Arrays.equals(a, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
-                              b, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
+                Arrays.equals(a, aFromIndex, aFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
+                              b, bFromIndex, bFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
             }</code>
           <para>Added in 9.</para>
           <para>
@@ -8700,8 +8712,8 @@
             prefix if the following expression is true:</para>
           <code lang="text/java">{@code
                 (aToIndex - aFromIndex) != (bToIndex - bFromIndex) &amp;&amp;
-                Arrays.equals(a, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
-                              b, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
+                Arrays.equals(a, aFromIndex, aFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
+                              b, bFromIndex, bFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
             }</code>
           <para>Added in 9.</para>
           <para>
@@ -8800,8 +8812,8 @@
             prefix if the following expression is true:</para>
           <code lang="text/java">{@code
                 (aToIndex - aFromIndex) != (bToIndex - bFromIndex) &amp;&amp;
-                Arrays.equals(a, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
-                              b, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
+                Arrays.equals(a, aFromIndex, aFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
+                              b, bFromIndex, bFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
             }</code>
           <para>Added in 9.</para>
           <para>
@@ -8896,8 +8908,8 @@
             prefix if the following expression is true:</para>
           <code lang="text/java">{@code
                 (aToIndex - aFromIndex) != (bToIndex - bFromIndex) &amp;&amp;
-                Arrays.equals(a, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
-                              b, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
+                Arrays.equals(a, aFromIndex, aFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
+                              b, bFromIndex, bFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
             }</code>
           <para>Added in 9.</para>
           <para>
@@ -8992,8 +9004,8 @@
             prefix if the following expression is true:</para>
           <code lang="text/java">{@code
                 (aToIndex - aFromIndex) != (bToIndex - bFromIndex) &amp;&amp;
-                Arrays.equals(a, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
-                              b, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
+                Arrays.equals(a, aFromIndex, aFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
+                              b, bFromIndex, bFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
             }</code>
           <para>Added in 9.</para>
           <para>
@@ -9088,8 +9100,8 @@
             prefix if the following expression is true:</para>
           <code lang="text/java">{@code
                 (aToIndex - aFromIndex) != (bToIndex - bFromIndex) &amp;&amp;
-                Arrays.equals(a, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
-                              b, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
+                Arrays.equals(a, aFromIndex, aFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
+                              b, bFromIndex, bFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
             }</code>
           <para>Added in 9.</para>
           <para>
@@ -9184,8 +9196,8 @@
             prefix if the following expression is true:</para>
           <code lang="text/java">{@code
                 (aToIndex - aFromIndex) != (bToIndex - bFromIndex) &amp;&amp;
-                Arrays.equals(a, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
-                              b, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
+                Arrays.equals(a, aFromIndex, aFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
+                              b, bFromIndex, bFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
             }</code>
           <para>Added in 9.</para>
           <para>
@@ -9280,8 +9292,8 @@
             prefix if the following expression is true:</para>
           <code lang="text/java">{@code
                 (aToIndex - aFromIndex) != (bToIndex - bFromIndex) &amp;&amp;
-                Arrays.equals(a, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
-                              b, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
+                Arrays.equals(a, aFromIndex, aFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
+                              b, bFromIndex, bFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
             }</code>
           <para>Added in 9.</para>
           <para>
@@ -9376,8 +9388,8 @@
             prefix if the following expression is true:</para>
           <code lang="text/java">{@code
                 (aToIndex - aFromIndex) != (bToIndex - bFromIndex) &amp;&amp;
-                Arrays.equals(a, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
-                              b, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
+                Arrays.equals(a, aFromIndex, aFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
+                              b, bFromIndex, bFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex))
             }</code>
           <para>Added in 9.</para>
           <para>
@@ -9461,8 +9473,8 @@
             larger range.
             Otherwise, there is no mismatch.</para>
           <para>Two non-<c>null</c> arrays, <c>a</c> and <c>b</c> with specified
-            ranges [<c>aFromIndex</c>, <c>atoIndex</c>) and
-            [<c>bFromIndex</c>, <c>btoIndex</c>) respectively, share a common
+            ranges [<c>aFromIndex</c>, <c>aToIndex</c>) and
+            [<c>bFromIndex</c>, <c>bToIndex</c>) respectively, share a common
             prefix of length <c>pl</c> if the following expression is true:</para>
           <code lang="text/java">{@code
                 pl &gt;= 0 &amp;&amp;
@@ -9473,13 +9485,13 @@
           <para>Note that a common prefix length of <c>0</c> indicates that the first
             elements from each array mismatch.</para>
           <para>Two non-<c>null</c> arrays, <c>a</c> and <c>b</c> with specified
-            ranges [<c>aFromIndex</c>, <c>atoIndex</c>) and
-            [<c>bFromIndex</c>, <c>btoIndex</c>) respectively, share a proper
+            ranges [<c>aFromIndex</c>, <c>aToIndex</c>) and
+            [<c>bFromIndex</c>, <c>bToIndex</c>) respectively, share a proper
             prefix if the following expression is true:</para>
           <code lang="text/java">{@code
                 (aToIndex - aFromIndex) != (bToIndex - bFromIndex) &amp;&amp;
-                Arrays.equals(a, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
-                              b, 0, Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
+                Arrays.equals(a, aFromIndex, aFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
+                              b, bFromIndex, bFromIndex + Math.min(aToIndex - aFromIndex, bToIndex - bFromIndex),
                               cmp)
             }</code>
           <para>Added in 9.</para>

@@ -45,12 +45,12 @@
       <para>A text editor might for instance store each paragraph into its own RenderNode.
             Thus when the user inserts or removes characters, only the display list of the
             affected paragraph needs to be recorded again.</para>
-      <para>&lt;h3&gt;Hardware acceleration&lt;/h3&gt;</para>
+      <para><b>Hardware acceleration</b></para>
       <para>RenderNodes can be drawn using a <c>RecordingCanvas</c>. They are not
             supported in software. Always make sure that the <c>android.graphics.Canvas</c>
             you are using to render a display list is hardware accelerated using
             <c>android.graphics.Canvas#isHardwareAccelerated()</c>.</para>
-      <para>&lt;h3&gt;Creating a RenderNode&lt;/h3&gt;</para>
+      <para><b>Creating a RenderNode</b></para>
       <code lang="text/java">RenderNode renderNode = new RenderNode("myRenderNode");
                 renderNode.setPosition(0, 0, 50, 50); // Set the size to 50x50
                 RecordingCanvas canvas = renderNode.beginRecording();
@@ -60,7 +60,7 @@
                 } finally {
                     renderNode.endRecording();
                 }</code>
-      <para>&lt;h3&gt;Drawing a RenderNode in a View&lt;/h3&gt;</para>
+      <para><b>Drawing a RenderNode in a View</b></para>
       <code lang="text/java">protected void onDraw(Canvas canvas) {
                     if (canvas.isHardwareAccelerated()) {
                         // Check that the RenderNode has a display list, re-recording it if it does not.
@@ -71,13 +71,13 @@
                         canvas.drawRenderNode(myRenderNode);
                     }
                 }</code>
-      <para>&lt;h3&gt;Releasing resources&lt;/h3&gt;</para>
+      <para><b>Releasing resources</b></para>
       <para>This step is not mandatory but recommended if you want to release resources
             held by a display list as soon as possible. Most significantly any bitmaps it may contain.</para>
       <code lang="text/java">// Discards the display list content allowing for any held resources to be released.
                 // After calling this
                 renderNode.discardDisplayList();</code>
-      <para>&lt;h3&gt;Properties&lt;/h3&gt;</para>
+      <para><b>Properties</b></para>
       <para>In addition, a RenderNode offers several properties, such as
             <c>#setScaleX(float)</c> or <c>#setTranslationX(float)</c>, that can be used to affect all
             the drawing commands recorded within. For instance, these properties can be used
@@ -135,12 +135,12 @@
       <para>is equivalent to:</para>
       <code lang="text/java">renderNode.setScaleX(100);
                 renderNode.setTranslationX(100);</code>
-      <para>&lt;h3&gt;Threading&lt;/h3&gt;</para>
+      <para><b>Threading</b></para>
       <para>RenderNode may be created and used on any thread but they are not thread-safe. Only
             a single thread may interact with a RenderNode at any given time. It is critical
             that the RenderNode is only used on the same thread it is drawn with. For example when using
             RenderNode with a custom View, then that RenderNode must only be used from the UI thread.</para>
-      <para>&lt;h3&gt;When to re-render&lt;/h3&gt;</para>
+      <para><b>When to re-render</b></para>
       <para>Many of the RenderNode mutation methods, such as <c>#setTranslationX(float)</c>, return
             a boolean indicating if the value actually changed or not. This is useful in detecting
             if a new frame should be rendered or not. A typical usage would look like:</para>
@@ -158,8 +158,7 @@
             then simply invalidating that View works. If instead the RenderNode is being drawn to a Canvas
             directly such as with <c>Surface#lockHardwareCanvas()</c> then a new frame needs to be drawn
             by calling <c>Surface#lockHardwareCanvas()</c>, re-drawing the root RenderNode or whatever
-            top-level content is desired, and finally calling <c>Surface#unlockCanvasAndPost(Canvas)</c>.
-            &lt;/p&gt;</para>
+            top-level content is desired, and finally calling <c>Surface#unlockCanvasAndPost(Canvas)</c>.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/RenderNode" title="Reference documentation">Java documentation for <code>android.graphics.RenderNode</code>.</a>
@@ -3123,10 +3122,10 @@
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Gets the Java class used for virtual method dispatch.</summary>
+        <summary>Gets the Java class handle for this binding type.</summary>
         <value>A JNI reference to the Java class for this binding type.</value>
         <remarks>
-          <para>The runtime uses this class reference to dispatch calls to the Java implementation.</para>
+          <para>The runtime uses this class reference only to make non-virtual JNI calls.</para>
         </remarks>
       </Docs>
     </Member>
@@ -3157,7 +3156,7 @@
         <summary>Gets the managed type that declares this Java binding.</summary>
         <value>The managed type associated with the JNI member metadata.</value>
         <remarks>
-          <para>The runtime uses this type to preserve virtual method dispatch for the binding.</para>
+          <para>When a bound virtual method is called, the runtime compares this type with the runtime type of the instance. If the types are the same, the runtime makes a virtual JNI call. If they are different, it makes a non-virtual JNI call.</para>
         </remarks>
       </Docs>
     </Member>

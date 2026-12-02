@@ -89,45 +89,58 @@
       <para>Once created, a task is executed very simply:</para>
       <code lang="text/java">new DownloadFilesTask().execute(url1, url2, url3);
             </code>
-      <para>&lt;h2&gt;AsyncTask's generic types&lt;/h2&gt;</para>
+      <para><b>AsyncTask's generic types</b></para>
       <para>The three types used by an asynchronous task are the following:</para>
-      <para>&lt;ol&gt;
-                &lt;li&gt;<c>Params</c>, the type of the parameters sent to the task upon
-                execution.&lt;/li&gt;
-                &lt;li&gt;<c>Progress</c>, the type of the progress units published during
-                the background computation.&lt;/li&gt;
-                &lt;li&gt;<c>Result</c>, the type of the result of the background
-                computation.&lt;/li&gt;
-            &lt;/ol&gt;</para>
+      <list type="number">
+        <item>
+          <description><c>Params</c>, the type of the parameters sent to the task upon
+                execution.</description>
+        </item>
+        <item>
+          <description><c>Progress</c>, the type of the progress units published during
+                the background computation.</description>
+        </item>
+        <item>
+          <description><c>Result</c>, the type of the result of the background
+                computation.</description>
+        </item>
+      </list>
       <para>Not all types are always used by an asynchronous task. To mark a type as unused,
             simply use the type <c>Void</c>:</para>
       <code lang="text/java">private class MyTask extends AsyncTask&amp;lt;Void, Void, Void&amp;gt; { ... }
             </code>
-      <para>&lt;h2&gt;The 4 steps&lt;/h2&gt;</para>
+      <para><b>The 4 steps</b></para>
       <para>When an asynchronous task is executed, the task goes through 4 steps:</para>
-      <para>&lt;ol&gt;
-                &lt;li&gt;<c>#onPreExecute()</c>, invoked on the UI thread before the task
+      <list type="number">
+        <item>
+          <description><c>#onPreExecute()</c>, invoked on the UI thread before the task
                 is executed. This step is normally used to setup the task, for instance by
-                showing a progress bar in the user interface.&lt;/li&gt;
-                &lt;li&gt;<c>#doInBackground</c>, invoked on the background thread
+                showing a progress bar in the user interface.</description>
+        </item>
+        <item>
+          <description><c>#doInBackground</c>, invoked on the background thread
                 immediately after <c>#onPreExecute()</c> finishes executing. This step is used
                 to perform background computation that can take a long time. The parameters
                 of the asynchronous task are passed to this step. The result of the computation must
                 be returned by this step and will be passed back to the last step. This step
                 can also use <c>#publishProgress</c> to publish one or more units
                 of progress. These values are published on the UI thread, in the
-                <c>#onProgressUpdate</c> step.&lt;/li&gt;
-                &lt;li&gt;<c>#onProgressUpdate</c>, invoked on the UI thread after a
+                <c>#onProgressUpdate</c> step.</description>
+        </item>
+        <item>
+          <description><c>#onProgressUpdate</c>, invoked on the UI thread after a
                 call to <c>#publishProgress</c>. The timing of the execution is
                 undefined. This method is used to display any form of progress in the user
                 interface while the background computation is still executing. For instance,
-                it can be used to animate a progress bar or show logs in a text field.&lt;/li&gt;
-                &lt;li&gt;<c>#onPostExecute</c>, invoked on the UI thread after the background
+                it can be used to animate a progress bar or show logs in a text field.</description>
+        </item>
+        <item>
+          <description><c>#onPostExecute</c>, invoked on the UI thread after the background
                 computation finishes. The result of the background computation is passed to
-                this step as a parameter.&lt;/li&gt;
-            &lt;/ol&gt;
-            
-            &lt;h2&gt;Cancelling a task&lt;/h2&gt;</para>
+                this step as a parameter.</description>
+        </item>
+      </list>
+      <para><b>Cancelling a task</b></para>
       <para>A task can be cancelled at any time by invoking <c>#cancel(boolean)</c>. Invoking
             this method will cause subsequent calls to <c>#isCancelled()</c> to return true.
             After invoking this method, <c>#onCancelled(Object)</c>, instead of
@@ -135,40 +148,56 @@
             returns. To ensure that a task is cancelled as quickly as possible, you should always
             check the return value of <c>#isCancelled()</c> periodically from
             <c>#doInBackground(Object[])</c>, if possible (inside a loop for instance.)</para>
-      <para>&lt;h2&gt;Threading rules&lt;/h2&gt;</para>
+      <para><b>Threading rules</b></para>
       <para>There are a few threading rules that must be followed for this class to
             work properly:</para>
-      <para>&lt;ul&gt;
-                &lt;li&gt;The AsyncTask class must be loaded on the UI thread. This is done
-                automatically as of <c>android.os.Build.VERSION_CODES#JELLY_BEAN</c>.&lt;/li&gt;
-                &lt;li&gt;The task instance must be created on the UI thread.&lt;/li&gt;
-                &lt;li&gt;<c>#execute</c> must be invoked on the UI thread.&lt;/li&gt;
-                &lt;li&gt;Do not call <c>#onPreExecute()</c>, <c>#onPostExecute</c>,
-                <c>#doInBackground</c>, <c>#onProgressUpdate</c> manually.&lt;/li&gt;
-                &lt;li&gt;The task can be executed only once (an exception will be thrown if
-                a second execution is attempted.)&lt;/li&gt;
-            &lt;/ul&gt;
-            
-            &lt;h2&gt;Memory observability&lt;/h2&gt;</para>
+      <list type="bullet">
+        <item>
+          <description>The AsyncTask class must be loaded on the UI thread. This is done
+                automatically as of <c>android.os.Build.VERSION_CODES#JELLY_BEAN</c>.</description>
+        </item>
+        <item>
+          <description>The task instance must be created on the UI thread.</description>
+        </item>
+        <item>
+          <description><c>#execute</c> must be invoked on the UI thread.</description>
+        </item>
+        <item>
+          <description>Do not call <c>#onPreExecute()</c>, <c>#onPostExecute</c>,
+                <c>#doInBackground</c>, <c>#onProgressUpdate</c> manually.</description>
+        </item>
+        <item>
+          <description>The task can be executed only once (an exception will be thrown if
+                a second execution is attempted.)</description>
+        </item>
+      </list>
+      <para><b>Memory observability</b></para>
       <para>AsyncTask guarantees that all callback calls are synchronized to ensure the following
             without explicit synchronizations.</para>
-      <para>&lt;ul&gt;
-                &lt;li&gt;The memory effects of <c>#onPreExecute</c>, and anything else
+      <list type="bullet">
+        <item>
+          <description>The memory effects of <c>#onPreExecute</c>, and anything else
                 executed before the call to <c>#execute</c>, including the construction
-                of the AsyncTask object, are visible to <c>#doInBackground</c>.
-                &lt;li&gt;The memory effects of <c>#doInBackground</c> are visible to
-                <c>#onPostExecute</c>.
-                &lt;li&gt;Any memory effects of <c>#doInBackground</c> preceding a call
+                of the AsyncTask object, are visible to <c>#doInBackground</c>.</description>
+        </item>
+        <item>
+          <description>The memory effects of <c>#doInBackground</c> are visible to
+                <c>#onPostExecute</c>.</description>
+        </item>
+        <item>
+          <description>Any memory effects of <c>#doInBackground</c> preceding a call
                 to <c>#publishProgress</c> are visible to the corresponding
                 <c>#onProgressUpdate</c> call. (But <c>#doInBackground</c> continues to
                 run, and care needs to be taken that later updates in <c>#doInBackground</c>
-                do not interfere with an in-progress <c>#onProgressUpdate</c> call.)
-                &lt;li&gt;Any memory effects preceding a call to <c>#cancel</c> are visible
+                do not interfere with an in-progress <c>#onProgressUpdate</c> call.)</description>
+        </item>
+        <item>
+          <description>Any memory effects preceding a call to <c>#cancel</c> are visible
                 after a call to <c>#isCancelled</c> that returns true as a result, or
-                during and after a resulting call to <c>#onCancelled</c>.
-            &lt;/ul&gt;
-            
-            &lt;h2&gt;Order of execution&lt;/h2&gt;</para>
+                during and after a resulting call to <c>#onCancelled</c>.</description>
+        </item>
+      </list>
+      <para><b>Order of execution</b></para>
       <para>When first introduced, AsyncTasks were executed serially on a single background
             thread. Starting with <c>android.os.Build.VERSION_CODES#DONUT</c>, this was changed
             to a pool of threads allowing multiple tasks to operate in parallel. Starting with

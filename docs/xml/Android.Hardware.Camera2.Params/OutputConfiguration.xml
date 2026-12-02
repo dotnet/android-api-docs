@@ -50,22 +50,24 @@
             configuration for creating capture session.</para>
       <para>There are several ways to instantiate, modify and use OutputConfigurations. The most common
             and recommended usage patterns are summarized in the following list:</para>
-      <para>&lt;ul&gt;
-            &lt;li&gt;Passing a <c>Surface</c> to the constructor and using the OutputConfiguration instance as
+      <list type="bullet">
+        <item>
+          <description>Passing a <c>Surface</c> to the constructor and using the OutputConfiguration instance as
             argument to <c>CameraDevice#createCaptureSessionByOutputConfigurations</c>. This is the most
-            frequent usage and clients should consider it first before other more complicated alternatives.
-            &lt;/li&gt;
-
-            &lt;li&gt;Passing only a surface source class as an argument to the constructor. This is usually
+            frequent usage and clients should consider it first before other more complicated alternatives.</description>
+        </item>
+        <item>
+          <description>Passing only a surface source class as an argument to the constructor. This is usually
             followed by a call to create a capture session
             (see <c>CameraDevice#createCaptureSessionByOutputConfigurations</c> and a <c>Surface</c> add
             call <c>#addSurface</c> with a valid <c>Surface</c>. The sequence completes with
             <c>CameraCaptureSession#finalizeOutputConfigurations</c>. This is the deferred usage case which
             aims to enhance performance by allowing the resource-intensive capture session create call to
             execute in parallel with any <c>Surface</c> initialization, such as waiting for a
-            <c>android.view.SurfaceView</c> to be ready as part of the UI initialization.&lt;/li&gt;
-
-            &lt;li&gt;The third and most complex usage pattern involves surface sharing. Once instantiated an
+            <c>android.view.SurfaceView</c> to be ready as part of the UI initialization.</description>
+        </item>
+        <item>
+          <description>The third and most complex usage pattern involves surface sharing. Once instantiated an
             OutputConfiguration can be enabled for surface sharing via <c>#enableSurfaceSharing</c>. This
             must be done before creating a new capture session and enables calls to
             <c>CameraCaptureSession#updateOutputConfiguration</c>. An OutputConfiguration with enabled
@@ -78,21 +80,23 @@
             <c>CameraCaptureSession#updateOutputConfiguration</c>). A trade-off exists between additional
             complexity and flexibility. If exercised correctly surface sharing can switch between different
             output surfaces without interrupting any ongoing repeating capture requests. This saves time and
-            can significantly improve the user experience.&lt;/li&gt;
-
-            &lt;li&gt;Surface sharing can be used in combination with deferred surfaces. The rules from both cases
+            can significantly improve the user experience.</description>
+        </item>
+        <item>
+          <description>Surface sharing can be used in combination with deferred surfaces. The rules from both cases
             are combined and clients must call <c>#enableSurfaceSharing</c> before creating a capture
             session. Attach and/or remove output surfaces via  <c>#addSurface</c>/<c>#removeSurface</c> and
             finalize the configuration using <c>CameraCaptureSession#finalizeOutputConfigurations</c>.
             <c>CameraCaptureSession#updateOutputConfiguration</c> can be called after the configuration
-            finalize method returns without exceptions.&lt;/li&gt;
-
-            &lt;li&gt;If the camera device supports multi-resolution output streams, <c>CameraCharacteristics#SCALER_MULTI_RESOLUTION_STREAM_CONFIGURATION_MAP</c> will contain the
+            finalize method returns without exceptions.</description>
+        </item>
+        <item>
+          <description>If the camera device supports multi-resolution output streams, <c>CameraCharacteristics#SCALER_MULTI_RESOLUTION_STREAM_CONFIGURATION_MAP</c> will contain the
             formats and their corresponding stream info. The application can use an OutputConfiguration
             created with the multi-resolution stream info queried from <c>MultiResolutionStreamConfigurationMap#getOutputInfo</c> and
-            <c>android.hardware.camera2.MultiResolutionImageReader</c> to capture variable size images.
-
-            &lt;/ul&gt;</para>
+            <c>android.hardware.camera2.MultiResolutionImageReader</c> to capture variable size images.</description>
+        </item>
+      </list>
       <para>As of <c>android.os.Build.VERSION_CODES#P Android P</c>, all formats except
             <c>ImageFormat#JPEG</c> and <c>ImageFormat#RAW_PRIVATE</c> can be used for sharing, subject to
             device support. On prior API levels, only <c>ImageFormat#PRIVATE</c> format may be used.</para>
@@ -263,16 +267,20 @@
             <c>android.media.MediaCodec#createPersistentInputSurface</c>, or (4) from
             <c>android.media.MediaCodec</c> via <c>android.media.MediaCodec#createInputSurface</c> or
             <c>android.media.MediaCodec#createPersistentInputSurface</c>.</para>
-          <para>&lt;ul&gt;
-            &lt;li&gt;Surfaces for <c>android.view.SurfaceView</c> and <c>android.graphics.SurfaceTexture</c>
+          <list type="bullet">
+            <item>
+              <description>Surfaces for <c>android.view.SurfaceView</c> and <c>android.graphics.SurfaceTexture</c>
             can be deferred until after <c>CameraDevice#createCaptureSession</c>. In that case, the
             output Surface must be set via <c>#addSurface</c>, and the Surface configuration must be
             finalized via <c>CameraCaptureSession#finalizeOutputConfigurations</c> before submitting
-            a request with the Surface target.&lt;/li&gt;
-            &lt;li&gt;For all other target types, the output Surface must be set by <c>#addSurface</c>,
+            a request with the Surface target.</description>
+            </item>
+            <item>
+              <description>For all other target types, the output Surface must be set by <c>#addSurface</c>,
             and <c>CameraCaptureSession#finalizeOutputConfigurations</c> is not needed because the
-            OutputConfiguration used to create the session will contain the actual Surface.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+            OutputConfiguration used to create the session will contain the actual Surface.</description>
+            </item>
+          </list>
           <para>Before <c>android.os.Build.VERSION_CODES#VANILLA_ICE_CREAM Android V</c>, only <c>android.view.SurfaceView</c> and <c>android.graphics.SurfaceTexture</c> are supported. Both
             kind of outputs can be deferred until after <c>CameraDevice#createCaptureSessionByOutputConfigurations</c>.</para>
           <para>An OutputConfiguration object created by this constructor can be used for <c>android.hardware.camera2.CameraDevice.CameraDeviceSetup#isSessionConfigurationSupported</c>
@@ -667,18 +675,26 @@
             <c>CameraCaptureSession#updateOutputConfiguration</c>. If this function is called before
             session creation, <c>CameraCaptureSession#finalizeOutputConfigurations</c> doesn't need to
             be called.</para>
-          <para>If the OutputConfiguration was constructed by <c>OutputConfiguration#OutputConfiguration(Size, Class)</c>, the added surface must be obtained:
-            &lt;ul&gt;
-            &lt;li&gt;from <c>android.view.SurfaceView</c> by calling
-            <c>android.view.SurfaceHolder#getSurface</c>&lt;/li&gt;
-            &lt;li&gt;from <c>android.graphics.SurfaceTexture</c> by calling
-            <c>android.view.Surface#Surface(android.graphics.SurfaceTexture)</c>&lt;/li&gt;
-            &lt;li&gt;from <c>android.media.MediaRecorder</c> by calling
-            <c>android.media.MediaRecorder#getSurface</c> or <c>android.media.MediaCodec#createPersistentInputSurface</c>&lt;/li&gt;
-            &lt;li&gt;from <c>android.media.MediaCodec</c> by calling
+          <para>If the OutputConfiguration was constructed by <c>OutputConfiguration#OutputConfiguration(Size, Class)</c>, the added surface must be obtained:</para>
+          <list type="bullet">
+            <item>
+              <description>from <c>android.view.SurfaceView</c> by calling
+            <c>android.view.SurfaceHolder#getSurface</c></description>
+            </item>
+            <item>
+              <description>from <c>android.graphics.SurfaceTexture</c> by calling
+            <c>android.view.Surface#Surface(android.graphics.SurfaceTexture)</c></description>
+            </item>
+            <item>
+              <description>from <c>android.media.MediaRecorder</c> by calling
+            <c>android.media.MediaRecorder#getSurface</c> or <c>android.media.MediaCodec#createPersistentInputSurface</c></description>
+            </item>
+            <item>
+              <description>from <c>android.media.MediaCodec</c> by calling
             <c>android.media.MediaCodec#createInputSurface</c> or
-            <c>android.media.MediaCodec#createPersistentInputSurface()</c>&lt;/li&gt;
-            &lt;/ul&gt;</para>
+            <c>android.media.MediaCodec#createPersistentInputSurface()</c></description>
+            </item>
+          </list>
           <para>If the OutputConfiguration was constructed by <c>#OutputConfiguration(int, Size)</c>
             or its variants, the added surface must be obtained from <c>android.media.ImageReader</c>
             by calling <c>android.media.ImageReader#getSurface</c>.</para>
@@ -2228,7 +2244,7 @@
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Gets the Java class used for virtual method dispatch.</summary>
+        <summary>Gets the Java class handle for this binding type.</summary>
         <value>A JNI reference to the Java class for this binding type.</value>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>

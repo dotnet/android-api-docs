@@ -35,24 +35,26 @@
             the Secure Sockets Layer (SSL) or
             <see href="http://www.ietf.org/rfc/rfc2246.txt"> IETF RFC 2246 "Transport
             Layer Security" (TLS) </see> protocols, but is transport independent.</para>
-      <para>The secure communications modes include: &lt;UL&gt;
-            
-                 &lt;LI&gt; <i>Integrity Protection</i>.  SSL/TLS protects against
-                 modification of messages by an active wiretapper.
-            
-                 &lt;LI&gt; <i>Authentication</i>.  In most modes, SSL/TLS provides
+      <para>The secure communications modes include:</para>
+      <list type="bullet">
+        <item>
+          <description><i>Integrity Protection</i>.  SSL/TLS protects against
+                 modification of messages by an active wiretapper.</description>
+        </item>
+        <item>
+          <description><i>Authentication</i>.  In most modes, SSL/TLS provides
                  peer authentication.  Servers are usually authenticated, and
-                 clients may be authenticated as requested by servers.
-            
-                 &lt;LI&gt; <i>Confidentiality (Privacy Protection)</i>.  In most
+                 clients may be authenticated as requested by servers.</description>
+        </item>
+        <item>
+          <description><i>Confidentiality (Privacy Protection)</i>.  In most
                  modes, SSL/TLS encrypts data being sent between client and
                  server.  This protects the confidentiality of data, so that
                  passive wiretappers won't see sensitive data such as financial
-                 information or personal information of many kinds.
-            
-                 &lt;/UL&gt;
-            
-            These kinds of protection are specified by a "cipher suite", which
+                 information or personal information of many kinds.</description>
+        </item>
+      </list>
+      <para>These kinds of protection are specified by a "cipher suite", which
             is a combination of cryptographic algorithms used by a given SSL
             connection.  During the negotiation process, the two endpoints must
             agree on a cipher suite that is available in both environments.  If
@@ -109,30 +111,33 @@
             data" is taken to mean any data exchanged to establish and control a
             secure connection.  Handshake data includes the SSL/TLS messages
             "alert", "change_cipher_spec," and "handshake.")</para>
-      <para>There are five distinct phases to an <c>SSLEngine</c>.
-            
-            &lt;OL&gt;
-                &lt;li&gt; Creation - The <c>SSLEngine</c> has been created and
+      <para>There are five distinct phases to an <c>SSLEngine</c>.</para>
+      <list type="number">
+        <item>
+          <description>Creation - The <c>SSLEngine</c> has been created and
                 initialized, but has not yet been used.  During this phase, an
                 application may set any <c>SSLEngine</c>-specific settings
                 (enabled cipher suites, whether the <c>SSLEngine</c> should
                 handshake in client or server mode, and so on).  Once
                 handshaking has begun, though, any new settings (except
                 client/server mode, see below) will be used for
-                the next handshake.
-            
-                &lt;li&gt; Initial Handshake - The initial handshake is a procedure by
+                the next handshake.</description>
+        </item>
+        <item>
+          <description>Initial Handshake - The initial handshake is a procedure by
                 which the two peers exchange communication parameters until an
                 SSLSession is established.  Application data can not be sent during
-                this phase.
-            
-                &lt;li&gt; Application Data - Once the communication parameters have
+                this phase.</description>
+        </item>
+        <item>
+          <description>Application Data - Once the communication parameters have
                 been established and the handshake is complete, application data
                 may flow through the <c>SSLEngine</c>.  Outbound
                 application messages are encrypted and integrity protected,
-                and inbound messages reverse the process.
-            
-                &lt;li&gt;  Rehandshaking - Either side may request a renegotiation of
+                and inbound messages reverse the process.</description>
+        </item>
+        <item>
+          <description>Rehandshaking - Either side may request a renegotiation of
                 the session at any time during the Application Data phase.  New
                 handshaking data can be intermixed among the application data.
                 Before starting the rehandshake phase, the application may
@@ -141,16 +146,18 @@
                 but can not change between client/server modes.  As before, once
                 handshaking has begun, any new <c>SSLEngine</c>
                 configuration settings will not be used until the next
-                handshake.
-            
-                &lt;li&gt;  Closure - When the connection is no longer needed, the
+                handshake.</description>
+        </item>
+        <item>
+          <description>Closure - When the connection is no longer needed, the
                 application should close the <c>SSLEngine</c> and should
                 send/receive any remaining messages to the peer before
                 closing the underlying transport mechanism.  Once an engine is
                 closed, it is not reusable:  a new <c>SSLEngine</c> must
-                be created.
-            &lt;/OL&gt;
-            An <c>SSLEngine</c> is created by calling <c>SSLContext#createSSLEngine()</c> from an initialized
+                be created.</description>
+        </item>
+      </list>
+      <para>An <c>SSLEngine</c> is created by calling <c>SSLContext#createSSLEngine()</c> from an initialized
             <c>SSLContext</c>.  Any configuration
             parameters should be set before making the first call to
             <c>wrap()</c>, <c>unwrap()</c>, or
@@ -265,23 +272,24 @@
             was generated by a handshake message and not by an end-of-stream
             condition.</para>
       <para>There are two groups of cipher suites which you will need to know
-            about when managing cipher suites:
-            
-            &lt;UL&gt;
-                 &lt;LI&gt; <i>Supported</i> cipher suites:  all the suites which are
+            about when managing cipher suites:</para>
+      <list type="bullet">
+        <item>
+          <description><i>Supported</i> cipher suites:  all the suites which are
                  supported by the SSL implementation.  This list is reported
-                 using <c>#getSupportedCipherSuites()</c>.
-            
-                 &lt;LI&gt; <i>Enabled</i> cipher suites, which may be fewer than
+                 using <c>#getSupportedCipherSuites()</c>.</description>
+        </item>
+        <item>
+          <description><i>Enabled</i> cipher suites, which may be fewer than
                  the full set of supported suites.  This group is set using the
                  <c>#setEnabledCipherSuites(String [])</c> method, and
                  queried using the <c>#getEnabledCipherSuites()</c> method.
                  Initially, a default set of cipher suites will be enabled on a
                  new engine that represents the minimum suggested
-                 configuration.
-            &lt;/UL&gt;
-            
-            Implementation defaults require that only cipher suites which
+                 configuration.</description>
+        </item>
+      </list>
+      <para>Implementation defaults require that only cipher suites which
             authenticate servers and provide confidentiality be enabled by
             default.  Only if both sides explicitly agree to unauthenticated
             and/or non-private (unencrypted) communications will such a
@@ -2265,22 +2273,32 @@
           </para>
           <para>Property setter documentation:</para>
           <para>Applies SSLParameters to this engine.</para>
-          <para>This means:
-            &lt;ul&gt;
-            &lt;li&gt;If <c>params.getCipherSuites()</c> is non-null,
-              <c>setEnabledCipherSuites()</c> is called with that value.&lt;/li&gt;
-            &lt;li&gt;If <c>params.getProtocols()</c> is non-null,
-              <c>setEnabledProtocols()</c> is called with that value.&lt;/li&gt;
-            &lt;li&gt;If <c>params.getNeedClientAuth()</c> or
+          <para>This means:</para>
+          <list type="bullet">
+            <item>
+              <description>If <c>params.getCipherSuites()</c> is non-null,
+              <c>setEnabledCipherSuites()</c> is called with that value.</description>
+            </item>
+            <item>
+              <description>If <c>params.getProtocols()</c> is non-null,
+              <c>setEnabledProtocols()</c> is called with that value.</description>
+            </item>
+            <item>
+              <description>If <c>params.getNeedClientAuth()</c> or
               <c>params.getWantClientAuth()</c> return <c>true</c>,
               <c>setNeedClientAuth(true)</c> and
               <c>setWantClientAuth(true)</c> are called, respectively;
-              otherwise <c>setWantClientAuth(false)</c> is called.&lt;/li&gt;
-            &lt;li&gt;If <c>params.getServerNames()</c> is non-null, the engine will
-              configure its server names with that value.&lt;/li&gt;
-            &lt;li&gt;If <c>params.getSNIMatchers()</c> is non-null, the engine will
-              configure its SNI matchers with that value.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+              otherwise <c>setWantClientAuth(false)</c> is called.</description>
+            </item>
+            <item>
+              <description>If <c>params.getServerNames()</c> is non-null, the engine will
+              configure its server names with that value.</description>
+            </item>
+            <item>
+              <description>If <c>params.getSNIMatchers()</c> is non-null, the engine will
+              configure its SNI matchers with that value.</description>
+            </item>
+          </list>
           <para>Added in 1.6.</para>
           <para>
             <format type="text/html">

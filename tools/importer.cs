@@ -811,7 +811,7 @@ static partial class ImporterProgram
                     if (options.ManagedOnly || options.RepeatedOnly)
                     {
                         var updated = options.ManagedOnly
-                            ? FillManagedPlaceholders(file, owner, text, report, ref remaining)
+                            ? FillManagedPlaceholders(file, owner, text, docsRoot, report, ref remaining)
                             : FillRepeatedPlaceholders(file, owner, text, pages, report, ref remaining);
                         fileChanged |= !updated.Equals(text, StringComparison.Ordinal);
                         text = updated;
@@ -8389,8 +8389,112 @@ static partial class ImporterProgram
         "https://github.com/dotnet/java-interop/blob/92b5d471f1e0f6164fc332b1f661b472f5cf3aad/" +
         "src/Java.Interop/Documentation/Java.Interop/IJavaPeerable.xml";
 
+    // Earlier importer output for the transfer parameter. It is wrong: transfer selects how the runtime
+    // releases the incoming JNI reference (and, for Java.Lang.Object, peer registration).
+    const string OwnershipTransferWording =
+        "Specifies whether ownership of the JNI reference transfers to this instance.";
+    // dotnet/android@9bc18c75 Object.cs:110-118 and JNIEnv.cs:360-393.
+    const string ObjectTransferWording =
+        "Specifies how the runtime handles the JNI reference, including its release and peer registration.";
+    // dotnet/android@9bc18c75 Throwable.cs:99-110: the peer always copies; transfer only releases.
+    const string ThrowableTransferWording =
+        "Specifies how the runtime releases the incoming JNI reference after the instance copies it.";
+    static readonly Regex PeerTypeNameRegex = new(
+        @"<Type Name=""[^""]*"" FullName=""(?<name>[^""]+)""", RegexOptions.CultureInvariant);
+    static readonly Regex PeerBaseTypeRegex = new(
+        @"<Base>\s*<BaseTypeName>(?<base>[^<]+)</BaseTypeName>", RegexOptions.CultureInvariant);
+    static readonly Dictionary<string, Dictionary<string, string>> PeerBaseTypeCache = new(StringComparer.Ordinal);
+
+    // Replaces each generic argument list with its arity, so "A<B<C,D>>" and "A<T>" both become "A`1".
+    static string GenericArityKey(string name)
+    {
+        if (!name.Contains('<', StringComparison.Ordinal))
+            return name;
+        var builder = new StringBuilder(name.Length);
+        var depth = 0;
+        var arity = 0;
+        foreach (var character in name)
+        {
+            if (character == '<')
+            {
+                if (depth++ == 0)
+                    arity = 1;
+            }
+            else if (character == '>')
+            {
+                if (--depth == 0)
+                    builder.Append('`').Append(arity);
+            }
+            else if (depth == 0)
+            {
+                builder.Append(character);
+            }
+            else if (depth == 1 && character == ',')
+            {
+                arity++;
+            }
+        }
+        return builder.ToString();
+    }
+
+    static void AddPeerBaseType(Dictionary<string, string> baseTypes, string text)
+    {
+        var name = PeerTypeNameRegex.Match(text);
+        var baseType = PeerBaseTypeRegex.Match(text);
+        if (!name.Success || !baseType.Success)
+            return;
+        var key = GenericArityKey(DecodeXmlAttribute(name.Groups["name"].Value));
+        var value = DecodeXmlAttribute(baseType.Groups["base"].Value);
+        // An empty value marks a type name with conflicting base types; the lookup then fails.
+        if (!baseTypes.TryAdd(key, value) && baseTypes[key] != value)
+            baseTypes[key] = "";
+    }
+
+    static Dictionary<string, string> PeerBaseTypes(string docsRoot)
+    {
+        var root = Path.GetFullPath(docsRoot);
+        lock (PeerBaseTypeCache)
+        {
+            if (PeerBaseTypeCache.TryGetValue(root, out var cached))
+                return cached;
+            var comparer = OperatingSystem.IsWindows()
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal;
+            var baseTypes = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var path in Directory.EnumerateFiles(root, "*.xml", SearchOption.AllDirectories)
+                .Order(StringComparer.Ordinal))
+            {
+                if (!IsNonApiDocumentationFile(Path.GetFullPath(path), root, comparer))
+                    AddPeerBaseType(baseTypes, File.ReadAllText(path));
+            }
+            PeerBaseTypeCache[root] = baseTypes;
+            return baseTypes;
+        }
+    }
+
+    // Selects the transfer wording from the first Java.Lang.Object or Java.Lang.Throwable in the base chain.
+    // The declaring file supplies the first base type; the index supplies the rest of the chain.
+    static string? PeerTransferWording(
+        XElement type, IReadOnlyDictionary<string, string> baseTypes)
+    {
+        var current = (string?)type.Attribute("FullName");
+        var next = type.Element("Base")?.Element("BaseTypeName")?.Value;
+        for (var depth = 0; depth < 64 && current is not null; depth++)
+        {
+            if (current == "Java.Lang.Object")
+                return ObjectTransferWording;
+            if (current == "Java.Lang.Throwable")
+                return ThrowableTransferWording;
+            if (next is null && (!baseTypes.TryGetValue(GenericArityKey(current), out next) || next.Length == 0))
+                return null;
+            current = next;
+            next = null;
+        }
+        return null;
+    }
+
     static (Dictionary<string, string> Channels, string Source)? ManagedDocumentation(
-        LoadedFile file, DocsOwner owner)
+        LoadedFile file, DocsOwner owner, string docsRoot)
     {
         var member = owner.Member;
         if (member is null || Registration.Type(file.Root) is null ||
@@ -8427,14 +8531,14 @@ static partial class ImporterProgram
                     channels["remarks"] = "The runtime uses this metadata to invoke Java constructors, methods, and fields.";
                     break;
                 case ("ThresholdClass", "System.IntPtr", "protected override IntPtr ThresholdClass { get; }"):
-                    channels["summary"] = "Gets the Java class used for virtual method dispatch.";
-                    channels["value"] = "A JNI reference to the Java class for this binding type.";
-                    channels["remarks"] = "The runtime uses this class reference to dispatch calls to the Java implementation.";
+                    channels["summary"] = ThresholdClassSummary;
+                    channels["value"] = ThresholdClassValue;
+                    channels["remarks"] = ThresholdClassRemarks;
                     break;
                 case ("ThresholdType", "System.Type", "protected override Type ThresholdType { get; }"):
                     channels["summary"] = "Gets the managed type that declares this Java binding.";
                     channels["value"] = "The managed type associated with the JNI member metadata.";
-                    channels["remarks"] = "The runtime uses this type to preserve virtual method dispatch for the binding.";
+                    channels["remarks"] = ThresholdTypeRemarks;
                     break;
             }
         }
@@ -8459,20 +8563,23 @@ static partial class ImporterProgram
             var shortName = ((string?)file.Root.Attribute("Name") ?? "").Split('+')[^1];
             if (signature != $"protected {shortName} (IntPtr {parameterName}, Android.Runtime.JniHandleOwnership transfer);")
                 return null;
+            var transferWording = PeerTransferWording(file.Root, PeerBaseTypes(docsRoot));
+            if (transferWording is null)
+                return null;
             channels["summary"] = "Creates a managed instance that represents an existing Java object.";
             channels["param:" + parameterName] = "A JNI reference to the Java object.";
-            channels["param:transfer"] = "Specifies whether ownership of the JNI reference transfers to this instance.";
+            channels["param:transfer"] = transferWording;
             channels["remarks"] = "The runtime calls this constructor to create a managed representation of an existing Java object.";
         }
         return channels.Count == 0 ? null : (channels, source);
     }
 
     static string FillManagedPlaceholders(
-        LoadedFile file, DocsOwner owner, string text, ImportReport report, ref int remaining)
+        LoadedFile file, DocsOwner owner, string text, string docsRoot, ImportReport report, ref int remaining)
     {
         if (owner.Placeholders.Count == 0)
             return text;
-        var documentation = ManagedDocumentation(file, owner);
+        var documentation = ManagedDocumentation(file, owner, docsRoot);
         foreach (var placeholder in owner.Placeholders)
         {
             var block = file.DocsBlocks[owner.Order];
@@ -8544,6 +8651,7 @@ static partial class ImporterProgram
                 ("Java.Time.Format", "TextStyle.xml", "ThresholdType", 3),
                 ("Javax.Crypto.Spec", "DHParameterSpec.xml", "Java.Interop.IJavaPeerable.UnregisterFromRuntime", 2),
                 ("Java.Time.Format", "DateTimeParseException.xml", ".ctor", 4),
+                ("Javax.Crypto.Spec", "DHParameterSpec.xml", ".ctor", 4),
                 ("Java.Nio.FileNio.Attributes", "AclEntry+Builder.xml", "JniPeerMembers", 3),
                 ("Java.Nio.FileNio.Attributes", "AclEntry+Builder.xml", "ThresholdClass", 3),
                 ("Java.Nio.FileNio.Attributes", "AclEntry+Builder.xml", "ThresholdType", 3),
@@ -8616,6 +8724,15 @@ static partial class ImporterProgram
                         LoadedFile.SelectNewline(resultText) == newline &&
                         !resultText.Contains("To be added.", StringComparison.Ordinal),
                         "managed production preserves encoding/newlines and fills every selected placeholder");
+                    if (memberName == ".ctor")
+                    {
+                        var transfer = filename == "DateTimeParseException.xml"
+                            ? ThrowableTransferWording
+                            : ObjectTransferWording;
+                        Assert(resultText.Contains($"<param name=\"transfer\">{transfer}</param>", StringComparison.Ordinal) &&
+                            !resultText.Contains(OwnershipTransferWording, StringComparison.Ordinal),
+                            "managed production selects the transfer wording from the Java.Lang base type");
+                    }
                     var repeat = Run("--apply");
                     Assert(repeat.GetProperty("appliedCount").GetInt32() == 0 &&
                         File.ReadAllBytes(path).SequenceEqual(resultBytes),
@@ -8682,6 +8799,16 @@ static partial class ImporterProgram
                     Assert(negative.GetProperty("appliedCount").GetInt32() == 0 &&
                         File.ReadAllBytes(path).SequenceEqual(bytes),
                         "managed production rejects altered declarations, assembly, registration, and DocIds");
+                }
+                if (memberName == ".ctor")
+                {
+                    var unknownBase = new XElement(root);
+                    RequiredElement(RequiredElement(unknownBase, "Base"), "BaseTypeName").Value = "Fixture.UnknownBase";
+                    File.WriteAllText(path, unknownBase.ToString(), new UTF8Encoding(false));
+                    var bytes = File.ReadAllBytes(path);
+                    Assert(Run("--apply").GetProperty("appliedCount").GetInt32() == 0 &&
+                        File.ReadAllBytes(path).SequenceEqual(bytes),
+                        "managed production skips a constructor whose base chain does not reach Java.Lang");
                 }
             }
             Console.WriteLine("Managed binding self-tests passed.");
@@ -40069,6 +40196,45 @@ static partial class ImporterProgram
     const string EmptySeeAlsoPattern = "empty-see-also";
     const string GetterSetterHrefsPattern = "getter-setter-hrefs";
     const string RestoreAltmemberPattern = "restore-altmember";
+    const string ThresholdDispatchTextPattern = "threshold-dispatch-text";
+    // Sources (dotnet/android 9bc18c75): XAPeerMembers.cs:22-47 and
+    // external/Java.Interop/src/Java.Interop/Java.Interop/JniPeerMembers.JniInstanceMethods_Invoke.cs.
+    // ThresholdType selects a virtual or a non-virtual JNI call; ThresholdClass is read only for a non-virtual call.
+    const string ThresholdClassSummary = "Gets the Java class handle for this binding type.";
+    const string ThresholdClassValue = "A JNI reference to the Java class for this binding type.";
+    const string ThresholdClassRemarks = "The runtime uses this class reference only to make non-virtual JNI calls.";
+    const string ThresholdTypeRemarks = "When a bound virtual method is called, the runtime compares this type with the runtime type of the instance. " +
+        "If the types are the same, the runtime makes a virtual JNI call. If they are different, it makes a non-virtual JNI call.";
+    // Exact earlier texts that say ThresholdClass is used for virtual dispatch, or that describe ThresholdType vaguely.
+    // A rule replaces the whole trimmed channel content, or an exact <para> inside remarks.
+    static readonly (string Member, string Channel, string Old, string New)[] ThresholdDispatchTextRules =
+    [
+        ("ThresholdClass", "summary", "Gets the Java class used for virtual method dispatch.", ThresholdClassSummary),
+        ("ThresholdClass", "summary", "Gets the Java class handle used for virtual method dispatch.", ThresholdClassSummary),
+        ("ThresholdClass", "summary", "Gets the Java class used to dispatch virtual method calls.", ThresholdClassSummary),
+        ("ThresholdClass", "value", "The JNI class handle used when the runtime dispatches virtual members.", ThresholdClassValue),
+        ("ThresholdClass", "value", "the Java class used for virtual method dispatch.", ThresholdClassValue),
+        ("ThresholdClass", "value", "A JNI reference to the peer class used for virtual method dispatch.", ThresholdClassValue),
+        ("ThresholdClass", "value", "The Java class handle used for virtual method dispatch.", "The Java class handle for this binding type."),
+        ("ThresholdClass", "value", "The Java class used to dispatch virtual method calls.", "The Java class handle for this binding type."),
+        ("ThresholdClass", "remarks", "<para>The runtime uses this class reference to dispatch calls to the Java implementation.</para>",
+            $"<para>{ThresholdClassRemarks}</para>"),
+        ("ThresholdClass", "remarks",
+            "<para>This binding infrastructure identifies the Java class used when the runtime dispatches virtual members. It is not intended for application use.</para>",
+            "<para>This binding infrastructure identifies the Java class for this binding type. It is not intended for application use.</para>"),
+        ("ThresholdClass", "remarks",
+            "<para>The binding runtime uses this value to determine when to dispatch Java member access through a derived managed type.</para>",
+            $"<para>{ThresholdClassRemarks}</para>"),
+        ("ThresholdClass", "remarks", "This protected member supports virtual method dispatch in the .NET for Android binding runtime.",
+            "This protected member supports non-virtual method calls in the .NET for Android binding runtime."),
+        ("ThresholdType", "remarks", "<para>The runtime uses this type to preserve virtual method dispatch for the binding.</para>",
+            $"<para>{ThresholdTypeRemarks}</para>"),
+        ("ThresholdType", "remarks",
+            "<para>The binding runtime uses this type to determine when to dispatch Java member access through a derived managed type.</para>",
+            $"<para>{ThresholdTypeRemarks}</para>"),
+    ];
+    const string OverloadLinksPattern = "overload-links";
+    const string JniTransferWordingPattern = "jni-transfer-wording";
     const string MissingReferencePagesPattern = "missing-reference-pages";
     // Reference pages that return HTTP 404 (verified 2026-11-30). Package-private Java types have no page.
     static readonly HashSet<string> MissingReferencePages = new(StringComparer.Ordinal)
@@ -40076,6 +40242,7 @@ static partial class ImporterProgram
         "java/lang/AbstractStringBuilder",
     };
     const string BindServiceLinksPattern = "bindservice-links";
+    const string EscapedHtmlBlocksPattern = "escaped-html-blocks";
     const int MaximumRestoredSummaryLength = 400;
     // An old conversion linked the unqualified Javadoc {@link Context#bindService} to this DocId, which does not exist.
     const string BrokenBindServiceDocId =
@@ -40147,8 +40314,12 @@ static partial class ImporterProgram
         EmptySeeAlsoPattern,
         GetterSetterHrefsPattern,
         RestoreAltmemberPattern,
+        ThresholdDispatchTextPattern,
+        OverloadLinksPattern,
+        JniTransferWordingPattern,
         MissingReferencePagesPattern,
         BindServiceLinksPattern,
+        EscapedHtmlBlocksPattern,
         ConstructorCrefsPattern,
     ];
     // These patterns compare each file with a pre-AI copy of docs/xml (commit 86f7744a1).
@@ -40227,8 +40398,11 @@ static partial class ImporterProgram
     sealed class DocumentationRepairIndex
     {
         public HashSet<string> DocIds { get; } = new(StringComparer.Ordinal);
+        public Dictionary<string, string> BaseTypes { get; } = new(StringComparer.Ordinal);
         public Dictionary<string, List<(string FieldId, string JavaName)>> EnumFields { get; } =
             new(StringComparer.Ordinal);
+        // Dotted Java type name -> true when the type declares Java type parameters.
+        public Dictionary<string, bool> JavaTypes { get; } = new(StringComparer.Ordinal);
 
         public static DocumentationRepairIndex Load(string docsRoot)
         {
@@ -40245,6 +40419,16 @@ static partial class ImporterProgram
                 var text = File.ReadAllText(path);
                 foreach (Match match in RepairDocIdRegex.Matches(text))
                     index.DocIds.Add(DecodeXmlAttribute(match.Groups["id"].Value));
+                var docsStart = text.IndexOf("<Docs>", StringComparison.Ordinal);
+                var header = docsStart < 0 ? text : text[..docsStart];
+                var typeRegister = TypeHeaderRegisterRegex.Match(header);
+                if (typeRegister.Success)
+                {
+                    var javaName = JavaTypeKey(typeRegister.Groups["name"].Value);
+                    index.JavaTypes[javaName] = index.JavaTypes.GetValueOrDefault(javaName) ||
+                        header.Contains("<AttributeName Language=\"C#\">[Java.Interop.JavaTypeParameters(", StringComparison.Ordinal);
+                }
+                AddPeerBaseType(index.BaseTypes, text);
                 if (!text.Contains("<BaseTypeName>System.Enum</BaseTypeName>", StringComparison.Ordinal))
                     continue;
                 XElement type;
@@ -40703,10 +40887,45 @@ static partial class ImporterProgram
                     FindEmptySeeAlsoRepairs(text, lineStarts, id, channel, target, span, edits, Skip);
                 if (patterns.Contains(GetterSetterHrefsPattern) && baseline is not null && channel.Name == "remarks")
                     FindGetterSetterHrefRepairs(id, span, content, baseline, edits, Skip);
+                if (patterns.Contains(ThresholdDispatchTextPattern) && (string?)owner.Element("MemberType") == "Property")
+                    FindThresholdDispatchTextRepairs((string?)owner.Attribute("MemberName"), id, channel, target, span, content, edits);
+                if (patterns.Contains(OverloadLinksPattern))
+                    FindOverloadLinkRepairs(file.Root, owner, id, channel, target, span, content, index, edits, Skip);
+                if (patterns.Contains(JniTransferWordingPattern) && target == "param:transfer" &&
+                    content == OwnershipTransferWording)
+                {
+                    var parameters = owner.Element("Parameters")?.Elements("Parameter").ToArray() ?? [];
+                    if (owner.Element("MemberType")?.Value != "Constructor" || parameters.Length != 2 ||
+                        (string?)parameters[0].Attribute("Type") != "System.IntPtr" ||
+                        (string?)parameters[1].Attribute("Type") != "Android.Runtime.JniHandleOwnership" ||
+                        (string?)parameters[1].Attribute("Name") != "transfer")
+                    {
+                        Skip(id, target, JniTransferWordingPattern, "not_peer_constructor",
+                            "Only (IntPtr, JniHandleOwnership transfer) constructors are repaired.");
+                    }
+                    else if (PeerTransferWording(file.Root, index.BaseTypes) is not { } wording)
+                    {
+                        Skip(id, target, JniTransferWordingPattern, "unresolved_peer_base",
+                            "The base type chain does not reach Java.Lang.Object or Java.Lang.Throwable.");
+                    }
+                    else
+                    {
+                        var throwable = wording == ThrowableTransferWording;
+                        edits.Add(new DocumentationRepairEdit(
+                            span.ContentStart, span.ContentEnd, wording, JniTransferWordingPattern, id, target,
+                            throwable ? "throwable_peer_transfer" : "object_peer_transfer",
+                            throwable
+                                ? "Java.Lang.Throwable always copies the reference; transfer only releases it."
+                                : "Java.Lang.Object uses transfer for reference release and peer registration.",
+                            []));
+                    }
+                }
                 if (patterns.Contains(MissingReferencePagesPattern) && channel.Name == "remarks")
                     FindMissingReferencePageRepairs(text, id, span, content, edits, Skip);
                 if (patterns.Contains(BindServiceLinksPattern))
                     FindBindServiceLinkRepairs(text, id, target, span, index, edits, Skip);
+                if (patterns.Contains(EscapedHtmlBlocksPattern))
+                    FindEscapedHtmlBlockRepairs(text, lineStarts, id, channel, target, span, edits, Skip);
                 if (patterns.Contains(ConstructorCrefsPattern))
                     FindConstructorCrefRepairs(text, id, target, span, index, edits, Skip);
                 for (var editIndex = firstEdit; editIndex < edits.Count; editIndex++)
@@ -41414,6 +41633,183 @@ static partial class ImporterProgram
     static readonly Regex JavaDocumentationLinkWithCodeRegex = new(
         @"<a href=""(?<href>[^""]+)"" title=""Reference documentation"">Java documentation for <code>(?<code>[^<]*)</code>\.</a>",
         RegexOptions.CultureInvariant);
+    static readonly Regex TypeHeaderRegisterRegex = new(
+        @"<AttributeName Language=""C#"">\[Android\.Runtime\.Register\(""(?<name>[^""]+)""", RegexOptions.CultureInvariant);
+    // Registrations whose JNI signature is not the Java signature, so no anchor exists for it.
+    static readonly HashSet<string> OverloadLinkExclusions = new(StringComparer.Ordinal)
+    {
+        "android/text/method/MetaKeyKeyListener.clearMetaKeyState(II)J",
+        "android/text/method/MetaKeyKeyListener.getMetaState(I)I",
+        "android/text/method/MetaKeyKeyListener.getMetaState(II)I",
+        "android/service/voice/VoiceInteractionSession.onCreate(Landroid/os/Bundle;)V",
+    };
+
+    static readonly HashSet<string> NonGenericUnboundJavaTypes = new(StringComparer.Ordinal)
+    {
+        "java.lang.String", "java.lang.CharSequence", "java.lang.Object",
+    };
+    static readonly HashSet<string> JavaPrimitiveTypes = new(StringComparer.Ordinal)
+    {
+        "boolean", "byte", "char", "short", "int", "long", "float", "double",
+    };
+
+    static string StripMonoInternal(string register) =>
+        register.StartsWith("mono/internal/", StringComparison.Ordinal) ? register["mono/internal/".Length..] : register;
+
+    static string JavaTypeKey(string register) => StripMonoInternal(register).Replace('/', '.').Replace('$', '.');
+
+    static void FindOverloadLinkRepairs(
+        XElement root,
+        XElement owner,
+        string id,
+        XElement channel,
+        string target,
+        RawElementSpan span,
+        string content,
+        DocumentationRepairIndex index,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        if (owner == root || owner.Element("MemberType")?.Value is not ("Method" or "Constructor"))
+            return;
+        var links = JavaDocumentationLinkWithCodeRegex.Matches(content);
+        if (links.Count == 0)
+            return;
+        if (content.Contains("<!--", StringComparison.Ordinal) || content.Contains("<![CDATA[", StringComparison.Ordinal) ||
+            content.Contains("<?", StringComparison.Ordinal))
+        {
+            skip(id, target, OverloadLinksPattern, "comment_cdata_or_pi",
+                "The channel has an XML comment, CDATA section or processing instruction, so a link match can be text that is not a link.");
+            return;
+        }
+        if (channel.Name == "example" || content.Contains("<example", StringComparison.Ordinal))
+        {
+            skip(id, target, OverloadLinksPattern, "example_channel",
+                "The channel has an example, which can refer to another overload on purpose.");
+            return;
+        }
+        var typeRegister = CSharpAttributes(root).Select(attribute => RegisterAttributeRegex.Match(attribute))
+            .FirstOrDefault(match => match.Success)?.Groups["name"].Value;
+        var registrations = CSharpAttributes(owner).Select(attribute => MemberRegisterRegex.Match(attribute))
+            .Where(register => register.Success && register.Groups["signature"].Success).ToList();
+        if (typeRegister is null || registrations.Count != 1)
+        {
+            skip(id, target, OverloadLinksPattern, "no_single_registration",
+                "The member does not have exactly one Java method or constructor registration.");
+            return;
+        }
+        if (links.Count > 1)
+        {
+            skip(id, target, OverloadLinksPattern, "multiple_links",
+                "The channel has more than one Java documentation link, so the member link is not known.");
+            return;
+        }
+        var register = StripMonoInternal(typeRegister);
+        var memberName = registrations[0].Groups["name"].Value;
+        var signature = registrations[0].Groups["signature"].Value;
+        var link = links[0];
+        var href = link.Groups["href"].Value;
+        var code = link.Groups["code"].Value;
+        var decoded = DecodeXmlAttribute(href);
+        var hash = decoded.IndexOf('#');
+        if (!decoded.StartsWith(AndroidReference, StringComparison.Ordinal) || hash < 0 || href != decoded)
+            return;
+        var path = decoded[AndroidReference.Length..hash];
+        if (path != register.Replace('$', '.'))
+        {
+            if (!ReferenceMatchesRegistration(decoded, register, memberName, signature))
+                skip(id, target, OverloadLinksPattern, "other_type",
+                    $"{decoded} names another type than the registration {register}.");
+            return;
+        }
+        var fragment = Uri.UnescapeDataString(decoded[(hash + 1)..]);
+        var open = fragment.IndexOf('(');
+        var name = open < 0 ? fragment : fragment[..open];
+        var simpleName = path[(path.LastIndexOfAny(['/', '.']) + 1)..];
+        var nameMatches = memberName == ".ctor"
+            ? name == simpleName || name.Replace('$', '.') == path[(path.LastIndexOf('/') + 1)..]
+            : name == memberName;
+        if (open < 0 || !fragment.EndsWith(')') || !nameMatches)
+        {
+            skip(id, target, OverloadLinksPattern, "name_mismatch",
+                $"{decoded} does not name the registered member {memberName}.");
+            return;
+        }
+        // Accept the Outer$Inner constructor name form; only the parameter list is checked.
+        var simpleReference = $"{AndroidReference}{path}#{(memberName == ".ctor" ? simpleName : name)}{fragment[open..]}";
+        if (ReferenceMatchesRegistration(simpleReference, register, memberName, signature) &&
+            !fragment.Contains("...", StringComparison.Ordinal))
+            return;
+        if (fragment.Contains('<', StringComparison.Ordinal))
+        {
+            skip(id, target, OverloadLinksPattern, "generic_anchor",
+                $"{decoded} has generic parameter types that the JNI signature {signature} does not keep.");
+            return;
+        }
+        if (OverloadLinkExclusions.Contains($"{register}.{memberName}{signature}"))
+        {
+            skip(id, target, OverloadLinksPattern, "known_binding_mismatch",
+                $"The binding JNI signature {signature} is not the Java signature, so developer.android.com has no such anchor.");
+            return;
+        }
+        if (fragment[(open + 1)..^1].Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Select(parameter => parameter.Replace("[]", "", StringComparison.Ordinal).Replace("...", "", StringComparison.Ordinal))
+            .Any(parameter => !parameter.Contains('.', StringComparison.Ordinal) && !JavaPrimitiveTypes.Contains(parameter)))
+        {
+            skip(id, target, OverloadLinksPattern, "type_variable_anchor",
+                $"{decoded} has a Java type variable that the JNI signature {signature} does not keep.");
+            return;
+        }
+        var parameters = JniParameterTypes(signature)?.Select(parameter => parameter.Full).ToList();
+        if (parameters is null)
+            return;
+        if (memberName == ".ctor" && register.Contains('$', StringComparison.Ordinal) && parameters.Count > 0 &&
+            parameters[0] == JavaTypeKey(register[..register.LastIndexOf('$')]))
+        {
+            // The JNI signature of an inner (non-static) class constructor starts with the outer instance.
+            skip(id, target, OverloadLinksPattern, "outer_instance_parameter",
+                $"{decoded} does not match {signature}, but the first parameter can be the outer instance.");
+            return;
+        }
+        var typeParametersInScope = CSharpAttributes(owner).Any(attribute =>
+                attribute.StartsWith("[Java.Interop.JavaTypeParameters(", StringComparison.Ordinal)) ||
+            register.Select((character, position) => (character, position)).Where(pair => pair.character == '$')
+                .Select(pair => register[..pair.position]).Append(register)
+                .Any(type => index.JavaTypes.GetValueOrDefault(JavaTypeKey(type)));
+        foreach (var parameter in parameters)
+        {
+            var elementType = parameter.Replace("[]", "", StringComparison.Ordinal);
+            if (!elementType.Contains('.', StringComparison.Ordinal))
+                continue;
+            var reason = typeParametersInScope ? "type_parameters_in_scope"
+                : !index.JavaTypes.TryGetValue(elementType, out var generic)
+                    ? NonGenericUnboundJavaTypes.Contains(elementType) ? null : "unknown_parameter_type"
+                : generic ? "generic_parameter_type" : null;
+            if (reason is not null)
+            {
+                skip(id, target, OverloadLinksPattern, reason,
+                    $"{decoded} does not match {signature}, but the Java parameter type {elementType} may be generic.");
+                return;
+            }
+        }
+        var newFragment = $"{name}({string.Join(", ", parameters)})";
+        if (newFragment == fragment)
+            return;
+        var qualifiedType = path.Replace('/', '.');
+        if (DecodeXmlAttribute(code) != $"{qualifiedType}.{fragment}")
+        {
+            skip(id, target, OverloadLinksPattern, "code_text_mismatch",
+                $"The link text {code} does not name the same member as {href}.");
+            return;
+        }
+        var newHref = $"{href[..(hash + 1)]}{newFragment.Replace(" ", "%20", StringComparison.Ordinal)}";
+        var replacement = link.Value
+            .Replace($"href=\"{href}\"", $"href=\"{newHref}\"", StringComparison.Ordinal)
+            .Replace($"<code>{code}</code>", $"<code>{qualifiedType}.{newFragment}</code>", StringComparison.Ordinal);
+        edits.Add(new DocumentationRepairEdit(
+            span.ContentStart + link.Index, span.ContentStart + link.Index + link.Length, replacement,
+            OverloadLinksPattern, id, target, "registration_parameters", $"{fragment} -> {newFragment}", []));
+    }
 
     sealed class RepairBaseline
     {
@@ -41731,6 +42127,376 @@ static partial class ImporterProgram
         }
     }
 
+    static readonly Regex EscapedBlockTagRegex = new(
+        @"\G&lt;(?<close>/)?(?<tag>ul|ol|li|p|br|h[1-6])(?![A-Za-z0-9])(?<attrs>(?:[^<>&/]|&(?:quot|apos|amp);)*)/?&gt;",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    static readonly Regex LooseEscapedBlockTagRegex = new(
+        @"&lt;/?(?:ul|ol|li|p|br|h[1-6])(?![A-Za-z0-9])", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    // The decoded form of an escaped block tag, as it appears in XText values.
+    static readonly Regex DecodedBlockTagRegex = new(
+        @"</?(?:ul|ol|li|p|br|h[1-6])(?![A-Za-z0-9])[^<>]*>", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    static readonly Regex UnsupportedEscapedBlockRegex = new(
+        @"&lt;/?(?:dl|dt|dd|table|tr|td|th|thead|tbody|tfoot|caption|blockquote|pre|div|hr|center|figure|figcaption|img|aside|section)(?![A-Za-z0-9])",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    static readonly Regex MarkupDiscussionRegex = new(
+        @"(?i)\bhtml\b|\btags?\b", RegexOptions.CultureInvariant);
+    // An escaped tag used as a name, as in "texts inside &lt;li&gt; elements".
+    static readonly Regex EscapedTagNameRegex = new(
+        @"&gt;\s*elements?\b", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    static readonly HashSet<string> EscapedBlockInlineElements = new(StringComparer.Ordinal)
+    {
+        "c", "see", "i", "b", "paramref", "typeparamref", "sup", "sub",
+    };
+
+    static readonly Regex EscapedContainerTagRegex = new(
+        @"&lt;(?<close>/)?(?<tag>table|dl|blockquote|pre|div|ul|ol)(?![A-Za-z0-9])", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    // Parts of tags that the block conversion does not handle: comments, cut attribute tails and other escaped tags.
+    static readonly Regex EscapedTagResidueRegex = new(
+        @"&lt;!--|--&gt;|""\s*/?&gt;|&lt;/?(?:a|pre|style|script|span|font|tt|img)(?![A-Za-z0-9])",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    static readonly Regex EscapedInlinePairTagRegex = new(
+        @"&lt;(?<close>/)?(?<tag>code|strong|b|em|i|var)&gt;", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
+    static bool HasEscapedTagResidue(string value) =>
+        EscapedTagResidueRegex.IsMatch(value) ||
+        EscapedInlinePairTagRegex.Matches(value)
+            .GroupBy(match => match.Groups["tag"].Value.ToLowerInvariant())
+            .Any(group => group.Sum(match => match.Groups["close"].Success ? -1 : 1) != 0) ||
+        LooseEscapedInlineTagRegex.Matches(value).Count != EscapedInlinePairTagRegex.Matches(value).Count;
+    static readonly Regex LooseEscapedInlineTagRegex = new(
+        @"&lt;/?(?:code|strong|b|em|i|var)(?![A-Za-z0-9])", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    static readonly Regex HeadingBoldRegex = new(
+        @"<(?:b|strong)(?![A-Za-z0-9])|&lt;(?:b|strong)(?![A-Za-z0-9])", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
+    static bool IsInsideEscapedBlock(string before) =>
+        EscapedContainerTagRegex.Matches(before)
+            .GroupBy(match => match.Groups["tag"].Value.ToLowerInvariant())
+            .Any(group => group.Sum(match => match.Groups["close"].Success ? -1 : 1) > 0);
+
+    sealed record EscapedBlock(string Kind, string Text, List<string> Items);
+
+    static bool HasDecodedBlockTag(XElement element) =>
+        element.DescendantNodes().OfType<XText>().Any(node => node is not XCData &&
+            !node.Ancestors().Any(ancestor => ancestor.Name.LocalName is "c" or "code" or "format" or "pre") &&
+            DecodedBlockTagRegex.IsMatch(node.Value));
+
+    // Converts escaped <ul>, <ol>, <li>, <p>, <br> and <hN> tags in consecutive top-level remarks paragraphs.
+    static void FindEscapedHtmlBlockRepairs(
+        string text,
+        int[] lineStarts,
+        string id,
+        XElement channel,
+        string target,
+        RawElementSpan span,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        if (!HasDecodedBlockTag(channel))
+            return;
+        if (channel.Name != "remarks")
+        {
+            skip(id, target, EscapedHtmlBlocksPattern, "unsupported_channel",
+                "Escaped block tags are converted only in top-level remarks paragraphs.");
+            return;
+        }
+        if (channel.Nodes().OfType<XText>().Any(node => DecodedBlockTagRegex.IsMatch(node.Value)))
+        {
+            skip(id, target, EscapedHtmlBlocksPattern, "unsupported_layout",
+                "An escaped block tag is in remarks text outside a paragraph.");
+            return;
+        }
+        var children = channel.Elements().ToList();
+        for (var index = 0; index < children.Count;)
+        {
+            var first = children[index];
+            if (!HasDecodedBlockTag(first))
+            {
+                index++;
+                continue;
+            }
+            var line = LineOf(lineStarts, FindRawElementSpan(text, lineStarts, first)?.Start ?? span.Start);
+            void Skip(string reason, string detail) =>
+                skip(id, target, EscapedHtmlBlocksPattern, reason, $"Line {line}: {detail}");
+            if (first.Name != "para")
+            {
+                Skip("unsupported_layout", $"An escaped block tag is inside <{first.Name.LocalName}>, not a top-level paragraph.");
+                index++;
+                continue;
+            }
+            var region = new List<(XElement Para, RawElementSpan Span)>();
+            List<EscapedBlock>? blocks = null;
+            string? reason = null;
+            var expanding = false;
+            for (var next = index; next < children.Count; next++)
+            {
+                var para = children[next];
+                if (region.Count > 0 && (para.Name != "para" || region[^1].Para.NextNode is not XText between ||
+                    !string.IsNullOrWhiteSpace(between.Value) || between.NextNode != para))
+                    break;
+                if (para.Name != "para" || FindRawElementSpan(text, lineStarts, para) is not { } paraSpan)
+                {
+                    reason = "unsupported_layout";
+                    break;
+                }
+                if (para.HasAttributes || para.DescendantNodes().Any(node => node is XComment or XProcessingInstruction or XCData) ||
+                    para.Descendants().Any(element => !EscapedBlockInlineElements.Contains(element.Name.LocalName)))
+                {
+                    reason = "unsupported_markup";
+                    break;
+                }
+                region.Add((para, paraSpan));
+                (blocks, reason) = ConvertEscapedBlocks(text, region.Select(item => item.Span).ToList());
+                if (reason != "open_list")
+                    break;
+                expanding = true;
+            }
+            // When a list stays open, report it on its first paragraph and look at the next paragraphs again.
+            if (expanding && reason is not null)
+                reason = "open_list";
+            index += reason is null ? region.Count : 1;
+            if (reason is null && blocks is not null)
+            {
+                var regionStart = region[0].Span.Start;
+                var regionEnd = region[^1].Span.End;
+                var lineStart = lineStarts[LineOf(lineStarts, regionStart) - 1];
+                var indent = text[lineStart..regionStart];
+                var lineEnd = text.IndexOfAny(['\r', '\n'], regionEnd);
+                var regionText = text[regionStart..regionEnd];
+                if (indent.Any(character => character is not (' ' or '\t')) || lineEnd < 0 ||
+                    !string.IsNullOrWhiteSpace(text[regionEnd..lineEnd]) || lineEnd > span.ContentEnd)
+                    reason = "unsupported_layout";
+                else if (UnsupportedEscapedBlockRegex.IsMatch(regionText))
+                    reason = "unsupported_escaped_tag";
+                else if (IsInsideEscapedBlock(text[span.ContentStart..regionStart]))
+                    reason = "inside_escaped_block";
+                else if (HasEscapedTagResidue(regionText) ||
+                    blocks.Any(block => HasEscapedTagResidue(block.Text) || block.Items.Any(HasEscapedTagResidue)))
+                    reason = "tag_residue";
+                else if (blocks.Count == 0 && channel.Elements().Count() == region.Count)
+                    reason = "empty_remarks";
+                else if (EscapingDiscussionRegex.IsMatch(WebUtility.HtmlDecode(regionText)) || EscapedTagNameRegex.IsMatch(regionText) ||
+                    MarkupDiscussionRegex.IsMatch(MarkupTagRegex.Replace(WebUtility.HtmlDecode(MarkupTagRegex.Replace(regionText, "")), "")))
+                    reason = "discusses_markup";
+                else if (blocks.Any(block => block.Kind == "para" && block.Text[0] is '.' or ',' or ';' or ':' or ')'))
+                    reason = "sentence_continues";
+                else if (blocks.Any(block => block.Kind == "heading" && HeadingBoldRegex.IsMatch(block.Text)))
+                    reason = "heading_markup";
+                if (reason is null)
+                {
+                    var newline = text[lineEnd] == '\r' && lineEnd + 1 < text.Length && text[lineEnd + 1] == '\n' ? "\r\n" : text[lineEnd].ToString();
+                    var separator = newline + indent;
+                    var replacement = string.Join(separator, blocks.Select(block => block.Kind switch
+                    {
+                        "para" => $"<para>{block.Text}</para>",
+                        "heading" => $"<para><b>{block.Text}</b></para>",
+                        _ => $"<list type=\"{(block.Kind == "ol" ? "number" : "bullet")}\">" +
+                            string.Concat(block.Items.Select(item =>
+                                $"{separator}  <item>{separator}    <description>{item}</description>{separator}  </item>")) +
+                            $"{separator}</list>",
+                    }));
+                    var lists = blocks.Where(block => block.Kind is "ul" or "ol").ToList();
+                    // A region that holds only breaks is removed with its line, so no blank line stays.
+                    var (editStart, editEnd) = blocks.Count == 0 ? (lineStart, lineEnd + newline.Length) : (regionStart, regionEnd);
+                    edits.Add(new DocumentationRepairEdit(
+                        editStart, editEnd, replacement, EscapedHtmlBlocksPattern, id, target, "escaped_block_markup",
+                        $"Line {line}: {region.Count} paragraph(s) -> {blocks.Count(block => block.Kind == "para")} paragraph(s), " +
+                        $"{lists.Count} list(s) with {lists.Sum(block => block.Items.Count)} item(s), " +
+                        $"{blocks.Count(block => block.Kind == "heading")} heading(s).", []));
+                    continue;
+                }
+            }
+            Skip(reason ?? "unsupported_layout", reason switch
+            {
+                "open_list" => "An escaped list continues past a non-paragraph element or the end of the remarks.",
+                "unsupported_escaped_tag" => "The paragraphs also contain an escaped table, definition list, quote or other block tag.",
+                "inside_escaped_block" => "The paragraphs are inside an escaped list, table, definition list, quote or other block that is still open.",
+                "tag_residue" => "The paragraphs contain an escaped comment, a cut tag or another escaped tag that this pattern does not convert.",
+                "empty_remarks" => "The paragraphs hold only breaks and are the only remarks content.",
+                "discusses_markup" => "The text talks about HTML, tags or escaping, so the escaped tags may be intended.",
+                "unsupported_markup" => "A paragraph has attributes, comments, CDATA or non-inline elements.",
+                _ => "The escaped tags do not form a simple paragraph, list or heading structure.",
+            });
+        }
+    }
+
+    static (List<EscapedBlock>? Blocks, string? Reason) ConvertEscapedBlocks(string text, List<RawElementSpan> paragraphs)
+    {
+        var blocks = new List<EscapedBlock>();
+        var current = new StringBuilder();
+        string? list = null;
+        var implicitList = false;
+        List<string>? items = null;
+        StringBuilder? item = null;
+        StringBuilder? heading = null;
+        string? headingTag = null;
+
+        void FlushParagraph()
+        {
+            var value = current.ToString().Trim();
+            current.Clear();
+            if (value.Length > 0)
+                blocks.Add(new EscapedBlock("para", value, []));
+        }
+        string? EndItem()
+        {
+            if (item is null)
+                return null;
+            var value = item.ToString().Trim();
+            item = null;
+            if (value.Length == 0)
+                return "empty_item";
+            items!.Add(value);
+            return null;
+        }
+        string? EndList()
+        {
+            if (EndItem() is { } failure)
+                return failure;
+            if (items!.Count == 0)
+                return "empty_list";
+            blocks.Add(new EscapedBlock(list!, "", items));
+            list = null;
+            items = null;
+            implicitList = false;
+            return null;
+        }
+
+        foreach (var paragraph in paragraphs)
+        {
+            if (heading is not null)
+                return (null, "heading_spans_paragraphs");
+            if (list is null)
+                FlushParagraph();
+            else if (item is not null && item.ToString().Trim().Length > 0)
+                return (null, "item_spans_paragraphs");
+            var raw = text[paragraph.ContentStart..paragraph.ContentEnd];
+            var depth = 0;
+            var textStart = 0;
+            void AddText(string value)
+            {
+                if (heading is not null)
+                    heading.Append(value);
+                else if (list is null)
+                    current.Append(value);
+                else if (item is not null)
+                    item.Append(value);
+                else if (value.Trim().Length > 0)
+                    throw new FormatException("text_in_list");
+            }
+            try
+            {
+                for (var position = 0; position < raw.Length;)
+                {
+                    if (raw[position] == '<')
+                    {
+                        var end = FindTagEnd(raw, position + 1);
+                        if (end < 0)
+                            return (null, "unsupported_markup");
+                        if (raw[position + 1] == '/')
+                            depth--;
+                        else if (raw[end - 1] != '/')
+                            depth++;
+                        position = end + 1;
+                        continue;
+                    }
+                    var match = raw[position] == '&' ? EscapedBlockTagRegex.Match(raw, position) : Match.Empty;
+                    if (!match.Success)
+                    {
+                        position++;
+                        continue;
+                    }
+                    if (depth != 0)
+                        return (null, "tag_inside_element");
+                    AddText(raw[textStart..position]);
+                    position += match.Length;
+                    textStart = position;
+                    var tag = match.Groups["tag"].Value.ToLowerInvariant();
+                    var closing = match.Groups["close"].Success;
+                    if (tag[0] == 'h' && tag.Length == 2)
+                    {
+                        if (list is not null)
+                            return (null, "heading_in_list");
+                        if (!closing)
+                        {
+                            if (heading is not null)
+                                return (null, "unbalanced_heading");
+                            FlushParagraph();
+                            heading = new StringBuilder();
+                            headingTag = tag;
+                            continue;
+                        }
+                        if (heading is null || headingTag != tag || heading.ToString().Trim().Length == 0)
+                            return (null, "unbalanced_heading");
+                        blocks.Add(new EscapedBlock("heading", heading.ToString().Trim(), []));
+                        heading = null;
+                        continue;
+                    }
+                    if (heading is not null)
+                        return (null, "block_in_heading");
+                    switch (tag)
+                    {
+                        case "p" or "br":
+                            if (list is not null)
+                                return (null, "break_in_list");
+                            FlushParagraph();
+                            break;
+                        case "ul" or "ol" when !closing:
+                            if (list is not null)
+                                return (null, "nested_list");
+                            FlushParagraph();
+                            list = tag;
+                            items = [];
+                            break;
+                        case "ul" or "ol":
+                            if (list != tag || implicitList)
+                                return (null, "unbalanced_list");
+                            if (EndList() is { } listFailure)
+                                return (null, listFailure);
+                            break;
+                        case "li" when !closing:
+                            if (list is null)
+                            {
+                                FlushParagraph();
+                                list = "ul";
+                                items = [];
+                                implicitList = true;
+                            }
+                            if (EndItem() is { } itemFailure)
+                                return (null, itemFailure);
+                            item = new StringBuilder();
+                            break;
+                        default:
+                            if (list is null || item is null)
+                                return (null, "unbalanced_item");
+                            if (EndItem() is { } closeFailure)
+                                return (null, closeFailure);
+                            break;
+                    }
+                }
+                AddText(raw[textStart..]);
+            }
+            catch (FormatException error)
+            {
+                return (null, error.Message);
+            }
+            if (depth != 0)
+                return (null, "unsupported_markup");
+            if (heading is not null)
+                return (null, "heading_spans_paragraphs");
+            // A bare <li> run without <ul> ends with its paragraph.
+            if (implicitList && EndList() is { } implicitFailure)
+                return (null, implicitFailure);
+            if (list is null)
+                FlushParagraph();
+        }
+        if (list is not null)
+            return (null, "open_list");
+        FlushParagraph();
+        if (blocks.Any(block => LooseEscapedBlockTagRegex.IsMatch(block.Text) || block.Items.Any(LooseEscapedBlockTagRegex.IsMatch)))
+            return (null, "unrecognized_tag");
+        return (blocks, null);
+    }
+
     static void FindEmptySeeAlsoRepairs(
         string text,
         int[] lineStarts,
@@ -41786,6 +42552,37 @@ static partial class ImporterProgram
         var open = value.IndexOf('(');
         var head = open < 0 ? value : value[..open];
         return head[(head.LastIndexOfAny(['.', '#']) + 1)..];
+    }
+
+    static void FindThresholdDispatchTextRepairs(
+        string? memberName,
+        string id,
+        XElement channel,
+        string target,
+        RawElementSpan span,
+        string content,
+        List<DocumentationRepairEdit> edits)
+    {
+        var trimmed = content.Trim();
+        var trimmedStart = span.ContentStart + content.Length - content.TrimStart().Length;
+        foreach (var rule in ThresholdDispatchTextRules)
+        {
+            if (rule.Member != memberName || rule.Channel != channel.Name.LocalName)
+                continue;
+            if (!rule.Old.StartsWith("<para>", StringComparison.Ordinal))
+            {
+                if (trimmed == rule.Old)
+                    edits.Add(new DocumentationRepairEdit(trimmedStart, trimmedStart + trimmed.Length, rule.New,
+                        ThresholdDispatchTextPattern, id, target, "exact_text", $"{rule.Old} -> {rule.New}", []));
+                continue;
+            }
+            for (var at = content.IndexOf(rule.Old, StringComparison.Ordinal); at >= 0;
+                at = content.IndexOf(rule.Old, at + rule.Old.Length, StringComparison.Ordinal))
+            {
+                edits.Add(new DocumentationRepairEdit(span.ContentStart + at, span.ContentStart + at + rule.Old.Length, rule.New,
+                    ThresholdDispatchTextPattern, id, target, "exact_paragraph", $"{rule.Old} -> {rule.New}", []));
+            }
+        }
     }
 
     static void FindGetterSetterHrefRepairs(
@@ -42468,6 +43265,153 @@ static partial class ImporterProgram
             Assert(Run([.. newPatterns, "--apply"]).Report.GetProperty("appliedCount").GetInt32() == 0 &&
                 File.ReadAllText(path) == repaired, "new repair patterns are idempotent");
 
+            const string OldClassRemarks = "<para>The runtime uses this class reference to dispatch calls to the Java implementation.</para>";
+            const string OldTypeRemarks = "<para>The runtime uses this type to preserve virtual method dispatch for the binding.</para>";
+            const string OldClassValue = "The Java class used to dispatch virtual method calls.";
+            string Threshold(string name, string summary, string value, string remarks) =>
+                Member(name, $"protected override IntPtr {name} {{ get; }}", $"P:Fixture.RepairDocs.Sample.{name}", "", "System.IntPtr", "", $$"""
+                        <summary>{{summary}}</summary>
+                        <value>{{value}}</value>
+                        <remarks>
+                          {{remarks}}
+                          <para>Kept.</para>
+                        </remarks>
+                """);
+            string Thresholds(bool repaired) => $$"""
+                <Type Name="Sample" FullName="Fixture.RepairDocs.Sample">
+                  <TypeSignature Language="C#" Value="public class Sample" />
+                  <TypeSignature Language="DocId" Value="T:Fixture.RepairDocs.Sample" />
+                  <Docs>
+                    <summary>Fixture.</summary>
+                  </Docs>
+                  <Members>
+                {{(repaired
+                    ? Threshold("ThresholdClass", $" {ThresholdClassSummary} ", "The Java class handle for this binding type.", $"<para>{ThresholdClassRemarks}</para>")
+                    : Threshold("ThresholdClass", " Gets the Java class used for virtual method dispatch. ", OldClassValue, OldClassRemarks))}}
+                {{Threshold("ThresholdType", "Gets the Java class used for virtual method dispatch.", OldClassValue,
+                    (repaired ? $"<para>{ThresholdTypeRemarks}</para>" : OldTypeRemarks) + OldClassRemarks)}}
+                {{Threshold("Other", "Gets the Java class used for virtual method dispatch.", OldClassValue, OldClassRemarks)}}
+                  </Members>
+                </Type>
+                """.ReplaceLineEndings("\n");
+            var thresholds = Thresholds(repaired: false);
+            File.WriteAllText(path, thresholds);
+            var thresholdPreview = Run("--pattern", ThresholdDispatchTextPattern).Report;
+            Assert(thresholdPreview.GetProperty("wouldApplyCount").GetInt32() == 4 &&
+                Count(thresholdPreview, "would_apply", "threshold-dispatch-text:exact_text") == 2 &&
+                Count(thresholdPreview, "would_apply", "threshold-dispatch-text:exact_paragraph") == 2 &&
+                File.ReadAllText(path) == thresholds,
+                "threshold repair finds only exact texts on the matching member and channel");
+            Assert(Run("--pattern", ThresholdDispatchTextPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 4 &&
+                File.ReadAllText(path) == Thresholds(repaired: true),
+                "threshold repair writes only the exact texts and keeps other members, channels and text");
+            Assert(Run("--pattern", ThresholdDispatchTextPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0,
+                "threshold repair is idempotent");
+
+            static string PeerType(string name, string fullName, string baseType, string members) => $$"""
+                <Type Name="{{name}}" FullName="Fixture.RepairDocs.{{fullName}}">
+                  <TypeSignature Language="C#" Value="public class {{name}}" />
+                  <TypeSignature Language="DocId" Value="T:Fixture.RepairDocs.{{name}}" />
+                  <AssemblyInfo>
+                    <AssemblyName>Mono.Android</AssemblyName>
+                  </AssemblyInfo>
+                  <Base>
+                    <BaseTypeName>{{baseType}}</BaseTypeName>
+                  </Base>
+                  <Docs>
+                    <summary>Fixture.</summary>
+                  </Docs>
+                  <Members>{{members}}
+                  </Members>
+                </Type>
+                """;
+            static string PeerMember(string type, string name, string kind, string transfer) => $$"""
+
+                    <Member MemberName="{{name}}">
+                      <MemberSignature Language="C#" Value="protected {{type}} (IntPtr javaReference, Android.Runtime.JniHandleOwnership transfer);" />
+                      <MemberSignature Language="DocId" Value="M:Fixture.RepairDocs.{{type}}.{{(name == ".ctor" ? "#ctor" : name)}}(System.IntPtr,Android.Runtime.JniHandleOwnership)" />
+                      <MemberType>{{kind}}</MemberType>
+                      <Parameters>
+                        <Parameter Name="javaReference" Type="System.IntPtr" />
+                        <Parameter Name="transfer" Type="Android.Runtime.JniHandleOwnership" />
+                      </Parameters>
+                      <Docs>
+                        <param name="javaReference">A JNI reference to the Java object.</param>
+                        <param name="transfer">{{transfer}}</param>
+                        <summary>Fixture.</summary>
+                      </Docs>
+                    </Member>
+                """;
+            const string OtherTransfer = "Specifies how to handle the incoming JNI reference.";
+            var peerDirectory = Path.Combine(directory, "peers");
+            Directory.CreateDirectory(peerDirectory);
+            File.WriteAllText(Path.Combine(peerDirectory, "PeerMiddle.xml"),
+                PeerType("PeerMiddle", "PeerMiddle", "Java.Lang.Object", ""));
+            File.WriteAllText(Path.Combine(peerDirectory, "PeerList`1.xml"),
+                PeerType("PeerList&lt;T&gt;", "PeerList&lt;T&gt;", "Java.Lang.Throwable", ""));
+            var objectPeer = PeerType("ObjectPeer", "ObjectPeer", "Fixture.RepairDocs.PeerMiddle",
+                PeerMember("ObjectPeer", ".ctor", "Constructor", OwnershipTransferWording) +
+                PeerMember("ObjectPeer", "Wrap", "Method", OwnershipTransferWording) +
+                PeerMember("ObjectPeer", "Other", "Method", OtherTransfer));
+            var throwablePeer = PeerType("ThrowablePeer", "ThrowablePeer",
+                "Fixture.RepairDocs.PeerList&lt;Java.Lang.Object&gt;",
+                PeerMember("ThrowablePeer", ".ctor", "Constructor", OwnershipTransferWording));
+            var lostPeer = PeerType("LostPeer", "LostPeer", "Fixture.RepairDocs.Missing",
+                PeerMember("LostPeer", ".ctor", "Constructor", OwnershipTransferWording));
+            var objectPath = Path.Combine(peerDirectory, "ObjectPeer.xml");
+            var throwablePath = Path.Combine(peerDirectory, "ThrowablePeer.xml");
+            var lostPath = Path.Combine(peerDirectory, "LostPeer.xml");
+            File.WriteAllText(objectPath, objectPeer);
+            File.WriteAllText(throwablePath, throwablePeer);
+            File.WriteAllText(lostPath, lostPeer);
+            RepairIndexOverride = DocumentationRepairIndex.Load(docsRoot);
+            JsonElement RunPeers(params string[] extra)
+            {
+                var output = Console.Out;
+                using var captured = new StringWriter();
+                int result;
+                try
+                {
+                    Console.SetOut(captured);
+                    result = RunAsync(["--repair-docs", "--path", peerDirectory, "--pattern", JniTransferWordingPattern,
+                        "--max-changes", "100", "--report", reportPath, .. extra]).GetAwaiter().GetResult();
+                }
+                finally
+                {
+                    Console.SetOut(output);
+                }
+                Assert(result == 0, "jni-transfer-wording invocation: " + captured);
+                using var report = JsonDocument.Parse(File.ReadAllText(reportPath));
+                return report.RootElement.Clone();
+            }
+            var peers = RunPeers();
+            foreach (var (status, reason, expectedCount) in new[]
+            {
+                ("would_apply", "jni-transfer-wording:object_peer_transfer", 1),
+                ("would_apply", "jni-transfer-wording:throwable_peer_transfer", 1),
+                ("skipped", "jni-transfer-wording:unresolved_peer_base", 1),
+                ("skipped", "jni-transfer-wording:not_peer_constructor", 1),
+            })
+            {
+                Assert(Count(peers, status, reason) == expectedCount, $"repair report records {status} {reason}");
+            }
+            Assert(peers.GetProperty("wouldApplyCount").GetInt32() == 2 &&
+                peers.GetProperty("errorCount").GetInt32() == 0 &&
+                File.ReadAllText(objectPath) == objectPeer && File.ReadAllText(throwablePath) == throwablePeer,
+                "jni-transfer-wording dry run is read-only");
+            Assert(RunPeers("--apply").GetProperty("appliedCount").GetInt32() == 2,
+                "jni-transfer-wording applies both resolved constructors");
+            var objectOld = $"<param name=\"transfer\">{OwnershipTransferWording}</param>";
+            var objectIndex = objectPeer.IndexOf(objectOld, StringComparison.Ordinal);
+            Assert(File.ReadAllText(objectPath) == objectPeer.Remove(objectIndex, objectOld.Length)
+                    .Insert(objectIndex, $"<param name=\"transfer\">{ObjectTransferWording}</param>") &&
+                File.ReadAllText(throwablePath) == throwablePeer.Replace(objectOld,
+                    $"<param name=\"transfer\">{ThrowableTransferWording}</param>", StringComparison.Ordinal) &&
+                File.ReadAllText(lostPath) == lostPeer,
+                "jni-transfer-wording replaces only the exact constructor text with the base-specific wording");
+            Assert(RunPeers("--apply").GetProperty("appliedCount").GetInt32() == 0,
+                "jni-transfer-wording is idempotent");
+
             static string MissingLink(string page) =>
                 $"          <para>\n            <format type=\"text/html\">\n              <a href=\"https://developer.android.com/reference/{page}\" title=\"Reference documentation\">Java documentation for <code>{page}</code>.</a>\n            </format>\n          </para>\n";
             var missingPage = MissingLink("java/lang/AbstractStringBuilder#append(int)");
@@ -42566,6 +43510,153 @@ static partial class ImporterProgram
                 File.ReadAllBytes(path).SequenceEqual(bindServiceBytes),
                 "bindservice-links skips a missing target overload");
 
+            static string BlockMember(string name, string docs) => Member(name, $"public void {name} ();",
+                $"M:Fixture.RepairDocs.Sample.{name}", $"[Android.Runtime.Register(\"{name}\", \"()V\", \"\")]",
+                "System.Void", "", docs);
+            var blocksSample = $$"""
+                <Type Name="Sample" FullName="Fixture.RepairDocs.Sample">
+                  <TypeSignature Language="C#" Value="public class Sample" />
+                  <TypeSignature Language="DocId" Value="T:Fixture.RepairDocs.Sample" />
+                  <Docs>
+                    <summary>Fixture.</summary>
+                  </Docs>
+                  <Members>
+                {{BlockMember("Bullets", """
+                        <summary>Bullets.</summary>
+                        <remarks>
+                          <para>Intro &lt;p&gt;Second.</para>
+                          <para>Choose:&lt;ul&gt;&lt;li&gt;<c>one</c>&lt;/li&gt;</para>
+                          <para>&lt;LI&gt;two
+                 &amp; more&lt;/ul&gt;Done.&lt;br/&gt;&lt;h3&gt;Notes&lt;/h3&gt;End.</para>
+                          <para>Plain &lt;b&gt;text&lt;/b&gt;.</para>
+                        </remarks>
+                """)}}
+                {{BlockMember("Numbers", """
+                        <summary>Numbers.</summary>
+                        <remarks>
+                          <para>Steps: &lt;ol&gt;&lt;li&gt;a&lt;li&gt;b&lt;/ol&gt;</para>
+                          <para>&lt;/p&gt;</para>
+                        </remarks>
+                """)}}
+                {{BlockMember("Skipped", """
+                        <summary>Skipped.</summary>
+                        <param name="value">&lt;ul&gt;&lt;li&gt;a&lt;/ul&gt;</param>
+                        <remarks>
+                          <para>&lt;ul&gt;&lt;li&gt;a&lt;ul&gt;&lt;li&gt;b&lt;/ul&gt;&lt;/ul&gt;</para>
+                          <para>Plain.</para>
+                          <para>&lt;ul&gt;&lt;li&gt;a&lt;/ul&gt;&lt;table&gt;&lt;/table&gt;</para>
+                          <para>Plain.</para>
+                          <para>Write the HTML &lt;ul&gt;&lt;li&gt;a&lt;/ul&gt; here.</para>
+                          <para>Plain.</para>
+                          <para>Texts inside &lt;li&gt; elements are split.</para>
+                          <para>Plain.</para>
+                          <para><i>&lt;br&gt;</i> &lt;p&gt;x</para>
+                          <para>Plain.</para>
+                          <para>&lt;table&gt;&lt;tr&gt;&lt;td&gt;cell</para>
+                          <para>&lt;ul&gt;&lt;li&gt;a&lt;/ul&gt;</para>
+                          <para>Plain.</para>
+                          <para>&lt;ul&gt;&lt;li&gt;open</para>
+                        </remarks>
+                """)}}
+                {{BlockMember("OpenThenMore", """
+                        <summary>Open list, then more paragraphs.</summary>
+                        <remarks>
+                          <para>&lt;ul&gt;&lt;li&gt;open</para>
+                          <para>First.&lt;p&gt;Second.</para>
+                        </remarks>
+                """)}}
+                {{BlockMember("Residue", """
+                        <summary>Residue.</summary>
+                        <remarks>
+                          <para>&lt;h2&gt;"summary"&gt;Summary&lt;/h2&gt;</para>
+                          <para>Plain.</para>
+                          <para>&lt;!-- note &lt;p&gt;x</para>
+                          <para>Plain.</para>
+                          <para>&lt;h3&gt;&lt;b&gt;Bold&lt;/b&gt;&lt;/h3&gt;</para>
+                          <para>Plain.</para>
+                          <para>&lt;b&gt;x&lt;p&gt;y&lt;/b&gt;</para>
+                        </remarks>
+                """)}}
+                {{BlockMember("OnlyBreak", """
+                        <summary>Only a break.</summary>
+                        <remarks>
+                          <para>&lt;p&gt;</para>
+                        </remarks>
+                """)}}
+                  </Members>
+                </Type>
+                """.ReplaceLineEndings("\r\n");
+            var blocksExpected = blocksSample.Replace("""
+                          <para>Intro &lt;p&gt;Second.</para>
+                          <para>Choose:&lt;ul&gt;&lt;li&gt;<c>one</c>&lt;/li&gt;</para>
+                          <para>&lt;LI&gt;two
+                 &amp; more&lt;/ul&gt;Done.&lt;br/&gt;&lt;h3&gt;Notes&lt;/h3&gt;End.</para>
+                """.ReplaceLineEndings("\r\n"), """
+                          <para>Intro</para>
+                          <para>Second.</para>
+                          <para>Choose:</para>
+                          <list type="bullet">
+                            <item>
+                              <description><c>one</c></description>
+                            </item>
+                            <item>
+                              <description>two
+                 &amp; more</description>
+                            </item>
+                          </list>
+                          <para>Done.</para>
+                          <para><b>Notes</b></para>
+                          <para>End.</para>
+                """.ReplaceLineEndings("\r\n"), StringComparison.Ordinal).Replace("""
+                          <para>Steps: &lt;ol&gt;&lt;li&gt;a&lt;li&gt;b&lt;/ol&gt;</para>
+                          <para>&lt;/p&gt;</para>
+                """.ReplaceLineEndings("\r\n"), """
+                          <para>Steps:</para>
+                          <list type="number">
+                            <item>
+                              <description>a</description>
+                            </item>
+                            <item>
+                              <description>b</description>
+                            </item>
+                          </list>
+                """.ReplaceLineEndings("\r\n"), StringComparison.Ordinal);
+            Assert(blocksExpected != blocksSample, "escaped-html-blocks fixture has an expected result");
+            File.WriteAllText(path, blocksSample, new UTF8Encoding(true));
+            var blocksBytes = File.ReadAllBytes(path);
+            var blocksPreview = Run("--pattern", EscapedHtmlBlocksPattern).Report;
+            foreach (var (status, reason, expectedCount) in new[]
+            {
+                ("would_apply", "escaped-html-blocks:escaped_block_markup", 4),
+                ("skipped", "escaped-html-blocks:unsupported_channel", 1),
+                ("skipped", "escaped-html-blocks:nested_list", 1),
+                ("skipped", "escaped-html-blocks:unsupported_escaped_tag", 1),
+                ("skipped", "escaped-html-blocks:inside_escaped_block", 2),
+                ("skipped", "escaped-html-blocks:discusses_markup", 2),
+                ("skipped", "escaped-html-blocks:tag_inside_element", 1),
+                ("skipped", "escaped-html-blocks:open_list", 2),
+                ("skipped", "escaped-html-blocks:tag_residue", 3),
+                ("skipped", "escaped-html-blocks:heading_markup", 1),
+                ("skipped", "escaped-html-blocks:empty_remarks", 1),
+            })
+            {
+                Assert(Count(blocksPreview, status, reason) == expectedCount,
+                    $"escaped-html-blocks report records {status} {reason}");
+            }
+            Assert(blocksPreview.GetProperty("errorCount").GetInt32() == 0 && File.ReadAllBytes(path).SequenceEqual(blocksBytes),
+                "escaped-html-blocks dry run is read-only");
+            var blocksBounded = Run("--pattern", EscapedHtmlBlocksPattern, "--apply", "--max-changes", "1").Report;
+            Assert(blocksBounded.GetProperty("appliedCount").GetInt32() == 1 &&
+                Count(blocksBounded, "skipped", "escaped-html-blocks:max_changes_reached") == 3,
+                "escaped-html-blocks apply honors --max-changes");
+            Assert(Run("--pattern", EscapedHtmlBlocksPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 3 &&
+                File.ReadAllText(path) == blocksExpected &&
+                File.ReadAllBytes(path).AsSpan().StartsWith(Encoding.UTF8.Preamble),
+                "escaped-html-blocks writes lists, paragraphs and headings and keeps skips, BOM and CRLF");
+            XDocument.Parse(File.ReadAllText(path));
+            var blocksRepaired = File.ReadAllBytes(path);
+            Assert(Run("--pattern", EscapedHtmlBlocksPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0 &&
+                File.ReadAllBytes(path).SequenceEqual(blocksRepaired), "escaped-html-blocks is idempotent");
             var constructorSample = $$"""
                 <Type Name="Sample" FullName="Fixture.RepairDocs.Sample">
                   <TypeSignature Language="C#" Value="public class Sample" />
@@ -42630,6 +43721,98 @@ static partial class ImporterProgram
                     "<see cref=\"C:Android.OS.Handler()\" />.",
                     "<see cref = 'T:Android.OS.Handler' title=\" cref='C:Android.OS.Handler'\" />" + constructorLiteralTail, StringComparison.Ordinal),
                 "constructor-crefs keeps C: values in comments, CDATA, element text and other attribute values");
+
+            static string OverloadMember(string name, string jniName, string jni, string fragment, string code,
+                string type = "fixture/repair/Sample", string prefix = "") =>
+                Member(name, $"public void {name} ();", $"M:Fixture.RepairDocs.Sample.{name}",
+                    $"[Android.Runtime.Register(\"{jniName}\", \"{jni}\", \"\")]",
+                    "System.Void", "", $"        <summary>{name}.</summary>\n        <remarks>{prefix}" +
+                    $"<para><format type=\"text/html\"><a href=\"https://developer.android.com/reference/{type}#{fragment}\" title=\"Reference documentation\">Java documentation for <code>{type.Replace('/', '.')}.{code}</code>.</a></format></para></remarks>");
+            static string OverloadType(string register, string members) => $$"""
+                <Type Name="Sample" FullName="Fixture.RepairDocs.Sample">
+                  <TypeSignature Language="C#" Value="public class Sample" />
+                  <TypeSignature Language="DocId" Value="T:Fixture.RepairDocs.Sample" />
+                  <Attributes>
+                    <Attribute>
+                      <AttributeName Language="C#">[Android.Runtime.Register("{{register}}", DoNotGenerateAcw=true)]</AttributeName>
+                    </Attribute>
+                  </Attributes>
+                  <Docs>
+                    <summary>Fixture.</summary>
+                  </Docs>
+                  <Members>
+                {{members}}
+                  </Members>
+                </Type>
+                """.ReplaceLineEndings("\n");
+            var overloads = OverloadType("fixture/repair/Sample", $$"""
+                {{OverloadMember("Find", "find", "(ILjava/lang/String;)V", "find(int)", "find(int)")}}
+                {{OverloadMember("Join", "join", "([Ljava/lang/String;)V", "join(java.lang.String...)", "join(java.lang.String...)")}}
+                {{OverloadMember("Put", "put", "(Ljava/lang/Object;)V", "put(java.util.List%3CT%3E)", "put(java.util.List&lt;T&gt;)")}}
+                {{OverloadMember("Stop", "stop", "(I)V", "stop()", "start()")}}
+                {{OverloadMember("Keep", "keep", "(I)V", "keep(int)", "keep(int)")}}
+                {{OverloadMember("Note", "note", "(I)V", "note()", "note()", prefix: "<!-- note() -->")}}
+                {{OverloadMember("Mark", "mark", "(I)V", "mark()", "mark()", prefix: "<?doc mark() ?>")}}
+                {{OverloadMember("Show", "show", "(I)V", "show()", "show()", prefix: "<example>show()</example>")}}
+                """);
+            File.WriteAllText(path, overloads);
+            var overloadReport = Run("--pattern", OverloadLinksPattern).Report;
+            foreach (var (status, reason, expectedCount) in new[]
+            {
+                ("would_apply", "overload-links:registration_parameters", 2),
+                ("skipped", "overload-links:generic_anchor", 1),
+                ("skipped", "overload-links:code_text_mismatch", 1),
+                ("skipped", "overload-links:comment_cdata_or_pi", 2),
+                ("skipped", "overload-links:example_channel", 1),
+            })
+            {
+                Assert(Count(overloadReport, status, reason) == expectedCount, $"overload-links records {status} {reason}");
+            }
+            Assert(Run("--pattern", OverloadLinksPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 2,
+                "overload-links applies the exact repairs");
+            var overloaded = File.ReadAllText(path);
+            XDocument.Parse(overloaded);
+            Assert(overloaded.Contains("Sample#find(int,%20java.lang.String)\" title=\"Reference documentation\">Java documentation for <code>fixture.repair.Sample.find(int, java.lang.String)</code>", StringComparison.Ordinal) &&
+                overloaded.Contains("Sample#join(java.lang.String[])\" title=\"Reference documentation\">Java documentation for <code>fixture.repair.Sample.join(java.lang.String[])</code>", StringComparison.Ordinal) &&
+                overloaded.Contains("Sample#put(java.util.List%3CT%3E)", StringComparison.Ordinal) &&
+                overloaded.Contains("Sample#stop()\" title=\"Reference documentation\">Java documentation for <code>fixture.repair.Sample.start()</code>", StringComparison.Ordinal) &&
+                overloaded.Contains("<?doc mark() ?><para><format type=\"text/html\"><a href=\"https://developer.android.com/reference/fixture/repair/Sample#mark()\"", StringComparison.Ordinal) &&
+                overloaded.Contains("<example>show()</example><para><format type=\"text/html\"><a href=\"https://developer.android.com/reference/fixture/repair/Sample#show()\"", StringComparison.Ordinal) &&
+                overloaded.Contains("Sample#keep(int)\" title=\"Reference documentation\">Java documentation for <code>fixture.repair.Sample.keep(int)</code>", StringComparison.Ordinal),
+                "overload-links writes only the expected changes");
+            Assert(Run("--pattern", OverloadLinksPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0 &&
+                File.ReadAllText(path) == overloaded, "overload-links is idempotent");
+            const string MetaKeys = "android/text/method/MetaKeyKeyListener";
+            var excluded = OverloadType(MetaKeys, $$"""
+                {{OverloadMember("Clear", "clearMetaKeyState", "(II)J", "clearMetaKeyState(long,%20int)", "clearMetaKeyState(long, int)", MetaKeys)}}
+                {{OverloadMember("Get", "getMetaState", "(I)I", "getMetaState(long)", "getMetaState(long)", MetaKeys)}}
+                {{OverloadMember("GetMeta", "getMetaState", "(II)I", "getMetaState(long)", "getMetaState(long)", MetaKeys)}}
+                """);
+            File.WriteAllText(path, excluded);
+            var excludedReport = Run("--pattern", OverloadLinksPattern, "--apply").Report;
+            Assert(Count(excludedReport, "skipped", "overload-links:known_binding_mismatch") == 3 &&
+                excludedReport.GetProperty("appliedCount").GetInt32() == 0 && File.ReadAllText(path) == excluded,
+                "overload-links keeps links for registrations whose JNI signature is not the Java signature");
+            const string Voice = "android/service/voice/VoiceInteractionSession";
+            var voice = OverloadType(Voice,
+                $"    {OverloadMember("OnCreate", "onCreate", "(Landroid/os/Bundle;)V", "onCreate()", "onCreate()", Voice)}");
+            File.WriteAllText(path, voice);
+            var voiceReport = Run("--pattern", OverloadLinksPattern, "--apply").Report;
+            Assert(Count(voiceReport, "skipped", "overload-links:known_binding_mismatch") == 1 &&
+                voiceReport.GetProperty("appliedCount").GetInt32() == 0 && File.ReadAllText(path) == voice &&
+                Run("--pattern", OverloadLinksPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0 &&
+                File.ReadAllText(path) == voice,
+                "overload-links keeps the onCreate() link for VoiceInteractionSession.onCreate(Bundle)");
+            var example = OverloadType("fixture/repair/Sample",
+                $"    {OverloadMember("Draw", "draw", "(I)V", "draw()", "draw()").Replace("remarks>", "example>", StringComparison.Ordinal)}");
+            File.WriteAllText(path, example);
+            var exampleBytes = File.ReadAllBytes(path);
+            var exampleReport = Run("--pattern", OverloadLinksPattern, "--apply").Report;
+            Assert(Count(exampleReport, "skipped", "overload-links:example_channel") == 1 &&
+                exampleReport.GetProperty("appliedCount").GetInt32() == 0 &&
+                Run("--pattern", OverloadLinksPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0 &&
+                File.ReadAllBytes(path).SequenceEqual(exampleBytes),
+                "overload-links keeps links in a direct Docs/example channel");
 
             File.WriteAllText(path, sample);
             RepairIndexOverride.DocIds.Remove("F:Fixture.RepairDocs.SampleMode.ModeA");

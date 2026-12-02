@@ -32,24 +32,25 @@
       <para>The <c>KeyChain</c> class provides access to private keys and
             their corresponding certificate chains in credential storage.</para>
       <para>Applications accessing the <c>KeyChain</c> normally go through
-            these steps:
-            
-            &lt;ol&gt;
-            
-            &lt;li&gt;Receive a callback from an <c>javax.net.ssl.X509KeyManager
-            X509KeyManager</c> that a private key is requested.
-            
-            &lt;li&gt;Call <c>#choosePrivateKeyAlias
+            these steps:</para>
+      <list type="number">
+        <item>
+          <description>Receive a callback from an <c>javax.net.ssl.X509KeyManager
+            X509KeyManager</c> that a private key is requested.</description>
+        </item>
+        <item>
+          <description>Call <c>#choosePrivateKeyAlias
             choosePrivateKeyAlias</c> to allow the user to select from a
             list of currently available private keys and corresponding
             certificate chains. The chosen alias will be returned by the
             callback <c>KeyChainAliasCallback#alias</c>, or null if no private
-            key is available or the user cancels the request.
-            
-            &lt;li&gt;Call <c>#getPrivateKey</c> and <c>#getCertificateChain</c> to
-            retrieve the credentials to return to the corresponding <c>javax.net.ssl.X509KeyManager</c> callbacks.
-            
-            &lt;/ol&gt;</para>
+            key is available or the user cancels the request.</description>
+        </item>
+        <item>
+          <description>Call <c>#getPrivateKey</c> and <c>#getCertificateChain</c> to
+            retrieve the credentials to return to the corresponding <c>javax.net.ssl.X509KeyManager</c> callbacks.</description>
+        </item>
+      </list>
       <para>An application may remember the value of a selected alias to
             avoid prompting the user with <c>#choosePrivateKeyAlias
             choosePrivateKeyAlias</c> on subsequent connections. If the alias is
@@ -204,15 +205,24 @@
         <summary>Broadcast Action: Indicates the trusted storage has changed.</summary>
         <remarks>
           <para>Broadcast Action: Indicates the trusted storage has changed. Sent when
-            one of this happens:
-            
-            &lt;ul&gt;
-            &lt;li&gt;a new CA is added,
-            &lt;li&gt;an existing CA is removed or disabled,
-            &lt;li&gt;a disabled CA is enabled,
-            &lt;li&gt;trusted storage is reset (all user certs are cleared),
-            &lt;li&gt;when permission to access a private key is changed.
-            &lt;/ul&gt;</para>
+            one of this happens:</para>
+          <list type="bullet">
+            <item>
+              <description>a new CA is added,</description>
+            </item>
+            <item>
+              <description>an existing CA is removed or disabled,</description>
+            </item>
+            <item>
+              <description>a disabled CA is enabled,</description>
+            </item>
+            <item>
+              <description>trusted storage is reset (all user certs are cleared),</description>
+            </item>
+            <item>
+              <description>when permission to access a private key is changed.</description>
+            </item>
+          </list>
           <para>This member is deprecated. Use <c>#ACTION_KEYCHAIN_CHANGED</c>, <c>#ACTION_TRUST_STORE_CHANGED</c> or
             <c>#ACTION_KEY_ACCESS_CHANGED</c>. Apps that target a version higher than
             <c>android.os.Build.VERSION_CODES#N_MR1</c> will only receive this broadcast if they
@@ -258,12 +268,15 @@
         <summary>Broadcast Action: Indicates the contents of the trusted certificate store has changed.</summary>
         <remarks>
           <para>Broadcast Action: Indicates the contents of the trusted certificate store has changed. Sent
-            when one the following occurs:
-            
-            &lt;ul&gt;
-            &lt;li&gt;A pre-installed CA is disabled or re-enabled&lt;/li&gt;
-            &lt;li&gt;A CA is added or removed from the trust store&lt;/li&gt;
-            &lt;/ul&gt;</para>
+            when one the following occurs:</para>
+          <list type="bullet">
+            <item>
+              <description>A pre-installed CA is disabled or re-enabled</description>
+            </item>
+            <item>
+              <description>A CA is added or removed from the trust store</description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/security/KeyChain#ACTION_TRUST_STORE_CHANGED" title="Reference documentation">Java documentation for <code>android.security.KeyChain.ACTION_TRUST_STORE_CHANGED</code>.</a>
@@ -341,7 +354,7 @@
                 prompt the user to select a private key; used only to call startActivity(); must not be
                 null.</param>
         <param name="response">Callback to invoke when the request completes; must not be null.</param>
-        <param name="keyTypes">The acceptable types of asymmetric keys such as "RSA", "EC" or null.</param>
+        <param name="keyTypes">The acceptable types of asymmetric keys such as "RSA", "EC" or null. In Android 17, this value is ignored when <paramref name="issuers" /> is null.</param>
         <param name="issuers">The acceptable certificate issuers for the certificate matching the private
                 key, or null.</param>
         <param name="uri">The full URI the server is requesting the certificate for, or null if unavailable.</param>
@@ -444,7 +457,7 @@
                 prompt the user to select a private key; used only to call startActivity(); must not be
                 null.</param>
         <param name="response">Callback to invoke when the request completes; must not be null.</param>
-        <param name="keyTypes">The acceptable types of asymmetric keys such as "RSA", "EC" or null.</param>
+        <param name="keyTypes">The acceptable types of asymmetric keys such as "RSA", "EC" or null. In Android 17, this value is ignored when <paramref name="issuers" /> is null.</param>
         <param name="issuers">The acceptable certificate issuers for the certificate matching the private
                 key, or null.</param>
         <param name="host">The host name of the server requesting the certificate, or null if unavailable.</param>

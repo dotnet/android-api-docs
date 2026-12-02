@@ -36,10 +36,22 @@
       <para>Apps can publish and access a data blob using a <c>BlobHandle</c> object which can
             be created with <c>BlobHandle#createWithSha256(byte[], CharSequence, long, String)</c>.
             This <c>BlobHandle</c> object encapsulates the following pieces of information used for
-            identifying the blobs:
-            &lt;ul&gt;
-                &lt;li&gt; <c>BlobHandle#getSha256Digest()</c>&lt;li&gt; <c>BlobHandle#getLabel()</c>&lt;li&gt; <c>BlobHandle#getExpiryTimeMillis()</c>&lt;li&gt; <c>BlobHandle#getTag()</c>&lt;/ul&gt;
-            For two <c>BlobHandle</c> objects to be considered identical, all these pieces of information
+            identifying the blobs:</para>
+      <list type="bullet">
+        <item>
+          <description><c>BlobHandle#getSha256Digest()</c></description>
+        </item>
+        <item>
+          <description><c>BlobHandle#getLabel()</c></description>
+        </item>
+        <item>
+          <description><c>BlobHandle#getExpiryTimeMillis()</c></description>
+        </item>
+        <item>
+          <description><c>BlobHandle#getTag()</c></description>
+        </item>
+      </list>
+      <para>For two <c>BlobHandle</c> objects to be considered identical, all these pieces of information
             must be equal.</para>
       <para>For contributing a new data blob, an app needs to create a session using
             <c>BlobStoreManager#createSession(BlobHandle)</c> and then open this session for writing using
@@ -63,15 +75,21 @@
       <para>Once a session is committed using <c>Session#commit(Executor, Consumer)</c>,
             any data written as part of this session is sealed and cannot be modified anymore.</para>
       <para>Before committing the session, apps can indicate which apps are allowed to access the
-            contributed data using one or more of the following access modes:
-            &lt;ul&gt;
-                &lt;li&gt; <c>Session#allowPackageAccess(String, byte[])</c> which will allow specific packages
-                     to access the blobs.
-                &lt;li&gt; <c>Session#allowSameSignatureAccess()</c> which will allow only apps which are signed
-                     with the same certificate as the app which contributed the blob to access it.
-                &lt;li&gt; <c>Session#allowPublicAccess()</c> which will allow any app on the device to access
-                     the blob.
-            &lt;/ul&gt;</para>
+            contributed data using one or more of the following access modes:</para>
+      <list type="bullet">
+        <item>
+          <description><c>Session#allowPackageAccess(String, byte[])</c> which will allow specific packages
+                     to access the blobs.</description>
+        </item>
+        <item>
+          <description><c>Session#allowSameSignatureAccess()</c> which will allow only apps which are signed
+                     with the same certificate as the app which contributed the blob to access it.</description>
+        </item>
+        <item>
+          <description><c>Session#allowPublicAccess()</c> which will allow any app on the device to access
+                     the blob.</description>
+        </item>
+      </list>
       <para>The following code snippet shows how to specify the access mode and commit the session:</para>
       <code lang="text/java">try (BlobStoreManager.Session session = blobStoreManager.openSession(sessionId)) {
                     try (OutputStream out = new ParcelFileDescriptor.AutoCloseOutputStream(
@@ -920,10 +938,10 @@
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Gets the Java class used for virtual method dispatch.</summary>
+        <summary>Gets the Java class handle for this binding type.</summary>
         <value>A JNI reference to the Java class for this binding type.</value>
         <remarks>
-          <para>The runtime uses this class reference to dispatch calls to the Java implementation.</para>
+          <para>The runtime uses this class reference only to make non-virtual JNI calls.</para>
         </remarks>
       </Docs>
     </Member>
@@ -954,7 +972,7 @@
         <summary>Gets the managed type that declares this Java binding.</summary>
         <value>The managed type associated with the JNI member metadata.</value>
         <remarks>
-          <para>The runtime uses this type to preserve virtual method dispatch for the binding.</para>
+          <para>When a bound virtual method is called, the runtime compares this type with the runtime type of the instance. If the types are the same, the runtime makes a virtual JNI call. If they are different, it makes a non-virtual JNI call.</para>
         </remarks>
       </Docs>
     </Member>

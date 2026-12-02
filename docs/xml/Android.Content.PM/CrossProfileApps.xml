@@ -64,7 +64,7 @@
       </Parameters>
       <Docs>
         <param name="javaReference">A JNI reference to the Java object.</param>
-        <param name="transfer">Specifies whether ownership of the JNI reference transfers to this instance.</param>
+        <param name="transfer">Specifies how the runtime handles the JNI reference, including its release and peer registration.</param>
         <summary>Creates a managed instance that represents an existing Java object.</summary>
         <remarks>
           <para>The runtime calls this constructor to create a managed representation of an existing Java object.</para>
@@ -150,16 +150,21 @@
         <returns>true if the calling package can interact across profiles.</returns>
         <remarks>
           <para>Returns whether the calling package can interact across profiles.</para>
-          <para>Specifically, returns whether the following are all true:
-            &lt;ul&gt;
-            &lt;li&gt;<c>#getTargetUserProfiles()</c> returns a non-empty list for the calling user.&lt;/li&gt;
-            &lt;li&gt;The user has previously consented to cross-profile communication for the calling
-            package.&lt;/li&gt;
-            &lt;li&gt;The calling package has either been allowlisted by default by the OEM or has been
+          <para>Specifically, returns whether the following are all true:</para>
+          <list type="bullet">
+            <item>
+              <description><c>#getTargetUserProfiles()</c> returns a non-empty list for the calling user.</description>
+            </item>
+            <item>
+              <description>The user has previously consented to cross-profile communication for the calling
+            package.</description>
+            </item>
+            <item>
+              <description>The calling package has either been allowlisted by default by the OEM or has been
             explicitly allowlisted by the admin via
-            <c>android.app.admin.DevicePolicyManager#setCrossProfilePackages(ComponentName, Set)</c>.
-            &lt;/li&gt;
-            &lt;/ul&gt;</para>
+            <c>android.app.admin.DevicePolicyManager#setCrossProfilePackages(ComponentName, Set)</c>.</description>
+            </item>
+          </list>
           <para>If <c>false</c>, the package's current ability to request user consent to interact across
             profiles can be checked with <c>#canRequestInteractAcrossProfiles()</c>. If <c>true</c>,
             user consent can be obtained via <c>#createRequestInteractAcrossProfilesIntent()</c>. The
@@ -209,14 +214,20 @@
           <para>Returns whether the calling package can request to navigate the user to
             the relevant settings page to request user consent to interact across profiles.</para>
           <para>If <c>true</c>, the navigation intent can be obtained via <c>#createRequestInteractAcrossProfilesIntent()</c>. The package can then listen to <c>#ACTION_CAN_INTERACT_ACROSS_PROFILES_CHANGED</c> broadcasts.</para>
-          <para>Specifically, returns whether the following are all true:
-            &lt;ul&gt;
-            &lt;li&gt;<c>UserManager#getProfileIdsExcludingHidden(int)</c> returns at least one other
-            profile for the calling user.&lt;/li&gt;
-            &lt;li&gt;The calling app has requested
-            <c>android.Manifest.permission.INTERACT_ACROSS_PROFILES</c> in its manifest.&lt;/li&gt;
-            &lt;li&gt;The calling app is not a profile owner within the profile group of the calling user.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+          <para>Specifically, returns whether the following are all true:</para>
+          <list type="bullet">
+            <item>
+              <description><c>UserManager#getProfileIdsExcludingHidden(int)</c> returns at least one other
+            profile for the calling user.</description>
+            </item>
+            <item>
+              <description>The calling app has requested
+            <c>android.Manifest.permission.INTERACT_ACROSS_PROFILES</c> in its manifest.</description>
+            </item>
+            <item>
+              <description>The calling app is not a profile owner within the profile group of the calling user.</description>
+            </item>
+          </list>
           <para>Note that in order for the user to be able to grant the consent, the requesting package
             must be allowlisted by the admin or the OEM and installed in the other profile. If this is
             not the case the user will be shown a message explaining why they can't grant the consent.</para>
@@ -848,14 +859,24 @@
         <remarks>
           <para>Return a list of user profiles that that the caller can use when calling other APIs in this
             class.</para>
-          <para>A user profile would be considered as a valid target user profile, provided that:
-            &lt;ul&gt;
-            &lt;li&gt;It gets caller app installed&lt;/li&gt;
-            &lt;li&gt;It is not equal to the calling user&lt;/li&gt;
-            &lt;li&gt;It is in the same profile group of calling user profile&lt;/li&gt;
-            &lt;li&gt;It is enabled&lt;/li&gt;
-            &lt;li&gt;It is not hidden (ex. profile type <c>UserManager#USER_TYPE_PROFILE_PRIVATE</c>)&lt;/li&gt;
-            &lt;/ul&gt;</para>
+          <para>A user profile would be considered as a valid target user profile, provided that:</para>
+          <list type="bullet">
+            <item>
+              <description>It gets caller app installed</description>
+            </item>
+            <item>
+              <description>It is not equal to the calling user</description>
+            </item>
+            <item>
+              <description>It is in the same profile group of calling user profile</description>
+            </item>
+            <item>
+              <description>It is enabled</description>
+            </item>
+            <item>
+              <description>It is not hidden (ex. profile type <c>UserManager#USER_TYPE_PROFILE_PRIVATE</c>)</description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/pm/CrossProfileApps#getTargetUserProfiles()" title="Reference documentation">Java documentation for <code>android.content.pm.CrossProfileApps.getTargetUserProfiles()</code>.</a>
@@ -893,10 +914,10 @@
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Gets the Java class used for virtual method dispatch.</summary>
+        <summary>Gets the Java class handle for this binding type.</summary>
         <value>A JNI reference to the Java class for this binding type.</value>
         <remarks>
-          <para>The runtime uses this class reference to dispatch calls to the Java implementation.</para>
+          <para>The runtime uses this class reference only to make non-virtual JNI calls.</para>
         </remarks>
       </Docs>
     </Member>
@@ -927,7 +948,7 @@
         <summary>Gets the managed type that declares this Java binding.</summary>
         <value>The managed type associated with the JNI member metadata.</value>
         <remarks>
-          <para>The runtime uses this type to preserve virtual method dispatch for the binding.</para>
+          <para>When a bound virtual method is called, the runtime compares this type with the runtime type of the instance. If the types are the same, the runtime makes a virtual JNI call. If they are different, it makes a non-virtual JNI call.</para>
         </remarks>
       </Docs>
     </Member>

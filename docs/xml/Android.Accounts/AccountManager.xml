@@ -48,47 +48,54 @@
             AccountManager, but must be refreshed periodically.  It's the responsibility
             of applications to <i>invalidate</i> auth tokens when they stop working so
             the AccountManager knows it needs to regenerate them.</para>
-      <para>Applications accessing a server normally go through these steps:
-            
-            &lt;ul&gt;
-            &lt;li&gt;Get an instance of AccountManager using <c>#get(Context)</c>.
-            
-            &lt;li&gt;List the available accounts using <c>#getAccountsByType</c> or
+      <para>Applications accessing a server normally go through these steps:</para>
+      <list type="bullet">
+        <item>
+          <description>Get an instance of AccountManager using <c>#get(Context)</c>.</description>
+        </item>
+        <item>
+          <description>List the available accounts using <c>#getAccountsByType</c> or
             <c>#getAccountsByTypeAndFeatures</c>.  Normally applications will only
             be interested in accounts with one particular <i>type</i>, which
             identifies the authenticator.  Account <i>features</i> are used to
             identify particular account subtypes and capabilities.  Both the account
             type and features are authenticator-specific strings, and must be known by
-            the application in coordination with its preferred authenticators.
-            
-            &lt;li&gt;Select one or more of the available accounts, possibly by asking the
+            the application in coordination with its preferred authenticators.</description>
+        </item>
+        <item>
+          <description>Select one or more of the available accounts, possibly by asking the
             user for their preference.  If no suitable accounts are available,
             <c>#addAccount</c> may be called to prompt the user to create an
-            account of the appropriate type.
-            
-            &lt;li&gt;&lt;b&gt;Important:&lt;/b&gt; If the application is using a previously remembered
+            account of the appropriate type.</description>
+        </item>
+        <item>
+          <description><b>Important:</b> If the application is using a previously remembered
             account selection, it must make sure the account is still in the list
             of accounts returned by <c>#getAccountsByType</c>.  Requesting an auth token
-            for an account no longer on the device results in an undefined failure.
-            
-            &lt;li&gt;Request an auth token for the selected account(s) using one of the
+            for an account no longer on the device results in an undefined failure.</description>
+        </item>
+        <item>
+          <description>Request an auth token for the selected account(s) using one of the
             <c>#getAuthToken</c> methods or related helpers.  Refer to the description
-            of each method for exact usage and error handling details.
-            
-            &lt;li&gt;Make the request using the auth token.  The form of the auth token,
+            of each method for exact usage and error handling details.</description>
+        </item>
+        <item>
+          <description>Make the request using the auth token.  The form of the auth token,
             the format of the request, and the protocol used are all specific to the
             service you are accessing.  The application may use whatever network and
-            protocol libraries are useful.
-            
-            &lt;li&gt;&lt;b&gt;Important:&lt;/b&gt; If the request fails with an authentication error,
+            protocol libraries are useful.</description>
+        </item>
+        <item>
+          <description><b>Important:</b> If the request fails with an authentication error,
             it could be that a cached auth token is stale and no longer honored by
             the server.  The application must call <c>#invalidateAuthToken</c> to remove
             the token from the cache, otherwise requests will continue failing!  After
             invalidating the auth token, immediately go back to the "Request an auth
             token" step above.  If the process fails the second time, then it can be
             treated as a "genuine" authentication failure and the user notified or other
-            appropriate actions taken.
-            &lt;/ul&gt;</para>
+            appropriate actions taken.</description>
+        </item>
+      </list>
       <para>Some AccountManager methods may need to interact with the user to
             prompt for credentials, present options, or ask the user to add an account.
             The caller may choose whether to allow AccountManager to directly launch the
@@ -217,11 +224,15 @@
         <remarks>
           <para>Action sent as a broadcast Intent by the AccountsService when any account is removed
             or renamed. Only applications which were able to see the account will receive the intent.
-            Intent extra will include the following fields:
-            &lt;ul&gt;
-            &lt;li&gt; <c>#KEY_ACCOUNT_NAME</c> - the name of the removed account
-            &lt;li&gt; <c>#KEY_ACCOUNT_TYPE</c> - the type of the account
-            &lt;/ul&gt;</para>
+            Intent extra will include the following fields:</para>
+          <list type="bullet">
+            <item>
+              <description><c>#KEY_ACCOUNT_NAME</c> - the name of the removed account</description>
+            </item>
+            <item>
+              <description><c>#KEY_ACCOUNT_TYPE</c> - the type of the account</description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/accounts/AccountManager#ACTION_ACCOUNT_REMOVED" title="Reference documentation">Java documentation for <code>android.accounts.AccountManager.ACTION_ACCOUNT_REMOVED</code>.</a>
@@ -1820,12 +1831,21 @@
             <c>#VISIBILITY_NOT_VISIBLE</c> is returned if the given package is filtered by the rules of
             package visibility.</returns>
         <remarks>
-          <para>Get visibility of certain account for given application. Possible returned values are:
-            &lt;ul&gt;
-            &lt;li&gt;<c>#VISIBILITY_VISIBLE</c>&lt;/li&gt;
-            &lt;li&gt;<c>#VISIBILITY_USER_MANAGED_VISIBLE</c>&lt;/li&gt;
-            &lt;li&gt;<c>#VISIBILITY_NOT_VISIBLE</c>&lt;li&gt;<c>#VISIBILITY_USER_MANAGED_NOT_VISIBLE</c>&lt;/li&gt;
-            &lt;/ul&gt;</para>
+          <para>Get visibility of certain account for given application. Possible returned values are:</para>
+          <list type="bullet">
+            <item>
+              <description><c>#VISIBILITY_VISIBLE</c></description>
+            </item>
+            <item>
+              <description><c>#VISIBILITY_USER_MANAGED_VISIBLE</c></description>
+            </item>
+            <item>
+              <description><c>#VISIBILITY_NOT_VISIBLE</c></description>
+            </item>
+            <item>
+              <description><c>#VISIBILITY_USER_MANAGED_NOT_VISIBLE</c></description>
+            </item>
+          </list>
           <para>This method requires the caller to have a signature match with the authenticator that owns
             the specified account.</para>
           <para>
@@ -3933,19 +3953,25 @@
             &lt;li&gt;Target API level below <c>android.os.Build.VERSION_CODES#O</c> and have
             deprecated <c>android.Manifest.permission#GET_ACCOUNTS</c> permission.</summary>
         <remarks>
-          <para>Key to set visibility for applications which satisfy one of the following conditions:
-            &lt;ul&gt;
-            &lt;li&gt;Target API level below <c>android.os.Build.VERSION_CODES#O</c> and have
-            deprecated <c>android.Manifest.permission#GET_ACCOUNTS</c> permission.
-            &lt;/li&gt;
-            &lt;li&gt; Have <c>android.Manifest.permission#GET_ACCOUNTS_PRIVILEGED</c> permission. &lt;/li&gt;
-            &lt;li&gt; Have the same signature as authenticator. &lt;/li&gt;
-            &lt;li&gt; Have <c>android.Manifest.permission#READ_CONTACTS</c> permission and
+          <para>Key to set visibility for applications which satisfy one of the following conditions:</para>
+          <list type="bullet">
+            <item>
+              <description>Target API level below <c>android.os.Build.VERSION_CODES#O</c> and have
+            deprecated <c>android.Manifest.permission#GET_ACCOUNTS</c> permission.</description>
+            </item>
+            <item>
+              <description>Have <c>android.Manifest.permission#GET_ACCOUNTS_PRIVILEGED</c> permission.</description>
+            </item>
+            <item>
+              <description>Have the same signature as authenticator.</description>
+            </item>
+            <item>
+              <description>Have <c>android.Manifest.permission#READ_CONTACTS</c> permission and
             account type may be associated with contacts data - (verified by
-            <c>android.Manifest.permission#WRITE_CONTACTS</c> permission check for the authenticator).
-            &lt;/li&gt;
-            &lt;/ul&gt;
-            See <c>#getAccountVisibility</c>. If the value was not set by authenticator
+            <c>android.Manifest.permission#WRITE_CONTACTS</c> permission check for the authenticator).</description>
+            </item>
+          </list>
+          <para>See <c>#getAccountVisibility</c>. If the value was not set by authenticator
             <c>#VISIBILITY_USER_MANAGED_VISIBLE</c> is used.</para>
           <para>
             <format type="text/html">
@@ -4393,13 +4419,24 @@
           <para>Set visibility value of given account to certain package.
             Package name must match installed application, or be equal to
             <c>#PACKAGE_NAME_KEY_LEGACY_VISIBLE</c> or <c>#PACKAGE_NAME_KEY_LEGACY_NOT_VISIBLE</c>.</para>
-          <para>Possible visibility values:
-            &lt;ul&gt;
-            &lt;li&gt;<c>#VISIBILITY_UNDEFINED</c>&lt;/li&gt;
-            &lt;li&gt;<c>#VISIBILITY_VISIBLE</c>&lt;/li&gt;
-            &lt;li&gt;<c>#VISIBILITY_USER_MANAGED_VISIBLE</c>&lt;/li&gt;
-            &lt;li&gt;<c>#VISIBILITY_NOT_VISIBLE</c>&lt;li&gt;<c>#VISIBILITY_USER_MANAGED_NOT_VISIBLE</c>&lt;/li&gt;
-            &lt;/ul&gt;</para>
+          <para>Possible visibility values:</para>
+          <list type="bullet">
+            <item>
+              <description><c>#VISIBILITY_UNDEFINED</c></description>
+            </item>
+            <item>
+              <description><c>#VISIBILITY_VISIBLE</c></description>
+            </item>
+            <item>
+              <description><c>#VISIBILITY_USER_MANAGED_VISIBLE</c></description>
+            </item>
+            <item>
+              <description><c>#VISIBILITY_NOT_VISIBLE</c></description>
+            </item>
+            <item>
+              <description><c>#VISIBILITY_USER_MANAGED_NOT_VISIBLE</c></description>
+            </item>
+          </list>
           <para>This method requires the caller to have a signature match with the authenticator that owns
             the specified account.</para>
           <para>

@@ -641,13 +641,19 @@
         <remarks>
           <para>Checks if the specified year is a leap year.</para>
           <para>A leap-year is a year of a longer length than normal.
-            The exact meaning is determined by the chronology according to the following constraints.
-            &lt;ul&gt;
-            &lt;li&gt;a leap-year must imply a year-length longer than a non leap-year.
-            &lt;li&gt;a chronology that does not support the concept of a year must return false.
-            &lt;li&gt;the correct result must be returned for all years within the
-                valid range of years for the chronology.
-            &lt;/ul&gt;</para>
+            The exact meaning is determined by the chronology according to the following constraints.</para>
+          <list type="bullet">
+            <item>
+              <description>a leap-year must imply a year-length longer than a non leap-year.</description>
+            </item>
+            <item>
+              <description>a chronology that does not support the concept of a year must return false.</description>
+            </item>
+            <item>
+              <description>the correct result must be returned for all years within the
+                valid range of years for the chronology.</description>
+            </item>
+          </list>
           <para>Outside the range of valid years an implementation is free to return
             either a best guess or false.
             An implementation must not throw an exception, even if the year is
@@ -888,23 +894,29 @@
             defines fields that only have meaning relative to the chronology.
             As such, <c>ChronoField</c> date fields are resolved here in the
             context of a specific chronology.</para>
-          <para>
-            <c>ChronoField</c> instances are resolved by this method, which may
-            be overridden in subclasses.
-            &lt;ul&gt;
-            &lt;li&gt;<c>EPOCH_DAY</c> - If present, this is converted to a date and
-             all other date fields are then cross-checked against the date.
-            &lt;li&gt;<c>PROLEPTIC_MONTH</c> - If present, then it is split into the
+          <para><c>ChronoField</c> instances are resolved by this method, which may
+            be overridden in subclasses.</para>
+          <list type="bullet">
+            <item>
+              <description><c>EPOCH_DAY</c> - If present, this is converted to a date and
+             all other date fields are then cross-checked against the date.</description>
+            </item>
+            <item>
+              <description><c>PROLEPTIC_MONTH</c> - If present, then it is split into the
              <c>YEAR</c> and <c>MONTH_OF_YEAR</c>. If the mode is strict or smart
-             then the field is validated.
-            &lt;li&gt;<c>YEAR_OF_ERA</c> and <c>ERA</c> - If both are present, then they
+             then the field is validated.</description>
+            </item>
+            <item>
+              <description><c>YEAR_OF_ERA</c> and <c>ERA</c> - If both are present, then they
              are combined to form a <c>YEAR</c>. In lenient mode, the <c>YEAR_OF_ERA</c>
              range is not validated, in smart and strict mode it is. The <c>ERA</c> is
              validated for range in all three modes. If only the <c>YEAR_OF_ERA</c> is
              present, and the mode is smart or lenient, then the last available era
              is assumed. In strict mode, no era is assumed and the <c>YEAR_OF_ERA</c> is
-             left untouched. If only the <c>ERA</c> is present, then it is left untouched.
-            &lt;li&gt;<c>YEAR</c>, <c>MONTH_OF_YEAR</c> and <c>DAY_OF_MONTH</c> -
+             left untouched. If only the <c>ERA</c> is present, then it is left untouched.</description>
+            </item>
+            <item>
+              <description><c>YEAR</c>, <c>MONTH_OF_YEAR</c> and <c>DAY_OF_MONTH</c> -
              If all three are present, then they are combined to form a date.
              In all three modes, the <c>YEAR</c> is validated.
              If the mode is smart or strict, then the month and day are validated.
@@ -913,15 +925,19 @@
              then adding the difference in months, then the difference in days.
              If the mode is smart, and the day-of-month is greater than the maximum for
              the year-month, then the day-of-month is adjusted to the last day-of-month.
-             If the mode is strict, then the three fields must form a valid date.
-            &lt;li&gt;<c>YEAR</c> and <c>DAY_OF_YEAR</c> -
+             If the mode is strict, then the three fields must form a valid date.</description>
+            </item>
+            <item>
+              <description><c>YEAR</c> and <c>DAY_OF_YEAR</c> -
              If both are present, then they are combined to form a date.
              In all three modes, the <c>YEAR</c> is validated.
              If the mode is lenient, then the date is combined in a manner equivalent to
              creating a date on the first day of the requested year, then adding
              the difference in days.
-             If the mode is smart or strict, then the two fields must form a valid date.
-            &lt;li&gt;<c>YEAR</c>, <c>MONTH_OF_YEAR</c>, <c>ALIGNED_WEEK_OF_MONTH</c> and
+             If the mode is smart or strict, then the two fields must form a valid date.</description>
+            </item>
+            <item>
+              <description><c>YEAR</c>, <c>MONTH_OF_YEAR</c>, <c>ALIGNED_WEEK_OF_MONTH</c> and
              <c>ALIGNED_DAY_OF_WEEK_IN_MONTH</c> -
              If all four are present, then they are combined to form a date.
              In all three modes, the <c>YEAR</c> is validated.
@@ -933,14 +949,18 @@
              creating a date on the first day of the requested year and month, then adding
              the amount in weeks and days to reach their values. If the mode is strict,
              the date is additionally validated to check that the day and week adjustment
-             did not change the month.
-            &lt;li&gt;<c>YEAR</c>, <c>MONTH_OF_YEAR</c>, <c>ALIGNED_WEEK_OF_MONTH</c> and
+             did not change the month.</description>
+            </item>
+            <item>
+              <description><c>YEAR</c>, <c>MONTH_OF_YEAR</c>, <c>ALIGNED_WEEK_OF_MONTH</c> and
              <c>DAY_OF_WEEK</c> - If all four are present, then they are combined to
              form a date. The approach is the same as described above for
              years, months and weeks in <c>ALIGNED_DAY_OF_WEEK_IN_MONTH</c>.
              The day-of-week is adjusted as the next or same matching day-of-week once
-             the years, months and weeks have been handled.
-            &lt;li&gt;<c>YEAR</c>, <c>ALIGNED_WEEK_OF_YEAR</c> and <c>ALIGNED_DAY_OF_WEEK_IN_YEAR</c> -
+             the years, months and weeks have been handled.</description>
+            </item>
+            <item>
+              <description><c>YEAR</c>, <c>ALIGNED_WEEK_OF_YEAR</c> and <c>ALIGNED_DAY_OF_WEEK_IN_YEAR</c> -
              If all three are present, then they are combined to form a date.
              In all three modes, the <c>YEAR</c> is validated.
              If the mode is lenient, then the date is combined in a manner equivalent to
@@ -951,13 +971,16 @@
              creating a date on the first day of the requested year, then adding
              the amount in weeks and days to reach their values. If the mode is strict,
              the date is additionally validated to check that the day and week adjustment
-             did not change the year.
-            &lt;li&gt;<c>YEAR</c>, <c>ALIGNED_WEEK_OF_YEAR</c> and <c>DAY_OF_WEEK</c> -
+             did not change the year.</description>
+            </item>
+            <item>
+              <description><c>YEAR</c>, <c>ALIGNED_WEEK_OF_YEAR</c> and <c>DAY_OF_WEEK</c> -
              If all three are present, then they are combined to form a date.
              The approach is the same as described above for years and weeks in
              <c>ALIGNED_DAY_OF_WEEK_IN_YEAR</c>. The day-of-week is adjusted as the
-             next or same matching day-of-week once the years and weeks have been handled.
-            &lt;/ul&gt;</para>
+             next or same matching day-of-week once the years and weeks have been handled.</description>
+            </item>
+          </list>
           <para>The default implementation is suitable for most calendar systems.
             If <c>java.time.temporal.ChronoField#YEAR_OF_ERA</c> is found without an <c>java.time.temporal.ChronoField#ERA</c>
             then the last era in <c>#eras()</c> is used.
@@ -1001,10 +1024,10 @@
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Gets the Java class used for virtual method dispatch.</summary>
+        <summary>Gets the Java class handle for this binding type.</summary>
         <value>A JNI reference to the Java class for this binding type.</value>
         <remarks>
-          <para>The runtime uses this class reference to dispatch calls to the Java implementation.</para>
+          <para>The runtime uses this class reference only to make non-virtual JNI calls.</para>
         </remarks>
       </Docs>
     </Member>
@@ -1043,7 +1066,7 @@
         <summary>Gets the managed type that declares this Java binding.</summary>
         <value>The managed type associated with the JNI member metadata.</value>
         <remarks>
-          <para>The runtime uses this type to preserve virtual method dispatch for the binding.</para>
+          <para>When a bound virtual method is called, the runtime compares this type with the runtime type of the instance. If the types are the same, the runtime makes a virtual JNI call. If they are different, it makes a non-virtual JNI call.</para>
         </remarks>
       </Docs>
     </Member>

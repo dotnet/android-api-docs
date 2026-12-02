@@ -30,57 +30,52 @@
     <remarks>
       <para>This is the base class for implementing print services. A print service knows
             how to discover and interact one or more printers via one or more protocols.</para>
-      <para>&lt;h3&gt;Printer discovery&lt;/h3&gt;</para>
+      <para><b>Printer discovery</b></para>
       <para>A print service is responsible for discovering printers, adding discovered printers,
             removing added printers, and updating added printers. When the system is interested
-            in printers managed by your service it will call <c>#onCreatePrinterDiscoverySession()</c> from which you must return a new <c>PrinterDiscoverySession</c> instance. The returned session encapsulates the interaction
+            in printers managed by your service it will call <see cref="M:Android.PrintServices.PrintService.OnCreatePrinterDiscoverySession" /> from which you must return a new <see cref="T:Android.PrintServices.PrinterDiscoverySession" /> instance. The returned session encapsulates the interaction
             between the system and your service during printer discovery. For description of this
-            interaction refer to the documentation for <c>PrinterDiscoverySession</c>.</para>
+            interaction refer to the documentation for <see cref="T:Android.PrintServices.PrinterDiscoverySession" />.</para>
       <para>For every printer discovery session all printers have to be added since system does
             not retain printers across sessions. Hence, each printer known to this print service
             should be added only once during a discovery session. Only an already added printer
             can be removed or updated. Removed printers can be added again.</para>
-      <para>&lt;h3&gt;Print jobs&lt;/h3&gt;</para>
+      <para><b>Print jobs</b></para>
       <para>When a new print job targeted to a printer managed by this print service is is queued,
-            i.e. ready for processing by the print service, you will receive a call to <c>#onPrintJobQueued(PrintJob)</c>. The print service may handle the print job immediately
+            i.e. ready for processing by the print service, you will receive a call to <see cref="M:Android.PrintServices.PrintService.OnPrintJobQueued(Android.PrintServices.PrintJob)" />. The print service may handle the print job immediately
             or schedule that for an appropriate time in the future. The list of all active print
-            jobs for this service is obtained by calling <c>#getActivePrintJobs()</c>. Active
+            jobs for this service is obtained by calling <see cref="P:Android.PrintServices.PrintService.ActivePrintJobs" />. Active
             print jobs are ones that are queued or started.</para>
       <para>A print service is responsible for setting a print job's state as appropriate
-            while processing it. Initially, a print job is queued, i.e. <c>PrintJob#isQueued()
-            PrintJob.isQueued()</c> returns true, which means that the document to be printed is
+            while processing it. Initially, a print job is queued, i.e. <see cref="P:Android.PrintServices.PrintJob.IsQueued" /> returns true, which means that the document to be printed is
             spooled by the system and the print service can begin processing it. You can obtain
-            the printed document by calling <c>PrintJob#getDocument() PrintJob.getDocument()</c>
-            whose data is accessed via <c>PrintDocument#getData() PrintDocument.getData()</c>.
+            the printed document by calling <see cref="P:Android.PrintServices.PrintJob.Document" />
+            whose data is accessed via <see cref="P:Android.PrintServices.PrintDocument.Data" />.
             After the print service starts printing the data it should set the print job's
-            state to started by calling <c>PrintJob#start()</c> after which
-            <c>PrintJob#isStarted() PrintJob.isStarted()</c> would return true. Upon successful
-            completion, the print job should be marked as completed by calling <c>PrintJob#complete() PrintJob.complete()</c> after which <c>PrintJob#isCompleted()
-            PrintJob.isCompleted()</c> would return true. In case of a failure, the print job should
-            be marked as failed by calling <c>PrintJob#fail(String) PrintJob.fail(
-            String)</c> after which <c>PrintJob#isFailed() PrintJob.isFailed()</c> would
+            state to started by calling <see cref="M:Android.PrintServices.PrintJob.Start" /> after which
+            <see cref="P:Android.PrintServices.PrintJob.IsStarted" /> would return true. Upon successful
+            completion, the print job should be marked as completed by calling <see cref="M:Android.PrintServices.PrintJob.Complete" /> after which <see cref="P:Android.PrintServices.PrintJob.IsCompleted" /> would return true. In case of a failure, the print job should
+            be marked as failed by calling <see cref="M:Android.PrintServices.PrintJob.Fail(System.String)" /> after which <see cref="P:Android.PrintServices.PrintJob.IsFailed" /> would
             return true.</para>
       <para>If a print job is queued or started and the user requests to cancel it, the print
-            service will receive a call to <c>#onRequestCancelPrintJob(PrintJob)</c> which
+            service will receive a call to <see cref="M:Android.PrintServices.PrintService.OnRequestCancelPrintJob(Android.PrintServices.PrintJob)" /> which
             requests from the service to do best effort in canceling the job. In case the job
-            is successfully canceled, its state has to be marked as cancelled by calling <c>PrintJob#cancel() PrintJob.cancel()</c> after which <c>PrintJob#isCancelled()
-            PrintJob.isCacnelled()</c> would return true.</para>
-      <para>&lt;h3&gt;Lifecycle&lt;/h3&gt;</para>
+            is successfully canceled, its state has to be marked as cancelled by calling <see cref="M:Android.PrintServices.PrintJob.Cancel" /> after which <see cref="P:Android.PrintServices.PrintJob.IsCancelled" /> would return true.</para>
+      <para><b>Lifecycle</b></para>
       <para>The lifecycle of a print service is managed exclusively by the system and follows
             the established service lifecycle. Additionally, starting or stopping a print service
             is triggered exclusively by an explicit user action through enabling or disabling it
-            in the device settings. After the system binds to a print service, it calls <c>#onConnected()</c>. This method can be overriden by clients to perform post binding setup.
-            Also after the system unbinds from a print service, it calls <c>#onDisconnected()</c>.
+            in the device settings. After the system binds to a print service, it calls <see cref="M:Android.PrintServices.PrintService.OnConnected" />. This method can be overriden by clients to perform post binding setup.
+            Also after the system unbinds from a print service, it calls <see cref="M:Android.PrintServices.PrintService.OnDisconnected" />.
             This method can be overriden by clients to perform post unbinding cleanup. Your should
             not do any work after the system disconnected from your print service since the
             service can be killed at any time to reclaim memory. The system will not disconnect
             from a print service if there are active print jobs for the printers managed by it.</para>
-      <para>&lt;h3&gt;Declaration&lt;/h3&gt;</para>
+      <para><b>Declaration</b></para>
       <para>A print service is declared as any other service in an AndroidManifest.xml but it must
-            also specify that it handles the <c>android.content.Intent</c> with action <c>#SERVICE_INTERFACE android.printservice.PrintService</c>. Failure to declare this intent
+            also specify that it handles the <c>android.content.Intent</c> with action <c>android.printservice.PrintService</c> (<see cref="F:Android.PrintServices.PrintService.ServiceInterface" />). Failure to declare this intent
             will cause the system to ignore the print service. Additionally, a print service must
-            request the <c>android.Manifest.permission#BIND_PRINT_SERVICE
-            android.permission.BIND_PRINT_SERVICE</c> permission to ensure that only the system can
+            request the <see cref="F:Android.Manifest.Permission.BindPrintService" /> permission to ensure that only the system can
             bind to it. Failure to declare this intent will cause the system to ignore the print
             service. Following is an example declaration:</para>
       <code lang="text/java">&lt;service android:name=".MyPrintService"
@@ -91,12 +86,12 @@
                 . . .
             &lt;/service&gt;
             </code>
-      <para>&lt;h3&gt;Configuration&lt;/h3&gt;</para>
+      <para><b>Configuration</b></para>
       <para>A print service can be configured by specifying an optional settings activity which
             exposes service specific settings, an optional add printers activity which is used for
             manual addition of printers, vendor name ,etc. It is a responsibility of the system
             to launch the settings and add printers activities when appropriate.</para>
-      <para>A print service is configured by providing a <c>#SERVICE_META_DATA meta-data</c>
+      <para>A print service is configured by providing a meta-data (<see cref="F:Android.PrintServices.PrintService.ServiceMetaData" />)
             entry in the manifest when declaring the service. A service declaration with a meta-data
             tag is presented below:</para>
       <code lang="text/java">&lt;service android:name=".MyPrintService"
@@ -106,9 +101,8 @@
                 &lt;/intent-filter&gt;
                 &lt;meta-data android:name="android.printservice" android:resource="@xml/printservice" /&gt;
             &lt;/service&gt;</code>
-      <para>&lt;/p&gt;</para>
       <para>For more details for how to configure your print service via the meta-data refer to
-            <c>#SERVICE_META_DATA</c> and <c>&lt;print-service&gt;</c>.</para>
+            <see cref="F:Android.PrintServices.PrintService.ServiceMetaData" /> and <c>&lt;print-service&gt;</c>.</para>
       <para><b>Note: </b> All callbacks in this class are executed on the main
             application thread. You should also invoke any method of this class on the main
             application thread.</para>

@@ -35,15 +35,24 @@
       <para>An enum declaring the strategy for when and how to display grouping separators (i.e., the
             separator, often a comma or period, after every 2-3 powers of ten). The choices are several
             pre-built strategies for different use cases that employ locale data whenever possible. Example
-            outputs for 1234 and 1234567 in <i>en-IN</i>:
-            
-            &lt;ul&gt;
-            &lt;li&gt;OFF: 1234 and 12345
-            &lt;li&gt;MIN2: 1234 and 12,34,567
-            &lt;li&gt;AUTO: 1,234 and 12,34,567
-            &lt;li&gt;ON_ALIGNED: 1,234 and 12,34,567
-            &lt;li&gt;THOUSANDS: 1,234 and 1,234,567
-            &lt;/ul&gt;</para>
+            outputs for 1234 and 1234567 in <i>en-IN</i>:</para>
+      <list type="bullet">
+        <item>
+          <description>OFF: 1234 and 12345</description>
+        </item>
+        <item>
+          <description>MIN2: 1234 and 12,34,567</description>
+        </item>
+        <item>
+          <description>AUTO: 1,234 and 12,34,567</description>
+        </item>
+        <item>
+          <description>ON_ALIGNED: 1,234 and 12,34,567</description>
+        </item>
+        <item>
+          <description>THOUSANDS: 1,234 and 1,234,567</description>
+        </item>
+      </list>
       <para>The default is AUTO, which displays grouping separators unless the locale data says that grouping
             is not customary. To force grouping for all numbers greater than 1000 consistently across locales,
             use ON_ALIGNED. On the other hand, to display grouping less frequently than the default, use MIN2
@@ -297,10 +306,10 @@
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Gets the Java class used for virtual method dispatch.</summary>
+        <summary>Gets the Java class handle for this binding type.</summary>
         <value>A JNI reference to the Java class for this binding type.</value>
         <remarks>
-          <para>The runtime uses this class reference to dispatch calls to the Java implementation.</para>
+          <para>The runtime uses this class reference only to make non-virtual JNI calls.</para>
         </remarks>
       </Docs>
     </Member>
@@ -339,7 +348,7 @@
         <summary>Gets the managed type that declares this Java binding.</summary>
         <value>The managed type associated with the JNI member metadata.</value>
         <remarks>
-          <para>The runtime uses this type to preserve virtual method dispatch for the binding.</para>
+          <para>When a bound virtual method is called, the runtime compares this type with the runtime type of the instance. If the types are the same, the runtime makes a virtual JNI call. If they are different, it makes a non-virtual JNI call.</para>
         </remarks>
       </Docs>
     </Member>

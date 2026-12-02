@@ -34,7 +34,7 @@
     <remarks>
       <para>A source representing a file within the calling application's private app data directory.</para>
       <para>This source is restricted to files located inside the application's internal data directory (as returned by Context.getDataDir()).</para>
-      <para>To ensure system security and integrity, operations using an AppDataFileSource will be rejected with FileOperationResult.ERROR_UNSUPPORTED_SOURCE or FileOperationResult.ERROR_INVALID_REQUEST if: The provided path is not absolute; The path contains path traversal elements (e.g., "..") or redundant segments; The path contains unsafe control characters (e.g., null, newline); The file is outside the application's internal data directory (CE or DE storage). Locations such as external storage or system directories are strictly prohibited.</para>
+      <para>To ensure system security and integrity, operations using an AppDataFileSource will be rejected with FileOperationResult.ERROR_UNSUPPORTED_SOURCE or FileOperationResult.ERROR_INVALID_REQUEST if: The path contains path traversal elements (e.g., "..") or redundant segments; The path contains unsafe control characters (e.g., null, newline); The file is outside the application's internal data directory (CE or DE storage). Locations such as external storage or system directories are strictly prohibited. The constructor converts a relative path to an absolute path with <c>File.getAbsolutePath()</c>.</para>
       <code lang="text/java">// Obtain the application's data directory using Context
 Context context = getApplicationContext();
 File myDataFile = new File(context.getDataDir(), "subfolder/my_data.txt");
@@ -169,10 +169,10 @@ AppDataFileSource source = new AppDataFileSource(myDataFile);
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Gets the Java class used for virtual method dispatch.</summary>
+        <summary>Gets the Java class handle for this binding type.</summary>
         <value>A JNI reference to the Java class for this binding type.</value>
         <remarks>
-          <para>The runtime uses this class reference to dispatch calls to the Java implementation.</para>
+          <para>The runtime uses this class reference only to make non-virtual JNI calls.</para>
         </remarks>
       </Docs>
     </Member>
@@ -203,7 +203,7 @@ AppDataFileSource source = new AppDataFileSource(myDataFile);
         <summary>Gets the managed type that declares this Java binding.</summary>
         <value>The managed type associated with the JNI member metadata.</value>
         <remarks>
-          <para>The runtime uses this type to preserve virtual method dispatch for the binding.</para>
+          <para>When a bound virtual method is called, the runtime compares this type with the runtime type of the instance. If the types are the same, the runtime makes a virtual JNI call. If they are different, it makes a non-virtual JNI call.</para>
         </remarks>
       </Docs>
     </Member>

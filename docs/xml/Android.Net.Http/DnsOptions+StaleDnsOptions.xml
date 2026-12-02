@@ -33,13 +33,16 @@
             can be slow for various reasons (underlying network latency, buffer bloat, packet loss,
             etc.). Depending on the use case, it might be worthwhile for an app developer to trade off
             guaranteed DNS record freshness for better availability of DNS records.</para>
-      <para>Stale results can include both:
-            
-            &lt;ul&gt;
-              &lt;li&gt;results returned from the current network's DNS server, but past their time-to-live,
-                  and
-              &lt;li&gt;results returned from a different network's DNS server, whether expired or not.
-            &lt;/ul&gt;</para>
+      <para>Stale results can include both:</para>
+      <list type="bullet">
+        <item>
+          <description>results returned from the current network's DNS server, but past their time-to-live,
+                  and</description>
+        </item>
+        <item>
+          <description>results returned from a different network's DNS server, whether expired or not.</description>
+        </item>
+      </list>
       <para>For detailed explanation of the configuration options see javadoc on
             <c>StaleDnsOptions.Builder</c> methods.</para>
       <para>
@@ -239,10 +242,10 @@
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Gets the Java class used for virtual method dispatch.</summary>
+        <summary>Gets the Java class handle for this binding type.</summary>
         <value>A JNI reference to the Java class for this binding type.</value>
         <remarks>
-          <para>The runtime uses this class reference to dispatch calls to the Java implementation.</para>
+          <para>The runtime uses this class reference only to make non-virtual JNI calls.</para>
         </remarks>
       </Docs>
     </Member>
@@ -273,7 +276,7 @@
         <summary>Gets the managed type that declares this Java binding.</summary>
         <value>The managed type associated with the JNI member metadata.</value>
         <remarks>
-          <para>The runtime uses this type to preserve virtual method dispatch for the binding.</para>
+          <para>When a bound virtual method is called, the runtime compares this type with the runtime type of the instance. If the types are the same, the runtime makes a virtual JNI call. If they are different, it makes a non-virtual JNI call.</para>
         </remarks>
       </Docs>
     </Member>

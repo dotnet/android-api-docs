@@ -32,7 +32,7 @@
   <Docs>
     <summary>Represents the app that launched the component.</summary>
     <remarks>
-      <para>Represents the app that launched the component. See below for the APIs available on the component caller. Note, that in Build.VERSION_CODES.VANILLA_ICE_CREAM only Activity has access to ComponentCaller instances.</para>
+      <para>Represents the app that launched the component. On Android 15, only <see cref="T:Android.App.Activity" /> has access to <see cref="T:Android.App.ComponentCaller" /> instances.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/app/ComponentCaller" title="Reference documentation">Android reference for <code>android.app.ComponentCaller</code>.</a>
@@ -84,13 +84,11 @@
       </Parameters>
       <Docs>
         <param name="uri">Uri: The content uri that is being checked. This value cannot be null.</param>
-        <param name="modeFlags">The access modes to check: <see cref="F:Android.Content.ActivityFlags.GrantReadUriPermission" />, <see cref="F:Android.Content.ActivityFlags.GrantWriteUriPermission" />, or both.</param>
+        <param name="modeFlags">The access modes to check: <see cref="F:Android.Content.ActivityFlags.GrantReadUriPermission" />, <see cref="F:Android.Content.ActivityFlags.GrantWriteUriPermission" />, or both. At least one must be specified.</param>
         <summary>Determines whether this component caller had access to a specific content URI at launch time.</summary>
-        <returns><see cref="F:Android.Content.PM.Permission.Granted" /> if the caller is allowed to access the URI; otherwise, <see cref="F:Android.Content.PM.Permission.Denied" />.</returns>
+        <returns><see cref="F:Android.Content.PM.Permission.Granted" /> if the recorded caller had the specified access to the URI at launch; otherwise, <see cref="F:Android.Content.PM.Permission.Denied" />. The method also returns denied if the caller or activity record is unavailable.</returns>
         <remarks>
-          <para>Determines whether this component caller had access to a specific content URI at launch time. Apps can use this API to validate content URIs coming from other apps. Note, in Build.VERSION_CODES.VANILLA_ICE_CREAM only Activity has access to ComponentCaller instances. Before using this method, note the following: You must have access to the supplied URI, otherwise it will throw a SecurityException. This is not a real time check, i.e. the permissions have been computed at launch time. This method will return the correct result for content URIs passed at launch time, specifically the ones from Intent.getData(), Intent.EXTRA_STREAM, and Intent.getClipData() in the intent of startActivity(intent). For others, it will throw an IllegalArgumentException.</para>
-          <para>Throws: IllegalArgumentException if uri is a non-content URI or it wasn't passed at launch in Intent.getData(), Intent.EXTRA_STREAM, and Intent.getClipData()</para>
-          <para>Throws: SecurityException if you don't have access to uri</para>
+          <para>Determines whether this component caller had access to a specific content URI at launch time. On Android 15, only activities can access <see cref="T:Android.App.ComponentCaller" /> instances. The app performing the check must have access to the URI. The check uses permissions recorded at launch, not the caller's current permissions. It checks content URIs passed at launch in <see cref="P:Android.Content.Intent.Data" />, <see cref="F:Android.Content.Intent.ExtraStream" />, or <see cref="P:Android.Content.Intent.ClipData" />. Other URIs may cause an exception.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/ComponentCaller#checkContentUriPermission(android.net.Uri,%20int)" title="Reference documentation">Android reference for <code>android.app.ComponentCaller.checkContentUriPermission</code>.</a>
@@ -98,6 +96,8 @@
           </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">The URI is not a content URI, was not passed at launch, or <paramref name="modeFlags" /> specifies neither read nor write access.</exception>
+        <exception cref="T:Java.Lang.SecurityException">The app performing the check does not have access to the URI.</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
@@ -167,7 +167,7 @@
         <summary>Returns the package name of this component caller.</summary>
         <value>the package name of the calling app or null if the current component cannot access the identity of the calling app or the caller is invalid</value>
         <remarks>
-          <para>Returns the package name of this component caller. On Android 15, only activities have access to ComponentCaller instances. For an activity, the following conditions can allow access to the calling app's identity, subject to platform compatibility rules and a valid caller: the calling app enables identity sharing using ActivityOptions.setShareIdentityEnabled(boolean) and launches the activity with those options; the launched activity has the same UID as the calling app; or the launched activity is in a package signed with the platform key. Other privileged access may also apply. The same access check applies to getUid(). If access is not allowed or the caller is invalid, this property returns null. The calling app's identity may also be available from Activity.getCallingPackage() if the activity was started with Activity.startActivityForResult to allow validation of the result's recipient.</para>
+          <para>Returns the package name of this component caller. On Android 15, only activities have access to <see cref="T:Android.App.ComponentCaller" /> instances. For an activity, the following conditions can allow access to the calling app's identity, subject to platform compatibility rules and a valid caller: the calling app enables identity sharing using <see cref="M:Android.App.ActivityOptions.SetShareIdentityEnabled(System.Boolean)" /> and launches the activity with those options; the launched activity has the same UID as the calling app; or the launched activity is in a package signed with the platform key. Other platform-controlled access may also apply. The same access check applies to <see cref="P:Android.App.ComponentCaller.Uid" />. If access is not allowed or the caller is invalid, this property returns null. The calling app's identity may also be available from <see cref="P:Android.App.Activity.CallingPackage" /> if the activity was started with <see cref="M:Android.App.Activity.StartActivityForResult(Android.Content.Intent,System.Int32)" /> to allow validation of the result's recipient.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/ComponentCaller#getPackage()" title="Reference documentation">Android reference for <code>android.app.ComponentCaller.getPackage</code>.</a>
@@ -269,7 +269,7 @@
         <value>the uid of the calling app or <c>Process#INVALID_UID</c> if the current component
             cannot access the identity of the calling app or the caller is invalid</value>
         <remarks>
-          <para>Returns the uid of this component caller. Note, in Build.VERSION_CODES.VANILLA_ICE_CREAM only Activity has access to ComponentCaller instances. Requirements for Activity callers In order to receive the calling app's uid, at least one of the following has to be met: The calling app must call ActivityOptions.setShareIdentityEnabled(boolean) with a value of true and launch this activity with the resulting ActivityOptions. The launched activity has the same uid as the calling app. The launched activity is running in a package that is signed with the same key used to sign the platform (typically only system packages such as Settings will meet this requirement). These are the same requirements for getPackage(); if any of these are met, then these methods can be used to obtain the uid and package name of the calling app. If none are met, then Process.INVALID_UID is returned. Note, even if the above conditions are not met, the calling app's identity may still be available from Activity.getCallingPackage() if this activity was started with Activity.startActivityForResult to allow validation of the result's recipient.</para>
+          <para>Returns the uid of this component caller. Note, in Build.VERSION_CODES.VANILLA_ICE_CREAM only Activity has access to ComponentCaller instances. Requirements for Activity callers In order to receive the calling app's uid, at least one of the following has to be met: The calling app must call <see cref="M:Android.App.ActivityOptions.SetShareIdentityEnabled(System.Boolean)" /> with a value of true and launch this activity with the resulting ActivityOptions. The launched activity has the same uid as the calling app. The launched activity is running in a package that is signed with the same key used to sign the platform (typically only system packages such as Settings will meet this requirement). These are the same requirements for <see cref="P:Android.App.ComponentCaller.Package" />; if any of these are met, then these methods can be used to obtain the uid and package name of the calling app. If none are met, then <see cref="F:Android.OS.Process.InvalidUid" /> is returned. Note, even if the above conditions are not met, the calling app's identity may still be available from <see cref="P:Android.App.Activity.CallingPackage" /> if this activity was started with <see cref="M:Android.App.Activity.StartActivityForResult(Android.Content.Intent,System.Int32)" /> to allow validation of the result's recipient.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/ComponentCaller#getUid()" title="Reference documentation">Android reference for <code>android.app.ComponentCaller.getUid</code>.</a>
