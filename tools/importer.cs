@@ -104,7 +104,7 @@ static partial class ImporterProgram
     const string BiometricAllowedAuthenticatorsAvailability =
         "If this method is used and no authenticator of any of the specified types is available at the time BiometricPrompt#authenticate(...) is called, authentication will be canceled and AuthenticationCallback.onAuthenticationError(int,CharSequence) will be invoked with an appropriate error code.";
     const string BiometricAllowedAuthenticatorsCredential =
-        "This method should be preferred over setDeviceCredentialAllowed(boolean) and overrides the latter if both are used. Using this method to enable device credential authentication (with Authenticators.DEVICE_CREDENTIAL) will replace the negative button on the prompt, making it an error to also call setNegativeButton(CharSequence,Executor,DialogInterface.OnClickListener).";
+        "This method should be preferred over setDeviceCredentialAllowed(boolean) and overrides the latter if both are used. Using this method to enable device credential authentication (with Authenticators.DEVICE_CREDENTIAL) will replace the negative button on the prompt. On API levels 30 through 35 and the initial Android 16 release (API 36.0), it is an error to also call setNegativeButton(CharSequence,Executor,DialogInterface.OnClickListener): Build() throws an IllegalArgumentException.";
     const string BiometricAllowedAuthenticatorsKeyGeneration =
         "If unlocking cryptographic operation(s), it is the application's responsibility to request authentication with the proper set of authenticators (e.g. match the authenticators specified during key generation).";
     const string UserAgent = "dotnet-android-api-docs-importer/1.0 (+https://github.com/dotnet/android-api-docs)";
