@@ -40236,6 +40236,17 @@ static partial class ImporterProgram
     const string OverloadLinksPattern = "overload-links";
     const string JniTransferWordingPattern = "jni-transfer-wording";
     const string MissingReferencePagesPattern = "missing-reference-pages";
+    const string ManagedAttributionPattern = "managed-attribution";
+    const string ApacheAttribution =
+        "Portions of this page are based on work created and shared by the " +
+        "<format type=\"text/html\"><a href=\"https://www.apache.org/\" title=\"Apache Software Foundation\">" +
+        "Apache Software Foundation</a></format> and used under the terms of the " +
+        "<format type=\"text/html\"><a href=\"https://www.apache.org/licenses/LICENSE-2.0\" " +
+        "title=\"Apache License, Version 2.0\">Apache License, Version 2.0.</a></format>";
+    const string ApacheComponentsAttribution =
+        "Portions of this documentation are derived from Apache HTTP Components, developed by the Apache Software Foundation " +
+        "and licensed under the <format type=\"text/html\"><a href=\"https://www.apache.org/licenses/LICENSE-2.0\" " +
+        "title=\"Apache License, Version 2.0\">Apache License, Version 2.0</a></format>.";
     // Reference pages that return HTTP 404 (verified 2026-11-30). Package-private Java types have no page.
     static readonly HashSet<string> MissingReferencePages = new(StringComparer.Ordinal)
     {
@@ -40321,6 +40332,7 @@ static partial class ImporterProgram
         BindServiceLinksPattern,
         EscapedHtmlBlocksPattern,
         ConstructorCrefsPattern,
+        ManagedAttributionPattern,
     ];
     // These patterns compare each file with a pre-AI copy of docs/xml (commit 86f7744a1).
     static readonly string[] BaselineRepairPatterns =
@@ -40928,6 +40940,9 @@ static partial class ImporterProgram
                     FindEscapedHtmlBlockRepairs(text, lineStarts, id, channel, target, span, edits, Skip);
                 if (patterns.Contains(ConstructorCrefsPattern))
                     FindConstructorCrefRepairs(text, id, target, span, index, edits, Skip);
+                if (patterns.Contains(ManagedAttributionPattern))
+                    FindManagedAttributionRepairs(file.Root, owner, docs, text, lineStarts,
+                        id, channel, target, edits, Skip);
                 for (var editIndex = firstEdit; editIndex < edits.Count; editIndex++)
                     edits[editIndex] = edits[editIndex] with { Channel = ordinal };
             }
@@ -40935,6 +40950,122 @@ static partial class ImporterProgram
                 FindRestoreAltmemberRepairs(text, lineStarts, id, docs, baseline, index, edits, Skip);
         }
         return edits;
+    }
+
+    static void FindManagedAttributionRepairs(
+        XElement type,
+        XElement owner,
+        XElement docs,
+        string text,
+        int[] lineStarts,
+        string id,
+        XElement channel,
+        string target,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        var notices = channel.Descendants("para").Where(paragraph =>
+            NormalizeText(paragraph.Value).StartsWith("Portions of this page are ", StringComparison.Ordinal) ||
+            NormalizeText(paragraph.Value).StartsWith("Portions of this documentation are derived from Apache", StringComparison.Ordinal))
+            .ToArray();
+        if (notices.Length == 0)
+            return;
+
+        string? reason = null;
+        var typeName = (string?)type.Attribute("FullName") ?? "";
+        var name = (string?)owner.Attribute("MemberName") ?? "";
+        var kind = (string?)owner.Element("MemberType");
+        var returnType = (string?)owner.Element("ReturnValue")?.Element("ReturnType");
+        var parameters = owner.Element("Parameters")?.Elements("Parameter").ToArray() ?? [];
+        static bool HasJavaIdentity(XElement element) => element.Elements("Attributes").Descendants("AttributeName")
+            .Any(attribute => attribute.Value.Contains("Android.Runtime.Register(", StringComparison.Ordinal) ||
+                attribute.Value.Contains("Java.Interop.JniTypeSignature(", StringComparison.Ordinal) ||
+                attribute.Value.Contains("Java.Interop.JniMethodSignature(", StringComparison.Ordinal) ||
+                attribute.Value.Contains("Java.Interop.JniConstructorSignature(", StringComparison.Ordinal) ||
+                attribute.Value.Contains("JniField", StringComparison.Ordinal));
+        var projected = typeName.EndsWith("InterfaceConsts", StringComparison.Ordinal) ||
+            typeName.EndsWith("EventArgs", StringComparison.Ordinal) ||
+            type.Element("Base")?.Element("BaseTypeName")?.Value == "System.EventArgs" ||
+            owner.Elements("Attributes").Descendants("AttributeName")
+                .Any(attribute => attribute.Value.Contains("IntDefinition(", StringComparison.Ordinal));
+        var managedProperty = kind == "Property" && parameters.Length == 0 &&
+            (name, returnType) is ("ThresholdClass", "System.IntPtr") or ("ThresholdType", "System.Type") or
+                ("JniPeerMembers", "Java.Interop.JniPeerMembers");
+        var signature = SignatureValue(owner, "MemberSignature", "C#");
+        managedProperty &= signature == (name switch
+        {
+            "ThresholdClass" => "protected override IntPtr ThresholdClass { get; }",
+            "ThresholdType" => "protected override Type ThresholdType { get; }",
+            "JniPeerMembers" => "public override Java.Interop.JniPeerMembers JniPeerMembers { get; }",
+            _ => "",
+        });
+        var peerConstructor = kind == "Constructor" && name == ".ctor" && parameters.Length == 2 &&
+            (string?)parameters[0].Attribute("Type") == "System.IntPtr" &&
+            (string?)parameters[1].Attribute("Type") == "Android.Runtime.JniHandleOwnership";
+        var convertible = kind == "Method" && owner.Element("Implements")?.Elements("InterfaceMember")
+            .Any(member => member.Value.StartsWith("M:System.IConvertible.", StringComparison.Ordinal)) == true;
+        var managedNamespace = typeName.StartsWith("Java.Interop.", StringComparison.Ordinal) ||
+            typeName.StartsWith("Android.Runtime.", StringComparison.Ordinal) ||
+            typeName.StartsWith("System.Drawing.", StringComparison.Ordinal);
+        var managedColor = typeName == "Android.Graphics.Color" &&
+            type.Element("Base")?.Element("BaseTypeName")?.Value == "System.ValueType";
+
+        if (channel.Name != "remarks" || notices.Any(notice => notice.Parent != channel))
+            reason = "unsupported_channel";
+        else if (projected)
+            reason = "java_projection";
+        else if (HasJavaIdentity(owner) || (owner == type && HasJavaIdentity(type)))
+            reason = "java_api";
+        else if (!(managedProperty || peerConstructor || convertible ||
+            ((managedNamespace || managedColor) && !HasJavaIdentity(type))))
+            reason = "unproven_managed_owner";
+        else if (docs.DescendantNodes().Any(node => node is XComment or XCData or XProcessingInstruction))
+            reason = "protected_markup";
+        else if (docs.Elements().GroupBy(ChannelTarget).Any(group => group.Count() != 1))
+            reason = "duplicate_channel";
+        else if (docs.Elements().Any(element =>
+            element.Value.Contains("Java documentation for", StringComparison.Ordinal) ||
+            element.Value.Contains("Android reference", StringComparison.Ordinal) ||
+            element.Value.Contains("Java reference", StringComparison.Ordinal)) ||
+            docs.Descendants("a").Where(anchor => !notices.Any(notice => anchor.Ancestors().Contains(notice)))
+                .Any(anchor => IsOfficialSourceReferenceUrl((string?)anchor.Attribute("href") ?? "") ||
+                    SourceCitationHrefRegex.IsMatch((string?)anchor.Attribute("href") ?? "")))
+            reason = "source_evidence";
+
+        foreach (var notice in notices)
+        {
+            var failure = reason;
+            if (failure is null && notices.Any(paragraph =>
+                !IsImporterAttributionParagraph(paragraph) &&
+                !IsLegacyImporterMetadataParagraph(paragraph) &&
+                !IsExactImporterAttributionParagraph(paragraph, ApacheAttribution) &&
+                !IsExactImporterAttributionParagraph(paragraph, ApacheComponentsAttribution)))
+                failure = "unrecognized_notice";
+            var span = FindRawElementSpan(text, lineStarts, notice);
+            if (failure is null && span is null)
+                failure = "unsupported_layout";
+            if (failure is not null)
+            {
+                skip(id, target, ManagedAttributionPattern, failure,
+                    "Kept attribution: " + failure + "; no source ownership is inferred from missing registration alone.");
+                continue;
+            }
+            var start = span!.Start;
+            var end = span.End;
+            var lineStart = lineStarts[LineOf(lineStarts, start) - 1];
+            var lineEnd = end;
+            while (lineEnd < text.Length && text[lineEnd] is ' ' or '\t')
+                lineEnd++;
+            if (string.IsNullOrWhiteSpace(text[lineStart..start]) &&
+                lineEnd < text.Length && text[lineEnd] is '\r' or '\n')
+            {
+                start = lineStart;
+                end = lineEnd + (text[lineEnd] == '\r' && lineEnd + 1 < text.Length && text[lineEnd + 1] == '\n' ? 2 : 1);
+            }
+            // Keep the channel, including an empty remarks element.
+            edits.Add(new DocumentationRepairEdit(start, end, "", ManagedAttributionPattern,
+                id, target, "managed_only_notice", "Removed an exact notice from a structurally managed-only owner without source evidence.", []));
+        }
     }
 
     // Looks for C: cref values only inside start tags, so text in comments, CDATA,
@@ -43307,6 +43438,103 @@ static partial class ImporterProgram
                 "threshold repair writes only the exact texts and keeps other members, channels and text");
             Assert(Run("--pattern", ThresholdDispatchTextPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0,
                 "threshold repair is idempotent");
+
+            string AttributionMember(string name, string registration, string extra, string notice) =>
+                Member(name, $"protected override IntPtr {name} {{ get; }}",
+                    $"P:Fixture.RepairDocs.Sample.{name}", registration, "System.IntPtr", "", $$"""
+                        <summary>Managed binding metadata.{{extra}}</summary>
+                        <remarks>
+                          {{notice}}
+                        </remarks>
+                """);
+            string AttributionFixture(string fullName, string members) => $$"""
+                <Type Name="Sample" FullName="{{fullName}}">
+                  <TypeSignature Language="C#" Value="public class Sample" />
+                  <TypeSignature Language="DocId" Value="T:{{fullName}}" />
+                  <Docs><summary>Fixture.</summary></Docs>
+                  <Members>
+                {{members}}
+                  </Members>
+                </Type>
+                """;
+            var androidNotice = $"<para>{AndroidAttribution}</para>";
+            var apacheNotice = $"<para>{ApacheAttribution}</para>";
+            foreach (var newline in new[] { "\n", "\r\n" })
+            foreach (var bom in new[] { false, true })
+            {
+                var removable = AttributionMember("ThresholdClass", "", "", androidNotice);
+                var removableApache = AttributionMember("ThresholdType", "", "", apacheNotice)
+                    .Replace("IntPtr ThresholdType", "Type ThresholdType", StringComparison.Ordinal)
+                    .Replace("<ReturnType>System.IntPtr", "<ReturnType>System.Type", StringComparison.Ordinal);
+                var native = AttributionMember("Native",
+                    "[Android.Runtime.Register(\"native\", \"()I\", \"\")]", "", androidNotice);
+                var linked = AttributionMember("JniPeerMembers", "", JavaLink, androidNotice)
+                    .Replace("protected override IntPtr JniPeerMembers", "public override Java.Interop.JniPeerMembers JniPeerMembers", StringComparison.Ordinal)
+                    .Replace("<ReturnType>System.IntPtr", "<ReturnType>Java.Interop.JniPeerMembers", StringComparison.Ordinal);
+                var protectedMember = AttributionMember("ThresholdClass", "", "<!--kept-->", androidNotice);
+                var changedNotice = AttributionMember("ThresholdClass", "", "", androidNotice
+                    .Replace("shared by", "shared especially by", StringComparison.Ordinal));
+                var unknown = AttributionMember("Unknown", "", "", androidNotice);
+                var attributionInput = AttributionFixture("Fixture.RepairDocs.Sample",
+                    removable + removableApache + native + linked + protectedMember + changedNotice + unknown)
+                    .ReplaceLineEndings(newline);
+                var expectedAttribution = AttributionFixture("Fixture.RepairDocs.Sample",
+                    Regex.Replace(removable, @"(?m)^[ \t]*" + Regex.Escape(androidNotice) + @"\r?\n", "") +
+                    Regex.Replace(removableApache, @"(?m)^[ \t]*" + Regex.Escape(apacheNotice) + @"\r?\n", "") +
+                    native + linked + protectedMember + changedNotice + unknown).ReplaceLineEndings(newline);
+                File.WriteAllText(path, attributionInput, new UTF8Encoding(bom));
+                var originalBytes = File.ReadAllBytes(path);
+                var attributionPreview = Run("--pattern", ManagedAttributionPattern).Report;
+                Assert(attributionPreview.GetProperty("wouldApplyCount").GetInt32() == 2 &&
+                    Count(attributionPreview, "skipped", "managed-attribution:java_api") == 1 &&
+                    Count(attributionPreview, "skipped", "managed-attribution:source_evidence") == 1 &&
+                    Count(attributionPreview, "skipped", "managed-attribution:protected_markup") == 1 &&
+                    Count(attributionPreview, "skipped", "managed-attribution:unrecognized_notice") == 1 &&
+                    Count(attributionPreview, "skipped", "managed-attribution:unproven_managed_owner") == 1 &&
+                    File.ReadAllBytes(path).SequenceEqual(originalBytes),
+                    "managed attribution dry run removes only exact managed notices and keeps native, linked, authored and unknown blocks");
+                var attributionBounded = Run("--pattern", ManagedAttributionPattern, "--apply", "--max-changes", "1").Report;
+                Assert(attributionBounded.GetProperty("appliedCount").GetInt32() == 1 &&
+                    Count(attributionBounded, "skipped", "managed-attribution:max_changes_reached") == 1,
+                    "managed attribution respects the change budget");
+                Assert(Run("--pattern", ManagedAttributionPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 1 &&
+                    File.ReadAllBytes(path).SequenceEqual(new UTF8Encoding(bom).GetPreamble()
+                        .Concat(Encoding.UTF8.GetBytes(expectedAttribution))),
+                    "managed attribution preserves every other byte and keeps emptied remarks");
+                var attributionBytes = File.ReadAllBytes(path);
+                Assert(Run("--pattern", ManagedAttributionPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0 &&
+                    File.ReadAllBytes(path).SequenceEqual(attributionBytes),
+                    "managed attribution persisted repeat writes nothing");
+            }
+            foreach (var projection in new[] { "Fixture.RepairDocs.InterfaceConsts", "Fixture.RepairDocs.SampleEventArgs" })
+            {
+                var projectedNotice = AttributionFixture(projection,
+                    AttributionMember("ThresholdClass", "", "Javadoc copied from a real Java member.", androidNotice));
+                File.WriteAllText(path, projectedNotice);
+                var projectionReport = Run("--pattern", ManagedAttributionPattern, "--apply").Report;
+                Assert(Count(projectionReport, "skipped", "managed-attribution:java_projection") == 1 &&
+                    projectionReport.GetProperty("appliedCount").GetInt32() == 0 &&
+                    File.ReadAllText(path) == projectedNotice,
+                    "managed attribution keeps InterfaceConsts and EventArgs with source prose even without registration or source links");
+            }
+            foreach (var managedType in new[] { "Java.Interop.Managed", "Android.Runtime.Managed", "System.Drawing.Managed" })
+            {
+                var namespaceFixture = AttributionFixture(managedType,
+                    AttributionMember("Value", "", "", androidNotice + $"<para>{ApacheComponentsAttribution}</para>"));
+                File.WriteAllText(path, namespaceFixture);
+                var namespaceReport = Run("--pattern", ManagedAttributionPattern, "--apply").Report;
+                Assert(namespaceReport.GetProperty("appliedCount").GetInt32() == 2 &&
+                    !File.ReadAllText(path).Contains("Portions of", StringComparison.Ordinal),
+                    "managed namespace members remove both exact notices, including inline paragraph layouts");
+                var registeredFixture = namespaceFixture.Replace(
+                    "<Docs><summary>Fixture.</summary></Docs>",
+                    "<Attributes><Attribute><AttributeName Language=\"C#\">[Java.Interop.JniTypeSignature(\"java/lang/Object\")]</AttributeName></Attribute></Attributes><Docs><summary>Fixture.</summary></Docs>",
+                    StringComparison.Ordinal);
+                File.WriteAllText(path, registeredFixture);
+                Assert(Run("--pattern", ManagedAttributionPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0 &&
+                    File.ReadAllText(path) == registeredFixture,
+                    "managed namespace does not override the owner's Java type identity");
+            }
 
             static string PeerType(string name, string fullName, string baseType, string members) => $$"""
                 <Type Name="{{name}}" FullName="Fixture.RepairDocs.{{fullName}}">
