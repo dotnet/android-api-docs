@@ -42,40 +42,62 @@
       <para>Letting applications intercept packets raises huge security concerns.
             A VPN application can easily break the network. Besides, two of them may
             conflict with each other. The system takes several actions to address
-            these issues. Here are some key points:
-            &lt;ul&gt;
-              &lt;li&gt;User action is required the first time an application creates a VPN
-                  connection.&lt;/li&gt;
-              &lt;li&gt;There can be only one VPN connection running at the same time. The
-                  existing interface is deactivated when a new one is created.&lt;/li&gt;
-              &lt;li&gt;A system-managed notification is shown during the lifetime of a
-                  VPN connection.&lt;/li&gt;
-              &lt;li&gt;A system-managed dialog gives the information of the current VPN
-                  connection. It also provides a button to disconnect.&lt;/li&gt;
-              &lt;li&gt;The network is restored automatically when the file descriptor is
+            these issues. Here are some key points:</para>
+      <list type="bullet">
+        <item>
+          <description>User action is required the first time an application creates a VPN
+                  connection.</description>
+        </item>
+        <item>
+          <description>There can be only one VPN connection running at the same time. The
+                  existing interface is deactivated when a new one is created.</description>
+        </item>
+        <item>
+          <description>A system-managed notification is shown during the lifetime of a
+                  VPN connection.</description>
+        </item>
+        <item>
+          <description>A system-managed dialog gives the information of the current VPN
+                  connection. It also provides a button to disconnect.</description>
+        </item>
+        <item>
+          <description>The network is restored automatically when the file descriptor is
                   closed. It also covers the cases when a VPN application is crashed
-                  or killed by the system.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+                  or killed by the system.</description>
+        </item>
+      </list>
       <para>There are two primary methods in this class: <c>#prepare</c> and
             <c>Builder#establish</c>. The former deals with user action and stops
             the VPN connection created by another application. The latter creates
             a VPN interface using the parameters supplied to the <c>Builder</c>.
             An application must call <c>#prepare</c> to grant the right to use
             other methods in this class, and the right can be revoked at any time.
-            Here are the general steps to create a VPN connection:
-            &lt;ol&gt;
-              &lt;li&gt;When the user presses the button to connect, call <c>#prepare</c>
-                  and launch the returned intent, if non-null.&lt;/li&gt;
-              &lt;li&gt;When the application becomes prepared, start the service.&lt;/li&gt;
-              &lt;li&gt;Create a tunnel to the remote server and negotiate the network
-                  parameters for the VPN connection.&lt;/li&gt;
-              &lt;li&gt;Supply those parameters to a <c>Builder</c> and create a VPN
-                  interface by calling <c>Builder#establish</c>.&lt;/li&gt;
-              &lt;li&gt;Process and exchange packets between the tunnel and the returned
-                  file descriptor.&lt;/li&gt;
-              &lt;li&gt;When <c>#onRevoke</c> is invoked, close the file descriptor and
-                  shut down the tunnel gracefully.&lt;/li&gt;
-            &lt;/ol&gt;</para>
+            Here are the general steps to create a VPN connection:</para>
+      <list type="number">
+        <item>
+          <description>When the user presses the button to connect, call <c>#prepare</c>
+                  and launch the returned intent, if non-null.</description>
+        </item>
+        <item>
+          <description>When the application becomes prepared, start the service.</description>
+        </item>
+        <item>
+          <description>Create a tunnel to the remote server and negotiate the network
+                  parameters for the VPN connection.</description>
+        </item>
+        <item>
+          <description>Supply those parameters to a <c>Builder</c> and create a VPN
+                  interface by calling <c>Builder#establish</c>.</description>
+        </item>
+        <item>
+          <description>Process and exchange packets between the tunnel and the returned
+                  file descriptor.</description>
+        </item>
+        <item>
+          <description>When <c>#onRevoke</c> is invoked, close the file descriptor and
+                  shut down the tunnel gracefully.</description>
+        </item>
+      </list>
       <para>Services extending this class need to be declared with an appropriate
             permission and intent filter. Their access must be secured by
             <c>android.Manifest.permission#BIND_VPN_SERVICE</c> permission, and
@@ -92,9 +114,8 @@
             (API level 26) and higher, the system places VPN apps on the temporary
             allowlist for a short period so the app can start in the background. The VPN
             app must promote itself to the foreground after it's launched or the system
-            will shut down the app.
-            
-            &lt;h3&gt;Developer's guide&lt;/h3&gt;</para>
+            will shut down the app.</para>
+      <para><b>Developer's guide</b></para>
       <para>To learn more about developing VPN apps, read the
             <see href="https://developer.android.com/guide/topics/connectivity/vpn">VPN developer's guide</see>.</para>
       <para>
@@ -726,19 +747,24 @@
             to a <c>Network</c> using APIs such as <c>Network#bindSocket(Socket)</c> or
             <c>Network#bindSocket(DatagramSocket)</c>. The VPN should call this method every time
             the set of <c>Network</c>s it is using changes.</para>
-          <para>
-            <c>networks</c> is one of the following:
-            &lt;ul&gt;
-            &lt;li&gt;&lt;strong&gt;a non-empty array&lt;/strong&gt;: an array of one or more <c>Network</c>s, in
+          <para><c>networks</c> is one of the following:</para>
+          <list type="bullet">
+            <item>
+              <description><b>a non-empty array</b>: an array of one or more <c>Network</c>s, in
             decreasing preference order. For example, if this VPN uses both wifi and mobile (cellular)
             networks to carry app traffic, but prefers or uses wifi more than mobile, wifi should appear
-            first in the array.&lt;/li&gt;
-            &lt;li&gt;&lt;strong&gt;an empty array&lt;/strong&gt;: a zero-element array, meaning that the VPN has no
-            underlying network connection, and thus, app traffic will not be sent or received.&lt;/li&gt;
-            &lt;li&gt;&lt;strong&gt;null&lt;/strong&gt;: (default) signifies that the VPN uses whatever is the system's
+            first in the array.</description>
+            </item>
+            <item>
+              <description><b>an empty array</b>: a zero-element array, meaning that the VPN has no
+            underlying network connection, and thus, app traffic will not be sent or received.</description>
+            </item>
+            <item>
+              <description><b>null</b>: (default) signifies that the VPN uses whatever is the system's
             default network. I.e., it doesn't use the <c>bindSocket</c> or <c>bindDatagramSocket</c>
-            APIs mentioned above to send traffic over specific channels.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+            APIs mentioned above to send traffic over specific channels.</description>
+            </item>
+          </list>
           <para>This call will succeed only if the VPN is currently established. For setting this value
             when the VPN has not yet been established, see <c>Builder#setUnderlyingNetworks</c>.</para>
           <para>

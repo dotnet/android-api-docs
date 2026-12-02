@@ -29,12 +29,10 @@
     <summary>Core timekeeping facilities.</summary>
     <remarks>
       <para>Core timekeeping facilities.</para>
-      <para>Three different clocks are available, and they should not be confused:
-            
-            &lt;ul&gt;
-                &lt;li&gt;</para>
-      <para>
-        <c>System#currentTimeMillis System.currentTimeMillis()</c>
+      <para>Three different clocks are available, and they should not be confused:</para>
+      <list type="bullet">
+        <item>
+          <description><c>System#currentTimeMillis System.currentTimeMillis()</c>
                 is the standard "wall" clock (time and date) expressing milliseconds
                 since the epoch.  The wall clock can be set by the user or the phone
                 network (see <c>#setCurrentTimeMillis</c>), so the time may jump
@@ -47,11 +45,10 @@
                 <c>android.content.Intent#ACTION_TIME_CHANGED ACTION_TIME_CHANGED</c>
                 and <c>android.content.Intent#ACTION_TIMEZONE_CHANGED
                 ACTION_TIMEZONE_CHANGED</c><c>android.content.Intent Intent</c>
-                broadcasts to find out when the time changes.
-            
-                &lt;li&gt;</para>
-      <para>
-        <c>#uptimeMillis</c> is counted in milliseconds since the
+                broadcasts to find out when the time changes.</description>
+        </item>
+        <item>
+          <description><c>#uptimeMillis</c> is counted in milliseconds since the
                 system was booted.  This clock stops when the system enters deep
                 sleep (CPU off, display dark, device waiting for external input),
                 but is not affected by clock scaling, idle, or other power saving
@@ -61,52 +58,49 @@
                 <c>System#nanoTime System.nanoTime()</c>.  This clock is guaranteed
                 to be monotonic, and is suitable for interval timing when the
                 interval does not span device sleep.  Most methods that accept a
-                timestamp value currently expect the <c>#uptimeMillis</c> clock.
-            
-                &lt;li&gt;</para>
-      <para>
-        <c>#elapsedRealtime</c> and <c>#elapsedRealtimeNanos</c>
+                timestamp value currently expect the <c>#uptimeMillis</c> clock.</description>
+        </item>
+        <item>
+          <description><c>#elapsedRealtime</c> and <c>#elapsedRealtimeNanos</c>
                 return the time since the system was booted, and include deep sleep.
                 This clock is guaranteed to be monotonic, and continues to tick even
                 when the CPU is in power saving modes, so is the recommend basis
-                for general purpose interval timing.
-            
-            &lt;/ul&gt;
-            
-            There are several mechanisms for controlling the timing of events:
-            
-            &lt;ul&gt;
-                &lt;li&gt;</para>
-      <para>Standard functions like <c>Thread#sleep(long)
+                for general purpose interval timing.</description>
+        </item>
+      </list>
+      <para>There are several mechanisms for controlling the timing of events:</para>
+      <list type="bullet">
+        <item>
+          <description>Standard functions like <c>Thread#sleep(long)
                 Thread.sleep(millis)</c> and <c>Object#wait(long) Object.wait(millis)</c>
                 are always available.  These functions use the <c>#uptimeMillis</c>
                 clock; if the device enters sleep, the remainder of the time will be
                 postponed until the device wakes up.  These synchronous functions may
                 be interrupted with <c>Thread#interrupt Thread.interrupt()</c>, and
-                you must handle <c>InterruptedException</c>.
-            
-                &lt;li&gt;</para>
-      <para>
-        <c>#sleep SystemClock.sleep(millis)</c> is a utility function
+                you must handle <c>InterruptedException</c>.</description>
+        </item>
+        <item>
+          <description><c>#sleep SystemClock.sleep(millis)</c> is a utility function
                 very similar to <c>Thread#sleep(long) Thread.sleep(millis)</c>, but it
                 ignores <c>InterruptedException</c>.  Use this function for delays if
                 you do not use <c>Thread#interrupt Thread.interrupt()</c>, as it will
-                preserve the interrupted state of the thread.
-            
-                &lt;li&gt;</para>
-      <para>The <c>android.os.Handler</c> class can schedule asynchronous
+                preserve the interrupted state of the thread.</description>
+        </item>
+        <item>
+          <description>The <c>android.os.Handler</c> class can schedule asynchronous
                 callbacks at an absolute or relative time.  Handler objects also use the
                 <c>#uptimeMillis</c> clock, and require an <c>android.os.Looper
-                event loop</c> (normally present in any GUI application).
-            
-                &lt;li&gt;</para>
-      <para>The <c>android.app.AlarmManager</c> can trigger one-time or
+                event loop</c> (normally present in any GUI application).</description>
+        </item>
+        <item>
+          <description>The <c>android.app.AlarmManager</c> can trigger one-time or
                 recurring events which occur even when the device is in deep sleep
                 or your application is not running.  Events may be scheduled with your
                 choice of <c>java.lang.System#currentTimeMillis</c> (RTC) or
                 <c>#elapsedRealtime</c> (ELAPSED_REALTIME), and cause an
-                <c>android.content.Intent</c> broadcast when they occur.
-            &lt;/ul&gt;</para>
+                <c>android.content.Intent</c> broadcast when they occur.</description>
+        </item>
+      </list>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/os/SystemClock" title="Reference documentation">Java documentation for <code>android.os.SystemClock</code>.</a>

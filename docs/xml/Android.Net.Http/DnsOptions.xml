@@ -36,18 +36,25 @@
             resolving hostnames like hosts file resolution.</para>
       <para>Hostnames can be resolved in two ways - either by using the system resolver (using <c>getaddrinfo</c> provided by system libraries), or by using a custom resolver which is tailored
             for the HTTP networking stack.</para>
-      <para>The built-in stack provides several advantages over using the global system resolver:
-            
-            &lt;ul&gt;
-              &lt;li&gt;It has been tailored to the needs of the HTTP networking stack, particularly speed and
-                  stability.
-              &lt;li&gt;<c>getaddrinfo</c> is a blocking call which requires dedicating worker threads and makes
-                  cancellation impossible (we need to abandon the thread until the call completes)
-              &lt;li&gt;The <c>getaddrinfo</c> interface gives no insight into the root cause of failures
-              &lt;li&gt;<c>struct addrinfo</c> provides no TTL (Time To Live) of the returned addresses. This
+      <para>The built-in stack provides several advantages over using the global system resolver:</para>
+      <list type="bullet">
+        <item>
+          <description>It has been tailored to the needs of the HTTP networking stack, particularly speed and
+                  stability.</description>
+        </item>
+        <item>
+          <description><c>getaddrinfo</c> is a blocking call which requires dedicating worker threads and makes
+                  cancellation impossible (we need to abandon the thread until the call completes)</description>
+        </item>
+        <item>
+          <description>The <c>getaddrinfo</c> interface gives no insight into the root cause of failures</description>
+        </item>
+        <item>
+          <description><c>struct addrinfo</c> provides no TTL (Time To Live) of the returned addresses. This
                   restricts flexibility of handling caching (e.g. allowing the use of stale DNS records) and
-                  requires us to either rely on OS DNS caches, or be extremely conservative with the TTL.
-            &lt;/ul&gt;</para>
+                  requires us to either rely on OS DNS caches, or be extremely conservative with the TTL.</description>
+        </item>
+      </list>
       <para>Most configuration in this class is only applicable if the built-in DNS resolver is used.</para>
       <para>
         <format type="text/html">

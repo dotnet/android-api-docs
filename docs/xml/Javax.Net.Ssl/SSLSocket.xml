@@ -35,22 +35,25 @@
             Sockets Layer" (SSL) or IETF "Transport Layer Security" (TLS) protocols.</para>
       <para>Such sockets are normal stream sockets, but they
             add a layer of security protections over the underlying network transport
-            protocol, such as TCP.  Those protections include: &lt;UL&gt;
-            
-                 &lt;LI&gt; <i>Integrity Protection</i>.  SSL protects against
-                 modification of messages by an active wiretapper.
-            
-                 &lt;LI&gt; <i>Authentication</i>.  In most modes, SSL provides
+            protocol, such as TCP.  Those protections include:</para>
+      <list type="bullet">
+        <item>
+          <description><i>Integrity Protection</i>.  SSL protects against
+                 modification of messages by an active wiretapper.</description>
+        </item>
+        <item>
+          <description><i>Authentication</i>.  In most modes, SSL provides
                  peer authentication.  Servers are usually authenticated,
-                 and clients may be authenticated as requested by servers.
-            
-                 &lt;LI&gt; <i>Confidentiality (Privacy Protection)</i>.  In most
+                 and clients may be authenticated as requested by servers.</description>
+        </item>
+        <item>
+          <description><i>Confidentiality (Privacy Protection)</i>.  In most
                  modes, SSL encrypts data being sent between client and server.
                  This protects the confidentiality of data, so that passive
                  wiretappers won't see sensitive data such as financial
-                 information or personal information of many kinds.
-            
-                 &lt;/UL&gt;</para>
+                 information or personal information of many kinds.</description>
+        </item>
+      </list>
       <para>These kinds of protection are specified by a "cipher suite", which
             is a combination of cryptographic algorithms used by a given SSL connection.
             During the negotiation process, the two endpoints must agree on
@@ -63,33 +66,41 @@
             connections over time.  After handshaking has completed, you can access
             session attributes by using the <i>getSession</i> method.
             The initial handshake on this connection can be initiated in
-            one of three ways: &lt;UL&gt;
-            
-                 &lt;LI&gt; calling <c>startHandshake</c> which explicitly
-                         begins handshakes, or
-                 &lt;LI&gt; any attempt to read or write application data on
-                         this socket causes an implicit handshake, or
-                 &lt;LI&gt; a call to <c>getSession</c> tries to set up a session
+            one of three ways:</para>
+      <list type="bullet">
+        <item>
+          <description>calling <c>startHandshake</c> which explicitly
+                         begins handshakes, or</description>
+        </item>
+        <item>
+          <description>any attempt to read or write application data on
+                         this socket causes an implicit handshake, or</description>
+        </item>
+        <item>
+          <description>a call to <c>getSession</c> tries to set up a session
                          if there is no currently valid session, and
-                         an implicit handshake is done.
-            &lt;/UL&gt;</para>
+                         an implicit handshake is done.</description>
+        </item>
+      </list>
       <para>If handshaking fails for any reason, the <c>SSLSocket</c>
             is closed, and no further communications can be done.</para>
       <para>There are two groups of cipher suites which you will need to know
-            about when managing cipher suites: &lt;UL&gt;
-            
-                 &lt;LI&gt; <i>Supported</i> cipher suites:  all the suites which are
+            about when managing cipher suites:</para>
+      <list type="bullet">
+        <item>
+          <description><i>Supported</i> cipher suites:  all the suites which are
                  supported by the SSL implementation.  This list is reported
-                 using <i>getSupportedCipherSuites</i>.
-            
-                 &lt;LI&gt; <i>Enabled</i> cipher suites, which may be fewer
+                 using <i>getSupportedCipherSuites</i>.</description>
+        </item>
+        <item>
+          <description><i>Enabled</i> cipher suites, which may be fewer
                  than the full set of supported suites.  This group is
                  set using the <i>setEnabledCipherSuites</i> method, and
                  queried using the <i>getEnabledCipherSuites</i> method.
                  Initially, a default set of cipher suites will be enabled on
-                 a new socket that represents the minimum suggested configuration.
-            
-                 &lt;/UL&gt;</para>
+                 a new socket that represents the minimum suggested configuration.</description>
+        </item>
+      </list>
       <para>Implementation defaults require that only cipher
             suites which authenticate servers and provide confidentiality
             be enabled by default.
@@ -117,9 +128,8 @@
             connection must have one client and one server, or handshaking
             will not progress properly.  Once the initial handshaking has started, a
             socket can not switch between client and server modes, even when
-            performing renegotiations.
-            
-            &lt;h3&gt;Default configuration for different Android versions&lt;/h3&gt;</para>
+            performing renegotiations.</para>
+      <para><b>Default configuration for different Android versions</b></para>
       <para>
         <c>SSLSocket</c> instances obtained from default <c>SSLSocketFactory</c>,
             <c>SSLServerSocketFactory</c>, and <c>SSLContext</c> are configured as follows:
@@ -2007,22 +2017,32 @@
           </para>
           <para>Property setter documentation:</para>
           <para>Applies SSLParameters to this socket.</para>
-          <para>This means:
-            &lt;ul&gt;
-            &lt;li&gt;If <c>params.getCipherSuites()</c> is non-null,
-              <c>setEnabledCipherSuites()</c> is called with that value.&lt;/li&gt;
-            &lt;li&gt;If <c>params.getProtocols()</c> is non-null,
-              <c>setEnabledProtocols()</c> is called with that value.&lt;/li&gt;
-            &lt;li&gt;If <c>params.getNeedClientAuth()</c> or
+          <para>This means:</para>
+          <list type="bullet">
+            <item>
+              <description>If <c>params.getCipherSuites()</c> is non-null,
+              <c>setEnabledCipherSuites()</c> is called with that value.</description>
+            </item>
+            <item>
+              <description>If <c>params.getProtocols()</c> is non-null,
+              <c>setEnabledProtocols()</c> is called with that value.</description>
+            </item>
+            <item>
+              <description>If <c>params.getNeedClientAuth()</c> or
               <c>params.getWantClientAuth()</c> return <c>true</c>,
               <c>setNeedClientAuth(true)</c> and
               <c>setWantClientAuth(true)</c> are called, respectively;
-              otherwise <c>setWantClientAuth(false)</c> is called.&lt;/li&gt;
-            &lt;li&gt;If <c>params.getServerNames()</c> is non-null, the socket will
-              configure its server names with that value.&lt;/li&gt;
-            &lt;li&gt;If <c>params.getSNIMatchers()</c> is non-null, the socket will
-              configure its SNI matchers with that value.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+              otherwise <c>setWantClientAuth(false)</c> is called.</description>
+            </item>
+            <item>
+              <description>If <c>params.getServerNames()</c> is non-null, the socket will
+              configure its server names with that value.</description>
+            </item>
+            <item>
+              <description>If <c>params.getSNIMatchers()</c> is non-null, the socket will
+              configure its SNI matchers with that value.</description>
+            </item>
+          </list>
           <para>Added in 1.6.</para>
           <para>
             <format type="text/html">

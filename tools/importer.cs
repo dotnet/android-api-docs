@@ -40242,6 +40242,7 @@ static partial class ImporterProgram
         "java/lang/AbstractStringBuilder",
     };
     const string BindServiceLinksPattern = "bindservice-links";
+    const string EscapedHtmlBlocksPattern = "escaped-html-blocks";
     const int MaximumRestoredSummaryLength = 400;
     // An old conversion linked the unqualified Javadoc {@link Context#bindService} to this DocId, which does not exist.
     const string BrokenBindServiceDocId =
@@ -40318,6 +40319,7 @@ static partial class ImporterProgram
         JniTransferWordingPattern,
         MissingReferencePagesPattern,
         BindServiceLinksPattern,
+        EscapedHtmlBlocksPattern,
         ConstructorCrefsPattern,
     ];
     // These patterns compare each file with a pre-AI copy of docs/xml (commit 86f7744a1).
@@ -40922,6 +40924,8 @@ static partial class ImporterProgram
                     FindMissingReferencePageRepairs(text, id, span, content, edits, Skip);
                 if (patterns.Contains(BindServiceLinksPattern))
                     FindBindServiceLinkRepairs(text, id, target, span, index, edits, Skip);
+                if (patterns.Contains(EscapedHtmlBlocksPattern))
+                    FindEscapedHtmlBlockRepairs(text, lineStarts, id, channel, target, span, edits, Skip);
                 if (patterns.Contains(ConstructorCrefsPattern))
                     FindConstructorCrefRepairs(text, id, target, span, index, edits, Skip);
                 for (var editIndex = firstEdit; editIndex < edits.Count; editIndex++)
@@ -42123,6 +42127,376 @@ static partial class ImporterProgram
         }
     }
 
+    static readonly Regex EscapedBlockTagRegex = new(
+        @"\G&lt;(?<close>/)?(?<tag>ul|ol|li|p|br|h[1-6])(?![A-Za-z0-9])(?<attrs>(?:[^<>&/]|&(?:quot|apos|amp);)*)/?&gt;",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    static readonly Regex LooseEscapedBlockTagRegex = new(
+        @"&lt;/?(?:ul|ol|li|p|br|h[1-6])(?![A-Za-z0-9])", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    // The decoded form of an escaped block tag, as it appears in XText values.
+    static readonly Regex DecodedBlockTagRegex = new(
+        @"</?(?:ul|ol|li|p|br|h[1-6])(?![A-Za-z0-9])[^<>]*>", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    static readonly Regex UnsupportedEscapedBlockRegex = new(
+        @"&lt;/?(?:dl|dt|dd|table|tr|td|th|thead|tbody|tfoot|caption|blockquote|pre|div|hr|center|figure|figcaption|img|aside|section)(?![A-Za-z0-9])",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    static readonly Regex MarkupDiscussionRegex = new(
+        @"(?i)\bhtml\b|\btags?\b", RegexOptions.CultureInvariant);
+    // An escaped tag used as a name, as in "texts inside &lt;li&gt; elements".
+    static readonly Regex EscapedTagNameRegex = new(
+        @"&gt;\s*elements?\b", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    static readonly HashSet<string> EscapedBlockInlineElements = new(StringComparer.Ordinal)
+    {
+        "c", "see", "i", "b", "paramref", "typeparamref", "sup", "sub",
+    };
+
+    static readonly Regex EscapedContainerTagRegex = new(
+        @"&lt;(?<close>/)?(?<tag>table|dl|blockquote|pre|div|ul|ol)(?![A-Za-z0-9])", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    // Parts of tags that the block conversion does not handle: comments, cut attribute tails and other escaped tags.
+    static readonly Regex EscapedTagResidueRegex = new(
+        @"&lt;!--|--&gt;|""\s*/?&gt;|&lt;/?(?:a|pre|style|script|span|font|tt|img)(?![A-Za-z0-9])",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    static readonly Regex EscapedInlinePairTagRegex = new(
+        @"&lt;(?<close>/)?(?<tag>code|strong|b|em|i|var)&gt;", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
+    static bool HasEscapedTagResidue(string value) =>
+        EscapedTagResidueRegex.IsMatch(value) ||
+        EscapedInlinePairTagRegex.Matches(value)
+            .GroupBy(match => match.Groups["tag"].Value.ToLowerInvariant())
+            .Any(group => group.Sum(match => match.Groups["close"].Success ? -1 : 1) != 0) ||
+        LooseEscapedInlineTagRegex.Matches(value).Count != EscapedInlinePairTagRegex.Matches(value).Count;
+    static readonly Regex LooseEscapedInlineTagRegex = new(
+        @"&lt;/?(?:code|strong|b|em|i|var)(?![A-Za-z0-9])", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    static readonly Regex HeadingBoldRegex = new(
+        @"<(?:b|strong)(?![A-Za-z0-9])|&lt;(?:b|strong)(?![A-Za-z0-9])", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
+    static bool IsInsideEscapedBlock(string before) =>
+        EscapedContainerTagRegex.Matches(before)
+            .GroupBy(match => match.Groups["tag"].Value.ToLowerInvariant())
+            .Any(group => group.Sum(match => match.Groups["close"].Success ? -1 : 1) > 0);
+
+    sealed record EscapedBlock(string Kind, string Text, List<string> Items);
+
+    static bool HasDecodedBlockTag(XElement element) =>
+        element.DescendantNodes().OfType<XText>().Any(node => node is not XCData &&
+            !node.Ancestors().Any(ancestor => ancestor.Name.LocalName is "c" or "code" or "format" or "pre") &&
+            DecodedBlockTagRegex.IsMatch(node.Value));
+
+    // Converts escaped <ul>, <ol>, <li>, <p>, <br> and <hN> tags in consecutive top-level remarks paragraphs.
+    static void FindEscapedHtmlBlockRepairs(
+        string text,
+        int[] lineStarts,
+        string id,
+        XElement channel,
+        string target,
+        RawElementSpan span,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        if (!HasDecodedBlockTag(channel))
+            return;
+        if (channel.Name != "remarks")
+        {
+            skip(id, target, EscapedHtmlBlocksPattern, "unsupported_channel",
+                "Escaped block tags are converted only in top-level remarks paragraphs.");
+            return;
+        }
+        if (channel.Nodes().OfType<XText>().Any(node => DecodedBlockTagRegex.IsMatch(node.Value)))
+        {
+            skip(id, target, EscapedHtmlBlocksPattern, "unsupported_layout",
+                "An escaped block tag is in remarks text outside a paragraph.");
+            return;
+        }
+        var children = channel.Elements().ToList();
+        for (var index = 0; index < children.Count;)
+        {
+            var first = children[index];
+            if (!HasDecodedBlockTag(first))
+            {
+                index++;
+                continue;
+            }
+            var line = LineOf(lineStarts, FindRawElementSpan(text, lineStarts, first)?.Start ?? span.Start);
+            void Skip(string reason, string detail) =>
+                skip(id, target, EscapedHtmlBlocksPattern, reason, $"Line {line}: {detail}");
+            if (first.Name != "para")
+            {
+                Skip("unsupported_layout", $"An escaped block tag is inside <{first.Name.LocalName}>, not a top-level paragraph.");
+                index++;
+                continue;
+            }
+            var region = new List<(XElement Para, RawElementSpan Span)>();
+            List<EscapedBlock>? blocks = null;
+            string? reason = null;
+            var expanding = false;
+            for (var next = index; next < children.Count; next++)
+            {
+                var para = children[next];
+                if (region.Count > 0 && (para.Name != "para" || region[^1].Para.NextNode is not XText between ||
+                    !string.IsNullOrWhiteSpace(between.Value) || between.NextNode != para))
+                    break;
+                if (para.Name != "para" || FindRawElementSpan(text, lineStarts, para) is not { } paraSpan)
+                {
+                    reason = "unsupported_layout";
+                    break;
+                }
+                if (para.HasAttributes || para.DescendantNodes().Any(node => node is XComment or XProcessingInstruction or XCData) ||
+                    para.Descendants().Any(element => !EscapedBlockInlineElements.Contains(element.Name.LocalName)))
+                {
+                    reason = "unsupported_markup";
+                    break;
+                }
+                region.Add((para, paraSpan));
+                (blocks, reason) = ConvertEscapedBlocks(text, region.Select(item => item.Span).ToList());
+                if (reason != "open_list")
+                    break;
+                expanding = true;
+            }
+            // When a list stays open, report it on its first paragraph and look at the next paragraphs again.
+            if (expanding && reason is not null)
+                reason = "open_list";
+            index += reason is null ? region.Count : 1;
+            if (reason is null && blocks is not null)
+            {
+                var regionStart = region[0].Span.Start;
+                var regionEnd = region[^1].Span.End;
+                var lineStart = lineStarts[LineOf(lineStarts, regionStart) - 1];
+                var indent = text[lineStart..regionStart];
+                var lineEnd = text.IndexOfAny(['\r', '\n'], regionEnd);
+                var regionText = text[regionStart..regionEnd];
+                if (indent.Any(character => character is not (' ' or '\t')) || lineEnd < 0 ||
+                    !string.IsNullOrWhiteSpace(text[regionEnd..lineEnd]) || lineEnd > span.ContentEnd)
+                    reason = "unsupported_layout";
+                else if (UnsupportedEscapedBlockRegex.IsMatch(regionText))
+                    reason = "unsupported_escaped_tag";
+                else if (IsInsideEscapedBlock(text[span.ContentStart..regionStart]))
+                    reason = "inside_escaped_block";
+                else if (HasEscapedTagResidue(regionText) ||
+                    blocks.Any(block => HasEscapedTagResidue(block.Text) || block.Items.Any(HasEscapedTagResidue)))
+                    reason = "tag_residue";
+                else if (blocks.Count == 0 && channel.Elements().Count() == region.Count)
+                    reason = "empty_remarks";
+                else if (EscapingDiscussionRegex.IsMatch(WebUtility.HtmlDecode(regionText)) || EscapedTagNameRegex.IsMatch(regionText) ||
+                    MarkupDiscussionRegex.IsMatch(MarkupTagRegex.Replace(WebUtility.HtmlDecode(MarkupTagRegex.Replace(regionText, "")), "")))
+                    reason = "discusses_markup";
+                else if (blocks.Any(block => block.Kind == "para" && block.Text[0] is '.' or ',' or ';' or ':' or ')'))
+                    reason = "sentence_continues";
+                else if (blocks.Any(block => block.Kind == "heading" && HeadingBoldRegex.IsMatch(block.Text)))
+                    reason = "heading_markup";
+                if (reason is null)
+                {
+                    var newline = text[lineEnd] == '\r' && lineEnd + 1 < text.Length && text[lineEnd + 1] == '\n' ? "\r\n" : text[lineEnd].ToString();
+                    var separator = newline + indent;
+                    var replacement = string.Join(separator, blocks.Select(block => block.Kind switch
+                    {
+                        "para" => $"<para>{block.Text}</para>",
+                        "heading" => $"<para><b>{block.Text}</b></para>",
+                        _ => $"<list type=\"{(block.Kind == "ol" ? "number" : "bullet")}\">" +
+                            string.Concat(block.Items.Select(item =>
+                                $"{separator}  <item>{separator}    <description>{item}</description>{separator}  </item>")) +
+                            $"{separator}</list>",
+                    }));
+                    var lists = blocks.Where(block => block.Kind is "ul" or "ol").ToList();
+                    // A region that holds only breaks is removed with its line, so no blank line stays.
+                    var (editStart, editEnd) = blocks.Count == 0 ? (lineStart, lineEnd + newline.Length) : (regionStart, regionEnd);
+                    edits.Add(new DocumentationRepairEdit(
+                        editStart, editEnd, replacement, EscapedHtmlBlocksPattern, id, target, "escaped_block_markup",
+                        $"Line {line}: {region.Count} paragraph(s) -> {blocks.Count(block => block.Kind == "para")} paragraph(s), " +
+                        $"{lists.Count} list(s) with {lists.Sum(block => block.Items.Count)} item(s), " +
+                        $"{blocks.Count(block => block.Kind == "heading")} heading(s).", []));
+                    continue;
+                }
+            }
+            Skip(reason ?? "unsupported_layout", reason switch
+            {
+                "open_list" => "An escaped list continues past a non-paragraph element or the end of the remarks.",
+                "unsupported_escaped_tag" => "The paragraphs also contain an escaped table, definition list, quote or other block tag.",
+                "inside_escaped_block" => "The paragraphs are inside an escaped list, table, definition list, quote or other block that is still open.",
+                "tag_residue" => "The paragraphs contain an escaped comment, a cut tag or another escaped tag that this pattern does not convert.",
+                "empty_remarks" => "The paragraphs hold only breaks and are the only remarks content.",
+                "discusses_markup" => "The text talks about HTML, tags or escaping, so the escaped tags may be intended.",
+                "unsupported_markup" => "A paragraph has attributes, comments, CDATA or non-inline elements.",
+                _ => "The escaped tags do not form a simple paragraph, list or heading structure.",
+            });
+        }
+    }
+
+    static (List<EscapedBlock>? Blocks, string? Reason) ConvertEscapedBlocks(string text, List<RawElementSpan> paragraphs)
+    {
+        var blocks = new List<EscapedBlock>();
+        var current = new StringBuilder();
+        string? list = null;
+        var implicitList = false;
+        List<string>? items = null;
+        StringBuilder? item = null;
+        StringBuilder? heading = null;
+        string? headingTag = null;
+
+        void FlushParagraph()
+        {
+            var value = current.ToString().Trim();
+            current.Clear();
+            if (value.Length > 0)
+                blocks.Add(new EscapedBlock("para", value, []));
+        }
+        string? EndItem()
+        {
+            if (item is null)
+                return null;
+            var value = item.ToString().Trim();
+            item = null;
+            if (value.Length == 0)
+                return "empty_item";
+            items!.Add(value);
+            return null;
+        }
+        string? EndList()
+        {
+            if (EndItem() is { } failure)
+                return failure;
+            if (items!.Count == 0)
+                return "empty_list";
+            blocks.Add(new EscapedBlock(list!, "", items));
+            list = null;
+            items = null;
+            implicitList = false;
+            return null;
+        }
+
+        foreach (var paragraph in paragraphs)
+        {
+            if (heading is not null)
+                return (null, "heading_spans_paragraphs");
+            if (list is null)
+                FlushParagraph();
+            else if (item is not null && item.ToString().Trim().Length > 0)
+                return (null, "item_spans_paragraphs");
+            var raw = text[paragraph.ContentStart..paragraph.ContentEnd];
+            var depth = 0;
+            var textStart = 0;
+            void AddText(string value)
+            {
+                if (heading is not null)
+                    heading.Append(value);
+                else if (list is null)
+                    current.Append(value);
+                else if (item is not null)
+                    item.Append(value);
+                else if (value.Trim().Length > 0)
+                    throw new FormatException("text_in_list");
+            }
+            try
+            {
+                for (var position = 0; position < raw.Length;)
+                {
+                    if (raw[position] == '<')
+                    {
+                        var end = FindTagEnd(raw, position + 1);
+                        if (end < 0)
+                            return (null, "unsupported_markup");
+                        if (raw[position + 1] == '/')
+                            depth--;
+                        else if (raw[end - 1] != '/')
+                            depth++;
+                        position = end + 1;
+                        continue;
+                    }
+                    var match = raw[position] == '&' ? EscapedBlockTagRegex.Match(raw, position) : Match.Empty;
+                    if (!match.Success)
+                    {
+                        position++;
+                        continue;
+                    }
+                    if (depth != 0)
+                        return (null, "tag_inside_element");
+                    AddText(raw[textStart..position]);
+                    position += match.Length;
+                    textStart = position;
+                    var tag = match.Groups["tag"].Value.ToLowerInvariant();
+                    var closing = match.Groups["close"].Success;
+                    if (tag[0] == 'h' && tag.Length == 2)
+                    {
+                        if (list is not null)
+                            return (null, "heading_in_list");
+                        if (!closing)
+                        {
+                            if (heading is not null)
+                                return (null, "unbalanced_heading");
+                            FlushParagraph();
+                            heading = new StringBuilder();
+                            headingTag = tag;
+                            continue;
+                        }
+                        if (heading is null || headingTag != tag || heading.ToString().Trim().Length == 0)
+                            return (null, "unbalanced_heading");
+                        blocks.Add(new EscapedBlock("heading", heading.ToString().Trim(), []));
+                        heading = null;
+                        continue;
+                    }
+                    if (heading is not null)
+                        return (null, "block_in_heading");
+                    switch (tag)
+                    {
+                        case "p" or "br":
+                            if (list is not null)
+                                return (null, "break_in_list");
+                            FlushParagraph();
+                            break;
+                        case "ul" or "ol" when !closing:
+                            if (list is not null)
+                                return (null, "nested_list");
+                            FlushParagraph();
+                            list = tag;
+                            items = [];
+                            break;
+                        case "ul" or "ol":
+                            if (list != tag || implicitList)
+                                return (null, "unbalanced_list");
+                            if (EndList() is { } listFailure)
+                                return (null, listFailure);
+                            break;
+                        case "li" when !closing:
+                            if (list is null)
+                            {
+                                FlushParagraph();
+                                list = "ul";
+                                items = [];
+                                implicitList = true;
+                            }
+                            if (EndItem() is { } itemFailure)
+                                return (null, itemFailure);
+                            item = new StringBuilder();
+                            break;
+                        default:
+                            if (list is null || item is null)
+                                return (null, "unbalanced_item");
+                            if (EndItem() is { } closeFailure)
+                                return (null, closeFailure);
+                            break;
+                    }
+                }
+                AddText(raw[textStart..]);
+            }
+            catch (FormatException error)
+            {
+                return (null, error.Message);
+            }
+            if (depth != 0)
+                return (null, "unsupported_markup");
+            if (heading is not null)
+                return (null, "heading_spans_paragraphs");
+            // A bare <li> run without <ul> ends with its paragraph.
+            if (implicitList && EndList() is { } implicitFailure)
+                return (null, implicitFailure);
+            if (list is null)
+                FlushParagraph();
+        }
+        if (list is not null)
+            return (null, "open_list");
+        FlushParagraph();
+        if (blocks.Any(block => LooseEscapedBlockTagRegex.IsMatch(block.Text) || block.Items.Any(LooseEscapedBlockTagRegex.IsMatch)))
+            return (null, "unrecognized_tag");
+        return (blocks, null);
+    }
+
     static void FindEmptySeeAlsoRepairs(
         string text,
         int[] lineStarts,
@@ -43136,6 +43510,153 @@ static partial class ImporterProgram
                 File.ReadAllBytes(path).SequenceEqual(bindServiceBytes),
                 "bindservice-links skips a missing target overload");
 
+            static string BlockMember(string name, string docs) => Member(name, $"public void {name} ();",
+                $"M:Fixture.RepairDocs.Sample.{name}", $"[Android.Runtime.Register(\"{name}\", \"()V\", \"\")]",
+                "System.Void", "", docs);
+            var blocksSample = $$"""
+                <Type Name="Sample" FullName="Fixture.RepairDocs.Sample">
+                  <TypeSignature Language="C#" Value="public class Sample" />
+                  <TypeSignature Language="DocId" Value="T:Fixture.RepairDocs.Sample" />
+                  <Docs>
+                    <summary>Fixture.</summary>
+                  </Docs>
+                  <Members>
+                {{BlockMember("Bullets", """
+                        <summary>Bullets.</summary>
+                        <remarks>
+                          <para>Intro &lt;p&gt;Second.</para>
+                          <para>Choose:&lt;ul&gt;&lt;li&gt;<c>one</c>&lt;/li&gt;</para>
+                          <para>&lt;LI&gt;two
+                 &amp; more&lt;/ul&gt;Done.&lt;br/&gt;&lt;h3&gt;Notes&lt;/h3&gt;End.</para>
+                          <para>Plain &lt;b&gt;text&lt;/b&gt;.</para>
+                        </remarks>
+                """)}}
+                {{BlockMember("Numbers", """
+                        <summary>Numbers.</summary>
+                        <remarks>
+                          <para>Steps: &lt;ol&gt;&lt;li&gt;a&lt;li&gt;b&lt;/ol&gt;</para>
+                          <para>&lt;/p&gt;</para>
+                        </remarks>
+                """)}}
+                {{BlockMember("Skipped", """
+                        <summary>Skipped.</summary>
+                        <param name="value">&lt;ul&gt;&lt;li&gt;a&lt;/ul&gt;</param>
+                        <remarks>
+                          <para>&lt;ul&gt;&lt;li&gt;a&lt;ul&gt;&lt;li&gt;b&lt;/ul&gt;&lt;/ul&gt;</para>
+                          <para>Plain.</para>
+                          <para>&lt;ul&gt;&lt;li&gt;a&lt;/ul&gt;&lt;table&gt;&lt;/table&gt;</para>
+                          <para>Plain.</para>
+                          <para>Write the HTML &lt;ul&gt;&lt;li&gt;a&lt;/ul&gt; here.</para>
+                          <para>Plain.</para>
+                          <para>Texts inside &lt;li&gt; elements are split.</para>
+                          <para>Plain.</para>
+                          <para><i>&lt;br&gt;</i> &lt;p&gt;x</para>
+                          <para>Plain.</para>
+                          <para>&lt;table&gt;&lt;tr&gt;&lt;td&gt;cell</para>
+                          <para>&lt;ul&gt;&lt;li&gt;a&lt;/ul&gt;</para>
+                          <para>Plain.</para>
+                          <para>&lt;ul&gt;&lt;li&gt;open</para>
+                        </remarks>
+                """)}}
+                {{BlockMember("OpenThenMore", """
+                        <summary>Open list, then more paragraphs.</summary>
+                        <remarks>
+                          <para>&lt;ul&gt;&lt;li&gt;open</para>
+                          <para>First.&lt;p&gt;Second.</para>
+                        </remarks>
+                """)}}
+                {{BlockMember("Residue", """
+                        <summary>Residue.</summary>
+                        <remarks>
+                          <para>&lt;h2&gt;"summary"&gt;Summary&lt;/h2&gt;</para>
+                          <para>Plain.</para>
+                          <para>&lt;!-- note &lt;p&gt;x</para>
+                          <para>Plain.</para>
+                          <para>&lt;h3&gt;&lt;b&gt;Bold&lt;/b&gt;&lt;/h3&gt;</para>
+                          <para>Plain.</para>
+                          <para>&lt;b&gt;x&lt;p&gt;y&lt;/b&gt;</para>
+                        </remarks>
+                """)}}
+                {{BlockMember("OnlyBreak", """
+                        <summary>Only a break.</summary>
+                        <remarks>
+                          <para>&lt;p&gt;</para>
+                        </remarks>
+                """)}}
+                  </Members>
+                </Type>
+                """.ReplaceLineEndings("\r\n");
+            var blocksExpected = blocksSample.Replace("""
+                          <para>Intro &lt;p&gt;Second.</para>
+                          <para>Choose:&lt;ul&gt;&lt;li&gt;<c>one</c>&lt;/li&gt;</para>
+                          <para>&lt;LI&gt;two
+                 &amp; more&lt;/ul&gt;Done.&lt;br/&gt;&lt;h3&gt;Notes&lt;/h3&gt;End.</para>
+                """.ReplaceLineEndings("\r\n"), """
+                          <para>Intro</para>
+                          <para>Second.</para>
+                          <para>Choose:</para>
+                          <list type="bullet">
+                            <item>
+                              <description><c>one</c></description>
+                            </item>
+                            <item>
+                              <description>two
+                 &amp; more</description>
+                            </item>
+                          </list>
+                          <para>Done.</para>
+                          <para><b>Notes</b></para>
+                          <para>End.</para>
+                """.ReplaceLineEndings("\r\n"), StringComparison.Ordinal).Replace("""
+                          <para>Steps: &lt;ol&gt;&lt;li&gt;a&lt;li&gt;b&lt;/ol&gt;</para>
+                          <para>&lt;/p&gt;</para>
+                """.ReplaceLineEndings("\r\n"), """
+                          <para>Steps:</para>
+                          <list type="number">
+                            <item>
+                              <description>a</description>
+                            </item>
+                            <item>
+                              <description>b</description>
+                            </item>
+                          </list>
+                """.ReplaceLineEndings("\r\n"), StringComparison.Ordinal);
+            Assert(blocksExpected != blocksSample, "escaped-html-blocks fixture has an expected result");
+            File.WriteAllText(path, blocksSample, new UTF8Encoding(true));
+            var blocksBytes = File.ReadAllBytes(path);
+            var blocksPreview = Run("--pattern", EscapedHtmlBlocksPattern).Report;
+            foreach (var (status, reason, expectedCount) in new[]
+            {
+                ("would_apply", "escaped-html-blocks:escaped_block_markup", 4),
+                ("skipped", "escaped-html-blocks:unsupported_channel", 1),
+                ("skipped", "escaped-html-blocks:nested_list", 1),
+                ("skipped", "escaped-html-blocks:unsupported_escaped_tag", 1),
+                ("skipped", "escaped-html-blocks:inside_escaped_block", 2),
+                ("skipped", "escaped-html-blocks:discusses_markup", 2),
+                ("skipped", "escaped-html-blocks:tag_inside_element", 1),
+                ("skipped", "escaped-html-blocks:open_list", 2),
+                ("skipped", "escaped-html-blocks:tag_residue", 3),
+                ("skipped", "escaped-html-blocks:heading_markup", 1),
+                ("skipped", "escaped-html-blocks:empty_remarks", 1),
+            })
+            {
+                Assert(Count(blocksPreview, status, reason) == expectedCount,
+                    $"escaped-html-blocks report records {status} {reason}");
+            }
+            Assert(blocksPreview.GetProperty("errorCount").GetInt32() == 0 && File.ReadAllBytes(path).SequenceEqual(blocksBytes),
+                "escaped-html-blocks dry run is read-only");
+            var blocksBounded = Run("--pattern", EscapedHtmlBlocksPattern, "--apply", "--max-changes", "1").Report;
+            Assert(blocksBounded.GetProperty("appliedCount").GetInt32() == 1 &&
+                Count(blocksBounded, "skipped", "escaped-html-blocks:max_changes_reached") == 3,
+                "escaped-html-blocks apply honors --max-changes");
+            Assert(Run("--pattern", EscapedHtmlBlocksPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 3 &&
+                File.ReadAllText(path) == blocksExpected &&
+                File.ReadAllBytes(path).AsSpan().StartsWith(Encoding.UTF8.Preamble),
+                "escaped-html-blocks writes lists, paragraphs and headings and keeps skips, BOM and CRLF");
+            XDocument.Parse(File.ReadAllText(path));
+            var blocksRepaired = File.ReadAllBytes(path);
+            Assert(Run("--pattern", EscapedHtmlBlocksPattern, "--apply").Report.GetProperty("appliedCount").GetInt32() == 0 &&
+                File.ReadAllBytes(path).SequenceEqual(blocksRepaired), "escaped-html-blocks is idempotent");
             var constructorSample = $$"""
                 <Type Name="Sample" FullName="Fixture.RepairDocs.Sample">
                   <TypeSignature Language="C#" Value="public class Sample" />

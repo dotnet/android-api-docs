@@ -43,14 +43,18 @@
             read/write access, and compare-and-set.</para>
       <para>VarHandles are immutable and have no visible state.  VarHandles cannot be
             subclassed by the user.</para>
-      <para>A VarHandle has:
-            &lt;ul&gt;
-            &lt;li&gt;a <c>#varType variable type</c> T, the type of every variable referenced
-            by this VarHandle; and
-            &lt;li&gt;a list of <c>#coordinateTypes coordinate types</c><c>CT1, CT2, ..., CTn</c>, the types of <i>coordinate expressions</i> that
-            jointly locate a variable referenced by this VarHandle.
-            &lt;/ul&gt;
-            Variable and coordinate types may be primitive or reference, and are
+      <para>A VarHandle has:</para>
+      <list type="bullet">
+        <item>
+          <description>a <c>#varType variable type</c> T, the type of every variable referenced
+            by this VarHandle; and</description>
+        </item>
+        <item>
+          <description>a list of <c>#coordinateTypes coordinate types</c><c>CT1, CT2, ..., CTn</c>, the types of <i>coordinate expressions</i> that
+            jointly locate a variable referenced by this VarHandle.</description>
+        </item>
+      </list>
+      <para>Variable and coordinate types may be primitive or reference, and are
             represented by <c>Class</c> objects.  The list of coordinate types may be
             empty.</para>
       <para>Factory methods that produce or <c>java.lang.invoke.MethodHandles.Lookup
@@ -110,25 +114,30 @@
             addition to obeying Acquire and Release properties, all
             <i>Volatile</i> operations are totally ordered with respect to
             each other.</para>
-      <para>Access modes are grouped into the following categories:
-            &lt;ul&gt;
-            &lt;li&gt;read access modes that get the value of a variable under specified
+      <para>Access modes are grouped into the following categories:</para>
+      <list type="bullet">
+        <item>
+          <description>read access modes that get the value of a variable under specified
             memory ordering effects.
             The set of corresponding access mode methods belonging to this group
             consists of the methods
             <c>#get get</c>,
             <c>#getVolatile getVolatile</c>,
             <c>#getAcquire getAcquire</c>,
-            <c>#getOpaque getOpaque</c>.
-            &lt;li&gt;write access modes that set the value of a variable under specified
+            <c>#getOpaque getOpaque</c>.</description>
+        </item>
+        <item>
+          <description>write access modes that set the value of a variable under specified
             memory ordering effects.
             The set of corresponding access mode methods belonging to this group
             consists of the methods
             <c>#set set</c>,
             <c>#setVolatile setVolatile</c>,
             <c>#setRelease setRelease</c>,
-            <c>#setOpaque setOpaque</c>.
-            &lt;li&gt;atomic update access modes that, for example, atomically compare and set
+            <c>#setOpaque setOpaque</c>.</description>
+        </item>
+        <item>
+          <description>atomic update access modes that, for example, atomically compare and set
             the value of a variable under specified memory ordering effects.
             The set of corresponding access mode methods belonging to this group
             consists of the methods
@@ -142,16 +151,20 @@
             <c>#compareAndExchangeRelease compareAndExchangeRelease</c>,
             <c>#getAndSet getAndSet</c>,
             <c>#getAndSetAcquire getAndSetAcquire</c>,
-            <c>#getAndSetRelease getAndSetRelease</c>.
-            &lt;li&gt;numeric atomic update access modes that, for example, atomically get and
+            <c>#getAndSetRelease getAndSetRelease</c>.</description>
+        </item>
+        <item>
+          <description>numeric atomic update access modes that, for example, atomically get and
             set with addition the value of a variable under specified memory ordering
             effects.
             The set of corresponding access mode methods belonging to this group
             consists of the methods
             <c>#getAndAdd getAndAdd</c>,
             <c>#getAndAddAcquire getAndAddAcquire</c>,
-            <c>#getAndAddRelease getAndAddRelease</c>,
-            &lt;li&gt;bitwise atomic update access modes that, for example, atomically get and
+            <c>#getAndAddRelease getAndAddRelease</c>,</description>
+        </item>
+        <item>
+          <description>bitwise atomic update access modes that, for example, atomically get and
             bitwise OR the value of a variable under specified memory ordering
             effects.
             The set of corresponding access mode methods belonging to this group
@@ -164,8 +177,9 @@
             <c>#getAndBitwiseAndRelease getAndBitwiseAndRelease</c>,
             <c>#getAndBitwiseXor getAndBitwiseXor</c>,
             <c>#getAndBitwiseXorAcquire getAndBitwiseXorAcquire</c>,
-            <c>#getAndBitwiseXorRelease getAndBitwiseXorRelease</c>.
-            &lt;/ul&gt;</para>
+            <c>#getAndBitwiseXorRelease getAndBitwiseXorRelease</c>.</description>
+        </item>
+      </list>
       <para>Factory methods that produce or <c>java.lang.invoke.MethodHandles.Lookup
             lookup</c> VarHandle instances document the set of access modes that are
             supported, which may also include documenting restrictions based on the
@@ -209,10 +223,9 @@
             are phrased in terms of the lack of "reorderings" -- observable ordering
             effects that might otherwise occur if the fence was not present.  More
             precise phrasing of the specification of access mode methods and memory fence
-            methods may accompany future updates of the Java Language Specification.
-            
-            &lt;h1&gt;Compiling invocation of access mode methods&lt;/h1&gt;
-            A Java method call expression naming an access mode method can invoke a
+            methods may accompany future updates of the Java Language Specification.</para>
+      <para><b>Compiling invocation of access mode methods</b></para>
+      <para>A Java method call expression naming an access mode method can invoke a
             VarHandle from Java source code.  From the viewpoint of source code, these
             methods can take any arguments and their polymorphic result (if expressed)
             can be cast to any return type.  Formally this is accomplished by giving the
@@ -297,11 +310,9 @@
             
             R r = (R) mh.invoke(p1, p2, ..., pN)
             }</code>
-      <para>Where, in this case, the method handle is bound to the VarHandle instance.
-            
-            
-            &lt;h1&gt;Invocation checking&lt;/h1&gt;
-            In typical programs, VarHandle access mode type matching will usually
+      <para>Where, in this case, the method handle is bound to the VarHandle instance.</para>
+      <para><b>Invocation checking</b></para>
+      <para>In typical programs, VarHandle access mode type matching will usually
             succeed.  But if a match fails, the JVM will throw a
             <c>WrongMethodTypeException</c>.</para>
       <para>Thus, an access mode type mismatch which might show up as a linkage error
@@ -328,11 +339,9 @@
             created.
             Thus, VarHandles to non-public variables, or to variables in non-public
             classes, should generally be kept secret.  They should not be passed to
-            untrusted code unless their use from the untrusted code would be harmless.
-            
-            
-            &lt;h1&gt;VarHandle creation&lt;/h1&gt;
-            Java code can create a VarHandle that directly accesses any field that is
+            untrusted code unless their use from the untrusted code would be harmless.</para>
+      <para><b>VarHandle creation</b></para>
+      <para>Java code can create a VarHandle that directly accesses any field that is
             accessible to that code.  This is done via a reflective, capability-based
             API called <c>java.lang.invoke.MethodHandles.Lookup
             MethodHandles.Lookup</c>.
@@ -347,10 +356,9 @@
             turn be a subclass (or package sibling) of the protected member's defining
             class.  If a VarHandle refers to a protected non-static field of a declaring
             class outside the current package, the receiver argument will be narrowed to
-            the type of the accessing class.
-            
-            &lt;h1&gt;Interoperation between VarHandles and the Core Reflection API&lt;/h1&gt;
-            Using factory methods in the <c>java.lang.invoke.MethodHandles.Lookup
+            the type of the accessing class.</para>
+      <para><b>Interoperation between VarHandles and the Core Reflection API</b></para>
+      <para>Using factory methods in the <c>java.lang.invoke.MethodHandles.Lookup
             Lookup</c> API, any field represented by a Core Reflection API object
             can be converted to a behaviorally equivalent VarHandle.
             For example, a reflective <c>java.lang.reflect.Field Field</c> can
@@ -388,10 +396,9 @@
             <c>java.lang.invoke.MethodHandles.Lookup#findVirtual Lookup.findVirtual</c>
             API is also able to return a method handle to call an access mode method for
             any specified access mode type and is equivalent in behaviour to
-            <c>java.lang.invoke.MethodHandles#varHandleInvoker</c>.
-            
-            &lt;h1&gt;Interoperation between VarHandles and Java generics&lt;/h1&gt;
-            A VarHandle can be obtained for a variable, such as a field, which is
+            <c>java.lang.invoke.MethodHandles#varHandleInvoker</c>.</para>
+      <para><b>Interoperation between VarHandles and Java generics</b></para>
+      <para>A VarHandle can be obtained for a variable, such as a field, which is
             declared with Java generic types.  As with the Core Reflection API, the
             VarHandle's variable type will be constructed from the erasure of the
             source-level type.  When a VarHandle access mode method is invoked, the

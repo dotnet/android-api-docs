@@ -55,12 +55,21 @@
             provides implementations of many common mutable reductions.</para>
       <para>A <c>Collector</c> is specified by four functions that work together to
             accumulate entries into a mutable result container, and optionally perform
-            a final transform on the result.  They are: &lt;ul&gt;
-                &lt;li&gt;creation of a new result container (<c>#supplier()</c>)&lt;/li&gt;
-                &lt;li&gt;incorporating a new data element into a result container (<c>#accumulator()</c>)&lt;/li&gt;
-                &lt;li&gt;combining two result containers into one (<c>#combiner()</c>)&lt;/li&gt;
-                &lt;li&gt;performing an optional final transform on the container (<c>#finisher()</c>)&lt;/li&gt;
-            &lt;/ul&gt;</para>
+            a final transform on the result.  They are:</para>
+      <list type="bullet">
+        <item>
+          <description>creation of a new result container (<c>#supplier()</c>)</description>
+        </item>
+        <item>
+          <description>incorporating a new data element into a result container (<c>#accumulator()</c>)</description>
+        </item>
+        <item>
+          <description>combining two result containers into one (<c>#combiner()</c>)</description>
+        </item>
+        <item>
+          <description>performing an optional final transform on the container (<c>#finisher()</c>)</description>
+        </item>
+      </list>
       <para>Collectors also have a set of characteristics, such as
             <c>Characteristics#CONCURRENT</c>, that provide hints that can be used by a
             reduction implementation to provide better performance.</para>
@@ -103,37 +112,49 @@
             elements to a <c>List</c> would consider two lists equivalent if they
             contained the same elements, ignoring order.)</para>
       <para>Libraries that implement reduction based on <c>Collector</c>, such as
-            <c>Stream#collect(Collector)</c>, must adhere to the following constraints:
-            &lt;ul&gt;
-                &lt;li&gt;The first argument passed to the accumulator function, both
+            <c>Stream#collect(Collector)</c>, must adhere to the following constraints:</para>
+      <list type="bullet">
+        <item>
+          <description>The first argument passed to the accumulator function, both
                 arguments passed to the combiner function, and the argument passed to the
                 finisher function must be the result of a previous invocation of the
-                result supplier, accumulator, or combiner functions.&lt;/li&gt;
-                &lt;li&gt;The implementation should not do anything with the result of any of
+                result supplier, accumulator, or combiner functions.</description>
+        </item>
+        <item>
+          <description>The implementation should not do anything with the result of any of
                 the result supplier, accumulator, or combiner functions other than to
                 pass them again to the accumulator, combiner, or finisher functions,
-                or return them to the caller of the reduction operation.&lt;/li&gt;
-                &lt;li&gt;If a result is passed to the combiner or finisher
+                or return them to the caller of the reduction operation.</description>
+        </item>
+        <item>
+          <description>If a result is passed to the combiner or finisher
                 function, and the same object is not returned from that function, it is
-                never used again.&lt;/li&gt;
-                &lt;li&gt;Once a result is passed to the combiner or finisher function, it
-                is never passed to the accumulator function again.&lt;/li&gt;
-                &lt;li&gt;For non-concurrent collectors, any result returned from the result
+                never used again.</description>
+        </item>
+        <item>
+          <description>Once a result is passed to the combiner or finisher function, it
+                is never passed to the accumulator function again.</description>
+        </item>
+        <item>
+          <description>For non-concurrent collectors, any result returned from the result
                 supplier, accumulator, or combiner functions must be serially
                 thread-confined.  This enables collection to occur in parallel without
                 the <c>Collector</c> needing to implement any additional synchronization.
                 The reduction implementation must manage that the input is properly
                 partitioned, that partitions are processed in isolation, and combining
-                happens only after accumulation is complete.&lt;/li&gt;
-                &lt;li&gt;For concurrent collectors, an implementation is free to (but not
+                happens only after accumulation is complete.</description>
+        </item>
+        <item>
+          <description>For concurrent collectors, an implementation is free to (but not
                 required to) implement reduction concurrently.  A concurrent reduction
                 is one where the accumulator function is called concurrently from
                 multiple threads, using the same concurrently-modifiable result container,
                 rather than keeping the result isolated during accumulation.
                 A concurrent reduction should only be applied if the collector has the
                 <c>Characteristics#UNORDERED</c> characteristics or if the
-                originating data is unordered.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+                originating data is unordered.</description>
+        </item>
+      </list>
       <para>In addition to the predefined implementations in <c>Collectors</c>, the
             static factory methods <c>#of(Supplier, BiConsumer, BinaryOperator, Characteristics...)</c>
             can be used to construct collectors.  For example, you could create a collector
