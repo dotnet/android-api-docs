@@ -43951,7 +43951,9 @@ static partial class ImporterProgram
                 {
                     var docId = SignatureValue(member, "MemberSignature", "DocId");
                     // Explicit interface implementations repeat the interface registration.
-                    if (docId is null || docId.Contains('#', StringComparison.Ordinal))
+                    // Constructor DocIds also contain '#' (".#ctor"), so keep them.
+                    if (docId is null || (docId.Contains('#', StringComparison.Ordinal) &&
+                        member.Element("MemberType")?.Value != "Constructor"))
                         continue;
                     var attributes = CSharpAttributes(member).ToList();
                     var obsolete = attributes.Any(attribute =>
@@ -44103,6 +44105,36 @@ static partial class ImporterProgram
                     queue.Enqueue(next);
         }
         return false;
+    }
+
+    // Javadoc resolves a simple type name in the documented class first: member types of the class,
+    // its supertypes and its enclosing classes, then its package. Only a name that is not found
+    // there can mean an imported type, which is matched by suffix.
+    static string JavaLexicalArgument(JavaMemberIndex java, string context, string argument)
+    {
+        var arrays = argument.IndexOf('[');
+        var name = arrays < 0 ? argument : argument[..arrays];
+        if (name.Length == 0 || !char.IsUpper(name[0]))
+            return argument;
+        var nested = name.Replace('.', '$');
+        string? found = null;
+        for (var enclosing = context; found is null;)
+        {
+            found = JavaMemberScopes(java, [enclosing]).Select(scope => scope + "$" + nested)
+                .FirstOrDefault(java.Members.ContainsKey);
+            var dollar = enclosing.LastIndexOf('$');
+            if (dollar < 0)
+                break;
+            enclosing = enclosing[..dollar];
+        }
+        if (found is null)
+        {
+            var slash = context.LastIndexOf('/');
+            var samePackage = (slash < 0 ? "" : context[..(slash + 1)]) + nested;
+            if (java.Members.ContainsKey(samePackage))
+                found = samePackage;
+        }
+        return found is null ? argument : found.Replace('/', '.').Replace('$', '.') + (arrays < 0 ? "" : argument[arrays..]);
     }
 
     static bool JavaArgumentsMatch(List<string> arguments, string parameters)
@@ -44318,6 +44350,8 @@ static partial class ImporterProgram
                     return;
                 }
                 arguments = arguments.Select(argument => argument.Replace("...", "[]", StringComparison.Ordinal)).ToList();
+                if (context is not null)
+                    arguments = arguments.Select(argument => JavaLexicalArgument(java, context, argument)).ToList();
             }
             List<string> scopes;
             string owningClass;
@@ -44480,9 +44514,16 @@ static partial class ImporterProgram
                 <summary>Fixture.</summary>
                 <remarks>Call #show(Bundle) or Session#getLastValue() first. Keep getLastValue().toString() as text. Read #count or the cache. Keep #count count of items. Keep Session#getLastValue() last value.
             Call notify() and clear(). Use #equals(Object) or #reset(). Keep #NaN NaN as text. See <c>#show(Bundle)</c>
-            Session.show(Bundle)} for details.</remarks>
+            Session.show(Bundle)} for details.
+            Create #Session(String) first. Call #apply(Options) or #configure(Options) later.</remarks>
               </Docs>
               <Members>
+            {{Member(".ctor", "Constructor", "M:Fixture.JavaCrefs.Session.#ctor(System.String)",
+                Register(".ctor", "(Ljava/lang/String;)V"), "        <summary>Fixture.</summary>")}}
+            {{Member("Apply", "Method", "M:Fixture.JavaCrefs.Session.Apply(Android.OS.Options)",
+                Register("apply", "(Landroid/os/Options;)V"), "        <summary>Fixture.</summary>")}}
+            {{Member("Configure", "Method", "M:Fixture.JavaCrefs.Session.Configure(Fixture.JavaCrefs.Session.Options)",
+                Register("configure", "(Lfixture/jc/Session$Options;)V"), "        <summary>Fixture.</summary>")}}
             {{Member("Notify", "Method", "M:Fixture.JavaCrefs.Session.Notify(System.Int32)", Register("notify", "(I)V"),
                 "        <summary>Fixture.</summary>")}}
             {{Member("OnShow", "Method", onShowId, Register("onShow", "(Landroid/os/Bundle;I)V"),
@@ -44558,6 +44599,9 @@ static partial class ImporterProgram
             ["IReset.xml"] = SimpleType("IReset", "Fixture.JavaCrefs.IReset", "fixture/jc/Reset", null,
                 Member("Reset", "Method", "M:Fixture.JavaCrefs.IReset.Reset", Register("reset", "()V"),
                     "        <summary>Fixture.</summary>")),
+            // A nested Options must not match the registered android.os.Options parameter of apply.
+            ["Session+Options.xml"] = SimpleType("Session+Options", "Fixture.JavaCrefs.Session.Options",
+                "fixture/jc/Session$Options", null, ""),
         };
         var expectedSession = session
             .Replace("Call #show(Bundle) or Session#getLastValue() first.",
@@ -44566,7 +44610,10 @@ static partial class ImporterProgram
             .Replace("and clear().", $"and {See("M:Fixture.JavaCrefs.Middle.Clear")}.")
             .Replace("Flags such as #SHOW_WITH_ASSIST.", $"Flags such as {See("F:Fixture.JavaCrefs.ShowFlags.WithAssist")}.")
             .Replace("Called by <c>show(Bundle)</c>.", $"Called by {See(showBundleId)}.")
-            .Replace("See getLastValue() and", $"See {See("P:Fixture.JavaCrefs.Session.LastValue")} and");
+            .Replace("See getLastValue() and", $"See {See("P:Fixture.JavaCrefs.Session.LastValue")} and")
+            .Replace("Create #Session(String) first.", $"Create {See("M:Fixture.JavaCrefs.Session.#ctor(System.String)")} first.")
+            .Replace("or #configure(Options) later.",
+                $"or {See("M:Fixture.JavaCrefs.Session.Configure(Fixture.JavaCrefs.Session.Options)")} later.");
         var expectedFlags = flags.Replace("onShow(Bundle, int).", See(onShowId) + ".");
 
         var docsRoot = Path.Combine(repositoryRoot, "docs", "xml");
@@ -44614,13 +44661,14 @@ static partial class ImporterProgram
             var preview = Run("--pattern", JavaMemberCrefsPattern);
             foreach (var (status, reason, expectedCount) in new[]
             {
-                ("would_apply", "hash", 3),
+                ("would_apply", "hash", 5),
                 ("would_apply", "class_hash", 1),
                 ("would_apply", "plain", 3),
                 ("would_apply", "plain_code", 1),
                 ("skipped", "ambiguous", 2),
                 ("skipped", "nearer_overload", 1),
                 ("skipped", "no_member_name", 1),
+                ("skipped", "no_match", 1),
                 ("skipped", "javadoc_link_debris", 2),
                 ("skipped", "possible_link_label", 3),
                 ("skipped", "code_block", 1),
@@ -44633,7 +44681,7 @@ static partial class ImporterProgram
             Assert(preview.GetProperty("errorCount").GetInt32() == 0 && File.ReadAllText(sessionPath) == session,
                 "java-member-crefs dry run does not write");
             var applied = Run("--pattern", JavaMemberCrefsPattern, "--apply");
-            Assert(applied.GetProperty("appliedCount").GetInt32() == 8 &&
+            Assert(applied.GetProperty("appliedCount").GetInt32() == 10 &&
                 File.ReadAllText(sessionPath) == expectedSession && File.ReadAllText(flagsPath) == expectedFlags,
                 "java-member-crefs writes only unique matches and keeps links, code blocks and ambiguous names");
             Assert(Run("--pattern", JavaMemberCrefsPattern, "--apply").GetProperty("appliedCount").GetInt32() == 0,
