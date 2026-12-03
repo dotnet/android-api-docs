@@ -44107,9 +44107,7 @@ static partial class ImporterProgram
         return false;
     }
 
-    // Javadoc resolves a simple type name in the documented class first: member types of the class,
-    // its supertypes and its enclosing classes, then its package. Only a name that is not found
-    // there can mean an imported type, which is matched by suffix.
+    // Resolve local type names first. Other simple names may be imported and use suffix matching.
     static string JavaLexicalArgument(JavaMemberIndex java, string context, string argument)
     {
         var arrays = argument.IndexOf('[');
