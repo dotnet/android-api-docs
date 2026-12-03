@@ -672,6 +672,7 @@ static partial class ImporterProgram
             if (!options.SelfTest)
                 return RunDocumentationRepairs(repositoryRoot, options);
             TestDocumentationRepairs(repositoryRoot);
+            TestJavaMemberCrefs(repositoryRoot);
             Console.WriteLine("Documentation repair self-tests passed.");
             return 0;
         }
@@ -24301,6 +24302,7 @@ static partial class ImporterProgram
         TestBiometricsStringAliases(repositoryRoot);
         TestSslDNameConstructor(repositoryRoot, fixtureRoot);
         TestDocumentationRepairs(repositoryRoot);
+        TestJavaMemberCrefs(repositoryRoot);
         var docsRoot = Path.Combine(repositoryRoot, "docs", "xml");
         var healthConnectDocs = Path.Combine(docsRoot, "Android.Health.Connect.DataTypes");
         Assert(
@@ -40332,6 +40334,7 @@ static partial class ImporterProgram
         BindServiceLinksPattern,
         EscapedHtmlBlocksPattern,
         ConstructorCrefsPattern,
+        JavaMemberCrefsPattern,
         ManagedAttributionPattern,
     ];
     // These patterns compare each file with a pre-AI copy of docs/xml (commit 86f7744a1).
@@ -40415,10 +40418,14 @@ static partial class ImporterProgram
             new(StringComparer.Ordinal);
         // Dotted Java type name -> true when the type declares Java type parameters.
         public Dictionary<string, bool> JavaTypes { get; } = new(StringComparer.Ordinal);
+        public string Root { get; private set; } = "";
+        JavaMemberIndex? javaMembers;
+        // Built on first use, because only the java-member-crefs pattern reads it.
+        public JavaMemberIndex JavaMembers => javaMembers ??= JavaMemberIndex.Load(Root);
 
         public static DocumentationRepairIndex Load(string docsRoot)
         {
-            var index = new DocumentationRepairIndex();
+            var index = new DocumentationRepairIndex { Root = Path.GetFullPath(docsRoot) };
             var comparer = OperatingSystem.IsWindows()
                 ? StringComparison.OrdinalIgnoreCase
                 : StringComparison.Ordinal;
@@ -40623,6 +40630,7 @@ static partial class ImporterProgram
             var patterns = options.RepairPatterns.Count == 0
                 ? DocumentationRepairPatterns
                     .Where(pattern => options.BaselinePath is not null || !BaselineRepairPatterns.Contains(pattern))
+                    .Where(pattern => !OptInRepairPatterns.Contains(pattern))
                     .ToHashSet(StringComparer.Ordinal)
                 : options.RepairPatterns.ToHashSet(StringComparer.Ordinal);
             var baselineRoot = options.BaselinePath is null ? null : ResolvePath(repositoryRoot, options.BaselinePath);
@@ -40940,6 +40948,8 @@ static partial class ImporterProgram
                     FindEscapedHtmlBlockRepairs(text, lineStarts, id, channel, target, span, edits, Skip);
                 if (patterns.Contains(ConstructorCrefsPattern))
                     FindConstructorCrefRepairs(text, id, target, span, index, edits, Skip);
+                if (patterns.Contains(JavaMemberCrefsPattern))
+                    FindJavaMemberCrefRepairs(file.Root, owner, id, channel, target, span, content, index, edits, Skip);
                 if (patterns.Contains(ManagedAttributionPattern))
                     FindManagedAttributionRepairs(file.Root, owner, docs, text, lineStarts,
                         id, channel, target, edits, Skip);
@@ -44054,6 +44064,859 @@ static partial class ImporterProgram
         {
             RepairIndexOverride = null;
             Directory.Delete(directory, recursive: true);
+        }
+    }
+}
+// Opt-in repair: changes a Java member reference in prose to a cref only when exactly one
+// managed member has the same JNI name and parameter types in its Register attribute.
+static partial class ImporterProgram
+{
+    const string JavaMemberCrefsPattern = "java-member-crefs";
+    // Patterns that run only when --pattern names them.
+    static readonly string[] OptInRepairPatterns = [JavaMemberCrefsPattern];
+    static readonly HashSet<string> JavaMemberCrefChannels = new(StringComparer.Ordinal)
+    {
+        "summary", "remarks", "param", "returns", "value", "exception",
+    };
+    // The contents of these elements are links, formatted HTML or examples, so they stay as written.
+    static readonly HashSet<string> JavaMemberCrefSkippedElements = new(StringComparer.Ordinal)
+    {
+        "format", "a", "see", "seealso", "paramref", "typeparamref", "example", "pre",
+    };
+    const string JavaClassReferencePattern = @"(?:[a-z][a-z0-9_]*\.)*[A-Z]\w*(?:\.[A-Z]\w*)*";
+    // Forms: [Class]#member[(args)], Class.member(args) and member(args).
+    static readonly Regex JavaMemberReferenceRegex = new(
+        $@"(?<![\w.#$/@&;])(?:(?<cls>{JavaClassReferencePattern})?\#(?<name>[A-Za-z_]\w*)(?:\((?<args>[^()<>]*)\))?|(?<cls>{JavaClassReferencePattern})\.(?<name>[a-z]\w*)\((?<args>[^()<>]*)\)|(?<name>[a-z]\w*)\((?<args>[^()<>]*)\))(?![\w#(]|\.[A-Za-z_])",
+        RegexOptions.CultureInvariant);
+    static readonly Regex JavaArgumentRegex = new(
+        @"^(?:[A-Za-z_]\w*\.)*[A-Za-z_]\w*(?:\[\])*(?:\.\.\.)?$", RegexOptions.CultureInvariant);
+    static readonly Regex JavaTypeVariableArgumentRegex = new(
+        @"^[A-Z](?:\[\])*(?:\.\.\.)?$", RegexOptions.CultureInvariant);
+    static readonly Regex JavadocInlineTagEndRegex = new(@"\{@\w+\s*$", RegexOptions.CultureInvariant);
+    static readonly Regex JavaLinkDebrisBeforeRegex = new(@"\{[^{}<>\r\n]*\z", RegexOptions.CultureInvariant | RegexOptions.RightToLeft);
+    static readonly Regex JavaLinkDebrisAfterRegex = new(@"\A\s*[^{}<>\r\n]*\}", RegexOptions.CultureInvariant);
+    static readonly Regex JavaLinkLabelAfterRegex = new(@"\A(?:[ \t\r\n]+(?<word>[A-Za-z]+(?:-[A-Za-z]+)*)){1,6}", RegexOptions.CultureInvariant);
+    static readonly Regex JavaNameWordRegex = new(@"[A-Z]?[a-z]+|[A-Z]+(?![a-z])", RegexOptions.CultureInvariant);
+
+    static bool IsJavaLinkLabel(string name, ReadOnlySpan<char> after)
+    {
+        var match = JavaLinkLabelAfterRegex.Match(after.ToString());
+        if (!match.Success)
+            return false;
+        var nameWords = JavaNameWordRegex.Matches(name).Select(word => word.Value.ToLowerInvariant())
+            .Where(word => word.Length >= 4).ToList();
+        foreach (Capture capture in match.Groups["word"].Captures)
+        {
+            foreach (var word in capture.Value.ToLowerInvariant().Split('-'))
+            {
+                if (word.Length >= 2 && string.Equals(word, name, StringComparison.OrdinalIgnoreCase))
+                    return true;
+                if (word.Length < 4)
+                    continue;
+                var stem = Math.Min(5, word.Length);
+                if (nameWords.Any(nameWord => nameWord.Length >= stem &&
+                    string.CompareOrdinal(nameWord, 0, word, 0, stem) == 0))
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    // Parameters is the JNI parameter list, for example "(Landroid/os/Bundle;I)"; it is null for fields.
+    sealed record JavaMemberEntry(string Name, string? Parameters, string DocId, bool Obsolete);
+
+    sealed class JavaMemberIndex
+    {
+        // Raw JNI class name (without mono/internal/) -> members registered for it.
+        public Dictionary<string, List<JavaMemberEntry>> Members { get; } = new(StringComparer.Ordinal);
+        public Dictionary<string, List<string>> Supertypes { get; } = new(StringComparer.Ordinal);
+        // "android.app.AlertDialog.Builder", "AlertDialog.Builder" and "Builder" -> raw class names.
+        public Dictionary<string, HashSet<string>> TypeNames { get; } = new(StringComparer.Ordinal);
+
+        public static JavaMemberIndex Load(string docsRoot)
+        {
+            var index = new JavaMemberIndex();
+            var comparer = OperatingSystem.IsWindows()
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal;
+            var root = Path.GetFullPath(docsRoot);
+            var managedTypes = new Dictionary<string, string>(StringComparer.Ordinal);
+            var supertypes = new List<(string Raw, string Managed)>();
+            foreach (var path in Directory.EnumerateFiles(root, "*.xml", SearchOption.AllDirectories)
+                .Order(StringComparer.Ordinal))
+            {
+                if (IsNonApiDocumentationFile(Path.GetFullPath(path), root, comparer))
+                    continue;
+                XElement type;
+                try
+                {
+                    type = XElement.Load(path);
+                }
+                catch (XmlException)
+                {
+                    continue;
+                }
+                if (type.Name != "Type")
+                    continue;
+                var raw = JavaTypeRegister(type);
+                if (raw is not null)
+                {
+                    System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(index.Members, raw, out _) ??= [];
+                    if ((string?)type.Attribute("FullName") is { } fullName)
+                        managedTypes.TryAdd(WithoutGenericArguments(fullName), raw);
+                    foreach (var key in JavaTypeNameKeys(raw))
+                        (System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(index.TypeNames, key, out _) ??= new(StringComparer.Ordinal)).Add(raw);
+                    if (type.Element("Base")?.Element("BaseTypeName")?.Value is { } baseName)
+                        supertypes.Add((raw, baseName));
+                    foreach (var name in type.Element("Interfaces")?.Elements("Interface")
+                        .Select(element => element.Element("InterfaceName")?.Value) ?? [])
+                    {
+                        if (name is not null)
+                            supertypes.Add((raw, name));
+                    }
+                }
+                foreach (var member in type.Element("Members")?.Elements("Member") ?? [])
+                {
+                    var docId = SignatureValue(member, "MemberSignature", "DocId");
+                    // Explicit interface implementations repeat the interface registration.
+                    // Constructor DocIds also contain '#' (".#ctor"), so keep them.
+                    if (docId is null || (docId.Contains('#', StringComparison.Ordinal) &&
+                        member.Element("MemberType")?.Value != "Constructor"))
+                        continue;
+                    var attributes = CSharpAttributes(member).ToList();
+                    var obsolete = attributes.Any(attribute =>
+                        attribute.StartsWith("[System.Obsolete", StringComparison.Ordinal));
+                    var field = member.Element("MemberType")?.Value == "Field";
+                    foreach (var attribute in attributes)
+                    {
+                        var definition = IntDefinitionRegex.Match(attribute);
+                        if (definition.Success)
+                        {
+                            var jni = StripMonoInternal(definition.Groups["jni"].Value);
+                            var dot = jni.LastIndexOf('.');
+                            if (dot > 0)
+                                index.Add(jni[..dot], new JavaMemberEntry(jni[(dot + 1)..], null, docId, obsolete));
+                            continue;
+                        }
+                        var register = MemberRegisterRegex.Match(attribute);
+                        if (raw is null || !register.Success)
+                            continue;
+                        var signature = register.Groups["signature"];
+                        // A Java instance field binds to a property with a name-only Register.
+                        if (field || (!signature.Success && member.Element("MemberType")?.Value == "Property"))
+                        {
+                            index.Add(raw, new JavaMemberEntry(register.Groups["name"].Value, null, docId, obsolete));
+                        }
+                        else if (signature.Success && signature.Value.IndexOf(')') is var close and > 0)
+                        {
+                            index.Add(raw, new JavaMemberEntry(
+                                register.Groups["name"].Value, signature.Value[..(close + 1)], docId, obsolete));
+                        }
+                    }
+                }
+            }
+            foreach (var (raw, managed) in supertypes)
+            {
+                if (managedTypes.TryGetValue(WithoutGenericArguments(managed), out var super) && super != raw)
+                    (System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(index.Supertypes, raw, out _) ??= []).Add(super);
+            }
+            return index;
+        }
+
+        void Add(string raw, JavaMemberEntry entry) =>
+            (System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(Members, raw, out _) ??= []).Add(entry);
+    }
+
+    static string WithoutGenericArguments(string name) =>
+        name.IndexOf('<') is var open and >= 0 ? name[..open] : name;
+
+    static string? JavaTypeRegister(XElement type) =>
+        CSharpAttributes(type).Select(attribute => MemberRegisterRegex.Match(attribute))
+            .FirstOrDefault(match => match.Success) is { } match
+            ? StripMonoInternal(match.Groups["name"].Value)
+            : null;
+
+    static IEnumerable<string> JavaTypeNameKeys(string raw)
+    {
+        var slash = raw.LastIndexOf('/');
+        var package = slash < 0 ? "" : raw[..slash].Replace('/', '.') + ".";
+        var parts = raw[(slash + 1)..].Split('$');
+        yield return package + string.Join('.', parts);
+        for (var start = 0; start < parts.Length; start++)
+            yield return string.Join('.', parts[start..]);
+    }
+
+    static string JavaSimpleName(string raw) => raw[(Math.Max(raw.LastIndexOf('/'), raw.LastIndexOf('$')) + 1)..];
+
+    static IEnumerable<string> JavaIntDefinitionClasses(XElement member) =>
+        CSharpAttributes(member).Select(attribute => IntDefinitionRegex.Match(attribute))
+            .Where(match => match.Success)
+            .Select(match => StripMonoInternal(match.Groups["jni"].Value))
+            .Select(jni => jni.LastIndexOf('.') is var dot and > 0 ? jni[..dot] : "")
+            .Where(name => name.Length > 0);
+
+    // The class that a bare reference such as #FOO or foo(int) belongs to.
+    static string? JavaContextClass(XElement root, XElement owner)
+    {
+        if (owner != root)
+        {
+            var own = JavaIntDefinitionClasses(owner).Distinct().ToList();
+            if (own.Count > 0)
+                return own.Count == 1 ? own[0] : null;
+        }
+        if (JavaTypeRegister(root) is { } register)
+            return register;
+        var classes = (root.Element("Members")?.Elements("Member") ?? [])
+            .SelectMany(JavaIntDefinitionClasses).Distinct().ToList();
+        return classes.Count == 1 ? classes[0] : null;
+    }
+
+    static string? ResolveJavaClass(JavaMemberIndex java, string? context, string name, out string reason)
+    {
+        reason = "unknown_type";
+        if (!char.IsLower(name[0]) && context is not null)
+        {
+            var nested = name.Replace('.', '$');
+            for (var enclosing = context; ;)
+            {
+                if (java.Members.ContainsKey(enclosing + "$" + nested))
+                    return enclosing + "$" + nested;
+                var dollar = enclosing.LastIndexOf('$');
+                if (dollar < 0)
+                    break;
+                enclosing = enclosing[..dollar];
+            }
+            var slash = context.LastIndexOf('/');
+            var samePackage = (slash < 0 ? "" : context[..(slash + 1)]) + nested;
+            if (java.Members.ContainsKey(samePackage))
+                return samePackage;
+        }
+        if (!java.TypeNames.TryGetValue(name, out var names))
+            return null;
+        if (names.Count == 1)
+            return names.First();
+        reason = "ambiguous_type";
+        return null;
+    }
+
+    static List<string> JavaMemberScopes(JavaMemberIndex java, IEnumerable<string> starts)
+    {
+        var order = new List<string>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var start in starts)
+        {
+            var queue = new Queue<string>([start]);
+            while (queue.TryDequeue(out var current))
+            {
+                if (!seen.Add(current))
+                    continue;
+                order.Add(current);
+                // Prose such as "toString()" or "#equals(Object)" rarely means java.lang.Object; it must be named.
+                foreach (var super in java.Supertypes.GetValueOrDefault(current) ?? [])
+                    if (super != "java/lang/Object")
+                        queue.Enqueue(super);
+            }
+        }
+        return order;
+    }
+
+    static bool IsJavaSupertype(JavaMemberIndex java, string type, string super)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var queue = new Queue<string>(java.Supertypes.GetValueOrDefault(type) ?? []);
+        while (queue.TryDequeue(out var current))
+        {
+            if (current == super)
+                return true;
+            if (seen.Add(current))
+                foreach (var next in java.Supertypes.GetValueOrDefault(current) ?? [])
+                    queue.Enqueue(next);
+        }
+        return false;
+    }
+
+    // Resolve local type names first. Other simple names may be imported and use suffix matching.
+    static string JavaLexicalArgument(JavaMemberIndex java, string context, string argument)
+    {
+        var arrays = argument.IndexOf('[');
+        var name = arrays < 0 ? argument : argument[..arrays];
+        if (name.Length == 0 || !char.IsUpper(name[0]))
+            return argument;
+        var nested = name.Replace('.', '$');
+        string? found = null;
+        for (var enclosing = context; found is null;)
+        {
+            found = JavaMemberScopes(java, [enclosing]).Select(scope => scope + "$" + nested)
+                .FirstOrDefault(java.Members.ContainsKey);
+            var dollar = enclosing.LastIndexOf('$');
+            if (dollar < 0)
+                break;
+            enclosing = enclosing[..dollar];
+        }
+        if (found is null)
+        {
+            var slash = context.LastIndexOf('/');
+            var samePackage = (slash < 0 ? "" : context[..(slash + 1)]) + nested;
+            if (java.Members.ContainsKey(samePackage))
+                found = samePackage;
+        }
+        return found is null ? argument : found.Replace('/', '.').Replace('$', '.') + (arrays < 0 ? "" : argument[arrays..]);
+    }
+
+    static bool JavaArgumentsMatch(List<string> arguments, string parameters)
+    {
+        var expected = JniParameterTypes(parameters);
+        return expected is not null && expected.Count == arguments.Count &&
+            arguments.Zip(expected).All(pair => pair.First == pair.Second.Full || pair.First == pair.Second.Short ||
+                pair.Second.Full.EndsWith("." + pair.First, StringComparison.Ordinal));
+    }
+
+    // Returns the single DocId, or null with a skip reason.
+    static string? LookupJavaMember(
+        JavaMemberIndex java,
+        List<string> scopes,
+        string name,
+        List<string>? arguments,
+        out string reason,
+        out string detail)
+    {
+        var found = new Dictionary<string, List<JavaMemberEntry>>(StringComparer.Ordinal);
+        var foundScope = new Dictionary<string, string>(StringComparer.Ordinal);
+        var hasFields = arguments is null && scopes.Any(scope =>
+            java.Members.GetValueOrDefault(scope)?.Any(entry => entry.Name == name && entry.Parameters is null) == true);
+        detail = "";
+        // "foo()" is often shorthand for an overload with parameters; the nearest declaring class decides.
+        if (arguments is { Count: 0 } && scopes.FirstOrDefault(scope =>
+                java.Members.GetValueOrDefault(scope)?.Any(entry => entry.Name == name) == true) is { } nearest &&
+            !java.Members[nearest].Any(entry => entry.Name == name && entry.Parameters == "()"))
+        {
+            reason = "nearer_overload";
+            detail = $"{nearest} declares {name} only with parameters.";
+            return null;
+        }
+        foreach (var scope in scopes)
+        {
+            var groups = (java.Members.GetValueOrDefault(scope) ?? [])
+                .Where(entry => entry.Name == name && (arguments is null
+                    ? (entry.Parameters is null) == hasFields
+                    : entry.Parameters is not null && JavaArgumentsMatch(arguments, entry.Parameters)))
+                .GroupBy(entry => entry.Parameters ?? "", StringComparer.Ordinal);
+            foreach (var group in groups)
+            {
+                if (found.TryAdd(group.Key, group.ToList()))
+                    foundScope[group.Key] = scope;
+                else if (!IsJavaSupertype(java, foundScope[group.Key], scope))
+                {
+                    // Only an override in a subtype may hide a match; unrelated classes make the name ambiguous.
+                    reason = "ambiguous";
+                    detail = $"{name}{group.Key} is declared in {foundScope[group.Key]} and {scope}.";
+                    return null;
+                }
+            }
+        }
+        if (found.Count == 0)
+        {
+            var named = scopes.Any(scope => java.Members.GetValueOrDefault(scope)?.Any(entry => entry.Name == name) == true);
+            reason = named ? "no_match" : "no_member_name";
+            detail = named ? "No member with this name has matching parameter types." : "No member with this JNI name.";
+            return null;
+        }
+        if (found.Count > 1)
+        {
+            reason = "ambiguous";
+            detail = "Matches " + string.Join(", ", found.Keys.Select(key => name + key));
+            return null;
+        }
+        var entries = found.Values.Single();
+        var current = entries.Where(entry => !entry.Obsolete).Select(entry => entry.DocId).Distinct().ToList();
+        if (current.Count == 0)
+        {
+            reason = "obsolete_target";
+            detail = "Only obsolete members match: " + string.Join(", ", entries.Select(entry => entry.DocId).Distinct());
+            return null;
+        }
+        if (current.Count > 1)
+        {
+            reason = "ambiguous";
+            detail = "Matches " + string.Join(", ", current);
+            return null;
+        }
+        reason = "";
+        return current[0];
+    }
+
+    static string JavaTagName(string text, int start)
+    {
+        var index = start + 1;
+        if (index < text.Length && text[index] == '/')
+            index++;
+        var nameStart = index;
+        while (index < text.Length && (char.IsLetterOrDigit(text[index]) || text[index] is '_' or ':' or '-' or '.'))
+            index++;
+        return text[nameStart..index];
+    }
+
+    static int JavaMarkupSpecialEnd(string text, int start)
+    {
+        foreach (var (open, close) in new[] { ("<!--", "-->"), ("<![CDATA[", "]]>"), ("<?", "?>") })
+        {
+            if (text.AsSpan(start).StartsWith(open, StringComparison.Ordinal))
+            {
+                var end = text.IndexOf(close, start + open.Length, StringComparison.Ordinal);
+                return end < 0 ? -1 : end + close.Length;
+            }
+        }
+        return 0;
+    }
+
+    static bool TryFindJavaElementEnd(string text, string name, int start, out int innerEnd, out int end)
+    {
+        var depth = 1;
+        for (var position = text.IndexOf('<', start); position >= 0; position = text.IndexOf('<', position))
+        {
+            var special = JavaMarkupSpecialEnd(text, position);
+            if (special < 0)
+                break;
+            if (special > 0)
+            {
+                position = special;
+                continue;
+            }
+            if (!TryFindMarkupEnd(text, position, out var tagEnd))
+                break;
+            if (JavaTagName(text, position) == name)
+            {
+                if (text[position + 1] == '/')
+                {
+                    if (--depth == 0)
+                    {
+                        innerEnd = position;
+                        end = tagEnd;
+                        return true;
+                    }
+                }
+                else if (text[tagEnd - 2] != '/')
+                {
+                    depth++;
+                }
+            }
+            position = tagEnd;
+        }
+        innerEnd = end = 0;
+        return false;
+    }
+
+    static void FindJavaMemberCrefRepairs(
+        XElement root,
+        XElement owner,
+        string id,
+        XElement channel,
+        string target,
+        RawElementSpan span,
+        string content,
+        DocumentationRepairIndex index,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        if (!JavaMemberCrefChannels.Contains(channel.Name.LocalName) || !JavaMemberReferenceRegex.IsMatch(content))
+            return;
+        var java = index.JavaMembers;
+        var context = JavaContextClass(root, owner);
+
+        void Skip(string reason, string detail) => skip(id, target, JavaMemberCrefsPattern, reason, detail);
+        void SkipAll(string text, string reason, string why)
+        {
+            foreach (Match match in JavaMemberReferenceRegex.Matches(text))
+                Skip(reason, $"{match.Value}: {why}");
+        }
+
+        void Resolve(Match match, int start, int end, bool code)
+        {
+            var text = match.Value;
+            var cls = match.Groups["cls"];
+            var name = match.Groups["name"].Value;
+            var hash = text.Contains('#', StringComparison.Ordinal);
+            var reason = (cls.Success ? (hash ? "class_hash" : "dotted_class") : (hash ? "hash" : "plain")) +
+                (code ? "_code" : "");
+            if (JavadocInlineTagEndRegex.IsMatch(content.AsSpan(Math.Max(0, start - 20), Math.Min(start, 20))))
+            {
+                Skip("javadoc_inline_tag", $"{text}: The reference is inside a Javadoc inline tag.");
+                return;
+            }
+            // A broken "{@link Target label}" import leaves "{" or "label}" on the same line.
+            if (JavaLinkDebrisBeforeRegex.IsMatch(content.AsSpan(0, start)) || JavaLinkDebrisAfterRegex.IsMatch(content.AsSpan(end)))
+            {
+                Skip("javadoc_link_debris", $"{text}: The reference is part of a broken Javadoc link.");
+                return;
+            }
+            // Javadoc links can be flattened into "#member label", which should not become a cref plus leftover words.
+            if (!code && hash && IsJavaLinkLabel(name, content.AsSpan(end)))
+            {
+                Skip("possible_link_label", $"{text}: The next words repeat or resemble the member name, so they can be an old link label.");
+                return;
+            }
+            List<string>? arguments = null;
+            if (match.Groups["args"].Success)
+            {
+                var raw = match.Groups["args"].Value;
+                if (raw.Contains('&', StringComparison.Ordinal) || raw.Contains('?', StringComparison.Ordinal))
+                {
+                    Skip("generic_signature", $"{text}: The arguments have generic type arguments.");
+                    return;
+                }
+                arguments = raw.Trim().Length == 0 ? [] : raw.Split(',').Select(argument => argument.Trim()).ToList();
+                if (arguments.Any(argument => !JavaArgumentRegex.IsMatch(argument)))
+                {
+                    Skip("unsupported_arguments", $"{text}: An argument is not a plain Java type name.");
+                    return;
+                }
+                if (arguments.Any(argument => JavaTypeVariableArgumentRegex.IsMatch(argument)))
+                {
+                    Skip("type_variable", $"{text}: An argument is a type variable.");
+                    return;
+                }
+                arguments = arguments.Select(argument => argument.Replace("...", "[]", StringComparison.Ordinal)).ToList();
+                if (context is not null)
+                    arguments = arguments.Select(argument => JavaLexicalArgument(java, context, argument)).ToList();
+            }
+            List<string> scopes;
+            string owningClass;
+            if (cls.Success)
+            {
+                if (ResolveJavaClass(java, context, cls.Value, out var why) is not { } resolved)
+                {
+                    Skip(why, $"{text}: The class {cls.Value} does not resolve to exactly one bound Java type.");
+                    return;
+                }
+                owningClass = resolved;
+                scopes = JavaMemberScopes(java, [resolved]);
+            }
+            else if (context is null)
+            {
+                Skip("no_context_class", $"{text}: The documented type has no single Java class.");
+                return;
+            }
+            else
+            {
+                owningClass = context;
+                var enclosing = new List<string> { context };
+                // Only "#name" may mean a member of an enclosing class; plain "name()" stays in the documented class.
+                if (hash)
+                    for (var dollar = context.LastIndexOf('$'); dollar > 0; dollar = context.LastIndexOf('$', dollar - 1))
+                        enclosing.Add(context[..dollar]);
+                scopes = JavaMemberScopes(java, enclosing);
+            }
+            var memberName = name;
+            if (arguments is not null && name == JavaSimpleName(owningClass))
+            {
+                memberName = ".ctor";
+                scopes = [owningClass];
+            }
+            if (LookupJavaMember(java, scopes, memberName, arguments, out var skipReason, out var detail) is not { } docId)
+            {
+                Skip(skipReason, $"{text}: {detail}");
+                return;
+            }
+            if (!index.DocIds.Contains(docId))
+            {
+                Skip("unresolved_target", $"{text}: {docId} is not a DocId in docs/xml.");
+                return;
+            }
+            var escaped = SecurityElementEscape(docId).Replace("\"", "&quot;", StringComparison.Ordinal);
+            edits.Add(new DocumentationRepairEdit(span.ContentStart + start, span.ContentStart + end,
+                $"<see cref=\"{escaped}\" />", JavaMemberCrefsPattern, id, target, reason,
+                $"{text} -> {docId}", [docId]));
+        }
+
+        void ScanText(int start, int end)
+        {
+            if (start >= end)
+                return;
+            var segment = content[start..end];
+            if (segment.Contains("Portions of this page are modifications", StringComparison.Ordinal))
+            {
+                SkipAll(segment, "attribution", "The text is an attribution notice.");
+                return;
+            }
+            foreach (Match match in JavaMemberReferenceRegex.Matches(segment))
+                Resolve(match, start + match.Index, start + match.Index + match.Length, false);
+        }
+
+        for (var position = 0; ;)
+        {
+            var open = content.IndexOf('<', position);
+            ScanText(position, open < 0 ? content.Length : open);
+            if (open < 0)
+                return;
+            var special = JavaMarkupSpecialEnd(content, open);
+            if (special < 0)
+                return;
+            if (special > 0)
+            {
+                SkipAll(content[open..special], "comment_cdata_or_pi",
+                    "The text is in an XML comment, CDATA section or processing instruction.");
+                position = special;
+                continue;
+            }
+            if (!TryFindMarkupEnd(content, open, out var tagEnd))
+                return;
+            position = tagEnd;
+            var name = JavaTagName(content, open);
+            if (content[open + 1] == '/' || content[tagEnd - 2] == '/' ||
+                !(JavaMemberCrefSkippedElements.Contains(name) || name is "c" or "code"))
+                continue;
+            if (!TryFindJavaElementEnd(content, name, tagEnd, out var innerEnd, out var elementEnd))
+            {
+                SkipAll(content[open..], "unbalanced_markup", $"The <{name}> element has no end tag.");
+                return;
+            }
+            position = elementEnd;
+            var inner = content[tagEnd..innerEnd];
+            if (name is "c" or "code")
+            {
+                var tag = content[open..tagEnd];
+                if ((tag != "<c>" && tag != "<code>") || inner.Contains('<', StringComparison.Ordinal) ||
+                    inner.Contains('\n', StringComparison.Ordinal) || inner.Contains('\r', StringComparison.Ordinal))
+                {
+                    SkipAll(inner, "code_block", "The code element has attributes, markup or more than one line.");
+                    continue;
+                }
+                var trimmed = inner.Trim();
+                var whole = JavaMemberReferenceRegex.Match(trimmed);
+                if (whole.Success && whole.Index == 0 && whole.Length == trimmed.Length)
+                    Resolve(whole, open, elementEnd, true);
+                else
+                    SkipAll(inner, "inside_code_text", "The code element has more text than one reference.");
+                continue;
+            }
+            if (name is "example" or "pre")
+                SkipAll(inner, "code_block", "The text is in an example.");
+            else if (inner.Contains("Java documentation for", StringComparison.Ordinal))
+                SkipAll(inner, "java_doc_link", "The text is in a Java documentation link.");
+            else if (inner.Contains("Portions of this page are modifications", StringComparison.Ordinal))
+                SkipAll(inner, "attribution", "The text is an attribution notice.");
+            else
+                SkipAll(inner, "link_or_format", $"The text is in a <{name}> element.");
+        }
+    }
+
+    static void TestJavaMemberCrefs(string repositoryRoot)
+    {
+        static string Member(string name, string kind, string docId, string attributes, string docs) => $$"""
+                <Member MemberName="{{name}}">
+                  <MemberSignature Language="DocId" Value="{{docId}}" />
+                  <MemberType>{{kind}}</MemberType>
+                  <Attributes>
+            {{attributes}}
+                  </Attributes>
+                  <Docs>
+            {{docs}}
+                  </Docs>
+                </Member>
+            """;
+        static string Attribute(string value) =>
+            $"        <Attribute><AttributeName Language=\"C#\">{value}</AttributeName></Attribute>";
+        static string Register(string name, string signature) =>
+            Attribute($"[Android.Runtime.Register(\"{name}\", \"{signature}\", \"\")]");
+        const string Bundle = "Android.OS.Bundle";
+        var onShowId = $"M:Fixture.JavaCrefs.Session.OnShow({Bundle},Fixture.JavaCrefs.ShowFlags)";
+        var showBundleId = $"M:Fixture.JavaCrefs.Session.Show({Bundle})";
+        const string JavaLink = "<para><format type=\"text/html\"><a href=\"https://developer.android.com/reference/fixture/jc/Session#onShow(android.os.Bundle,%20int)\" title=\"Reference documentation\">Java documentation for <code>fixture.jc.Session.onShow(android.os.Bundle, int)</code>.</a></format></para>";
+        var session = $$"""
+            <Type Name="Session" FullName="Fixture.JavaCrefs.Session">
+              <TypeSignature Language="DocId" Value="T:Fixture.JavaCrefs.Session" />
+              <Attributes>
+            {{Attribute("[Android.Runtime.Register(\"fixture/jc/Session\", DoNotGenerateAcw=true)]")}}
+              </Attributes>
+              <Base>
+                <BaseTypeName>Fixture.JavaCrefs.Middle</BaseTypeName>
+              </Base>
+              <Interfaces>
+                <Interface>
+                  <InterfaceName>Fixture.JavaCrefs.IReset</InterfaceName>
+                </Interface>
+              </Interfaces>
+              <Docs>
+                <summary>Fixture.</summary>
+                <remarks>Call #show(Bundle) or Session#getLastValue() first. Keep getLastValue().toString() as text. Read #count or the cache. Keep #count count of items. Keep Session#getLastValue() last value.
+            Call notify() and clear(). Use #equals(Object) or #reset(). Keep #NaN NaN as text. See <c>#show(Bundle)</c>
+            Session.show(Bundle)} for details.
+            Create #Session(String) first. Call #apply(Options) or #configure(Options) later.</remarks>
+              </Docs>
+              <Members>
+            {{Member(".ctor", "Constructor", "M:Fixture.JavaCrefs.Session.#ctor(System.String)",
+                Register(".ctor", "(Ljava/lang/String;)V"), "        <summary>Fixture.</summary>")}}
+            {{Member("Apply", "Method", "M:Fixture.JavaCrefs.Session.Apply(Android.OS.Options)",
+                Register("apply", "(Landroid/os/Options;)V"), "        <summary>Fixture.</summary>")}}
+            {{Member("Configure", "Method", "M:Fixture.JavaCrefs.Session.Configure(Fixture.JavaCrefs.Session.Options)",
+                Register("configure", "(Lfixture/jc/Session$Options;)V"), "        <summary>Fixture.</summary>")}}
+            {{Member("Notify", "Method", "M:Fixture.JavaCrefs.Session.Notify(System.Int32)", Register("notify", "(I)V"),
+                "        <summary>Fixture.</summary>")}}
+            {{Member("OnShow", "Method", onShowId, Register("onShow", "(Landroid/os/Bundle;I)V"),
+                "        <param name=\"flags\">Flags such as #SHOW_WITH_ASSIST.</param>\n" +
+                "        <summary>Called by <c>show(Bundle)</c>.</summary>\n" +
+                "        <remarks>See getLastValue() and #show.\n" +
+                "<para><code>\nonShow(Bundle, int)\n</code></para>\n" + JavaLink + "</remarks>")}}
+            {{Member("Show", "Method", "M:Fixture.JavaCrefs.Session.Show", Register("show", "()V"),
+                "        <summary>Fixture.</summary>")}}
+            {{Member("Show", "Method", showBundleId, Register("show", "(Landroid/os/Bundle;)V"),
+                "        <summary>Fixture.</summary>")}}
+            {{Member("LastValue", "Property", "P:Fixture.JavaCrefs.Session.LastValue",
+                Attribute("[get: Android.Runtime.Register(\"getLastValue\", \"()Ljava/lang/Object;\", \"GetGetLastValueHandler\")]"),
+                "        <value>Fixture.</value>")}}
+            {{Member("Count", "Property", "P:Fixture.JavaCrefs.Session.Count",
+                Attribute("[Android.Runtime.Register(\"count\")]"),
+                "        <value>Fixture.</value>")}}
+            {{Member("NaN", "Field", "F:Fixture.JavaCrefs.Session.NaN",
+                Attribute("[Android.Runtime.Register(\"NaN\")]"),
+                "        <summary>Fixture.</summary>")}}
+            {{Member("ShowWithAssist", "Field", "F:Fixture.JavaCrefs.Session.ShowWithAssist",
+                Attribute("[Android.Runtime.Register(\"SHOW_WITH_ASSIST\")]") + "\n" +
+                Attribute("[System.Obsolete(\"Use ShowFlags.\")]"),
+                "        <summary>Fixture.</summary>")}}
+              </Members>
+            </Type>
+            """;
+        var flags = $$"""
+            <Type Name="ShowFlags" FullName="Fixture.JavaCrefs.ShowFlags">
+              <TypeSignature Language="DocId" Value="T:Fixture.JavaCrefs.ShowFlags" />
+              <Base>
+                <BaseTypeName>System.Enum</BaseTypeName>
+              </Base>
+              <Docs>
+                <summary>Fixture.</summary>
+              </Docs>
+              <Members>
+            {{Member("WithAssist", "Field", "F:Fixture.JavaCrefs.ShowFlags.WithAssist",
+                Attribute("[Android.Runtime.IntDefinition(null, JniField=\"fixture/jc/Session.SHOW_WITH_ASSIST\")]"),
+                "        <summary>Flag for use with onShow(Bundle, int).</summary>")}}
+              </Members>
+            </Type>
+            """;
+        static string See(string docId) => $"<see cref=\"{docId}\" />";
+        static string SimpleType(string name, string fullName, string register, string? baseName, string members) => $$"""
+            <Type Name="{{name}}" FullName="{{fullName}}">
+              <TypeSignature Language="DocId" Value="T:{{fullName}}" />
+              <Attributes>
+            {{Attribute($"[Android.Runtime.Register(\"{register}\", DoNotGenerateAcw=true)]")}}
+              </Attributes>
+            {{(baseName is null ? "" : $"  <Base>\n    <BaseTypeName>{baseName}</BaseTypeName>\n  </Base>")}}
+              <Docs>
+                <summary>Fixture.</summary>
+              </Docs>
+              <Members>
+            {{members}}
+              </Members>
+            </Type>
+            """;
+        var supertypes = new Dictionary<string, string>
+        {
+            ["Object.xml"] = SimpleType("Object", "Java.Lang.Object", "java/lang/Object", null,
+                Member("Equals", "Method", "M:Java.Lang.Object.Equals(Java.Lang.Object)",
+                    Register("equals", "(Ljava/lang/Object;)Z"), "        <summary>Fixture.</summary>")),
+            ["Middle.xml"] = SimpleType("Middle", "Fixture.JavaCrefs.Middle", "fixture/jc/Middle", "Java.Lang.Object",
+                string.Join("\n",
+                    Member("Notify", "Method", "M:Fixture.JavaCrefs.Middle.Notify", Register("notify", "()V"),
+                        "        <summary>Fixture.</summary>"),
+                    Member("Clear", "Method", "M:Fixture.JavaCrefs.Middle.Clear", Register("clear", "()V"),
+                        "        <summary>Fixture.</summary>"),
+                    Member("Reset", "Method", "M:Fixture.JavaCrefs.Middle.Reset", Register("reset", "()V"),
+                        "        <summary>Fixture.</summary>"))),
+            ["IReset.xml"] = SimpleType("IReset", "Fixture.JavaCrefs.IReset", "fixture/jc/Reset", null,
+                Member("Reset", "Method", "M:Fixture.JavaCrefs.IReset.Reset", Register("reset", "()V"),
+                    "        <summary>Fixture.</summary>")),
+            // A nested Options must not match the registered android.os.Options parameter of apply.
+            ["Session+Options.xml"] = SimpleType("Session+Options", "Fixture.JavaCrefs.Session.Options",
+                "fixture/jc/Session$Options", null, ""),
+        };
+        var expectedSession = session
+            .Replace("Call #show(Bundle) or Session#getLastValue() first.",
+                $"Call {See(showBundleId)} or {See("P:Fixture.JavaCrefs.Session.LastValue")} first.")
+            .Replace("Read #count or", $"Read {See("P:Fixture.JavaCrefs.Session.Count")} or")
+            .Replace("and clear().", $"and {See("M:Fixture.JavaCrefs.Middle.Clear")}.")
+            .Replace("Flags such as #SHOW_WITH_ASSIST.", $"Flags such as {See("F:Fixture.JavaCrefs.ShowFlags.WithAssist")}.")
+            .Replace("Called by <c>show(Bundle)</c>.", $"Called by {See(showBundleId)}.")
+            .Replace("See getLastValue() and", $"See {See("P:Fixture.JavaCrefs.Session.LastValue")} and")
+            .Replace("Create #Session(String) first.", $"Create {See("M:Fixture.JavaCrefs.Session.#ctor(System.String)")} first.")
+            .Replace("or #configure(Options) later.",
+                $"or {See("M:Fixture.JavaCrefs.Session.Configure(Fixture.JavaCrefs.Session.Options)")} later.");
+        var expectedFlags = flags.Replace("onShow(Bundle, int).", See(onShowId) + ".");
+
+        var docsRoot = Path.Combine(repositoryRoot, "docs", "xml");
+        var directory = Path.Combine(docsRoot, ".java-member-crefs-self-test-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var sessionPath = Path.Combine(directory, "Session.xml");
+            var flagsPath = Path.Combine(directory, "ShowFlags.xml");
+            File.WriteAllText(sessionPath, session);
+            File.WriteAllText(flagsPath, flags);
+            foreach (var (file, text) in supertypes)
+                File.WriteAllText(Path.Combine(directory, file), text);
+            var reportPath = Path.Combine(directory, "report", "repair.json");
+            RepairIndexOverride = DocumentationRepairIndex.Load(directory);
+
+            JsonElement Run(params string[] extra)
+            {
+                var output = Console.Out;
+                var errorOutput = Console.Error;
+                using var captured = new StringWriter();
+                try
+                {
+                    Console.SetOut(captured);
+                    Console.SetError(captured);
+                    RunAsync(["--repair-docs", "--path", directory, "--max-changes", "100",
+                        "--report", reportPath, .. extra]).GetAwaiter().GetResult();
+                }
+                finally
+                {
+                    Console.SetOut(output);
+                    Console.SetError(errorOutput);
+                }
+                using var report = JsonDocument.Parse(File.ReadAllText(reportPath));
+                return report.RootElement.Clone();
+            }
+            static int Count(JsonElement report, string status, string reason) =>
+                report.GetProperty("entries").EnumerateArray().Count(entry =>
+                    entry.GetProperty("status").GetString() == status &&
+                    entry.GetProperty("reason").GetString() == JavaMemberCrefsPattern + ":" + reason);
+
+            var defaults = Run();
+            Assert(Count(defaults, "would_apply", "hash") == 0 && Count(defaults, "skipped", "ambiguous") == 0,
+                "java-member-crefs runs only when --pattern names it");
+            var preview = Run("--pattern", JavaMemberCrefsPattern);
+            foreach (var (status, reason, expectedCount) in new[]
+            {
+                ("would_apply", "hash", 5),
+                ("would_apply", "class_hash", 1),
+                ("would_apply", "plain", 3),
+                ("would_apply", "plain_code", 1),
+                ("skipped", "ambiguous", 2),
+                ("skipped", "nearer_overload", 1),
+                ("skipped", "no_member_name", 1),
+                ("skipped", "no_match", 1),
+                ("skipped", "javadoc_link_debris", 2),
+                ("skipped", "possible_link_label", 3),
+                ("skipped", "code_block", 1),
+                ("skipped", "java_doc_link", 1),
+            })
+            {
+                Assert(Count(preview, status, reason) == expectedCount,
+                    $"java-member-crefs report records {status} {reason}");
+            }
+            Assert(preview.GetProperty("errorCount").GetInt32() == 0 && File.ReadAllText(sessionPath) == session,
+                "java-member-crefs dry run does not write");
+            var applied = Run("--pattern", JavaMemberCrefsPattern, "--apply");
+            Assert(applied.GetProperty("appliedCount").GetInt32() == 10 &&
+                File.ReadAllText(sessionPath) == expectedSession && File.ReadAllText(flagsPath) == expectedFlags,
+                "java-member-crefs writes only unique matches and keeps links, code blocks and ambiguous names");
+            Assert(Run("--pattern", JavaMemberCrefsPattern, "--apply").GetProperty("appliedCount").GetInt32() == 0,
+                "java-member-crefs repeat run makes no change");
+        }
+        finally
+        {
+            RepairIndexOverride = null;
+            Directory.Delete(directory, true);
         }
     }
 }
