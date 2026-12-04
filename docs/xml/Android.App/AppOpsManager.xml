@@ -28,7 +28,7 @@
   <Docs since="19">
     <summary>App-ops are used for two purposes: Access control and tracking.</summary>
     <remarks>
-      <para>App-ops are used for two purposes: Access control and tracking. App-ops cover a wide variety of functionality from helping with runtime permissions access control and tracking to battery consumption tracking. Access control App-ops can either be controlled for each uid or for each package. Which one is used depends on the API provider maintaining this app-op. For any security or privacy related app-op the provider needs to control the app-op for per uid as all security and privacy is based on uid in Android. To control access the app-op can be set to a mode to: MODE_DEFAULT Default behavior, might differ from app-op or app-op MODE_ALLOWED Allow the access MODE_IGNORED Don't allow the access, i.e. don't perform the requested action or return no or placeholder data MODE_ERRORED Throw a SecurityException on access. This can be suppressed by using a ...noThrow method to check the mode API providers need to check the mode returned by noteOp(String, int, String) if they are are allowing access to operations gated by the app-op. unsafeCheckOp(String, int, String) should be used to check the mode if no access is granted. E.g. this can be used for displaying app-op state in the UI or when checking the state before later calling noteOp(String, int, String) anyway. If an operation refers to a time span (e.g. a audio-recording session) the API provider should use startOp(String, int, String) and finishOp(String, int, String) instead of noteOp(String, int, String). Runtime permissions and app-ops Each platform defined runtime permission (beside background modifiers) has an associated app op which is used for tracking but also to allow for silent failures. I.e. if the runtime permission is denied the caller gets a SecurityException, but if the permission is granted and the app-op is MODE_IGNORED then the callers gets placeholder behavior, e.g. location callbacks would not happen. App-op permissions App-ops permissions are platform defined permissions that can be overridden. The security check for app-op permissions should by default check the permission grant state. If the app-op state is set to MODE_ALLOWED or MODE_IGNORED the app-op state should be checked instead of the permission grant state. This functionality allows to grant access by default to apps fulfilling the requirements for a certain permission level. Still the behavior can be overridden when needed. Tracking App-ops track many important events, including all accesses to runtime permission protected APIs. This is done by tracking when an app-op was noted or started. The tracked data can only be read by system components. Only noteOp(String, int, String)/startOp(String, int, String) are tracked; unsafeCheckOp(String, int, String) is not tracked. Hence it is important to eventually call noteOp(String, int, String) or startOp(String, int, String) when providing access to protected operations or data. Some apps are forwarding access to other apps. E.g. an app might get the location from the system's location provider and then send the location further to a 3rd app. In this case the app passing on the data needs to call noteProxyOp(String, String) to signal the access proxying. This might also make sense inside of a single app if the access is forwarded between two parts of the tagged with different attribution tags. An app can register an OnOpNotedCallback to get informed about what accesses the system is tracking for it. As each runtime permission has an associated app-op this API is particularly useful for an app that want to find unexpected private data accesses.</para>
+      <para>App-ops are used for two purposes: Access control and tracking. App-ops cover a wide variety of functionality from helping with runtime permissions access control and tracking to battery consumption tracking. Access control App-ops can either be controlled for each uid or for each package. Which one is used depends on the API provider maintaining this app-op. For any security or privacy related app-op the provider needs to control the app-op for per uid as all security and privacy is based on uid in Android. To control access the app-op can be set to a mode to: MODE_DEFAULT Default behavior, might differ from app-op or app-op MODE_ALLOWED Allow the access MODE_IGNORED Don't allow the access, i.e. don't perform the requested action or return no or placeholder data MODE_ERRORED Throw a SecurityException on access. This can be suppressed by using a ...noThrow method to check the mode API providers need to check the mode returned by <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String)" /> if they are are allowing access to operations gated by the app-op. <see cref="M:Android.App.AppOpsManager.UnsafeCheckOp(System.String,System.Int32,System.String)" /> should be used to check the mode if no access is granted. E.g. this can be used for displaying app-op state in the UI or when checking the state before later calling <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String)" /> anyway. If an operation refers to a time span (e.g. a audio-recording session) the API provider should use <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String)" /> and <see cref="M:Android.App.AppOpsManager.FinishOp(System.String,System.Int32,System.String)" /> instead of <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String)" />. Runtime permissions and app-ops Each platform defined runtime permission (beside background modifiers) has an associated app op which is used for tracking but also to allow for silent failures. I.e. if the runtime permission is denied the caller gets a SecurityException, but if the permission is granted and the app-op is MODE_IGNORED then the callers gets placeholder behavior, e.g. location callbacks would not happen. App-op permissions App-ops permissions are platform defined permissions that can be overridden. The security check for app-op permissions should by default check the permission grant state. If the app-op state is set to MODE_ALLOWED or MODE_IGNORED the app-op state should be checked instead of the permission grant state. This functionality allows to grant access by default to apps fulfilling the requirements for a certain permission level. Still the behavior can be overridden when needed. Tracking App-ops track many important events, including all accesses to runtime permission protected APIs. This is done by tracking when an app-op was noted or started. The tracked data can only be read by system components. Only <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String)" />/startOp(String, int, String) are tracked; <see cref="M:Android.App.AppOpsManager.UnsafeCheckOp(System.String,System.Int32,System.String)" /> is not tracked. Hence it is important to eventually call <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String)" /> or <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String)" /> when providing access to protected operations or data. Some apps are forwarding access to other apps. E.g. an app might get the location from the system's location provider and then send the location further to a 3rd app. In this case the app passing on the data needs to call <see cref="M:Android.App.AppOpsManager.NoteProxyOp(System.String,System.String)" /> to signal the access proxying. This might also make sense inside of a single app if the access is forwarded between two parts of the tagged with different attribution tags. An app can register an OnOpNotedCallback to get informed about what accesses the system is tracking for it. As each runtime permission has an associated app-op this API is particularly useful for an app that want to find unexpected private data accesses.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/app/AppOpsManager" title="Reference documentation">Android reference for <code>android.app.AppOpsManager</code>.</a>
@@ -98,7 +98,7 @@
         <summary>Check whether an application can perform an operation.</summary>
         <returns>Returns MODE_ALLOWED if the operation is allowed, or MODE_IGNORED if it is not allowed and should be silently ignored (without causing the app to crash).</returns>
         <remarks>
-          <para>Check whether an application can perform an operation. For platform versions before Build.VERSION_CODES.BAKLAVA, this is not a security check; you must use noteOp(String,int,String,String,String) or startOp(String,int,String,String,String) for your actual security checks. This function can just be used for a quick check to see if an operation has been disabled for the application, as an early reject of some work. For platform versions equal to or after Build.VERSION_CODES.BAKLAVA, it does the same security check as noteOp(String,int,String,String,String) and startOp(String,int,String,String,String), and should be preferred to use. This API does not modify the time stamp or other data about the operation.</para>
+          <para>Check whether an application can perform an operation. For platform versions before Build.VERSION_CODES.BAKLAVA, this is not a security check; you must use <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String,System.String,System.String)" /> or <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String,System.String,System.String)" /> for your actual security checks. This function can just be used for a quick check to see if an operation has been disabled for the application, as an early reject of some work. For platform versions equal to or after Build.VERSION_CODES.BAKLAVA, it does the same security check as <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String,System.String,System.String)" /> and <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String,System.String,System.String)" />, and should be preferred to use. This API does not modify the time stamp or other data about the operation.</para>
           <para>Throws: SecurityException If the app has been configured to crash on this op.</para>
           <para>
             <format type="text/html">
@@ -160,7 +160,7 @@
         <summary>Check whether an application can perform an operation.</summary>
         <returns>Returns MODE_ALLOWED if the operation is allowed, or MODE_IGNORED if it is not allowed and should be silently ignored (without causing the app to crash).</returns>
         <remarks>
-          <para>Check whether an application can perform an operation. It does the same security check as noteOp(String,int,String,String,String) and startOp(String,int,String,String,String), but does not modify the time stamp or other data about the operation.</para>
+          <para>Check whether an application can perform an operation. It does the same security check as <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String,System.String,System.String)" /> and <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String,System.String,System.String)" />, but does not modify the time stamp or other data about the operation.</para>
           <para>Throws: SecurityException If the app has been configured to crash on this op.</para>
           <para>
             <format type="text/html">
@@ -205,10 +205,10 @@
         <param name="op">String: This value cannot be null.</param>
         <param name="uid">int</param>
         <param name="packageName">String: This value cannot be null.</param>
-        <summary>Like checkOp(String,int,String) but instead of throwing a SecurityException it returns MODE_ERRORED.</summary>
+        <summary>Like <see cref="M:Android.App.AppOpsManager.CheckOp(System.String,System.Int32,System.String)" /> but instead of throwing a SecurityException it returns MODE_ERRORED.</summary>
         <returns>The operation mode reported for the UID and package. <see cref="F:Android.App.AppOpsManagerMode.Errored" /> is returned rather than converted to a permission-denial exception.</returns>
         <remarks>
-          <para>Like checkOp(String,int,String) but instead of throwing a SecurityException it returns MODE_ERRORED.</para>
+          <para>Like <see cref="M:Android.App.AppOpsManager.CheckOp(System.String,System.Int32,System.String)" /> but instead of throwing a SecurityException it returns MODE_ERRORED.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#checkOpNoThrow(java.lang.String,%20int,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.checkOpNoThrow</code>.</a>
@@ -265,10 +265,10 @@
         <param name="uid">int</param>
         <param name="packageName">String: This value cannot be null.</param>
         <param name="attributionTag">String: This value may be null.</param>
-        <summary>Like checkOp(String,int,String,String) but instead of throwing a SecurityException it returns MODE_ERRORED.</summary>
+        <summary>Like <see cref="M:Android.App.AppOpsManager.CheckOp(System.String,System.Int32,System.String,System.String)" /> but instead of throwing a SecurityException it returns MODE_ERRORED.</summary>
         <returns>The operation mode reported for the UID, package, and attribution tag. <see cref="F:Android.App.AppOpsManagerMode.Errored" /> is returned rather than converted to a permission-denial exception.</returns>
         <remarks>
-          <para>Like checkOp(String,int,String,String) but instead of throwing a SecurityException it returns MODE_ERRORED.</para>
+          <para>Like <see cref="M:Android.App.AppOpsManager.CheckOp(System.String,System.Int32,System.String,System.String)" /> but instead of throwing a SecurityException it returns MODE_ERRORED.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#checkOpNoThrow(java.lang.String,%20int,%20java.lang.String,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.checkOpNoThrow</code>.</a>
@@ -325,10 +325,10 @@
         <param name="uid">int</param>
         <param name="packageName">String: This value cannot be null.</param>
         <param name="attributionTag">String: This value may be null.</param>
-        <summary>Like checkOp(String,int,String,String) but returns the raw mode associated with the op.</summary>
+        <summary>Like <see cref="M:Android.App.AppOpsManager.CheckOp(System.String,System.Int32,System.String,System.String)" /> but returns the raw mode associated with the op.</summary>
         <returns>The operation mode before foreground-state conversion. <see cref="F:Android.App.AppOpsManagerMode.Foreground" /> is retained, and an error mode is returned rather than converted to a permission-denial exception.</returns>
         <remarks>
-          <para>Like checkOp(String,int,String,String) but returns the raw mode associated with the op. Does not throw a security exception, does not translate MODE_FOREGROUND.</para>
+          <para>Like <see cref="M:Android.App.AppOpsManager.CheckOp(System.String,System.Int32,System.String,System.String)" /> but returns the raw mode associated with the op. Does not throw a security exception, does not translate MODE_FOREGROUND.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#checkOpRawNoThrow(java.lang.String,%20int,%20java.lang.String,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.checkOpRawNoThrow</code>.</a>
@@ -414,7 +414,7 @@
         <param name="packageName">String: This value cannot be null.</param>
         <summary>This method was deprecated in API level 30.</summary>
         <remarks>
-          <para>This method was deprecated in API level 30. Use finishOp(String,int,String,String) instead</para>
+          <para>This method was deprecated in API level 30. Use <see cref="M:Android.App.AppOpsManager.FinishOp(System.String,System.Int32,System.String,System.String)" /> instead</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#finishOp(java.lang.String,%20int,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.finishOp</code>.</a>
@@ -465,9 +465,9 @@
         <param name="uid">int</param>
         <param name="packageName">String: This value cannot be null.</param>
         <param name="attributionTag">String: This value may be null.</param>
-        <summary>Report that an application is no longer performing an operation that had previously been started with startOp(String,int,String,String,String).</summary>
+        <summary>Report that an application is no longer performing an operation that had previously been started with <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String,System.String,System.String)" />.</summary>
         <remarks>
-          <para>Report that an application is no longer performing an operation that had previously been started with startOp(String,int,String,String,String). There is no validation of input or result; the parameters supplied here must be the exact same ones previously passed in when starting the operation.</para>
+          <para>Report that an application is no longer performing an operation that had previously been started with <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String,System.String,System.String)" />. There is no validation of input or result; the parameters supplied here must be the exact same ones previously passed in when starting the operation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#finishOp(java.lang.String,%20int,%20java.lang.String,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.finishOp</code>.</a>
@@ -518,9 +518,9 @@
         <param name="proxiedUid">int: The proxied appp's UID</param>
         <param name="proxiedPackageName">String: The proxied appp's package name. This value cannot be null.</param>
         <param name="proxiedAttributionTag">String: The proxied appp's attribution tag or null for default attribution</param>
-        <summary>Report that an application is no longer performing an operation that had previously been started with startProxyOp(String,int,String,String,String).</summary>
+        <summary>Report that an application is no longer performing an operation that had previously been started with <see cref="M:Android.App.AppOpsManager.StartProxyOp(System.String,System.Int32,System.String,System.String,System.String)" />.</summary>
         <remarks>
-          <para>Report that an application is no longer performing an operation that had previously been started with startProxyOp(String,int,String,String,String). There is no validation of input or result; the parameters supplied here must be the exact same ones previously passed in when starting the operation.</para>
+          <para>Report that an application is no longer performing an operation that had previously been started with <see cref="M:Android.App.AppOpsManager.StartProxyOp(System.String,System.Int32,System.String,System.String,System.String)" />. There is no validation of input or result; the parameters supplied here must be the exact same ones previously passed in when starting the operation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#finishProxyOp(java.lang.String,%20int,%20java.lang.String,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.finishProxyOp</code>.</a>
@@ -562,10 +562,10 @@
         <param name="op">String: This value cannot be null.</param>
         <param name="uid">int</param>
         <param name="packageName">String: This value cannot be null.</param>
-        <summary>Checks whether the given op for a package is active, i.e. did someone call startOp(String, int, String) without finishOp(String, int, String) yet.</summary>
+        <summary>Checks whether the given op for a package is active, i.e. did someone call <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String)" /> without <see cref="M:Android.App.AppOpsManager.FinishOp(System.String,System.Int32,System.String)" /> yet.</summary>
         <returns><see langword="true" /> if the system reports that the operation has been started for the UID and package without a matching finish; otherwise, <see langword="false" />.</returns>
         <remarks>
-          <para>Checks whether the given op for a package is active, i.e. did someone call startOp(String, int, String) without finishOp(String, int, String) yet. If you don't hold the android.Manifest.permission.WATCH_APPOPS permission you can query only for your UID.</para>
+          <para>Checks whether the given op for a package is active, i.e. did someone call <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String)" /> without <see cref="M:Android.App.AppOpsManager.FinishOp(System.String,System.Int32,System.String)" /> yet. If you don't hold the android.Manifest.permission.WATCH_APPOPS permission you can query only for your UID.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#isOpActive(java.lang.String,%20int,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.isOpActive</code>.</a>
@@ -634,7 +634,7 @@
         <summary>Result from <c>#checkOp</c>, <c>#noteOp</c>, <c>#startOp</c>: the given caller is
             allowed to perform the given operation.</summary>
         <remarks>
-          <para>Result from checkOp(String, int, String), noteOp(String, int, String), startOp(String, int, String): the given caller is allowed to perform the given operation.</para>
+          <para>Result from <see cref="M:Android.App.AppOpsManager.CheckOp(System.String,System.Int32,System.String)" />, <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String)" />, <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String)" />: the given caller is allowed to perform the given operation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#MODE_ALLOWED" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.MODE_ALLOWED</code>.</a>
@@ -672,7 +672,7 @@
         <summary>Result from <c>#checkOp</c>, <c>#noteOp</c>, <c>#startOp</c>: the given caller should
             use its default security check.</summary>
         <remarks>
-          <para>Result from checkOp(String, int, String), noteOp(String, int, String), startOp(String, int, String): the given caller should use its default security check. This mode is not normally used; it should only be used with appop permissions, and callers must explicitly check for it and deal with it.</para>
+          <para>Result from <see cref="M:Android.App.AppOpsManager.CheckOp(System.String,System.Int32,System.String)" />, <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String)" />, <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String)" />: the given caller should use its default security check. This mode is not normally used; it should only be used with appop permissions, and callers must explicitly check for it and deal with it.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#MODE_DEFAULT" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.MODE_DEFAULT</code>.</a>
@@ -711,7 +711,7 @@
             given caller is not allowed to perform the given operation, and this attempt should
             cause it to have a fatal error, typically a <c>SecurityException</c>.</summary>
         <remarks>
-          <para>Result from checkOpNoThrow(String, int, String), noteOpNoThrow(String, int, String), startOpNoThrow(String, int, String): the given caller is not allowed to perform the given operation, and this attempt should cause it to have a fatal error, typically a SecurityException.</para>
+          <para>Result from <see cref="M:Android.App.AppOpsManager.CheckOpNoThrow(System.String,System.Int32,System.String)" />, <see cref="M:Android.App.AppOpsManager.NoteOpNoThrow(System.String,System.Int32,System.String)" />, <see cref="M:Android.App.AppOpsManager.StartOpNoThrow(System.String,System.Int32,System.String)" />: the given caller is not allowed to perform the given operation, and this attempt should cause it to have a fatal error, typically a SecurityException.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#MODE_ERRORED" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.MODE_ERRORED</code>.</a>
@@ -750,9 +750,9 @@
       </ReturnValue>
       <MemberValue>4</MemberValue>
       <Docs>
-        <summary>Special mode that means "allow only when app is in foreground." This is not returned from unsafeCheckOp(String, int, String), noteOp(String, int, String), startOp(String, int, String).</summary>
+        <summary>Special mode that means "allow only when app is in foreground." This is not returned from <see cref="M:Android.App.AppOpsManager.UnsafeCheckOp(System.String,System.Int32,System.String)" />, <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String)" />, <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String)" />.</summary>
         <remarks>
-          <para>Special mode that means "allow only when app is in foreground." This is not returned from unsafeCheckOp(String, int, String), noteOp(String, int, String), startOp(String, int, String). Rather, unsafeCheckOp(String, int, String) will always return MODE_ALLOWED (because it is always possible for it to be ultimately allowed, depending on the app's background state), and noteOp(String, int, String) and startOp(String, int, String) will return MODE_ALLOWED when the app being checked is currently in the foreground, otherwise MODE_IGNORED. The only place you will this normally see this value is through unsafeCheckOpRaw(String, int, String), which returns the actual raw mode of the op. Note that because you can't know the current state of the app being checked (and it can change at any point), you can only treat the result here as an indication that it will vary between MODE_ALLOWED and MODE_IGNORED depending on changes in the background state of the app. You thus must always use noteOp(String, int, String) or startOp(String, int, String) to do the actual check for access to the op.</para>
+          <para>Special mode that means "allow only when app is in foreground." This is not returned from <see cref="M:Android.App.AppOpsManager.UnsafeCheckOp(System.String,System.Int32,System.String)" />, <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String)" />, <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String)" />. Rather, <see cref="M:Android.App.AppOpsManager.UnsafeCheckOp(System.String,System.Int32,System.String)" /> will always return MODE_ALLOWED (because it is always possible for it to be ultimately allowed, depending on the app's background state), and <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String)" /> and <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String)" /> will return MODE_ALLOWED when the app being checked is currently in the foreground, otherwise MODE_IGNORED. The only place you will this normally see this value is through <see cref="M:Android.App.AppOpsManager.UnsafeCheckOpRaw(System.String,System.Int32,System.String)" />, which returns the actual raw mode of the op. Note that because you can't know the current state of the app being checked (and it can change at any point), you can only treat the result here as an indication that it will vary between MODE_ALLOWED and MODE_IGNORED depending on changes in the background state of the app. You thus must always use <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String)" /> or <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String)" /> to do the actual check for access to the op.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#MODE_FOREGROUND" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.MODE_FOREGROUND</code>.</a>
@@ -791,7 +791,7 @@
             not allowed to perform the given operation, and this attempt should
             <i>silently fail</i> (it should not cause the app to crash).</summary>
         <remarks>
-          <para>Result from checkOp(String, int, String), noteOp(String, int, String), startOp(String, int, String): the given caller is not allowed to perform the given operation, and this attempt should silently fail (it should not cause the app to crash).</para>
+          <para>Result from <see cref="M:Android.App.AppOpsManager.CheckOp(System.String,System.Int32,System.String)" />, <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String)" />, <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String)" />: the given caller is not allowed to perform the given operation, and this attempt should silently fail (it should not cause the app to crash).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#MODE_IGNORED" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.MODE_IGNORED</code>.</a>
@@ -842,7 +842,7 @@
         <summary>This method was deprecated in API level 30.</summary>
         <returns>The mode reported when noting this access. An <see cref="F:Android.App.AppOpsManagerMode.Errored" /> result raises a security exception instead of being returned.</returns>
         <remarks>
-          <para>This method was deprecated in API level 30. Use noteOp(String,int,String,String,String) instead</para>
+          <para>This method was deprecated in API level 30. Use <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String,System.String,System.String)" /> instead</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#noteOp(java.lang.String,%20int,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.noteOp</code>.</a>
@@ -908,7 +908,7 @@
         <summary>Make note of an application performing an operation and check if the application is allowed to perform it.</summary>
         <returns>Returns MODE_ALLOWED if the operation is allowed, or MODE_IGNORED if it is not allowed and should be silently ignored (without causing the app to crash).</returns>
         <remarks>
-          <para>Make note of an application performing an operation and check if the application is allowed to perform it. If this is a check that is not preceding the protected operation, use unsafeCheckOp(String, int, String) instead. The identity of the package the app-op is noted for is specified by the uid and packageName parameters. If this is noted for a regular app both should be set and the package needs to be part of the uid. In the very rare case that an app-op is noted for an entity that does not have a package name, the package can be null. As it is possible that a single process contains more than one package the packageName should be read from the context of the caller of the API (in the app process) that eventually triggers this check. If this op is not noted for a running process the packageName cannot be read from the context, but it should be clear which package the note is for. If the uid and packageName do not match this return MODE_IGNORED. Beside the access check this method also records the access. While the access check is based on uid and/or packageName the access recording is done based on the packageName and attributionTag. The attributionTag should be read from the same context the package name is read from. In the case the check is not related to an API call, the attributionTag should be null. Please note that e.g. registering a callback for later is still an API call and the code should store the attribution tag along the package name for being used in this method later. The message parameter only needs to be set when this method is not called in a two-way binder call from the client. In this case the message is a free form text that is meant help the app developer determine what part of the app's code triggered the note. This message is passed back to the app in the OnOpNotedCallback.onAsyncNoted(AsyncNotedAppOp) callback. A good example of a useful message is including the System.identityHashCode(Object) of the listener that will receive data or the name of the manifest-receiver.</para>
+          <para>Make note of an application performing an operation and check if the application is allowed to perform it. If this is a check that is not preceding the protected operation, use <see cref="M:Android.App.AppOpsManager.UnsafeCheckOp(System.String,System.Int32,System.String)" /> instead. The identity of the package the app-op is noted for is specified by the uid and packageName parameters. If this is noted for a regular app both should be set and the package needs to be part of the uid. In the very rare case that an app-op is noted for an entity that does not have a package name, the package can be null. As it is possible that a single process contains more than one package the packageName should be read from the context of the caller of the API (in the app process) that eventually triggers this check. If this op is not noted for a running process the packageName cannot be read from the context, but it should be clear which package the note is for. If the uid and packageName do not match this return MODE_IGNORED. Beside the access check this method also records the access. While the access check is based on uid and/or packageName the access recording is done based on the packageName and attributionTag. The attributionTag should be read from the same context the package name is read from. In the case the check is not related to an API call, the attributionTag should be null. Please note that e.g. registering a callback for later is still an API call and the code should store the attribution tag along the package name for being used in this method later. The message parameter only needs to be set when this method is not called in a two-way binder call from the client. In this case the message is a free form text that is meant help the app developer determine what part of the app's code triggered the note. This message is passed back to the app in the <see cref="M:Android.App.AppOpsManager.OnOpNotedCallback.OnAsyncNoted(Android.App.AsyncNotedAppOp)" /> callback. A good example of a useful message is including the System.identityHashCode(Object) of the listener that will receive data or the name of the manifest-receiver.</para>
           <para>Throws: SecurityException If the app has been configured to crash on this op.</para>
           <para>
             <format type="text/html">
@@ -960,7 +960,7 @@
         <summary>This method was deprecated in API level 30.</summary>
         <returns>The mode reported when noting this access, including <see cref="F:Android.App.AppOpsManagerMode.Errored" /> without converting that result to a security exception.</returns>
         <remarks>
-          <para>This method was deprecated in API level 30. Use noteOpNoThrow(String,int,String,String,String) instead</para>
+          <para>This method was deprecated in API level 30. Use <see cref="M:Android.App.AppOpsManager.NoteOpNoThrow(System.String,System.Int32,System.String,System.String,System.String)" /> instead</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#noteOpNoThrow(java.lang.String,%20int,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.noteOpNoThrow</code>.</a>
@@ -1026,10 +1026,10 @@
         <param name="packageName">String: This value cannot be null.</param>
         <param name="attributionTag">String: This value may be null.</param>
         <param name="message">String: This value may be null.</param>
-        <summary>Like noteOp(String,int,String,String,String) but instead of throwing a SecurityException it returns MODE_ERRORED.</summary>
+        <summary>Like <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String,System.String,System.String)" /> but instead of throwing a SecurityException it returns MODE_ERRORED.</summary>
         <returns>The mode reported for the attributed access note. An <see cref="F:Android.App.AppOpsManagerMode.Errored" /> result is returned rather than converted to a security exception.</returns>
         <remarks>
-          <para>Like noteOp(String,int,String,String,String) but instead of throwing a SecurityException it returns MODE_ERRORED.</para>
+          <para>Like <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String,System.String,System.String)" /> but instead of throwing a SecurityException it returns MODE_ERRORED.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#noteOpNoThrow(java.lang.String,%20int,%20java.lang.String,%20java.lang.String,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.noteOpNoThrow</code>.</a>
@@ -1082,7 +1082,7 @@
         <summary>This method was deprecated in API level 30.</summary>
         <returns>The mode reported when noting the proxied access. An <see cref="F:Android.App.AppOpsManagerMode.Errored" /> result raises a security exception instead of being returned.</returns>
         <remarks>
-          <para>This method was deprecated in API level 30. Use noteProxyOp(String,String,int,String,String) instead</para>
+          <para>This method was deprecated in API level 30. Use <see cref="M:Android.App.AppOpsManager.NoteProxyOp(System.String,System.String,System.Int32,System.String,System.String)" /> instead</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#noteProxyOp(java.lang.String,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.noteProxyOp</code>.</a>
@@ -1202,7 +1202,7 @@
         <summary>This method was deprecated in API level 30.</summary>
         <returns>The mode reported for the proxied package and calling UID, including <see cref="F:Android.App.AppOpsManagerMode.Errored" /> without converting that result to a security exception.</returns>
         <remarks>
-          <para>This method was deprecated in API level 30. Use noteProxyOpNoThrow(String,String,int,String,String) instead</para>
+          <para>This method was deprecated in API level 30. Use <see cref="M:Android.App.AppOpsManager.NoteProxyOpNoThrow(System.String,System.String,System.Int32,System.String,System.String)" /> instead</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#noteProxyOpNoThrow(java.lang.String,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.noteProxyOpNoThrow</code>.</a>
@@ -1264,7 +1264,7 @@
         <summary>This method was deprecated in API level 30.</summary>
         <returns>The mode reported for the supplied proxied package and UID. An <see cref="F:Android.App.AppOpsManagerMode.Errored" /> result is returned rather than converted to a security exception.</returns>
         <remarks>
-          <para>This method was deprecated in API level 30. Use noteProxyOpNoThrow(String,String,int,String,String) instead</para>
+          <para>This method was deprecated in API level 30. Use <see cref="M:Android.App.AppOpsManager.NoteProxyOpNoThrow(System.String,System.String,System.Int32,System.String,System.String)" /> instead</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#noteProxyOpNoThrow(java.lang.String,%20java.lang.String,%20int)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.noteProxyOpNoThrow</code>.</a>
@@ -1327,10 +1327,10 @@
         <param name="proxiedUid">int</param>
         <param name="proxiedAttributionTag">String: This value may be null.</param>
         <param name="message">String: This value may be null.</param>
-        <summary>Like noteProxyOp(String,String,int,String,String) but instead of throwing a SecurityException it returns MODE_ERRORED.</summary>
+        <summary>Like <see cref="M:Android.App.AppOpsManager.NoteProxyOp(System.String,System.String,System.Int32,System.String,System.String)" /> but instead of throwing a SecurityException it returns MODE_ERRORED.</summary>
         <returns>The mode reported for the attributed proxied access. An <see cref="F:Android.App.AppOpsManagerMode.Errored" /> result is returned rather than converted to a security exception.</returns>
         <remarks>
-          <para>Like noteProxyOp(String,String,int,String,String) but instead of throwing a SecurityException it returns MODE_ERRORED.</para>
+          <para>Like <see cref="M:Android.App.AppOpsManager.NoteProxyOp(System.String,System.String,System.Int32,System.String,System.String)" /> but instead of throwing a SecurityException it returns MODE_ERRORED.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#noteProxyOpNoThrow(java.lang.String,%20java.lang.String,%20int,%20java.lang.String,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.noteProxyOpNoThrow</code>.</a>
@@ -2696,11 +2696,11 @@
         <Parameter Name="callback" Type="Android.App.AppOpsManager+OnOpNotedCallback" />
       </Parameters>
       <Docs>
-        <param name="asyncExecutor">Executor: executor to execute OnOpNotedCallback.onAsyncNoted on, null to unset. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use Context.getMainExecutor(). Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
+        <param name="asyncExecutor">Executor: executor to execute OnOpNotedCallback.onAsyncNoted on, null to unset. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
         <param name="callback">AppOpsManager.OnOpNotedCallback: listener to set, null to unset</param>
         <summary>Set a new OnOpNotedCallback.</summary>
         <remarks>
-          <para>Set a new OnOpNotedCallback. There can only ever be one collector per process. If there currently is another callback set, this will fail. Note that if an app has multiple processes registering for this callback, the system would fan out async op noted callbacks to each of the processes, resulting in the same data being delivered multiple times to an app, which is usually undesired. To avoid this, consider listening to async ops only in one process. See setOnOpNotedCallback(Executor,OnOpNotedCallback,int) for how to do this.</para>
+          <para>Set a new OnOpNotedCallback. There can only ever be one collector per process. If there currently is another callback set, this will fail. Note that if an app has multiple processes registering for this callback, the system would fan out async op noted callbacks to each of the processes, resulting in the same data being delivered multiple times to an app, which is usually undesired. To avoid this, consider listening to async ops only in one process. See <see cref="M:Android.App.AppOpsManager.SetOnOpNotedCallback(Java.Util.Concurrent.IExecutor,Android.App.AppOpsManager.OnOpNotedCallback,Android.App.AppOpsManagerCallbackFlag)" /> for how to do this.</para>
           <para>Throws: IllegalStateException If another callback is already registered</para>
           <para>
             <format type="text/html">
@@ -2751,7 +2751,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="asyncExecutor">Executor: executor to execute OnOpNotedCallback.onAsyncNoted on, null to unset. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use Context.getMainExecutor(). Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
+        <param name="asyncExecutor">Executor: executor to execute OnOpNotedCallback.onAsyncNoted on, null to unset. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
         <param name="callback">AppOpsManager.OnOpNotedCallback: listener to set, null to unset</param>
         <param name="flags">int: additional flags to modify the callback behavior, such as OP_NOTED_CALLBACK_FLAG_IGNORE_ASYNC Value is either 0 or OP_NOTED_CALLBACK_FLAG_IGNORE_ASYNC</param>
         <summary>Set a new OnOpNotedCallback.</summary>
@@ -2808,7 +2808,7 @@
         <summary>This method was deprecated in API level 30.</summary>
         <returns>The mode reported for the operation-start request. An <see cref="F:Android.App.AppOpsManagerMode.Errored" /> result raises a security exception instead of being returned.</returns>
         <remarks>
-          <para>This method was deprecated in API level 30. use startOp(String,int,String,String,String) instead</para>
+          <para>This method was deprecated in API level 30. use <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String,System.String,System.String)" /> instead</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#startOp(java.lang.String,%20int,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.startOp</code>.</a>
@@ -2874,7 +2874,7 @@
         <summary>Report that an application has started executing a long-running operation.</summary>
         <returns>Returns MODE_ALLOWED if the operation is allowed, or MODE_IGNORED if it is not allowed and should be silently ignored (without causing the app to crash).</returns>
         <remarks>
-          <para>Report that an application has started executing a long-running operation. For more details how to determine the callingPackageName, callingAttributionTag, and message, please check the description in noteOp(String,int,String,String,String)</para>
+          <para>Report that an application has started executing a long-running operation. For more details how to determine the callingPackageName, callingAttributionTag, and message, please check the description in <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String,System.String,System.String)" /></para>
           <para>Throws: SecurityException If the app has been configured to crash on this op or the package is not in the passed in UID.</para>
           <para>
             <format type="text/html">
@@ -2926,7 +2926,7 @@
         <summary>This method was deprecated in API level 30.</summary>
         <returns>The mode reported for the operation-start request, including <see cref="F:Android.App.AppOpsManagerMode.Errored" /> without converting that result to a security exception.</returns>
         <remarks>
-          <para>This method was deprecated in API level 30. use startOpNoThrow(String,int,String,String,String) instead</para>
+          <para>This method was deprecated in API level 30. use <see cref="M:Android.App.AppOpsManager.StartOpNoThrow(System.String,System.Int32,System.String,System.String,System.String)" /> instead</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#startOpNoThrow(java.lang.String,%20int,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.startOpNoThrow</code>.</a>
@@ -2992,10 +2992,10 @@
         <param name="packageName">String: This value cannot be null.</param>
         <param name="attributionTag">String: This value may be null.</param>
         <param name="message">String: This value may be null.</param>
-        <summary>Like startOp(String,int,String,String,String) but instead of throwing a SecurityException it returns MODE_ERRORED.</summary>
+        <summary>Like <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String,System.String,System.String)" /> but instead of throwing a SecurityException it returns MODE_ERRORED.</summary>
         <returns>The mode reported for the attributed operation-start request. An <see cref="F:Android.App.AppOpsManagerMode.Errored" /> result is returned rather than converted to a security exception.</returns>
         <remarks>
-          <para>Like startOp(String,int,String,String,String) but instead of throwing a SecurityException it returns MODE_ERRORED.</para>
+          <para>Like <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String,System.String,System.String)" /> but instead of throwing a SecurityException it returns MODE_ERRORED.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#startOpNoThrow(java.lang.String,%20int,%20java.lang.String,%20java.lang.String,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.startOpNoThrow</code>.</a>
@@ -3119,10 +3119,10 @@
         <param name="proxiedPackageName">String: This value cannot be null.</param>
         <param name="proxiedAttributionTag">String: This value may be null.</param>
         <param name="message">String: This value may be null.</param>
-        <summary>Like startProxyOp(String,int,String,String,String) but instead of throwing a SecurityException it returns MODE_ERRORED.</summary>
+        <summary>Like <see cref="M:Android.App.AppOpsManager.StartProxyOp(System.String,System.Int32,System.String,System.String,System.String)" /> but instead of throwing a SecurityException it returns MODE_ERRORED.</summary>
         <returns>The integer mode reported for the proxy-start request. <c>MODE_ERRORED</c> is returned rather than converted to a permission-denial exception.</returns>
         <remarks>
-          <para>Like startProxyOp(String,int,String,String,String) but instead of throwing a SecurityException it returns MODE_ERRORED.</para>
+          <para>Like <see cref="M:Android.App.AppOpsManager.StartProxyOp(System.String,System.Int32,System.String,System.String,System.String)" /> but instead of throwing a SecurityException it returns MODE_ERRORED.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#startProxyOpNoThrow(java.lang.String,%20int,%20java.lang.String,%20java.lang.String,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.startProxyOpNoThrow</code>.</a>
@@ -3162,7 +3162,7 @@
       </Parameters>
       <Docs>
         <param name="ops">String: The operations to watch. This value cannot be null.</param>
-        <param name="executor">Executor: Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use Context.getMainExecutor(). Otherwise, provide an Executor that dispatches to an appropriate thread. This value cannot be null.</param>
+        <param name="executor">Executor: Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread. This value cannot be null.</param>
         <param name="callback">AppOpsManager.OnOpActiveChangedListener: Where to report changes. This value cannot be null.</param>
         <summary>Start watching for changes to the active state of app-ops.</summary>
         <remarks>
@@ -3347,9 +3347,9 @@
       </Parameters>
       <Docs>
         <param name="callback">AppOpsManager.OnOpChangedListener: This value cannot be null.</param>
-        <summary>Stop monitoring that was previously started with startWatchingMode(String, String, OnOpChangedListener).</summary>
+        <summary>Stop monitoring that was previously started with <see cref="M:Android.App.AppOpsManager.StartWatchingMode(System.String,System.String,Android.App.AppOpsManager.IOnOpChangedListener)" />.</summary>
         <remarks>
-          <para>Stop monitoring that was previously started with startWatchingMode(String, String, OnOpChangedListener). All monitoring associated with this callback will be removed.</para>
+          <para>Stop monitoring that was previously started with <see cref="M:Android.App.AppOpsManager.StartWatchingMode(System.String,System.String,Android.App.AppOpsManager.IOnOpChangedListener)" />. All monitoring associated with this callback will be removed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#stopWatchingMode(android.app.AppOpsManager.OnOpChangedListener)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.stopWatchingMode</code>.</a>
@@ -3466,8 +3466,8 @@
         <summary>This method was deprecated in API level 36.</summary>
         <returns>Returns MODE_ALLOWED if the operation is allowed, or MODE_IGNORED if it is not allowed and should be silently ignored (without causing the app to crash).</returns>
         <remarks>
-          <para>This method was deprecated in API level 36. Use checkOp(String,int,String)</para>
-          <para>Check whether an application might be able to perform an operation. For platform versions before Build.VERSION_CODES.BAKLAVA, this is not a security check; you must use noteOp(String,int,String,String,String) or startOp(String,int,String,String,String) for your actual security checks. This function can just be used for a quick check to see if an operation has been disabled for the application, as an early reject of some work. For platform versions equal to or after Build.VERSION_CODES.BAKLAVA, this is no longer an unsafe check, and it does the same security check as noteOp(String,int,String,String,String) and startOp(String,int,String,String,String). However, it's preferred to use checkOp(String,int,String), since the word "unsafe" in the name of this API is no longer accurate. This API does not modify the time stamp or other data about the operation.</para>
+          <para>This method was deprecated in API level 36. Use <see cref="M:Android.App.AppOpsManager.CheckOp(System.String,System.Int32,System.String)" /></para>
+          <para>Check whether an application might be able to perform an operation. For platform versions before Build.VERSION_CODES.BAKLAVA, this is not a security check; you must use <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String,System.String,System.String)" /> or <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String,System.String,System.String)" /> for your actual security checks. This function can just be used for a quick check to see if an operation has been disabled for the application, as an early reject of some work. For platform versions equal to or after Build.VERSION_CODES.BAKLAVA, this is no longer an unsafe check, and it does the same security check as <see cref="M:Android.App.AppOpsManager.NoteOp(System.String,System.Int32,System.String,System.String,System.String)" /> and <see cref="M:Android.App.AppOpsManager.StartOp(System.String,System.Int32,System.String,System.String,System.String)" />. However, it's preferred to use <see cref="M:Android.App.AppOpsManager.CheckOp(System.String,System.Int32,System.String)" />, since the word "unsafe" in the name of this API is no longer accurate. This API does not modify the time stamp or other data about the operation.</para>
           <para>Throws: SecurityException If the app has been configured to crash on this op.</para>
           <para>
             <format type="text/html">
@@ -3523,8 +3523,8 @@
         <summary>This method was deprecated in API level 36.</summary>
         <returns>The mode reported by the operation check for the UID and package. <see cref="F:Android.App.AppOpsManagerMode.Errored" /> is returned rather than converted to a permission-denial exception.</returns>
         <remarks>
-          <para>This method was deprecated in API level 36. Use checkOpNoThrow(String,int,String)</para>
-          <para>Like unsafeCheckOp(String,int,String) but instead of throwing a SecurityException it returns MODE_ERRORED.</para>
+          <para>This method was deprecated in API level 36. Use <see cref="M:Android.App.AppOpsManager.CheckOpNoThrow(System.String,System.Int32,System.String)" /></para>
+          <para>Like <see cref="M:Android.App.AppOpsManager.UnsafeCheckOp(System.String,System.Int32,System.String)" /> but instead of throwing a SecurityException it returns MODE_ERRORED.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#unsafeCheckOpNoThrow(java.lang.String,%20int,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.unsafeCheckOpNoThrow</code>.</a>
@@ -3579,8 +3579,8 @@
         <summary>This method was deprecated in API level 36.</summary>
         <returns>The raw operation mode, retaining <see cref="F:Android.App.AppOpsManagerMode.Foreground" /> rather than resolving it for the current process state. An error mode is returned rather than converted to a permission-denial exception.</returns>
         <remarks>
-          <para>This method was deprecated in API level 36. Use checkOpRawNoThrow(String,int,String,String) instead</para>
-          <para>Like checkOp(String, int, String) but returns the raw mode associated with the op. Does not throw a security exception, does not translate MODE_FOREGROUND.</para>
+          <para>This method was deprecated in API level 36. Use <see cref="M:Android.App.AppOpsManager.CheckOpRawNoThrow(System.String,System.Int32,System.String,System.String)" /> instead</para>
+          <para>Like <see cref="M:Android.App.AppOpsManager.CheckOp(System.String,System.Int32,System.String)" /> but returns the raw mode associated with the op. Does not throw a security exception, does not translate MODE_FOREGROUND.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#unsafeCheckOpRaw(java.lang.String,%20int,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.unsafeCheckOpRaw</code>.</a>
@@ -3635,8 +3635,8 @@
         <summary>This method was deprecated in API level 36.</summary>
         <returns>The raw operation mode before foreground-state conversion, including <see cref="F:Android.App.AppOpsManagerMode.Errored" /> without converting that result to a security exception.</returns>
         <remarks>
-          <para>This method was deprecated in API level 36. Use checkOpRawNoThrow(String,int,String,String) instead</para>
-          <para>Like checkOp(String, int, String) but returns the raw mode associated with the op. Does not throw a security exception, does not translate MODE_FOREGROUND.</para>
+          <para>This method was deprecated in API level 36. Use <see cref="M:Android.App.AppOpsManager.CheckOpRawNoThrow(System.String,System.Int32,System.String,System.String)" /> instead</para>
+          <para>Like <see cref="M:Android.App.AppOpsManager.CheckOp(System.String,System.Int32,System.String)" /> but returns the raw mode associated with the op. Does not throw a security exception, does not translate MODE_FOREGROUND.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#unsafeCheckOpRawNoThrow(java.lang.String,%20int,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.unsafeCheckOpRawNoThrow</code>.</a>
@@ -3675,10 +3675,10 @@
       </ReturnValue>
       <MemberValue>1</MemberValue>
       <Docs>
-        <summary>Flag for <c>#startWatchingMode(String, String, int, OnOpChangedListener)</c>:
+        <summary>Flag for <see cref="M:Android.App.AppOpsManager.StartWatchingMode(System.String,System.String,Android.App.WatchForeground,Android.App.AppOpsManager.IOnOpChangedListener)" />:
             Also get reports if the foreground state of an op's uid changes.</summary>
         <remarks>
-          <para>Flag for startWatchingMode(String,String,int,OnOpChangedListener): Also get reports if the foreground state of an op's uid changes. This only works when watching a particular op, not when watching a package.</para>
+          <para>Flag for <see cref="M:Android.App.AppOpsManager.StartWatchingMode(System.String,System.String,Android.App.WatchForeground,Android.App.AppOpsManager.IOnOpChangedListener)" />: Also get reports if the foreground state of an op's uid changes. This only works when watching a particular op, not when watching a package.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/AppOpsManager#WATCH_FOREGROUND_CHANGES" title="Reference documentation">Android reference for <code>android.app.AppOpsManager.WATCH_FOREGROUND_CHANGES</code>.</a>
