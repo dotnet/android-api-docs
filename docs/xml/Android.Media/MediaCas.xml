@@ -54,10 +54,10 @@
             installed on the device.</para>
       <para>The app is responsible for constructing a MediaCas object for the CA system it
             intends to use. The app can query if a certain CA system is supported using static
-            method <c>#isSystemIdSupported</c>. It can also obtain the entire list of supported
-            CA systems using static method <c>#enumeratePlugins</c>.</para>
+            method <see cref="M:Android.Media.MediaCas.IsSystemIdSupported(System.Int32)" />. It can also obtain the entire list of supported
+            CA systems using static method <see cref="M:Android.Media.MediaCas.EnumeratePlugins" />.</para>
       <para>Once the MediaCas object is constructed, the app should properly provision it by
-            using method <c>#provision</c> and/or <c>#processEmm</c>. The EMMs (Entitlement
+            using method <see cref="M:Android.Media.MediaCas.Provision(System.String)" /> and/or <c>#processEmm</c>. The EMMs (Entitlement
             management messages) can be distributed out-of-band, or in-band with the stream.</para>
       <para>To descramble elementary streams, the app first calls <c>#openSession</c> to
             generate a <c>Session</c> object that will uniquely identify a session. A session
@@ -65,7 +65,7 @@
             (Entitlement control messages) are sent to the session via method
             <c>Session#processEcm</c>.</para>
       <para>The app next constructs a MediaDescrambler object, and initializes it with the
-            session using <c>MediaDescrambler#setMediaCasSession</c>. This ties the
+            session using <see cref="M:Android.Media.MediaDescrambler.SetMediaCasSession(Android.Media.MediaCas.Session)" />. This ties the
             descrambler to the session, and the descrambler can then be used to descramble
             content secured with the session's key, either during extraction, or during decoding
             with <c>android.media.MediaCodec</c>.</para>
@@ -75,23 +75,23 @@
             information necessary for the downstream pipeline to process the sample (if the
             session's license requires secure decoders).</para>
       <para>If the session requires a secure decoder, a MediaDescrambler needs to be provided to
-            MediaCodec to descramble samples queued by <c>MediaCodec#queueSecureInputBuffer</c>
+            MediaCodec to descramble samples queued by <see cref="M:Android.Media.MediaCodec.QueueSecureInputBuffer(System.Int32,System.Int32,Android.Media.MediaCodec.CryptoInfo,System.Int64,Android.Media.MediaCodecBufferFlags)" />
             into protected buffers. The app should use <c>MediaCodec#configure(MediaFormat,
-            android.view.Surface, int, MediaDescrambler)</c> instead of the normal <c>MediaCodec#configure(MediaFormat, android.view.Surface, MediaCrypto, int)</c> method
+            android.view.Surface, int, MediaDescrambler)</c> instead of the normal <see cref="M:Android.Media.MediaCodec.Configure(Android.Media.MediaFormat,Android.Views.Surface,Android.Media.MediaCrypto,Android.Media.MediaCodecConfigFlags)" /> method
             to configure MediaCodec.</para>
       <para><b>Using Android's MediaExtractor</b></para>
       <para>If the app uses <c>MediaExtractor</c>, it can delegate the CAS session
-            management to MediaExtractor by calling <c>MediaExtractor#setMediaCas</c>.
+            management to MediaExtractor by calling <see cref="M:Android.Media.MediaExtractor.SetMediaCas(Android.Media.MediaCas)" />.
             MediaExtractor will take over and call <c>#openSession</c>, <c>#processEmm</c>
             and/or <c>Session#processEcm</c>, etc.. if necessary.</para>
       <para>When using <c>MediaExtractor</c>, the app would still need a MediaDescrambler
             to use with <c>MediaCodec</c> if the licensing requires a secure decoder. The
             session associated with the descrambler of a track can be retrieved by calling
-            <c>MediaExtractor#getCasInfo</c>, and used to initialize a MediaDescrambler
+            <see cref="M:Android.Media.MediaExtractor.GetCasInfo(System.Int32)" />, and used to initialize a MediaDescrambler
             object for MediaCodec.</para>
       <para><b>Listeners</b></para>
       <para>The app may register a listener to receive events from the CA system using
-            method <c>#setEventListener</c>. The exact format of the event is scheme-specific
+            method <see cref="M:Android.Media.MediaCas.SetEventListener(Android.Media.MediaCas.IEventListener,Android.OS.Handler)" />. The exact format of the event is scheme-specific
             and is not specified by this API.</para>
       <para>
         <format type="text/html">
@@ -191,7 +191,7 @@
         <param name="context">the context of the caller.</param>
         <param name="casSystemId">The system id of the CA system.</param>
         <param name="tvInputServiceSessionId">The Id of the session opened in TV Input Service (TIS)
-                   <c>android.media.tv.TvInputService#onCreateSession(String, String)</c></param>
+                   <see cref="M:Android.Media.TV.TvInputService.OnCreateSession(System.String,System.String)" /></param>
         <param name="priorityHint">priority hint from the use case type for new created CAS system.</param>
         <summary>Instantiate a CA system of the specified system id.</summary>
         <remarks>
@@ -258,7 +258,7 @@
       <Docs>
         <param name="context">the context of the caller. This value cannot be null.</param>
         <param name="casSystemId">The system id of the CA system.</param>
-        <param name="tvInputServiceSessionId">The Id of the session opened in TV Input Service (TIS) android.media.tv.TvInputService.onCreateSession(String,String) This value may be null.</param>
+        <param name="tvInputServiceSessionId">The Id of the session opened in TV Input Service (TIS) <see cref="M:Android.Media.TV.TvInputService.OnCreateSession(System.String,System.String)" /> This value may be null.</param>
         <param name="priorityHint">priority hint from the use case type for new created CAS system. Value is one of the following: TvInputService.PRIORITY_HINT_USE_CASE_TYPE_BACKGROUND TvInputService.PRIORITY_HINT_USE_CASE_TYPE_SCAN TvInputService.PRIORITY_HINT_USE_CASE_TYPE_PLAYBACK TvInputService.PRIORITY_HINT_USE_CASE_TYPE_LIVE TvInputService.PRIORITY_HINT_USE_CASE_TYPE_RECORD</param>
         <param name="handler">the handler whose looper the event listener will be called on. If handler is null, we'll try to use current thread's looper, or the main looper. If neither are available, an internal thread will be created instead.</param>
         <param name="listener">the event listener to be set. This value may be null.</param>
@@ -688,7 +688,7 @@
         <summary>Send a received EMM packet to the CA system.</summary>
         <remarks>
           <para>Send a received EMM packet to the CA system. This is similar to
-            <c>#processEmm(byte[], int, int)</c> except that the entire byte
+            <see cref="M:Android.Media.MediaCas.ProcessEmm(System.Byte[],System.Int32,System.Int32)" /> except that the entire byte
             array is sent.</para>
           <para>
             <format type="text/html">
