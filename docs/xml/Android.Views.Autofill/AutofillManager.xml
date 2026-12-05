@@ -44,26 +44,26 @@
             the first time in an activity context, and the current user has an enabled autofill service:</para>
       <list type="bullet">
         <item>
-          <description><c>#notifyViewEntered(View)</c></description>
+          <description><see cref="M:Android.Views.Autofill.AutofillManager.NotifyViewEntered(Android.Views.View)" /></description>
         </item>
         <item>
-          <description><c>#notifyViewEntered(View, int, Rect)</c></description>
+          <description><see cref="M:Android.Views.Autofill.AutofillManager.NotifyViewEntered(Android.Views.View,System.Int32,Android.Graphics.Rect)" /></description>
         </item>
         <item>
-          <description><c>#requestAutofill(View)</c></description>
+          <description><see cref="M:Android.Views.Autofill.AutofillManager.RequestAutofill(Android.Views.View)" /></description>
         </item>
       </list>
       <para>Typically, the context is automatically created when the first view of the activity is
             focused because <c>View.onFocusChanged()</c> indirectly calls
-            <c>#notifyViewEntered(View)</c>. App developers can call <c>#requestAutofill(View)</c> to
+            <see cref="M:Android.Views.Autofill.AutofillManager.NotifyViewEntered(Android.Views.View)" />. App developers can call <see cref="M:Android.Views.Autofill.AutofillManager.RequestAutofill(Android.Views.View)" /> to
             explicitly create it (for example, a custom view developer could offer a contextual menu action
             in a text-field view to let users manually request autofill).</para>
       <para>After the context is created, the Android System creates a <c>android.view.ViewStructure</c>
             that represents the view hierarchy by calling
-            <c>View#dispatchProvideAutofillStructure(android.view.ViewStructure, int)</c> in the root views
+            <see cref="M:Android.Views.View.DispatchProvideAutofillStructure(Android.Views.ViewStructure,Android.Views.AutofillFlags)" /> in the root views
             of all application windows. By default, <c>dispatchProvideAutofillStructure()</c> results in
-            subsequent calls to <c>View#onProvideAutofillStructure(android.view.ViewStructure, int)</c> and
-            <c>View#onProvideAutofillVirtualStructure(android.view.ViewStructure, int)</c> for each view in
+            subsequent calls to <see cref="M:Android.Views.View.OnProvideAutofillStructure(Android.Views.ViewStructure,Android.Views.AutofillFlags)" /> and
+            <see cref="M:Android.Views.View.OnProvideAutofillVirtualStructure(Android.Views.ViewStructure,Android.Views.AutofillFlags)" /> for each view in
             the hierarchy.</para>
       <para>The resulting <c>android.view.ViewStructure</c> is then passed to the autofill service, which
             parses it looking for views that can be autofilled. If the service finds such views, it returns
@@ -79,18 +79,18 @@
       <para>When the service returns datasets, the Android System displays an autofill dataset picker
             UI associated with the view, when the view is focused on and is part of a dataset.
             The application can be notified when the UI is shown by registering an
-            <c>AutofillCallback</c> through <c>#registerCallback(AutofillCallback)</c>. When the user
+            <c>AutofillCallback</c> through <see cref="M:Android.Views.Autofill.AutofillManager.RegisterCallback(Android.Views.Autofill.AutofillManager.AutofillCallback)" />. When the user
             selects a dataset from the UI, all views present in the dataset are autofilled, through
-            calls to <c>View#autofill(AutofillValue)</c> or <c>View#autofill(SparseArray)</c>.</para>
+            calls to <see cref="M:Android.Views.View.Autofill(Android.Views.Autofill.AutofillValue)" /> or <see cref="M:Android.Views.View.Autofill(Android.Util.SparseArray)" />.</para>
       <para>When the service returns ids of savable views, the Android System keeps track of changes
             made to these views, so they can be used to determine if the autofill save UI is shown later.</para>
       <para>The context is then finished when one of the following occurs:</para>
       <list type="bullet">
         <item>
-          <description><c>#commit()</c> is called or all savable views are gone.</description>
+          <description><see cref="M:Android.Views.Autofill.AutofillManager.Commit" /> is called or all savable views are gone.</description>
         </item>
         <item>
-          <description><c>#cancel()</c> is called.</description>
+          <description><see cref="M:Android.Views.Autofill.AutofillManager.Cancel" /> is called.</description>
         </item>
       </list>
       <para>Finally, after the autofill context is commited (i.e., not cancelled), the Android System
@@ -242,7 +242,7 @@
             that represent the HTML elements, it should call this method if the user does not post the
             form but moves to another form in this page.</para>
           <para><b>Note:</b> This method does not need to be called on regular application lifecycle
-            methods such as <c>android.app.Activity#finish()</c>.</para>
+            methods such as <see cref="M:Android.App.Activity.Finish" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/autofill/AutofillManager#cancel()" title="Reference documentation">Java documentation for <code>android.view.autofill.AutofillManager.cancel()</code>.</a>
@@ -289,7 +289,7 @@
             that represent the HTML elements, it should call this method after the form is submitted and
             another page is rendered.</para>
           <para><b>Note:</b> This method does not need to be called on regular application lifecycle
-            methods such as <c>android.app.Activity#finish()</c>.</para>
+            methods such as <see cref="M:Android.App.Activity.Finish" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/autofill/AutofillManager#commit()" title="Reference documentation">Java documentation for <code>android.view.autofill.AutofillManager.commit()</code>.</a>
@@ -517,23 +517,23 @@
         <remarks>
           <para>Intent extra: The optional boolean extra field provided by the
             <c>android.service.autofill.AutofillService</c> accompanying the <c>android.service.autofill.Dataset</c> result of an authentication operation.</para>
-          <para>Before <c>android.os.Build.VERSION_CODES#R</c>, if the authentication result is a
+          <para>Before <see cref="F:Android.OS.BuildVersionCodes.R" />, if the authentication result is a
             <c>android.service.autofill.Dataset</c>, it'll be used to autofill the fields, and also
             replace the existing dataset in the cached <c>android.service.autofill.FillResponse</c>.
             That means if the user clears the field values, the autofill suggestion will show up again
             with the new authenticated Dataset.</para>
-          <para>In <c>android.os.Build.VERSION_CODES#R</c>, we added an exception to this behavior
+          <para>In <see cref="F:Android.OS.BuildVersionCodes.R" />, we added an exception to this behavior
             that if the Dataset being authenticated is a pinned dataset (see
-            <c>android.service.autofill.InlinePresentation#isPinned()</c>), the old Dataset will not be
+            <see cref="P:Android.Service.Autofill.InlinePresentation.IsPinned" />), the old Dataset will not be
             replaced.</para>
-          <para>In <c>android.os.Build.VERSION_CODES#S</c>, we added this boolean extra field to
+          <para>In <see cref="F:Android.OS.BuildVersionCodes.S" />, we added this boolean extra field to
             allow the <c>android.service.autofill.AutofillService</c> to explicitly specify whether
             the returned authenticated Dataset is ephemeral. An ephemeral Dataset will be used to
             autofill once and then thrown away. Therefore, when the boolean extra is set to true, the
             returned Dataset will not replace the old dataset from the existing
             <c>android.service.autofill.FillResponse</c>. When it's set to false, it will. When it's not
             set, the old dataset will be replaced, unless it is a pinned inline suggestion, which is
-            consistent with the behavior in <c>android.os.Build.VERSION_CODES#R</c>.</para>
+            consistent with the behavior in <see cref="F:Android.OS.BuildVersionCodes.R" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/autofill/AutofillManager#EXTRA_AUTHENTICATION_RESULT_EPHEMERAL_DATASET" title="Reference documentation">Java documentation for <code>android.view.autofill.AutofillManager.EXTRA_AUTHENTICATION_RESULT_EPHEMERAL_DATASET</code>.</a>
@@ -576,15 +576,15 @@
         <remarks>
           <para>Intent extra: The optional extras provided by the
             <c>android.service.autofill.AutofillService</c>.</para>
-          <para>For example, when the service responds to a <c>android.service.autofill.FillCallback#onSuccess(android.service.autofill.FillResponse)</c> with
+          <para>For example, when the service responds to a <see cref="M:Android.Service.Autofill.FillCallback.OnSuccess(Android.Service.Autofill.FillResponse)" /> with
             a <c>FillResponse</c> that requires authentication, the Intent that launches the
             service authentication will contain the Bundle set by
-            <c>android.service.autofill.FillResponse.Builder#setClientState(Bundle)</c> on this extra.</para>
-          <para>On Android <c>android.os.Build.VERSION_CODES#P</c> and higher, the autofill service
+            <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetClientState(Android.OS.Bundle)" /> on this extra.</para>
+          <para>On Android <see cref="F:Android.OS.BuildVersionCodes.P" /> and higher, the autofill service
             can also add this bundle to the <c>Intent</c> set as the
             <c>android.app.Activity#setResult(int, Intent) result</c> for an authentication request,
             so the bundle can be recovered later on
-            <c>android.service.autofill.SaveRequest#getClientState()</c>.</para>
+            <see cref="P:Android.Service.Autofill.SaveRequest.ClientState" />.</para>
           <para>Type: <c>android.os.Bundle</c></para>
           <para>
             <format type="text/html">
@@ -771,7 +771,7 @@
         <remarks>
           <para>Checks whether autofill is enabled for the current user.</para>
           <para>Typically used to determine whether the option to explicitly request autofill should
-            be offered - see <c>#requestAutofill(View)</c>.</para>
+            be offered - see <see cref="M:Android.Views.Autofill.AutofillManager.RequestAutofill(Android.Views.View)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/autofill/AutofillManager#isEnabled()" title="Reference documentation">Java documentation for <code>android.view.autofill.AutofillManager.isEnabled()</code>.</a>
@@ -903,7 +903,7 @@
         <remarks>
           <para>Gets the next unique autofill ID for the activity context.</para>
           <para>Typically used to manage views whose content is recycled - see
-            <c>View#setAutofillId(AutofillId)</c> for more info.</para>
+            <see cref="P:Android.Views.View.AutofillId" /> for more info.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/autofill/AutofillManager#getNextAutofillId()" title="Reference documentation">Java documentation for <code>android.view.autofill.AutofillManager.getNextAutofillId()</code>.</a>
@@ -1531,7 +1531,7 @@
         <remarks>
           <para>Explicitly requests a new autofill context.</para>
           <para>Normally, the autofill context is automatically started if necessary when
-            <c>#notifyViewEntered(View)</c> is called, but this method should be used in the
+            <see cref="M:Android.Views.Autofill.AutofillManager.NotifyViewEntered(Android.Views.View)" /> is called, but this method should be used in the
             cases where it must be explicitly started. For example, when the view offers an AUTOFILL
             option on its contextual overflow menu, and the user selects it.</para>
           <para>
@@ -1583,7 +1583,7 @@
         <remarks>
           <para>Explicitly requests a new autofill context for virtual views.</para>
           <para>Normally, the autofill context is automatically started if necessary when
-            <c>#notifyViewEntered(View, int, Rect)</c> is called, but this method should be used in the
+            <see cref="M:Android.Views.Autofill.AutofillManager.NotifyViewEntered(Android.Views.View,System.Int32,Android.Graphics.Rect)" /> is called, but this method should be used in the
             cases where it must be explicitly started. For example, when the virtual view offers an
             AUTOFILL option on its contextual overflow menu, and the user selects it.</para>
           <para>The virtual view boundaries must be absolute screen coordinates. For example, if the
@@ -1962,7 +1962,7 @@
       <Docs>
         <summary>Gets the id of the <c>UserData</c> used for
             field classification.</summary>
-        <value>id of the <c>UserData</c> previously set by <c>#setUserData(UserData)</c>
+        <value>id of the <c>UserData</c> previously set by <see cref="P:Android.Views.Autofill.AutofillManager.UserData" />
             or <c>null</c> if it was reset or if the caller currently does not have an enabled autofill
             service for the user.</value>
         <remarks>

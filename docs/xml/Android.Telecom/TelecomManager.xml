@@ -130,17 +130,17 @@
             PhoneAccountHandle, int, Bundle)</c>, and the other device is considered the <i>receiving</i>
             device.</para>
           <para>For a full discussion of the handover process and the APIs involved, see
-            <c>android.telecom.Call#handoverTo(PhoneAccountHandle, int, Bundle)</c>.</para>
+            <see cref="M:Android.Telecom.Call.HandoverTo(Android.Telecom.PhoneAccountHandle,Android.Telecom.VideoProfileState,Android.OS.Bundle)" />.</para>
           <para>This method is called from the <i>receiving</i> side of a handover to indicate a desire to
             accept the handover of an ongoing call to another <c>ConnectionService</c> identified by
             <c>PhoneAccountHandle</c> destAcct. For managed <c>ConnectionService</c>s, the specified
-            <c>PhoneAccountHandle</c> must have been registered with <c>#registerPhoneAccount</c> and
+            <c>PhoneAccountHandle</c> must have been registered with <see cref="M:Android.Telecom.TelecomManager.RegisterPhoneAccount(Android.Telecom.PhoneAccount)" /> and
             the user must have enabled the corresponding <c>PhoneAccount</c>.  This can be checked using
-            <c>#getPhoneAccount</c>. Self-managed <c>ConnectionService</c>s must have
+            <see cref="M:Android.Telecom.TelecomManager.GetPhoneAccount(Android.Telecom.PhoneAccountHandle)" />. Self-managed <c>ConnectionService</c>s must have
             <c>android.Manifest.permission#MANAGE_OWN_CALLS</c> to handover a call to it.</para>
           <para>Once invoked, this method will cause the system to bind to the <c>ConnectionService</c>
             associated with the <c>PhoneAccountHandle</c> destAcct and call
-            (See <c>ConnectionService#onCreateIncomingHandoverConnection</c>).</para>
+            (See <see cref="M:Android.Telecom.ConnectionService.OnCreateIncomingHandoverConnection(Android.Telecom.PhoneAccountHandle,Android.Telecom.ConnectionRequest)" />).</para>
           <para>For a managed <c>ConnectionService</c>, a <c>SecurityException</c> will be thrown if either
             the <c>PhoneAccountHandle</c> destAcct does not correspond to a registered
             <c>PhoneAccount</c> or the associated <c>PhoneAccount</c> is not currently enabled by the
@@ -195,7 +195,7 @@
 
             If the incoming call is a video call, the call will be answered with the same video state as
             the incoming call requests.  This means, for example, that an incoming call requesting
-            <c>VideoProfile#STATE_BIDIRECTIONAL</c> will be answered, accepting that state.
+            <see cref="F:Android.Telecom.VideoProfileState.Bidirectional" /> will be answered, accepting that state.
 
             If the ringing incoming call is self-managed, this method will only accept the call if the
             caller of this method is privileged (i.e. system, shell, or root) or system UI.</para>
@@ -338,11 +338,11 @@
       <Docs>
         <summary>Activity action: Shows a dialog asking the user whether or not they want to replace the
             current default Dialer with the one specified in
-            <c>#EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME</c>.</summary>
+            <see cref="F:Android.Telecom.TelecomManager.ExtraChangeDefaultDialerPackageName" />.</summary>
         <remarks>
           <para>Activity action: Shows a dialog asking the user whether or not they want to replace the
             current default Dialer with the one specified in
-            <c>#EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME</c>.
+            <see cref="F:Android.Telecom.TelecomManager.ExtraChangeDefaultDialerPackageName" />.
 
             Usage example:</para>
           <code lang="text/java">Intent intent = new Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER);
@@ -351,8 +351,8 @@
             startActivity(intent);
             </code>
           <para>This is no longer supported since Q, please use
-            <c>android.app.role.RoleManager#createRequestRoleIntent(String)</c> with
-            <c>android.app.role.RoleManager#ROLE_DIALER</c> instead.</para>
+            <see cref="M:Android.App.Roles.RoleManager.CreateRequestRoleIntent(System.String)" /> with
+            <see cref="F:Android.App.Roles.RoleManager.RoleDialer" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/TelecomManager#ACTION_CHANGE_DEFAULT_DIALER" title="Reference documentation">Java documentation for <code>android.telecom.TelecomManager.ACTION_CHANGE_DEFAULT_DIALER</code>.</a>
@@ -475,7 +475,7 @@
           <para>A user can access the list of enabled <c>android.telecom.PhoneAccount</c>s through the Phone
             app's settings menu. For each entry, the settings app will add a click action. When
             triggered, the click-action will start this intent along with the extra
-            <c>#EXTRA_PHONE_ACCOUNT_HANDLE</c> to indicate the <c>PhoneAccount</c> to configure. If the
+            <see cref="F:Android.Telecom.TelecomManager.ExtraPhoneAccountHandle" /> to indicate the <c>PhoneAccount</c> to configure. If the
             <c>PhoneAccount</c> package does not register an <c>android.app.Activity</c> for this
             intent, then it will not be sent.</para>
           <para>
@@ -520,8 +520,8 @@
           <para>Broadcast intent action indicating that the current default call screening app has changed.</para>
           <para>Note: This intent is NEVER actually broadcast and will be deprecated in the future.</para>
           <para>An app that want to know if it holds the
-            <c>android.app.role.RoleManager#ROLE_CALL_SCREENING</c> role can use
-            <c>android.app.role.RoleManager#isRoleHeld(String)</c> to confirm if it holds the role or
+            <see cref="F:Android.App.Roles.RoleManager.RoleCallScreening" /> role can use
+            <see cref="M:Android.App.Roles.RoleManager.IsRoleHeld(System.String)" /> to confirm if it holds the role or
             not.</para>
           <para>
             <format type="text/html">
@@ -563,7 +563,7 @@
         <summary>Broadcast intent action indicating that the current default dialer has changed.</summary>
         <remarks>
           <para>Broadcast intent action indicating that the current default dialer has changed.
-            The string extra <c>#EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME</c> will contain the
+            The string extra <see cref="F:Android.Telecom.TelecomManager.ExtraChangeDefaultDialerPackageName" /> will contain the
             name of the package that the default dialer was changed to.</para>
           <para>
             <format type="text/html">
@@ -613,10 +613,10 @@
             (see <c>android.telecom.ConnectionService</c>). Telecom reads the Intent extras to find
             and bind to the appropriate <c>android.telecom.ConnectionService</c> which Telecom will
             ultimately use to control and get information about the call.</para>
-          <para>Input: get*Extra field <c>#EXTRA_PHONE_ACCOUNT_HANDLE</c> contains the component name of the
+          <para>Input: get*Extra field <see cref="F:Android.Telecom.TelecomManager.ExtraPhoneAccountHandle" /> contains the component name of the
             <c>android.telecom.ConnectionService</c> that Telecom should bind to. Telecom will then
             ask the connection service for more information about the call prior to showing any UI.</para>
-          <para>This member is deprecated. Use <c>#addNewIncomingCall</c> instead.</para>
+          <para>This member is deprecated. Use <see cref="M:Android.Telecom.TelecomManager.AddNewIncomingCall(Android.Telecom.PhoneAccountHandle,Android.OS.Bundle)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/TelecomManager#ACTION_INCOMING_CALL" title="Reference documentation">Java documentation for <code>android.telecom.TelecomManager.ACTION_INCOMING_CALL</code>.</a>
@@ -661,9 +661,9 @@
           <para>
             <c>android.content.Intent</c> action used indicate that a new phone account was just
             registered.</para>
-          <para>The Intent <c>Intent#getExtras() extras</c> will contain <c>#EXTRA_PHONE_ACCOUNT_HANDLE</c>
+          <para>The Intent <c>Intent#getExtras() extras</c> will contain <see cref="F:Android.Telecom.TelecomManager.ExtraPhoneAccountHandle" />
             to indicate which <c>PhoneAccount</c> was registered.</para>
-          <para>Will only be sent to the default dialer app (see <c>#getDefaultDialerPackage()</c>).</para>
+          <para>Will only be sent to the default dialer app (see <see cref="P:Android.Telecom.TelecomManager.DefaultDialerPackage" />).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/TelecomManager#ACTION_PHONE_ACCOUNT_REGISTERED" title="Reference documentation">Java documentation for <code>android.telecom.TelecomManager.ACTION_PHONE_ACCOUNT_REGISTERED</code>.</a>
@@ -708,9 +708,9 @@
           <para>
             <c>android.content.Intent</c> action used indicate that a phone account was just
             unregistered.</para>
-          <para>The Intent <c>Intent#getExtras() extras</c> will contain <c>#EXTRA_PHONE_ACCOUNT_HANDLE</c>
+          <para>The Intent <c>Intent#getExtras() extras</c> will contain <see cref="F:Android.Telecom.TelecomManager.ExtraPhoneAccountHandle" />
             to indicate which <c>PhoneAccount</c> was unregistered.</para>
-          <para>Will only be sent to the default dialer app (see <c>#getDefaultDialerPackage()</c>).</para>
+          <para>Will only be sent to the default dialer app (see <see cref="P:Android.Telecom.TelecomManager.DefaultDialerPackage" />).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/TelecomManager#ACTION_PHONE_ACCOUNT_UNREGISTERED" title="Reference documentation">Java documentation for <code>android.telecom.TelecomManager.ACTION_PHONE_ACCOUNT_UNREGISTERED</code>.</a>
@@ -750,20 +750,20 @@
       <Docs>
         <summary>Start an activity indicating that the completion of an outgoing call or an incoming call
             which was not blocked by the <c>CallScreeningService</c>, and which was NOT terminated
-            while the call was in <c>Call#STATE_AUDIO_PROCESSING</c>.</summary>
+            while the call was in <see cref="F:Android.Telecom.CallState.AudioProcessing" />.</summary>
         <remarks>
           <para>Start an activity indicating that the completion of an outgoing call or an incoming call
             which was not blocked by the <c>CallScreeningService</c>, and which was NOT terminated
-            while the call was in <c>Call#STATE_AUDIO_PROCESSING</c>.
+            while the call was in <see cref="F:Android.Telecom.CallState.AudioProcessing" />.
 
-            The <c>Uri</c> extra <c>#EXTRA_HANDLE</c> will contain the uri handle(phone number) for the
+            The <c>Uri</c> extra <see cref="F:Android.Telecom.TelecomManager.ExtraHandle" /> will contain the uri handle(phone number) for the
             call which completed.
 
-            The integer extra <c>#EXTRA_DISCONNECT_CAUSE</c> will indicate the reason for the call
-            disconnection. See <c>#EXTRA_DISCONNECT_CAUSE</c> for more information.
+            The integer extra <see cref="F:Android.Telecom.TelecomManager.ExtraDisconnectCause" /> will indicate the reason for the call
+            disconnection. See <see cref="F:Android.Telecom.TelecomManager.ExtraDisconnectCause" /> for more information.
 
-            The integer extra <c>#EXTRA_CALL_DURATION</c> will indicate the duration of the call. See
-            <c>#EXTRA_CALL_DURATION</c> for more information.</para>
+            The integer extra <see cref="F:Android.Telecom.TelecomManager.ExtraCallDuration" /> will indicate the duration of the call. See
+            <see cref="F:Android.Telecom.TelecomManager.ExtraCallDuration" /> for more information.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/TelecomManager#ACTION_POST_CALL" title="Reference documentation">Java documentation for <code>android.telecom.TelecomManager.ACTION_POST_CALL</code>.</a>
@@ -1035,11 +1035,11 @@
           <para />
           <para />
           <para><b>Note</b>: Only packages that register with
-            <c>PhoneAccount#CAPABILITY_SUPPORTS_TRANSACTIONAL_OPERATIONS</c>
+            <see cref="F:Android.Telecom.PhoneAccountCapability.SupportsTransactionalOperations" />
             can utilize this API. <c>PhoneAccount</c>s that set the capabilities
-            <c>PhoneAccount#CAPABILITY_SIM_SUBSCRIPTION</c>,
-            <c>PhoneAccount#CAPABILITY_CALL_PROVIDER</c>,
-            <c>PhoneAccount#CAPABILITY_CONNECTION_MANAGER</c>
+            <see cref="F:Android.Telecom.PhoneAccountCapability.SimSubscription" />,
+            <see cref="F:Android.Telecom.PhoneAccountCapability.CallProvider" />,
+            <see cref="F:Android.Telecom.PhoneAccountCapability.ConnectionManager" />
             are not supported and will cause an exception to be thrown.</para>
           <para />
           <para />
@@ -1121,36 +1121,36 @@
       </Parameters>
       <Docs>
         <param name="phoneAccount">A <c>PhoneAccountHandle</c> registered with
-                       <c>#registerPhoneAccount</c>.</param>
+                       <see cref="M:Android.Telecom.TelecomManager.RegisterPhoneAccount(Android.Telecom.PhoneAccount)" />.</param>
         <param name="extras">A bundle that will be passed through to
-                       <c>ConnectionService#onCreateIncomingConnection</c>.</param>
+                       <see cref="M:Android.Telecom.ConnectionService.OnCreateIncomingConnection(Android.Telecom.PhoneAccountHandle,Android.Telecom.ConnectionRequest)" />.</param>
         <summary>Registers a new incoming call.</summary>
         <remarks>
           <para>Registers a new incoming call. A <c>ConnectionService</c> should invoke this method when it
             has an incoming call. For managed <c>ConnectionService</c>s, the specified
-            <c>PhoneAccountHandle</c> must have been registered with <c>#registerPhoneAccount</c> and
+            <c>PhoneAccountHandle</c> must have been registered with <see cref="M:Android.Telecom.TelecomManager.RegisterPhoneAccount(Android.Telecom.PhoneAccount)" /> and
             the user must have enabled the corresponding <c>PhoneAccount</c>.  This can be checked using
-            <c>#getPhoneAccount</c>. Self-managed <c>ConnectionService</c>s must have
+            <see cref="M:Android.Telecom.TelecomManager.GetPhoneAccount(Android.Telecom.PhoneAccountHandle)" />. Self-managed <c>ConnectionService</c>s must have
             <c>android.Manifest.permission#MANAGE_OWN_CALLS</c> to add a new incoming call.</para>
           <para>Specify the address associated with the incoming call using
-            <c>#EXTRA_INCOMING_CALL_ADDRESS</c>.  If an incoming call is from an anonymous source, omit
+            <see cref="F:Android.Telecom.TelecomManager.ExtraIncomingCallAddress" />.  If an incoming call is from an anonymous source, omit
             this extra and ensure you specify a valid number presentation via
-            <c>Connection#setAddress(Uri, int)</c> on the <c>Connection</c> instance you return in
+            <see cref="M:Android.Telecom.Connection.SetAddress(Android.Net.Uri,Android.Telecom.Presentation)" /> on the <c>Connection</c> instance you return in
             your
-            <c>ConnectionService#onCreateIncomingConnection(PhoneAccountHandle, ConnectionRequest)</c>
+            <see cref="M:Android.Telecom.ConnectionService.OnCreateIncomingConnection(Android.Telecom.PhoneAccountHandle,Android.Telecom.ConnectionRequest)" />
             implementation.</para>
           <para>The incoming call you are adding is assumed to have a video state of
-            <c>VideoProfile#STATE_AUDIO_ONLY</c>, unless the extra value
-            <c>#EXTRA_INCOMING_VIDEO_STATE</c> is specified.</para>
+            <see cref="F:Android.Telecom.VideoProfileState.AudioOnly" />, unless the extra value
+            <see cref="F:Android.Telecom.TelecomManager.ExtraIncomingVideoState" /> is specified.</para>
           <para>Once invoked, this method will cause the system to bind to the <c>ConnectionService</c>
             associated with the <c>PhoneAccountHandle</c> and request additional information about the
-            call (See <c>ConnectionService#onCreateIncomingConnection</c>) before starting the incoming
+            call (See <see cref="M:Android.Telecom.ConnectionService.OnCreateIncomingConnection(Android.Telecom.PhoneAccountHandle,Android.Telecom.ConnectionRequest)" />) before starting the incoming
             call UI.</para>
           <para>For a managed <c>ConnectionService</c>, a <c>SecurityException</c> will be thrown if either
             the <c>PhoneAccountHandle</c> does not correspond to a registered <c>PhoneAccount</c> or
             the associated <c>PhoneAccount</c> is not currently enabled by the user.</para>
           <para>For a self-managed <c>ConnectionService</c>, a <c>SecurityException</c> will be thrown if
-            the <c>PhoneAccount</c> has <c>PhoneAccount#CAPABILITY_SELF_MANAGED</c> and the calling app
+            the <c>PhoneAccount</c> has <see cref="F:Android.Telecom.PhoneAccountCapability.SelfManaged" /> and the calling app
             does not have <c>android.Manifest.permission#MANAGE_OWN_CALLS</c>.</para>
           <para />
           <para><b>Note</b>: <c>android.app.Notification.CallStyle</c> notifications should be posted after
@@ -1197,26 +1197,26 @@
       </Parameters>
       <Docs>
         <param name="phoneAccount">A <c>PhoneAccountHandle</c> registered with
-                       <c>#registerPhoneAccount</c>.</param>
+                       <see cref="M:Android.Telecom.TelecomManager.RegisterPhoneAccount(Android.Telecom.PhoneAccount)" />.</param>
         <param name="extras">A bundle that will be passed through to
-                       <c>ConnectionService#onCreateIncomingConference</c>.</param>
+                       <see cref="M:Android.Telecom.ConnectionService.OnCreateIncomingConference(Android.Telecom.PhoneAccountHandle,Android.Telecom.ConnectionRequest)" />.</param>
         <summary>Registers a new incoming conference.</summary>
         <remarks>
           <para>Registers a new incoming conference. A <c>ConnectionService</c> should invoke this method
             when it has an incoming conference. An incoming <c>Conference</c> is an adhoc conference
             call initiated on another device which the user is being invited to join in. For managed
             <c>ConnectionService</c>s, the specified <c>PhoneAccountHandle</c> must have been
-            registered with <c>#registerPhoneAccount</c> and the user must have enabled the
+            registered with <see cref="M:Android.Telecom.TelecomManager.RegisterPhoneAccount(Android.Telecom.PhoneAccount)" /> and the user must have enabled the
             corresponding <c>PhoneAccount</c>.  This can be checked using
-            <c>#getPhoneAccount(PhoneAccountHandle)</c>. Self-managed <c>ConnectionService</c>s must
+            <see cref="M:Android.Telecom.TelecomManager.GetPhoneAccount(Android.Telecom.PhoneAccountHandle)" />. Self-managed <c>ConnectionService</c>s must
             have <c>android.Manifest.permission#MANAGE_OWN_CALLS</c> to add a new incoming call.</para>
           <para>The incoming conference you are adding is assumed to have a video state of
-            <c>VideoProfile#STATE_AUDIO_ONLY</c>, unless the extra value
-            <c>#EXTRA_INCOMING_VIDEO_STATE</c> is specified.</para>
+            <see cref="F:Android.Telecom.VideoProfileState.AudioOnly" />, unless the extra value
+            <see cref="F:Android.Telecom.TelecomManager.ExtraIncomingVideoState" /> is specified.</para>
           <para>Once invoked, this method will cause the system to bind to the <c>ConnectionService</c>
             associated with the <c>PhoneAccountHandle</c> and request additional information about the
             call (See
-            <c>ConnectionService#onCreateIncomingConference(PhoneAccountHandle, ConnectionRequest)</c>)
+            <see cref="M:Android.Telecom.ConnectionService.OnCreateIncomingConference(Android.Telecom.PhoneAccountHandle,Android.Telecom.ConnectionRequest)" />)
             before starting the incoming call UI.</para>
           <para>For a managed <c>ConnectionService</c>, a <c>SecurityException</c> will be thrown if either
             the <c>PhoneAccountHandle</c> does not correspond to a registered <c>PhoneAccount</c> or
@@ -1359,14 +1359,14 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Creates the <c>Intent</c> which can be used with <c>Context#startActivity(Intent)</c> to
+        <summary>Creates the <c>Intent</c> which can be used with <see cref="M:Android.Content.Context.StartActivity(Android.Content.Intent)" /> to
             launch the activity to manage blocked numbers.</summary>
         <returns>An intent targeted at the Telecom interface for managing blocked numbers.</returns>
         <remarks>
-          <para>Creates the <c>Intent</c> which can be used with <c>Context#startActivity(Intent)</c> to
+          <para>Creates the <c>Intent</c> which can be used with <see cref="M:Android.Content.Context.StartActivity(Android.Content.Intent)" /> to
             launch the activity to manage blocked numbers.</para>
           <para>The activity will display the UI to manage blocked numbers only if
-            <c>android.provider.BlockedNumberContract#canCurrentUserBlockNumbers(Context)</c> returns
+            <see cref="M:Android.Provider.BlockedNumberContract.CanCurrentUserBlockNumbers(Android.Content.Context)" /> returns
             <c>true</c> for the current user.</para>
           <para>
             <format type="text/html">
@@ -1536,10 +1536,10 @@
       </ReturnValue>
       <MemberValue>3</MemberValue>
       <Docs>
-        <summary>A integer value for <c>#EXTRA_CALL_DURATION</c>, indicates the duration of the completed
+        <summary>A integer value for <see cref="F:Android.Telecom.TelecomManager.ExtraCallDuration" />, indicates the duration of the completed
             call was &gt;= 120 seconds.</summary>
         <remarks>
-          <para>A integer value for <c>#EXTRA_CALL_DURATION</c>, indicates the duration of the completed
+          <para>A integer value for <see cref="F:Android.Telecom.TelecomManager.ExtraCallDuration" />, indicates the duration of the completed
             call was &gt;= 120 seconds.</para>
           <para>
             <format type="text/html">
@@ -1583,10 +1583,10 @@
       </ReturnValue>
       <MemberValue>2</MemberValue>
       <Docs>
-        <summary>A integer value for <c>#EXTRA_CALL_DURATION</c>, indicates the duration of the completed
+        <summary>A integer value for <see cref="F:Android.Telecom.TelecomManager.ExtraCallDuration" />, indicates the duration of the completed
             call was &gt;= 60 seconds and &lt; 120 seconds.</summary>
         <remarks>
-          <para>A integer value for <c>#EXTRA_CALL_DURATION</c>, indicates the duration of the completed
+          <para>A integer value for <see cref="F:Android.Telecom.TelecomManager.ExtraCallDuration" />, indicates the duration of the completed
             call was &gt;= 60 seconds and &lt; 120 seconds.</para>
           <para>
             <format type="text/html">
@@ -1630,10 +1630,10 @@
       </ReturnValue>
       <MemberValue>1</MemberValue>
       <Docs>
-        <summary>A integer value for <c>#EXTRA_CALL_DURATION</c>, indicates the duration of the completed
+        <summary>A integer value for <see cref="F:Android.Telecom.TelecomManager.ExtraCallDuration" />, indicates the duration of the completed
             call was &gt;= 3 seconds and &lt; 60 seconds.</summary>
         <remarks>
-          <para>A integer value for <c>#EXTRA_CALL_DURATION</c>, indicates the duration of the completed
+          <para>A integer value for <see cref="F:Android.Telecom.TelecomManager.ExtraCallDuration" />, indicates the duration of the completed
             call was &gt;= 3 seconds and &lt; 60 seconds.</para>
           <para>
             <format type="text/html">
@@ -1677,10 +1677,10 @@
       </ReturnValue>
       <MemberValue>0</MemberValue>
       <Docs>
-        <summary>A integer value for <c>#EXTRA_CALL_DURATION</c>, indicates the duration of the completed
+        <summary>A integer value for <see cref="F:Android.Telecom.TelecomManager.ExtraCallDuration" />, indicates the duration of the completed
             call was &lt; 3 seconds.</summary>
         <remarks>
-          <para>A integer value for <c>#EXTRA_CALL_DURATION</c>, indicates the duration of the completed
+          <para>A integer value for <see cref="F:Android.Telecom.TelecomManager.ExtraCallDuration" />, indicates the duration of the completed
             call was &lt; 3 seconds.</para>
           <para>
             <format type="text/html">
@@ -1788,7 +1788,7 @@
             call).</para>
           <para>
             <c>ConnectionService</c>s which interact with <c>RemoteConnection</c>s should only populate
-            this if the <c>android.telephony.TelephonyManager#getLine1Number()</c> value, as that is the
+            this if the <see cref="P:Android.Telephony.TelephonyManager.Line1Number" /> value, as that is the
             user's expected caller ID.</para>
           <para>
             <format type="text/html">
@@ -1823,10 +1823,10 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Optional extra for <c>android.telephony.TelephonyManager#ACTION_PHONE_STATE_CHANGED</c>
+        <summary>Optional extra for <see cref="F:Android.Telephony.TelephonyManager.ActionPhoneStateChanged" />
             containing the disconnect code.</summary>
         <remarks>
-          <para>Optional extra for <c>android.telephony.TelephonyManager#ACTION_PHONE_STATE_CHANGED</c>
+          <para>Optional extra for <see cref="F:Android.Telephony.TelephonyManager.ActionPhoneStateChanged" />
             containing the disconnect code.</para>
           <para>
             <format type="text/html">
@@ -1861,10 +1861,10 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Optional extra for <c>android.telephony.TelephonyManager#ACTION_PHONE_STATE_CHANGED</c>
+        <summary>Optional extra for <see cref="F:Android.Telephony.TelephonyManager.ActionPhoneStateChanged" />
             containing the disconnect message.</summary>
         <remarks>
-          <para>Optional extra for <c>android.telephony.TelephonyManager#ACTION_PHONE_STATE_CHANGED</c>
+          <para>Optional extra for <see cref="F:Android.Telephony.TelephonyManager.ActionPhoneStateChanged" />
             containing the disconnect message.</para>
           <para>
             <format type="text/html">
@@ -1909,16 +1909,16 @@
           <para>Allowed values:</para>
           <list type="bullet">
             <item>
-              <description><c>#DURATION_VERY_SHORT</c></description>
+              <description><see cref="F:Android.Telecom.Duration.VeryShort" /></description>
             </item>
             <item>
-              <description><c>#DURATION_SHORT</c></description>
+              <description><see cref="F:Android.Telecom.Duration.Short" /></description>
             </item>
             <item>
-              <description><c>#DURATION_MEDIUM</c></description>
+              <description><see cref="F:Android.Telecom.Duration.Medium" /></description>
             </item>
             <item>
-              <description><c>#DURATION_LONG</c></description>
+              <description><see cref="F:Android.Telecom.Duration.Long" /></description>
             </item>
           </list>
           <para>
@@ -2044,13 +2044,13 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Optional extra for <c>android.content.Intent#ACTION_CALL</c> containing a string call
+        <summary>Optional extra for <see cref="F:Android.Content.Intent.ActionCall" /> containing a string call
             subject which will be associated with an outgoing call.</summary>
         <remarks>
-          <para>Optional extra for <c>android.content.Intent#ACTION_CALL</c> containing a string call
+          <para>Optional extra for <see cref="F:Android.Content.Intent.ActionCall" /> containing a string call
             subject which will be associated with an outgoing call.  Should only be specified if the
-            <c>PhoneAccount</c> supports the capability <c>PhoneAccount#CAPABILITY_CALL_SUBJECT</c>
-            or <c>PhoneAccount#CAPABILITY_CALL_COMPOSER</c>.</para>
+            <c>PhoneAccount</c> supports the capability <see cref="F:Android.Telecom.PhoneAccountCapability.CallSubject" />
+            or <see cref="F:Android.Telecom.PhoneAccountCapability.CallComposer" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/TelecomManager#EXTRA_CALL_SUBJECT" title="Reference documentation">Java documentation for <code>android.telecom.TelecomManager.EXTRA_CALL_SUBJECT</code>.</a>
@@ -2125,9 +2125,9 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Extra value used to provide the package name for <c>#ACTION_CHANGE_DEFAULT_DIALER</c>.</summary>
+        <summary>Extra value used to provide the package name for <see cref="F:Android.Telecom.TelecomManager.ActionChangeDefaultDialer" />.</summary>
         <remarks>
-          <para>Extra value used to provide the package name for <c>#ACTION_CHANGE_DEFAULT_DIALER</c>.</para>
+          <para>Extra value used to provide the package name for <see cref="F:Android.Telecom.TelecomManager.ActionChangeDefaultDialer" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/TelecomManager#EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME" title="Reference documentation">Java documentation for <code>android.telecom.TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME</code>.</a>
@@ -2165,10 +2165,10 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Extra value used with <c>#ACTION_DEFAULT_CALL_SCREENING_APP_CHANGED</c> broadcast to
+        <summary>Extra value used with <see cref="F:Android.Telecom.TelecomManager.ActionDefaultCallScreeningAppChanged" /> broadcast to
             indicate the ComponentName of the call screening app which has changed.</summary>
         <remarks>
-          <para>Extra value used with <c>#ACTION_DEFAULT_CALL_SCREENING_APP_CHANGED</c> broadcast to
+          <para>Extra value used with <see cref="F:Android.Telecom.TelecomManager.ActionDefaultCallScreeningAppChanged" /> broadcast to
             indicate the ComponentName of the call screening app which has changed.</para>
           <para>Note: This extra is NOT used and will be deprecated in the future.</para>
           <para>
@@ -2216,19 +2216,19 @@
           <para>Allowed values:</para>
           <list type="bullet">
             <item>
-              <description><c>DisconnectCause#UNKNOWN</c></description>
+              <description><see cref="F:Android.Telecom.Causes.Unknown" /></description>
             </item>
             <item>
-              <description><c>DisconnectCause#LOCAL</c></description>
+              <description><see cref="F:Android.Telecom.Causes.Local" /></description>
             </item>
             <item>
-              <description><c>DisconnectCause#REMOTE</c></description>
+              <description><see cref="F:Android.Telecom.Causes.Remote" /></description>
             </item>
             <item>
-              <description><c>DisconnectCause#REJECTED</c></description>
+              <description><see cref="F:Android.Telecom.Causes.Rejected" /></description>
             </item>
             <item>
-              <description><c>DisconnectCause#MISSED</c></description>
+              <description><see cref="F:Android.Telecom.Causes.Missed" /></description>
             </item>
           </list>
           <para>
@@ -2268,10 +2268,10 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>A <c>Uri</c> extra, which when set on the <c>#ACTION_POST_CALL</c> intent, indicates the
+        <summary>A <c>Uri</c> extra, which when set on the <see cref="F:Android.Telecom.TelecomManager.ActionPostCall" /> intent, indicates the
             uri handle(phone number) of the completed call.</summary>
         <remarks>
-          <para>A <c>Uri</c> extra, which when set on the <c>#ACTION_POST_CALL</c> intent, indicates the
+          <para>A <c>Uri</c> extra, which when set on the <see cref="F:Android.Telecom.TelecomManager.ActionPostCall" /> intent, indicates the
             uri handle(phone number) of the completed call.</para>
           <para>
             <format type="text/html">
@@ -2396,10 +2396,10 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Optional extra for <c>#ACTION_INCOMING_CALL</c> containing a <c>Bundle</c> which contains
+        <summary>Optional extra for <see cref="F:Android.Telecom.TelecomManager.ActionIncomingCall" /> containing a <c>Bundle</c> which contains
             metadata about the call.</summary>
         <remarks>
-          <para>Optional extra for <c>#ACTION_INCOMING_CALL</c> containing a <c>Bundle</c> which contains
+          <para>Optional extra for <see cref="F:Android.Telecom.TelecomManager.ActionIncomingCall" /> containing a <c>Bundle</c> which contains
             metadata about the call. This <c>Bundle</c> will be returned to the
             <c>ConnectionService</c>.</para>
           <para>
@@ -2439,16 +2439,16 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Optional extra for <c>#addNewIncomingCall(PhoneAccountHandle, Bundle)</c> containing an
+        <summary>Optional extra for <see cref="M:Android.Telecom.TelecomManager.AddNewIncomingCall(Android.Telecom.PhoneAccountHandle,Android.OS.Bundle)" /> containing an
             integer that determines the requested video state for an incoming call.</summary>
         <remarks>
-          <para>Optional extra for <c>#addNewIncomingCall(PhoneAccountHandle, Bundle)</c> containing an
+          <para>Optional extra for <see cref="M:Android.Telecom.TelecomManager.AddNewIncomingCall(Android.Telecom.PhoneAccountHandle,Android.OS.Bundle)" /> containing an
             integer that determines the requested video state for an incoming call.
             Valid options:
-            <c>VideoProfile#STATE_AUDIO_ONLY</c>,
-            <c>VideoProfile#STATE_BIDIRECTIONAL</c>,
-            <c>VideoProfile#STATE_RX_ENABLED</c>,
-            <c>VideoProfile#STATE_TX_ENABLED</c>.</para>
+            <see cref="F:Android.Telecom.VideoProfileState.AudioOnly" />,
+            <see cref="F:Android.Telecom.VideoProfileState.Bidirectional" />,
+            <see cref="F:Android.Telecom.VideoProfileState.RxEnabled" />,
+            <see cref="F:Android.Telecom.VideoProfileState.TxEnabled" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/TelecomManager#EXTRA_INCOMING_VIDEO_STATE" title="Reference documentation">Java documentation for <code>android.telecom.TelecomManager.EXTRA_INCOMING_VIDEO_STATE</code>.</a>
@@ -2486,10 +2486,10 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Extra value used with <c>#ACTION_DEFAULT_CALL_SCREENING_APP_CHANGED</c> broadcast to
+        <summary>Extra value used with <see cref="F:Android.Telecom.TelecomManager.ActionDefaultCallScreeningAppChanged" /> broadcast to
             indicate whether an app is the default call screening app.</summary>
         <remarks>
-          <para>Extra value used with <c>#ACTION_DEFAULT_CALL_SCREENING_APP_CHANGED</c> broadcast to
+          <para>Extra value used with <see cref="F:Android.Telecom.TelecomManager.ActionDefaultCallScreeningAppChanged" /> broadcast to
             indicate whether an app is the default call screening app.</para>
           <para>Note: This extra is NOT used and will be deprecated in the future.</para>
           <para>
@@ -2683,12 +2683,12 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Optional extra for <c>android.content.Intent#ACTION_CALL</c> and
-            <c>android.content.Intent#ACTION_DIAL</c><c>Intent</c> containing a <c>Bundle</c>
+        <summary>Optional extra for <see cref="F:Android.Content.Intent.ActionCall" /> and
+            <see cref="F:Android.Content.Intent.ActionDial" /><c>Intent</c> containing a <c>Bundle</c>
             which contains metadata about the call.</summary>
         <remarks>
-          <para>Optional extra for <c>android.content.Intent#ACTION_CALL</c> and
-            <c>android.content.Intent#ACTION_DIAL</c><c>Intent</c> containing a <c>Bundle</c>
+          <para>Optional extra for <see cref="F:Android.Content.Intent.ActionCall" /> and
+            <see cref="F:Android.Content.Intent.ActionDial" /><c>Intent</c> containing a <c>Bundle</c>
             which contains metadata about the call. This <c>Bundle</c> will be saved into
             <c>Call.Details</c> and passed to the <c>ConnectionService</c> when placing the call.</para>
           <para>
@@ -2771,14 +2771,14 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>The extra used with an <c>android.content.Intent#ACTION_CALL</c> and
-            <c>android.content.Intent#ACTION_DIAL</c><c>Intent</c> to specify a
+        <summary>The extra used with an <see cref="F:Android.Content.Intent.ActionCall" /> and
+            <see cref="F:Android.Content.Intent.ActionDial" /><c>Intent</c> to specify a
             <c>PhoneAccountHandle</c> to use when making the call.</summary>
         <remarks>
-          <para>The extra used with an <c>android.content.Intent#ACTION_CALL</c> and
-            <c>android.content.Intent#ACTION_DIAL</c><c>Intent</c> to specify a
+          <para>The extra used with an <see cref="F:Android.Content.Intent.ActionCall" /> and
+            <see cref="F:Android.Content.Intent.ActionDial" /><c>Intent</c> to specify a
             <c>PhoneAccountHandle</c> to use when making the call.</para>
-          <para>Retrieve with <c>android.content.Intent#getParcelableExtra(String)</c>.</para>
+          <para>Retrieve with <see cref="M:Android.Content.Intent.GetParcelableExtra(System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/TelecomManager#EXTRA_PHONE_ACCOUNT_HANDLE" title="Reference documentation">Java documentation for <code>android.telecom.TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE</code>.</a>
@@ -2825,7 +2825,7 @@
             This is a content URI within the call log provider which can be used to open a file
             descriptor. This could be set a short time after a call is added to the Dialer app if the
             download/upload is delayed for some reason. The Dialer app will receive a callback via
-            <c>Call.Callback#onDetailsChanged</c> when this value has changed.
+            <see cref="M:Android.Telecom.Call.Callback.OnDetailsChanged(Android.Telecom.Call,Android.Telecom.Call.Details)" /> when this value has changed.
 
             Reference: RCC.20 Section 2.4.3.2</para>
           <para>
@@ -2865,11 +2865,11 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Extra for the call composer call priority, either <c>#PRIORITY_NORMAL</c> or
-            <c>#PRIORITY_URGENT</c>.</summary>
+        <summary>Extra for the call composer call priority, either <see cref="F:Android.Telecom.Priority.Normal" /> or
+            <see cref="F:Android.Telecom.Priority.Urgent" />.</summary>
         <remarks>
-          <para>Extra for the call composer call priority, either <c>#PRIORITY_NORMAL</c> or
-            <c>#PRIORITY_URGENT</c>.
+          <para>Extra for the call composer call priority, either <see cref="F:Android.Telecom.Priority.Normal" /> or
+            <see cref="F:Android.Telecom.Priority.Urgent" />.
 
             Reference: RCC.20 Section 2.4.4.2</para>
           <para>
@@ -2909,12 +2909,12 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>A boolean extra, which when set on the <c>Intent#ACTION_CALL</c> intent or on the bundle
-            passed into <c>#placeCall(Uri, Bundle)</c>, indicates that the call should be initiated with
+        <summary>A boolean extra, which when set on the <see cref="F:Android.Content.Intent.ActionCall" /> intent or on the bundle
+            passed into <see cref="M:Android.Telecom.TelecomManager.PlaceCall(Android.Net.Uri,Android.OS.Bundle)" />, indicates that the call should be initiated with
             an RTT session open.</summary>
         <remarks>
-          <para>A boolean extra, which when set on the <c>Intent#ACTION_CALL</c> intent or on the bundle
-            passed into <c>#placeCall(Uri, Bundle)</c>, indicates that the call should be initiated with
+          <para>A boolean extra, which when set on the <see cref="F:Android.Content.Intent.ActionCall" /> intent or on the bundle
+            passed into <see cref="M:Android.Telecom.TelecomManager.PlaceCall(Android.Net.Uri,Android.OS.Bundle)" />, indicates that the call should be initiated with
             an RTT session open. See <c>android.telecom.Call.RttCall</c> for more information on RTT.</para>
           <para>
             <format type="text/html">
@@ -2949,10 +2949,10 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Optional extra for <c>android.content.Intent#ACTION_CALL</c> containing a boolean that
+        <summary>Optional extra for <see cref="F:Android.Content.Intent.ActionCall" /> containing a boolean that
             determines whether the speakerphone should be automatically turned on for an outgoing call.</summary>
         <remarks>
-          <para>Optional extra for <c>android.content.Intent#ACTION_CALL</c> containing a boolean that
+          <para>Optional extra for <see cref="F:Android.Content.Intent.ActionCall" /> containing a boolean that
             determines whether the speakerphone should be automatically turned on for an outgoing call.</para>
           <para>
             <format type="text/html">
@@ -2991,16 +2991,16 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Optional extra for <c>android.content.Intent#ACTION_CALL</c> containing an integer that
+        <summary>Optional extra for <see cref="F:Android.Content.Intent.ActionCall" /> containing an integer that
             determines the desired video state for an outgoing call.</summary>
         <remarks>
-          <para>Optional extra for <c>android.content.Intent#ACTION_CALL</c> containing an integer that
+          <para>Optional extra for <see cref="F:Android.Content.Intent.ActionCall" /> containing an integer that
             determines the desired video state for an outgoing call.
             Valid options:
-            <c>VideoProfile#STATE_AUDIO_ONLY</c>,
-            <c>VideoProfile#STATE_BIDIRECTIONAL</c>,
-            <c>VideoProfile#STATE_RX_ENABLED</c>,
-            <c>VideoProfile#STATE_TX_ENABLED</c>.</para>
+            <see cref="F:Android.Telecom.VideoProfileState.AudioOnly" />,
+            <see cref="F:Android.Telecom.VideoProfileState.Bidirectional" />,
+            <see cref="F:Android.Telecom.VideoProfileState.RxEnabled" />,
+            <see cref="F:Android.Telecom.VideoProfileState.TxEnabled" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/TelecomManager#EXTRA_START_CALL_WITH_VIDEO_STATE" title="Reference documentation">Java documentation for <code>android.telecom.TelecomManager.EXTRA_START_CALL_WITH_VIDEO_STATE</code>.</a>
@@ -3042,15 +3042,15 @@
             assisted dialing.</summary>
         <remarks>
           <para>The boolean indicated by this extra controls whether or not a call is eligible to undergo
-            assisted dialing. This extra is stored under <c>#EXTRA_OUTGOING_CALL_EXTRAS</c>.</para>
+            assisted dialing. This extra is stored under <see cref="F:Android.Telecom.TelecomManager.ExtraOutgoingCallExtras" />.</para>
           <para>The call initiator can use this extra to indicate that a call used assisted dialing to help
             place the call.  This is most commonly used by a Dialer app which provides the ability to
             automatically add dialing prefixes when placing international calls.</para>
           <para>Setting this extra on the outgoing call extras will cause the
-            <c>Connection#PROPERTY_ASSISTED_DIALING</c> property and
-            <c>Call.Details#PROPERTY_ASSISTED_DIALING</c> property to be set on the
+            <see cref="F:Android.Telecom.ConnectionProperties.AssistedDialing" /> property and
+            <see cref="F:Android.Telecom.CallProperty.AssistedDialing" /> property to be set on the
             <c>Connection</c>/<c>Call</c> in question.  When the call is logged to the call log, the
-            <c>android.provider.CallLog.Calls#FEATURES_ASSISTED_DIALING_USED</c> call feature is set to
+            <see cref="F:Android.Provider.CallLog.Calls.FeaturesAssistedDialingUsed" /> call feature is set to
             indicate that assisted dialing was used for the call.</para>
           <para>
             <format type="text/html">
@@ -3172,15 +3172,15 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>An optional <c>android.content.Intent#ACTION_CALL</c> intent extra corresponding to the
+        <summary>An optional <see cref="F:Android.Content.Intent.ActionCall" /> intent extra corresponding to the
             original address to dial for the call.</summary>
         <remarks>
-          <para>An optional <c>android.content.Intent#ACTION_CALL</c> intent extra corresponding to the
+          <para>An optional <see cref="F:Android.Content.Intent.ActionCall" /> intent extra corresponding to the
             original address to dial for the call. This is used when an alternative gateway address is
             provided to recall the original address.
             The value is a <c>android.net.Uri</c>.
 
-            (See <c>#GATEWAY_PROVIDER_PACKAGE</c> for details)</para>
+            (See <see cref="F:Android.Telecom.TelecomManager.GatewayProviderPackage" /> for details)</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/TelecomManager#GATEWAY_ORIGINAL_ADDRESS" title="Reference documentation">Java documentation for <code>android.telecom.TelecomManager.GATEWAY_ORIGINAL_ADDRESS</code>.</a>
@@ -3214,15 +3214,15 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>An optional <c>android.content.Intent#ACTION_CALL</c> intent extra denoting the
+        <summary>An optional <see cref="F:Android.Content.Intent.ActionCall" /> intent extra denoting the
             package name of the app specifying an alternative gateway for the call.</summary>
         <remarks>
-          <para>An optional <c>android.content.Intent#ACTION_CALL</c> intent extra denoting the
+          <para>An optional <see cref="F:Android.Content.Intent.ActionCall" /> intent extra denoting the
             package name of the app specifying an alternative gateway for the call.
             The value is a string.
 
             (The following comment corresponds to the all GATEWAY_* extras)
-            An app which sends the <c>android.content.Intent#ACTION_CALL</c> intent can specify an
+            An app which sends the <see cref="F:Android.Content.Intent.ActionCall" /> intent can specify an
             alternative address to dial which is different from the one specified and displayed to
             the user. This alternative address is referred to as the gateway address.</para>
           <para>
@@ -3337,7 +3337,7 @@
         <remarks>
           <para>Return the <c>PhoneAccount</c> which will be used to place outgoing calls to addresses with
             the specified <c>uriScheme</c>. This <c>PhoneAccount</c> will always be a member of the
-            list which is returned from invoking <c>#getCallCapablePhoneAccounts()</c>. The specific
+            list which is returned from invoking <see cref="P:Android.Telecom.TelecomManager.CallCapablePhoneAccounts" />. The specific
             account returned depends on the following priorities:</para>
           <list type="bullet">
             <item>
@@ -3409,9 +3409,9 @@
                 or that the caller is the default SMS app for any API level.
                 <c>android.Manifest.permission#READ_PHONE_STATE READ_PHONE_STATE</c>
                 for apps targeting SDK API level 29 and below.</para>
-          <para>This member is deprecated. use <c>SubscriptionManager#getPhoneNumber(int)</c> instead, which takes a
+          <para>This member is deprecated. use <see cref="M:Android.Telephony.SubscriptionManager.GetPhoneNumber(System.Int32)" /> instead, which takes a
                         Telephony Subscription ID that can be retrieved with the <c>accountHandle</c>
-                        from <c>TelephonyManager#getSubscriptionId(PhoneAccountHandle)</c>.</para>
+                        from <see cref="M:Android.Telephony.TelephonyManager.GetSubscriptionId(Android.Telecom.PhoneAccountHandle)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/TelecomManager#getLine1Number(android.telecom.PhoneAccountHandle)" title="Reference documentation">Java documentation for <code>android.telecom.TelecomManager.getLine1Number(android.telecom.PhoneAccountHandle)</code>.</a>
@@ -3821,21 +3821,21 @@
       <Docs>
         <param name="phoneAccountHandle">The <c>PhoneAccountHandle</c> the call will be added for.</param>
         <summary>Determines whether Telecom would permit an incoming call to be added via the
-            <c>#addNewIncomingCall(PhoneAccountHandle, Bundle)</c> API for the specified
+            <see cref="M:Android.Telecom.TelecomManager.AddNewIncomingCall(Android.Telecom.PhoneAccountHandle,Android.OS.Bundle)" /> API for the specified
             <c>PhoneAccountHandle</c>.</summary>
         <returns>
           <c>true</c> if telecom will permit an incoming call to be added, <c>false</c>
                  otherwise.</returns>
         <remarks>
           <para>Determines whether Telecom would permit an incoming call to be added via the
-            <c>#addNewIncomingCall(PhoneAccountHandle, Bundle)</c> API for the specified
+            <see cref="M:Android.Telecom.TelecomManager.AddNewIncomingCall(Android.Telecom.PhoneAccountHandle,Android.OS.Bundle)" /> API for the specified
             <c>PhoneAccountHandle</c>.</para>
           <para>A <c>ConnectionService</c> may not add a call for the specified <c>PhoneAccountHandle</c>
             in the following situations:</para>
           <list type="bullet">
             <item>
               <description><c>PhoneAccount</c> does not have property
-                <c>PhoneAccount#CAPABILITY_SELF_MANAGED</c> set (i.e. it is a managed
+                <see cref="F:Android.Telecom.PhoneAccountCapability.SelfManaged" /> set (i.e. it is a managed
                 <c>ConnectionService</c>), and the active or held call limit has
                 been reached.</description>
             </item>
@@ -3934,7 +3934,7 @@
           <para>Returns whether there is an ongoing call originating from a managed
             <c>ConnectionService</c>.  An ongoing call can be in dialing, ringing, active or holding
             states.</para>
-          <para>If you also need to know if there are ongoing self-managed calls, use <c>#isInCall()</c>
+          <para>If you also need to know if there are ongoing self-managed calls, use <see cref="P:Android.Telecom.TelecomManager.IsInCall" />
             instead.</para>
           <para>
             <format type="text/html">
@@ -3982,24 +3982,24 @@
       <Docs>
         <param name="phoneAccountHandle">The <c>PhoneAccountHandle</c> the call will be added for.</param>
         <summary>Determines whether Telecom would permit an outgoing call to be placed via the
-            <c>#placeCall(Uri, Bundle)</c> API for the specified <c>PhoneAccountHandle</c>.</summary>
+            <see cref="M:Android.Telecom.TelecomManager.PlaceCall(Android.Net.Uri,Android.OS.Bundle)" /> API for the specified <c>PhoneAccountHandle</c>.</summary>
         <returns>
           <c>true</c> if telecom will permit an outgoing call to be placed, <c>false</c>
                  otherwise.</returns>
         <remarks>
           <para>Determines whether Telecom would permit an outgoing call to be placed via the
-            <c>#placeCall(Uri, Bundle)</c> API for the specified <c>PhoneAccountHandle</c>.</para>
+            <see cref="M:Android.Telecom.TelecomManager.PlaceCall(Android.Net.Uri,Android.OS.Bundle)" /> API for the specified <c>PhoneAccountHandle</c>.</para>
           <para>A <c>ConnectionService</c> may not place a call for the specified <c>PhoneAccountHandle</c>
             in the following situations:</para>
           <list type="bullet">
             <item>
               <description><c>PhoneAccount</c> does not have property
-                <c>PhoneAccount#CAPABILITY_SELF_MANAGED</c> set (i.e. it is a managed
+                <see cref="F:Android.Telecom.PhoneAccountCapability.SelfManaged" /> set (i.e. it is a managed
                 <c>ConnectionService</c>), and the active, held or ringing call limit has
                 been reached.</description>
             </item>
             <item>
-              <description><c>PhoneAccount</c> has property <c>PhoneAccount#CAPABILITY_SELF_MANAGED</c> set
+              <description><c>PhoneAccount</c> has property <see cref="F:Android.Telecom.PhoneAccountCapability.SelfManaged" /> set
                 (i.e. it is a self-managed <c>ConnectionService</c> and there is an ongoing call in
                 another <c>ConnectionService</c>.</description>
             </item>
@@ -4174,11 +4174,11 @@
       <Docs>
         <summary>A boolean meta-data value indicating whether an <c>InCallService</c> implements an
             in-call user interface to be used while the device is in car-mode (see
-            <c>android.content.res.Configuration#UI_MODE_TYPE_CAR</c>).</summary>
+            <see cref="F:Android.Content.Res.UiMode.TypeCar" />).</summary>
         <remarks>
           <para>A boolean meta-data value indicating whether an <c>InCallService</c> implements an
             in-call user interface to be used while the device is in car-mode (see
-            <c>android.content.res.Configuration#UI_MODE_TYPE_CAR</c>).</para>
+            <see cref="F:Android.Content.Res.UiMode.TypeCar" />).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/TelecomManager#METADATA_IN_CALL_SERVICE_CAR_MODE_UI" title="Reference documentation">Java documentation for <code>android.telecom.TelecomManager.METADATA_IN_CALL_SERVICE_CAR_MODE_UI</code>.</a>
@@ -4219,7 +4219,7 @@
         <summary>A boolean meta-data value indicating whether an <c>InCallService</c> implements ringing.</summary>
         <remarks>
           <para>A boolean meta-data value indicating whether an <c>InCallService</c> implements ringing.
-            Dialer implementations (see <c>#getDefaultDialerPackage()</c>) which would also like to
+            Dialer implementations (see <see cref="P:Android.Telecom.TelecomManager.DefaultDialerPackage" />) which would also like to
             override the system provided ringing should set this meta-data to <c>true</c> in the
             manifest registration of their <c>InCallService</c>.</para>
           <para>When <c>true</c>, it is the <c>InCallService</c>'s responsibility to play a ringtone for
@@ -4265,7 +4265,7 @@
             in-call user interface.</summary>
         <remarks>
           <para>A boolean meta-data value indicating whether an <c>InCallService</c> implements an
-            in-call user interface. Dialer implementations (see <c>#getDefaultDialerPackage()</c>) which
+            in-call user interface. Dialer implementations (see <see cref="P:Android.Telecom.TelecomManager.DefaultDialerPackage" />) which
             would also like to replace the in-call interface should set this meta-data to <c>true</c> in
             the manifest registration of their <c>InCallService</c>.</para>
           <para>
@@ -4306,12 +4306,12 @@
       </ReturnValue>
       <Docs>
         <summary>A boolean meta-data value indicating whether an <c>InCallService</c> wants to be informed of
-            calls which have the <c>Call.Details#PROPERTY_IS_EXTERNAL_CALL</c> property.</summary>
+            calls which have the <see cref="F:Android.Telecom.CallProperty.IsExternalCall" /> property.</summary>
         <remarks>
           <para>A boolean meta-data value indicating whether an <c>InCallService</c> wants to be informed of
-            calls which have the <c>Call.Details#PROPERTY_IS_EXTERNAL_CALL</c> property.  An external
+            calls which have the <see cref="F:Android.Telecom.CallProperty.IsExternalCall" /> property.  An external
             call is one which a <c>ConnectionService</c> knows about, but is not connected to directly.
-            Dialer implementations (see <c>#getDefaultDialerPackage()</c>) which would like to be
+            Dialer implementations (see <see cref="P:Android.Telecom.TelecomManager.DefaultDialerPackage" />) which would like to be
             informed of external calls should set this meta-data to <c>true</c> in the manifest
             registration of their <c>InCallService</c>.  By default, the <c>InCallService</c> will NOT
             be informed of external calls.</para>
@@ -4353,10 +4353,10 @@
       </ReturnValue>
       <Docs>
         <summary>A boolean meta-data value indicating whether an <c>InCallService</c> wants to be informed of
-            calls which have the <c>Call.Details#PROPERTY_SELF_MANAGED</c> property.</summary>
+            calls which have the <see cref="F:Android.Telecom.CallProperty.SelfManaged" /> property.</summary>
         <remarks>
           <para>A boolean meta-data value indicating whether an <c>InCallService</c> wants to be informed of
-            calls which have the <c>Call.Details#PROPERTY_SELF_MANAGED</c> property.  A self-managed
+            calls which have the <see cref="F:Android.Telecom.CallProperty.SelfManaged" /> property.  A self-managed
             call is one which originates from a self-managed <c>ConnectionService</c> which has chosen
             to implement its own call user interface.  An <c>InCallService</c> implementation which
             would like to be informed of external calls should set this meta-data to <c>true</c> in the
@@ -4365,7 +4365,7 @@
           <para>An <c>InCallService</c> which receives self-managed calls is free to view and control the
             state of calls in the self-managed <c>ConnectionService</c>.  An example use-case is
             exposing these calls to an automotive device via its companion app.</para>
-          <para>See also <c>Connection#PROPERTY_SELF_MANAGED</c>.</para>
+          <para>See also <see cref="F:Android.Telecom.ConnectionProperties.SelfManaged" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/TelecomManager#METADATA_INCLUDE_SELF_MANAGED_CALLS" title="Reference documentation">Java documentation for <code>android.telecom.TelecomManager.METADATA_INCLUDE_SELF_MANAGED_CALLS</code>.</a>
@@ -4414,7 +4414,7 @@
           <para>Returns a list of <c>PhoneAccountHandle</c>s owned by the calling self-managed
             <c>ConnectionService</c>.</para>
           <para>Self-Managed <c>ConnectionService</c>s have a <c>PhoneAccount</c> with
-            <c>PhoneAccount#CAPABILITY_SELF_MANAGED</c>.</para>
+            <see cref="F:Android.Telecom.PhoneAccountCapability.SelfManaged" />.</para>
           <para>Requires permission <c>android.Manifest.permission#MANAGE_OWN_CALLS</c></para>
           <para>A <c>SecurityException</c> will be thrown if a caller lacks the
             <c>android.Manifest.permission#MANAGE_OWN_CALLS</c> permission.</para>
@@ -4471,7 +4471,7 @@
           <para>Places a new outgoing call to the provided address using the system telecom service with
             the specified extras.
 
-            This method is equivalent to placing an outgoing call using <c>Intent#ACTION_CALL</c>,
+            This method is equivalent to placing an outgoing call using <see cref="F:Android.Content.Intent.ActionCall" />,
             except that the outgoing call will always be sent via the system telecom service. If
             method-caller is either the user selected default dialer app or preloaded system dialer
             app, then emergency calls will also be allowed.
@@ -4488,29 +4488,29 @@
           <para>The following keys are supported in the supplied extras.</para>
           <list type="bullet">
             <item>
-              <description><c>#EXTRA_OUTGOING_CALL_EXTRAS</c></description>
+              <description><see cref="F:Android.Telecom.TelecomManager.ExtraOutgoingCallExtras" /></description>
             </item>
             <item>
-              <description><c>#EXTRA_PHONE_ACCOUNT_HANDLE</c></description>
+              <description><see cref="F:Android.Telecom.TelecomManager.ExtraPhoneAccountHandle" /></description>
             </item>
             <item>
-              <description><c>#EXTRA_START_CALL_WITH_SPEAKERPHONE</c></description>
+              <description><see cref="F:Android.Telecom.TelecomManager.ExtraStartCallWithSpeakerphone" /></description>
             </item>
             <item>
-              <description><c>#EXTRA_START_CALL_WITH_VIDEO_STATE</c></description>
+              <description><see cref="F:Android.Telecom.TelecomManager.ExtraStartCallWithVideoState" /></description>
             </item>
           </list>
           <para>An app which implements the self-managed <c>ConnectionService</c> API uses
             <c>#placeCall(Uri, Bundle)</c> to inform Telecom of a new outgoing call.  A self-managed
-            <c>ConnectionService</c> must include <c>#EXTRA_PHONE_ACCOUNT_HANDLE</c> to specify its
+            <c>ConnectionService</c> must include <see cref="F:Android.Telecom.TelecomManager.ExtraPhoneAccountHandle" /> to specify its
             associated <c>android.telecom.PhoneAccountHandle</c>.
 
             Self-managed <c>ConnectionService</c>s require permission
             <c>android.Manifest.permission#MANAGE_OWN_CALLS</c>.</para>
           <para><b>Note:</b> If this method is used to place an emergency call, it
             is not guaranteed that the call will be placed on the <c>PhoneAccount</c> provided in
-            the <c>#EXTRA_PHONE_ACCOUNT_HANDLE</c> extra (if specified) and may be placed on another
-            <c>PhoneAccount</c> with the <c>PhoneAccount#CAPABILITY_PLACE_EMERGENCY_CALLS</c>
+            the <see cref="F:Android.Telecom.TelecomManager.ExtraPhoneAccountHandle" /> extra (if specified) and may be placed on another
+            <c>PhoneAccount</c> with the <see cref="F:Android.Telecom.PhoneAccountCapability.PlaceEmergencyCalls" />
             capability, depending on external factors, such as network conditions and Modem/SIM status.</para>
           <para />
           <para><b>Note</b>: <c>android.app.Notification.CallStyle</c> notifications should be posted after
@@ -4695,11 +4695,11 @@
       </ReturnValue>
       <Docs>
         <summary>This API will return all <c>PhoneAccount</c>s the caller registered via
-            <c>TelecomManager#registerPhoneAccount(PhoneAccount)</c>.</summary>
+            <see cref="M:Android.Telecom.TelecomManager.RegisterPhoneAccount(Android.Telecom.PhoneAccount)" />.</summary>
         <value>all the <c>PhoneAccount</c>s registered by the caller.</value>
         <remarks>
           <para>This API will return all <c>PhoneAccount</c>s the caller registered via
-            <c>TelecomManager#registerPhoneAccount(PhoneAccount)</c>.  If a <c>PhoneAccount</c> appears
+            <see cref="M:Android.Telecom.TelecomManager.RegisterPhoneAccount(Android.Telecom.PhoneAccount)" />.  If a <c>PhoneAccount</c> appears
             to be missing from the list, Telecom has either unregistered the <c>PhoneAccount</c> (for
             cleanup purposes) or the caller registered the <c>PhoneAccount</c> under a different user
             and does not have the  <c>android.Manifest.permission#INTERACT_ACROSS_USERS</c> permission.
@@ -4763,7 +4763,7 @@
           <para>Note: Each package is limited to 10 <c>PhoneAccount</c> registrations.</para>
           <para>A <c>SecurityException</c> will be thrown if an app tries to register a
             <c>PhoneAccountHandle</c> where the package name specified within
-            <c>PhoneAccountHandle#getComponentName()</c> does not match the package name of the app.</para>
+            <see cref="P:Android.Telecom.PhoneAccountHandle.ComponentName" /> does not match the package name of the app.</para>
           <para>A <c>IllegalArgumentException</c> will be thrown if an app tries to register a
             <c>PhoneAccount</c> when the upper bound limit, 10, has already been reached.</para>
           <para>
@@ -4814,7 +4814,7 @@
           <para>Returns a list of <c>PhoneAccountHandle</c>s for all self-managed
             <c>ConnectionService</c>s owned by the calling <c>UserHandle</c>.</para>
           <para>Self-Managed <c>ConnectionService</c>s have a <c>PhoneAccount</c> with
-            <c>PhoneAccount#CAPABILITY_SELF_MANAGED</c>.</para>
+            <see cref="F:Android.Telecom.PhoneAccountCapability.SelfManaged" />.</para>
           <para>Requires permission <c>android.Manifest.permission#READ_PHONE_STATE</c>, or that the caller
             is the default dialer app.</para>
           <para>A <c>SecurityException</c> will be thrown if a called is not the default dialer, or lacks
@@ -4917,11 +4917,11 @@
           <para>If this method is called prior to when the ringtone begins playing, the ringtone will not be
             silenced.  As such it is not intended as a means to avoid playing of a ringtone.</para>
           <para>A dialer app which wants to have more control over ringtone playing should declare
-            <c>TelecomManager#METADATA_IN_CALL_SERVICE_RINGING</c> in the manifest entry for their
+            <see cref="F:Android.Telecom.TelecomManager.MetadataInCallServiceRinging" /> in the manifest entry for their
             <c>InCallService</c> implementation to indicate that the app wants to be responsible for
             playing the ringtone for all incoming calls.</para>
           <para>Requires permission: <c>android.Manifest.permission#MODIFY_PHONE_STATE</c> or that the
-            app fills the dialer role (see <c>#getDefaultDialerPackage()</c>).</para>
+            app fills the dialer role (see <see cref="P:Android.Telecom.TelecomManager.DefaultDialerPackage" />).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/TelecomManager#silenceRinger()" title="Reference documentation">Java documentation for <code>android.telecom.TelecomManager.silenceRinger()</code>.</a>
@@ -5032,18 +5032,18 @@
             <c>ConnectionService</c> is responsible for connecting all indicated participants
             to a conference simultaneously.
             This is in contrast to conferences formed by merging calls together (e.g. using
-            <c>android.telecom.Call#mergeConference()</c>).
+            <see cref="M:Android.Telecom.Call.MergeConference" />).
 
             The following keys are supported in the supplied extras.</para>
           <list type="bullet">
             <item>
-              <description><c>#EXTRA_PHONE_ACCOUNT_HANDLE</c></description>
+              <description><see cref="F:Android.Telecom.TelecomManager.ExtraPhoneAccountHandle" /></description>
             </item>
             <item>
-              <description><c>#EXTRA_START_CALL_WITH_SPEAKERPHONE</c></description>
+              <description><see cref="F:Android.Telecom.TelecomManager.ExtraStartCallWithSpeakerphone" /></description>
             </item>
             <item>
-              <description><c>#EXTRA_START_CALL_WITH_VIDEO_STATE</c></description>
+              <description><see cref="F:Android.Telecom.TelecomManager.ExtraStartCallWithVideoState" /></description>
             </item>
           </list>
           <para>
@@ -5260,7 +5260,7 @@
         <remarks>
           <para>Return the <c>PhoneAccount</c> which is the user-chosen default for making outgoing phone
             calls. This <c>PhoneAccount</c> will always be a member of the list which is returned from
-            calling <c>#getCallCapablePhoneAccounts()</c></para>
+            calling <see cref="P:Android.Telecom.TelecomManager.CallCapablePhoneAccounts" /></para>
           <para>Apps must be prepared for this method to return <c>null</c>, indicating that there currently
             exists no user-chosen default <c>PhoneAccount</c>.</para>
           <para>The default dialer has access to use this method.</para>

@@ -41,15 +41,15 @@
             on their device.  A device is bundled with a system provided default dialer/phone app.  The user
             may choose a single app to take over this role from the system app.  An app which wishes to
             fulfill this role uses the <c>android.app.role.RoleManager</c> to request that they fill the
-            <c>android.app.role.RoleManager#ROLE_DIALER</c> role.</para>
+            <see cref="F:Android.App.Roles.RoleManager.RoleDialer" /> role.</para>
       <para>The default phone app provides a user interface while the device is in a call, and the device is
-            not in car mode (i.e. <c>UiModeManager#getCurrentModeType()</c> is not
-            <c>android.content.res.Configuration#UI_MODE_TYPE_CAR</c>).</para>
-      <para>In order to fill the <c>android.app.role.RoleManager#ROLE_DIALER</c> role, an app must meet a
+            not in car mode (i.e. <see cref="P:Android.App.UiModeManager.CurrentModeType" /> is not
+            <see cref="F:Android.Content.Res.UiMode.TypeCar" />).</para>
+      <para>In order to fill the <see cref="F:Android.App.Roles.RoleManager.RoleDialer" /> role, an app must meet a
             number of requirements:</para>
       <list type="bullet">
         <item>
-          <description>It must handle the <c>Intent#ACTION_DIAL</c> intent.  This means the app must provide
+          <description>It must handle the <see cref="F:Android.Content.Intent.ActionDial" /> intent.  This means the app must provide
                 a dial pad UI for the user to initiate outgoing calls.</description>
         </item>
         <item>
@@ -57,32 +57,32 @@
                 UI, as well as an ongoing call UI.</description>
         </item>
       </list>
-      <para>Note: If the app filling the <c>android.app.role.RoleManager#ROLE_DIALER</c> returns a
+      <para>Note: If the app filling the <see cref="F:Android.App.Roles.RoleManager.RoleDialer" /> returns a
             <c>null</c><c>InCallService</c> during binding, the Telecom framework will automatically fall
             back to using the dialer app preloaded on the device.  The system will display a notification to
             the user to let them know that their call was continued using the preloaded dialer app.  Your
             app should never return a <c>null</c> binding; doing so means it does not fulfil the
-            requirements of <c>android.app.role.RoleManager#ROLE_DIALER</c>.</para>
-      <para>Note: If your app fills <c>android.app.role.RoleManager#ROLE_DIALER</c> and makes changes at
+            requirements of <see cref="F:Android.App.Roles.RoleManager.RoleDialer" />.</para>
+      <para>Note: If your app fills <see cref="F:Android.App.Roles.RoleManager.RoleDialer" /> and makes changes at
             runtime which cause it to no longer fulfil the requirements of this role,
             <c>android.app.role.RoleManager</c> will automatically remove your app from the role and close
             your app.  For example, if you use
-            <c>android.content.pm.PackageManager#setComponentEnabledSetting(ComponentName, int, int)</c> to
+            <see cref="M:Android.Content.PM.PackageManager.SetComponentEnabledSetting(Android.Content.ComponentName,Android.Content.PM.ComponentEnabledState,Android.Content.PM.ComponentEnableOption)" /> to
             programmatically disable the <c>InCallService</c> your app declares in its manifest, your app
             will no longer fulfil the requirements expected of
-            <c>android.app.role.RoleManager#ROLE_DIALER</c>.</para>
+            <see cref="F:Android.App.Roles.RoleManager.RoleDialer" />.</para>
       <para>The preloaded dialer will ALWAYS be used when the user places an emergency call, even if your
-            app fills the <c>android.app.role.RoleManager#ROLE_DIALER</c> role.  To ensure an optimal
+            app fills the <see cref="F:Android.App.Roles.RoleManager.RoleDialer" /> role.  To ensure an optimal
             experience when placing an emergency call, the default dialer should ALWAYS use
-            <c>android.telecom.TelecomManager#placeCall(Uri, Bundle)</c> to place calls (including
+            <see cref="M:Android.Telecom.TelecomManager.PlaceCall(Android.Net.Uri,Android.OS.Bundle)" /> to place calls (including
             emergency calls).  This ensures that the platform is able to verify that the request came from
-            the default dialer.  If a non-preloaded dialer app uses <c>Intent#ACTION_CALL</c> to place an
-            emergency call, it will be raised to the preloaded dialer app using <c>Intent#ACTION_DIAL</c>
+            the default dialer.  If a non-preloaded dialer app uses <see cref="F:Android.Content.Intent.ActionCall" /> to place an
+            emergency call, it will be raised to the preloaded dialer app using <see cref="F:Android.Content.Intent.ActionDial" />
             for confirmation; this is a suboptimal user experience.</para>
       <para>Below is an example manifest registration for an <c>InCallService</c>. The meta-data
-            <c>TelecomManager#METADATA_IN_CALL_SERVICE_UI</c> indicates that this particular
+            <see cref="F:Android.Telecom.TelecomManager.MetadataInCallServiceUi" /> indicates that this particular
             <c>InCallService</c> implementation intends to replace the built-in in-call UI.
-            The meta-data <c>TelecomManager#METADATA_IN_CALL_SERVICE_RINGING</c> indicates that this
+            The meta-data <see cref="F:Android.Telecom.TelecomManager.MetadataInCallServiceRinging" /> indicates that this
             <c>InCallService</c> will play the ringtone for incoming calls.  See
             below for more information on showing the incoming call
             UI and playing the ringtone in your app.</para>
@@ -103,7 +103,7 @@
             <c>android:exported="false"</c>; doing so can result in a failure to bind to your implementation
             during calls.&lt;/em&gt;</para>
       <para>In addition to implementing the <c>InCallService</c> API, you must also declare an activity in
-            your manifest which handles the <c>Intent#ACTION_DIAL</c> intent.  The example below illustrates
+            your manifest which handles the <see cref="F:Android.Content.Intent.ActionDial" /> intent.  The example below illustrates
             how this is done:</para>
       <code lang="text/java">{@code
             &lt;activity android:name="your.package.YourDialerActivity"
@@ -160,10 +160,10 @@
             &lt;/ol&gt;</para>
       <para>&lt;/pre&gt;</para>
       <para><b>Showing the Incoming Call Notification</b></para>
-      <para>When your app receives a new incoming call via <c>InCallService#onCallAdded(Call)</c>, it is
+      <para>When your app receives a new incoming call via <see cref="M:Android.Telecom.InCallService.OnCallAdded(Android.Telecom.Call)" />, it is
             responsible for displaying an incoming call UI for the incoming call.  It should do this using
             <c>android.app.NotificationManager</c> APIs to post a new incoming call notification.</para>
-      <para>Where your app declares the meta-data <c>TelecomManager#METADATA_IN_CALL_SERVICE_RINGING</c>, it
+      <para>Where your app declares the meta-data <see cref="F:Android.Telecom.TelecomManager.MetadataInCallServiceRinging" />, it
             is responsible for playing the ringtone for incoming calls.  Your app should create a
             <c>android.app.NotificationChannel</c> which specifies the desired ringtone.  For example:</para>
       <code lang="text/java">&lt;code&gt;
@@ -326,9 +326,9 @@
                     fully initialized.</value>
         <remarks>
           <para>Obtains the current phone call audio state.</para>
-          <para>This member is deprecated. Use <c>#getCurrentCallEndpoint()</c>,
-            <c>#onAvailableCallEndpointsChanged(List)</c> and
-            <c>#onMuteStateChanged(boolean)</c> instead.</para>
+          <para>This member is deprecated. Use <see cref="P:Android.Telecom.InCallService.CurrentCallEndpoint" />,
+            <see cref="M:Android.Telecom.InCallService.OnAvailableCallEndpointsChanged(System.Collections.Generic.IList{Android.Telecom.CallEndpoint})" /> and
+            <see cref="M:Android.Telecom.InCallService.OnMuteStateChanged(System.Boolean)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/InCallService#getCallAudioState()" title="Reference documentation">Java documentation for <code>android.telecom.InCallService.getCallAudioState()</code>.</a>
@@ -669,7 +669,7 @@
           <para>Called when a <c>Call</c> has been added to this in-call session. The in-call user
             experience should add necessary state listeners to the specified <c>Call</c> and
             immediately start to show the user information about the existence
-            and nature of this <c>Call</c>. Subsequent invocations of <c>#getCalls()</c> will
+            and nature of this <c>Call</c>. Subsequent invocations of <see cref="P:Android.Telecom.InCallService.Calls" /> will
             include this <c>Call</c>.</para>
           <para>
             <format type="text/html">
@@ -723,9 +723,9 @@
         <summary>Called when the audio state changes.</summary>
         <remarks>
           <para>Called when the audio state changes.</para>
-          <para>This member is deprecated. Use <c>#onCallEndpointChanged(CallEndpoint)</c>,
-            <c>#onAvailableCallEndpointsChanged(List)</c> and
-            <c>#onMuteStateChanged(boolean)</c> instead.</para>
+          <para>This member is deprecated. Use <see cref="M:Android.Telecom.InCallService.OnCallEndpointChanged(Android.Telecom.CallEndpoint)" />,
+            <see cref="M:Android.Telecom.InCallService.OnAvailableCallEndpointsChanged(System.Collections.Generic.IList{Android.Telecom.CallEndpoint})" /> and
+            <see cref="M:Android.Telecom.InCallService.OnMuteStateChanged(System.Boolean)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/InCallService#onCallAudioStateChanged(android.telecom.CallAudioState)" title="Reference documentation">Java documentation for <code>android.telecom.InCallService.onCallAudioStateChanged(android.telecom.CallAudioState)</code>.</a>
@@ -815,7 +815,7 @@
             <see cref="M:Android.Telecom.InCallService.RequestCallEndpointChange(Android.Telecom.CallEndpoint,Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver)" /> to initiate a
             call endpoint change.</summary>
         <remarks>
-          <para>Called by the platform when an InCallService changes the audio route using requestCallEndpointChange(CallEndpoint,Executor,OutcomeReceiver) to initiate a call endpoint change. It is intended so that an InCallService (e.g. a non-UI companion app) can be aware of audio route changes initiated by other InCallServices (e.g., the user changing the endpoint in the Dialer application). Note that requests reported by this API are not final until onCallEndpointChanged(CallEndpoint) is called with the requested endpoint. The actual endpoint change may differ from the request in cases where a device becomes unavailable or the routing request fails to complete.</para>
+          <para>Called by the platform when an InCallService changes the audio route using <see cref="M:Android.Telecom.InCallService.RequestCallEndpointChange(Android.Telecom.CallEndpoint,Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver)" /> to initiate a call endpoint change. It is intended so that an InCallService (e.g. a non-UI companion app) can be aware of audio route changes initiated by other InCallServices (e.g., the user changing the endpoint in the Dialer application). Note that requests reported by this API are not final until <see cref="M:Android.Telecom.InCallService.OnCallEndpointChanged(Android.Telecom.CallEndpoint)" /> is called with the requested endpoint. The actual endpoint change may differ from the request in cases where a device becomes unavailable or the routing request fails to complete.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/telecom/InCallService#onCallEndpointRequested(android.telecom.CallEndpoint)" title="Reference documentation">Android reference for <code>android.telecom.InCallService.onCallEndpointRequested</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -858,7 +858,7 @@
           <para>Called when a <c>Call</c> has been removed from this in-call session. The in-call user
             experience should remove any state listeners from the specified <c>Call</c> and
             immediately stop displaying any information about this <c>Call</c>.
-            Subsequent invocations of <c>#getCalls()</c> will no longer include this <c>Call</c>.</para>
+            Subsequent invocations of <see cref="P:Android.Telecom.InCallService.Calls" /> will no longer include this <c>Call</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/InCallService#onCallRemoved(android.telecom.Call)" title="Reference documentation">Java documentation for <code>android.telecom.InCallService.onCallRemoved(android.telecom.Call)</code>.</a>
@@ -956,11 +956,11 @@
         <param name="event">The event.</param>
         <param name="extras">Any associated extras.</param>
         <summary>Unused; to handle connection events issued by a <c>ConnectionService</c>, implement the
-            <c>android.telecom.Call.Callback#onConnectionEvent(Call, String, Bundle)</c> callback.</summary>
+            <see cref="M:Android.Telecom.Call.Callback.OnConnectionEvent(Android.Telecom.Call,System.String,Android.OS.Bundle)" /> callback.</summary>
         <remarks>
           <para>Unused; to handle connection events issued by a <c>ConnectionService</c>, implement the
-            <c>android.telecom.Call.Callback#onConnectionEvent(Call, String, Bundle)</c> callback.</para>
-          <para>See <c>Connection#sendConnectionEvent(String, Bundle)</c>.</para>
+            <see cref="M:Android.Telecom.Call.Callback.OnConnectionEvent(Android.Telecom.Call,System.String,Android.OS.Bundle)" /> callback.</para>
+          <para>See <see cref="M:Android.Telecom.Connection.SendConnectionEvent(System.String,Android.OS.Bundle)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/InCallService#onConnectionEvent(android.telecom.Call,%20java.lang.String,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.telecom.InCallService.onConnectionEvent(android.telecom.Call, java.lang.String, android.os.Bundle)</code>.</a>
@@ -1097,8 +1097,8 @@
             the device routing audio to a different bluetooth device than the one specified if the
             bluetooth stack is unable to route audio to the requested device.
             A list of available devices can be obtained via
-            <c>CallAudioState#getSupportedBluetoothDevices()</c></para>
-          <para>This member is deprecated. Use <c>#requestCallEndpointChange(CallEndpoint, Executor, OutcomeReceiver)</c>
+            <see cref="P:Android.Telecom.CallAudioState.SupportedBluetoothDevices" /></para>
+          <para>This member is deprecated. Use <see cref="M:Android.Telecom.InCallService.RequestCallEndpointChange(Android.Telecom.CallEndpoint,Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver)" />
             instead.</para>
           <para>
             <format type="text/html">
@@ -1149,8 +1149,8 @@
         <remarks>
           <para>Request audio routing to a specific CallEndpoint. Clients should not define their own
             CallEndpoint when requesting a change. Instead, the new endpoint should be one of the valid
-            endpoints provided by <c>#onAvailableCallEndpointsChanged(List)</c>.
-            When this request is honored, there will be change to the <c>#getCurrentCallEndpoint()</c>.</para>
+            endpoints provided by <see cref="M:Android.Telecom.InCallService.OnAvailableCallEndpointsChanged(System.Collections.Generic.IList{Android.Telecom.CallEndpoint})" />.
+            When this request is honored, there will be change to the <see cref="P:Android.Telecom.InCallService.CurrentCallEndpoint" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/InCallService#requestCallEndpointChange(android.telecom.CallEndpoint,%20java.util.concurrent.Executor,%20android.os.OutcomeReceiver%3Cjava.lang.Void,%20android.telecom.CallEndpointException%3E)" title="Reference documentation">Java documentation for <code>android.telecom.InCallService.requestCallEndpointChange(android.telecom.CallEndpoint, java.util.concurrent.Executor, android.os.OutcomeReceiver&lt;java.lang.Void, android.telecom.CallEndpointException&gt;)</code>.</a>
@@ -1246,8 +1246,8 @@
         <summary>Sets the audio route (speaker, bluetooth, etc.</summary>
         <remarks>
           <para>Sets the audio route (speaker, bluetooth, etc...).  When this request is honored, there will
-            be change to the <c>#getCallAudioState()</c>.</para>
-          <para>This member is deprecated. Use <c>#requestCallEndpointChange(CallEndpoint, Executor, OutcomeReceiver)</c>
+            be change to the <see cref="P:Android.Telecom.InCallService.CallAudioState" />.</para>
+          <para>This member is deprecated. Use <see cref="M:Android.Telecom.InCallService.RequestCallEndpointChange(Android.Telecom.CallEndpoint,Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver)" />
             instead.</para>
           <para>
             <format type="text/html">
@@ -1348,7 +1348,7 @@
         <summary>Sets the microphone mute state.</summary>
         <remarks>
           <para>Sets the microphone mute state. When this request is honored, there will be change to
-            the <c>#getCallAudioState()</c>.</para>
+            the <see cref="P:Android.Telecom.InCallService.CallAudioState" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/InCallService#setMuted(boolean)" title="Reference documentation">Java documentation for <code>android.telecom.InCallService.setMuted(boolean)</code>.</a>
