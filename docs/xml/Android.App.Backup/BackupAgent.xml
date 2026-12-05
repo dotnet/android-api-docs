@@ -59,7 +59,7 @@
             process.</para>
       <para>When a backup or restore pass is run, the application's process is launched
             (if not already running), the manifest-declared backup agent class (in the <c>android:backupAgent</c> attribute) is instantiated within
-            that process, and the agent's <c>#onCreate()</c> method is invoked.  This prepares the
+            that process, and the agent's <see cref="M:Android.App.Backup.BackupAgent.OnCreate" /> method is invoked.  This prepares the
             agent instance to run the actual backup or restore logic.  At this point the
             agent's
             <c>#onBackup(ParcelFileDescriptor, BackupDataOutput, ParcelFileDescriptor) onBackup()</c> or
@@ -77,14 +77,14 @@
             suited to handling of simple file or <c>android.content.SharedPreferences</c>
             backup and restore.</para>
       <para>&lt;b&gt;Threading&lt;/b&gt;</para>
-      <para>The constructor, as well as <c>#onCreate()</c> and <c>#onDestroy()</c> lifecycle callbacks run
+      <para>The constructor, as well as <see cref="M:Android.App.Backup.BackupAgent.OnCreate" /> and <see cref="M:Android.App.Backup.BackupAgent.OnDestroy" /> lifecycle callbacks run
             on the main thread (UI thread) of the application that implements the BackupAgent.
             The data-handling callbacks:
             <c>#onBackup(ParcelFileDescriptor, BackupDataOutput, ParcelFileDescriptor) onBackup()</c>,
-            <c>#onFullBackup(FullBackupDataOutput)</c>,
+            <see cref="M:Android.App.Backup.BackupAgent.OnFullBackup(Android.App.Backup.FullBackupDataOutput)" />,
             <c>#onRestore(BackupDataInput, int, ParcelFileDescriptor) onRestore()</c>,
             <c>#onRestoreFile(ParcelFileDescriptor, long, File, int, long, long) onRestoreFile()</c>,
-            <c>#onRestoreFinished()</c>, and <c>#onQuotaExceeded(long, long) onQuotaExceeded()</c>
+            <see cref="M:Android.App.Backup.BackupAgent.OnRestoreFinished" />, and <c>#onQuotaExceeded(long, long) onQuotaExceeded()</c>
             run on binder pool threads.</para>
       <para>
         <format type="text/html">
@@ -177,8 +177,8 @@
       <Docs>
         <summary>Transport flag indicating that the transport has client-side encryption enabled.</summary>
         <remarks>
-          <para>Flag for <c>BackupDataOutput#getTransportFlags()</c> and
-            <c>FullBackupDataOutput#getTransportFlags()</c> only.</para>
+          <para>Flag for <see cref="P:Android.App.Backup.BackupDataOutput.TransportFlags" /> and
+            <see cref="P:Android.App.Backup.FullBackupDataOutput.TransportFlags" /> only.</para>
           <para>The transport has client-side encryption enabled. i.e., the user's backup has been
             encrypted with a key known only to the device, and not to the remote storage solution. Even
             if an attacker had root access to the remote storage provider they should not be able to
@@ -274,8 +274,8 @@
       <Docs>
         <summary>Transport flag indicating that the transport is used for a device-to-device transfer.</summary>
         <remarks>
-          <para>Flag for <c>BackupDataOutput#getTransportFlags()</c> and
-            <c>FullBackupDataOutput#getTransportFlags()</c> only.</para>
+          <para>Flag for <see cref="P:Android.App.Backup.BackupDataOutput.TransportFlags" /> and
+            <see cref="P:Android.App.Backup.FullBackupDataOutput.TransportFlags" /> only.</para>
           <para>The transport is for a device-to-device transfer. There is no third party or intermediate
             storage. The user's backup data is sent directly to another device over e.g., USB or WiFi.</para>
           <para>
@@ -325,8 +325,8 @@
             data is restored.</para>
           <para>Attempting to back up files in directories that are ignored by
             the backup system will have no effect.  For example, if the app calls this method
-            with a file inside the <c>#getNoBackupFilesDir()</c> directory, it will be ignored.
-            See <c>#onFullBackup(FullBackupDataOutput)</c> for details on what directories
+            with a file inside the <see cref="P:Android.Content.ContextWrapper.NoBackupFilesDir" /> directory, it will be ignored.
+            See <see cref="M:Android.App.Backup.BackupAgent.OnFullBackup(Android.App.Backup.FullBackupDataOutput)" /> for details on what directories
             are excluded from backups.</para>
           <para>
             <format type="text/html">
@@ -595,11 +595,11 @@
         <param name="transportFlags">flags with additional information about the backup transport.</param>
         <summary>Estimate how much data in bytes a full backup will deliver.</summary>
         <returns>estimated size of the full backup. If the returned size is negative, the backup agent
-                will fallback to using <c>#onFullBackup(FullBackupDataOutput)</c> to measure the size.</returns>
+                will fallback to using <see cref="M:Android.App.Backup.BackupAgent.OnFullBackup(Android.App.Backup.FullBackupDataOutput)" /> to measure the size.</returns>
         <remarks>
           <para>Estimate how much data in bytes a full backup will deliver. This is used during the preflight
             check to make sure the size doesn't exceed the backup quota.</para>
-          <para>By default, the backup size is measured by calling <c>#onFullBackup(FullBackupDataOutput)</c> and looking at the size of the backup it produces while
+          <para>By default, the backup size is measured by calling <see cref="M:Android.App.Backup.BackupAgent.OnFullBackup(Android.App.Backup.FullBackupDataOutput)" /> and looking at the size of the backup it produces while
             discarding the data. This method can be overridden to provide an alternative, more efficient
             estimation if necessary.</para>
           <para>
@@ -644,20 +644,20 @@
           <para>The application is having its entire file system contents backed up.  <c>data</c>
             points to the backup destination, and the app has the opportunity to choose which
             files are to be stored.  To commit a file as part of the backup, call the
-            <c>#fullBackupFile(File, FullBackupDataOutput)</c> helper method.  After all file
+            <see cref="M:Android.App.Backup.BackupAgent.FullBackupFile(Java.IO.File,Android.App.Backup.FullBackupDataOutput)" /> helper method.  After all file
             data is written to the output, the agent returns from this method and the backup
             operation concludes.</para>
           <para>Certain parts of the app's data are never backed up even if the app explicitly
             sends them to the output:</para>
           <list type="bullet">
             <item>
-              <description>The contents of the <c>#getCacheDir()</c> directory</description>
+              <description>The contents of the <see cref="P:Android.Content.ContextWrapper.CacheDir" /> directory</description>
             </item>
             <item>
-              <description>The contents of the <c>#getCodeCacheDir()</c> directory</description>
+              <description>The contents of the <see cref="P:Android.Content.ContextWrapper.CodeCacheDir" /> directory</description>
             </item>
             <item>
-              <description>The contents of the <c>#getNoBackupFilesDir()</c> directory</description>
+              <description>The contents of the <see cref="P:Android.Content.ContextWrapper.NoBackupFilesDir" /> directory</description>
             </item>
             <item>
               <description>The contents of the app's shared library directory</description>
@@ -667,7 +667,7 @@
             application's "owned" file system trees to the output other than the few exceptions
             listed above.  Apps only need to override this method if they need to impose special
             limitations on which files are being stored beyond the control that
-            <c>#getNoBackupFilesDir()</c> offers.
+            <see cref="P:Android.Content.ContextWrapper.NoBackupFilesDir" /> offers.
             Alternatively they can provide an xml resource to specify what data to include or exclude.</para>
           <para>
             <format type="text/html">
@@ -861,12 +861,12 @@
                        empty file. The application should record the final backup
                        state here after restoring its data from the <c>data</c> stream.
                        When a full-backup dataset is being restored, this will be <c>null</c>.</param>
-        <summary>New version of <c>#onRestore(BackupDataInput, int, android.os.ParcelFileDescriptor)</c> that
+        <summary>New version of <see cref="M:Android.App.Backup.BackupAgent.OnRestore(Android.App.Backup.BackupDataInput,System.Int32,Android.OS.ParcelFileDescriptor)" /> that
             handles a long app version code.</summary>
         <remarks>
-          <para>New version of <c>#onRestore(BackupDataInput, int, android.os.ParcelFileDescriptor)</c>
+          <para>New version of <see cref="M:Android.App.Backup.BackupAgent.OnRestore(Android.App.Backup.BackupDataInput,System.Int32,Android.OS.ParcelFileDescriptor)" />
             that handles a long app version code.  Default implementation casts the version code to
-            an int and calls <c>#onRestore(BackupDataInput, int, android.os.ParcelFileDescriptor)</c>.</para>
+            an int and calls <see cref="M:Android.App.Backup.BackupAgent.OnRestore(Android.App.Backup.BackupDataInput,System.Int32,Android.OS.ParcelFileDescriptor)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/backup/BackupAgent#onRestore(android.app.backup.BackupDataInput,%20long,%20android.os.ParcelFileDescriptor)" title="Reference documentation">Java documentation for <code>android.app.backup.BackupAgent.onRestore(android.app.backup.BackupDataInput, long, android.os.ParcelFileDescriptor)</code>.</a>
@@ -975,7 +975,7 @@
         <param name="size">The number of bytes of file content to be restored to the given destination. If
                 the file system object being restored is a directory, <c>size</c> will be zero.</param>
         <param name="destination">The File on disk to be restored with the given data.</param>
-        <param name="type">The kind of file system object being restored. This will be either <c>BackupAgent#TYPE_FILE</c> or <c>BackupAgent#TYPE_DIRECTORY</c>.</param>
+        <param name="type">The kind of file system object being restored. This will be either <see cref="F:Android.App.Backup.BackupFileType.File" /> or <see cref="F:Android.App.Backup.BackupFileType.Directory" />.</param>
         <param name="mode">The access mode to be assigned to the destination after its data is written. This
                 is in the standard format used by <c>chmod()</c>.</param>
         <param name="mtime">The modification time of the file when it was backed up, suitable to be assigned
