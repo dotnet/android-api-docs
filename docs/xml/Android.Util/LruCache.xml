@@ -37,12 +37,12 @@
             added to a full cache, the value at the end of that queue is evicted and may
             become eligible for garbage collection.</para>
       <para>If your cached values hold resources that need to be explicitly released,
-            override <c>#entryRemoved</c>.</para>
+            override <see cref="M:Android.Util.LruCache.EntryRemoved(System.Boolean,Java.Lang.Object,Java.Lang.Object,Java.Lang.Object)" />.</para>
       <para>If a cache miss should be computed on demand for the corresponding keys,
-            override <c>#create</c>. This simplifies the calling code, allowing it to
+            override <see cref="M:Android.Util.LruCache.Create(Java.Lang.Object)" />. This simplifies the calling code, allowing it to
             assume a value will always be returned, even when there's a cache miss.</para>
       <para>By default, the cache size is measured in the number of entries. Override
-            <c>#sizeOf</c> to size the cache in different units. For example, this cache
+            <see cref="M:Android.Util.LruCache.SizeOf(Java.Lang.Object,Java.Lang.Object)" /> to size the cache in different units. For example, this cache
             is limited to 4MiB of bitmaps:</para>
       <code lang="text/java">{@code
               int cacheSize = 4 * 1024 * 1024; // 4MiB
@@ -60,7 +60,7 @@
                 }
               }}</code>
       <para>This class does not allow null to be used as a key or value. A return
-            value of null from <c>#get</c>, <c>#put</c> or <c>#remove</c> is
+            value of null from <see cref="M:Android.Util.LruCache.Get(Java.Lang.Object)" />, <see cref="M:Android.Util.LruCache.Put(Java.Lang.Object,Java.Lang.Object)" /> or <see cref="M:Android.Util.LruCache.Remove(Java.Lang.Object)" /> is
             unambiguous: the key was not in the cache.</para>
       <para>This class appeared in Android 3.1 (Honeycomb MR1); it's available as part
             of <see href="http://developer.android.com/sdk/compatibility-library.html">Android's
@@ -99,7 +99,7 @@
         <Parameter Name="maxSize" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="maxSize">for caches that do not override <c>#sizeOf</c>, this is
+        <param name="maxSize">for caches that do not override <see cref="M:Android.Util.LruCache.SizeOf(Java.Lang.Object,Java.Lang.Object)" />, this is
                 the maximum number of entries in the cache. For all other caches,
                 this is the maximum sum of the sizes of the entries in this cache.</param>
         <summary>Initializes a cache with the specified maximum size.</summary>
@@ -173,10 +173,10 @@
           <para>The method is called without synchronization: other threads may
             access the cache while this method is executing.</para>
           <para>If a value for <c>key</c> exists in the cache when this method
-            returns, the created value will be released with <c>#entryRemoved</c>
+            returns, the created value will be released with <see cref="M:Android.Util.LruCache.EntryRemoved(System.Boolean,Java.Lang.Object,Java.Lang.Object,Java.Lang.Object)" />
             and discarded. This can occur when multiple threads request the same key
             at the same time (causing multiple values to be created), or when one
-            thread calls <c>#put</c> while another is creating a value for the same
+            thread calls <see cref="M:Android.Util.LruCache.Put(Java.Lang.Object,Java.Lang.Object)" /> while another is creating a value for the same
             key.</para>
           <para>
             <format type="text/html">
@@ -212,10 +212,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns the number of times <c>#create(Object)</c> returned a value.</summary>
+        <summary>Returns the number of times <see cref="M:Android.Util.LruCache.Create(Java.Lang.Object)" /> returned a value.</summary>
         <returns>The number of times <see cref="M:Android.Util.LruCache.Create(Java.Lang.Object)" /> returned a value.</returns>
         <remarks>
-          <para>Returns the number of times <c>#create(Object)</c> returned a value.</para>
+          <para>Returns the number of times <see cref="M:Android.Util.LruCache.Create(Java.Lang.Object)" /> returned a value.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/util/LruCache#createCount()" title="Reference documentation">Java documentation for <code>android.util.LruCache.createCount()</code>.</a>
@@ -259,15 +259,15 @@
         <param name="key">The key associated with the discarded value.</param>
         <param name="oldValue">The value being discarded after removal, replacement, or a conflicting creation.</param>
         <param name="evicted">true if the entry is being removed to make space, false
-                if the removal was caused by a <c>#put</c> or <c>#remove</c>.</param>
+                if the removal was caused by a <see cref="M:Android.Util.LruCache.Put(Java.Lang.Object,Java.Lang.Object)" /> or <see cref="M:Android.Util.LruCache.Remove(Java.Lang.Object)" />.</param>
         <param name="newValue">the new value for <c>key</c>, if it exists. If non-null,
-                this removal was caused by a <c>#put</c> or a <c>#get</c>. Otherwise it was caused by
-                an eviction or a <c>#remove</c>.</param>
+                this removal was caused by a <see cref="M:Android.Util.LruCache.Put(Java.Lang.Object,Java.Lang.Object)" /> or a <see cref="M:Android.Util.LruCache.Get(Java.Lang.Object)" />. Otherwise it was caused by
+                an eviction or a <see cref="M:Android.Util.LruCache.Remove(Java.Lang.Object)" />.</param>
         <summary>Called for entries that have been evicted or removed.</summary>
         <remarks>
           <para>Called for entries that have been evicted or removed. This method is
             invoked when a value is evicted to make space, removed by a call to
-            <c>#remove</c>, or replaced by a call to <c>#put</c>. The default
+            <see cref="M:Android.Util.LruCache.Remove(Java.Lang.Object)" />, or replaced by a call to <see cref="M:Android.Util.LruCache.Put(Java.Lang.Object,Java.Lang.Object)" />. The default
             implementation does nothing.</para>
           <para>The method is called without synchronization: other threads may
             access the cache while this method is executing.</para>
@@ -305,9 +305,9 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Clear the cache, calling <c>#entryRemoved</c> on each removed entry.</summary>
+        <summary>Clear the cache, calling <see cref="M:Android.Util.LruCache.EntryRemoved(System.Boolean,Java.Lang.Object,Java.Lang.Object,Java.Lang.Object)" /> on each removed entry.</summary>
         <remarks>
-          <para>Clear the cache, calling <c>#entryRemoved</c> on each removed entry.</para>
+          <para>Clear the cache, calling <see cref="M:Android.Util.LruCache.EntryRemoved(System.Boolean,Java.Lang.Object,Java.Lang.Object,Java.Lang.Object)" /> on each removed entry.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/util/LruCache#evictAll()" title="Reference documentation">Java documentation for <code>android.util.LruCache.evictAll()</code>.</a>
@@ -386,11 +386,11 @@
       <Docs>
         <param name="key">The key to retrieve.</param>
         <summary>Returns the value for <c>key</c> if it exists in the cache or can be
-            created by <c>#create</c>.</summary>
+            created by <see cref="M:Android.Util.LruCache.Create(Java.Lang.Object)" />.</summary>
         <returns>The cached or newly created value, or <c>null</c> if the value is neither cached nor created.</returns>
         <remarks>
           <para>Returns the value for <c>key</c> if it exists in the cache or can be
-            created by <c>#create</c>. If a value was returned, it is moved to the
+            created by <see cref="M:Android.Util.LruCache.Create(Java.Lang.Object)" />. If a value was returned, it is moved to the
             head of the queue. This returns null if a value is not cached and cannot
             be created.</para>
           <para>
@@ -427,11 +427,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns the number of times <c>#get</c> returned a value that was
+        <summary>Returns the number of times <see cref="M:Android.Util.LruCache.Get(Java.Lang.Object)" /> returned a value that was
             already present in the cache.</summary>
         <returns>The number of times <see cref="M:Android.Util.LruCache.Get(Java.Lang.Object)" /> returned a value already present in the cache.</returns>
         <remarks>
-          <para>Returns the number of times <c>#get</c> returned a value that was
+          <para>Returns the number of times <see cref="M:Android.Util.LruCache.Get(Java.Lang.Object)" /> returned a value that was
             already present in the cache.</para>
           <para>
             <format type="text/html">
@@ -506,11 +506,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>For caches that do not override <c>#sizeOf</c>, this returns the maximum
+        <summary>For caches that do not override <see cref="M:Android.Util.LruCache.SizeOf(Java.Lang.Object,Java.Lang.Object)" />, this returns the maximum
             number of entries in the cache.</summary>
         <returns>The maximum size in the cache's units.</returns>
         <remarks>
-          <para>For caches that do not override <c>#sizeOf</c>, this returns the maximum
+          <para>For caches that do not override <see cref="M:Android.Util.LruCache.SizeOf(Java.Lang.Object,Java.Lang.Object)" />, this returns the maximum
             number of entries in the cache. For all other caches, this returns the
             maximum sum of the sizes of the entries in this cache.</para>
           <para>
@@ -548,11 +548,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns the number of times <c>#get</c> returned null or required a new
+        <summary>Returns the number of times <see cref="M:Android.Util.LruCache.Get(Java.Lang.Object)" /> returned null or required a new
             value to be created.</summary>
         <returns>The number of times <see cref="M:Android.Util.LruCache.Get(Java.Lang.Object)" /> returned <c>null</c> or required a new value to be created.</returns>
         <remarks>
-          <para>Returns the number of times <c>#get</c> returned null or required a new
+          <para>Returns the number of times <see cref="M:Android.Util.LruCache.Get(Java.Lang.Object)" /> returned null or required a new
             value to be created.</para>
           <para>
             <format type="text/html">
@@ -633,10 +633,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns the number of times <c>#put</c> was called.</summary>
+        <summary>Returns the number of times <see cref="M:Android.Util.LruCache.Put(Java.Lang.Object,Java.Lang.Object)" /> was called.</summary>
         <returns>The number of times <see cref="M:Android.Util.LruCache.Put(Java.Lang.Object,Java.Lang.Object)" /> was called.</returns>
         <remarks>
-          <para>Returns the number of times <c>#put</c> was called.</para>
+          <para>Returns the number of times <see cref="M:Android.Util.LruCache.Put(Java.Lang.Object,Java.Lang.Object)" /> was called.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/util/LruCache#putCount()" title="Reference documentation">Java documentation for <code>android.util.LruCache.putCount()</code>.</a>
@@ -753,11 +753,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>For caches that do not override <c>#sizeOf</c>, this returns the number
+        <summary>For caches that do not override <see cref="M:Android.Util.LruCache.SizeOf(Java.Lang.Object,Java.Lang.Object)" />, this returns the number
             of entries in the cache.</summary>
         <returns>The cache size in its configured units.</returns>
         <remarks>
-          <para>For caches that do not override <c>#sizeOf</c>, this returns the number
+          <para>For caches that do not override <see cref="M:Android.Util.LruCache.SizeOf(Java.Lang.Object,Java.Lang.Object)" />, this returns the number
             of entries in the cache. For all other caches, this returns the sum of
             the sizes of the entries in this cache.</para>
           <para>
