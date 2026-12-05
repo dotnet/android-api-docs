@@ -49,32 +49,32 @@
       <list type="bullet">
         <item>
           <description>Waveform data: consecutive 8-bit (unsigned) mono samples by using the
-              <c>#getWaveForm(byte[])</c> method</description>
+              <see cref="M:Android.Media.Audiofx.Visualizer.GetWaveForm(System.Byte[])" /> method</description>
         </item>
         <item>
-          <description>Frequency data: 8-bit magnitude FFT by using the <c>#getFft(byte[])</c> method</description>
+          <description>Frequency data: 8-bit magnitude FFT by using the <see cref="M:Android.Media.Audiofx.Visualizer.GetFft(System.Byte[])" /> method</description>
         </item>
       </list>
       <para>The length of the capture can be retrieved or specified by calling respectively
-            <c>#getCaptureSize()</c> and <c>#setCaptureSize(int)</c> methods. The capture size must be a
-            power of 2 in the range returned by <c>#getCaptureSizeRange()</c>.</para>
-      <para>In addition to the polling capture mode described above with <c>#getWaveForm(byte[])</c> and
-             <c>#getFft(byte[])</c> methods, a callback mode is also available by installing a listener by
-             use of the <c>#setDataCaptureListener(OnDataCaptureListener, int, boolean, boolean)</c> method.
+            <see cref="P:Android.Media.Audiofx.Visualizer.CaptureSize" /> and <see cref="M:Android.Media.Audiofx.Visualizer.SetCaptureSize(System.Int32)" /> methods. The capture size must be a
+            power of 2 in the range returned by <see cref="M:Android.Media.Audiofx.Visualizer.GetCaptureSizeRange" />.</para>
+      <para>In addition to the polling capture mode described above with <see cref="M:Android.Media.Audiofx.Visualizer.GetWaveForm(System.Byte[])" /> and
+             <see cref="M:Android.Media.Audiofx.Visualizer.GetFft(System.Byte[])" /> methods, a callback mode is also available by installing a listener by
+             use of the <see cref="M:Android.Media.Audiofx.Visualizer.SetDataCaptureListener(Android.Media.Audiofx.Visualizer.IOnDataCaptureListener,System.Int32,System.Boolean,System.Boolean)" /> method.
              The rate at which the listener capture method is called as well as the type of data returned is
              specified.</para>
       <para>Before capturing data, the Visualizer must be enabled by calling the
-            <c>#setEnabled(boolean)</c> method.
+            <see cref="M:Android.Media.Audiofx.Visualizer.SetEnabled(System.Boolean)" /> method.
             When data capture is not needed any more, the Visualizer should be disabled.</para>
-      <para>It is good practice to call the <c>#release()</c> method when the Visualizer is not used
+      <para>It is good practice to call the <see cref="M:Android.Media.Audiofx.Visualizer.Release" /> method when the Visualizer is not used
             anymore to free up native resources associated to the Visualizer instance.</para>
       <para>Creating a Visualizer on the output mix (audio session 0) requires permission
             <c>android.Manifest.permission#MODIFY_AUDIO_SETTINGS</c></para>
       <para>The Visualizer class can also be used to perform measurements on the audio being played back.
             The measurements to perform are defined by setting a mask of the requested measurement modes with
-            <c>#setMeasurementMode(int)</c>. Supported values are <c>#MEASUREMENT_MODE_NONE</c> to cancel
-            any measurement, and <c>#MEASUREMENT_MODE_PEAK_RMS</c> for peak and RMS monitoring.
-            Measurements can be retrieved through <c>#getMeasurementPeakRms(MeasurementPeakRms)</c>.</para>
+            <see cref="M:Android.Media.Audiofx.Visualizer.SetMeasurementMode(Android.Media.Audiofx.VisualizerMeasurementMode)" />. Supported values are <see cref="F:Android.Media.Audiofx.VisualizerMeasurementMode.None" /> to cancel
+            any measurement, and <see cref="F:Android.Media.Audiofx.VisualizerMeasurementMode.PeakRms" /> for peak and RMS monitoring.
+            Measurements can be retrieved through <see cref="M:Android.Media.Audiofx.Visualizer.GetMeasurementPeakRms(Android.Media.Audiofx.Visualizer.MeasurementPeakRms)" />.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/media/audiofx/Visualizer" title="Reference documentation">Java documentation for <code>android.media.audiofx.Visualizer</code>.</a>
@@ -604,23 +604,23 @@
         <param name="fft">array of bytes where the FFT should be returned</param>
         <summary>Returns a frequency capture of currently playing audio content.</summary>
         <returns>
-          <c>#SUCCESS</c> in case of success,
-            <c>#ERROR_NO_MEMORY</c>, <c>#ERROR_INVALID_OPERATION</c> or <c>#ERROR_DEAD_OBJECT</c>
+          <see cref="F:Android.Media.Audiofx.VisualizerStatus.Success" /> in case of success,
+            <see cref="F:Android.Media.Audiofx.VisualizerStatus.NoMemory" />, <see cref="F:Android.Media.Audiofx.VisualizerStatus.InvalidOperation" /> or <see cref="F:Android.Media.Audiofx.VisualizerStatus.DeadObject" />
             in case of failure.</returns>
         <remarks>
           <para>Returns a frequency capture of currently playing audio content.</para>
           <para>This method must be called when the Visualizer is enabled.</para>
           <para>The capture is an 8-bit magnitude FFT, the frequency range covered being 0 (DC) to half of
-            the sampling rate returned by <c>#getSamplingRate()</c>. The capture returns the real and
+            the sampling rate returned by <see cref="P:Android.Media.Audiofx.Visualizer.SamplingRate" />. The capture returns the real and
             imaginary parts of a number of frequency points equal to half of the capture size plus one.</para>
           <para>Note: only the real part is returned for the first point (DC) and the last point
             (sampling frequency / 2).</para>
           <para>The layout in the returned byte array is as follows:
             &lt;ul&gt;
-              &lt;li&gt; n is the capture size returned by getCaptureSize()&lt;/li&gt;
+              &lt;li&gt; n is the capture size returned by <see cref="P:Android.Media.Audiofx.Visualizer.CaptureSize" />&lt;/li&gt;
               &lt;li&gt; Rfk, Ifk are respectively  the real and imaginary parts of the kth frequency
               component&lt;/li&gt;
-              &lt;li&gt; If Fs is the sampling frequency retuned by getSamplingRate() the kth frequency is:
+              &lt;li&gt; If Fs is the sampling frequency retuned by <see cref="P:Android.Media.Audiofx.Visualizer.SamplingRate" /> the kth frequency is:
               k * Fs / n &lt;/li&gt;
             &lt;/ul&gt;
             &lt;table border="0" cellspacing="0" cellpadding="0"&gt;
@@ -705,8 +705,8 @@
                the measurement values.</param>
         <summary>Retrieves the latest peak and RMS measurement.</summary>
         <returns>
-          <c>#SUCCESS</c> in case of success, <c>#ERROR_BAD_VALUE</c>,
-               <c>#ERROR_NO_MEMORY</c>, <c>#ERROR_INVALID_OPERATION</c> or <c>#ERROR_DEAD_OBJECT</c>
+          <see cref="F:Android.Media.Audiofx.VisualizerStatus.Success" /> in case of success, <see cref="F:Android.Media.Audiofx.VisualizerStatus.BadValue" />,
+               <see cref="F:Android.Media.Audiofx.VisualizerStatus.NoMemory" />, <see cref="F:Android.Media.Audiofx.VisualizerStatus.InvalidOperation" /> or <see cref="F:Android.Media.Audiofx.VisualizerStatus.DeadObject" />
                in case of failure.</returns>
         <remarks>
           <para>
@@ -756,16 +756,16 @@
       </Parameters>
       <Docs>
         <param name="waveform">array of bytes where the waveform should be returned, array length must be
-            at least equals to the capture size returned by <c>#getCaptureSize()</c>.</param>
+            at least equals to the capture size returned by <see cref="P:Android.Media.Audiofx.Visualizer.CaptureSize" />.</param>
         <summary>Returns a waveform capture of currently playing audio content.</summary>
         <returns>
-          <c>#SUCCESS</c> in case of success,
-            <c>#ERROR_NO_MEMORY</c>, <c>#ERROR_INVALID_OPERATION</c> or <c>#ERROR_DEAD_OBJECT</c>
+          <see cref="F:Android.Media.Audiofx.VisualizerStatus.Success" /> in case of success,
+            <see cref="F:Android.Media.Audiofx.VisualizerStatus.NoMemory" />, <see cref="F:Android.Media.Audiofx.VisualizerStatus.InvalidOperation" /> or <see cref="F:Android.Media.Audiofx.VisualizerStatus.DeadObject" />
             in case of failure.</returns>
         <remarks>
           <para>Returns a waveform capture of currently playing audio content. The capture consists in
             a number of consecutive 8-bit (unsigned) mono PCM samples equal to the capture size returned
-            by <c>#getCaptureSize()</c>.</para>
+            by <see cref="P:Android.Media.Audiofx.Visualizer.CaptureSize" />.</para>
           <para>This method must be called when the Visualizer is enabled.</para>
           <para>
             <format type="text/html">
@@ -837,7 +837,7 @@
         <remarks>
           <para>Returns the maximum capture rate for the callback capture method. This is the maximum value
             for the rate parameter of the
-            <c>#setDataCaptureListener(OnDataCaptureListener, int, boolean, boolean)</c> method.</para>
+            <see cref="M:Android.Media.Audiofx.Visualizer.SetDataCaptureListener(Android.Media.Audiofx.Visualizer.IOnDataCaptureListener,System.Int32,System.Boolean,System.Boolean)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/audiofx/Visualizer#getMaxCaptureRate()" title="Reference documentation">Java documentation for <code>android.media.audiofx.Visualizer.getMaxCaptureRate()</code>.</a>
@@ -874,8 +874,8 @@
       <Docs>
         <summary>Returns the current measurement modes performed by this audio effect</summary>
         <value>the mask of the measurements,
-                <c>#MEASUREMENT_MODE_NONE</c> (when no measurements are performed)
-                or <c>#MEASUREMENT_MODE_PEAK_RMS</c>.</value>
+                <see cref="F:Android.Media.Audiofx.VisualizerMeasurementMode.None" /> (when no measurements are performed)
+                or <see cref="F:Android.Media.Audiofx.VisualizerMeasurementMode.PeakRms" />.</value>
         <remarks>
           <para>Returns the current measurement modes performed by this audio effect</para>
           <para>
@@ -968,11 +968,11 @@
             below). Minimum value depends on the resolution of audio samples used by the audio
             framework. The value of -9600mB is the minimum value for 16-bit audio systems and
             -14400mB or below for "high resolution" systems. Values for peak and RMS can be
-            retrieved with <c>#getMeasurementPeakRms(MeasurementPeakRms)</c>.</para>
+            retrieved with <see cref="M:Android.Media.Audiofx.Visualizer.GetMeasurementPeakRms(Android.Media.Audiofx.Visualizer.MeasurementPeakRms)" />.</para>
           <para><b>Note:</b> when Visualizer effect is attached to the
             global session (with session ID 0), it is possible to observe RMS peaks higher than
             0 dBFS, for example in the case when there are multiple audio sources playing
-            simultaneously. In this case <c>#getMeasurementPeakRms(MeasurementPeakRms)</c>
+            simultaneously. In this case <see cref="M:Android.Media.Audiofx.Visualizer.GetMeasurementPeakRms(Android.Media.Audiofx.Visualizer.MeasurementPeakRms)" />
             method can return a positive value.</para>
           <para>
             <format type="text/html">
@@ -1086,8 +1086,8 @@
       </ReturnValue>
       <Docs>
         <summary>Returns the current scaling mode on the captured visualization data.</summary>
-        <value>the scaling mode, see <c>#SCALING_MODE_NORMALIZED</c>
-                and <c>#SCALING_MODE_AS_PLAYED</c>.</value>
+        <value>the scaling mode, see <see cref="F:Android.Media.Audiofx.VisualizerScalingMode.Normalized" />
+                and <see cref="F:Android.Media.Audiofx.VisualizerScalingMode.AsPlayed" />.</value>
         <remarks>
           <para>Returns the current scaling mode on the captured visualization data.</para>
           <para>
@@ -1216,14 +1216,14 @@
       </Parameters>
       <Docs>
         <param name="size">requested capture size</param>
-        <summary>Sets the capture size, i.e. the number of bytes returned by <c>#getWaveForm(byte[])</c> and <c>#getFft(byte[])</c> methods.</summary>
+        <summary>Sets the capture size, i.e. the number of bytes returned by <see cref="M:Android.Media.Audiofx.Visualizer.GetWaveForm(System.Byte[])" /> and <see cref="M:Android.Media.Audiofx.Visualizer.GetFft(System.Byte[])" /> methods.</summary>
         <returns>
-          <c>#SUCCESS</c> in case of success,
-            <c>#ERROR_INVALID_OPERATION</c> if Visualizer effect enginer not enabled.</returns>
+          <see cref="F:Android.Media.Audiofx.VisualizerStatus.Success" /> in case of success,
+            <see cref="F:Android.Media.Audiofx.VisualizerStatus.InvalidOperation" /> if Visualizer effect enginer not enabled.</returns>
         <remarks>
-          <para>Sets the capture size, i.e. the number of bytes returned by <c>#getWaveForm(byte[])</c> and
-            <c>#getFft(byte[])</c> methods. The capture size must be a power of 2 in the range returned
-            by <c>#getCaptureSizeRange()</c>.
+          <para>Sets the capture size, i.e. the number of bytes returned by <see cref="M:Android.Media.Audiofx.Visualizer.GetWaveForm(System.Byte[])" /> and
+            <see cref="M:Android.Media.Audiofx.Visualizer.GetFft(System.Byte[])" /> methods. The capture size must be a power of 2 in the range returned
+            by <see cref="M:Android.Media.Audiofx.Visualizer.GetCaptureSizeRange" />.
             This method must not be called when the Visualizer is enabled.</para>
           <para>
             <format type="text/html">
@@ -1285,8 +1285,8 @@
         <summary>Registers an OnDataCaptureListener interface and specifies the rate at which the capture
             should be updated as well as the type of capture requested.</summary>
         <returns>
-          <c>#SUCCESS</c> in case of success,
-            <c>#ERROR_NO_INIT</c> or <c>#ERROR_BAD_VALUE</c> in case of failure.</returns>
+          <see cref="F:Android.Media.Audiofx.VisualizerStatus.Success" /> in case of success,
+            <see cref="F:Android.Media.Audiofx.VisualizerStatus.NoInit" /> or <see cref="F:Android.Media.Audiofx.VisualizerStatus.BadValue" /> in case of failure.</returns>
         <remarks>
           <para>
             <format type="text/html">
@@ -1334,8 +1334,8 @@
         <param name="enabled">requested enable state</param>
         <summary>Enable or disable the visualization engine.</summary>
         <returns>
-          <c>#SUCCESS</c> in case of success,
-            <c>#ERROR_INVALID_OPERATION</c> or <c>#ERROR_DEAD_OBJECT</c> in case of failure.</returns>
+          <see cref="F:Android.Media.Audiofx.VisualizerStatus.Success" /> in case of success,
+            <see cref="F:Android.Media.Audiofx.VisualizerStatus.InvalidOperation" /> or <see cref="F:Android.Media.Audiofx.VisualizerStatus.DeadObject" /> in case of failure.</returns>
         <remarks>
           <para>Enable or disable the visualization engine.</para>
           <para>
@@ -1384,11 +1384,11 @@
       </Parameters>
       <Docs>
         <param name="mode">a mask of the measurements to perform. The valid values are
-                <c>#MEASUREMENT_MODE_NONE</c> (to cancel any measurement)
-                or <c>#MEASUREMENT_MODE_PEAK_RMS</c>.</param>
+                <see cref="F:Android.Media.Audiofx.VisualizerMeasurementMode.None" /> (to cancel any measurement)
+                or <see cref="F:Android.Media.Audiofx.VisualizerMeasurementMode.PeakRms" />.</param>
         <summary>Sets the combination of measurement modes to be performed by this audio effect.</summary>
         <returns>
-          <c>#SUCCESS</c> in case of success, <c>#ERROR_BAD_VALUE</c> in case of failure.</returns>
+          <see cref="F:Android.Media.Audiofx.VisualizerStatus.Success" /> in case of success, <see cref="F:Android.Media.Audiofx.VisualizerStatus.BadValue" /> in case of failure.</returns>
         <remarks>
           <para>Sets the combination of measurement modes to be performed by this audio effect.</para>
           <para>
@@ -1435,12 +1435,12 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="mode">see <c>#SCALING_MODE_NORMALIZED</c>
-                and <c>#SCALING_MODE_AS_PLAYED</c></param>
+        <param name="mode">see <see cref="F:Android.Media.Audiofx.VisualizerScalingMode.Normalized" />
+                and <see cref="F:Android.Media.Audiofx.VisualizerScalingMode.AsPlayed" /></param>
         <summary>Set the type of scaling applied on the captured visualization data.</summary>
         <returns>
-          <c>#SUCCESS</c> in case of success,
-                <c>#ERROR_BAD_VALUE</c> in case of failure.</returns>
+          <see cref="F:Android.Media.Audiofx.VisualizerStatus.Success" /> in case of success,
+                <see cref="F:Android.Media.Audiofx.VisualizerStatus.BadValue" /> in case of failure.</returns>
         <remarks>
           <para>Set the type of scaling applied on the captured visualization data.</para>
           <para>

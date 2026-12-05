@@ -39,65 +39,65 @@
       <list type="bullet">
         <item>
           <description>Initialize a Aware cluster (peer-to-peer synchronization). Refer to
-            <c>#attach(AttachCallback, Handler)</c>.</description>
+            <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.Attach(Android.Net.Wifi.Aware.AttachCallback,Android.OS.Handler)" />.</description>
         </item>
         <item>
           <description>Create discovery sessions (publish or subscribe sessions). Refer to
-            <c>WifiAwareSession#publish(PublishConfig, DiscoverySessionCallback, Handler)</c> and
-            <c>WifiAwareSession#subscribe(SubscribeConfig, DiscoverySessionCallback, Handler)</c>.</description>
+            <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Publish(Android.Net.Wifi.Aware.PublishConfig,Android.Net.Wifi.Aware.DiscoverySessionCallback,Android.OS.Handler)" /> and
+            <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Subscribe(Android.Net.Wifi.Aware.SubscribeConfig,Android.Net.Wifi.Aware.DiscoverySessionCallback,Android.OS.Handler)" />.</description>
         </item>
         <item>
           <description>Create a Aware network specifier to be used with
-            <c>ConnectivityManager#requestNetwork(NetworkRequest, ConnectivityManager.NetworkCallback)</c>
+            <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)" />
             to set-up a Aware connection with a peer. Refer to <c>WifiAwareNetworkSpecifier.Builder</c>.</description>
         </item>
       </list>
       <para>Aware may not be usable when Wi-Fi is disabled (and other conditions). To validate that
-                the functionality is available use the <c>#isAvailable()</c> function. To track
-                changes in Aware usability register for the <c>#ACTION_WIFI_AWARE_STATE_CHANGED</c>
+                the functionality is available use the <see cref="P:Android.Net.Wifi.Aware.WifiAwareManager.IsAvailable" /> function. To track
+                changes in Aware usability register for the <see cref="F:Android.Net.Wifi.Aware.WifiAwareManager.ActionWifiAwareStateChanged" />
                 broadcast. Note that this broadcast is not sticky - you should register for it and then
                 check the above API to avoid a race condition.</para>
-      <para>An application must use <c>#attach(AttachCallback, Handler)</c> to initialize a
+      <para>An application must use <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.Attach(Android.Net.Wifi.Aware.AttachCallback,Android.OS.Handler)" /> to initialize a
                 Aware cluster - before making any other Aware operation. Aware cluster membership is a
                 device-wide operation - the API guarantees that the device is in a cluster or joins a
                 Aware cluster (or starts one if none can be found). Information about attach success (or
                 failure) are returned in callbacks of <c>AttachCallback</c>. Proceed with Aware
                 discovery or connection setup only after receiving confirmation that Aware attach
-                succeeded - <c>AttachCallback#onAttached(WifiAwareSession)</c>. When an
+                succeeded - <see cref="M:Android.Net.Wifi.Aware.AttachCallback.OnAttached(Android.Net.Wifi.Aware.WifiAwareSession)" />. When an
                 application is finished using Aware it <b>must</b> use the
-                <c>WifiAwareSession#close()</c> API to indicate to the Aware service that the device
+                <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Close" /> API to indicate to the Aware service that the device
                 may detach from the Aware cluster. The device will actually disable Aware once the last
                 application detaches.</para>
       <para>Once a Aware attach is confirmed use the
-                <c>WifiAwareSession#publish(PublishConfig, DiscoverySessionCallback, Handler)</c>
+                <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Publish(Android.Net.Wifi.Aware.PublishConfig,Android.Net.Wifi.Aware.DiscoverySessionCallback,Android.OS.Handler)" />
                 or
                 <c>WifiAwareSession#subscribe(SubscribeConfig, DiscoverySessionCallback,
                 Handler)</c> to create publish or subscribe Aware discovery sessions. Events are called on the
                 provided callback object <c>DiscoverySessionCallback</c>. Specifically, the
-                <c>DiscoverySessionCallback#onPublishStarted(PublishDiscoverySession)</c>
+                <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnPublishStarted(Android.Net.Wifi.Aware.PublishDiscoverySession)" />
                 and
                 <c>DiscoverySessionCallback#onSubscribeStarted(
             SubscribeDiscoverySession)</c>
                 return <c>PublishDiscoverySession</c> and
                 <c>SubscribeDiscoverySession</c>
                 objects respectively on which additional session operations can be performed, e.g. updating
-                the session <c>PublishDiscoverySession#updatePublish(PublishConfig)</c> and
-                <c>SubscribeDiscoverySession#updateSubscribe(SubscribeConfig)</c>. Sessions can
+                the session <see cref="M:Android.Net.Wifi.Aware.PublishDiscoverySession.UpdatePublish(Android.Net.Wifi.Aware.PublishConfig)" /> and
+                <see cref="M:Android.Net.Wifi.Aware.SubscribeDiscoverySession.UpdateSubscribe(Android.Net.Wifi.Aware.SubscribeConfig)" />. Sessions can
                 also be used to send messages using the
-                <c>DiscoverySession#sendMessage(PeerHandle, int, byte[])</c> APIs. When an
+                <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.SendMessage(Android.Net.Wifi.Aware.PeerHandle,System.Int32,System.Byte[])" /> APIs. When an
                 application is finished with a discovery session it <b>must</b> terminate it using the
-                <c>DiscoverySession#close()</c> API.</para>
+                <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.Close" /> API.</para>
       <para>Creating connections between Aware devices is managed by the standard
                <c>ConnectivityManager#requestNetwork(NetworkRequest,
                ConnectivityManager.NetworkCallback)</c>.
                The <c>NetworkRequest</c> object should be constructed with:</para>
       <list type="bullet">
         <item>
-          <description><c>NetworkRequest.Builder#addTransportType(int)</c> of
-                   <c>android.net.NetworkCapabilities#TRANSPORT_WIFI_AWARE</c>.</description>
+          <description><see cref="M:Android.Net.NetworkRequest.Builder.AddTransportType(Android.Net.TransportType)" /> of
+                   <see cref="F:Android.Net.TransportType.WifiAware" />.</description>
         </item>
         <item>
-          <description><c>NetworkRequest.Builder#setNetworkSpecifier(String)</c> using
+          <description><see cref="M:Android.Net.NetworkRequest.Builder.SetNetworkSpecifier(System.String)" /> using
                    <c>WifiAwareNetworkSpecifier.Builder</c>.</description>
         </item>
       </list>
@@ -167,8 +167,8 @@
         <summary>Intent broadcast sent whenever Wi-Fi Aware resource availability has changed.</summary>
         <remarks>
           <para>Intent broadcast sent whenever Wi-Fi Aware resource availability has changed. The resources
-            are attached with the <c>#EXTRA_AWARE_RESOURCES</c> extra. The resources can also be
-            obtained using the <c>#getAvailableAwareResources()</c> method. To receive this broadcast,
+            are attached with the <see cref="F:Android.Net.Wifi.Aware.WifiAwareManager.ExtraAwareResources" /> extra. The resources can also be
+            obtained using the <see cref="P:Android.Net.Wifi.Aware.WifiAwareManager.AvailableAwareResources" /> method. To receive this broadcast,
             apps must hold <c>android.Manifest.permission#ACCESS_WIFI_STATE</c>.</para>
           <para>Note: The broadcast is only delivered to registered receivers - no manifest registered
             components will be launched.</para>
@@ -213,9 +213,9 @@
             and all active Aware sessions are no longer usable.</summary>
         <remarks>
           <para>Broadcast intent action to indicate that the state of Wi-Fi Aware availability has changed
-            and all active Aware sessions are no longer usable. Use the <c>#isAvailable()</c> to query
+            and all active Aware sessions are no longer usable. Use the <see cref="P:Android.Net.Wifi.Aware.WifiAwareManager.IsAvailable" /> to query
             the current status.
-            This broadcast is <b>not</b> sticky, use the <c>#isAvailable()</c> API after registering
+            This broadcast is <b>not</b> sticky, use the <see cref="P:Android.Net.Wifi.Aware.WifiAwareManager.IsAvailable" /> API after registering
             the broadcast to check the current state of Wi-Fi Aware.</para>
           <para>Note: The broadcast is only delivered to registered receivers - no manifest registered
             components will be launched.</para>
@@ -278,7 +278,7 @@
             create connections to peers. The device will attach to an existing cluster if it can find
             one or create a new cluster (if it is the first to enable Aware in its vicinity). Results
             (e.g. successful attach to a cluster) are provided to the <c>attachCallback</c> object.
-            An application <b>must</b> call <c>WifiAwareSession#close()</c> when done with the
+            An application <b>must</b> call <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Close" /> when done with the
             Wi-Fi Aware object.</para>
           <para>Note: a Aware cluster is a shared resource - if the device is already attached to a cluster
             then this function will simply indicate success immediately using the same <c>attachCallback</c>.</para>
@@ -344,25 +344,25 @@
             create connections to peers. The device will attach to an existing cluster if it can find
             one or create a new cluster (if it is the first to enable Aware in its vicinity). Results
             (e.g. successful attach to a cluster) are provided to the <c>attachCallback</c> object.
-            An application <b>must</b> call <c>WifiAwareSession#close()</c> when done with the
+            An application <b>must</b> call <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Close" /> when done with the
             Wi-Fi Aware object.</para>
           <para>Note: a Aware cluster is a shared resource - if the device is already attached to a cluster
             then this function will simply indicate success immediately using the same <c>attachCallback</c>.</para>
           <para>This version of the API attaches a listener to receive the MAC address of the Aware interface
             on startup and whenever it is updated (it is randomized at regular intervals for privacy).
             
-            If targeting <c>android.os.Build.VERSION_CODES#TIRAMISU</c> or later, the application must
+            If targeting <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" /> or later, the application must
             have <c>android.Manifest.permission#NEARBY_WIFI_DEVICES</c> with
             android:usesPermissionFlags="neverForLocation". If the application does not declare
             android:usesPermissionFlags="neverForLocation", then it must also have
             <c>android.Manifest.permission#ACCESS_FINE_LOCATION</c>.
             
-            If targeting an earlier release than <c>android.os.Build.VERSION_CODES#TIRAMISU</c>, the
+            If targeting an earlier release than <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />, the
             application must have <c>android.Manifest.permission#ACCESS_FINE_LOCATION</c>.
             
             Apps without <c>android.Manifest.permission#NEARBY_WIFI_DEVICES</c> or
             <c>android.Manifest.permission#ACCESS_FINE_LOCATION</c> can use the
-            <c>#attach(AttachCallback, Handler)</c> version.
+            <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.Attach(Android.Net.Wifi.Aware.AttachCallback,Android.OS.Handler)" /> version.
             Note that aside from permission requirements the <c>IdentityChangedListener</c> will wake up
             the host at regular intervals causing higher power consumption, do not use it unless the
             information is necessary (e.g. for out-of-band discovery).</para>
@@ -421,8 +421,8 @@
           <para>Return the available resources of the Wi-Fi aware service: a set of parameters which specify
             limitations on service usage, e.g the number of data-paths which could be created.</para>
           <para>May return <c>null</c> if the Wi-Fi Aware service is not initialized. Use
-            <c>#attach(AttachCallback, Handler)</c> or
-            <c>#attach(AttachCallback, IdentityChangedListener, Handler)</c> to initialize the Wi-Fi
+            <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.Attach(Android.Net.Wifi.Aware.AttachCallback,Android.OS.Handler)" /> or
+            <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.Attach(Android.Net.Wifi.Aware.AttachCallback,Android.Net.Wifi.Aware.IdentityChangedListener,Android.OS.Handler)" /> to initialize the Wi-Fi
             Aware service.</para>
           <para>
             <format type="text/html">
@@ -479,8 +479,8 @@
           <para>Returns the characteristics of the Wi-Fi Aware interface: a set of parameters which specify
             limitations on configurations, e.g. the maximum service name length.</para>
           <para>May return <c>null</c> if the Wi-Fi Aware service is not initialized. Use
-            <c>#attach(AttachCallback, Handler)</c> or
-            <c>#attach(AttachCallback, IdentityChangedListener, Handler)</c> to initialize the Wi-Fi
+            <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.Attach(Android.Net.Wifi.Aware.AttachCallback,Android.OS.Handler)" /> or
+            <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.Attach(Android.Net.Wifi.Aware.AttachCallback,Android.Net.Wifi.Aware.IdentityChangedListener,Android.OS.Handler)" /> to initialize the Wi-Fi
             Aware service.</para>
           <para>
             <format type="text/html">
@@ -594,10 +594,10 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Sent as a part of <c>#ACTION_WIFI_AWARE_RESOURCE_CHANGED</c> that contains an instance of
+        <summary>Sent as a part of <see cref="F:Android.Net.Wifi.Aware.WifiAwareManager.ActionWifiAwareResourceChanged" /> that contains an instance of
             <c>AwareResources</c> representing the current Wi-Fi Aware resources.</summary>
         <remarks>
-          <para>Sent as a part of <c>#ACTION_WIFI_AWARE_RESOURCE_CHANGED</c> that contains an instance of
+          <para>Sent as a part of <see cref="F:Android.Net.Wifi.Aware.WifiAwareManager.ActionWifiAwareResourceChanged" /> that contains an instance of
             <c>AwareResources</c> representing the current Wi-Fi Aware resources.</para>
           <para>
             <format type="text/html">
@@ -697,7 +697,7 @@
         <remarks>
           <para>Returns the current status of Aware API: whether or not Aware is available. To track
             changes in the state of Aware API register for the
-            <c>#ACTION_WIFI_AWARE_STATE_CHANGED</c> broadcast.</para>
+            <see cref="F:Android.Net.Wifi.Aware.WifiAwareManager.ActionWifiAwareStateChanged" /> broadcast.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareManager#isAvailable()" title="Reference documentation">Java documentation for <code>android.net.wifi.aware.WifiAwareManager.isAvailable()</code>.</a>
@@ -746,8 +746,8 @@
         <remarks>
           <para>Return the current status of the Aware service: whether or not the device is already attached
             to an Aware cluster. To attach to an Aware cluster, please use
-            <c>#attach(AttachCallback, Handler)</c> or
-            <c>#attach(AttachCallback, IdentityChangedListener, Handler)</c>.</para>
+            <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.Attach(Android.Net.Wifi.Aware.AttachCallback,Android.OS.Handler)" /> or
+            <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.Attach(Android.Net.Wifi.Aware.AttachCallback,Android.Net.Wifi.Aware.IdentityChangedListener,Android.OS.Handler)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareManager#isDeviceAttached()" title="Reference documentation">Java documentation for <code>android.net.wifi.aware.WifiAwareManager.isDeviceAttached()</code>.</a>
@@ -842,10 +842,10 @@
         <param name="executor">The executor on which callback will be invoked.</param>
         <param name="resultsCallback">An asynchronous callback that will return boolean</param>
         <summary>Indicate whether all Wi-Fi Aware sessions created by the calling app are opportunistic as
-            defined and configured by <c>#setOpportunisticModeEnabled(boolean)</c></summary>
+            defined and configured by <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.SetOpportunisticModeEnabled(System.Boolean)" /></summary>
         <remarks>
           <para>Indicate whether all Wi-Fi Aware sessions created by the calling app are opportunistic as
-            defined and configured by <c>#setOpportunisticModeEnabled(boolean)</c></para>
+            defined and configured by <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.SetOpportunisticModeEnabled(System.Boolean)" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareManager#isOpportunisticModeEnabled(java.util.concurrent.Executor,%20java.util.function.Consumer%3Cjava.lang.Boolean%3E)" title="Reference documentation">Java documentation for <code>android.net.wifi.aware.WifiAwareManager.isOpportunisticModeEnabled(java.util.concurrent.Executor, java.util.function.Consumer&lt;java.lang.Boolean&gt;)</code>.</a>
@@ -892,7 +892,7 @@
         <remarks>
           <para>Return the device support for setting a channel requirement in a data-path request. If true
             the channel set by
-            <c>WifiAwareNetworkSpecifier.Builder#setChannelFrequencyMhz(int, boolean)</c> will be
+            <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetChannelFrequencyMhz(System.Int32,System.Boolean)" /> will be
             honored, otherwise it will be ignored.</para>
           <para>
             <format type="text/html">
@@ -970,12 +970,12 @@
       <Docs>
         <param name="alias">The alias set by the caller</param>
         <summary>Remove the target paired device setup by the caller by
-            <c>DiscoverySession#initiatePairingRequest(PeerHandle, String, int, String)</c> and
-            <c>DiscoverySession#acceptPairingRequest(int, PeerHandle, String, int, String)</c></summary>
+            <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.InitiatePairingRequest(Android.Net.Wifi.Aware.PeerHandle,System.String,Android.Net.Wifi.Aware.WifiAwareCipherSuite,System.String)" /> and
+            <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.AcceptPairingRequest(System.Int32,Android.Net.Wifi.Aware.PeerHandle,System.String,Android.Net.Wifi.Aware.WifiAwareCipherSuite,System.String)" /></summary>
         <remarks>
           <para>Remove the target paired device setup by the caller by
-            <c>DiscoverySession#initiatePairingRequest(PeerHandle, String, int, String)</c> and
-            <c>DiscoverySession#acceptPairingRequest(int, PeerHandle, String, int, String)</c></para>
+            <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.InitiatePairingRequest(Android.Net.Wifi.Aware.PeerHandle,System.String,Android.Net.Wifi.Aware.WifiAwareCipherSuite,System.String)" /> and
+            <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.AcceptPairingRequest(System.Int32,Android.Net.Wifi.Aware.PeerHandle,System.String,Android.Net.Wifi.Aware.WifiAwareCipherSuite,System.String)" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareManager#removePairedDevice(java.lang.String)" title="Reference documentation">Java documentation for <code>android.net.wifi.aware.WifiAwareManager.removePairedDevice(java.lang.String)</code>.</a>
@@ -1019,12 +1019,12 @@
       <Parameters />
       <Docs>
         <summary>Reset all paired devices setup by the caller by
-            <c>DiscoverySession#initiatePairingRequest(PeerHandle, String, int, String)</c> and
-            <c>DiscoverySession#acceptPairingRequest(int, PeerHandle, String, int, String)</c></summary>
+            <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.InitiatePairingRequest(Android.Net.Wifi.Aware.PeerHandle,System.String,Android.Net.Wifi.Aware.WifiAwareCipherSuite,System.String)" /> and
+            <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.AcceptPairingRequest(System.Int32,Android.Net.Wifi.Aware.PeerHandle,System.String,Android.Net.Wifi.Aware.WifiAwareCipherSuite,System.String)" /></summary>
         <remarks>
           <para>Reset all paired devices setup by the caller by
-            <c>DiscoverySession#initiatePairingRequest(PeerHandle, String, int, String)</c> and
-            <c>DiscoverySession#acceptPairingRequest(int, PeerHandle, String, int, String)</c></para>
+            <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.InitiatePairingRequest(Android.Net.Wifi.Aware.PeerHandle,System.String,Android.Net.Wifi.Aware.WifiAwareCipherSuite,System.String)" /> and
+            <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.AcceptPairingRequest(System.Int32,Android.Net.Wifi.Aware.PeerHandle,System.String,Android.Net.Wifi.Aware.WifiAwareCipherSuite,System.String)" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareManager#resetPairedDevices()" title="Reference documentation">Java documentation for <code>android.net.wifi.aware.WifiAwareManager.resetPairedDevices()</code>.</a>
@@ -1178,10 +1178,10 @@
       </ReturnValue>
       <MemberValue>1</MemberValue>
       <Docs>
-        <summary>Reason code provided in <c>DiscoverySessionCallback#onServiceLost(PeerHandle, int)</c>
+        <summary>Reason code provided in <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnServiceLost(Android.Net.Wifi.Aware.PeerHandle,System.Int32)" />
             indicating that the service advertised by the peer is no longer visible.</summary>
         <remarks>
-          <para>Reason code provided in <c>DiscoverySessionCallback#onServiceLost(PeerHandle, int)</c>
+          <para>Reason code provided in <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnServiceLost(Android.Net.Wifi.Aware.PeerHandle,System.Int32)" />
             indicating that the service advertised by the peer is no longer visible. This may be because
             the peer is out of range or because the peer stopped advertising this service.</para>
           <para>
@@ -1226,10 +1226,10 @@
       </ReturnValue>
       <MemberValue>0</MemberValue>
       <Docs>
-        <summary>Reason code provided in <c>DiscoverySessionCallback#onServiceLost(PeerHandle, int)</c>
+        <summary>Reason code provided in <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnServiceLost(Android.Net.Wifi.Aware.PeerHandle,System.Int32)" />
             indicating that the service was lost for unknown reason.</summary>
         <remarks>
-          <para>Reason code provided in <c>DiscoverySessionCallback#onServiceLost(PeerHandle, int)</c>
+          <para>Reason code provided in <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnServiceLost(Android.Net.Wifi.Aware.PeerHandle,System.Int32)" />
             indicating that the service was lost for unknown reason.</para>
           <para>
             <format type="text/html">
