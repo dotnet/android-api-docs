@@ -32,7 +32,7 @@
       <para>Listener for events relating to the progress of an utterance through
             the synthesis queue. Each utterance is associated with a call to
             <c>TextToSpeech#speak</c> or <c>TextToSpeech#synthesizeToFile</c> with an
-            associated utterance identifier, as per <c>TextToSpeech.Engine#KEY_PARAM_UTTERANCE_ID</c>.
+            associated utterance identifier, as per <see cref="F:Android.Speech.Tts.TextToSpeech.Engine.KeyParamUtteranceId" />.
             
             The callbacks specified in this method can be called from multiple threads.</para>
       <para>
@@ -163,14 +163,14 @@
       <Docs>
         <param name="utteranceId">The utterance ID of the utterance.</param>
         <param name="audio">A chunk of audio; the format can be known by listening to
-                   <c>#onBeginSynthesis(String, int, int, int)</c>.</param>
+                   <see cref="M:Android.Speech.Tts.UtteranceProgressListener.OnBeginSynthesis(System.String,System.Int32,Android.Media.Encoding,System.Int32)" />.</param>
         <summary>This is called when a chunk of audio is ready for consumption.</summary>
         <remarks>
           <para>This is called when a chunk of audio is ready for consumption.</para>
           <para>The audio parameter is a copy of what will be synthesized to the speakers (when synthesis was
             initiated with a <c>TextToSpeech#speak</c> call) or written to the file system (for
             <c>TextToSpeech#synthesizeToFile</c>). The audio bytes are delivered in one or more chunks;
-            if <c>#onDone</c> or <c>#onError</c> is called all chunks have been received.</para>
+            if <see cref="M:Android.Speech.Tts.UtteranceProgressListener.OnDone(System.String)" /> or <c>#onError</c> is called all chunks have been received.</para>
           <para>The audio received here may not be played for some time depending on buffer sizes and the
             amount of items on the synthesis queue.</para>
           <para>
@@ -226,14 +226,14 @@
         <param name="utteranceId">The utterance ID of the utterance.</param>
         <param name="sampleRateInHz">Sample rate in hertz of the generated audio.</param>
         <param name="audioFormat">Audio format of the generated audio. Should be one of
-                   <c>AudioFormat#ENCODING_PCM_8BIT</c>, <c>AudioFormat#ENCODING_PCM_16BIT</c> or
-                   <c>AudioFormat#ENCODING_PCM_FLOAT</c>.</param>
+                   <see cref="F:Android.Media.Encoding.Pcm8bit" />, <see cref="F:Android.Media.Encoding.Pcm16bit" /> or
+                   <see cref="F:Android.Media.Encoding.PcmFloat" />.</param>
         <param name="channelCount">The number of channels.</param>
         <summary>Called when the TTS engine begins to synthesize the audio for a request.</summary>
         <remarks>
           <para>Called when the TTS engine begins to synthesize the audio for a request.</para>
           <para>It provides information about the format of the byte array for subsequent
-            <c>#onAudioAvailable</c> calls.</para>
+            <see cref="M:Android.Speech.Tts.UtteranceProgressListener.OnAudioAvailable(System.String,System.Byte[])" /> calls.</para>
           <para>This is called when the TTS engine starts synthesizing audio for the request. If an
             application wishes to know when the audio is about to start playing, {#onStart(String)}
             should be used instead.</para>
@@ -280,7 +280,7 @@
             All audio will have been played back by this point for audible output, and all
             output will have been written to disk for file synthesis requests.
             
-            This request is guaranteed to be called after <c>#onStart(String)</c>.</para>
+            This request is guaranteed to be called after <see cref="M:Android.Speech.Tts.UtteranceProgressListener.OnStart(System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/speech/tts/UtteranceProgressListener#onDone(java.lang.String)" title="Reference documentation">Java documentation for <code>android.speech.tts.UtteranceProgressListener.onDone(java.lang.String)</code>.</a>
@@ -327,10 +327,10 @@
         <remarks>
           <para>Called when an error has occurred during processing. This can be called
             at any point in the synthesis process. Note that there might be calls
-            to <c>#onStart(String)</c> for specified utteranceId but there will never
-            be a call to both <c>#onDone(String)</c> and <c>#onError(String)</c> for
+            to <see cref="M:Android.Speech.Tts.UtteranceProgressListener.OnStart(System.String)" /> for specified utteranceId but there will never
+            be a call to both <see cref="M:Android.Speech.Tts.UtteranceProgressListener.OnDone(System.String)" /> and <c>#onError(String)</c> for
             the same utterance.</para>
-          <para>This member is deprecated. Use <c>#onError(String,int)</c> instead</para>
+          <para>This member is deprecated. Use <see cref="M:Android.Speech.Tts.UtteranceProgressListener.OnError(System.String,Android.Speech.Tts.TextToSpeechError)" /> instead</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/speech/tts/UtteranceProgressListener#onError(java.lang.String)" title="Reference documentation">Java documentation for <code>android.speech.tts.UtteranceProgressListener.onError(java.lang.String)</code>.</a>
@@ -382,8 +382,8 @@
         <remarks>
           <para>Called when an error has occurred during processing. This can be called
             at any point in the synthesis process. Note that there might be calls
-            to <c>#onStart(String)</c> for specified utteranceId but there will never
-            be a call to both <c>#onDone(String)</c> and <c>#onError(String,int)</c> for
+            to <see cref="M:Android.Speech.Tts.UtteranceProgressListener.OnStart(System.String)" /> for specified utteranceId but there will never
+            be a call to both <see cref="M:Android.Speech.Tts.UtteranceProgressListener.OnDone(System.String)" /> and <c>#onError(String,int)</c> for
             the same utterance. The default implementation calls <c>#onError(String)</c>.</para>
           <para>
             <format type="text/html">
@@ -438,11 +438,11 @@
           <para>This is called when the TTS service is about to speak the specified range of the utterance
             with the given utteranceId.</para>
           <para>This method is called when the audio is expected to start playing on the speaker. Note
-            that this is different from <c>#onAudioAvailable</c> which is called as soon as the audio is
+            that this is different from <see cref="M:Android.Speech.Tts.UtteranceProgressListener.OnAudioAvailable(System.String,System.Byte[])" /> which is called as soon as the audio is
             generated.</para>
           <para>This information can be used, for example, to highlight ranges of the text while it is
             spoken.</para>
-          <para>Only called if the engine supplies timing information by calling <c>SynthesisCallback#rangeStart(int, int, int)</c>.</para>
+          <para>Only called if the engine supplies timing information by calling <see cref="M:Android.Speech.Tts.ISynthesisCallback.RangeStart(System.Int32,System.Int32,System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/speech/tts/UtteranceProgressListener#onRangeStart(java.lang.String,%20int,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.speech.tts.UtteranceProgressListener.onRangeStart(java.lang.String, int, int, int)</code>.</a>
@@ -536,8 +536,8 @@
             synthesis queue.</summary>
         <remarks>
           <para>Called when an utterance has been stopped while in progress or flushed from the
-            synthesis queue. This can happen if a client calls <c>TextToSpeech#stop()</c>
-            or uses <c>TextToSpeech#QUEUE_FLUSH</c> as an argument with the
+            synthesis queue. This can happen if a client calls <see cref="M:Android.Speech.Tts.TextToSpeech.Stop" />
+            or uses <see cref="F:Android.Speech.Tts.QueueMode.Flush" /> as an argument with the
             <c>TextToSpeech#speak</c> or <c>TextToSpeech#synthesizeToFile</c> methods.</para>
           <para>
             <format type="text/html">
