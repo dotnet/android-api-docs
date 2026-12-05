@@ -46,16 +46,16 @@
         <item>
           <description>Optionally upload a request body. Instances must be configured with
                   <c>#setDoOutput(boolean) setDoOutput(true)</c> if they include a
-                  request body. Transmit data by writing to the stream returned by <c>#getOutputStream()</c>.</description>
+                  request body. Transmit data by writing to the stream returned by <see cref="P:Java.Net.URLConnection.OutputStream" />.</description>
         </item>
         <item>
           <description>Read the response. Response headers typically include metadata such as
                   the response body's content type and length, modified dates and session
-                  cookies. The response body may be read from the stream returned by <c>#getInputStream()</c>. If the response has no body, that method returns an
+                  cookies. The response body may be read from the stream returned by <see cref="P:Java.Net.URLConnection.InputStream" />. If the response has no body, that method returns an
                   empty stream.</description>
         </item>
         <item>
-          <description>Disconnect. Once the response body has been read, the <c>HttpURLConnection</c> should be closed by calling <c>#disconnect()</c>.
+          <description>Disconnect. Once the response body has been read, the <c>HttpURLConnection</c> should be closed by calling <see cref="M:Java.Net.HttpURLConnection.Disconnect" />.
                   Disconnecting releases the resources held by a connection so they may
                   be closed or reused.</description>
         </item>
@@ -72,7 +72,7 @@
               }
             }</code>
       <para><b>Secure Communication with HTTPS</b></para>
-      <para>Calling <c>URL#openConnection()</c> on a URL with the "https"
+      <para>Calling <see cref="M:Java.Net.URL.OpenConnection" /> on a URL with the "https"
             scheme will return an <c>HttpsURLConnection</c>, which allows for
             overriding the default <c>javax.net.ssl.HostnameVerifier
             HostnameVerifier</c> and <c>javax.net.ssl.SSLSocketFactory
@@ -87,13 +87,13 @@
       <para><c>HttpURLConnection</c> will follow up to five HTTP redirects. It will
             follow redirects from one origin server to another. This implementation
             doesn't follow redirects from HTTPS to HTTP or vice versa.</para>
-      <para>If the HTTP response indicates that an error occurred, <c>#getInputStream()</c> will throw an <c>IOException</c>. Use <c>#getErrorStream()</c> to read the error response. The headers can be read in
-            the normal way using <c>#getHeaderFields()</c>,</para>
+      <para>If the HTTP response indicates that an error occurred, <see cref="P:Java.Net.URLConnection.InputStream" /> will throw an <c>IOException</c>. Use <see cref="P:Java.Net.HttpURLConnection.ErrorStream" /> to read the error response. The headers can be read in
+            the normal way using <see cref="P:Java.Net.URLConnection.HeaderFields" />,</para>
       <para><b>Posting Content</b></para>
       <para>To upload data to a web server, configure the connection for output using
             <c>#setDoOutput(boolean) setDoOutput(true)</c>.</para>
-      <para>For best performance, you should call either <c>#setFixedLengthStreamingMode(int)</c> when the body length is known in advance,
-            or <c>#setChunkedStreamingMode(int)</c> when it is not. Otherwise <c>HttpURLConnection</c> will be forced to buffer the complete request body in
+      <para>For best performance, you should call either <see cref="M:Java.Net.HttpURLConnection.SetFixedLengthStreamingMode(System.Int32)" /> when the body length is known in advance,
+            or <see cref="M:Java.Net.HttpURLConnection.SetChunkedStreamingMode(System.Int32)" /> when it is not. Otherwise <c>HttpURLConnection</c> will be forced to buffer the complete request body in
             memory before it is transmitted, wasting (and possibly exhausting) heap and
             increasing latency.</para>
       <para>For example, to perform an upload:</para>
@@ -122,11 +122,11 @@
             the complete body as a single byte array or string).</para>
       <para>To reduce latency, this class may reuse the same underlying <c>Socket</c>
             for multiple request/response pairs. As a result, HTTP connections may be
-            held open longer than necessary. Calls to <c>#disconnect()</c> may return
+            held open longer than necessary. Calls to <see cref="M:Java.Net.HttpURLConnection.Disconnect" /> may return
             the socket to a pool of connected sockets.</para>
       <para>By default, this implementation of <c>HttpURLConnection</c> requests that
             servers use gzip compression and it automatically decompresses the data for
-            callers of <c>#getInputStream()</c>. The Content-Encoding and Content-Length
+            callers of <see cref="P:Java.Net.URLConnection.InputStream" />. The Content-Encoding and Content-Length
             response headers are cleared in this case. Gzip compression can be disabled by
             setting the acceptable encodings in the request header:</para>
       <code lang="text/java">{@code
@@ -136,17 +136,17 @@
             decompression and leaves the response headers intact; callers must handle
             decompression as needed, according to the Content-Encoding header of the
             response.</para>
-      <para><c>#getContentLength()</c> returns the number of bytes transmitted and
+      <para><see cref="P:Java.Net.URLConnection.ContentLength" /> returns the number of bytes transmitted and
             cannot be used to predict how many bytes can be read from
-            <c>#getInputStream()</c> for compressed streams. Instead, read that stream
+            <see cref="P:Java.Net.URLConnection.InputStream" /> for compressed streams. Instead, read that stream
             until it is exhausted, i.e. when <c>InputStream#read</c> returns -1.</para>
       <para><b>Handling Network Sign-On</b></para>
       <para>Some Wi-Fi networks block Internet access until the user clicks through a
             sign-on page. Such sign-on pages are typically presented by using HTTP
-            redirects. You can use <c>#getURL()</c> to test if your connection has been
+            redirects. You can use <see cref="P:Java.Net.URLConnection.URL" /> to test if your connection has been
             unexpectedly redirected. This check is not valid until &lt;strong&gt;after&lt;/strong&gt;
             the response headers have been received, which you can trigger by calling
-            <c>#getHeaderFields()</c> or <c>#getInputStream()</c>. For example, to
+            <see cref="P:Java.Net.URLConnection.HeaderFields" /> or <see cref="P:Java.Net.URLConnection.InputStream" />. For example, to
             check that a response was not redirected to an unexpected host:</para>
       <code lang="text/java">{@code
               HttpURLConnection urlConnection = (HttpURLConnection) url.openConnection();
@@ -182,7 +182,7 @@
               CookieHandler.setDefault(cookieManager);
             }</code>
       <para>By default, <c>CookieManager</c> accepts cookies from the <see href="http://www.w3.org/Protocols/rfc2616/rfc2616-sec1.html">origin
-            server</see> only. Two other policies are included: <c>CookiePolicy#ACCEPT_ALL</c> and <c>CookiePolicy#ACCEPT_NONE</c>. Implement
+            server</see> only. Two other policies are included: <see cref="P:Java.Net.ICookiePolicy.AcceptAll" /> and <see cref="P:Java.Net.ICookiePolicy.AcceptNone" />. Implement
             <c>CookiePolicy</c> to define a custom policy.</para>
       <para>The default <c>CookieManager</c> keeps all accepted cookies in memory. It
             will forget these cookies when the VM exits. Implement <c>CookieStore</c> to
@@ -205,7 +205,7 @@
       <para><b>HTTP Methods</b></para>
       <para><c>HttpURLConnection</c> uses the <c>GET</c> method by default. It will
             use <c>POST</c> if <c>#setDoOutput setDoOutput(true)</c> has been called.
-            Other HTTP methods (<c>OPTIONS</c>, <c>HEAD</c>, <c>PUT</c>, <c>DELETE</c> and <c>TRACE</c>) can be used with <c>#setRequestMethod</c>.</para>
+            Other HTTP methods (<c>OPTIONS</c>, <c>HEAD</c>, <c>PUT</c>, <c>DELETE</c> and <c>TRACE</c>) can be used with <see cref="P:Java.Net.HttpURLConnection.RequestMethod" />.</para>
       <para><b>Proxies</b></para>
       <para>By default, this class will connect directly to the <see href="http://www.w3.org/Protocols/rfc2616/rfc2616-sec1.html">origin
             server</see>. It can also connect via an <c>Proxy.Type#HTTP HTTP</c> or <c>Proxy.Type#SOCKS SOCKS</c> proxy. To use a proxy, use <c>URL#openConnection(Proxy) URL.openConnection(Proxy)</c> when creating the
@@ -468,7 +468,7 @@
           <para>The fixed content-length when using fixed-length streaming mode.
             A value of <c>-1</c> means this field is not set; the
             <see cref="P:Java.Net.HttpURLConnection.FixedContentLengthLong" /> field stores a separate value.</para>
-          <para>&lt;B&gt;NOTE:&lt;/B&gt; <c>#fixedContentLengthLong</c> is recommended instead
+          <para>&lt;B&gt;NOTE:&lt;/B&gt; <see cref="P:Java.Net.HttpURLConnection.FixedContentLengthLong" /> is recommended instead
             of this field, as it allows larger content lengths to be set.</para>
           <para>Added in 1.5.</para>
           <para>
@@ -2529,7 +2529,7 @@
             the response if authentication or redirection are required.
             This exception can be queried for the details of the error.</para>
           <para>This method must be called before the URLConnection is connected.</para>
-          <para>&lt;B&gt;NOTE:&lt;/B&gt; <c>#setFixedLengthStreamingMode(long)</c> is recommended
+          <para>&lt;B&gt;NOTE:&lt;/B&gt; <see cref="M:Java.Net.HttpURLConnection.SetFixedLengthStreamingMode(System.Int64)" /> is recommended
             instead of this method as it allows larger content lengths to be set.</para>
           <para>Added in 1.5.</para>
           <para>
@@ -2590,7 +2590,7 @@
             error.</para>
           <para>This method must be called before the URLConnection is connected.</para>
           <para>The content length set by invoking this method takes precedence
-            over any value set by <c>#setFixedLengthStreamingMode(int)</c>.</para>
+            over any value set by <see cref="M:Java.Net.HttpURLConnection.SetFixedLengthStreamingMode(System.Int32)" />.</para>
           <para>Added in 1.7.</para>
           <para>
             <format type="text/html">
