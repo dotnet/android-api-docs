@@ -107,11 +107,11 @@
           <para>Activity Action: Allows the user to free up space by clearing app external cache directories.
             The intent doesn't automatically clear cache, but shows a dialog and lets the user decide.</para>
           <para>This intent should be launched using
-            <c>Activity#startActivityForResult(Intent, int)</c> so that the user
+            <see cref="M:Android.App.Activity.StartActivityForResult(Android.Content.Intent,System.Int32)" /> so that the user
             knows which app is requesting to clear cache. The returned result will be:
-            <c>Activity#RESULT_OK</c> if the activity was launched and all cache was cleared,
-            <c>OsConstants#EIO</c> if an error occurred while clearing the cache or
-            <c>Activity#RESULT_CANCELED</c> otherwise.</para>
+            <see cref="F:Android.App.Result.Ok" /> if the activity was launched and all cache was cleared,
+            <see cref="P:Android.Systems.OsConstants.Eio" /> if an error occurred while clearing the cache or
+            <see cref="F:Android.App.Result.Canceled" /> otherwise.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/storage/StorageManager#ACTION_CLEAR_APP_CACHE" title="Reference documentation">Java documentation for <code>android.os.storage.StorageManager.ACTION_CLEAR_APP_CACHE</code>.</a>
@@ -155,13 +155,13 @@
             provides the ability to free up space on the device by deleting data such
             as apps.</para>
           <para>If the sending application has a specific storage device or allocation
-            size in mind, they can optionally define <c>#EXTRA_UUID</c> or
-            <c>#EXTRA_REQUESTED_BYTES</c>, respectively.</para>
+            size in mind, they can optionally define <see cref="F:Android.OS.Storage.StorageManager.ExtraUuid" /> or
+            <see cref="F:Android.OS.Storage.StorageManager.ExtraRequestedBytes" />, respectively.</para>
           <para>This intent should be launched using
-            <c>Activity#startActivityForResult(Intent, int)</c> so that the user
+            <see cref="M:Android.App.Activity.StartActivityForResult(Android.Content.Intent,System.Int32)" /> so that the user
             knows which app is requesting the storage space. The returned result will
-            be <c>Activity#RESULT_OK</c> if the requested space was made available,
-            or <c>Activity#RESULT_CANCELED</c> otherwise.</para>
+            be <see cref="F:Android.App.Result.Ok" /> if the requested space was made available,
+            or <see cref="F:Android.App.Result.Canceled" /> otherwise.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/storage/StorageManager#ACTION_MANAGE_STORAGE" title="Reference documentation">Java documentation for <code>android.os.storage.StorageManager.ACTION_MANAGE_STORAGE</code>.</a>
@@ -220,7 +220,7 @@
             given open file. This will cause the system to delete any cached files
             necessary to satisfy your request.</para>
           <para>Attempts to allocate disk space beyond the value returned by
-            <c>#getAllocatableBytes(UUID)</c> will fail.</para>
+            <see cref="M:Android.OS.Storage.StorageManager.GetAllocatableBytes(Java.Util.UUID)" /> will fail.</para>
           <para>This method guarantees that bytes have been allocated to the opened file,
             otherwise it will throw if fast allocation is not possible. Fast
             allocation is typically only supported in private app data directories,
@@ -271,7 +271,7 @@
       <Docs>
         <param name="storageUuid">the UUID of the storage volume where you'd like to
                                allocate disk space. The UUID for a specific path can be
-                               obtained using <c>#getUuidForPath(File)</c>.</param>
+                               obtained using <see cref="M:Android.OS.Storage.StorageManager.GetUuidForPath(Java.IO.File)" />.</param>
         <param name="bytes">the number of bytes to allocate.</param>
         <summary>Allocate the requested number of bytes for your application to use on the
             given storage volume.</summary>
@@ -280,10 +280,10 @@
             given storage volume. This will cause the system to delete any cached
             files necessary to satisfy your request.</para>
           <para>Attempts to allocate disk space beyond the value returned by
-            <c>#getAllocatableBytes(UUID)</c> will fail.</para>
+            <see cref="M:Android.OS.Storage.StorageManager.GetAllocatableBytes(Java.Util.UUID)" /> will fail.</para>
           <para>Since multiple apps can be running simultaneously, this method may be
             subject to race conditions. If possible, consider using
-            <c>#allocateBytes(FileDescriptor, long)</c> which will guarantee
+            <see cref="M:Android.OS.Storage.StorageManager.AllocateBytes(Java.IO.FileDescriptor,System.Int64)" /> which will guarantee
             that bytes are allocated to an opened file.</para>
           <para>If you're progressively allocating an unbounded amount of storage space
             (such as when recording a video) you should avoid calling this method
@@ -450,26 +450,26 @@
                                considering allocating disk space, since allocatable space can
                                vary widely depending on the underlying storage device. The
                                UUID for a specific path can be obtained using
-                               <c>#getUuidForPath(File)</c>.</param>
+                               <see cref="M:Android.OS.Storage.StorageManager.GetUuidForPath(Java.IO.File)" />.</param>
         <summary>Return the maximum number of new bytes that your app can allocate for
             itself on the given storage volume.</summary>
         <returns>the maximum number of new bytes that the calling app can allocate
-            using <c>#allocateBytes(UUID, long)</c> or
-            <c>#allocateBytes(FileDescriptor, long)</c>.</returns>
+            using <see cref="M:Android.OS.Storage.StorageManager.AllocateBytes(Java.Util.UUID,System.Int64)" /> or
+            <see cref="M:Android.OS.Storage.StorageManager.AllocateBytes(Java.IO.FileDescriptor,System.Int64)" />.</returns>
         <remarks>
           <para>Return the maximum number of new bytes that your app can allocate for
             itself on the given storage volume. This value is typically larger than
-            <c>File#getUsableSpace()</c>, since the system may be willing to delete
+            <see cref="P:Java.IO.File.UsableSpace" />, since the system may be willing to delete
             cached files to satisfy an allocation request. You can then allocate
-            space for yourself using <c>#allocateBytes(UUID, long)</c> or
-            <c>#allocateBytes(FileDescriptor, long)</c>.</para>
+            space for yourself using <see cref="M:Android.OS.Storage.StorageManager.AllocateBytes(Java.Util.UUID,System.Int64)" /> or
+            <see cref="M:Android.OS.Storage.StorageManager.AllocateBytes(Java.IO.FileDescriptor,System.Int64)" />.</para>
           <para>This method is best used as a pre-flight check, such as deciding if there
             is enough space to store an entire music album before you allocate space
             for each audio file in the album. Attempts to allocate disk space beyond
             the returned value will fail.</para>
           <para>If the returned value is not large enough for the data you'd like to
-            persist, you can launch <c>#ACTION_MANAGE_STORAGE</c> with the
-            <c>#EXTRA_UUID</c> and <c>#EXTRA_REQUESTED_BYTES</c> options to help
+            persist, you can launch <see cref="F:Android.OS.Storage.StorageManager.ActionManageStorage" /> with the
+            <see cref="F:Android.OS.Storage.StorageManager.ExtraUuid" /> and <see cref="F:Android.OS.Storage.StorageManager.ExtraRequestedBytes" /> options to help
             involve the user in freeing up disk space.</para>
           <para>If you're progressively allocating an unbounded amount of storage space
             (such as when recording a video) you should avoid calling this method
@@ -519,7 +519,7 @@
       <Docs>
         <param name="storageUuid">the UUID of the storage volume that you're interested
                                in. The UUID for a specific path can be obtained using
-                               <c>#getUuidForPath(File)</c>.</param>
+                               <see cref="M:Android.OS.Storage.StorageManager.GetUuidForPath(Java.IO.File)" />.</param>
         <summary>Return quota size in bytes for all cached data belonging to the calling
             app on the given storage volume.</summary>
         <returns>Value is a non-negative number of bytes.</returns>
@@ -578,7 +578,7 @@
       <Docs>
         <param name="storageUuid">the UUID of the storage volume that you're interested
                                in. The UUID for a specific path can be obtained using
-                               <c>#getUuidForPath(File)</c>.</param>
+                               <see cref="M:Android.OS.Storage.StorageManager.GetUuidForPath(Java.IO.File)" />.</param>
         <summary>Return total size in bytes of all cached data belonging to the calling
             app on the given storage volume.</summary>
         <returns>Value is a non-negative number of bytes.</returns>
@@ -586,8 +586,8 @@
           <para>Return total size in bytes of all cached data belonging to the calling
             app on the given storage volume.</para>
           <para>Cached data tracked by this method always includes
-            <c>Context#getCacheDir()</c> and <c>Context#getCodeCacheDir()</c>, and
-            it also includes <c>Context#getExternalCacheDir()</c> if the primary
+            <see cref="P:Android.Content.Context.CacheDir" /> and <see cref="P:Android.Content.Context.CodeCacheDir" />, and
+            it also includes <see cref="P:Android.Content.Context.ExternalCacheDir" /> if the primary
             shared/external storage is hosted on the same storage device as your
             private data.</para>
           <para>Note: if your app uses the <c>android:sharedUserId</c> manifest feature,
@@ -856,8 +856,8 @@
           <para>Return a UUID identifying the storage volume that hosts the given
             filesystem path.</para>
           <para>If this path is hosted by the default internal storage of the device at
-            <c>Environment#getDataDirectory()</c>, the returned value will be
-            <c>#UUID_DEFAULT</c>.</para>
+            <see cref="P:Android.OS.Environment.DataDirectory" />, the returned value will be
+            <see cref="P:Android.OS.Storage.StorageManager.UuidDefault" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/storage/StorageManager#getUuidForPath(java.io.File)" title="Reference documentation">Java documentation for <code>android.os.storage.StorageManager.getUuidForPath(java.io.File)</code>.</a>
@@ -900,11 +900,11 @@
       <Docs>
         <param name="fd">The non-null file descriptor to check for disk-space allocation support.</param>
         <summary>Test if the given file descriptor supports allocation of disk space using
-            <c>#allocateBytes(FileDescriptor, long)</c>.</summary>
+            <see cref="M:Android.OS.Storage.StorageManager.AllocateBytes(Java.IO.FileDescriptor,System.Int64)" />.</summary>
         <returns><see langword="true" /> if the descriptor supports disk-space allocation with <see cref="M:Android.OS.Storage.StorageManager.AllocateBytes(Java.IO.FileDescriptor,System.Int64)" />; otherwise, <see langword="false" />. Support does not guarantee that a requested allocation will succeed.</returns>
         <remarks>
           <para>Test if the given file descriptor supports allocation of disk space using
-            <c>#allocateBytes(FileDescriptor, long)</c>.</para>
+            <see cref="M:Android.OS.Storage.StorageManager.AllocateBytes(Java.IO.FileDescriptor,System.Int64)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/storage/StorageManager#isAllocationSupported(java.io.FileDescriptor)" title="Reference documentation">Java documentation for <code>android.os.storage.StorageManager.isAllocationSupported(java.io.FileDescriptor)</code>.</a>
@@ -951,11 +951,11 @@
       <Docs>
         <param name="path">The directory whose cache-group setting is to be read.</param>
         <summary>Read the current value set by
-            <c>#setCacheBehaviorGroup(File, boolean)</c>.</summary>
+            <see cref="M:Android.OS.Storage.StorageManager.SetCacheBehaviorGroup(Java.IO.File,System.Boolean)" />.</summary>
         <returns><see langword="true" /> if the directory has cache-group behavior enabled; otherwise, <see langword="false" />.</returns>
         <remarks>
           <para>Read the current value set by
-            <c>#setCacheBehaviorGroup(File, boolean)</c>.</para>
+            <see cref="M:Android.OS.Storage.StorageManager.SetCacheBehaviorGroup(Java.IO.File,System.Boolean)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/storage/StorageManager#isCacheBehaviorGroup(java.io.File)" title="Reference documentation">Java documentation for <code>android.os.storage.StorageManager.isCacheBehaviorGroup(java.io.File)</code>.</a>
@@ -1002,11 +1002,11 @@
       <Docs>
         <param name="path">The directory whose cache-tombstone setting is to be read.</param>
         <summary>Read the current value set by
-            <c>#setCacheBehaviorTombstone(File, boolean)</c>.</summary>
+            <see cref="M:Android.OS.Storage.StorageManager.SetCacheBehaviorTombstone(Java.IO.File,System.Boolean)" />.</summary>
         <returns><see langword="true" /> if the directory has cache-tombstone behavior enabled; otherwise, <see langword="false" />.</returns>
         <remarks>
           <para>Read the current value set by
-            <c>#setCacheBehaviorTombstone(File, boolean)</c>.</para>
+            <see cref="M:Android.OS.Storage.StorageManager.SetCacheBehaviorTombstone(Java.IO.File,System.Boolean)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/storage/StorageManager#isCacheBehaviorTombstone(java.io.File)" title="Reference documentation">Java documentation for <code>android.os.storage.StorageManager.isCacheBehaviorTombstone(java.io.File)</code>.</a>
@@ -1296,9 +1296,9 @@
       </Parameters>
       <Docs>
         <param name="mode">The desired access mode, must be one of
-                            <c>ParcelFileDescriptor#MODE_READ_ONLY</c>,
-                            <c>ParcelFileDescriptor#MODE_WRITE_ONLY</c>, or
-                            <c>ParcelFileDescriptor#MODE_READ_WRITE</c></param>
+                            <see cref="F:Android.OS.ParcelFileMode.ReadOnly" />,
+                            <see cref="F:Android.OS.ParcelFileMode.WriteOnly" />, or
+                            <see cref="F:Android.OS.ParcelFileMode.ReadWrite" /></param>
         <param name="callback">Callback to process file operation requests issued on
                             returned file descriptor.</param>
         <param name="handler">Handler that invokes callback methods.</param>
@@ -1311,7 +1311,7 @@
           <para>This can be useful when you want to provide quick access to a large file
             that isn't backed by a real file on disk, such as a file on a network
             share, cloud storage service, etc. As an example, you could respond to a
-            <c>ContentResolver#openFileDescriptor(android.net.Uri, String)</c>
+            <see cref="M:Android.Content.ContentResolver.OpenFileDescriptor(Android.Net.Uri,System.String)" />
             request by returning a <c>ParcelFileDescriptor</c> created with this
             method, and then stream the content on-demand as requested.</para>
           <para>Another useful example might be where you have an encrypted file that
@@ -1360,8 +1360,8 @@
         <remarks>
           <para>Return the primary shared/external storage volume available to the
             current user. This volume is the same storage device returned by
-            <c>Environment#getExternalStorageDirectory()</c> and
-            <c>Context#getExternalFilesDir(String)</c>.</para>
+            <see cref="P:Android.OS.Environment.ExternalStorageDirectory" /> and
+            <see cref="M:Android.Content.Context.GetExternalFilesDir(System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/storage/StorageManager#getPrimaryStorageVolume()" title="Reference documentation">Java documentation for <code>android.os.storage.StorageManager.getPrimaryStorageVolume()</code>.</a>
@@ -1449,7 +1449,7 @@
         <Parameter Name="callback" Type="Android.OS.Storage.StorageManager+StorageVolumeCallback" />
       </Parameters>
       <Docs>
-        <param name="executor">Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use Context.getMainExecutor(). Otherwise, provide an Executor that dispatches to an appropriate thread. This value cannot be null.</param>
+        <param name="executor">Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread. This value cannot be null.</param>
         <param name="callback">The non-null callback that will receive storage-volume state changes.</param>
         <summary>Registers the given callback to listen for <c>StorageVolume</c> changes.</summary>
         <remarks>
@@ -1510,7 +1510,7 @@
             all. This is useful when you have a directory that contains several
             related metadata files that depend on each other, such as movie file and
             a subtitle file.</para>
-          <para>When enabled, the <i>newest</i> <c>File#lastModified()</c> value of
+          <para>When enabled, the <i>newest</i> <see cref="M:Java.IO.File.LastModified" /> value of
             any contained files is considered the modified time of the entire
             directory.</para>
           <para>This behavior can only be set on a directory, and it applies recursively
@@ -1619,7 +1619,7 @@
           <para>Return the list of shared/external storage volumes currently available to
             the calling user.</para>
           <para>These storage volumes are actively attached to the device, but may be in
-            any mount state, as returned by <c>StorageVolume#getState()</c>. Returns
+            any mount state, as returned by <see cref="P:Android.OS.Storage.StorageVolume.State" />. Returns
             both the primary shared storage device and any attached external volumes,
             including SD cards and USB drives.</para>
           <para>
@@ -1671,7 +1671,7 @@
             the calling user and the user it shares media with. Please refer to
             <see href="https://source.android.com/compatibility/12/android-12-cdd#95_multi-user_support">
             multi-user support</see> for more details.</para>
-          <para>This is similar to <c>StorageManager#getStorageVolumes()</c> except that the result also
+          <para>This is similar to <see cref="P:Android.OS.Storage.StorageManager.StorageVolumes" /> except that the result also
             includes the volumes belonging to any user it shares media with</para>
           <para>
             <format type="text/html">
@@ -1883,11 +1883,11 @@
       </ReturnValue>
       <Docs>
         <summary>UUID representing the default internal storage of this device which
-            provides <c>Environment#getDataDirectory()</c>.</summary>
+            provides <see cref="P:Android.OS.Environment.DataDirectory" />.</summary>
         <value>The UUID for the device's default internal storage. This constant is the same on all devices and does not identify a physical device.</value>
         <remarks>
           <para>UUID representing the default internal storage of this device which
-            provides <c>Environment#getDataDirectory()</c>.</para>
+            provides <see cref="P:Android.OS.Environment.DataDirectory" />.</para>
           <para>This value is constant across all devices and it will never change, and
             thus it cannot be used to uniquely identify a particular physical device.</para>
           <para>

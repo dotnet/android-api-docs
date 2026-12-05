@@ -50,20 +50,20 @@
             like SD cards and USB drives. This object represents the logical view of a storage
             volume for a specific user: different users might have different views for the same physical
             volume (for example, if the volume is a built-in emulated storage).</para>
-      <para>The storage volume is not necessarily mounted, applications should use <c>#getState()</c> to
+      <para>The storage volume is not necessarily mounted, applications should use <see cref="P:Android.OS.Storage.StorageVolume.State" /> to
             verify its state.</para>
       <para>Applications willing to read or write to this storage volume needs to get a permission from the
             user first, which can be achieved in the following ways:</para>
       <list type="bullet">
         <item>
-          <description>To get access to standard directories (like the <c>Environment#DIRECTORY_PICTURES</c>), they
-            can use the <c>#createAccessIntent(String)</c>. This is the recommend way, since it provides a
+          <description>To get access to standard directories (like the <see cref="P:Android.OS.Environment.DirectoryPictures" />), they
+            can use the <see cref="M:Android.OS.Storage.StorageVolume.CreateAccessIntent(System.String)" />. This is the recommend way, since it provides a
             simpler API and narrows the access to the given directory (and its descendants).</description>
         </item>
         <item>
           <description>To get access to any directory (and its descendants), they can use the Storage Access
-            Framework APIs (such as <c>Intent#ACTION_OPEN_DOCUMENT</c> and
-            <c>Intent#ACTION_OPEN_DOCUMENT_TREE</c>, although these APIs do not guarantee the user will
+            Framework APIs (such as <see cref="F:Android.Content.Intent.ActionOpenDocument" /> and
+            <see cref="F:Android.Content.Intent.ActionOpenDocumentTree" />, although these APIs do not guarantee the user will
             select this specific volume.</description>
         </item>
         <item>
@@ -74,10 +74,10 @@
             broad access to all files contained on a storage device.</description>
         </item>
       </list>
-      <para>It can be obtained through <c>StorageManager#getStorageVolumes()</c> and
-            <c>StorageManager#getPrimaryStorageVolume()</c> and also as an extra in some broadcasts
-            (see <c>#EXTRA_STORAGE_VOLUME</c>).</para>
-      <para>See <c>Environment#getExternalStorageDirectory()</c> for more info about shared/external
+      <para>It can be obtained through <see cref="P:Android.OS.Storage.StorageManager.StorageVolumes" /> and
+            <see cref="P:Android.OS.Storage.StorageManager.PrimaryStorageVolume" /> and also as an extra in some broadcasts
+            (see <see cref="F:Android.OS.Storage.StorageVolume.ExtraStorageVolume" />).</para>
+      <para>See <see cref="P:Android.OS.Environment.ExternalStorageDirectory" /> for more info about shared/external
             storage semantics.</para>
       <para>
         <format type="text/html">
@@ -123,12 +123,12 @@
         <Parameter Name="directoryName" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="directoryName">must be one of <c>Environment#DIRECTORY_MUSIC</c>,
-                       <c>Environment#DIRECTORY_PODCASTS</c>, <c>Environment#DIRECTORY_RINGTONES</c>,
-                       <c>Environment#DIRECTORY_ALARMS</c>, <c>Environment#DIRECTORY_NOTIFICATIONS</c>,
-                       <c>Environment#DIRECTORY_PICTURES</c>, <c>Environment#DIRECTORY_MOVIES</c>,
-                       <c>Environment#DIRECTORY_DOWNLOADS</c>, <c>Environment#DIRECTORY_DCIM</c>, or
-                       <c>Environment#DIRECTORY_DOCUMENTS</c>, or <c>null</c> to request access to the
+        <param name="directoryName">must be one of <see cref="P:Android.OS.Environment.DirectoryMusic" />,
+                       <see cref="P:Android.OS.Environment.DirectoryPodcasts" />, <see cref="P:Android.OS.Environment.DirectoryRingtones" />,
+                       <see cref="P:Android.OS.Environment.DirectoryAlarms" />, <see cref="P:Android.OS.Environment.DirectoryNotifications" />,
+                       <see cref="P:Android.OS.Environment.DirectoryPictures" />, <see cref="P:Android.OS.Environment.DirectoryMovies" />,
+                       <see cref="P:Android.OS.Environment.DirectoryDownloads" />, <see cref="P:Android.OS.Environment.DirectoryDcim" />, or
+                       <see cref="P:Android.OS.Environment.DirectoryDocuments" />, or <c>null</c> to request access to the
                        entire volume.</param>
         <summary>Builds an intent to give access to a standard storage directory or entire volume after
             obtaining the user's approval.</summary>
@@ -141,21 +141,21 @@
             its descendants). The result of the request will be returned to the activity through the
             <c>onActivityResult</c> method.</para>
           <para>To gain access to descendants (child, grandchild, etc) documents, use
-            <c>DocumentsContract#buildDocumentUriUsingTree(Uri, String)</c>, or
-            <c>DocumentsContract#buildChildDocumentsUriUsingTree(Uri, String)</c> with the returned URI.</para>
+            <see cref="M:Android.Provider.DocumentsContract.BuildDocumentUriUsingTree(Android.Net.Uri,System.String)" />, or
+            <see cref="M:Android.Provider.DocumentsContract.BuildChildDocumentsUriUsingTree(Android.Net.Uri,System.String)" /> with the returned URI.</para>
           <para>If your application only needs to store internal data, consider using
             <c>Context#getExternalFilesDirs(String) Context.getExternalFilesDirs</c>,
-            <c>Context#getExternalCacheDirs()</c>, or <c>Context#getExternalMediaDirs()</c>, which
+            <see cref="M:Android.Content.Context.GetExternalCacheDirs" />, or <see cref="M:Android.Content.Context.GetExternalMediaDirs" />, which
             require no permissions to read or write.</para>
           <para>Access to the entire volume is only available for non-primary volumes (for the primary
             volume, apps can use the <c>android.Manifest.permission#READ_EXTERNAL_STORAGE</c> and
             <c>android.Manifest.permission#WRITE_EXTERNAL_STORAGE</c> permissions) and should be used
             with caution, since users are more likely to deny access when asked for entire volume access
             rather than specific directories.</para>
-          <para>This member is deprecated. Callers should migrate to using <c>Intent#ACTION_OPEN_DOCUMENT_TREE</c> instead.
+          <para>This member is deprecated. Callers should migrate to using <see cref="F:Android.Content.Intent.ActionOpenDocumentTree" /> instead.
                         Launching this <c>Intent</c> on devices running
-                        <c>android.os.Build.VERSION_CODES#Q</c> or higher, will immediately finish
-                        with a result code of <c>android.app.Activity#RESULT_CANCELED</c>.</para>
+                        <see cref="F:Android.OS.BuildVersionCodes.Q" /> or higher, will immediately finish
+                        with a result code of <see cref="F:Android.App.Result.Canceled" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/storage/StorageVolume#createAccessIntent(java.lang.String)" title="Reference documentation">Java documentation for <code>android.os.storage.StorageVolume.createAccessIntent(java.lang.String)</code>.</a>
@@ -198,13 +198,13 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Builds an <c>Intent#ACTION_OPEN_DOCUMENT_TREE</c> to allow the user to grant access to any
+        <summary>Builds an <see cref="F:Android.Content.Intent.ActionOpenDocumentTree" /> to allow the user to grant access to any
             directory subtree (or entire volume) from the <c>android.provider.DocumentsProvider</c>s
             available on the device.</summary>
-        <returns>intent to <c>Intent#ACTION_OPEN_DOCUMENT_TREE</c> initially showing the contents
+        <returns>intent to <see cref="F:Android.Content.Intent.ActionOpenDocumentTree" /> initially showing the contents
                     of this <c>StorageVolume</c></returns>
         <remarks>
-          <para>Builds an <c>Intent#ACTION_OPEN_DOCUMENT_TREE</c> to allow the user to grant access to any
+          <para>Builds an <see cref="F:Android.Content.Intent.ActionOpenDocumentTree" /> to allow the user to grant access to any
             directory subtree (or entire volume) from the <c>android.provider.DocumentsProvider</c>s
             available on the device. The initial location of the document navigation will be the root of
             this <c>StorageVolume</c>.
@@ -291,7 +291,7 @@
         <summary>Describe the kinds of special objects contained in this Parcelable instance's marshaled representation.</summary>
         <returns>a bitmask indicating the set of special object types marshaled by this Parcelable object instance. Value is either 0 or CONTENTS_FILE_DESCRIPTOR</returns>
         <remarks>
-          <para>Describe the kinds of special objects contained in this Parcelable instance's marshaled representation. For example, if the object will include a file descriptor in the output of writeToParcel(Parcel,int), the return value of this method must include the CONTENTS_FILE_DESCRIPTOR bit.</para>
+          <para>Describe the kinds of special objects contained in this Parcelable instance's marshaled representation. For example, if the object will include a file descriptor in the output of <see cref="M:Android.OS.Storage.StorageVolume.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />, the return value of this method must include the CONTENTS_FILE_DESCRIPTOR bit.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/os/storage/StorageVolume#describeContents()" title="Reference documentation">Android reference for <code>android.os.storage.StorageVolume.describeContents</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -375,18 +375,18 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Name of the <c>Parcelable</c> extra in the <c>Intent#ACTION_MEDIA_REMOVED</c>,
-            <c>Intent#ACTION_MEDIA_UNMOUNTED</c>, <c>Intent#ACTION_MEDIA_CHECKING</c>,
-            <c>Intent#ACTION_MEDIA_NOFS</c>, <c>Intent#ACTION_MEDIA_MOUNTED</c>,
-            <c>Intent#ACTION_MEDIA_SHARED</c>, <c>Intent#ACTION_MEDIA_BAD_REMOVAL</c>,
-            <c>Intent#ACTION_MEDIA_UNMOUNTABLE</c>, and <c>Intent#ACTION_MEDIA_EJECT</c> broadcast that
+        <summary>Name of the <c>Parcelable</c> extra in the <see cref="F:Android.Content.Intent.ActionMediaRemoved" />,
+            <see cref="F:Android.Content.Intent.ActionMediaUnmounted" />, <see cref="F:Android.Content.Intent.ActionMediaChecking" />,
+            <see cref="F:Android.Content.Intent.ActionMediaNofs" />, <see cref="F:Android.Content.Intent.ActionMediaMounted" />,
+            <see cref="F:Android.Content.Intent.ActionMediaShared" />, <see cref="F:Android.Content.Intent.ActionMediaBadRemoval" />,
+            <see cref="F:Android.Content.Intent.ActionMediaUnmountable" />, and <see cref="F:Android.Content.Intent.ActionMediaEject" /> broadcast that
             contains a <c>StorageVolume</c>.</summary>
         <remarks>
-          <para>Name of the <c>Parcelable</c> extra in the <c>Intent#ACTION_MEDIA_REMOVED</c>,
-            <c>Intent#ACTION_MEDIA_UNMOUNTED</c>, <c>Intent#ACTION_MEDIA_CHECKING</c>,
-            <c>Intent#ACTION_MEDIA_NOFS</c>, <c>Intent#ACTION_MEDIA_MOUNTED</c>,
-            <c>Intent#ACTION_MEDIA_SHARED</c>, <c>Intent#ACTION_MEDIA_BAD_REMOVAL</c>,
-            <c>Intent#ACTION_MEDIA_UNMOUNTABLE</c>, and <c>Intent#ACTION_MEDIA_EJECT</c> broadcast that
+          <para>Name of the <c>Parcelable</c> extra in the <see cref="F:Android.Content.Intent.ActionMediaRemoved" />,
+            <see cref="F:Android.Content.Intent.ActionMediaUnmounted" />, <see cref="F:Android.Content.Intent.ActionMediaChecking" />,
+            <see cref="F:Android.Content.Intent.ActionMediaNofs" />, <see cref="F:Android.Content.Intent.ActionMediaMounted" />,
+            <see cref="F:Android.Content.Intent.ActionMediaShared" />, <see cref="F:Android.Content.Intent.ActionMediaBadRemoval" />,
+            <see cref="F:Android.Content.Intent.ActionMediaUnmountable" />, and <see cref="F:Android.Content.Intent.ActionMediaEject" /> broadcast that
             contains a <c>StorageVolume</c>.</para>
           <para>
             <format type="text/html">
@@ -512,11 +512,11 @@
       </ReturnValue>
       <Docs>
         <summary>Returns true if the volume is the primary shared/external storage, which is the volume
-            backed by <c>Environment#getExternalStorageDirectory()</c>.</summary>
+            backed by <see cref="P:Android.OS.Environment.ExternalStorageDirectory" />.</summary>
         <value><see langword="true" /> if this is the primary shared or external storage volume; otherwise, <see langword="false" />.</value>
         <remarks>
           <para>Returns true if the volume is the primary shared/external storage, which is the volume
-            backed by <c>Environment#getExternalStorageDirectory()</c>.</para>
+            backed by <see cref="P:Android.OS.Environment.ExternalStorageDirectory" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/storage/StorageVolume#isPrimary()" title="Reference documentation">Java documentation for <code>android.os.storage.StorageVolume.isPrimary()</code>.</a>
@@ -754,11 +754,11 @@
       </ReturnValue>
       <Docs>
         <summary>Returns the current state of the volume.</summary>
-        <value>one of <c>Environment#MEDIA_UNKNOWN</c>, <c>Environment#MEDIA_REMOVED</c>,
-                    <c>Environment#MEDIA_UNMOUNTED</c>, <c>Environment#MEDIA_CHECKING</c>,
-                    <c>Environment#MEDIA_NOFS</c>, <c>Environment#MEDIA_MOUNTED</c>,
-                    <c>Environment#MEDIA_MOUNTED_READ_ONLY</c>, <c>Environment#MEDIA_SHARED</c>,
-                    <c>Environment#MEDIA_BAD_REMOVAL</c>, or <c>Environment#MEDIA_UNMOUNTABLE</c>.</value>
+        <value>one of <see cref="F:Android.OS.Environment.MediaUnknown" />, <see cref="F:Android.OS.Environment.MediaRemoved" />,
+                    <see cref="F:Android.OS.Environment.MediaUnmounted" />, <see cref="F:Android.OS.Environment.MediaChecking" />,
+                    <see cref="F:Android.OS.Environment.MediaNofs" />, <see cref="F:Android.OS.Environment.MediaMounted" />,
+                    <see cref="F:Android.OS.Environment.MediaMountedReadOnly" />, <see cref="F:Android.OS.Environment.MediaShared" />,
+                    <see cref="F:Android.OS.Environment.MediaBadRemoval" />, or <see cref="F:Android.OS.Environment.MediaUnmountable" />.</value>
         <remarks>
           <para>Returns the current state of the volume.</para>
           <para>
@@ -804,7 +804,7 @@
         <remarks>
           <para>Gets the converted volume UUID. If a valid UUID is returned, it is compatible with other
             APIs that make use of <c>UUID</c> like <c>StorageManager#allocateBytes</c> and
-            <c>android.content.pm.ApplicationInfo#storageUuid</c></para>
+            <see cref="P:Android.Content.PM.ApplicationInfo.StorageUuid" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/storage/StorageVolume#getStorageUuid()" title="Reference documentation">Java documentation for <code>android.os.storage.StorageVolume.getStorageUuid()</code>.</a>
