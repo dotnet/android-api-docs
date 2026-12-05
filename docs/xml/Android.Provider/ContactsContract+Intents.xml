@@ -95,14 +95,14 @@
             audio, video or image(photo). This action supports messaging with a specific contact
             regardless of the underlying messaging protocol used.</para>
           <para>The action could be originated from the Voice Assistant as a voice interaction. In such
-            case, a receiving activity that supports <c>android.content.Intent#CATEGORY_VOICE</c>
-            could check return value of <c>android.app.Activity#isVoiceInteractionRoot</c> before
+            case, a receiving activity that supports <see cref="F:Android.Content.Intent.CategoryVoice" />
+            could check return value of <see cref="P:Android.App.Activity.IsVoiceInteractionRoot" /> before
             proceeding. By doing this check the activity verifies that the action indeed was
             initiated by Voice Assistant and could send a message right away, without any further
             input from the user. This allows for a smooth user experience when sending a message by
-            voice. Note: this activity must also support the <c>android.content.Intent#CATEGORY_DEFAULT</c> so it can be found by <c>android.service.voice.VoiceInteractionSession#startVoiceActivity</c>.</para>
+            voice. Note: this activity must also support the <see cref="F:Android.Content.Intent.CategoryDefault" /> so it can be found by <see cref="M:Android.Service.Voice.VoiceInteractionSession.StartVoiceActivity(Android.Content.Intent)" />.</para>
           <para>When the action was not initiated by Voice Assistant or when the receiving activity does
-            not support <c>android.content.Intent#CATEGORY_VOICE</c>, the activity must confirm
+            not support <see cref="F:Android.Content.Intent.CategoryVoice" />, the activity must confirm
             with the user before sending the message (because in this case it is unknown which app
             sent the intent, it could be malicious).</para>
           <para>To allow the Voice Assistant to help users with contacts disambiguation, the messaging
@@ -113,19 +113,19 @@
             such integration:</para>
           <list type="bullet">
             <item>
-              <description>This activity should have a string meta-data field associated with it, <c>#METADATA_ACCOUNT_TYPE</c>, which defines <c>RawContacts#ACCOUNT_TYPE</c> for your Contacts
+              <description>This activity should have a string meta-data field associated with it, <see cref="F:Android.Provider.ContactsContract.Intents.MetadataAccountType" />, which defines <c>RawContacts#ACCOUNT_TYPE</c> for your Contacts
             Provider implementation. The account type should be globally unique, for example you can
             use your app package name as the account type.</description>
             </item>
             <item>
-              <description>This activity should have a string meta-data field associated with it, <c>#METADATA_MIMETYPE</c>, which defines <c>DataColumns#MIMETYPE</c> for your Contacts
+              <description>This activity should have a string meta-data field associated with it, <see cref="F:Android.Provider.ContactsContract.Intents.MetadataMimetype" />, which defines <c>DataColumns#MIMETYPE</c> for your Contacts
             Provider implementation. For example, you can use
             "vnd.android.cursor.item/vnd.{$app_package_name}.profile" as MIME type.</description>
             </item>
             <item>
               <description>When filling Data table row for METADATA_MIMETYPE, column <c>DataColumns#DATA1</c>
             should store the unique contact ID as understood by the app. This value will be used in
-            the <c>#EXTRA_RECIPIENT_CONTACT_CHAT_ID</c>.</description>
+            the <see cref="F:Android.Provider.ContactsContract.Intents.ExtraRecipientContactChatId" />.</description>
             </item>
             <item>
               <description>Optionally, when filling Data table row for METADATA_MIMETYPE, column <c>DataColumns#DATA3</c> could store a human readable label for the ID. For example it could be
@@ -152,16 +152,16 @@
           <para>If the app chooses not to integrate with the Contacts Provider (in particular, when
             either METADATA_ACCOUNT_TYPE or METADATA_MIMETYPE field is missing), Voice Assistant
             will use existing phone number entries as contact ID's for such app.</para>
-          <para>Input: <c>android.content.Intent#getType</c> is the MIME type of the data being sent.
+          <para>Input: <see cref="P:Android.Content.Intent.Type" /> is the MIME type of the data being sent.
             The intent sender will always put the concrete mime type in the intent type, like
             "text/plain" or "audio/wav" for example. If the MIME type is "text/plain", message to
-            sent will be provided via <c>android.content.Intent#EXTRA_TEXT</c> as a styled
-            CharSequence. Otherwise, the message content will be supplied through <c>android.content.Intent#setClipData(ClipData)</c> as a content provider URI(s). In the latter
+            sent will be provided via <see cref="F:Android.Content.Intent.ExtraText" /> as a styled
+            CharSequence. Otherwise, the message content will be supplied through <see cref="P:Android.Content.Intent.ClipData" /> as a content provider URI(s). In the latter
             case, EXTRA_TEXT could still be supplied optionally; for example, for audio messages
             ClipData will contain URI of a recording and EXTRA_TEXT could contain the text
             transcription of this recording.</para>
           <para>The message can have n recipients. The n-th recipient of the message will be provided as
-            n-th elements of <c>#EXTRA_RECIPIENT_CONTACT_URI</c>, <c>#EXTRA_RECIPIENT_CONTACT_CHAT_ID</c> and <c>#EXTRA_RECIPIENT_CONTACT_NAME</c> (as a
+            n-th elements of <see cref="F:Android.Provider.ContactsContract.Intents.ExtraRecipientContactUri" />, <see cref="F:Android.Provider.ContactsContract.Intents.ExtraRecipientContactChatId" /> and <see cref="F:Android.Provider.ContactsContract.Intents.ExtraRecipientContactName" /> (as a
             consequence, EXTRA_RECIPIENT_CONTACT_URI, EXTRA_RECIPIENT_CONTACT_CHAT_ID and
             EXTRA_RECIPIENT_CONTACT_NAME should all be of length n). If neither of these 3 elements
             is provided (e.g. all 3 are null) for the recipient or if the information provided is
@@ -247,8 +247,8 @@
           <para>Because this is an implicit broadcast, apps targeting Android O will no longer
             receive this broadcast via a manifest broadcast receiver.  (Broadcast receivers
             registered at runtime with
-            <c>Context#registerReceiver(BroadcastReceiver, IntentFilter)</c> will still receive it.)
-            Instead, an app can use <c>ProviderStatus#DATABASE_CREATION_TIMESTAMP</c> to see if the
+            <see cref="M:Android.Content.Context.RegisterReceiver(Android.Content.BroadcastReceiver,Android.Content.IntentFilter)" /> will still receive it.)
+            Instead, an app can use <see cref="F:Android.Provider.ContactsContract.ProviderStatus.DatabaseCreationTimestamp" /> to see if the
             contacts database has been initialized when it starts.</para>
           <para>
             <format type="text/html">
@@ -284,11 +284,11 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Used with <c>#SHOW_OR_CREATE_CONTACT</c> to specify an exact
+        <summary>Used with <see cref="F:Android.Provider.ContactsContract.Intents.ShowOrCreateContact" /> to specify an exact
             description to be shown when prompting user about creating a new
             contact.</summary>
         <remarks>
-          <para>Used with <c>#SHOW_OR_CREATE_CONTACT</c> to specify an exact
+          <para>Used with <see cref="F:Android.Provider.ContactsContract.Intents.ShowOrCreateContact" /> to specify an exact
             description to be shown when prompting user about creating a new
             contact.</para>
           <para>Type: STRING</para>
@@ -326,10 +326,10 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Used with <c>#SHOW_OR_CREATE_CONTACT</c> to force creating a new
+        <summary>Used with <see cref="F:Android.Provider.ContactsContract.Intents.ShowOrCreateContact" /> to force creating a new
             contact if no matching contact found.</summary>
         <remarks>
-          <para>Used with <c>#SHOW_OR_CREATE_CONTACT</c> to force creating a new
+          <para>Used with <see cref="F:Android.Provider.ContactsContract.Intents.ShowOrCreateContact" /> to force creating a new
             contact if no matching contact found. Otherwise, default behavior is
             to prompt user with dialog before creating.</para>
           <para>Type: BOOLEAN</para>
@@ -371,15 +371,15 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>This extra specifies a messaging app’s unique ID(s) for the contact(s), used with <c>#ACTION_VOICE_SEND_MESSAGE_TO_CONTACTS</c> to supply the recipient(s).</summary>
+        <summary>This extra specifies a messaging app’s unique ID(s) for the contact(s), used with <see cref="F:Android.Provider.ContactsContract.Intents.ActionVoiceSendMessageToContacts" /> to supply the recipient(s).</summary>
         <remarks>
-          <para>This extra specifies a messaging app’s unique ID(s) for the contact(s), used with <c>#ACTION_VOICE_SEND_MESSAGE_TO_CONTACTS</c> to supply the recipient(s). The value of this
+          <para>This extra specifies a messaging app’s unique ID(s) for the contact(s), used with <see cref="F:Android.Provider.ContactsContract.Intents.ActionVoiceSendMessageToContacts" /> to supply the recipient(s). The value of this
             extra is a <c>String[]</c>. The number of elements in the array should be equal to
-            number of recipients (and consistent with <c>#EXTRA_RECIPIENT_CONTACT_URI</c> and <c>#EXTRA_RECIPIENT_CONTACT_NAME</c>). When the value of the element for the particular
+            number of recipients (and consistent with <see cref="F:Android.Provider.ContactsContract.Intents.ExtraRecipientContactUri" /> and <see cref="F:Android.Provider.ContactsContract.Intents.ExtraRecipientContactName" />). When the value of the element for the particular
             recipient is absent, it will be set to null.</para>
           <para>The value of the elements comes from the <c>DataColumns#DATA1</c> column in Contacts
-            Provider with <c>DataColumns#MIMETYPE</c> from <c>#METADATA_MIMETYPE</c> (if both
-            <c>#METADATA_ACCOUNT_TYPE</c> and <c>#METADATA_MIMETYPE</c> are specified by the app;
+            Provider with <c>DataColumns#MIMETYPE</c> from <see cref="F:Android.Provider.ContactsContract.Intents.MetadataMimetype" /> (if both
+            <see cref="F:Android.Provider.ContactsContract.Intents.MetadataAccountType" /> and <see cref="F:Android.Provider.ContactsContract.Intents.MetadataMimetype" /> are specified by the app;
             otherwise, the value will be a phone number), and should be the unambiguous contact
             endpoint. This value is app-specific, it could be some proprietary ID or a phone number.</para>
           <para>
@@ -420,12 +420,12 @@
       </ReturnValue>
       <Docs>
         <summary>This extra specifies the contact name (full name from the Contacts Provider), used with
-            <c>#ACTION_VOICE_SEND_MESSAGE_TO_CONTACTS</c> to supply the recipient.</summary>
+            <see cref="F:Android.Provider.ContactsContract.Intents.ActionVoiceSendMessageToContacts" /> to supply the recipient.</summary>
         <remarks>
           <para>This extra specifies the contact name (full name from the Contacts Provider), used with
-            <c>#ACTION_VOICE_SEND_MESSAGE_TO_CONTACTS</c> to supply the recipient. The value of this
+            <see cref="F:Android.Provider.ContactsContract.Intents.ActionVoiceSendMessageToContacts" /> to supply the recipient. The value of this
             extra is a <c>String[]</c>. The number of elements in the array should be equal to
-            number of recipients (and consistent with <c>#EXTRA_RECIPIENT_CONTACT_URI</c> and <c>#EXTRA_RECIPIENT_CONTACT_CHAT_ID</c>). When the value of the element for the particular
+            number of recipients (and consistent with <see cref="F:Android.Provider.ContactsContract.Intents.ExtraRecipientContactUri" /> and <see cref="F:Android.Provider.ContactsContract.Intents.ExtraRecipientContactChatId" />). When the value of the element for the particular
             recipient is absent, it will be set to null.</para>
           <para>The value of the elements comes from RawContact's display_name column.</para>
           <para><i>Example value: {"Jane Doe"}</i></para>
@@ -467,13 +467,13 @@
       </ReturnValue>
       <Docs>
         <summary>This extra specifies a content provider uri(s) for the contact(s) (if the contacts were
-            located in the Contacts Provider), used with <c>#ACTION_VOICE_SEND_MESSAGE_TO_CONTACTS</c> to supply the recipient(s).</summary>
+            located in the Contacts Provider), used with <see cref="F:Android.Provider.ContactsContract.Intents.ActionVoiceSendMessageToContacts" /> to supply the recipient(s).</summary>
         <remarks>
           <para>This extra specifies a content provider uri(s) for the contact(s) (if the contacts were
-            located in the Contacts Provider), used with <c>#ACTION_VOICE_SEND_MESSAGE_TO_CONTACTS</c> to supply the recipient(s). The value of this
+            located in the Contacts Provider), used with <see cref="F:Android.Provider.ContactsContract.Intents.ActionVoiceSendMessageToContacts" /> to supply the recipient(s). The value of this
             extra is a <c>String[]</c>. The number of elements in the array should be equal to
-            number of recipients (and consistent with <c>#EXTRA_RECIPIENT_CONTACT_CHAT_ID</c> and
-            <c>#EXTRA_RECIPIENT_CONTACT_NAME</c>). When the value of the element for the particular
+            number of recipients (and consistent with <see cref="F:Android.Provider.ContactsContract.Intents.ExtraRecipientContactChatId" /> and
+            <see cref="F:Android.Provider.ContactsContract.Intents.ExtraRecipientContactName" />). When the value of the element for the particular
             recipient is absent, it will be set to null.</para>
           <para>&lt;em&gt;Note: one contact may have multiple accounts (e.g. Chat IDs) on a specific messaging
             platform, so this may be ambiguous. E.g., one contact “John Smith” could have two
@@ -519,7 +519,7 @@
             on a contact.  Only sent to an activity which is explicitly registered by a contact
             provider which supports the "invite to the network" feature.</para>
           <para>
-            <c>Intent#getData()</c> contains the lookup URI for the contact.</para>
+            <see cref="P:Android.Content.Intent.Data" /> contains the lookup URI for the contact.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/provider/ContactsContract.Intents#INVITE_CONTACT" title="Reference documentation">Java documentation for <code>android.provider.ContactsContract.Intents.INVITE_CONTACT</code>.</a>
@@ -588,11 +588,11 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>A string associated with an <c>#ACTION_VOICE_SEND_MESSAGE_TO_CONTACTS</c> activity
+        <summary>A string associated with an <see cref="F:Android.Provider.ContactsContract.Intents.ActionVoiceSendMessageToContacts" /> activity
             describing <c>RawContacts#ACCOUNT_TYPE</c> for the corresponding Contacts Provider
             implementation.</summary>
         <remarks>
-          <para>A string associated with an <c>#ACTION_VOICE_SEND_MESSAGE_TO_CONTACTS</c> activity
+          <para>A string associated with an <see cref="F:Android.Provider.ContactsContract.Intents.ActionVoiceSendMessageToContacts" /> activity
             describing <c>RawContacts#ACCOUNT_TYPE</c> for the corresponding Contacts Provider
             implementation.</para>
           <para>
@@ -632,11 +632,11 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>A string associated with an <c>#ACTION_VOICE_SEND_MESSAGE_TO_CONTACTS</c> activity
+        <summary>A string associated with an <see cref="F:Android.Provider.ContactsContract.Intents.ActionVoiceSendMessageToContacts" /> activity
             describing <c>DataColumns#MIMETYPE</c> for the corresponding Contacts Provider
             implementation.</summary>
         <remarks>
-          <para>A string associated with an <c>#ACTION_VOICE_SEND_MESSAGE_TO_CONTACTS</c> activity
+          <para>A string associated with an <see cref="F:Android.Provider.ContactsContract.Intents.ActionVoiceSendMessageToContacts" /> activity
             describing <c>DataColumns#MIMETYPE</c> for the corresponding Contacts Provider
             implementation.</para>
           <para>
@@ -797,14 +797,14 @@
             want to view.</para>
           <para>For <c>mailto:</c> URIs, the scheme specific portion must be a
             raw email address, such as one built using
-            <c>Uri#fromParts(String, String, String)</c>.</para>
+            <see cref="M:Android.Net.Uri.FromParts(System.String,System.String,System.String)" />.</para>
           <para>For <c>tel:</c> URIs, the scheme specific portion is compared
             to existing numbers using the standard caller ID lookup algorithm.
             The number must be properly encoded, for example using
-            <c>Uri#fromParts(String, String, String)</c>.</para>
+            <see cref="M:Android.Net.Uri.FromParts(System.String,System.String,System.String)" />.</para>
           <para>Any extras from the <c>Insert</c> class will be passed along to the
             create activity if there are no contacts to show.</para>
-          <para>Passing true for the <c>#EXTRA_FORCE_CREATE</c> extra will skip
+          <para>Passing true for the <see cref="F:Android.Provider.ContactsContract.Intents.ExtraForceCreate" /> extra will skip
             prompting the user when the contact doesn't exist.</para>
           <para>
             <format type="text/html">

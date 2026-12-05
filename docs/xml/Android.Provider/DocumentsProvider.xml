@@ -53,8 +53,8 @@
       <para>When defining your provider, you must protect it with
             <c>android.Manifest.permission#MANAGE_DOCUMENTS</c>, which is a permission
             only the system can obtain. Applications cannot use a documents provider
-            directly; they must go through <c>Intent#ACTION_OPEN_DOCUMENT</c> or
-            <c>Intent#ACTION_CREATE_DOCUMENT</c> which requires a user to actively
+            directly; they must go through <see cref="F:Android.Content.Intent.ActionOpenDocument" /> or
+            <see cref="F:Android.Content.Intent.ActionCreateDocument" /> which requires a user to actively
             navigate and select documents. When a user selects documents through that UI,
             the system issues narrow URI permission grants to the requesting application.</para>
       <para><b>Documents</b></para>
@@ -67,12 +67,12 @@
             <c>Document#COLUMN_FLAGS</c>. For example, if a document can be represented
             as a thumbnail, your provider can set
             <c>Document#FLAG_SUPPORTS_THUMBNAIL</c> and implement
-            <c>#openDocumentThumbnail(String, Point, CancellationSignal)</c> to return
+            <see cref="M:Android.Provider.DocumentsProvider.OpenDocumentThumbnail(System.String,Android.Graphics.Point,Android.OS.CancellationSignal)" /> to return
             that thumbnail.</para>
       <para>Each document under a provider is uniquely referenced by its
             <c>Document#COLUMN_DOCUMENT_ID</c>, which must not change once returned. A
             single document can be included in multiple directories when responding to
-            <c>#queryChildDocuments(String, String[], String)</c>. For example, a
+            <see cref="M:Android.Provider.DocumentsProvider.QueryChildDocuments(System.String,System.String[],System.String)" />. For example, a
             provider might surface a single photo in multiple locations: once in a
             directory of geographic locations, and again in a directory of dates.</para>
       <para><b>Roots</b></para>
@@ -80,7 +80,7 @@
             the top of a document tree that a user can navigate. For example, a root
             could represent an account or a physical storage device. Similar to
             documents, each root can have capabilities expressed through
-            <c>Root#COLUMN_FLAGS</c>.</para>
+            <see cref="F:Android.Provider.DocumentsContract.Root.ColumnFlags" />.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/provider/DocumentsProvider" title="Reference documentation">Java documentation for <code>android.provider.DocumentsProvider</code>.</a>
@@ -390,7 +390,7 @@
             revoked. If additional documents were deleted as a side effect of this
             call (such as documents inside a directory) the implementor is
             responsible for revoking those permissions using
-            <c>#revokeDocumentPermission(String)</c>.</para>
+            <see cref="M:Android.Provider.DocumentsProvider.RevokeDocumentPermission(System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/provider/DocumentsProvider#deleteDocument(java.lang.String)" title="Reference documentation">Java documentation for <code>android.provider.DocumentsProvider.deleteDocument(java.lang.String)</code>.</a>
@@ -546,7 +546,7 @@
             on the type of data supported by the document provider.</para>
           <list type="number">
             <item>
-              <description>A <c>DocumentsContract#METADATA_TYPES</c> containing a <c>String[]</c> value.
+              <description>A <see cref="F:Android.Provider.DocumentsContract.MetadataTypes" /> containing a <c>String[]</c> value.
                 The string array identifies the type or types of metadata returned. Each
                 value in the can be used to access a <c>Bundle</c> of data
                 containing that type of data.</description>
@@ -607,13 +607,13 @@
         <param name="documentId">The provider-specific ID of the document whose stream formats are requested.</param>
         <param name="mimeTypeFilter">The MIME-type filter applied to the available stream formats.</param>
         <summary>Return a list of streamable MIME types matching the filter, which can be passed to
-            <c>#openTypedDocument(String, String, Bundle, CancellationSignal)</c>.</summary>
+            <see cref="M:Android.Provider.DocumentsProvider.OpenTypedDocument(System.String,System.String,Android.OS.Bundle,Android.OS.CancellationSignal)" />.</summary>
         <returns>The matching stream MIME types, or <see langword="null" /> if none are offered. The base method offers only a nonvirtual document's primary MIME type.</returns>
         <remarks>
           <para>Return a list of streamable MIME types matching the filter, which can be passed to
-            <c>#openTypedDocument(String, String, Bundle, CancellationSignal)</c>.</para>
+            <see cref="M:Android.Provider.DocumentsProvider.OpenTypedDocument(System.String,System.String,Android.OS.Bundle,Android.OS.CancellationSignal)" />.</para>
           <para>The default implementation returns a MIME type provided by
-            <c>#queryDocument(String, String[])</c> as long as it matches the filter and the document
+            <see cref="M:Android.Provider.DocumentsProvider.QueryDocument(System.String,System.String[])" /> as long as it matches the filter and the document
             does not have the <c>Document#FLAG_VIRTUAL_DOCUMENT</c> flag set.</para>
           <para>Virtual documents must have at least one streamable format.</para>
           <para>
@@ -658,7 +658,7 @@
         <remarks>
           <para>Return concrete MIME type of the requested document. Must match the value
             of <c>Document#COLUMN_MIME_TYPE</c> for this document. The default
-            implementation queries <c>#queryDocument(String, String[])</c>, so
+            implementation queries <see cref="M:Android.Provider.DocumentsProvider.QueryDocument(System.String,System.String[])" />, so
             providers may choose to override this as an optimization.</para>
           <para />
           <para>
@@ -849,7 +849,7 @@
         <remarks>
           <para>Test if a document is descendant (child, grandchild, etc) from the given
             parent. For example, providers must implement this to support
-            <c>Intent#ACTION_OPEN_DOCUMENT_TREE</c>. You should avoid making network
+            <see cref="F:Android.Content.Intent.ActionOpenDocumentTree" />. You should avoid making network
             requests to keep this request fast.</para>
           <para>
             <format type="text/html">
@@ -1105,7 +1105,7 @@
             "w", but complex modes like "rw" imply a normal file on disk that
             supports seeking.</para>
           <para>If you block while downloading content, you should periodically check
-            <c>CancellationSignal#isCanceled()</c> to abort abandoned open requests.</para>
+            <see cref="P:Android.OS.CancellationSignal.IsCanceled" /> to abort abandoned open requests.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/provider/DocumentsProvider#openDocument(java.lang.String,%20java.lang.String,%20android.os.CancellationSignal)" title="Reference documentation">Java documentation for <code>android.provider.DocumentsProvider.openDocument(java.lang.String, java.lang.String, android.os.CancellationSignal)</code>.</a>
@@ -1161,7 +1161,7 @@
             attempting to serve from a local cache if possible. A provider should
             never return images more than double the hinted size.</para>
           <para>If you perform expensive operations to download or generate a thumbnail,
-            you should periodically check <c>CancellationSignal#isCanceled()</c> to
+            you should periodically check <see cref="P:Android.OS.CancellationSignal.IsCanceled" /> to
             abort abandoned thumbnail requests.</para>
           <para>
             <format type="text/html">
@@ -1612,7 +1612,7 @@
                        argument useful to the provider. If no sorting
                        information is available, default sorting
                        will be used, which may be unordered. See
-                       <c>ContentResolver#QUERY_ARG_SORT_COLUMNS</c> for
+                       <see cref="F:Android.Content.ContentResolver.QueryArgSortColumns" /> for
                        details.</param>
         <summary>Override this method to return the children documents contained
             in the requested directory.</summary>
@@ -1622,15 +1622,15 @@
             in the requested directory. This must return immediate descendants only.</para>
           <para>If your provider is cloud-based, and you have data cached
             locally, you may return the local data immediately, setting
-            <c>DocumentsContract#EXTRA_LOADING</c> on Cursor extras to indicate that
+            <see cref="F:Android.Provider.DocumentsContract.ExtraLoading" /> on Cursor extras to indicate that
             you are still fetching additional data. Then, when the network data is
             available, you can send a change notification to trigger a requery and
             return the complete contents. To return a Cursor with extras, you need to
-            extend and override <c>Cursor#getExtras()</c>.</para>
+            extend and override <see cref="P:Android.Database.ICursor.Extras" />.</para>
           <para>To support change notifications, you must
-            <c>Cursor#setNotificationUri(ContentResolver, Uri)</c> with a relevant
+            <see cref="M:Android.Database.ICursor.SetNotificationUri(Android.Content.ContentResolver,Android.Net.Uri)" /> with a relevant
             Uri, such as
-            <c>DocumentsContract#buildChildDocumentsUri(String, String)</c>. Then
+            <see cref="M:Android.Provider.DocumentsContract.BuildChildDocumentsUri(System.String,System.String)" />. Then
             you can call <c>ContentResolver#notifyChange(Uri,
             android.database.ContentObserver, boolean)</c> with that Uri to send change
             notifications.</para>
@@ -1695,19 +1695,19 @@
           <para>Return the children documents contained in the requested directory. This
             must only return immediate descendants, as additional queries will be
             issued to recursively explore the tree.</para>
-          <para>Apps targeting <c>android.os.Build.VERSION_CODES#O</c> or higher
-            should override <c>#queryChildDocuments(String, String[], Bundle)</c>.</para>
+          <para>Apps targeting <see cref="F:Android.OS.BuildVersionCodes.O" /> or higher
+            should override <see cref="M:Android.Provider.DocumentsProvider.QueryChildDocuments(System.String,System.String[],Android.OS.Bundle)" />.</para>
           <para>If your provider is cloud-based, and you have some data cached or pinned
             locally, you may return the local data immediately, setting
-            <c>DocumentsContract#EXTRA_LOADING</c> on the Cursor to indicate that
+            <see cref="F:Android.Provider.DocumentsContract.ExtraLoading" /> on the Cursor to indicate that
             you are still fetching additional data. Then, when the network data is
             available, you can send a change notification to trigger a requery and
             return the complete contents. To return a Cursor with extras, you need to
-            extend and override <c>Cursor#getExtras()</c>.</para>
+            extend and override <see cref="P:Android.Database.ICursor.Extras" />.</para>
           <para>To support change notifications, you must
-            <c>Cursor#setNotificationUri(ContentResolver, Uri)</c> with a relevant
+            <see cref="M:Android.Database.ICursor.SetNotificationUri(Android.Content.ContentResolver,Android.Net.Uri)" /> with a relevant
             Uri, such as
-            <c>DocumentsContract#buildChildDocumentsUri(String, String)</c>. Then
+            <see cref="M:Android.Provider.DocumentsContract.BuildChildDocumentsUri(System.String,System.String)" />. Then
             you can call <c>ContentResolver#notifyChange(Uri,
             android.database.ContentObserver, boolean)</c> with that Uri to send change
             notifications.</para>
@@ -1822,7 +1822,7 @@
         <remarks>
           <para>Return recently modified documents under the requested root. This will
             only be called for roots that advertise
-            <c>Root#FLAG_SUPPORTS_RECENTS</c>. The returned documents should be
+            <see cref="F:Android.Provider.DocumentRootFlags.SupportsRecents" />. The returned documents should be
             sorted by <c>Document#COLUMN_LAST_MODIFIED</c> in descending order, and
             limited to only return the 64 most recently modified documents.</para>
           <para>Recent documents do not support change notifications.</para>
@@ -1897,16 +1897,16 @@
         <remarks>
           <para>Return recently modified documents under the requested root. This will
             only be called for roots that advertise
-            <c>Root#FLAG_SUPPORTS_RECENTS</c>. The returned documents should be
+            <see cref="F:Android.Provider.DocumentRootFlags.SupportsRecents" />. The returned documents should be
             sorted by <c>Document#COLUMN_LAST_MODIFIED</c> in descending order of
             the most recently modified documents.</para>
           <para>If this method is overriden by the concrete DocumentsProvider and
-            <c>ContentResolver#QUERY_ARG_LIMIT</c> is specified with a nonnegative
+            <see cref="F:Android.Content.ContentResolver.QueryArgLimit" /> is specified with a nonnegative
             int under queryArgs, the result will be limited by that number and
-            <c>ContentResolver#QUERY_ARG_LIMIT</c> will be specified under
-            <c>ContentResolver#EXTRA_HONORED_ARGS</c>. Otherwise, a default 64 limit
+            <see cref="F:Android.Content.ContentResolver.QueryArgLimit" /> will be specified under
+            <see cref="F:Android.Content.ContentResolver.ExtraHonoredArgs" />. Otherwise, a default 64 limit
             will be used and no QUERY_ARG* will be specified under
-            <c>ContentResolver#EXTRA_HONORED_ARGS</c>.</para>
+            <see cref="F:Android.Content.ContentResolver.ExtraHonoredArgs" />.</para>
           <para>Recent documents do not support change notifications.</para>
           <para>
             <format type="text/html">
@@ -1960,11 +1960,11 @@
             at least one root. You should avoid making network requests to keep this
             request fast.</para>
           <para>Each root is defined by the metadata columns described in <c>Root</c>,
-            including <c>Root#COLUMN_DOCUMENT_ID</c> which points to a directory
+            including <see cref="F:Android.Provider.DocumentsContract.Root.ColumnDocumentId" /> which points to a directory
             representing a tree of documents to display under that root.</para>
           <para>If this set of roots changes, you must call <c>ContentResolver#notifyChange(Uri,
             android.database.ContentObserver, boolean)</c> with
-            <c>DocumentsContract#buildRootsUri(String)</c> to notify the system.</para>
+            <see cref="M:Android.Provider.DocumentsContract.BuildRootsUri(System.String)" /> to notify the system.</para>
           <para />
           <para>
             <format type="text/html">
@@ -2029,12 +2029,12 @@
             case-insensitive fashion.</para>
           <para>If your provider is cloud-based, and you have some data cached or pinned
             locally, you may return the local data immediately, setting
-            <c>DocumentsContract#EXTRA_LOADING</c> on the Cursor to indicate that
+            <see cref="F:Android.Provider.DocumentsContract.ExtraLoading" /> on the Cursor to indicate that
             you are still fetching additional data. Then, when the network data is
             available, you can send a change notification to trigger a requery and
             return the complete contents.</para>
           <para>To support change notifications, you must
-            <c>Cursor#setNotificationUri(ContentResolver, Uri)</c> with a relevant
+            <see cref="M:Android.Database.ICursor.SetNotificationUri(Android.Content.ContentResolver,Android.Net.Uri)" /> with a relevant
             Uri, such as <c>DocumentsContract#buildSearchDocumentsUri(String,
             String, String)</c>. Then you can call <c>ContentResolver#notifyChange(Uri,
             android.database.ContentObserver, boolean)</c> with that Uri to send change
@@ -2107,15 +2107,15 @@
                        cursor. If <c>null</c> all supported columns should be
                        included.</param>
         <param name="queryArgs">the query arguments.
-                       <c>DocumentsContract#QUERY_ARG_EXCLUDE_MEDIA</c>,
-                       <c>DocumentsContract#QUERY_ARG_DISPLAY_NAME</c>,
-                       <c>DocumentsContract#QUERY_ARG_MIME_TYPES</c>,
-                       <c>DocumentsContract#QUERY_ARG_FILE_SIZE_OVER</c>,
-                       <c>DocumentsContract#QUERY_ARG_LAST_MODIFIED_AFTER</c>.</param>
+                       <see cref="F:Android.Provider.DocumentsContract.QueryArgExcludeMedia" />,
+                       <see cref="F:Android.Provider.DocumentsContract.QueryArgDisplayName" />,
+                       <see cref="F:Android.Provider.DocumentsContract.QueryArgMimeTypes" />,
+                       <see cref="F:Android.Provider.DocumentsContract.QueryArgFileSizeOver" />,
+                       <see cref="F:Android.Provider.DocumentsContract.QueryArgLastModifiedAfter" />.</param>
         <summary>Return documents that match the given query under the requested
             root.</summary>
         <returns>cursor containing search result. Include
-                    <c>ContentResolver#EXTRA_HONORED_ARGS</c> in <c>Cursor</c>
+                    <see cref="F:Android.Content.ContentResolver.ExtraHonoredArgs" /> in <c>Cursor</c>
                     extras <c>Bundle</c> when any QUERY_ARG_* value was honored
                     during the preparation of the results.</returns>
         <remarks>
@@ -2127,12 +2127,12 @@
             case-insensitive fashion.</para>
           <para>If your provider is cloud-based, and you have some data cached or pinned
             locally, you may return the local data immediately, setting
-            <c>DocumentsContract#EXTRA_LOADING</c> on the Cursor to indicate that
+            <see cref="F:Android.Provider.DocumentsContract.ExtraLoading" /> on the Cursor to indicate that
             you are still fetching additional data. Then, when the network data is
             available, you can send a change notification to trigger a requery and
             return the complete contents.</para>
           <para>To support change notifications, you must
-            <c>Cursor#setNotificationUri(ContentResolver, Uri)</c> with a relevant
+            <see cref="M:Android.Database.ICursor.SetNotificationUri(Android.Content.ContentResolver,Android.Net.Uri)" /> with a relevant
             Uri, such as <c>DocumentsContract#buildSearchDocumentsUri(String,
             String, String)</c>. Then you can call <c>ContentResolver#notifyChange(Uri,
             android.database.ContentObserver, boolean)</c> with that Uri to send change
@@ -2214,7 +2214,7 @@
         <remarks>
           <para>Return documents that match the given query under the requested directory. The returned documents should be sorted by relevance in descending order. How documents are matched against the query string is an implementation detail left to each provider, but it's suggested that at least Document.COLUMN_DISPLAY_NAME be matched in a case-insensitive fashion.</para>
           <para>If your provider is cloud-based, and you have some data cached or pinned locally, you may return the local data immediately, setting DocumentsContract.EXTRA_LOADING on the Cursor to indicate that you are still fetching additional data. Then, when the network data is available, you can send a change notification to trigger a requery and return the complete contents.</para>
-          <para>To support change notifications, you must Cursor.setNotificationUri(ContentResolver,Uri) with a relevant Uri, such as DocumentsContract.buildSearchDocumentsUri(Uri,String). Then you can call ContentResolver.notifyChange(Uri,android.database.ContentObserver,boolean) with that Uri to send change notifications.</para>
+          <para>To support change notifications, you must <see cref="M:Android.Database.ICursor.SetNotificationUri(Android.Content.ContentResolver,Android.Net.Uri)" /> with a relevant Uri, such as <see cref="M:Android.Provider.DocumentsContract.BuildSearchDocumentsUri(Android.Net.Uri,System.String)" />. Then you can call <see cref="M:Android.Content.ContentResolver.NotifyChange(Android.Net.Uri,Android.Database.ContentObserver,System.Boolean)" /> with that Uri to send change notifications.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/DocumentsProvider#querySearchDocuments(java.lang.String,%20java.lang.String,%20java.lang.String[],%20android.os.CancellationSignal)" title="Reference documentation">Android reference for <code>android.provider.DocumentsProvider.querySearchDocuments</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -2277,18 +2277,18 @@
         <param name="parentDocumentId">the directory to search under.</param>
         <param name="projection">list of <c>Document</c> columns to put into the cursor. If <c>null</c>
                 all supported columns should be included.</param>
-        <param name="queryArgs">the query arguments. <c>DocumentsContract#QUERY_ARG_EXCLUDE_MEDIA</c>,
-                <c>DocumentsContract#QUERY_ARG_DISPLAY_NAME</c>, <c>DocumentsContract#QUERY_ARG_MIME_TYPES</c>, <c>DocumentsContract#QUERY_ARG_FILE_SIZE_OVER</c>, <c>DocumentsContract#QUERY_ARG_LAST_MODIFIED_AFTER</c>.</param>
+        <param name="queryArgs">the query arguments. <see cref="F:Android.Provider.DocumentsContract.QueryArgExcludeMedia" />,
+                <see cref="F:Android.Provider.DocumentsContract.QueryArgDisplayName" />, <see cref="F:Android.Provider.DocumentsContract.QueryArgMimeTypes" />, <see cref="F:Android.Provider.DocumentsContract.QueryArgFileSizeOver" />, <see cref="F:Android.Provider.DocumentsContract.QueryArgLastModifiedAfter" />.</param>
         <param name="signal">used by the caller to signal if the request should be cancelled. May be null.</param>
         <summary>Return documents that match the given query under the requested directory.</summary>
-        <returns>cursor containing search result. Include <c>ContentResolver#EXTRA_HONORED_ARGS</c>
+        <returns>cursor containing search result. Include <see cref="F:Android.Content.ContentResolver.ExtraHonoredArgs" />
                 in <c>Cursor</c> extras <c>Bundle</c> when any QUERY_ARG_* value was honored during the
                 preparation of the results.</returns>
         <remarks>
           <para>Return documents that match the given query under the requested directory. The returned documents should be sorted by relevance in descending order. How documents are matched against the query string is an implementation detail left to each provider, but it's suggested that at least Document.COLUMN_DISPLAY_NAME be matched in a case-insensitive fashion.</para>
           <para>This method is called for subtree-level searches. It requires the specific directory to advertise Document.FLAG_SUPPORTS_SUBTREE_SEARCH.</para>
           <para>If your provider is cloud-based, and you have some data cached or pinned locally, you may return the local data immediately, setting DocumentsContract.EXTRA_LOADING on the Cursor to indicate that you are still fetching additional data. Then, when the network data is available, you can send a change notification to trigger a requery and return the complete contents.</para>
-          <para>To support change notifications, you must Cursor.setNotificationUri(ContentResolver,Uri) with a relevant Uri, such as DocumentsContract.buildSearchDocumentsUri(Uri,String). Then you can call ContentResolver.notifyChange(Uri,android.database.ContentObserver,boolean) with that Uri to send change notifications.</para>
+          <para>To support change notifications, you must <see cref="M:Android.Database.ICursor.SetNotificationUri(Android.Content.ContentResolver,Android.Net.Uri)" /> with a relevant Uri, such as <see cref="M:Android.Provider.DocumentsContract.BuildSearchDocumentsUri(Android.Net.Uri,System.String)" />. Then you can call <see cref="M:Android.Content.ContentResolver.NotifyChange(Android.Net.Uri,Android.Database.ContentObserver,System.Boolean)" /> with that Uri to send change notifications.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/DocumentsProvider#querySearchDocuments(java.lang.String,%20java.lang.String[],%20android.os.Bundle,%20android.os.CancellationSignal)" title="Reference documentation">Android reference for <code>android.provider.DocumentsProvider.querySearchDocuments</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -2385,7 +2385,7 @@
         <summary>Removes the requested document or a document tree.</summary>
         <remarks>
           <para>Removes the requested document or a document tree.</para>
-          <para>In contrast to <c>#deleteDocument</c> it requires specifying the parent.
+          <para>In contrast to <see cref="M:Android.Provider.DocumentsProvider.DeleteDocument(System.String)" /> it requires specifying the parent.
             This method is especially useful if the document can be in multiple parents.</para>
           <para>It's the responsibility of the provider to revoke grants if the document is
             removed from the last parent, and effectively the document is deleted.</para>
@@ -2533,7 +2533,7 @@
           <para>Revoke any active permission grants for the given
             <c>Document#COLUMN_DOCUMENT_ID</c>, usually called when a document
             becomes invalid. Follows the same semantics as
-            <c>Context#revokeUriPermission(Uri, int)</c>.</para>
+            <see cref="M:Android.Content.Context.RevokeUriPermission(Android.Net.Uri,Android.Content.ActivityFlags)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/provider/DocumentsProvider#revokeDocumentPermission(java.lang.String)" title="Reference documentation">Java documentation for <code>android.provider.DocumentsProvider.revokeDocumentPermission(java.lang.String)</code>.</a>
@@ -2657,7 +2657,7 @@
         <returns>the document id of the trashed document or return <c>null</c> in case of failure.</returns>
         <remarks>
           <para>Trash the requested document.</para>
-          <para>Upon trashing a document, the document will be marked as trashed. It will not be accessible other then trash page until restoreDocumentFromTrash(String,String). Any URI permission grants for the given document will be revoked.</para>
+          <para>Upon trashing a document, the document will be marked as trashed. It will not be accessible other then trash page until <see cref="M:Android.Provider.DocumentsProvider.RestoreDocumentFromTrash(System.String,System.String)" />. Any URI permission grants for the given document will be revoked.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/DocumentsProvider#trashDocument(java.lang.String)" title="Reference documentation">Android reference for <code>android.provider.DocumentsProvider.trashDocument</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
