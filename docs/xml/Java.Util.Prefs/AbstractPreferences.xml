@@ -36,8 +36,8 @@
             consult this documentation.  The <c>Preferences</c> documentation
             should suffice.&lt;/strong&gt;</para>
       <para>Implementors must override the nine abstract service-provider interface
-            (SPI) methods: <c>#getSpi(String)</c>, <c>#putSpi(String,String)</c>,
-            <c>#removeSpi(String)</c>, <c>#childSpi(String)</c>, <c>#removeNodeSpi()</c>, <c>#keysSpi()</c>, <c>#childrenNamesSpi()</c>, <c>#syncSpi()</c> and <c>#flushSpi()</c>.  All of the concrete methods specify
+            (SPI) methods: <see cref="M:Java.Util.Prefs.AbstractPreferences.GetSpi(System.String)" />, <see cref="M:Java.Util.Prefs.AbstractPreferences.PutSpi(System.String,System.String)" />,
+            <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveSpi(System.String)" />, <see cref="M:Java.Util.Prefs.AbstractPreferences.ChildSpi(System.String)" />, <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNodeSpi" />, <see cref="M:Java.Util.Prefs.AbstractPreferences.KeysSpi" />, <see cref="M:Java.Util.Prefs.AbstractPreferences.ChildrenNamesSpi" />, <see cref="M:Java.Util.Prefs.AbstractPreferences.SyncSpi" /> and <see cref="M:Java.Util.Prefs.AbstractPreferences.FlushSpi" />.  All of the concrete methods specify
             precisely how they are implemented atop these SPI methods.  The implementor
             may, at his discretion, override one or more of the concrete methods if the
             default implementation is unsatisfactory for any reason, such as
@@ -45,26 +45,26 @@
       <para>The SPI methods fall into three groups concerning exception
             behavior. The <c>getSpi</c> method should never throw exceptions, but it
             doesn't really matter, as any exception thrown by this method will be
-            intercepted by <c>#get(String,String)</c>, which will return the specified
+            intercepted by <see cref="M:Java.Util.Prefs.AbstractPreferences.Get(System.String,System.String)" />, which will return the specified
             default value to the caller.  The <c>removeNodeSpi, keysSpi,
             childrenNamesSpi, syncSpi</c> and <c>flushSpi</c> methods are specified
             to throw <c>BackingStoreException</c>, and the implementation is required
             to throw this checked exception if it is unable to perform the operation.
             The exception propagates outward, causing the corresponding API method
             to fail.</para>
-      <para>The remaining SPI methods <c>#putSpi(String,String)</c>, <c>#removeSpi(String)</c> and <c>#childSpi(String)</c> have more complicated
+      <para>The remaining SPI methods <see cref="M:Java.Util.Prefs.AbstractPreferences.PutSpi(System.String,System.String)" />, <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveSpi(System.String)" /> and <see cref="M:Java.Util.Prefs.AbstractPreferences.ChildSpi(System.String)" /> have more complicated
             exception behavior.  They are not specified to throw
             <c>BackingStoreException</c>, as they can generally obey their contracts
             even if the backing store is unavailable.  This is true because they return
             no information and their effects are not required to become permanent until
-            a subsequent call to <c>Preferences#flush()</c> or
-            <c>Preferences#sync()</c>. Generally speaking, these SPI methods should not
+            a subsequent call to <see cref="M:Java.Util.Prefs.Preferences.Flush" /> or
+            <see cref="M:Java.Util.Prefs.Preferences.Sync" />. Generally speaking, these SPI methods should not
             throw exceptions.  In some implementations, there may be circumstances
             under which these calls cannot even enqueue the requested operation for
             later processing.  Even under these circumstances it is generally better to
             simply ignore the invocation and return, rather than throwing an
             exception.  Under these circumstances, however, all subsequent invocations
-            of <c>flush()</c> and <c>sync</c> should return <c>false</c>, as
+            of <see cref="M:Java.Util.Prefs.AbstractPreferences.Flush" /> and <c>sync</c> should return <c>false</c>, as
             returning <c>true</c> would imply that all previous operations had
             successfully been made permanent.</para>
       <para>There is one circumstance under which <c>putSpi, removeSpi and
@@ -93,7 +93,7 @@
             implicitly passed to <c>Preferences</c> methods via the use of a
             static <c>ThreadLocal</c> instance.  Authors of such implementations are
             <i>strongly</i> encouraged to determine the user at the time preferences
-            are accessed (for example by the <c>#get(String,String)</c> or <c>#put(String,String)</c> method) rather than permanently associating a user
+            are accessed (for example by the <see cref="M:Java.Util.Prefs.AbstractPreferences.Get(System.String,System.String)" /> or <see cref="M:Java.Util.Prefs.AbstractPreferences.Put(System.String,System.String)" /> method) rather than permanently associating a user
             with each <c>Preferences</c> instance.  The latter behavior conflicts
             with normal <c>Preferences</c> usage and would lead to great confusion.</para>
       <para>Added in 1.4.</para>
@@ -201,11 +201,11 @@
       <Parameters />
       <Docs>
         <summary>Implements the <c>absolutePath</c> method as per the specification in
-            <c>Preferences#absolutePath()</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.AbsolutePath" />.</summary>
         <returns>this preference node's absolute path name.</returns>
         <remarks>
           <para>Implements the <c>absolutePath</c> method as per the specification in
-            <c>Preferences#absolutePath()</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.AbsolutePath" />.</para>
           <para>This implementation merely returns the absolute path name that
             was computed at the time that this node was constructed (based on
             the name that was passed to this node's constructor, and the names
@@ -361,15 +361,15 @@
       <Parameters />
       <Docs>
         <summary>Implements the <c>children</c> method as per the specification in
-            <c>Preferences#childrenNames()</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.ChildrenNames" />.</summary>
         <returns>the names of the children of this preference node.</returns>
         <remarks>
           <para>Implements the <c>children</c> method as per the specification in
-            <c>Preferences#childrenNames()</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.ChildrenNames" />.</para>
           <para>This implementation obtains this preference node's lock, checks that
             the node has not been removed, constructs a <c>TreeSet</c> initialized
             to the names of children already cached (the children in this node's
-            "child-cache"), invokes <c>#childrenNamesSpi()</c>, and adds all of the
+            "child-cache"), invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.ChildrenNamesSpi" />, and adds all of the
             returned child-names into the set.  The elements of the tree set are
             dumped into a <c>String</c> array using the <c>toArray</c> method,
             and this array is returned.</para>
@@ -425,7 +425,7 @@
             but may do so without harm.</para>
           <para>This method is invoked with the lock on this node held.</para>
           <para>If this node throws a <c>BackingStoreException</c>, the exception
-            will propagate out beyond the enclosing <c>#childrenNames()</c>
+            will propagate out beyond the enclosing <see cref="M:Java.Util.Prefs.AbstractPreferences.ChildrenNames" />
             invocation.</para>
           <para>
             <format type="text/html">
@@ -476,11 +476,11 @@
           <para>Returns the named child of this preference node, creating it if it does
             not already exist.  It is guaranteed that <c>name</c> is non-null,
             non-empty, does not contain the slash character ('/'), and is no longer
-            than <c>#MAX_NAME_LENGTH</c> characters.  Also, it is guaranteed that
+            than <see cref="F:Java.Util.Prefs.Preferences.MaxNameLength" /> characters.  Also, it is guaranteed that
             this node has not been removed.  (The implementor needn't check for any
             of these things.)</para>
           <para>Finally, it is guaranteed that the named node has not been returned
-            by a previous invocation of this method or <c>#getChild(String)</c>
+            by a previous invocation of this method or <see cref="M:Java.Util.Prefs.AbstractPreferences.GetChild(System.String)" />
             after the last time that it was removed.  In other words, a cached
             value will always be used in preference to invoking this method.
             Subclasses need not maintain their own cache of previously returned
@@ -530,13 +530,13 @@
       <Parameters />
       <Docs>
         <summary>Implements the <c>clear</c> method as per the specification in
-            <c>Preferences#clear()</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.Clear" />.</summary>
         <remarks>
           <para>Implements the <c>clear</c> method as per the specification in
-            <c>Preferences#clear()</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.Clear" />.</para>
           <para>This implementation obtains this preference node's lock,
-            invokes <c>#keys()</c> to obtain an array of keys, and
-            iterates over the array invoking <c>#remove(String)</c> on each key.</para>
+            invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.Keys" /> to obtain an array of keys, and
+            iterates over the array invoking <see cref="M:Java.Util.Prefs.AbstractPreferences.Remove(System.String)" /> on each key.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/prefs/AbstractPreferences#clear()" title="Reference documentation">Java documentation for <code>java.util.prefs.AbstractPreferences.clear()</code>.</a>
@@ -577,10 +577,10 @@
       <Docs>
         <param name="os">the output stream on which to emit the XML document.</param>
         <summary>Implements the <c>exportNode</c> method as per the specification in
-            <c>Preferences#exportNode(OutputStream)</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.ExportNode(System.IO.Stream)" />.</summary>
         <remarks>
           <para>Implements the <c>exportNode</c> method as per the specification in
-            <c>Preferences#exportNode(OutputStream)</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.ExportNode(System.IO.Stream)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/prefs/AbstractPreferences#exportNode(java.io.OutputStream)" title="Reference documentation">Java documentation for <code>java.util.prefs.AbstractPreferences.exportNode(java.io.OutputStream)</code>.</a>
@@ -622,10 +622,10 @@
       <Docs>
         <param name="os">the output stream on which to emit the XML document.</param>
         <summary>Implements the <c>exportSubtree</c> method as per the specification in
-            <c>Preferences#exportSubtree(OutputStream)</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.ExportSubtree(System.IO.Stream)" />.</summary>
         <remarks>
           <para>Implements the <c>exportSubtree</c> method as per the specification in
-            <c>Preferences#exportSubtree(OutputStream)</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.ExportSubtree(System.IO.Stream)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/prefs/AbstractPreferences#exportSubtree(java.io.OutputStream)" title="Reference documentation">Java documentation for <code>java.util.prefs.AbstractPreferences.exportSubtree(java.io.OutputStream)</code>.</a>
@@ -664,20 +664,20 @@
       <Parameters />
       <Docs>
         <summary>Implements the <c>flush</c> method as per the specification in
-            <c>Preferences#flush()</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.Flush" />.</summary>
         <remarks>
           <para>Implements the <c>flush</c> method as per the specification in
-            <c>Preferences#flush()</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.Flush" />.</para>
           <para>This implementation calls a recursive helper method that locks this
-            node, invokes flushSpi() on it, unlocks this node, and recursively
+            node, invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.FlushSpi" /> on it, unlocks this node, and recursively
             invokes this method on each "cached child."  A cached child is a child
             of this node that has been created in this VM and not subsequently
             removed.  In effect, this method does a depth first traversal of the
-            "cached subtree" rooted at this node, calling flushSpi() on each node in
-            the subTree while only that node is locked. Note that flushSpi() is
+            "cached subtree" rooted at this node, calling <see cref="M:Java.Util.Prefs.AbstractPreferences.FlushSpi" /> on each node in
+            the subTree while only that node is locked. Note that <see cref="M:Java.Util.Prefs.AbstractPreferences.FlushSpi" /> is
             invoked top-down.</para>
           <para>If this method is invoked on a node that has been removed with
-            the <c>#removeNode()</c> method, flushSpi() is invoked on this node,
+            the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method, <see cref="M:Java.Util.Prefs.AbstractPreferences.FlushSpi" /> is invoked on this node,
             but not on others.</para>
           <para>
             <format type="text/html">
@@ -725,10 +725,10 @@
             has not yet been created.)  Note that this method should <i>not</i>
             flush the preferences in any subnodes of this node.  If the backing
             store naturally flushes an entire subtree at once, the implementer is
-            encouraged to override flush(), rather than merely overriding this
+            encouraged to override <see cref="M:Java.Util.Prefs.AbstractPreferences.Flush" />, rather than merely overriding this
             method.</para>
           <para>If this node throws a <c>BackingStoreException</c>, the exception
-            will propagate out beyond the enclosing <c>#flush()</c> invocation.</para>
+            will propagate out beyond the enclosing <see cref="M:Java.Util.Prefs.AbstractPreferences.Flush" /> invocation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/prefs/AbstractPreferences#flushSpi()" title="Reference documentation">Java documentation for <code>java.util.prefs.AbstractPreferences.flushSpi()</code>.</a>
@@ -774,16 +774,16 @@
         <param name="def">the value to be returned in the event that this
                    preference node has no value associated with <c>key</c>.</param>
         <summary>Implements the <c>get</c> method as per the specification in
-            <c>Preferences#get(String,String)</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.Get(System.String,System.String)" />.</summary>
         <returns>the value associated with <c>key</c>, or <c>def</c>
                     if no value is associated with <c>key</c>.</returns>
         <remarks>
           <para>Implements the <c>get</c> method as per the specification in
-            <c>Preferences#get(String,String)</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.Get(System.String,System.String)" />.</para>
           <para>This implementation first checks to see if <c>key</c> is
             <c>null</c> throwing a <c>NullPointerException</c> if this is
             the case.  Then it obtains this preference node's lock,
-            checks that the node has not been removed, invokes <c>#getSpi(String)</c>, and returns the result, unless the <c>getSpi</c>
+            checks that the node has not been removed, invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.GetSpi(System.String)" />, and returns the result, unless the <c>getSpi</c>
             invocation returns <c>null</c> or throws an exception, in which case
             this invocation returns <c>def</c>.</para>
           <para>
@@ -829,20 +829,20 @@
                    preference node has no value associated with <c>key</c>
                    or the associated value cannot be interpreted as a boolean.</param>
         <summary>Implements the <c>getBoolean</c> method as per the specification in
-            <c>Preferences#getBoolean(String,boolean)</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.GetBoolean(System.String,System.Boolean)" />.</summary>
         <returns>the boolean value represented by the string associated with
                     <c>key</c> in this preference node, or <c>def</c> if the
                     associated value does not exist or cannot be interpreted as
                     a boolean.</returns>
         <remarks>
           <para>Implements the <c>getBoolean</c> method as per the specification in
-            <c>Preferences#getBoolean(String,boolean)</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.GetBoolean(System.String,System.Boolean)" />.</para>
           <para>This implementation invokes <c>#get(String,String) &lt;tt&gt;get(key,
             null)&lt;/tt&gt;</c>.  If the return value is non-null, it is compared with
-            <c>"true"</c> using <c>String#equalsIgnoreCase(String)</c>.  If the
+            <c>"true"</c> using <see cref="M:Java.Lang.String.EqualsIgnoreCase(System.String)" />.  If the
             comparison returns <c>true</c>, this invocation returns
             <c>true</c>.  Otherwise, the original return value is compared with
-            <c>"false"</c>, again using <c>String#equalsIgnoreCase(String)</c>.
+            <c>"false"</c>, again using <see cref="M:Java.Lang.String.EqualsIgnoreCase(System.String)" />.
             If the comparison returns <c>true</c>, this invocation returns
             <c>false</c>.  Otherwise, this invocation returns <c>def</c>.</para>
           <para>
@@ -888,14 +888,14 @@
                    preference node has no value associated with <c>key</c>
                    or the associated value cannot be interpreted as a byte array.</param>
         <summary>Implements the <c>getByteArray</c> method as per the specification in
-            <c>Preferences#getByteArray(String,byte[])</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.GetByteArray(System.String,System.Byte[])" />.</summary>
         <returns>the byte array value represented by the string associated with
                     <c>key</c> in this preference node, or <c>def</c> if the
                     associated value does not exist or cannot be interpreted as
                     a byte array.</returns>
         <remarks>
           <para>Implements the <c>getByteArray</c> method as per the specification in
-            <c>Preferences#getByteArray(String,byte[])</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.GetByteArray(System.String,System.Byte[])" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/prefs/AbstractPreferences#getByteArray(java.lang.String,%20byte[])" title="Reference documentation">Java documentation for <code>java.util.prefs.AbstractPreferences.getByteArray(java.lang.String, byte[])</code>.</a>
@@ -940,20 +940,20 @@
           <para>Returns the named child if it exists, or <c>null</c> if it does not.
             It is guaranteed that <c>nodeName</c> is non-null, non-empty,
             does not contain the slash character ('/'), and is no longer than
-            <c>#MAX_NAME_LENGTH</c> characters.  Also, it is guaranteed
+            <see cref="F:Java.Util.Prefs.Preferences.MaxNameLength" /> characters.  Also, it is guaranteed
             that this node has not been removed.  (The implementor needn't check
             for any of these things if he chooses to override this method.)</para>
           <para>Finally, it is guaranteed that the named node has not been returned
-            by a previous invocation of this method or <c>#childSpi</c> after the
+            by a previous invocation of this method or <see cref="M:Java.Util.Prefs.AbstractPreferences.ChildSpi(System.String)" /> after the
             last time that it was removed.  In other words, a cached value will
             always be used in preference to invoking this method.  (The implementor
             needn't maintain his own cache of previously returned children if he
             chooses to override this method.)</para>
           <para>This implementation obtains this preference node's lock, invokes
-            <c>#childrenNames()</c> to get an array of the names of this node's
+            <see cref="M:Java.Util.Prefs.AbstractPreferences.ChildrenNames" /> to get an array of the names of this node's
             children, and iterates over the array comparing the name of each child
             with the specified node name.  If a child node has the correct name,
-            the <c>#childSpi(String)</c> method is invoked and the resulting
+            the <see cref="M:Java.Util.Prefs.AbstractPreferences.ChildSpi(System.String)" /> method is invoked and the resulting
             node is returned.  If the iteration completes without finding the
             specified name, <c>null</c> is returned.</para>
           <para>
@@ -1002,18 +1002,18 @@
                    preference node has no value associated with <c>key</c>
                    or the associated value cannot be interpreted as a double.</param>
         <summary>Implements the <c>getDouble</c> method as per the specification in
-            <c>Preferences#getDouble(String,double)</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.GetDouble(System.String,System.Double)" />.</summary>
         <returns>the double value represented by the string associated with
                     <c>key</c> in this preference node, or <c>def</c> if the
                     associated value does not exist or cannot be interpreted as
                     a double.</returns>
         <remarks>
           <para>Implements the <c>getDouble</c> method as per the specification in
-            <c>Preferences#getDouble(String,double)</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.GetDouble(System.String,System.Double)" />.</para>
           <para>This implementation invokes <c>#get(String,String) &lt;tt&gt;get(key,
             null)&lt;/tt&gt;</c>.  If the return value is non-null, the implementation
             attempts to translate it to an <c>double</c> with
-            <c>Double#parseDouble(String)</c>.  If the attempt succeeds, the return
+            <see cref="M:Java.Lang.Double.ParseDouble(System.String)" />.  If the attempt succeeds, the return
             value is returned by this method.  Otherwise, <c>def</c> is returned.</para>
           <para>
             <format type="text/html">
@@ -1058,18 +1058,18 @@
                    preference node has no value associated with <c>key</c>
                    or the associated value cannot be interpreted as a float.</param>
         <summary>Implements the <c>getFloat</c> method as per the specification in
-            <c>Preferences#getFloat(String,float)</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.GetFloat(System.String,System.Single)" />.</summary>
         <returns>the float value represented by the string associated with
                     <c>key</c> in this preference node, or <c>def</c> if the
                     associated value does not exist or cannot be interpreted as
                     a float.</returns>
         <remarks>
           <para>Implements the <c>getFloat</c> method as per the specification in
-            <c>Preferences#getFloat(String,float)</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.GetFloat(System.String,System.Single)" />.</para>
           <para>This implementation invokes <c>#get(String,String) &lt;tt&gt;get(key,
             null)&lt;/tt&gt;</c>.  If the return value is non-null, the implementation
             attempts to translate it to an <c>float</c> with
-            <c>Float#parseFloat(String)</c>.  If the attempt succeeds, the return
+            <see cref="M:Java.Lang.Float.ParseFloat(System.String)" />.  If the attempt succeeds, the return
             value is returned by this method.  Otherwise, <c>def</c> is returned.</para>
           <para>
             <format type="text/html">
@@ -1114,18 +1114,18 @@
                    preference node has no value associated with <c>key</c>
                    or the associated value cannot be interpreted as an int.</param>
         <summary>Implements the <c>getInt</c> method as per the specification in
-            <c>Preferences#getInt(String,int)</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.GetInt(System.String,System.Int32)" />.</summary>
         <returns>the int value represented by the string associated with
                     <c>key</c> in this preference node, or <c>def</c> if the
                     associated value does not exist or cannot be interpreted as
                     an int.</returns>
         <remarks>
           <para>Implements the <c>getInt</c> method as per the specification in
-            <c>Preferences#getInt(String,int)</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.GetInt(System.String,System.Int32)" />.</para>
           <para>This implementation invokes <c>#get(String,String) &lt;tt&gt;get(key,
             null)&lt;/tt&gt;</c>.  If the return value is non-null, the implementation
             attempts to translate it to an <c>int</c> with
-            <c>Integer#parseInt(String)</c>.  If the attempt succeeds, the return
+            <see cref="M:Java.Lang.Integer.ParseInt(System.String)" />.  If the attempt succeeds, the return
             value is returned by this method.  Otherwise, <c>def</c> is returned.</para>
           <para>
             <format type="text/html">
@@ -1170,18 +1170,18 @@
                    preference node has no value associated with <c>key</c>
                    or the associated value cannot be interpreted as a long.</param>
         <summary>Implements the <c>getLong</c> method as per the specification in
-            <c>Preferences#getLong(String,long)</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.GetLong(System.String,System.Int64)" />.</summary>
         <returns>the long value represented by the string associated with
                     <c>key</c> in this preference node, or <c>def</c> if the
                     associated value does not exist or cannot be interpreted as
                     a long.</returns>
         <remarks>
           <para>Implements the <c>getLong</c> method as per the specification in
-            <c>Preferences#getLong(String,long)</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.GetLong(System.String,System.Int64)" />.</para>
           <para>This implementation invokes <c>#get(String,String) &lt;tt&gt;get(key,
             null)&lt;/tt&gt;</c>.  If the return value is non-null, the implementation
             attempts to translate it to a <c>long</c> with
-            <c>Long#parseLong(String)</c>.  If the attempt succeeds, the return
+            <see cref="M:Java.Lang.Long.ParseLong(System.String)" />.  If the attempt succeeds, the return
             value is returned by this method.  Otherwise, <c>def</c> is returned.</para>
           <para>
             <format type="text/html">
@@ -1274,13 +1274,13 @@
       </ReturnValue>
       <Docs>
         <summary>Returns <c>true</c> iff this node (or an ancestor) has been
-            removed with the <c>#removeNode()</c> method.</summary>
+            removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</summary>
         <value>
           <c>true</c> iff this node (or an ancestor) has been
-                  removed with the <c>#removeNode()</c> method.</value>
+                  removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</value>
         <remarks>
           <para>Returns <c>true</c> iff this node (or an ancestor) has been
-            removed with the <c>#removeNode()</c> method.  This method
+            removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.  This method
             locks this node prior to returning the contents of the private
             field used to track this state.</para>
           <para>
@@ -1318,17 +1318,17 @@
       </ReturnValue>
       <Docs>
         <summary>Implements the <c>isUserNode</c> method as per the specification in
-            <c>Preferences#isUserNode()</c>.</summary>
+            <see cref="P:Java.Util.Prefs.Preferences.IsUserNode" />.</summary>
         <value>
           <c>true</c> if this preference node is in the user
                     preference tree, <c>false</c> if it's in the system
                     preference tree.</value>
         <remarks>
           <para>Implements the <c>isUserNode</c> method as per the specification in
-            <c>Preferences#isUserNode()</c>.</para>
+            <see cref="P:Java.Util.Prefs.Preferences.IsUserNode" />.</para>
           <para>This implementation compares this node's root node (which is stored
             in a private field) with the value returned by
-            <c>Preferences#userRoot()</c>.  If the two object references are
+            <see cref="M:Java.Util.Prefs.Preferences.UserRoot" />.  If the two object references are
             identical, this method returns true.</para>
           <para>
             <format type="text/html">
@@ -1410,14 +1410,14 @@
       <Parameters />
       <Docs>
         <summary>Implements the <c>keys</c> method as per the specification in
-            <c>Preferences#keys()</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.Keys" />.</summary>
         <returns>an array of the keys that have an associated value in this
                     preference node.</returns>
         <remarks>
           <para>Implements the <c>keys</c> method as per the specification in
-            <c>Preferences#keys()</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.Keys" />.</para>
           <para>This implementation obtains this preference node's lock, checks that
-            the node has not been removed and invokes <c>#keysSpi()</c>.</para>
+            the node has not been removed and invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.KeysSpi" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/prefs/AbstractPreferences#keys()" title="Reference documentation">Java documentation for <code>java.util.prefs.AbstractPreferences.keys()</code>.</a>
@@ -1471,7 +1471,7 @@
             been removed.</para>
           <para>This method is invoked with the lock on this node held.</para>
           <para>If this node throws a <c>BackingStoreException</c>, the exception
-            will propagate out beyond the enclosing <c>#keys()</c> invocation.</para>
+            will propagate out beyond the enclosing <see cref="M:Java.Util.Prefs.AbstractPreferences.Keys" /> invocation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/prefs/AbstractPreferences#keysSpi()" title="Reference documentation">Java documentation for <code>java.util.prefs.AbstractPreferences.keysSpi()</code>.</a>
@@ -1553,11 +1553,11 @@
       <Parameters />
       <Docs>
         <summary>Implements the <c>name</c> method as per the specification in
-            <c>Preferences#name()</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.Name" />.</summary>
         <returns>this preference node's name, relative to its parent.</returns>
         <remarks>
           <para>Implements the <c>name</c> method as per the specification in
-            <c>Preferences#name()</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.Name" />.</para>
           <para>This implementation merely returns the name that was
             passed to this node's constructor.</para>
           <para>
@@ -1644,11 +1644,11 @@
       <Docs>
         <param name="path">the path name of the preference node to return.</param>
         <summary>Implements the <c>node</c> method as per the specification in
-            <c>Preferences#node(String)</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.Node(System.String)" />.</summary>
         <returns>the specified preference node.</returns>
         <remarks>
           <para>Implements the <c>node</c> method as per the specification in
-            <c>Preferences#node(String)</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.Node(System.String)" />.</para>
           <para>This implementation obtains this preference node's lock and checks
             that the node has not been removed.  If <c>path</c> is <c>""</c>,
             this node is returned; if <c>path</c> is <c>"/"</c>, this node's
@@ -1659,9 +1659,9 @@
             each step of the traversal.  At each step, the current node is locked
             and the node's child-cache is checked for the named node.  If it is
             not found, the name is checked to make sure its length does not
-            exceed <c>MAX_NAME_LENGTH</c>.  Then the <c>#childSpi(String)</c>
+            exceed <c>MAX_NAME_LENGTH</c>.  Then the <see cref="M:Java.Util.Prefs.AbstractPreferences.ChildSpi(System.String)" />
             method is invoked, and the result stored in this node's child-cache.
-            If the newly created <c>Preferences</c> object's <c>#newNode</c>
+            If the newly created <c>Preferences</c> object's <see cref="P:Java.Util.Prefs.AbstractPreferences.NewNode" />
             field is <c>true</c> and there are any node change listeners,
             a notification event is enqueued for processing by the event dispatch
             thread.</para>
@@ -1718,13 +1718,13 @@
       <Docs>
         <param name="path">the path name of the node whose existence is to be checked.</param>
         <summary>Implements the <c>nodeExists</c> method as per the specification in
-            <c>Preferences#nodeExists(String)</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.NodeExists(System.String)" />.</summary>
         <returns>true if the specified node exists.</returns>
         <remarks>
           <para>Implements the <c>nodeExists</c> method as per the specification in
-            <c>Preferences#nodeExists(String)</c>.</para>
-          <para>This implementation is very similar to <c>#node(String)</c>,
-            except that <c>#getChild(String)</c> is used instead of <c>#childSpi(String)</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.NodeExists(System.String)" />.</para>
+          <para>This implementation is very similar to <see cref="M:Java.Util.Prefs.AbstractPreferences.Node(System.String)" />,
+            except that <see cref="M:Java.Util.Prefs.AbstractPreferences.GetChild(System.String)" /> is used instead of <see cref="M:Java.Util.Prefs.AbstractPreferences.ChildSpi(System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/prefs/AbstractPreferences#nodeExists(java.lang.String)" title="Reference documentation">Java documentation for <code>java.util.prefs.AbstractPreferences.nodeExists(java.lang.String)</code>.</a>
@@ -1762,11 +1762,11 @@
       <Parameters />
       <Docs>
         <summary>Implements the <c>parent</c> method as per the specification in
-            <c>Preferences#parent()</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.Parent" />.</summary>
         <returns>the parent of this preference node.</returns>
         <remarks>
           <para>Implements the <c>parent</c> method as per the specification in
-            <c>Preferences#parent()</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.Parent" />.</para>
           <para>This implementation obtains this preference node's lock, checks that
             the node has not been removed and returns the parent value that was
             passed to this node's constructor.</para>
@@ -1811,13 +1811,13 @@
         <param name="key">key with which the specified value is to be associated.</param>
         <param name="value">value to be associated with the specified key.</param>
         <summary>Implements the <c>put</c> method as per the specification in
-            <c>Preferences#put(String,String)</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.Put(System.String,System.String)" />.</summary>
         <remarks>
           <para>Implements the <c>put</c> method as per the specification in
-            <c>Preferences#put(String,String)</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.Put(System.String,System.String)" />.</para>
           <para>This implementation checks that the key and value are legal,
             obtains this preference node's lock, checks that the node
-            has not been removed, invokes <c>#putSpi(String,String)</c>, and if
+            has not been removed, invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.PutSpi(System.String,System.String)" />, and if
             there are any preference change listeners, enqueues a notification
             event for processing by the event dispatch thread.</para>
           <para>
@@ -1861,12 +1861,12 @@
         <param name="key">key with which the string form of value is to be associated.</param>
         <param name="value">value whose string form is to be associated with key.</param>
         <summary>Implements the <c>putBoolean</c> method as per the specification in
-            <c>Preferences#putBoolean(String,boolean)</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.PutBoolean(System.String,System.Boolean)" />.</summary>
         <remarks>
           <para>Implements the <c>putBoolean</c> method as per the specification in
-            <c>Preferences#putBoolean(String,boolean)</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.PutBoolean(System.String,System.Boolean)" />.</para>
           <para>This implementation translates <c>value</c> to a string with
-            <c>String#valueOf(boolean)</c> and invokes <c>#put(String,String)</c>
+            <see cref="M:Java.Lang.String.ValueOf(System.Boolean)" /> and invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.Put(System.String,System.String)" />
             on the result.</para>
           <para>
             <format type="text/html">
@@ -1909,10 +1909,10 @@
         <param name="key">key with which the string form of value is to be associated.</param>
         <param name="value">value whose string form is to be associated with key.</param>
         <summary>Implements the <c>putByteArray</c> method as per the specification in
-            <c>Preferences#putByteArray(String,byte[])</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.PutByteArray(System.String,System.Byte[])" />.</summary>
         <remarks>
           <para>Implements the <c>putByteArray</c> method as per the specification in
-            <c>Preferences#putByteArray(String,byte[])</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.PutByteArray(System.String,System.Byte[])" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/prefs/AbstractPreferences#putByteArray(java.lang.String,%20byte[])" title="Reference documentation">Java documentation for <code>java.util.prefs.AbstractPreferences.putByteArray(java.lang.String, byte[])</code>.</a>
@@ -1954,12 +1954,12 @@
         <param name="key">key with which the string form of value is to be associated.</param>
         <param name="value">value whose string form is to be associated with key.</param>
         <summary>Implements the <c>putDouble</c> method as per the specification in
-            <c>Preferences#putDouble(String,double)</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.PutDouble(System.String,System.Double)" />.</summary>
         <remarks>
           <para>Implements the <c>putDouble</c> method as per the specification in
-            <c>Preferences#putDouble(String,double)</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.PutDouble(System.String,System.Double)" />.</para>
           <para>This implementation translates <c>value</c> to a string with
-            <c>Double#toString(double)</c> and invokes <c>#put(String,String)</c>
+            <see cref="M:Java.Lang.Double.ToString(System.Double)" /> and invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.Put(System.String,System.String)" />
             on the result.</para>
           <para>
             <format type="text/html">
@@ -2002,12 +2002,12 @@
         <param name="key">key with which the string form of value is to be associated.</param>
         <param name="value">value whose string form is to be associated with key.</param>
         <summary>Implements the <c>putFloat</c> method as per the specification in
-            <c>Preferences#putFloat(String,float)</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.PutFloat(System.String,System.Single)" />.</summary>
         <remarks>
           <para>Implements the <c>putFloat</c> method as per the specification in
-            <c>Preferences#putFloat(String,float)</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.PutFloat(System.String,System.Single)" />.</para>
           <para>This implementation translates <c>value</c> to a string with
-            <c>Float#toString(float)</c> and invokes <c>#put(String,String)</c>
+            <see cref="M:Java.Lang.Float.ToString(System.Single)" /> and invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.Put(System.String,System.String)" />
             on the result.</para>
           <para>
             <format type="text/html">
@@ -2050,12 +2050,12 @@
         <param name="key">key with which the string form of value is to be associated.</param>
         <param name="value">value whose string form is to be associated with key.</param>
         <summary>Implements the <c>putInt</c> method as per the specification in
-            <c>Preferences#putInt(String,int)</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.PutInt(System.String,System.Int32)" />.</summary>
         <remarks>
           <para>Implements the <c>putInt</c> method as per the specification in
-            <c>Preferences#putInt(String,int)</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.PutInt(System.String,System.Int32)" />.</para>
           <para>This implementation translates <c>value</c> to a string with
-            <c>Integer#toString(int)</c> and invokes <c>#put(String,String)</c>
+            <see cref="M:Java.Lang.Integer.ToString(System.Int32)" /> and invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.Put(System.String,System.String)" />
             on the result.</para>
           <para>
             <format type="text/html">
@@ -2098,12 +2098,12 @@
         <param name="key">key with which the string form of value is to be associated.</param>
         <param name="value">value whose string form is to be associated with key.</param>
         <summary>Implements the <c>putLong</c> method as per the specification in
-            <c>Preferences#putLong(String,long)</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.PutLong(System.String,System.Int64)" />.</summary>
         <remarks>
           <para>Implements the <c>putLong</c> method as per the specification in
-            <c>Preferences#putLong(String,long)</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.PutLong(System.String,System.Int64)" />.</para>
           <para>This implementation translates <c>value</c> to a string with
-            <c>Long#toString(long)</c> and invokes <c>#put(String,String)</c>
+            <see cref="M:Java.Lang.Long.ToString(System.Int64)" /> and invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.Put(System.String,System.String)" />
             on the result.</para>
           <para>
             <format type="text/html">
@@ -2191,13 +2191,13 @@
       <Docs>
         <param name="key">key whose mapping is to be removed from the preference node.</param>
         <summary>Implements the <c>remove(String)</c> method as per the specification
-            in <c>Preferences#remove(String)</c>.</summary>
+            in <see cref="M:Java.Util.Prefs.Preferences.Remove(System.String)" />.</summary>
         <remarks>
           <para>Implements the <c>remove(String)</c> method as per the specification
-            in <c>Preferences#remove(String)</c>.</para>
+            in <see cref="M:Java.Util.Prefs.Preferences.Remove(System.String)" />.</para>
           <para>This implementation obtains this preference node's lock,
             checks that the node has not been removed, invokes
-            <c>#removeSpi(String)</c> and if there are any preference
+            <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveSpi(System.String)" /> and if there are any preference
             change listeners, enqueues a notification event for processing by the
             event dispatch thread.</para>
           <para>
@@ -2236,21 +2236,21 @@
       <Parameters />
       <Docs>
         <summary>Implements the <c>removeNode()</c> method as per the specification in
-            <c>Preferences#removeNode()</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" />.</summary>
         <remarks>
           <para>Implements the <c>removeNode()</c> method as per the specification in
-            <c>Preferences#removeNode()</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" />.</para>
           <para>This implementation checks to see that this node is the root; if so,
             it throws an appropriate exception.  Then, it locks this node's parent,
             and calls a recursive helper method that traverses the subtree rooted at
             this node.  The recursive method locks the node on which it was called,
             checks that it has not already been removed, and then ensures that all
-            of its children are cached: The <c>#childrenNamesSpi()</c> method is
+            of its children are cached: The <see cref="M:Java.Util.Prefs.AbstractPreferences.ChildrenNamesSpi" /> method is
             invoked and each returned child name is checked for containment in the
-            child-cache.  If a child is not already cached, the <c>#childSpi(String)</c> method is invoked to create a <c>Preferences</c>
+            child-cache.  If a child is not already cached, the <see cref="M:Java.Util.Prefs.AbstractPreferences.ChildSpi(System.String)" /> method is invoked to create a <c>Preferences</c>
             instance for it, and this instance is put into the child-cache.  Then
             the helper method calls itself recursively on each node contained in its
-            child-cache.  Next, it invokes <c>#removeNodeSpi()</c>, marks itself
+            child-cache.  Next, it invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNodeSpi" />, marks itself
             as removed, and removes itself from its parent's child-cache.  Finally,
             if there are any node change listeners, it enqueues a notification
             event for processing by the event dispatch thread.</para>
@@ -2328,16 +2328,16 @@
         <remarks>
           <para>Removes this preference node, invalidating it and any preferences that
             it contains.  The named child will have no descendants at the time this
-            invocation is made (i.e., the <c>Preferences#removeNode()</c> method
+            invocation is made (i.e., the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method
             invokes this method repeatedly in a bottom-up fashion, removing each of
             a node's descendants before removing the node itself).</para>
           <para>This method is invoked with the lock held on this node and its
             parent (and all ancestors that are being removed as a
-            result of a single invocation to <c>Preferences#removeNode()</c>).</para>
+            result of a single invocation to <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" />).</para>
           <para>The removal of a node needn't become persistent until the
             <c>flush</c> method is invoked on this node (or an ancestor).</para>
           <para>If this node throws a <c>BackingStoreException</c>, the exception
-            will propagate out beyond the enclosing <c>#removeNode()</c>
+            will propagate out beyond the enclosing <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" />
             invocation.</para>
           <para>
             <format type="text/html">
@@ -2456,17 +2456,17 @@
       <Parameters />
       <Docs>
         <summary>Implements the <c>sync</c> method as per the specification in
-            <c>Preferences#sync()</c>.</summary>
+            <see cref="M:Java.Util.Prefs.Preferences.Sync" />.</summary>
         <remarks>
           <para>Implements the <c>sync</c> method as per the specification in
-            <c>Preferences#sync()</c>.</para>
+            <see cref="M:Java.Util.Prefs.Preferences.Sync" />.</para>
           <para>This implementation calls a recursive helper method that locks this
-            node, invokes syncSpi() on it, unlocks this node, and recursively
+            node, invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.SyncSpi" /> on it, unlocks this node, and recursively
             invokes this method on each "cached child."  A cached child is a child
             of this node that has been created in this VM and not subsequently
             removed.  In effect, this method does a depth first traversal of the
-            "cached subtree" rooted at this node, calling syncSpi() on each node in
-            the subTree while only that node is locked. Note that syncSpi() is
+            "cached subtree" rooted at this node, calling <see cref="M:Java.Util.Prefs.AbstractPreferences.SyncSpi" /> on each node in
+            the subTree while only that node is locked. Note that <see cref="M:Java.Util.Prefs.AbstractPreferences.SyncSpi" /> is
             invoked top-down.</para>
           <para>
             <format type="text/html">
@@ -2514,9 +2514,9 @@
             Note that this method should <i>not</i> synchronize the preferences in
             any subnodes of this node.  If the backing store naturally syncs an
             entire subtree at once, the implementer is encouraged to override
-            sync(), rather than merely overriding this method.</para>
+            <see cref="M:Java.Util.Prefs.AbstractPreferences.Sync" />, rather than merely overriding this method.</para>
           <para>If this node throws a <c>BackingStoreException</c>, the exception
-            will propagate out beyond the enclosing <c>#sync()</c> invocation.</para>
+            will propagate out beyond the enclosing <see cref="M:Java.Util.Prefs.AbstractPreferences.Sync" /> invocation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/prefs/AbstractPreferences#syncSpi()" title="Reference documentation">Java documentation for <code>java.util.prefs.AbstractPreferences.syncSpi()</code>.</a>
