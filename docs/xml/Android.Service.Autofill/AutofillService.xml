@@ -53,23 +53,23 @@
           <description>User focus an editable <c>View</c>.</description>
         </item>
         <item>
-          <description>View calls <c>AutofillManager#notifyViewEntered(android.view.View)</c>.</description>
+          <description>View calls <see cref="M:Android.Views.Autofill.AutofillManager.NotifyViewEntered(Android.Views.View)" />.</description>
         </item>
         <item>
           <description>A <c>ViewStructure</c> representing all views in the screen is created.</description>
         </item>
         <item>
-          <description>The Android System binds to the service and calls <c>#onConnected()</c>.</description>
+          <description>The Android System binds to the service and calls <see cref="M:Android.Service.Autofill.AutofillService.OnConnected" />.</description>
         </item>
         <item>
           <description>The service receives the view structure through the
-                  <c>#onFillRequest(FillRequest, CancellationSignal, FillCallback)</c>.</description>
+                  <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" />.</description>
         </item>
         <item>
-          <description>The service replies through <c>FillCallback#onSuccess(FillResponse)</c>.</description>
+          <description>The service replies through <see cref="M:Android.Service.Autofill.FillCallback.OnSuccess(Android.Service.Autofill.FillResponse)" />.</description>
         </item>
         <item>
-          <description>The Android System calls <c>#onDisconnected()</c> and unbinds from the
+          <description>The Android System calls <see cref="M:Android.Service.Autofill.AutofillService.OnDisconnected" /> and unbinds from the
                   <c>AutofillService</c>.</description>
         </item>
         <item>
@@ -88,11 +88,11 @@
             do its own state management (keeping in mind that the service's process might be killed by the
             Android System when unbound; for example, if the device is running low in memory).</para>
       <para>Typically, the
-            <c>#onFillRequest(FillRequest, CancellationSignal, FillCallback)</c> will:</para>
+            <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" /> will:</para>
       <list type="number">
         <item>
           <description>Parse the view structure looking for autofillable views (for example, using
-                  <c>android.app.assist.AssistStructure.ViewNode#getAutofillHints()</c>.</description>
+                  <see cref="M:Android.App.Assist.AssistStructure.ViewNode.GetAutofillHints" />.</description>
         </item>
         <item>
           <description>Match the autofillable views with the user's data.</description>
@@ -105,7 +105,7 @@
         </item>
         <item>
           <description>Add the dataset(s) to the <c>FillResponse</c> passed to
-                  <c>FillCallback#onSuccess(FillResponse)</c>.</description>
+                  <see cref="M:Android.Service.Autofill.FillCallback.OnSuccess(Android.Service.Autofill.FillResponse)" />.</description>
         </item>
       </list>
       <para>For example, for a login screen with username and password views where the user only has one
@@ -130,11 +130,11 @@
                 .build();
             </code>
       <para>If the service does not find any autofillable view in the view structure, it should pass
-            <c>null</c> to <c>FillCallback#onSuccess(FillResponse)</c>; if the service encountered an error
-            processing the request, it should call <c>FillCallback#onFailure(CharSequence)</c>. For
+            <c>null</c> to <see cref="M:Android.Service.Autofill.FillCallback.OnSuccess(Android.Service.Autofill.FillResponse)" />; if the service encountered an error
+            processing the request, it should call <see cref="M:Android.Service.Autofill.FillCallback.OnFailure(Java.Lang.ICharSequence)" />. For
             performance reasons, it's paramount that the service calls either
-            <c>FillCallback#onSuccess(FillResponse)</c> or <c>FillCallback#onFailure(CharSequence)</c> for
-            each <c>#onFillRequest(FillRequest, CancellationSignal, FillCallback)</c> received - if it
+            <see cref="M:Android.Service.Autofill.FillCallback.OnSuccess(Android.Service.Autofill.FillResponse)" /> or <see cref="M:Android.Service.Autofill.FillCallback.OnFailure(Java.Lang.ICharSequence)" /> for
+            each <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" /> received - if it
             doesn't, the request will eventually time out and be discarded by the Android System.
             
             "SavingUserData"&gt;&lt;h3&gt;Saving user data&lt;/h3&gt;</para>
@@ -149,11 +149,11 @@
         <item>
           <description>To unlock the user data (for example, using a main password or fingerprint
                   authentication) - see
-            <c>FillResponse.Builder#setAuthentication(AutofillId[], android.content.IntentSender, android.widget.RemoteViews)</c>.</description>
+            <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetAuthentication(Android.Views.Autofill.AutofillId[],Android.Content.IntentSender,Android.Widget.RemoteViews)" />.</description>
         </item>
         <item>
           <description>To unlock a specific dataset (for example, by providing a CVC for a credit card) - see
-                  <c>Dataset.Builder#setAuthentication(android.content.IntentSender)</c>.</description>
+                  <see cref="M:Android.Service.Autofill.Dataset.Builder.SetAuthentication(Android.Content.IntentSender)" />.</description>
         </item>
       </list>
       <para>When using authentication, it is recommended to encrypt only the sensitive data and leave
@@ -205,7 +205,7 @@
             are not visible, so when the user selects a dataset from the username UI, the credit card info is
             released to the application without the user knowledge. Similarly, it's recommended to always
             protect a dataset that contains sensitive information by requiring dataset authentication
-            (see <c>Dataset.Builder#setAuthentication(android.content.IntentSender)</c>), and to include
+            (see <see cref="M:Android.Service.Autofill.Dataset.Builder.SetAuthentication(Android.Content.IntentSender)" />), and to include
             info about the "primary" field of the partition in the custom presentation for "secondary"
             fields&amp;mdash;that would prevent a malicious app from getting the "primary" fields without the
             user realizing they're being released (for example, a malicious app could have fields for a
@@ -216,14 +216,14 @@
       <para>When the service detects that a screen has multiple partitions, it should return a
             <c>FillResponse</c> with just the datasets for the partition that originated the request (i.e.,
             the partition that has the <c>android.app.assist.AssistStructure.ViewNode</c> whose
-            <c>android.app.assist.AssistStructure.ViewNode#isFocused()</c> returns <c>true</c>); then if
+            <see cref="P:Android.App.Assist.AssistStructure.ViewNode.IsFocused" /> returns <c>true</c>); then if
             the user selects a field from a different partition, the Android System will make another
-            <c>#onFillRequest(FillRequest, CancellationSignal, FillCallback)</c> call for that partition,
+            <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" /> call for that partition,
             and so on.</para>
       <para>Notice that when the user autofill a partition with the data provided by the service and the
             user did not change these fields, the autofilled value is sent back to the service in the
             subsequent calls (and can be obtained by calling
-            <c>android.app.assist.AssistStructure.ViewNode#getAutofillValue()</c>). This is useful in the
+            <see cref="P:Android.App.Assist.AssistStructure.ViewNode.AutofillValue" />). This is useful in the
             cases where the service must create datasets for a partition based on the choice made in a
             previous partition. For example, the 1st response for a screen that have credentials and address
             partitions could be:</para>
@@ -242,7 +242,7 @@
                 .build();
             </code>
       <para>Then if the user selected <c>flanders</c>, the service would get a new
-            <c>#onFillRequest(FillRequest, CancellationSignal, FillCallback)</c> call, with the values of
+            <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" /> call, with the values of
             the fields <c>id1</c> and <c>id2</c> prepopulated, so the service could then fetch the address
             for the Flanders account and return the following <c>FillResponse</c> for the address partition:</para>
       <code lang="text/java">new FillResponse.Builder()
@@ -294,18 +294,18 @@
             "IgnoringViews"&gt;&lt;h3&gt;Ignoring views&lt;/h3&gt;</para>
       <para>If the service find views that cannot be autofilled (for example, a text field representing
             the response to a Captcha challenge), it should mark those views as ignored by
-            calling <c>FillResponse.Builder#setIgnoredIds(AutofillId...)</c> so the system does not trigger
-            a new <c>#onFillRequest(FillRequest, CancellationSignal, FillCallback)</c> when these views are
+            calling <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetIgnoredIds(Android.Views.Autofill.AutofillId[])" /> so the system does not trigger
+            a new <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" /> when these views are
             focused.
             
             "WebSecurity"&gt;&lt;h3&gt;Web security&lt;/h3&gt;</para>
       <para>When handling autofill requests that represent web pages (typically
-            view structures whose root's <c>android.app.assist.AssistStructure.ViewNode#getClassName()</c>
+            view structures whose root's <see cref="P:Android.App.Assist.AssistStructure.ViewNode.ClassName" />
             is a <c>android.webkit.WebView</c>), the service should take the following steps to verify if
             the structure can be autofilled with the data associated with the app requesting it:</para>
       <list type="number">
         <item>
-          <description>Use the <c>android.app.assist.AssistStructure.ViewNode#getWebDomain()</c> to get the
+          <description>Use the <see cref="P:Android.App.Assist.AssistStructure.ViewNode.WebDomain" /> to get the
                   source of the document.</description>
         </item>
         <item>
@@ -355,13 +355,13 @@
         </item>
         <item>
           <description>Similarly, when adding a <c>SaveInfo</c> object for the request, the service should
-                  include the above disclaimer in the <c>SaveInfo.Builder#setDescription(CharSequence)</c>.</description>
+                  include the above disclaimer in the <see cref="M:Android.Service.Autofill.SaveInfo.Builder.SetDescription(Java.Lang.ICharSequence)" />.</description>
         </item>
       </list>
       <para>This same procedure could also be used when the autofillable data is contained inside an
             <c>IFRAME</c>, in which case the WebView generates a new autofill context when a node inside
             the <c>IFRAME</c> is focused, with the root node containing the <c>IFRAME</c>'s <c>src</c>
-            attribute on <c>android.app.assist.AssistStructure.ViewNode#getWebDomain()</c>. A typical and
+            attribute on <see cref="P:Android.App.Assist.AssistStructure.ViewNode.WebDomain" />. A typical and
             legitimate use case for this scenario is a financial app that allows the user
             to login on different bank accounts. For example, a financial app <c>my_financial_app</c> could
             use a WebView that loads contents from <c>banklogin.my_financial_app.com</c>, which contains an
@@ -397,7 +397,7 @@
             <c>#onFillRequest(FillRequest, CancellationSignal, FillCallback) fill request</c>, the service
             retrieves the <c>FillRequest#getClientState() client state bundle</c>, gets the autofill ids
             set in the previous request from the client state, and adds these ids and the
-            <c>SaveInfo#FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE</c> to the <c>SaveInfo</c> used in the second
+            <see cref="F:Android.Service.Autofill.SaveFlags.SaveOnAllViewsInvisible" /> to the <c>SaveInfo</c> used in the second
             response.</description>
         </item>
         <item>
@@ -452,7 +452,7 @@
              save(username, password);
              </code>
       <para>"Privacy"&gt;&lt;h3&gt;Privacy&lt;/h3&gt;</para>
-      <para>The <c>#onFillRequest(FillRequest, CancellationSignal, FillCallback)</c> method is called
+      <para>The <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" /> method is called
             without the user content. The Android system strips some properties of the
             <c>android.app.assist.AssistStructure.ViewNode view nodes</c> passed to this call, but not all
             of them. For example, the data provided in the <c>android.view.ViewStructure.HtmlInfo</c>
@@ -462,11 +462,11 @@
             heuristics purposes, but it should not be sent to external servers.
             
             "FieldClassification"&gt;&lt;h3&gt;Metrics and field classification&lt;/h3&gt;</para>
-      <para>The service can call <c>#getFillEventHistory()</c> to get metrics representing the user
+      <para>The service can call <see cref="P:Android.Service.Autofill.AutofillService.FillEventHistory" /> to get metrics representing the user
             actions, and then use these metrics to improve its heuristics.</para>
-      <para>Prior to Android <c>android.os.Build.VERSION_CODES#P</c>, the metrics covered just the
+      <para>Prior to Android <see cref="F:Android.OS.BuildVersionCodes.P" />, the metrics covered just the
             scenarios where the service knew how to autofill an activity, but Android
-            <c>android.os.Build.VERSION_CODES#P</c> introduced a new mechanism called field classification,
+            <see cref="F:Android.OS.BuildVersionCodes.P" /> introduced a new mechanism called field classification,
             which allows the service to dynamically classify the meaning of fields based on the existing user
             data known by the service.</para>
       <para>Typically, field classification can be used to detect fields that can be autofilled with
@@ -477,16 +477,16 @@
       <para>The field classification workflow involves 4 steps:</para>
       <list type="number">
         <item>
-          <description>Set the user data through <c>AutofillManager#setUserData(UserData)</c>. This data is
+          <description>Set the user data through <see cref="P:Android.Views.Autofill.AutofillManager.UserData" />. This data is
               cached until the system restarts (or the service is disabled), so it doesn't need to be set for
               all requests.</description>
         </item>
         <item>
           <description>Identify which fields should be analysed by calling
-              <c>FillResponse.Builder#setFieldClassificationIds(AutofillId...)</c>.</description>
+              <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetFieldClassificationIds(Android.Views.Autofill.AutofillId[])" />.</description>
         </item>
         <item>
-          <description>Verify the results through <c>FillEventHistory.Event#getFieldsClassification()</c>.</description>
+          <description>Verify the results through <see cref="P:Android.Service.Autofill.FillEventHistory.Event.FieldsClassification" />.</description>
         </item>
         <item>
           <description>Use the results to dynamically create <c>Dataset</c> or <c>SaveInfo</c> objects in
@@ -531,7 +531,7 @@
             &lt;/autofill-service&gt;</code>
       <para>Notice that compatibility mode has limitations such as:
             &lt;ul&gt;
-            &lt;li&gt;No manual autofill requests. Hence, the <c>FillRequest</c><c>FillRequest#getFlags() flags</c> never have the <c>FillRequest#FLAG_MANUAL_REQUEST</c> flag.
+            &lt;li&gt;No manual autofill requests. Hence, the <c>FillRequest</c><c>FillRequest#getFlags() flags</c> never have the <see cref="F:Android.Service.Autofill.FillRequest.FlagManualRequest" /> flag.
             &lt;li&gt;The value of password fields are most likely masked&amp;mdash;for example, <c>****</c> instead
             of <c>1234</c>. Hence, you must be careful when using these values to avoid updating the user
             data with invalid input. For example, when you parse the <c>FillRequest</c> and detect a
@@ -540,8 +540,8 @@
             input type</c> has password flags and if so, don't add it to the <c>SaveInfo</c> object.
             &lt;li&gt;The autofill context is not always <c>AutofillManager#commit() committed</c> when an HTML
             form is submitted. Hence, you must use other mechanisms to trigger save, such as setting the
-            <c>SaveInfo#FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE</c> flag on <c>SaveInfo.Builder#setFlags(int)</c>
-            or using <c>SaveInfo.Builder#setTriggerId(AutofillId)</c>.
+            <see cref="F:Android.Service.Autofill.SaveFlags.SaveOnAllViewsInvisible" /> flag on <see cref="M:Android.Service.Autofill.SaveInfo.Builder.SetFlags(Android.Service.Autofill.SaveFlags)" />
+            or using <see cref="M:Android.Service.Autofill.SaveInfo.Builder.SetTriggerId(Android.Views.Autofill.AutofillId)" />.
             &lt;li&gt;Browsers often provide their own autofill management system. When both the browser and
             the platform render an autofill dialog at the same time, the result can be confusing to the user.
             Such browsers typically offer an option for users to disable autofill, so your service should
@@ -637,7 +637,7 @@
         <summary>Name of the <c>FillResponse</c> extra used to return a delayed fill response.</summary>
         <remarks>
           <para>Name of the <c>FillResponse</c> extra used to return a delayed fill response.</para>
-          <para>Please see <c>FillRequest#getDelayedFillIntentSender()</c> on how to send a delayed
+          <para>Please see <see cref="P:Android.Service.Autofill.FillRequest.DelayedFillIntentSender" /> on how to send a delayed
             fill response to framework.</para>
           <para>
             <format type="text/html">
@@ -688,17 +688,17 @@
         <ReturnType>Android.Service.Autofill.FillEventHistory</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Gets the events that happened after the last <c>AutofillService#onFillRequest(FillRequest, android.os.CancellationSignal, FillCallback)</c>
+        <summary>Gets the events that happened after the last <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" />
             call.</summary>
         <value>The history or <c>null</c> if there are no events.</value>
         <remarks>
-          <para>Gets the events that happened after the last <c>AutofillService#onFillRequest(FillRequest, android.os.CancellationSignal, FillCallback)</c>
+          <para>Gets the events that happened after the last <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" />
             call.</para>
           <para>This method is typically used to keep track of previous user actions to optimize further
             requests. For example, the service might return email addresses in alphabetical order by
             default, but change that order based on the address the user picked on previous requests.</para>
           <para>The history is not persisted over reboots, and it's cleared every time the service replies
-            to a <c>#onFillRequest(FillRequest, CancellationSignal, FillCallback)</c> by calling <c>FillCallback#onSuccess(FillResponse)</c> or <c>FillCallback#onFailure(CharSequence)</c> (if the
+            to a <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" /> by calling <see cref="M:Android.Service.Autofill.FillCallback.OnSuccess(Android.Service.Autofill.FillResponse)" /> or <see cref="M:Android.Service.Autofill.FillCallback.OnFailure(Java.Lang.ICharSequence)" /> (if the
             service doesn't call any of these methods, the history will clear out after some pre-defined
             time). Hence, the service should call <c>#getFillEventHistory()</c> before finishing the
             <c>FillCallback</c>.</para>
@@ -816,7 +816,7 @@
         <summary>Called when the Android system connects to service.</summary>
         <remarks>
           <para>Called when the Android system connects to service.</para>
-          <para>You should generally do initialization here rather than in <c>#onCreate</c>.</para>
+          <para>You should generally do initialization here rather than in <see cref="M:Android.App.Service.OnCreate" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/autofill/AutofillService#onConnected()" title="Reference documentation">Java documentation for <code>android.service.autofill.AutofillService.onConnected()</code>.</a>
@@ -913,8 +913,8 @@
         <remarks>
           <para>Called by the Android system do decide if a screen can be autofilled by the service.</para>
           <para>Service must call one of the <c>FillCallback</c> methods (like
-            <c>FillCallback#onSuccess(FillResponse)</c>
-            or <c>FillCallback#onFailure(CharSequence)</c>)
+            <see cref="M:Android.Service.Autofill.FillCallback.OnSuccess(Android.Service.Autofill.FillResponse)" />
+            or <see cref="M:Android.Service.Autofill.FillCallback.OnFailure(Java.Lang.ICharSequence)" />)
             to notify the result of the request.</para>
           <para>
             <format type="text/html">
@@ -1014,12 +1014,12 @@
           <para>If the service could not handle the request right away&amp;mdash;for example, because it must
             launch an activity asking the user to authenticate first or because the network is
             down&amp;mdash;the service could keep the <c>SaveRequest request</c> and reuse it later,
-            but the service <b>must always</b> call <c>SaveCallback#onSuccess()</c> or
-            <c>SaveCallback#onSuccess(android.content.IntentSender)</c> right away.</para>
+            but the service <b>must always</b> call <see cref="M:Android.Service.Autofill.SaveCallback.OnSuccess" /> or
+            <see cref="M:Android.Service.Autofill.SaveCallback.OnSuccess(Android.Content.IntentSender)" /> right away.</para>
           <para><b>Note:</b> To retrieve the actual value of fields input by the user, the service
             should call
-            <c>android.app.assist.AssistStructure.ViewNode#getAutofillValue()</c>; if it calls
-            <c>android.app.assist.AssistStructure.ViewNode#getText()</c> or other methods, there is no
+            <see cref="P:Android.App.Assist.AssistStructure.ViewNode.AutofillValue" />; if it calls
+            <see cref="P:Android.App.Assist.AssistStructure.ViewNode.TextFormatted" /> or other methods, there is no
             guarantee such method will return the most recent value of the field.</para>
           <para>
             <format type="text/html">
@@ -1071,8 +1071,8 @@
           <para>Called when an Autofill context has ended and the Autofill session is finished. This will be
             called as the last step of the Autofill lifecycle described in <c>AutofillManager</c>.</para>
           <para>This will also contain the finished Session's FillEventHistory, so providers do not need
-            to explicitly call <c>#getFillEventHistory()</c></para>
-          <para>This will usually happens whenever <c>AutofillManager#commit()</c> or <c>AutofillManager#cancel()</c> is called.</para>
+            to explicitly call <see cref="P:Android.Service.Autofill.AutofillService.FillEventHistory" /></para>
+          <para>This will usually happens whenever <see cref="M:Android.Views.Autofill.AutofillManager.Commit" /> or <see cref="M:Android.Views.Autofill.AutofillManager.Cancel" /> is called.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/autofill/AutofillService#onSessionDestroyed(android.service.autofill.FillEventHistory)" title="Reference documentation">Java documentation for <code>android.service.autofill.AutofillService.onSessionDestroyed(android.service.autofill.FillEventHistory)</code>.</a>
