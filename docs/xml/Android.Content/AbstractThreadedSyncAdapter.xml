@@ -31,25 +31,25 @@
       <para>An abstract implementation of a SyncAdapter that spawns a thread to invoke a sync operation.
             If a sync operation is already in progress when a sync request is received, an error will be
             returned to the new request and the existing request will be allowed to continue.
-            However if there is no sync in progress then a thread will be spawned and <c>#onPerformSync</c>
+            However if there is no sync in progress then a thread will be spawned and <see cref="M:Android.Content.AbstractThreadedSyncAdapter.OnPerformSync(Android.Accounts.Account,Android.OS.Bundle,System.String,Android.Content.ContentProviderClient,Android.Content.SyncResult)" />
             will be invoked on that thread.</para>
       <para>Syncs can be cancelled at any time by the framework. For example a sync that was not
             user-initiated and lasts longer than 10 minutes will be considered timed-out and cancelled.
             Similarly the framework will attempt to determine whether or not an adapter is making progress
             by monitoring its network activity over the course of a minute. If the network traffic over this
             window is close enough to zero the sync will be cancelled. You can also request the sync be
-            cancelled via <c>ContentResolver#cancelSync(Account, String)</c> or
-            <c>ContentResolver#cancelSync(SyncRequest)</c>.</para>
-      <para>A sync is cancelled by issuing a <c>Thread#interrupt()</c> on the syncing thread. &lt;strong&gt;Either
-            your code in <c>#onPerformSync(Account, Bundle, String, ContentProviderClient, SyncResult)</c>
-            must check <c>Thread#interrupted()</c>, or you you must override one of
-            <c>#onSyncCanceled(Thread)</c>/<c>#onSyncCanceled()</c>&lt;/strong&gt; (depending on whether or not
+            cancelled via <see cref="M:Android.Content.ContentResolver.CancelSync(Android.Accounts.Account,System.String)" /> or
+            <see cref="M:Android.Content.ContentResolver.CancelSync(Android.Content.SyncRequest)" />.</para>
+      <para>A sync is cancelled by issuing a <see cref="M:Java.Lang.Thread.Interrupt" /> on the syncing thread. &lt;strong&gt;Either
+            your code in <see cref="M:Android.Content.AbstractThreadedSyncAdapter.OnPerformSync(Android.Accounts.Account,Android.OS.Bundle,System.String,Android.Content.ContentProviderClient,Android.Content.SyncResult)" />
+            must check <see cref="M:Java.Lang.Thread.Interrupted" />, or you you must override one of
+            <see cref="M:Android.Content.AbstractThreadedSyncAdapter.OnSyncCanceled(Java.Lang.Thread)" />/<see cref="M:Android.Content.AbstractThreadedSyncAdapter.OnSyncCanceled" />&lt;/strong&gt; (depending on whether or not
             your adapter supports syncing of multiple accounts in parallel). If your adapter does not
             respect the cancel issued by the framework you run the risk of your app's entire process being
             killed.</para>
       <para>In order to be a sync adapter one must extend this class, provide implementations for the
-            abstract methods and write a service that returns the result of <c>#getSyncAdapterBinder()</c>
-            in the service's <c>android.app.Service#onBind(android.content.Intent)</c> when invoked
+            abstract methods and write a service that returns the result of <see cref="P:Android.Content.AbstractThreadedSyncAdapter.SyncAdapterBinder" />
+            in the service's <see cref="M:Android.App.Service.OnBind(Android.Content.Intent)" /> when invoked
             with an intent with action <c>android.content.SyncAdapter</c>. This service
             must specify the following intent filter and metadata tags in its AndroidManifest.xml file</para>
       <code lang="text/java">&lt;intent-filter&gt;
@@ -82,7 +82,7 @@
           <description><c>android:supportsUploading</c> defaults
             to true and if true an upload-only sync will be requested for all syncadapters associated
             with an authority whenever that authority's content provider does a
-            <c>ContentResolver#notifyChange(android.net.Uri, android.database.ContentObserver, boolean)</c>
+            <see cref="M:Android.Content.ContentResolver.NotifyChange(Android.Net.Uri,Android.Database.ContentObserver,System.Boolean)" />
             with syncToNetwork set to true.</description>
         </item>
         <item>
@@ -138,9 +138,9 @@
       <Docs>
         <param name="context">the <c>android.content.Context</c> that this is running within.</param>
         <param name="autoInitialize">if true then sync requests that have
-            <c>ContentResolver#SYNC_EXTRAS_INITIALIZE</c> set will be internally handled by
+            <see cref="F:Android.Content.ContentResolver.SyncExtrasInitialize" /> set will be internally handled by
             <c>AbstractThreadedSyncAdapter</c> by calling
-            <c>ContentResolver#setIsSyncable(android.accounts.Account, String, int)</c> with 1 if it
+            <see cref="M:Android.Content.ContentResolver.SetIsSyncable(Android.Accounts.Account,System.String,System.Int32)" /> with 1 if it
             is currently set to &lt;0.</param>
         <summary>Creates an <c>AbstractThreadedSyncAdapter</c>.</summary>
         <remarks>
@@ -205,9 +205,9 @@
       <Docs>
         <param name="context">the <c>android.content.Context</c> that this is running within.</param>
         <param name="autoInitialize">if true then sync requests that have
-            <c>ContentResolver#SYNC_EXTRAS_INITIALIZE</c> set will be internally handled by
+            <see cref="F:Android.Content.ContentResolver.SyncExtrasInitialize" /> set will be internally handled by
             <c>AbstractThreadedSyncAdapter</c> by calling
-            <c>ContentResolver#setIsSyncable(android.accounts.Account, String, int)</c> with 1 if it
+            <see cref="M:Android.Content.ContentResolver.SetIsSyncable(Android.Accounts.Account,System.String,System.Int32)" /> with 1 if it
             is currently set to &lt;0.</param>
         <param name="allowParallelSyncs">if true then allow syncs for different accounts to run
             at the same time, each in their own thread. This must be consistent with the setting
@@ -430,10 +430,10 @@
         <param name="authority">the authority of the failed sync request</param>
         <param name="syncResult">SyncAdapter-specific parameters</param>
         <summary>Report that there was a security exception when opening the content provider
-            prior to calling <c>#onPerformSync</c>.</summary>
+            prior to calling <see cref="M:Android.Content.AbstractThreadedSyncAdapter.OnPerformSync(Android.Accounts.Account,Android.OS.Bundle,System.String,Android.Content.ContentProviderClient,Android.Content.SyncResult)" />.</summary>
         <remarks>
           <para>Report that there was a security exception when opening the content provider
-            prior to calling <c>#onPerformSync</c>.  This will be treated as a sync
+            prior to calling <see cref="M:Android.Content.AbstractThreadedSyncAdapter.OnPerformSync(Android.Accounts.Account,Android.OS.Bundle,System.String,Android.Content.ContentProviderClient,Android.Content.SyncResult)" />.  This will be treated as a sync
             database failure.</para>
           <para>
             <format type="text/html">
@@ -578,7 +578,7 @@
             unknown state (&lt;0)</c>.</description>
             </item>
           </list>
-          <para>This might be called on a different service connection as <c>#onPerformSync</c>.</para>
+          <para>This might be called on a different service connection as <see cref="M:Android.Content.AbstractThreadedSyncAdapter.OnPerformSync(Android.Accounts.Account,Android.OS.Bundle,System.String,Android.Content.ContentProviderClient,Android.Content.SyncResult)" />.</para>
           <para>The system expects this method to immediately return. If the call stalls the system
             behaves as if this method returned <c>true</c>. If it is required to perform a longer task
             (such as interacting with the user), return <c>false</c> and proceed in a difference

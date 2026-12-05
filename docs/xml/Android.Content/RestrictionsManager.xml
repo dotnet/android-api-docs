@@ -39,10 +39,10 @@
             and can be expressed via a predefined set of request types.</para>
       <para>The RestrictionsManager forwards the dynamic requests to the active
             Restrictions Provider. The Restrictions Provider can respond back to requests by calling
-            <c>#notifyPermissionResponse(String, PersistableBundle)</c>, when
+            <see cref="M:Android.Content.RestrictionsManager.NotifyPermissionResponse(System.String,Android.OS.PersistableBundle)" />, when
             a response is received from the administrator of the device or user.
             The response is relayed back to the application via a protected broadcast,
-            <c>#ACTION_PERMISSION_RESPONSE_RECEIVED</c>.</para>
+            <see cref="F:Android.Content.RestrictionsManager.ActionPermissionResponseReceived" />.</para>
       <para>Static restrictions are specified by an XML file referenced by a meta-data attribute
             in the manifest. This enables applications as well as any web administration consoles
             to be able to read the list of available restrictions from the apk.</para>
@@ -163,7 +163,7 @@
           <para>For instance, if the user requested permission to make an in-app purchase,
             the app can post a notification that the request had been approved or denied.</para>
           <para>The broadcast Intent carries the following extra:
-            <c>#EXTRA_RESPONSE_BUNDLE</c>.</para>
+            <see cref="F:Android.Content.RestrictionsManager.ExtraResponseBundle" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/RestrictionsManager#ACTION_PERMISSION_RESPONSE_RECEIVED" title="Reference documentation">Java documentation for <code>android.content.RestrictionsManager.ACTION_PERMISSION_RESPONSE_RECEIVED</code>.</a>
@@ -204,9 +204,9 @@
             to challenge for an administrator PIN or password locally on the device. Apps will
             call this intent using <c>Activity#startActivityForResult</c>. On a successful
             response, <c>Activity#onActivityResult</c> will return a resultCode of
-            <c>Activity#RESULT_OK</c>.</para>
-          <para>The intent must contain <c>#EXTRA_REQUEST_BUNDLE</c> as an extra and the bundle must
-            contain at least <c>#REQUEST_KEY_MESSAGE</c> for the activity to display.</para>
+            <see cref="F:Android.App.Result.Ok" />.</para>
+          <para>The intent must contain <see cref="F:Android.Content.RestrictionsManager.ExtraRequestBundle" /> as an extra and the bundle must
+            contain at least <see cref="F:Android.Content.RestrictionsManager.RequestKeyMessage" /> for the activity to display.</para>
           <para />
           <para>
             <format type="text/html">
@@ -246,11 +246,11 @@
             an app.</summary>
         <remarks>
           <para>Broadcast intent sent to the Restrictions Provider to handle a permission request from
-            an app. It will have the following extras: <c>#EXTRA_PACKAGE_NAME</c>,
-            <c>#EXTRA_REQUEST_TYPE</c>, <c>#EXTRA_REQUEST_ID</c> and <c>#EXTRA_REQUEST_BUNDLE</c>.
+            an app. It will have the following extras: <see cref="F:Android.Content.RestrictionsManager.ExtraPackageName" />,
+            <see cref="F:Android.Content.RestrictionsManager.ExtraRequestType" />, <see cref="F:Android.Content.RestrictionsManager.ExtraRequestId" /> and <see cref="F:Android.Content.RestrictionsManager.ExtraRequestBundle" />.
             The Restrictions Provider will handle the request and respond back to the
             RestrictionsManager, when a response is available, by calling
-            <c>#notifyPermissionResponse</c>.</para>
+            <see cref="M:Android.Content.RestrictionsManager.NotifyPermissionResponse(System.String,Android.OS.PersistableBundle)" />.</para>
           <para>The BroadcastReceiver must require the <c>android.Manifest.permission#BIND_DEVICE_ADMIN</c>
             permission to ensure that only the system can send the broadcast.</para>
           <para>
@@ -299,12 +299,12 @@
         <value>the application restrictions as a Bundle. Returns null if there
             are no restrictions.
             
-            &lt;p&gt;Starting from Android version <c>android.os.Build.VERSION_CODES#UPSIDE_DOWN_CAKE</c>,
+            &lt;p&gt;Starting from Android version <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" />,
             it is possible for there to be multiple managing apps on the device with the ability to set
             restrictions, e.g. a Device Policy Controller (DPC) and a Supervision admin.
             This API will only return the restrictions set by the DPCs. To retrieve restrictions
             set by all managing apps, use
-            <c>android.content.RestrictionsManager#getApplicationRestrictionsPerAdmin</c> instead.</value>
+            <see cref="P:Android.Content.RestrictionsManager.ApplicationRestrictionsPerAdmin" /> instead.</value>
         <remarks>
           <para>Returns any available set of application-specific restrictions applicable
             to this application.</para>
@@ -355,7 +355,7 @@
             restrictions for the current application, the bundle contains any application restrictions
             set for the current package. The order of the items in the list is not guaranteed to remain
             stable between multiple calls.</para>
-          <para>Starting from Android version <c>android.os.Build.VERSION_CODES#UPSIDE_DOWN_CAKE</c>,
+          <para>Starting from Android version <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" />,
             it is possible for there to be multiple managing apps on the device with the ability to set
             restrictions, e.g. an Enterprise Device Policy Controller (DPC) and a Supervision admin.</para>
           <para>Each <c>Bundle</c> consists of key-value pairs, as defined by the application,
@@ -371,7 +371,7 @@
               <description><c>String</c> or <c>String[]</c></description>
             </item>
             <item>
-              <description>From <c>android.os.Build.VERSION_CODES#M</c>, <c>Bundle</c> or <c>Bundle[]</c></description>
+              <description>From <see cref="F:Android.OS.BuildVersionCodes.M" />, <c>Bundle</c> or <c>Bundle[]</c></description>
             </item>
           </list>
           <para>NOTE: The method performs disk I/O and shouldn't be called on the main thread</para>
@@ -430,30 +430,30 @@
         <summary>Converts a list of restrictions to the corresponding bundle, using the following mapping:
             &lt;table&gt;
                 &lt;tr&gt;&lt;th&gt;RestrictionEntry&lt;/th&gt;&lt;th&gt;Bundle&lt;/th&gt;&lt;/tr&gt;
-                &lt;tr&gt;&lt;td&gt;<c>RestrictionEntry#TYPE_BOOLEAN</c>&lt;/td&gt;&lt;td&gt;<c>Bundle#putBoolean</c>&lt;/td&gt;&lt;/tr&gt;
-                &lt;tr&gt;&lt;td&gt;<c>RestrictionEntry#TYPE_CHOICE</c>,
-                <c>RestrictionEntry#TYPE_MULTI_SELECT</c>&lt;/td&gt;
-                &lt;td&gt;<c>Bundle#putStringArray</c>&lt;/td&gt;&lt;/tr&gt;
-                &lt;tr&gt;&lt;td&gt;<c>RestrictionEntry#TYPE_INTEGER</c>&lt;/td&gt;&lt;td&gt;<c>Bundle#putInt</c>&lt;/td&gt;&lt;/tr&gt;
-                &lt;tr&gt;&lt;td&gt;<c>RestrictionEntry#TYPE_STRING</c>&lt;/td&gt;&lt;td&gt;<c>Bundle#putString</c>&lt;/td&gt;&lt;/tr&gt;
-                &lt;tr&gt;&lt;td&gt;<c>RestrictionEntry#TYPE_BUNDLE</c>&lt;/td&gt;&lt;td&gt;<c>Bundle#putBundle</c>&lt;/td&gt;&lt;/tr&gt;
-                &lt;tr&gt;&lt;td&gt;<c>RestrictionEntry#TYPE_BUNDLE_ARRAY</c>&lt;/td&gt;
-                &lt;td&gt;<c>Bundle#putParcelableArray</c>&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;<see cref="F:Android.Content.RestrictionEntryType.Boolean" />&lt;/td&gt;&lt;td&gt;<see cref="M:Android.OS.Bundle.PutBoolean(System.String,System.Boolean)" />&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;<see cref="F:Android.Content.RestrictionEntryType.Choice" />,
+                <see cref="F:Android.Content.RestrictionEntryType.MultiSelect" />&lt;/td&gt;
+                &lt;td&gt;<see cref="M:Android.OS.Bundle.PutStringArray(System.String,System.String[])" />&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;<see cref="F:Android.Content.RestrictionEntryType.Integer" />&lt;/td&gt;&lt;td&gt;<see cref="M:Android.OS.Bundle.PutInt(System.String,System.Int32)" />&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;<see cref="F:Android.Content.RestrictionEntryType.String" />&lt;/td&gt;&lt;td&gt;<see cref="M:Android.OS.Bundle.PutString(System.String,System.String)" />&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;<see cref="F:Android.Content.RestrictionEntryType.Bundle" />&lt;/td&gt;&lt;td&gt;<see cref="M:Android.OS.Bundle.PutBundle(System.String,Android.OS.Bundle)" />&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;<see cref="F:Android.Content.RestrictionEntryType.BundleArray" />&lt;/td&gt;
+                &lt;td&gt;<see cref="M:Android.OS.Bundle.PutParcelableArray(System.String,Android.OS.IParcelable[])" />&lt;/td&gt;&lt;/tr&gt;
             &lt;/table&gt;</summary>
         <returns>A bundle that contains the converted restrictions.</returns>
         <remarks>
           <para>Converts a list of restrictions to the corresponding bundle, using the following mapping:
             &lt;table&gt;
                 &lt;tr&gt;&lt;th&gt;RestrictionEntry&lt;/th&gt;&lt;th&gt;Bundle&lt;/th&gt;&lt;/tr&gt;
-                &lt;tr&gt;&lt;td&gt;<c>RestrictionEntry#TYPE_BOOLEAN</c>&lt;/td&gt;&lt;td&gt;<c>Bundle#putBoolean</c>&lt;/td&gt;&lt;/tr&gt;
-                &lt;tr&gt;&lt;td&gt;<c>RestrictionEntry#TYPE_CHOICE</c>,
-                <c>RestrictionEntry#TYPE_MULTI_SELECT</c>&lt;/td&gt;
-                &lt;td&gt;<c>Bundle#putStringArray</c>&lt;/td&gt;&lt;/tr&gt;
-                &lt;tr&gt;&lt;td&gt;<c>RestrictionEntry#TYPE_INTEGER</c>&lt;/td&gt;&lt;td&gt;<c>Bundle#putInt</c>&lt;/td&gt;&lt;/tr&gt;
-                &lt;tr&gt;&lt;td&gt;<c>RestrictionEntry#TYPE_STRING</c>&lt;/td&gt;&lt;td&gt;<c>Bundle#putString</c>&lt;/td&gt;&lt;/tr&gt;
-                &lt;tr&gt;&lt;td&gt;<c>RestrictionEntry#TYPE_BUNDLE</c>&lt;/td&gt;&lt;td&gt;<c>Bundle#putBundle</c>&lt;/td&gt;&lt;/tr&gt;
-                &lt;tr&gt;&lt;td&gt;<c>RestrictionEntry#TYPE_BUNDLE_ARRAY</c>&lt;/td&gt;
-                &lt;td&gt;<c>Bundle#putParcelableArray</c>&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;<see cref="F:Android.Content.RestrictionEntryType.Boolean" />&lt;/td&gt;&lt;td&gt;<see cref="M:Android.OS.Bundle.PutBoolean(System.String,System.Boolean)" />&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;<see cref="F:Android.Content.RestrictionEntryType.Choice" />,
+                <see cref="F:Android.Content.RestrictionEntryType.MultiSelect" />&lt;/td&gt;
+                &lt;td&gt;<see cref="M:Android.OS.Bundle.PutStringArray(System.String,System.String[])" />&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;<see cref="F:Android.Content.RestrictionEntryType.Integer" />&lt;/td&gt;&lt;td&gt;<see cref="M:Android.OS.Bundle.PutInt(System.String,System.Int32)" />&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;<see cref="F:Android.Content.RestrictionEntryType.String" />&lt;/td&gt;&lt;td&gt;<see cref="M:Android.OS.Bundle.PutString(System.String,System.String)" />&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;<see cref="F:Android.Content.RestrictionEntryType.Bundle" />&lt;/td&gt;&lt;td&gt;<see cref="M:Android.OS.Bundle.PutBundle(System.String,Android.OS.Bundle)" />&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;<see cref="F:Android.Content.RestrictionEntryType.BundleArray" />&lt;/td&gt;
+                &lt;td&gt;<see cref="M:Android.OS.Bundle.PutParcelableArray(System.String,Android.OS.IParcelable[])" />&lt;/td&gt;&lt;/tr&gt;
             &lt;/table&gt;</para>
           <para>
             <format type="text/html">
@@ -562,9 +562,9 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>The request bundle passed in the <c>#ACTION_REQUEST_PERMISSION</c> broadcast.</summary>
+        <summary>The request bundle passed in the <see cref="F:Android.Content.RestrictionsManager.ActionRequestPermission" /> broadcast.</summary>
         <remarks>
-          <para>The request bundle passed in the <c>#ACTION_REQUEST_PERMISSION</c> broadcast.</para>
+          <para>The request bundle passed in the <see cref="F:Android.Content.RestrictionsManager.ActionRequestPermission" /> broadcast.</para>
           <para>Type: <c>PersistableBundle</c></para>
           <para>
             <format type="text/html">
@@ -599,9 +599,9 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>The request ID passed in the <c>#ACTION_REQUEST_PERMISSION</c> broadcast.</summary>
+        <summary>The request ID passed in the <see cref="F:Android.Content.RestrictionsManager.ActionRequestPermission" /> broadcast.</summary>
         <remarks>
-          <para>The request ID passed in the <c>#ACTION_REQUEST_PERMISSION</c> broadcast.</para>
+          <para>The request ID passed in the <see cref="F:Android.Content.RestrictionsManager.ActionRequestPermission" /> broadcast.</para>
           <para>Type: String</para>
           <para>
             <format type="text/html">
@@ -636,9 +636,9 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>The request type passed in the <c>#ACTION_REQUEST_PERMISSION</c> broadcast.</summary>
+        <summary>The request type passed in the <see cref="F:Android.Content.RestrictionsManager.ActionRequestPermission" /> broadcast.</summary>
         <remarks>
-          <para>The request type passed in the <c>#ACTION_REQUEST_PERMISSION</c> broadcast.</para>
+          <para>The request type passed in the <see cref="F:Android.Content.RestrictionsManager.ActionRequestPermission" /> broadcast.</para>
           <para>Type: String</para>
           <para>
             <format type="text/html">
@@ -679,10 +679,10 @@
             The bundle contains the following information, at least:</para>
           <list type="bullet">
             <item>
-              <description><c>#REQUEST_KEY_ID</c>: The request ID.</description>
+              <description><see cref="F:Android.Content.RestrictionsManager.RequestKeyId" />: The request ID.</description>
             </item>
             <item>
-              <description><c>#RESPONSE_KEY_RESULT</c>: The response result.</description>
+              <description><see cref="F:Android.Content.RestrictionsManager.ResponseKeyResult" />: The response result.</description>
             </item>
           </list>
           <para>Type: <c>PersistableBundle</c></para>
@@ -777,7 +777,7 @@
         <value>whether there is an active Restrictions Provider.</value>
         <remarks>
           <para>Called by an application to check if there is an active Restrictions Provider. If
-            there isn't, <c>#requestPermission(String, String, PersistableBundle)</c> is not available.</para>
+            there isn't, <see cref="M:Android.Content.RestrictionsManager.RequestPermission(System.String,System.String,Android.OS.PersistableBundle)" /> is not available.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/RestrictionsManager#hasRestrictionsProvider()" title="Reference documentation">Java documentation for <code>android.content.RestrictionsManager.hasRestrictionsProvider()</code>.</a>
@@ -974,7 +974,7 @@
           <para>Optional, typically used to identify the specific data that is being referred to,
             such as the unique identifier for a movie or book. This is not used for display
             purposes and is more like a cookie. This value is returned in the
-            <c>#EXTRA_RESPONSE_BUNDLE</c>.</para>
+            <see cref="F:Android.Content.RestrictionsManager.ExtraResponseBundle" />.</para>
           <para>Type: String</para>
           <para>
             <format type="text/html">
@@ -1092,7 +1092,7 @@
         <remarks>
           <para>Key for request ID contained in the request bundle.</para>
           <para>App-generated request ID to identify the specific request when receiving
-            a response. This value is returned in the <c>#EXTRA_RESPONSE_BUNDLE</c>.</para>
+            a response. This value is returned in the <see cref="F:Android.Content.RestrictionsManager.ExtraResponseBundle" />.</para>
           <para>Type: String</para>
           <para>
             <format type="text/html">
@@ -1306,10 +1306,10 @@
         <summary>Request type for a simple question, with a possible title and icon.</summary>
         <remarks>
           <para>Request type for a simple question, with a possible title and icon.</para>
-          <para>Required keys are: <c>#REQUEST_KEY_MESSAGE</c></para>
+          <para>Required keys are: <see cref="F:Android.Content.RestrictionsManager.RequestKeyMessage" /></para>
           <para>Optional keys are
-            <c>#REQUEST_KEY_DATA</c>, <c>#REQUEST_KEY_ICON</c>, <c>#REQUEST_KEY_TITLE</c>,
-            <c>#REQUEST_KEY_APPROVE_LABEL</c> and <c>#REQUEST_KEY_DENY_LABEL</c>.</para>
+            <see cref="F:Android.Content.RestrictionsManager.RequestKeyData" />, <see cref="F:Android.Content.RestrictionsManager.RequestKeyIcon" />, <see cref="F:Android.Content.RestrictionsManager.RequestKeyTitle" />,
+            <see cref="F:Android.Content.RestrictionsManager.RequestKeyApproveLabel" /> and <see cref="F:Android.Content.RestrictionsManager.RequestKeyDenyLabel" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/RestrictionsManager#REQUEST_TYPE_APPROVAL" title="Reference documentation">Java documentation for <code>android.content.RestrictionsManager.REQUEST_TYPE_APPROVAL</code>.</a>
@@ -1347,8 +1347,8 @@
         <remarks>
           <para>Key for the optional error code in the response bundle sent to the application.</para>
           <para>Type: int</para>
-          <para>Possible values: <c>#RESULT_ERROR_BAD_REQUEST</c>, <c>#RESULT_ERROR_NETWORK</c> or
-            <c>#RESULT_ERROR_INTERNAL</c>.</para>
+          <para>Possible values: <see cref="F:Android.Content.RestrictionResults.ErrorBadRequest" />, <see cref="F:Android.Content.RestrictionResults.ErrorNetwork" /> or
+            <see cref="F:Android.Content.RestrictionResults.ErrorInternal" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/RestrictionsManager#RESPONSE_KEY_ERROR_CODE" title="Reference documentation">Java documentation for <code>android.content.RestrictionsManager.RESPONSE_KEY_ERROR_CODE</code>.</a>
@@ -1463,11 +1463,11 @@
         <remarks>
           <para>Key for the response result in the response bundle sent to the application, for a permission
             request. It indicates the status of the request. In some cases an additional message might
-            be available in <c>#RESPONSE_KEY_MESSAGE</c>, to be displayed to the user.</para>
+            be available in <see cref="F:Android.Content.RestrictionsManager.ResponseKeyMessage" />, to be displayed to the user.</para>
           <para>Type: int</para>
-          <para>Possible values: <c>#RESULT_APPROVED</c>, <c>#RESULT_DENIED</c>,
-            <c>#RESULT_NO_RESPONSE</c>, <c>#RESULT_UNKNOWN_REQUEST</c> or
-            <c>#RESULT_ERROR</c>.</para>
+          <para>Possible values: <see cref="F:Android.Content.RestrictionResults.Approved" />, <see cref="F:Android.Content.RestrictionResults.Denied" />,
+            <see cref="F:Android.Content.RestrictionResults.NoResponse" />, <see cref="F:Android.Content.RestrictionResults.UnknownRequest" /> or
+            <see cref="F:Android.Content.RestrictionResults.Error" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/RestrictionsManager#RESPONSE_KEY_RESULT" title="Reference documentation">Java documentation for <code>android.content.RestrictionsManager.RESPONSE_KEY_RESULT</code>.</a>

@@ -66,10 +66,10 @@
               <c>QuickAccessWalletService</c>, and delivers the request.</description>
         </item>
         <item>
-          <description>The service receives the request through <c>#onWalletCardsRequested</c></description>
+          <description>The service receives the request through <see cref="M:Android.Service.QuickAccessWallet.QuickAccessWalletService.OnWalletCardsRequested(Android.Service.QuickAccessWallet.GetWalletCardsRequest,Android.Service.QuickAccessWallet.IGetWalletCardsCallback)" /></description>
         </item>
         <item>
-          <description>The service responds by calling <c>GetWalletCardsCallback#onSuccess</c> with a
+          <description>The service responds by calling <see cref="M:Android.Service.QuickAccessWallet.IGetWalletCardsCallback.OnSuccess(Android.Service.QuickAccessWallet.GetWalletCardsResponse)" /> with a
               <c>GetWalletCardsResponse response</c> that contains between 1 and
               <c>GetWalletCardsRequest#getMaxCards() maxCards</c> cards.</description>
         </item>
@@ -80,24 +80,24 @@
         </item>
         <item>
           <description>As soon as the cards are displayed, the Android System will notify the service that the
-              card at the selected index has been selected through <c>#onWalletCardSelected</c>.</description>
+              card at the selected index has been selected through <see cref="M:Android.Service.QuickAccessWallet.QuickAccessWalletService.OnWalletCardSelected(Android.Service.QuickAccessWallet.SelectWalletCardRequest)" />.</description>
         </item>
         <item>
           <description>The user interacts with the wallet and may select one or more cards in sequence. Each time
               a new card is selected, the Android System will notify the service through
-              <c>#onWalletCardSelected</c> and will provide the <c>WalletCard#getCardId() cardId</c> of the
+              <see cref="M:Android.Service.QuickAccessWallet.QuickAccessWalletService.OnWalletCardSelected(Android.Service.QuickAccessWallet.SelectWalletCardRequest)" /> and will provide the <c>WalletCard#getCardId() cardId</c> of the
               card that is now selected.</description>
         </item>
         <item>
           <description>If the user commences an NFC payment, the service may send a <c>WalletServiceEvent</c>
               to the System indicating that the wallet application now needs to show the activity associated
               with making a payment. Sending a <c>WalletServiceEvent</c> of type
-              <c>WalletServiceEvent#TYPE_NFC_PAYMENT_STARTED</c> should cause the quick access wallet UI
+              <see cref="F:Android.Service.QuickAccessWallet.WalletServiceEventType.NfcPaymentStarted" /> should cause the quick access wallet UI
               to be dismissed.</description>
         </item>
         <item>
           <description>When the wallet is dismissed, the Android System will notify the service through
-              <c>#onWalletDismissed</c>.</description>
+              <see cref="M:Android.Service.QuickAccessWallet.QuickAccessWalletService.OnWalletDismissed" />.</description>
         </item>
       </list>
       <para>The workflow is designed to minimize the time that the Android System is bound to the
@@ -106,15 +106,15 @@
             must do its own state management (keeping in mind that the service's process might be killed
             by the Android System when unbound; for example, if the device is running low in memory).</para>
       <para>The service also provides pending intents to override the system's Quick Access activities
-            via the <c>#getTargetActivityPendingIntent</c> and the
-            <c>#getGestureTargetActivityPendingIntent</c> method.</para>
+            via the <see cref="P:Android.Service.QuickAccessWallet.QuickAccessWalletService.TargetActivityPendingIntent" /> and the
+            <see cref="P:Android.Service.QuickAccessWallet.QuickAccessWalletService.GestureTargetActivityPendingIntent" /> method.</para>
       <para>"ErrorHandling"&gt;&lt;h3&gt;Error handling&lt;/h3&gt;</para>
       <para>If the service encountered an error processing the request, it should call
-            <c>GetWalletCardsCallback#onFailure</c>.
+            <see cref="M:Android.Service.QuickAccessWallet.IGetWalletCardsCallback.OnFailure(Android.Service.QuickAccessWallet.GetWalletCardsError)" />.
             For performance reasons, it's paramount that the service calls either
-            <c>GetWalletCardsCallback#onSuccess</c> or
-            <c>GetWalletCardsCallback#onFailure</c> for each
-            <c>#onWalletCardsRequested</c> received - if it doesn't, the request will eventually time out
+            <see cref="M:Android.Service.QuickAccessWallet.IGetWalletCardsCallback.OnSuccess(Android.Service.QuickAccessWallet.GetWalletCardsResponse)" /> or
+            <see cref="M:Android.Service.QuickAccessWallet.IGetWalletCardsCallback.OnFailure(Android.Service.QuickAccessWallet.GetWalletCardsError)" /> for each
+            <see cref="M:Android.Service.QuickAccessWallet.QuickAccessWalletService.OnWalletCardsRequested(Android.Service.QuickAccessWallet.GetWalletCardsRequest,Android.Service.QuickAccessWallet.IGetWalletCardsCallback)" /> received - if it doesn't, the request will eventually time out
             and be discarded by the Android System.</para>
       <para>"ManifestEntry"&gt;&lt;h3&gt;Manifest entry&lt;/h3&gt;</para>
       <para>QuickAccessWalletService must require the permission
@@ -152,8 +152,8 @@
             activity that allows the user to modify the settings for this service. The <c>targetActivity</c>
             entry should contain the fully qualified class name of an activity that allows the user to view
             their entire wallet. The <c>targetActivity</c> will be started with the Intent action
-            <c>#ACTION_VIEW_WALLET</c> and the <c>settingsActivity</c> will be started with the Intent
-            action <c>#ACTION_VIEW_WALLET_SETTINGS</c>.</para>
+            <see cref="F:Android.Service.QuickAccessWallet.QuickAccessWalletService.ActionViewWallet" /> and the <c>settingsActivity</c> will be started with the Intent
+            action <see cref="F:Android.Service.QuickAccessWallet.QuickAccessWalletService.ActionViewWalletSettings" />.</para>
       <para>The <c>shortcutShortLabel</c> and <c>shortcutLongLabel</c> are used by the QuickAccessWallet
             in the buttons that navigate to the wallet app. The <c>shortcutShortLabel</c> is displayed next
             to the cards that are returned by the service and should be no more than 20 characters. The
@@ -342,7 +342,7 @@
           <para>The pending intent will be sent when the user performs a gesture to open Wallet.
             The pending intent should launch an activity.</para>
           <para>If the gesture is performed and this method returns null, the system will launch the
-            activity specified by the <c>#getTargetActivityPendingIntent</c> method. If that method
+            activity specified by the <see cref="P:Android.Service.QuickAccessWallet.QuickAccessWalletService.TargetActivityPendingIntent" /> method. If that method
             also returns null, the system will launch the system-provided card switcher activity.</para>
           <para>
             <format type="text/html">
@@ -465,7 +465,7 @@
           <para>A wallet card was selected. Sent when the user selects a wallet card from the list of cards.
             Selection may indicate that the card is now in the center of the screen, or highlighted in
             some other fashion. It does not mean that the user clicked on the card -- clicking on the
-            card will cause the <c>WalletCard#getPendingIntent()</c> to be sent.</para>
+            card will cause the <see cref="P:Android.Service.QuickAccessWallet.WalletCard.PendingIntent" /> to be sent.</para>
           <para>Card selection events are especially important to NFC payment applications because
             many NFC terminals can only accept one payment card at a time. If the user has several NFC
             cards in their wallet, selecting different cards can change which payment method is presented
@@ -518,7 +518,7 @@
           <para>Called when the user requests the service to provide wallet cards.</para>
           <para>This method will be called on the main thread, but the callback may be called from any
             thread. The callback should be called as quickly as possible. The service must always call
-            either <c>GetWalletCardsCallback#onSuccess(GetWalletCardsResponse)</c> or <c>GetWalletCardsCallback#onFailure(GetWalletCardsError)</c>. Calling multiple times or calling
+            either <see cref="M:Android.Service.QuickAccessWallet.IGetWalletCardsCallback.OnSuccess(Android.Service.QuickAccessWallet.GetWalletCardsResponse)" /> or <see cref="M:Android.Service.QuickAccessWallet.IGetWalletCardsCallback.OnFailure(Android.Service.QuickAccessWallet.GetWalletCardsError)" />. Calling multiple times or calling
             both methods will cause an exception to be thrown.</para>
           <para>
             <format type="text/html">
