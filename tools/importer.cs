@@ -44617,6 +44617,11 @@ static partial class ImporterProgram
                 Skip(skipReason, $"{text}: {detail}");
                 return;
             }
+            if (docId == id)
+            {
+                Skip("self_reference", $"{text}: {docId} is the documented member, so a link would point to its own page.");
+                return;
+            }
             if (!index.DocIds.Contains(docId))
             {
                 Skip("unresolved_target", $"{text}: {docId} is not a DocId in docs/xml.");
@@ -44749,7 +44754,8 @@ static partial class ImporterProgram
             {{Member("Apply", "Method", "M:Fixture.JavaCrefs.Session.Apply(Android.OS.Options)",
                 Register("apply", "(Landroid/os/Options;)V"), "        <summary>Fixture.</summary>")}}
             {{Member("Configure", "Method", "M:Fixture.JavaCrefs.Session.Configure(Fixture.JavaCrefs.Session.Options)",
-                Register("configure", "(Lfixture/jc/Session$Options;)V"), "        <summary>Fixture.</summary>")}}
+                Register("configure", "(Lfixture/jc/Session$Options;)V"),
+                "        <summary>Call #configure(Options) again to replace the options.</summary>")}}
             {{Member("Notify", "Method", "M:Fixture.JavaCrefs.Session.Notify(System.Int32)", Register("notify", "(I)V"),
                 "        <summary>Fixture.</summary>")}}
             {{Member("OnShow", "Method", onShowId, Register("onShow", "(Landroid/os/Bundle;I)V"),
@@ -44899,6 +44905,7 @@ static partial class ImporterProgram
                 ("skipped", "possible_link_label", 3),
                 ("skipped", "code_block", 1),
                 ("skipped", "java_doc_link", 1),
+                ("skipped", "self_reference", 1),
             })
             {
                 Assert(Count(preview, status, reason) == expectedCount,
