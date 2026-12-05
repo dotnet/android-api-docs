@@ -38,23 +38,23 @@
             to make use of:</para>
       <list type="bullet">
         <item>
-          <description><c>#onInitializeInterface()</c> for user-interface initialization,
+          <description><see cref="M:Android.InputMethodServices.InputMethodService.OnInitializeInterface" /> for user-interface initialization,
             in particular to deal with configuration changes while the service is
             running.</description>
         </item>
         <item>
-          <description><c>#onBindInput</c> to find out about switching to a new client.</description>
+          <description><see cref="M:Android.InputMethodServices.InputMethodService.OnBindInput" /> to find out about switching to a new client.</description>
         </item>
         <item>
-          <description><c>#onStartInput</c> to deal with an input session starting with
+          <description><see cref="M:Android.InputMethodServices.InputMethodService.OnStartInput(Android.Views.InputMethods.EditorInfo,System.Boolean)" /> to deal with an input session starting with
             the client.</description>
         </item>
         <item>
-          <description><c>#onCreateInputView()</c>, <c>#onCreateCandidatesView()</c>,
-            and <c>#onCreateExtractTextView()</c> for non-demand generation of the UI.</description>
+          <description><see cref="M:Android.InputMethodServices.InputMethodService.OnCreateInputView" />, <see cref="M:Android.InputMethodServices.InputMethodService.OnCreateCandidatesView" />,
+            and <see cref="M:Android.InputMethodServices.InputMethodService.OnCreateExtractTextView" /> for non-demand generation of the UI.</description>
         </item>
         <item>
-          <description><c>#onStartInputView(EditorInfo, boolean)</c> to deal with input
+          <description><see cref="M:Android.InputMethodServices.InputMethodService.OnStartInputView(Android.Views.InputMethods.EditorInfo,System.Boolean)" /> to deal with input
             starting within the input area of the IME.</description>
         </item>
       </list>
@@ -88,16 +88,16 @@
             user interaction occurs: pressing on soft keys, drawing characters, or
             however else your input method wants to generate text.  Most implementations
             will simply have their own view doing all of this work, and return a new
-            instance of it when <c>#onCreateInputView()</c> is called.  At that point,
+            instance of it when <see cref="M:Android.InputMethodServices.InputMethodService.OnCreateInputView" /> is called.  At that point,
             as long as the input view is visible, you will see user interaction in
             that view and can call back on the InputMethodService to interact with the
             application as appropriate.</para>
       <para>There are some situations where you want to decide whether or not your
             soft input view should be shown to the user.  This is done by implementing
-            the <c>#onEvaluateInputViewShown()</c> to return true or false based on
+            the <see cref="M:Android.InputMethodServices.InputMethodService.OnEvaluateInputViewShown" /> to return true or false based on
             whether it should be shown in the current environment.  If any of your
             state has changed that may impact this, call
-            <c>#updateInputViewShown()</c> to have it re-evaluated.  The default
+            <see cref="M:Android.InputMethodServices.InputMethodService.UpdateInputViewShown" /> to have it re-evaluated.  The default
             implementation always shows the input view unless there is a hard
             keyboard available, which is the appropriate behavior for most input
             methods.</para>
@@ -105,13 +105,13 @@
       <para>Often while the user is generating raw text, an input method wants to
             provide them with a list of possible interpretations of that text that can
             be selected for use.  This is accomplished with the candidates view, and
-            like the soft input view you implement <c>#onCreateCandidatesView()</c>
+            like the soft input view you implement <see cref="M:Android.InputMethodServices.InputMethodService.OnCreateCandidatesView" />
             to instantiate your own view implementing your candidates UI.</para>
       <para>Management of the candidates view is a little different than the input
             view, because the candidates view tends to be more transient, being shown
             only when there are possible candidates for the current text being entered
             by the user.  To control whether the candidates view is shown, you use
-            <c>#setCandidatesViewShown(boolean)</c>.  Note that because the candidate
+            <see cref="M:Android.InputMethodServices.InputMethodService.SetCandidatesViewShown(System.Boolean)" />.  Note that because the candidate
             view tends to be shown and hidden a lot, it does not impact the application
             UI in the same way as the soft input view: it will never cause application
             windows to resize, only cause them to be panned if needed for the user to
@@ -126,17 +126,17 @@
             not need to change.  The editor is placed at the top of the IME, above the
             input and candidates views.</para>
       <para>Similar to the input view, you control whether the IME is running in
-            fullscreen mode by implementing <c>#onEvaluateFullscreenMode()</c>
+            fullscreen mode by implementing <see cref="M:Android.InputMethodServices.InputMethodService.OnEvaluateFullscreenMode" />
             to return true or false based on
             whether it should be fullscreen in the current environment.  If any of your
             state has changed that may impact this, call
-            <c>#updateFullscreenMode()</c> to have it re-evaluated.  The default
+            <see cref="M:Android.InputMethodServices.InputMethodService.UpdateFullscreenMode" /> to have it re-evaluated.  The default
             implementation selects fullscreen mode when the screen is in a landscape
             orientation, which is appropriate behavior for most input methods that have
             a significant input area.</para>
       <para>When in fullscreen mode, you have some special requirements because the
             user can not see the application UI.  In particular, you should implement
-            <c>#onDisplayCompletions(CompletionInfo[])</c> to show completions
+            <see cref="M:Android.InputMethodServices.InputMethodService.OnDisplayCompletions(Android.Views.InputMethods.CompletionInfo[])" /> to show completions
             generated by your application, typically in your candidates view like you
             would normally show candidates.
             
@@ -145,12 +145,12 @@
       <para>The key part of an IME is of course generating text for the application.
             This is done through calls to the
             <c>android.view.inputmethod.InputConnection</c> interface to the
-            application, which can be retrieved from <c>#getCurrentInputConnection()</c>.
+            application, which can be retrieved from <see cref="P:Android.InputMethodServices.InputMethodService.CurrentInputConnection" />.
             This interface allows you to generate raw key events or, if the target
             supports it, directly edit in strings of candidates and committed text.</para>
       <para>Information about what the target is expected and supports can be found
             through the <c>android.view.inputmethod.EditorInfo</c> class, which is
-            retrieved with <c>#getCurrentInputEditorInfo()</c> method.  The most
+            retrieved with <see cref="P:Android.InputMethodServices.InputMethodService.CurrentInputEditorInfo" /> method.  The most
             important part of this is <c>android.view.inputmethod.EditorInfo#inputType
             EditorInfo.inputType</c>; in particular, if this is
             <c>android.view.inputmethod.EditorInfo#TYPE_NULL EditorInfo.TYPE_NULL</c>,
@@ -159,7 +159,7 @@
             values here, to for example detect password mode, auto complete text views,
             phone number entry, etc.</para>
       <para>When the user switches between input targets, you will receive calls to
-            <c>#onFinishInput()</c> and <c>#onStartInput(EditorInfo, boolean)</c>.
+            <see cref="M:Android.InputMethodServices.InputMethodService.OnFinishInput" /> and <see cref="M:Android.InputMethodServices.InputMethodService.OnStartInput(Android.Views.InputMethods.EditorInfo,System.Boolean)" />.
             You can use these to reset and initialize your input state for the current
             target.  For example, you will often want to clear any input state, and
             update a soft keyboard to be appropriate for the new inputType.</para>
@@ -293,7 +293,7 @@
           <para>Returns the visibility mode (either <c>View#INVISIBLE View.INVISIBLE</c>
             or <c>View#GONE View.GONE</c>) of the candidates view when it is not
             shown.  The default implementation returns GONE when
-            <c>#isExtractViewShown</c> returns true,
+            <see cref="P:Android.InputMethodServices.InputMethodService.ExtractViewShown" /> returns true,
             otherwise INVISIBLE.  Be careful if you change this to return GONE in
             other situations -- if showing or hiding the candidates view causes
             your window to resize, this can cause temporary drawing artifacts as
@@ -480,7 +480,7 @@
                     does not need to change the behavior based on the it</returns>
         <remarks>
           <para>You can call this to try to enable accelerated drawing for your IME. This must be set before
-            <c>#onCreate()</c>, so you will typically call it in your constructor.  It is not always
+            <see cref="M:Android.App.Service.OnCreate" />, so you will typically call it in your constructor.  It is not always
             possible to use hardware accelerated drawing in an IME (for example on low-end devices that
             do not have the resources to support this), so the call <c>true</c> if it succeeds otherwise
             <c>false</c> if you will need to draw in software.  You must be able to handle either case.</para>
@@ -530,12 +530,12 @@
         <value>In the base implementation, true when fullscreen mode is active and the extract view is not hidden; otherwise, false.</value>
         <remarks>
           <para>Return whether the fullscreen extract view is shown.  This will only
-            return true if <c>#isFullscreenMode()</c> returns true, and in that
+            return true if <see cref="P:Android.InputMethodServices.InputMethodService.IsFullscreenMode" /> returns true, and in that
             case its value depends on the last call to
             <c>#setExtractViewShown(boolean)</c>.  This effectively lets you
             determine if the application window is entirely covered (when this
             returns true) or if some part of it may be shown (if this returns
-            false, though if <c>#isFullscreenMode()</c> returns true in that case
+            false, though if <see cref="P:Android.InputMethodServices.InputMethodService.IsFullscreenMode" /> returns true in that case
             then it is probably only a sliver of the application).</para>
           <para>
             <format type="text/html">
@@ -654,7 +654,7 @@
             to start the next stylus stroke, if any. By default, system will time-out after few seconds.
             To override default timeout, use <c>#setStylusHandwritingSessionTimeout(Duration)</c>.
             
-            Handwriting session will be finished by framework on next <c>#onFinishInput()</c>.</para>
+            Handwriting session will be finished by framework on next <see cref="M:Android.InputMethodServices.InputMethodService.OnFinishInput" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/inputmethodservice/InputMethodService#finishStylusHandwriting()" title="Reference documentation">Java documentation for <code>android.inputmethodservice.InputMethodService.finishStylusHandwriting()</code>.</a>
@@ -849,12 +849,12 @@
         <ReturnType>System.Int32</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Aimed to return the previous input method's <c>Insets#contentTopInsets</c>, but its actual
+        <summary>Aimed to return the previous input method's <see cref="P:Android.InputMethodServices.InputMethodService.Insets.ContentTopInsets" />, but its actual
             semantics has never been well defined.</summary>
-        <value>on Android <c>android.os.Build.VERSION_CODES#Q</c> and later devices this method
+        <value>on Android <see cref="F:Android.OS.BuildVersionCodes.Q" /> and later devices this method
                     always returns <c>0</c></value>
         <remarks>
-          <para>Aimed to return the previous input method's <c>Insets#contentTopInsets</c>, but its actual
+          <para>Aimed to return the previous input method's <see cref="P:Android.InputMethodServices.InputMethodService.Insets.ContentTopInsets" />, but its actual
             semantics has never been well defined.</para>
           <para>Note that the previous document clearly mentioned that this method could return <c>0</c>
             at any time for whatever reason.  Now this method is just always returning <c>0</c>.</para>
@@ -899,7 +899,7 @@
         <remarks>
           <para>Return whether the input method is <i>currently</i> running in
             fullscreen mode.  This is the mode that was last determined and
-            applied by <c>#updateFullscreenMode()</c>.</para>
+            applied by <see cref="M:Android.InputMethodServices.InputMethodService.UpdateFullscreenMode" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/inputmethodservice/InputMethodService#isFullscreenMode()" title="Reference documentation">Java documentation for <code>android.inputmethodservice.InputMethodService.isFullscreenMode()</code>.</a>
@@ -1164,10 +1164,10 @@
         <summary>Called when a new client has bound to the input method.</summary>
         <remarks>
           <para>Called when a new client has bound to the input method.  This
-            may be followed by a series of <c>#onStartInput(EditorInfo, boolean)</c>
-            and <c>#onFinishInput()</c> calls as the user navigates through its
-            UI.  Upon this call you know that <c>#getCurrentInputBinding</c>
-            and <c>#getCurrentInputConnection</c> return valid objects.</para>
+            may be followed by a series of <see cref="M:Android.InputMethodServices.InputMethodService.OnStartInput(Android.Views.InputMethods.EditorInfo,System.Boolean)" />
+            and <see cref="M:Android.InputMethodServices.InputMethodService.OnFinishInput" /> calls as the user navigates through its
+            UI.  Upon this call you know that <see cref="P:Android.InputMethodServices.InputMethodService.CurrentInputBinding" />
+            and <see cref="P:Android.InputMethodServices.InputMethodService.CurrentInputConnection" /> return valid objects.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/inputmethodservice/InputMethodService#onBindInput()" title="Reference documentation">Java documentation for <code>android.inputmethodservice.InputMethodService.onBindInput()</code>.</a>
@@ -1303,9 +1303,9 @@
             be called once, when the candidates are first displayed.  You can return
             null to have no candidates view; the default implementation returns null.</para>
           <para>To control when the candidates view is displayed, use
-            <c>#setCandidatesViewShown(boolean)</c>.
+            <see cref="M:Android.InputMethodServices.InputMethodService.SetCandidatesViewShown(System.Boolean)" />.
             To change the candidates view after the first one is created by this
-            function, use <c>#setCandidatesView(View)</c>.</para>
+            function, use <see cref="M:Android.InputMethodServices.InputMethodService.SetCandidatesView(Android.Views.View)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/inputmethodservice/InputMethodService#onCreateCandidatesView()" title="Reference documentation">Java documentation for <code>android.inputmethodservice.InputMethodService.onCreateCandidatesView()</code>.</a>
@@ -1409,7 +1409,7 @@
           <para>The Autofill Framework will first request the IME to create and send an
             <c>InlineSuggestionsRequest</c> back. Once Autofill Framework receives a valid request and
             also receives valid inline suggestions, they will be returned via
-            <c>#onInlineSuggestionsResponse(InlineSuggestionsResponse)</c>.</para>
+            <see cref="M:Android.InputMethodServices.InputMethodService.OnInlineSuggestionsResponse(Android.Views.InputMethods.InlineSuggestionsResponse)" />.</para>
           <para>IME Lifecycle - The request will wait to be created after inputStarted</para>
           <para>If the IME wants to support displaying inline suggestions, they must set
             supportsInlineSuggestions in its XML and implement this method to return a valid
@@ -1541,9 +1541,9 @@
             first displayed.  You can return null to have no input area; the default
             implementation returns null.</para>
           <para>To control when the input view is displayed, implement
-            <c>#onEvaluateInputViewShown()</c>.
+            <see cref="M:Android.InputMethodServices.InputMethodService.OnEvaluateInputViewShown" />.
             To change the input view after the first one is created by this
-            function, use <c>#setInputView(View)</c>.</para>
+            function, use <see cref="M:Android.InputMethodServices.InputMethodService.SetInputView(Android.Views.View)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/inputmethodservice/InputMethodService#onCreateInputView()" title="Reference documentation">Java documentation for <code>android.inputmethodservice.InputMethodService.onCreateInputView()</code>.</a>
@@ -1634,7 +1634,7 @@
           <para>Normally, the system provides a button for switching to a different IME when that is appropriate. Under certain circumstances, namely when the IME successfully asks to hide the system-provided navigation bar (with getWindowInsetsController().hide(captionBar())), providing this button is delegated to the IME through this callback.</para>
           <para>This does not depend on the current visibility of the IME. It could be called with true while the IME is hidden, in which case the IME should prepare to show the button as soon as the IME itself is shown.</para>
           <para>This is only called when the requested visibility changes. The default value is false and as such, this will not be called initially if the resulting value is false.</para>
-          <para>This can be called at any time after onCreate(), even if the IME is not currently visible. However, this is not guaranteed to be called before the IME is shown, as it may depend on the IME requesting to hide the system-provided navigation bar. If the request is sent during the showing flow (e.g. during onStartInputView(EditorInfo, boolean)), this will be called shortly after onWindowShown(), but before the first IME frame is drawn.</para>
+          <para>This can be called at any time after <see cref="M:Android.App.Service.OnCreate" />, even if the IME is not currently visible. However, this is not guaranteed to be called before the IME is shown, as it may depend on the IME requesting to hide the system-provided navigation bar. If the request is sent during the showing flow (e.g. during <see cref="M:Android.InputMethodServices.InputMethodService.OnStartInputView(Android.Views.InputMethods.EditorInfo,System.Boolean)" />), this will be called shortly after <see cref="M:Android.InputMethodServices.InputMethodService.OnWindowShown" />, but before the first IME frame is drawn.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/inputmethodservice/InputMethodService#onCustomImeSwitcherButtonRequestedVisible(boolean)" title="Reference documentation">Android reference for <code>android.inputmethodservice.InputMethodService.onCustomImeSwitcherButtonRequestedVisible</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1722,7 +1722,7 @@
           <para>Override this to control when the input method should run in
             fullscreen mode.  The default implementation runs in fullsceen only
             when the screen is in landscape mode.  If you change what
-            this returns, you will need to call <c>#updateFullscreenMode()</c>
+            this returns, you will need to call <see cref="M:Android.InputMethodServices.InputMethodService.UpdateFullscreenMode" />
             yourself whenever the returned value may have changed to have it
             re-evaluated and applied.</para>
           <para>
@@ -1766,7 +1766,7 @@
           <para>Override this to control when the soft input area should be shown to the user.  The default
             implementation returns <c>false</c> when there is no hard keyboard or the keyboard is hidden
             unless the user shows an intention to use software keyboard.  If you change what this
-            returns, you will need to call <c>#updateInputViewShown()</c> yourself whenever the returned
+            returns, you will need to call <see cref="M:Android.InputMethodServices.InputMethodService.UpdateInputViewShown" /> yourself whenever the returned
             value may have changed to have it re-evaluated and applied.</para>
           <para>When you override this method, it is recommended to call
             <c>super.onEvaluateInputViewShown()</c> and return <c>true</c> when <c>true</c> is
@@ -2000,7 +2000,7 @@
           <para>This is called when the user has selected a context menu item from the
             extracted text view, when running in fullscreen mode.  The default
             implementation sends this action to the current InputConnection's
-            <c>InputConnection#performContextMenuAction(int)</c>, for it
+            <see cref="M:Android.Views.InputMethods.IInputConnection.PerformContextMenuAction(System.Int32)" />, for it
             to be processed in underlying "real" editor.  Re-implement this to
             provide whatever behavior you want.</para>
           <para>
@@ -2040,7 +2040,7 @@
         <Parameter Name="finishingInput" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="finishingInput">If true, <c>#onFinishInput</c> will be
+        <param name="finishingInput">If true, <see cref="M:Android.InputMethodServices.InputMethodService.OnFinishInput" /> will be
             called immediately after.</param>
         <summary>Called when the candidates view is being hidden from the user.</summary>
         <remarks>
@@ -2091,7 +2091,7 @@
         <remarks>
           <para>Called to inform the input method that text input has finished in
             the last editor.  At this point there may be a call to
-            <c>#onStartInput(EditorInfo, boolean)</c> to perform input in a
+            <see cref="M:Android.InputMethodServices.InputMethodService.OnStartInput(Android.Views.InputMethods.EditorInfo,System.Boolean)" /> to perform input in a
             new editor, or the input method may be left idle.  This method is
             <i>not</i> called when input restarts in the same editor.</para>
           <para>The default
@@ -2135,7 +2135,7 @@
         <Parameter Name="finishingInput" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="finishingInput">If true, <c>#onFinishInput</c> will be
+        <param name="finishingInput">If true, <see cref="M:Android.InputMethodServices.InputMethodService.OnFinishInput" /> will be
             called immediately after.</param>
         <summary>Called when the input view is being hidden from the user.</summary>
         <remarks>
@@ -2186,10 +2186,10 @@
       <Parameters />
       <Docs>
         <summary>Called when the current stylus handwriting session was finished (either by the system or
-            via <c>#finishStylusHandwriting()</c>.</summary>
+            via <see cref="M:Android.InputMethodServices.InputMethodService.FinishStylusHandwriting" />.</summary>
         <remarks>
           <para>Called when the current stylus handwriting session was finished (either by the system or
-            via <c>#finishStylusHandwriting()</c>.
+            via <see cref="M:Android.InputMethodServices.InputMethodService.FinishStylusHandwriting" />.
             
             When this is called, the ink window has been made invisible, and the IME no longer
             intercepts handwriting-related <c>MotionEvent</c>s.</para>
@@ -2341,16 +2341,16 @@
                     had not seen the event at all.</returns>
         <remarks>
           <para>Called back when a <c>KeyEvent</c> is forwarded from the target application.</para>
-          <para>The default implementation intercepts <c>KeyEvent#KEYCODE_BACK</c> if the IME is
+          <para>The default implementation intercepts <see cref="F:Android.Views.Keycode.Back" /> if the IME is
             currently shown , to possibly hide it when the key goes up (if not canceled or long pressed).
             In addition, in fullscreen mode only, it will consume DPAD movement events to move the cursor
             in the extracted text view, not allowing them to perform navigation in the underlying
             application.</para>
           <para>The default implementation does not take flags specified to
-            <c>#setBackDisposition(int)</c> into account, even on API version
-            <c>android.os.Build.VERSION_CODES#P</c> and later devices.  IME developers are responsible
-            for making sure that their special handling for <c>KeyEvent#KEYCODE_BACK</c> are consistent
-            with the flag they specified to <c>#setBackDisposition(int)</c>.</para>
+            <see cref="P:Android.InputMethodServices.InputMethodService.BackDisposition" /> into account, even on API version
+            <see cref="F:Android.OS.BuildVersionCodes.P" /> and later devices.  IME developers are responsible
+            for making sure that their special handling for <see cref="F:Android.Views.Keycode.Back" /> are consistent
+            with the flag they specified to <see cref="P:Android.InputMethodServices.InputMethodService.BackDisposition" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/inputmethodservice/InputMethodService#onKeyDown(int,%20android.view.KeyEvent)" title="Reference documentation">Java documentation for <code>android.inputmethodservice.InputMethodService.onKeyDown(int, android.view.KeyEvent)</code>.</a>
@@ -2571,10 +2571,10 @@
         <summary>Called to prepare stylus handwriting.</summary>
         <remarks>
           <para>Called to prepare stylus handwriting.
-            The system calls this before the <c>#onStartStylusHandwriting</c> request.</para>
+            The system calls this before the <see cref="M:Android.InputMethodServices.InputMethodService.OnStartStylusHandwriting" /> request.</para>
           <para>Note: The system tries to call this as early as possible, when it detects that
             handwriting stylus input is imminent. However, that a subsequent call to
-            <c>#onStartStylusHandwriting</c> actually happens is not guaranteed.</para>
+            <see cref="M:Android.InputMethodServices.InputMethodService.OnStartStylusHandwriting" /> actually happens is not guaranteed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/inputmethodservice/InputMethodService#onPrepareStylusHandwriting()" title="Reference documentation">Java documentation for <code>android.inputmethodservice.InputMethodService.onPrepareStylusHandwriting()</code>.</a>
@@ -2630,7 +2630,7 @@
             This is called due to a corresponding call to your
             <c>InputMethod#showSoftInput InputMethod.showSoftInput()</c>
             method.  The default implementation uses
-            <c>#onEvaluateInputViewShown()</c>, <c>#onEvaluateFullscreenMode()</c>,
+            <see cref="M:Android.InputMethodServices.InputMethodService.OnEvaluateInputViewShown" />, <see cref="M:Android.InputMethodServices.InputMethodService.OnEvaluateFullscreenMode" />,
             and the current configuration to decide whether the input view should
             be shown at this point.</para>
           <para>
@@ -2679,13 +2679,13 @@
         <remarks>
           <para>Called when only the candidates view has been shown for showing
             processing as the user enters text through a hard keyboard.
-            This will always be called after <c>#onStartInput</c>,
+            This will always be called after <see cref="M:Android.InputMethodServices.InputMethodService.OnStartInput(Android.Views.InputMethods.EditorInfo,System.Boolean)" />,
             allowing you to do your general setup there and just view-specific
-            setup here.  You are guaranteed that <c>#onCreateCandidatesView()</c>
+            setup here.  You are guaranteed that <see cref="M:Android.InputMethodServices.InputMethodService.OnCreateCandidatesView" />
             will have been called some time before this function is called.</para>
           <para>Note that this will <i>not</i> be called when the input method
             is running in full editing mode, and thus receiving
-            <c>#onStartInputView</c> to initiate that operation.  This is only
+            <see cref="M:Android.InputMethodServices.InputMethodService.OnStartInputView(Android.Views.InputMethods.EditorInfo,System.Boolean)" /> to initiate that operation.  This is only
             for the case when candidates are being shown while the input method
             editor is hidden but wants to show its candidates UI as text is
             entered through some other mechanism.</para>
@@ -2733,12 +2733,12 @@
       <Docs>
         <param name="inputType">The input type supplied to the callback; the base request path passes the text class.</param>
         <param name="cursorAnchorInfo">Optional cursor-anchor information forwarded from the handwriting request.</param>
-        <summary>Called when an app requests to start a connectionless stylus handwriting session using one of InputMethodManager.startConnectionlessStylusHandwriting(View,CursorAnchorInfo,Executor,ConnectionlessHandwritingCallback), InputMethodManager.startConnectionlessStylusHandwritingForDelegation(View,CursorAnchorInfo,Executor,ConnectionlessHandwritingCallback), or InputMethodManager.startConnectionlessStylusHandwritingForDelegation(View,CursorAnchorInfo,String,Executor,ConnectionlessHandwritingCallback).</summary>
+        <summary>Called when an app requests to start a connectionless stylus handwriting session using one of <see cref="M:Android.Views.InputMethods.InputMethodManager.StartConnectionlessStylusHandwriting(Android.Views.View,Android.Views.InputMethods.CursorAnchorInfo,Java.Util.Concurrent.IExecutor,Android.Views.InputMethods.IConnectionlessHandwritingCallback)" />, <see cref="M:Android.Views.InputMethods.InputMethodManager.StartConnectionlessStylusHandwritingForDelegation(Android.Views.View,Android.Views.InputMethods.CursorAnchorInfo,Java.Util.Concurrent.IExecutor,Android.Views.InputMethods.IConnectionlessHandwritingCallback)" />, or <see cref="M:Android.Views.InputMethods.InputMethodManager.StartConnectionlessStylusHandwritingForDelegation(Android.Views.View,Android.Views.InputMethods.CursorAnchorInfo,System.String,Java.Util.Concurrent.IExecutor,Android.Views.InputMethods.IConnectionlessHandwritingCallback)" />.</summary>
         <returns>true to signal that the service is ready for the request; otherwise, false. The base implementation returns false.</returns>
         <remarks>
-          <para>Called when an app requests to start a connectionless stylus handwriting session using one of InputMethodManager.startConnectionlessStylusHandwriting(View,CursorAnchorInfo,Executor,ConnectionlessHandwritingCallback), InputMethodManager.startConnectionlessStylusHandwritingForDelegation(View,CursorAnchorInfo,Executor,ConnectionlessHandwritingCallback), or InputMethodManager.startConnectionlessStylusHandwritingForDelegation(View,CursorAnchorInfo,String,Executor,ConnectionlessHandwritingCallback).</para>
-          <para>A connectionless stylus handwriting session differs from a regular session in that an input connection is not used to communicate with a text editor. Instead, the recognised text is delivered when the IME finishes the connectionless session using finishConnectionlessStylusHandwriting(CharSequence).</para>
-          <para>If the IME can start the connectionless handwriting session, it should return true, ensure its inking views are attached to the getStylusHandwritingWindow(), and handle stylus input received from onStylusHandwritingMotionEvent(MotionEvent) on the getStylusHandwritingWindow().</para>
+          <para>Called when an app requests to start a connectionless stylus handwriting session using one of <see cref="M:Android.Views.InputMethods.InputMethodManager.StartConnectionlessStylusHandwriting(Android.Views.View,Android.Views.InputMethods.CursorAnchorInfo,Java.Util.Concurrent.IExecutor,Android.Views.InputMethods.IConnectionlessHandwritingCallback)" />, <see cref="M:Android.Views.InputMethods.InputMethodManager.StartConnectionlessStylusHandwritingForDelegation(Android.Views.View,Android.Views.InputMethods.CursorAnchorInfo,Java.Util.Concurrent.IExecutor,Android.Views.InputMethods.IConnectionlessHandwritingCallback)" />, or <see cref="M:Android.Views.InputMethods.InputMethodManager.StartConnectionlessStylusHandwritingForDelegation(Android.Views.View,Android.Views.InputMethods.CursorAnchorInfo,System.String,Java.Util.Concurrent.IExecutor,Android.Views.InputMethods.IConnectionlessHandwritingCallback)" />.</para>
+          <para>A connectionless stylus handwriting session differs from a regular session in that an input connection is not used to communicate with a text editor. Instead, the recognised text is delivered when the IME finishes the connectionless session using <see cref="M:Android.InputMethodServices.InputMethodService.FinishConnectionlessStylusHandwriting(Java.Lang.ICharSequence)" />.</para>
+          <para>If the IME can start the connectionless handwriting session, it should return true, ensure its inking views are attached to the <see cref="P:Android.InputMethodServices.InputMethodService.StylusHandwritingWindow" />, and handle stylus input received from <see cref="M:Android.InputMethodServices.InputMethodService.OnStylusHandwritingMotionEvent(Android.Views.MotionEvent)" /> on the <see cref="P:Android.InputMethodServices.InputMethodService.StylusHandwritingWindow" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/inputmethodservice/InputMethodService#onStartConnectionlessStylusHandwriting(int,%20android.view.inputmethod.CursorAnchorInfo)" title="Reference documentation">Android reference for <code>android.inputmethodservice.InputMethodService.onStartConnectionlessStylusHandwriting</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -2825,9 +2825,9 @@
             a new editor.</summary>
         <remarks>
           <para>Called when the input view is being shown and input has started on
-            a new editor.  This will always be called after <c>#onStartInput</c>,
+            a new editor.  This will always be called after <see cref="M:Android.InputMethodServices.InputMethodService.OnStartInput(Android.Views.InputMethods.EditorInfo,System.Boolean)" />,
             allowing you to do your general setup there and just view-specific
-            setup here.  You are guaranteed that <c>#onCreateInputView()</c> will
+            setup here.  You are guaranteed that <see cref="M:Android.InputMethodServices.InputMethodService.OnCreateInputView" /> will
             have been called some time before this function is called.</para>
           <para>
             <format type="text/html">
@@ -2869,21 +2869,21 @@
       <Parameters />
       <Docs>
         <summary>Called when an app requests stylus handwriting
-            <c>InputMethodManager#startStylusHandwriting(View)</c>.</summary>
+            <see cref="M:Android.Views.InputMethods.InputMethodManager.StartStylusHandwriting(Android.Views.View)" />.</summary>
         <returns>
           <c>true</c> if IME can honor the request, <c>false</c> if IME cannot at this time.</returns>
         <remarks>
           <para>Called when an app requests stylus handwriting
-            <c>InputMethodManager#startStylusHandwriting(View)</c>.
+            <see cref="M:Android.Views.InputMethods.InputMethodManager.StartStylusHandwriting(Android.Views.View)" />.
             
-            This will always be preceded by <c>#onStartInput(EditorInfo, boolean)</c> for the
+            This will always be preceded by <see cref="M:Android.InputMethodServices.InputMethodService.OnStartInput(Android.Views.InputMethods.EditorInfo,System.Boolean)" /> for the
             <c>EditorInfo</c> and <c>InputConnection</c> for which stylus handwriting is being
             requested.
             
             If the IME supports handwriting for the current input, it should return <c>true</c>,
-            ensure its inking views are attached to the <c>#getStylusHandwritingWindow()</c>, and handle
-            stylus input received from <c>#onStylusHandwritingMotionEvent(MotionEvent)</c> on the
-            <c>#getStylusHandwritingWindow()</c> via <c>#getCurrentInputConnection()</c>.</para>
+            ensure its inking views are attached to the <see cref="P:Android.InputMethodServices.InputMethodService.StylusHandwritingWindow" />, and handle
+            stylus input received from <see cref="M:Android.InputMethodServices.InputMethodService.OnStylusHandwritingMotionEvent(Android.Views.MotionEvent)" /> on the
+            <see cref="P:Android.InputMethodServices.InputMethodService.StylusHandwritingWindow" /> via <see cref="P:Android.InputMethodServices.InputMethodService.CurrentInputConnection" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/inputmethodservice/InputMethodService#onStartStylusHandwriting()" title="Reference documentation">Java documentation for <code>android.inputmethodservice.InputMethodService.onStartStylusHandwriting()</code>.</a>
@@ -2930,13 +2930,13 @@
       <Docs>
         <param name="motionEvent">
           <c>MotionEvent</c> from stylus.</param>
-        <summary>Called after <c>#onStartStylusHandwriting()</c> returns <c>true</c> for every Stylus
+        <summary>Called after <see cref="M:Android.InputMethodServices.InputMethodService.OnStartStylusHandwriting" /> returns <c>true</c> for every Stylus
             <c>MotionEvent</c>.</summary>
         <remarks>
-          <para>Called after <c>#onStartStylusHandwriting()</c> returns <c>true</c> for every Stylus
+          <para>Called after <see cref="M:Android.InputMethodServices.InputMethodService.OnStartStylusHandwriting" /> returns <c>true</c> for every Stylus
             <c>MotionEvent</c>.
             By default, this method forwards all <c>MotionEvent</c>s to the
-            <c>#getStylusHandwritingWindow()</c> once its visible, however IME can override it to
+            <see cref="P:Android.InputMethodServices.InputMethodService.StylusHandwritingWindow" /> once its visible, however IME can override it to
             receive them sooner.</para>
           <para>
             <format type="text/html">
@@ -2976,8 +2976,8 @@
             with the input method.</summary>
         <remarks>
           <para>Called when the previous bound client is no longer associated
-            with the input method.  After returning <c>#getCurrentInputBinding</c>
-            and <c>#getCurrentInputConnection</c> will no longer return
+            with the input method.  After returning <see cref="P:Android.InputMethodServices.InputMethodService.CurrentInputBinding" />
+            and <see cref="P:Android.InputMethodServices.InputMethodService.CurrentInputConnection" /> will no longer return
             valid objects.</para>
           <para>
             <format type="text/html">
@@ -3027,7 +3027,7 @@
           <para>Called when the application has reported a new location of its text
             cursor.  This is only called if explicitly requested by the input method.
             The default implementation does nothing.</para>
-          <para>This member is deprecated. Use <c>#onUpdateCursorAnchorInfo(CursorAnchorInfo)</c> instead.</para>
+          <para>This member is deprecated. Use <see cref="M:Android.InputMethodServices.InputMethodService.OnUpdateCursorAnchorInfo(Android.Views.InputMethods.CursorAnchorInfo)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/inputmethodservice/InputMethodService#onUpdateCursor(android.graphics.Rect)" title="Reference documentation">Java documentation for <code>android.inputmethodservice.InputMethodService.onUpdateCursor(android.graphics.Rect)</code>.</a>
@@ -3120,16 +3120,16 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="toolType">what <c>MotionEvent#getToolType(int)</c> was used to click on editor.</param>
+        <param name="toolType">what <see cref="M:Android.Views.MotionEvent.GetToolType(System.Int32)" /> was used to click on editor.</param>
         <summary>Called when the user tapped or clicked an <c>android.widget.Editor</c>.</summary>
         <remarks>
           <para>Called when the user tapped or clicked an <c>android.widget.Editor</c>.
             This can be useful when IME makes a decision of showing Virtual keyboard based on what
-            <c>MotionEvent#getToolType(int)</c> was used to click the editor.
-            e.g. when toolType is <c>MotionEvent#TOOL_TYPE_STYLUS</c>, IME may choose to show a
+            <see cref="M:Android.Views.MotionEvent.GetToolType(System.Int32)" /> was used to click the editor.
+            e.g. when toolType is <see cref="F:Android.Views.MotionEventToolType.Stylus" />, IME may choose to show a
             companion widget instead of normal virtual keyboard.</para>
-          <para>This method is called after <c>#onStartInput(EditorInfo, boolean)</c> and before
-            <c>#onStartInputView(EditorInfo, boolean)</c> when editor was clicked with a known tool
+          <para>This method is called after <see cref="M:Android.InputMethodServices.InputMethodService.OnStartInput(Android.Views.InputMethods.EditorInfo,System.Boolean)" /> and before
+            <see cref="M:Android.InputMethodServices.InputMethodService.OnStartInputView(Android.Views.InputMethods.EditorInfo,System.Boolean)" /> when editor was clicked with a known tool
             type.</para>
           <para>Default implementation does nothing.</para>
           <para>
@@ -3228,8 +3228,8 @@
           <para>The standard implementation turns on or off its accessory area
             depending on whether there is an action button, and hides or shows
             the entire extract area depending on whether it makes sense for the
-            current editor.  In particular, a <c>InputType#TYPE_NULL</c> or 
-            <c>InputType#TYPE_TEXT_VARIATION_FILTER</c> input type will turn off the
+            current editor.  In particular, a <see cref="F:Android.Text.InputTypes.Null" /> or
+            <see cref="F:Android.Text.InputTypes.TextVariationFilter" /> input type will turn off the
             extract area since there is no text to be shown.</para>
           <para>
             <format type="text/html">
@@ -3277,8 +3277,8 @@
             to determine whether the extracting (extract text and candidates) portion
             of the UI should be shown.  The standard implementation hides or shows
             the extract area depending on whether it makes sense for the
-            current editor.  In particular, a <c>InputType#TYPE_NULL</c>
-            input type or <c>EditorInfo#IME_FLAG_NO_EXTRACT_UI</c> flag will
+            current editor.  In particular, a <see cref="F:Android.Text.InputTypes.Null" />
+            input type or <see cref="F:Android.Views.InputMethods.ImeFlags.NoExtractUi" /> flag will
             turn off the extract area since there is no text to be shown.</para>
           <para>
             <format type="text/html">
@@ -3389,9 +3389,9 @@
                         "Canvas", which can host its own UI hierarchy and sub focus state.
                         <c>android.webkit.WebView</c> is a good example. Application / IME developers
                         should not rely on this method. If your goal is just being notified when an
-                        on-going input is interrupted, simply monitor <c>#onFinishInput()</c>.
-                        If your goal is to know what <c>MotionEvent#getToolType(int)</c> clicked on
-                        editor, use <c>#onUpdateEditorToolType(int)</c> instead.</para>
+                        on-going input is interrupted, simply monitor <see cref="M:Android.InputMethodServices.InputMethodService.OnFinishInput" />.
+                        If your goal is to know what <see cref="M:Android.Views.MotionEvent.GetToolType(System.Int32)" /> clicked on
+                        editor, use <see cref="M:Android.InputMethodServices.InputMethodService.OnUpdateEditorToolType(Android.Views.MotionEventToolType)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/inputmethodservice/InputMethodService#onViewClicked(boolean)" title="Reference documentation">Java documentation for <code>android.inputmethodservice.InputMethodService.onViewClicked(boolean)</code>.</a>
@@ -3688,7 +3688,7 @@
             <c>KeyEvent#FLAG_KEEP_TOUCH_MODE KeyEvent.FLAG_KEEP_TOUCH_MODE</c>, so
             that they don't impact the current touch mode of the UI.</para>
           <para>Note that it's discouraged to send such key events in normal operation;
-            this is mainly for use with <c>android.text.InputType#TYPE_NULL</c> type
+            this is mainly for use with <see cref="F:Android.Text.InputTypes.Null" /> type
             text fields, or for non-rich input methods. A reasonably capable software
             input method should use the
             <c>android.view.inputmethod.InputConnection#commitText</c> family of methods
@@ -3785,7 +3785,7 @@
         <remarks>
           <para>Replaces the current candidates view with a new one.  You only need to
             call this when dynamically changing the view; normally, you should
-            implement <c>#onCreateCandidatesView()</c> and create your view when
+            implement <see cref="M:Android.InputMethodServices.InputMethodService.OnCreateCandidatesView" /> and create your view when
             first needed by the input method.</para>
           <para>
             <format type="text/html">
@@ -3902,7 +3902,7 @@
         <remarks>
           <para>Replaces the current input view with a new one.  You only need to
             call this when dynamically changing the view; normally, you should
-            implement <c>#onCreateInputView()</c> and create your view when
+            implement <see cref="M:Android.InputMethodServices.InputMethodService.OnCreateInputView" /> and create your view when
             first needed by the input method.</para>
           <para>
             <format type="text/html">
@@ -3952,9 +3952,9 @@
         <param name="handwritingRegion">new stylus handwritable Region that can accept stylus touch. This value cannot be null.</param>
         <summary>Sets a new stylus handwriting region as user continues to write on an editor on screen.</summary>
         <remarks>
-          <para>Sets a new stylus handwriting region as user continues to write on an editor on screen. Stylus strokes that are started within the touchableRegion are treated as continuation of handwriting and all the events outside are passed-through to the IME target app, causing stylus handwriting to finish finishStylusHandwriting(). By default, the entire screen area is handwritable and touchableRegion resets after each handwriting session.</para>
+          <para>Sets a new stylus handwriting region as user continues to write on an editor on screen. Stylus strokes that are started within the touchableRegion are treated as continuation of handwriting and all the events outside are passed-through to the IME target app, causing stylus handwriting to finish <see cref="M:Android.InputMethodServices.InputMethodService.FinishStylusHandwriting" />. By default, the entire screen area is handwritable and touchableRegion resets after each handwriting session.</para>
           <para>For example, the IME can use this API to dynamically expand the stylus handwriting region on every stylus stroke as user continues to write on an editor. The region should grow around the last stroke so that a UI element below the IME window is still interactable when it is spaced sufficiently away (~2 character dimensions) from last stroke.</para>
-          <para>Note: Setting handwriting touchable region is supported on IMEs that support stylus handwriting InputMethodInfo.supportsStylusHandwriting().</para>
+          <para>Note: Setting handwriting touchable region is supported on IMEs that support stylus handwriting <see cref="M:Android.Views.InputMethods.InputMethodInfo.SupportsStylusHandwriting" />.</para>
           <para>Note: If the IME decides to use this API, it should be updating the desired region accordingly, on configuration changes, such as changes of screen bounds, density.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/inputmethodservice/InputMethodService#setStylusHandwritingRegion(android.graphics.Region)" title="Reference documentation">Android reference for <code>android.inputmethodservice.InputMethodService.setStylusHandwritingRegion</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -3992,7 +3992,7 @@
           <para>Returns true if the current IME needs to offer the users ways to switch to a next input
             method (e.g. a globe key.).
             When an IME sets supportsSwitchingToNextInputMethod and this method returns true,
-            the IME has to offer ways to to invoke <c>#switchToNextInputMethod</c> accordingly.</para>
+            the IME has to offer ways to to invoke <see cref="M:Android.InputMethodServices.InputMethodService.SwitchToNextInputMethod(System.Boolean)" /> accordingly.</para>
           <para>Note that the system determines the most appropriate next input method
             and subtype in order to provide the consistent user experience in switching
             between IMEs and subtypes.</para>
@@ -4104,11 +4104,11 @@
       </ReturnValue>
       <Docs>
         <summary>Returns the maximum stylus handwriting session idle-timeout for use with
-            <c>#setStylusHandwritingSessionTimeout(Duration)</c>.</summary>
+            <see cref="P:Android.InputMethodServices.InputMethodService.StylusHandwritingSessionTimeout" />.</summary>
         <value>The upper limit used when setting a handwriting session's idle timeout.</value>
         <remarks>
           <para>Returns the maximum stylus handwriting session idle-timeout for use with
-            <c>#setStylusHandwritingSessionTimeout(Duration)</c>.</para>
+            <see cref="P:Android.InputMethodServices.InputMethodService.StylusHandwritingSessionTimeout" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/inputmethodservice/InputMethodService#getStylusHandwritingIdleTimeoutMax()" title="Reference documentation">Java documentation for <code>android.inputmethodservice.InputMethodService.getStylusHandwritingIdleTimeoutMax()</code>.</a>
@@ -4167,13 +4167,13 @@
       </ReturnValue>
       <Docs>
         <summary>Returns the duration after which an ongoing stylus handwriting session that hasn't received
-            new <c>MotionEvent</c>s will time out and <c>#finishStylusHandwriting()</c> will be called. -or- Sets the duration after which an ongoing stylus handwriting session that hasn't received new
-            <c>MotionEvent</c>s will time out and <c>#finishStylusHandwriting()</c> will be called.</summary>
+            new <c>MotionEvent</c>s will time out and <see cref="M:Android.InputMethodServices.InputMethodService.FinishStylusHandwriting" /> will be called. -or- Sets the duration after which an ongoing stylus handwriting session that hasn't received new
+            <c>MotionEvent</c>s will time out and <see cref="M:Android.InputMethodServices.InputMethodService.FinishStylusHandwriting" /> will be called.</summary>
         <value>The stored idle timeout, in whole milliseconds; the setter rejects values whose millisecond count is not positive and clamps values above the maximum.</value>
         <remarks>
           <para>Property getter documentation:</para>
           <para>Returns the duration after which an ongoing stylus handwriting session that hasn't received
-            new <c>MotionEvent</c>s will time out and <c>#finishStylusHandwriting()</c> will be called.
+            new <c>MotionEvent</c>s will time out and <see cref="M:Android.InputMethodServices.InputMethodService.FinishStylusHandwriting" /> will be called.
             The current timeout can be changed using
             <c>#setStylusHandwritingSessionTimeout(Duration)</c>.</para>
           <para>
@@ -4183,10 +4183,10 @@
           </para>
           <para>Property setter documentation:</para>
           <para>Sets the duration after which an ongoing stylus handwriting session that hasn't received new
-            <c>MotionEvent</c>s will time out and <c>#finishStylusHandwriting()</c> will be called.
+            <c>MotionEvent</c>s will time out and <see cref="M:Android.InputMethodServices.InputMethodService.FinishStylusHandwriting" /> will be called.
             
             The maximum allowed duration is returned by
-            <c>#getStylusHandwritingIdleTimeoutMax()</c>, larger values will be clamped.
+            <see cref="P:Android.InputMethodServices.InputMethodService.StylusHandwritingIdleTimeoutMax" />, larger values will be clamped.
             
             Note: this value is bound to the <c>InputMethodService</c> instance and resets to the
             default whenever a new instance is constructed.</para>
@@ -4232,12 +4232,12 @@
         <remarks>
           <para>Returns the stylus handwriting inking window.
             IMEs supporting stylus input are expected to attach their inking views to this
-            window (e.g. with <c>Window#setContentView(View)</c> )). Handwriting-related
+            window (e.g. with <see cref="M:Android.Views.Window.SetContentView(Android.Views.View)" /> )). Handwriting-related
             <c>MotionEvent</c>s are dispatched to the attached view hierarchy.
             
             Note: This returns <c>null</c> if IME doesn't support stylus handwriting
-              i.e. if <c>InputMethodInfo#supportsStylusHandwriting()</c> is false.
-              This method should be called after <c>#onStartStylusHandwriting()</c>.</para>
+              i.e. if <see cref="M:Android.Views.InputMethods.InputMethodInfo.SupportsStylusHandwriting" /> is false.
+              This method should be called after <see cref="M:Android.InputMethodServices.InputMethodService.OnStartStylusHandwriting" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/inputmethodservice/InputMethodService#getStylusHandwritingWindow()" title="Reference documentation">Java documentation for <code>android.inputmethodservice.InputMethodService.getStylusHandwritingWindow()</code>.</a>
@@ -4530,9 +4530,9 @@
         <remarks>
           <para>Re-evaluate whether the input method should be running in fullscreen
             mode, and update its UI if this has changed since the last time it
-            was evaluated.  This will call <c>#onEvaluateFullscreenMode()</c> to
+            was evaluated.  This will call <see cref="M:Android.InputMethodServices.InputMethodService.OnEvaluateFullscreenMode" /> to
             determine whether it should currently run in fullscreen mode.  You
-            can use <c>#isFullscreenMode()</c> to determine if the input method
+            can use <see cref="P:Android.InputMethodServices.InputMethodService.IsFullscreenMode" /> to determine if the input method
             is currently running in fullscreen mode.</para>
           <para>
             <format type="text/html">
@@ -4575,9 +4575,9 @@
         <remarks>
           <para>Re-evaluate whether the soft input area should currently be shown, and
             update its UI if this has changed since the last time it
-            was evaluated.  This will call <c>#onEvaluateInputViewShown()</c> to
+            was evaluated.  This will call <see cref="M:Android.InputMethodServices.InputMethodService.OnEvaluateInputViewShown" /> to
             determine whether the input view should currently be shown.  You
-            can use <c>#isInputViewShown()</c> to determine if the input view
+            can use <see cref="P:Android.InputMethodServices.InputMethodService.IsInputViewShown" /> to determine if the input view
             is currently shown.</para>
           <para>
             <format type="text/html">
