@@ -46,12 +46,12 @@
             CountedCompleter are similar to those of other completion based
             components (such as <c>java.nio.channels.CompletionHandler</c>)
             except that multiple <i>pending</i> completions may be necessary
-            to trigger the completion action <c>#onCompletion(CountedCompleter)</c>,
+            to trigger the completion action <see cref="M:Java.Util.Concurrent.CountedCompleter.OnCompletion(Java.Util.Concurrent.CountedCompleter)" />,
             not just one.
             Unless initialized otherwise, the #getPendingCount pending
             count starts at zero, but may be (atomically) changed using
-            methods <c>#setPendingCount</c>, <c>#addToPendingCount</c>, and
-            <c>#compareAndSetPendingCount</c>. Upon invocation of <c>#tryComplete</c>, if the pending action count is nonzero, it is
+            methods <c>#setPendingCount</c>, <see cref="M:Java.Util.Concurrent.CountedCompleter.AddToPendingCount(System.Int32)" />, and
+            <see cref="M:Java.Util.Concurrent.CountedCompleter.CompareAndSetPendingCount(System.Int32,System.Int32)" />. Upon invocation of <see cref="M:Java.Util.Concurrent.CountedCompleter.TryComplete" />, if the pending action count is nonzero, it is
             decremented; otherwise, the completion action is performed, and if
             this completer itself has a completer, the process is continued
             with its completer.  As is the case with related synchronization
@@ -66,32 +66,32 @@
             synchronization mechanisms, it may be useful to create further
             abstract subclasses that maintain linkages, fields, and additional
             support methods appropriate for a set of related usages.</para>
-      <para>A concrete CountedCompleter class must define method <c>#compute</c>, that should in most cases (as illustrated below), invoke
-            <c>tryComplete()</c> once before returning. The class may also
-            optionally override method <c>#onCompletion(CountedCompleter)</c>
+      <para>A concrete CountedCompleter class must define method <see cref="M:Java.Util.Concurrent.CountedCompleter.Compute" />, that should in most cases (as illustrated below), invoke
+            <see cref="M:Java.Util.Concurrent.CountedCompleter.TryComplete" /> once before returning. The class may also
+            optionally override method <see cref="M:Java.Util.Concurrent.CountedCompleter.OnCompletion(Java.Util.Concurrent.CountedCompleter)" />
             to perform an action upon normal completion, and method
-            <c>#onExceptionalCompletion(Throwable, CountedCompleter)</c> to
+            <see cref="M:Java.Util.Concurrent.CountedCompleter.OnExceptionalCompletion(Java.Lang.Throwable,Java.Util.Concurrent.CountedCompleter)" /> to
             perform an action upon any exception.</para>
       <para>CountedCompleters most often do not bear results, in which case
             they are normally declared as <c>CountedCompleter&lt;Void&gt;</c>, and
             will always return <c>null</c> as a result value.  In other cases,
-            you should override method <c>#getRawResult</c> to provide a
+            you should override method <see cref="P:Java.Util.Concurrent.CountedCompleter.RawResult" /> to provide a
             result from <c>join(), invoke()</c>, and related methods.  In
             general, this method should return the value of a field (or a
             function of one or more fields) of the CountedCompleter object that
-            holds the result upon completion. Method <c>#setRawResult</c> by
+            holds the result upon completion. Method <see cref="M:Java.Util.Concurrent.CountedCompleter.SetRawResult(Java.Lang.Object)" /> by
             default plays no role in CountedCompleters.  It is possible, but
             rarely applicable, to override this method to maintain other
             objects or fields holding result data.</para>
       <para>A CountedCompleter that does not itself have a completer (i.e.,
-            one for which <c>#getCompleter</c> returns <c>null</c>) can be
+            one for which <see cref="P:Java.Util.Concurrent.CountedCompleter.Completer" /> returns <c>null</c>) can be
             used as a regular ForkJoinTask with this added functionality.
             However, any completer that in turn has another completer serves
             only as an internal helper for other computations, so its own task
-            status (as reported in methods such as <c>ForkJoinTask#isDone</c>)
+            status (as reported in methods such as <see cref="P:Java.Util.Concurrent.ForkJoinTask.IsDone" />)
             is arbitrary; this status changes only upon explicit invocations of
-            <c>#complete</c>, <c>ForkJoinTask#cancel</c>,
-            <c>ForkJoinTask#completeExceptionally(Throwable)</c> or upon
+            <see cref="M:Java.Util.Concurrent.CountedCompleter.Complete(Java.Lang.Object)" />, <see cref="M:Java.Util.Concurrent.ForkJoinTask.Cancel(System.Boolean)" />,
+            <see cref="M:Java.Util.Concurrent.ForkJoinTask.CompleteExceptionally(Java.Lang.Throwable)" /> or upon
             exceptional completion of method <c>compute</c>. Upon any
             exceptional completion, the exception may be relayed to a task's
             completer (and its completer, and so on), if one exists and it has
@@ -121,9 +121,9 @@
             (because no result combination is performed, the default no-op
             implementation of method <c>onCompletion</c> is not overridden).
             The utility method sets up the root task and invokes it (here,
-            implicitly using the <c>ForkJoinPool#commonPool()</c>).  It is
+            implicitly using the <see cref="M:Java.Util.Concurrent.ForkJoinPool.CommonPool" />).  It is
             straightforward and reliable (but not optimal) to always set the
-            pending count to the number of child tasks and call <c>tryComplete()</c> immediately before returning.</para>
+            pending count to the number of child tasks and call <see cref="M:Java.Util.Concurrent.CountedCompleter.TryComplete" /> immediately before returning.</para>
       <code lang="text/java">{@code
             public static &lt;E&gt; void forEach(E[] array, Consumer&lt;E&gt; action) {
               class Task extends CountedCompleter&lt;Void&gt; {
@@ -151,7 +151,7 @@
             the task has nothing to do after forking its right task, so can
             directly invoke its left task before returning. (This is an analog
             of tail recursion removal.)  Also, when the last action in a task
-            is to fork or invoke a subtask (a "tail call"), the call to <c>tryComplete()</c> can be optimized away, at the cost of making the
+            is to fork or invoke a subtask (a "tail call"), the call to <see cref="M:Java.Util.Concurrent.CountedCompleter.TryComplete" /> can be optimized away, at the cost of making the
             pending count look "off by one".</para>
       <code lang="text/java">{@code
                 public void compute() {
@@ -169,8 +169,8 @@
       <para>As a further optimization, notice that the left task need not even exist.
             Instead of creating a new one, we can continue using the original task,
             and add a pending count for each fork.  Additionally, because no task
-            in this tree implements an <c>#onCompletion(CountedCompleter)</c> method,
-            <c>tryComplete</c> can be replaced with <c>#propagateCompletion</c>.</para>
+            in this tree implements an <see cref="M:Java.Util.Concurrent.CountedCompleter.OnCompletion(Java.Util.Concurrent.CountedCompleter)" /> method,
+            <c>tryComplete</c> can be replaced with <see cref="M:Java.Util.Concurrent.CountedCompleter.PropagateCompletion" />.</para>
       <code lang="text/java">{@code
                 public void compute() {
                   int n = hi - lo;
@@ -257,7 +257,7 @@
             once the root task completes.</para>
       <para><b>Recording subtasks.</b> CountedCompleter tasks that combine
             results of multiple subtasks usually need to access these results
-            in method <c>#onCompletion(CountedCompleter)</c>. As illustrated in the following
+            in method <see cref="M:Java.Util.Concurrent.CountedCompleter.OnCompletion(Java.Util.Concurrent.CountedCompleter)" />. As illustrated in the following
             class (that performs a simplified form of map-reduce where mappings
             and reductions are all of type <c>E</c>), one way to do this in
             divide and conquer designs is to have each subtask record its
@@ -330,7 +330,7 @@
             this task or other completed tasks.</para>
       <para><b>Completion Traversals.</b> If using <c>onCompletion</c> to
             process completions is inapplicable or inconvenient, you can use
-            methods <c>#firstComplete</c> and <c>#nextComplete</c> to create
+            methods <see cref="M:Java.Util.Concurrent.CountedCompleter.FirstComplete" /> and <see cref="M:Java.Util.Concurrent.CountedCompleter.NextComplete" /> to create
             custom traversals.  For example, to define a MapReducer that only
             splits out right-hand tasks in the form of the third ForEach
             example, the completions must cooperatively reduce along
@@ -673,23 +673,23 @@
       <Docs>
         <param name="rawResult">the raw result</param>
         <summary>Regardless of pending count, invokes
-            <c>#onCompletion(CountedCompleter)</c>, marks this task as
-            complete and further triggers <c>#tryComplete</c> on this
+            <see cref="M:Java.Util.Concurrent.CountedCompleter.OnCompletion(Java.Util.Concurrent.CountedCompleter)" />, marks this task as
+            complete and further triggers <see cref="M:Java.Util.Concurrent.CountedCompleter.TryComplete" /> on this
             task's completer, if one exists.</summary>
         <remarks>
           <para>Regardless of pending count, invokes
-            <c>#onCompletion(CountedCompleter)</c>, marks this task as
-            complete and further triggers <c>#tryComplete</c> on this
+            <see cref="M:Java.Util.Concurrent.CountedCompleter.OnCompletion(Java.Util.Concurrent.CountedCompleter)" />, marks this task as
+            complete and further triggers <see cref="M:Java.Util.Concurrent.CountedCompleter.TryComplete" /> on this
             task's completer, if one exists.  The given rawResult is
-            used as an argument to <c>#setRawResult</c> before invoking
-            <c>#onCompletion(CountedCompleter)</c> or marking this task
+            used as an argument to <see cref="M:Java.Util.Concurrent.CountedCompleter.SetRawResult(Java.Lang.Object)" /> before invoking
+            <see cref="M:Java.Util.Concurrent.CountedCompleter.OnCompletion(Java.Util.Concurrent.CountedCompleter)" /> or marking this task
             as complete; its value is meaningful only for classes
             overriding <c>setRawResult</c>.  This method does not modify
             the pending count.</para>
           <para>This method may be useful when forcing completion as soon as
             any one (versus all) of several subtask results are obtained.
             However, in the common (and recommended) case in which <c>setRawResult</c> is not overridden, this effect can be obtained
-            more simply using <c>#quietlyCompleteRoot()</c>.</para>
+            more simply using <see cref="M:Java.Util.Concurrent.CountedCompleter.QuietlyCompleteRoot" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/CountedCompleter#complete(T)" title="Reference documentation">Java documentation for <code>java.util.concurrent.CountedCompleter.complete(T)</code>.</a>
@@ -899,7 +899,7 @@
         <remarks>
           <para>If this task's pending count is zero, returns this task;
             otherwise decrements its pending count and returns <c>null</c>.
-            This method is designed to be used with <c>#nextComplete</c> in
+            This method is designed to be used with <see cref="M:Java.Util.Concurrent.CountedCompleter.NextComplete" /> in
             completion traversal loops.</para>
           <para>
             <format type="text/html">
@@ -1027,10 +1027,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>If this task does not have a completer, invokes <c>ForkJoinTask#quietlyComplete</c> and returns <c>null</c>.</summary>
+        <summary>If this task does not have a completer, invokes <see cref="M:Java.Util.Concurrent.ForkJoinTask.QuietlyComplete" /> and returns <c>null</c>.</summary>
         <returns>the completer, or <c>null</c> if none</returns>
         <remarks>
-          <para>If this task does not have a completer, invokes <c>ForkJoinTask#quietlyComplete</c> and returns <c>null</c>.  Or, if
+          <para>If this task does not have a completer, invokes <see cref="M:Java.Util.Concurrent.ForkJoinTask.QuietlyComplete" /> and returns <c>null</c>.  Or, if
             the completer's pending count is non-zero, decrements that
             pending count and returns <c>null</c>.  Otherwise, returns the
             completer.  This method can be used as part of a completion
@@ -1083,13 +1083,13 @@
       <Docs>
         <param name="caller">the task invoking this method (which may
             be this task itself)</param>
-        <summary>Performs an action when method <c>#tryComplete</c> is invoked
+        <summary>Performs an action when method <see cref="M:Java.Util.Concurrent.CountedCompleter.TryComplete" /> is invoked
             and the pending count is zero, or when the unconditional
-            method <c>#complete</c> is invoked.</summary>
+            method <see cref="M:Java.Util.Concurrent.CountedCompleter.Complete(Java.Lang.Object)" /> is invoked.</summary>
         <remarks>
-          <para>Performs an action when method <c>#tryComplete</c> is invoked
+          <para>Performs an action when method <see cref="M:Java.Util.Concurrent.CountedCompleter.TryComplete" /> is invoked
             and the pending count is zero, or when the unconditional
-            method <c>#complete</c> is invoked.  By default, this method
+            method <see cref="M:Java.Util.Concurrent.CountedCompleter.Complete(Java.Lang.Object)" /> is invoked.  By default, this method
             does nothing. You can distinguish cases by checking the
             identity of the given caller argument. If not equal to <c>this</c>, then it is typically a subtask that may contain results
             (and/or links to other results) to combine.</para>
@@ -1137,15 +1137,15 @@
         <param name="ex">the exception</param>
         <param name="caller">the task invoking this method (which may
             be this task itself)</param>
-        <summary>Performs an action when method <c>#completeExceptionally(Throwable)</c> is invoked or method <c>#compute</c> throws an exception, and this task has not already
+        <summary>Performs an action when method <see cref="M:Java.Util.Concurrent.ForkJoinTask.CompleteExceptionally(Java.Lang.Throwable)" /> is invoked or method <see cref="M:Java.Util.Concurrent.CountedCompleter.Compute" /> throws an exception, and this task has not already
             otherwise completed normally.</summary>
         <returns>
           <c>true</c> if this exception should be propagated to this
             task's completer, if one exists</returns>
         <remarks>
-          <para>Performs an action when method <c>#completeExceptionally(Throwable)</c> is invoked or method <c>#compute</c> throws an exception, and this task has not already
+          <para>Performs an action when method <see cref="M:Java.Util.Concurrent.ForkJoinTask.CompleteExceptionally(Java.Lang.Throwable)" /> is invoked or method <see cref="M:Java.Util.Concurrent.CountedCompleter.Compute" /> throws an exception, and this task has not already
             otherwise completed normally. On entry to this method, this task
-            <c>ForkJoinTask#isCompletedAbnormally</c>.  The return value
+            <see cref="P:Java.Util.Concurrent.ForkJoinTask.IsCompletedAbnormally" />.  The return value
             of this method controls further propagation: If <c>true</c>
             and this task has a completer that has not completed, then that
             completer is also completed exceptionally, with the same
@@ -1247,12 +1247,12 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Equivalent to <c>#tryComplete</c> but does not invoke <c>#onCompletion(CountedCompleter)</c> along the completion path:
+        <summary>Equivalent to <see cref="M:Java.Util.Concurrent.CountedCompleter.TryComplete" /> but does not invoke <see cref="M:Java.Util.Concurrent.CountedCompleter.OnCompletion(Java.Util.Concurrent.CountedCompleter)" /> along the completion path:
             If the pending count is nonzero, decrements the count;
             otherwise, similarly tries to complete this task's completer, if
             one exists, else marks this task as complete.</summary>
         <remarks>
-          <para>Equivalent to <c>#tryComplete</c> but does not invoke <c>#onCompletion(CountedCompleter)</c> along the completion path:
+          <para>Equivalent to <see cref="M:Java.Util.Concurrent.CountedCompleter.TryComplete" /> but does not invoke <see cref="M:Java.Util.Concurrent.CountedCompleter.OnCompletion(Java.Util.Concurrent.CountedCompleter)" /> along the completion path:
             If the pending count is nonzero, decrements the count;
             otherwise, similarly tries to complete this task's completer, if
             one exists, else marks this task as complete. This method may be
@@ -1538,12 +1538,12 @@
       <Parameters />
       <Docs>
         <summary>If the pending count is nonzero, decrements the count;
-            otherwise invokes <c>#onCompletion(CountedCompleter)</c>
+            otherwise invokes <see cref="M:Java.Util.Concurrent.CountedCompleter.OnCompletion(Java.Util.Concurrent.CountedCompleter)" />
             and then similarly tries to complete this task's completer,
             if one exists, else marks this task as complete.</summary>
         <remarks>
           <para>If the pending count is nonzero, decrements the count;
-            otherwise invokes <c>#onCompletion(CountedCompleter)</c>
+            otherwise invokes <see cref="M:Java.Util.Concurrent.CountedCompleter.OnCompletion(Java.Util.Concurrent.CountedCompleter)" />
             and then similarly tries to complete this task's completer,
             if one exists, else marks this task as complete.</para>
           <para>

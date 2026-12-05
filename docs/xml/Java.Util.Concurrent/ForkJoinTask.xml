@@ -56,11 +56,11 @@
             ForkJoinPool, at the price of some usage limitations.</para>
       <para>A "main" <c>ForkJoinTask</c> begins execution when it is
             explicitly submitted to a <c>ForkJoinPool</c>, or, if not already
-            engaged in a ForkJoin computation, commenced in the <c>ForkJoinPool#commonPool()</c> via <c>#fork</c>, <c>#invoke</c>, or
+            engaged in a ForkJoin computation, commenced in the <see cref="M:Java.Util.Concurrent.ForkJoinPool.CommonPool" /> via <see cref="M:Java.Util.Concurrent.ForkJoinTask.Fork" />, <see cref="M:Java.Util.Concurrent.ForkJoinTask.Invoke" />, or
             related methods.  Once started, it will usually in turn start other
             subtasks.  As indicated by the name of this class, many programs
-            using <c>ForkJoinTask</c> employ only methods <c>#fork</c> and
-            <c>#join</c>, or derivatives such as <c>#invokeAll(ForkJoinTask...) invokeAll</c>.  However, this class also
+            using <c>ForkJoinTask</c> employ only methods <see cref="M:Java.Util.Concurrent.ForkJoinTask.Fork" /> and
+            <see cref="M:Java.Util.Concurrent.ForkJoinTask.Join" />, or derivatives such as <c>#invokeAll(ForkJoinTask...) invokeAll</c>.  However, this class also
             provides a number of other methods that can come into play in
             advanced usages, as well as extension mechanics that allow support
             of new forms of fork/join processing.</para>
@@ -69,8 +69,8 @@
             restrictions (that are only partially statically enforceable)
             reflecting their main use as computational tasks calculating pure
             functions or operating on purely isolated objects.  The primary
-            coordination mechanisms are <c>#fork</c>, that arranges
-            asynchronous execution, and <c>#join</c>, that doesn't proceed
+            coordination mechanisms are <see cref="M:Java.Util.Concurrent.ForkJoinTask.Fork" />, that arranges
+            asynchronous execution, and <see cref="M:Java.Util.Concurrent.ForkJoinTask.Join" />, that doesn't proceed
             until the task's result has been computed.  Computations should
             ideally avoid <c>synchronized</c> methods or blocks, and should
             minimize other blocking synchronization apart from joining other
@@ -96,14 +96,14 @@
             tasks that are never joined (for example, those subclassing <c>CountedCompleter</c>) often fall into this category.  (2) To minimize
             resource impact, tasks should be small; ideally performing only the
             (possibly) blocking action. (3) Unless the <c>ForkJoinPool.ManagedBlocker</c> API is used, or the number of possibly
-            blocked tasks is known to be less than the pool's <c>ForkJoinPool#getParallelism</c> level, the pool cannot guarantee that
+            blocked tasks is known to be less than the pool's <see cref="P:Java.Util.Concurrent.ForkJoinPool.Parallelism" /> level, the pool cannot guarantee that
             enough threads will be available to ensure progress or good
             performance.</para>
       <para>The primary method for awaiting completion and extracting
-            results of a task is <c>#join</c>, but there are several variants:
+            results of a task is <see cref="M:Java.Util.Concurrent.ForkJoinTask.Join" />, but there are several variants:
             The <c>Future#get</c> methods support interruptible and/or timed
             waits for completion and report results using <c>Future</c>
-            conventions. Method <c>#invoke</c> is semantically
+            conventions. Method <see cref="M:Java.Util.Concurrent.ForkJoinTask.Invoke" /> is semantically
             equivalent to <c>fork(); join()</c> but always attempts to begin
             execution in the current thread. The "&lt;em&gt;quiet&lt;/em&gt;" forms of
             these methods do not extract results or report exceptions. These
@@ -119,14 +119,14 @@
             b.fork(); b.join(); a.join();</c> is likely to be substantially more
             efficient than joining <c>a</c> before <c>b</c>.</para>
       <para>The execution status of tasks may be queried at several levels
-            of detail: <c>#isDone</c> is true if a task completed in any way
+            of detail: <see cref="P:Java.Util.Concurrent.ForkJoinTask.IsDone" /> is true if a task completed in any way
             (including the case where a task was cancelled without executing);
-            <c>#isCompletedNormally</c> is true if a task completed without
-            cancellation or encountering an exception; <c>#isCancelled</c> is
-            true if the task was cancelled (in which case <c>#getException</c>
+            <see cref="P:Java.Util.Concurrent.ForkJoinTask.IsCompletedNormally" /> is true if a task completed without
+            cancellation or encountering an exception; <see cref="P:Java.Util.Concurrent.ForkJoinTask.IsCancelled" /> is
+            true if the task was cancelled (in which case <see cref="P:Java.Util.Concurrent.ForkJoinTask.Exception" />
             returns a <c>CancellationException</c>); and
-            <c>#isCompletedAbnormally</c> is true if a task was either
-            cancelled or encountered an exception, in which case <c>#getException</c> will return either the encountered exception or
+            <see cref="P:Java.Util.Concurrent.ForkJoinTask.IsCompletedAbnormally" /> is true if a task was either
+            cancelled or encountered an exception, in which case <see cref="P:Java.Util.Concurrent.ForkJoinTask.Exception" /> will return either the encountered exception or
             <c>CancellationException</c>.</para>
       <para>The ForkJoinTask class is not usually directly subclassed.
             Instead, you subclass one of the abstract classes that support a
@@ -136,17 +136,17 @@
             fields comprising its parameters, established in a constructor, and
             then defines a <c>compute</c> method that somehow uses the control
             methods supplied by this base class.</para>
-      <para>Method <c>#join</c> and its variants are appropriate for use
+      <para>Method <see cref="M:Java.Util.Concurrent.ForkJoinTask.Join" /> and its variants are appropriate for use
             only when completion dependencies are acyclic; that is, the
             parallel computation can be described as a directed acyclic graph
             (DAG). Otherwise, executions may encounter a form of deadlock as
             tasks cyclically wait for each other.  However, this framework
             supports other methods and techniques (for example the use of
-            <c>Phaser</c>, <c>#helpQuiesce</c>, and <c>#complete</c>) that
+            <c>Phaser</c>, <see cref="M:Java.Util.Concurrent.ForkJoinTask.HelpQuiesce" />, and <see cref="M:Java.Util.Concurrent.ForkJoinTask.Complete(Java.Lang.Object)" />) that
             may be of use in constructing custom subclasses for problems that
             are not statically structured as DAGs. To support such usages, a
             ForkJoinTask may be atomically &lt;em&gt;tagged&lt;/em&gt; with a <c>short</c>
-            value using <c>#setForkJoinTaskTag</c> or <c>#compareAndSetForkJoinTaskTag</c> and checked using <c>#getForkJoinTaskTag</c>. The ForkJoinTask implementation does not use
+            value using <see cref="M:Java.Util.Concurrent.ForkJoinTask.SetForkJoinTaskTag(System.Int16)" /> or <see cref="M:Java.Util.Concurrent.ForkJoinTask.CompareAndSetForkJoinTaskTag(System.Int16,System.Int16)" /> and checked using <see cref="P:Java.Util.Concurrent.ForkJoinTask.ForkJoinTaskTag" />. The ForkJoinTask implementation does not use
             these <c>protected</c> methods or tags for any purpose, but they
             may be of use in the construction of specialized subclasses.  For
             example, parallel graph traversals can use the supplied methods to
@@ -157,7 +157,7 @@
             overriding of implementations that are intrinsically tied to the
             underlying lightweight task scheduling framework.  Developers
             creating new basic styles of fork/join processing should minimally
-            implement <c>protected</c> methods <c>#exec</c>, <c>#setRawResult</c>, and <c>#getRawResult</c>, while also introducing
+            implement <c>protected</c> methods <see cref="M:Java.Util.Concurrent.ForkJoinTask.Exec" />, <see cref="M:Java.Util.Concurrent.ForkJoinTask.SetRawResult(Java.Lang.Object)" />, and <see cref="P:Java.Util.Concurrent.ForkJoinTask.RawRawResult" />, while also introducing
             an abstract computational method that can be implemented in its
             subclasses, possibly relying on other <c>protected</c> methods
             provided by this class.</para>
@@ -272,12 +272,12 @@
         <param name="runnable">the runnable action</param>
         <summary>Returns a new <c>ForkJoinTask</c> that performs the <c>run</c>
             method of the given <c>Runnable</c> as its action, and returns
-            a null result upon <c>#join</c>.</summary>
+            a null result upon <see cref="M:Java.Util.Concurrent.ForkJoinTask.Join" />.</summary>
         <returns>the task</returns>
         <remarks>
           <para>Returns a new <c>ForkJoinTask</c> that performs the <c>run</c>
             method of the given <c>Runnable</c> as its action, and returns
-            a null result upon <c>#join</c>.</para>
+            a null result upon <see cref="M:Java.Util.Concurrent.ForkJoinTask.Join" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/ForkJoinTask#adapt(java.lang.Runnable)" title="Reference documentation">Java documentation for <code>java.util.concurrent.ForkJoinTask.adapt(java.lang.Runnable)</code>.</a>
@@ -322,13 +322,13 @@
         <param name="&lt;T&gt;&lt;T&gt;">the type of the callable's result</param>
         <summary>Returns a new <c>ForkJoinTask</c> that performs the <c>call</c>
             method of the given <c>Callable</c> as its action, and returns
-            its result upon <c>#join</c>, translating any checked exceptions
+            its result upon <see cref="M:Java.Util.Concurrent.ForkJoinTask.Join" />, translating any checked exceptions
             encountered into <c>RuntimeException</c>.</summary>
         <returns>the task</returns>
         <remarks>
           <para>Returns a new <c>ForkJoinTask</c> that performs the <c>call</c>
             method of the given <c>Callable</c> as its action, and returns
-            its result upon <c>#join</c>, translating any checked exceptions
+            its result upon <see cref="M:Java.Util.Concurrent.ForkJoinTask.Join" />, translating any checked exceptions
             encountered into <c>RuntimeException</c>.</para>
           <para>
             <format type="text/html">
@@ -376,12 +376,12 @@
         <param name="&lt;T&gt;&lt;T&gt;">the type of the result</param>
         <summary>Returns a new <c>ForkJoinTask</c> that performs the <c>run</c>
             method of the given <c>Runnable</c> as its action, and returns
-            the given result upon <c>#join</c>.</summary>
+            the given result upon <see cref="M:Java.Util.Concurrent.ForkJoinTask.Join" />.</summary>
         <returns>the task</returns>
         <remarks>
           <para>Returns a new <c>ForkJoinTask</c> that performs the <c>run</c>
             method of the given <c>Runnable</c> as its action, and returns
-            the given result upon <c>#join</c>.</para>
+            the given result upon <see cref="M:Java.Util.Concurrent.ForkJoinTask.Join" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/ForkJoinTask#adapt(java.lang.Runnable,%20T)" title="Reference documentation">Java documentation for <code>java.util.concurrent.ForkJoinTask.adapt(java.lang.Runnable, T)</code>.</a>
@@ -430,13 +430,13 @@
         <param name="&lt;T&gt;&lt;T&gt;">the type of the callable's result</param>
         <summary>Returns a new <c>ForkJoinTask</c> that performs the <c>call</c>
             method of the given <c>Callable</c> as its action, and returns
-            its result upon <c>#join</c>, translating any checked exceptions
+            its result upon <see cref="M:Java.Util.Concurrent.ForkJoinTask.Join" />, translating any checked exceptions
             encountered into <c>RuntimeException</c>.</summary>
         <returns>the task</returns>
         <remarks>
           <para>Returns a new <c>ForkJoinTask</c> that performs the <c>call</c>
             method of the given <c>Callable</c> as its action, and returns
-            its result upon <c>#join</c>, translating any checked exceptions
+            its result upon <see cref="M:Java.Util.Concurrent.ForkJoinTask.Join" />, translating any checked exceptions
             encountered into <c>RuntimeException</c>.  Additionally,
             invocations of <c>cancel</c> with <c>mayInterruptIfRunning
             true</c> will attempt to interrupt the thread performing the task.</para>
@@ -492,9 +492,9 @@
             cancelled for some other reason. If successful, and this task
             has not started when <c>cancel</c> is called, execution of
             this task is suppressed. After this method returns
-            successfully, unless there is an intervening call to <c>#reinitialize</c>, subsequent calls to <c>#isCancelled</c>,
-            <c>#isDone</c>, and <c>cancel</c> will return <c>true</c>
-            and calls to <c>#join</c> and related methods will result in
+            successfully, unless there is an intervening call to <see cref="M:Java.Util.Concurrent.ForkJoinTask.Reinitialize" />, subsequent calls to <see cref="P:Java.Util.Concurrent.ForkJoinTask.IsCancelled" />,
+            <see cref="P:Java.Util.Concurrent.ForkJoinTask.IsDone" />, and <c>cancel</c> will return <c>true</c>
+            and calls to <see cref="M:Java.Util.Concurrent.ForkJoinTask.Join" /> and related methods will result in
             <c>CancellationException</c>.</para>
           <para>This method may be overridden in subclasses, but if so, must
             still ensure that these properties hold. In particular, the
@@ -502,7 +502,7 @@
           <para>This method is designed to be invoked by <i>other</i>
             tasks. To terminate the current task, you can just return or
             throw an unchecked exception from its computation method, or
-            invoke <c>#completeExceptionally(Throwable)</c>.</para>
+            invoke <see cref="M:Java.Util.Concurrent.ForkJoinTask.CompleteExceptionally(Java.Lang.Throwable)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/ForkJoinTask#cancel(boolean)" title="Reference documentation">Java documentation for <code>java.util.concurrent.ForkJoinTask.cancel(boolean)</code>.</a>
@@ -818,19 +818,19 @@
       <Parameters />
       <Docs>
         <summary>Arranges to asynchronously execute this task in the pool the
-            current task is running in, if applicable, or using the <c>ForkJoinPool#commonPool()</c> if not <c>#inForkJoinPool</c>.</summary>
+            current task is running in, if applicable, or using the <see cref="M:Java.Util.Concurrent.ForkJoinPool.CommonPool" /> if not <see cref="M:Java.Util.Concurrent.ForkJoinTask.InForkJoinPool" />.</summary>
         <returns>
           <c>this</c>, to simplify usage</returns>
         <remarks>
           <para>Arranges to asynchronously execute this task in the pool the
-            current task is running in, if applicable, or using the <c>ForkJoinPool#commonPool()</c> if not <c>#inForkJoinPool</c>.  While
+            current task is running in, if applicable, or using the <see cref="M:Java.Util.Concurrent.ForkJoinPool.CommonPool" /> if not <see cref="M:Java.Util.Concurrent.ForkJoinTask.InForkJoinPool" />.  While
             it is not necessarily enforced, it is a usage error to fork a
             task more than once unless it has completed and been
             reinitialized.  Subsequent modifications to the state of this
             task or any data it operates on are not necessarily
             consistently observable by any thread other than the one
-            executing it unless preceded by a call to <c>#join</c> or
-            related methods, or a call to <c>#isDone</c> returning <c>true</c>.</para>
+            executing it unless preceded by a call to <see cref="M:Java.Util.Concurrent.ForkJoinTask.Join" /> or
+            related methods, or a call to <see cref="P:Java.Util.Concurrent.ForkJoinTask.IsDone" /> returning <c>true</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/ForkJoinTask#fork()" title="Reference documentation">Java documentation for <code>java.util.concurrent.ForkJoinTask.fork()</code>.</a>
@@ -1210,7 +1210,7 @@
             throws any one of these exceptions. If any task encounters an
             exception, others may be cancelled. However, the execution
             status of individual tasks is not guaranteed upon exceptional
-            return. The status of each task may be obtained using <c>#getException()</c> and related methods to check if they have been
+            return. The status of each task may be obtained using <see cref="P:Java.Util.Concurrent.ForkJoinTask.Exception" /> and related methods to check if they have been
             cancelled, completed normally or exceptionally, or left
             unprocessed.</para>
           <para>
@@ -1264,7 +1264,7 @@
             these exceptions. If any task encounters an exception, the
             other may be cancelled. However, the execution status of
             individual tasks is not guaranteed upon exceptional return. The
-            status of each task may be obtained using <c>#getException()</c> and related methods to check if they have been
+            status of each task may be obtained using <see cref="P:Java.Util.Concurrent.ForkJoinTask.Exception" /> and related methods to check if they have been
             cancelled, completed normally or exceptionally, or left
             unprocessed.</para>
           <para>
@@ -1516,7 +1516,7 @@
         <remarks>
           <para>Returns the result of the computation when it
             #isDone is done.
-            This method differs from <c>#get()</c> in that abnormal
+            This method differs from <see cref="M:Java.Util.Concurrent.ForkJoinTask.Get" /> in that abnormal
             completion results in <c>RuntimeException</c> or <c>Error</c>,
             not <c>ExecutionException</c>, and that interrupts of the
             calling thread do <i>not</i> cause the method to abruptly
@@ -1701,7 +1701,7 @@
         <remarks>
           <para>Returns the pool hosting the current thread, or <c>null</c>
             if the current thread is executing outside of any ForkJoinPool.</para>
-          <para>This method returns <c>null</c> if and only if <c>#inForkJoinPool</c> returns <c>false</c>.</para>
+          <para>This method returns <c>null</c> if and only if <see cref="M:Java.Util.Concurrent.ForkJoinTask.InForkJoinPool" /> returns <c>false</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/ForkJoinTask#getPool()" title="Reference documentation">Java documentation for <code>java.util.concurrent.ForkJoinTask.getPool()</code>.</a>
@@ -1785,7 +1785,7 @@
         <summary>Completes this task normally without setting a value.</summary>
         <remarks>
           <para>Completes this task normally without setting a value. The most
-            recent value established by <c>#setRawResult</c> (or <c>null</c> by default) will be returned as the result of subsequent
+            recent value established by <see cref="M:Java.Util.Concurrent.ForkJoinTask.SetRawResult(Java.Lang.Object)" /> (or <c>null</c> by default) will be returned as the result of subsequent
             invocations of <c>join</c> and related operations.</para>
           <para>Added in 1.8.</para>
           <para>
@@ -2010,7 +2010,7 @@
  is not known to have been completed.</summary>
         <value>the result, or null if not completed</value>
         <remarks>
-          <para>Returns the result that would be returned by join(), even if this task completed abnormally, or null if this task is not known to have been completed. This method is designed to aid debugging, as well as to support extensions. Its use in any other context is discouraged.</para>
+          <para>Returns the result that would be returned by <see cref="M:Java.Util.Concurrent.ForkJoinTask.Join" />, even if this task completed abnormally, or null if this task is not known to have been completed. This method is designed to aid debugging, as well as to support extensions. Its use in any other context is discouraged.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ForkJoinTask.html#getRawResult()" title="Reference documentation">Java reference for <code>java.util.concurrent.ForkJoinTask.getRawResult</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -2048,8 +2048,8 @@
             under any other usage conditions are not guaranteed.
             This method may be useful when executing
             pre-constructed trees of subtasks in loops.</para>
-          <para>Upon completion of this method, <c>isDone()</c> reports
-            <c>false</c>, and <c>getException()</c> reports <c>null</c>. However, the value returned by <c>getRawResult</c> is
+          <para>Upon completion of this method, <see cref="P:Java.Util.Concurrent.ForkJoinTask.IsDone" /> reports
+            <c>false</c>, and <see cref="P:Java.Util.Concurrent.ForkJoinTask.Exception" /> reports <c>null</c>. However, the value returned by <c>getRawResult</c> is
             unaffected. To clear this value, you can invoke <c>setRawResult(null)</c>.</para>
           <para>
             <format type="text/html">
