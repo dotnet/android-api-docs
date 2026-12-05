@@ -51,7 +51,7 @@
             one or more NDEF Records.</para>
       <para>This class represents logical (complete) NDEF Records, and can not be
             used to represent chunked (partial) NDEF Records. However
-            <c>NdefMessage#NdefMessage(byte[])</c> can be used to parse a message
+            <see cref="M:Android.Nfc.NdefMessage.#ctor(System.Byte[])" /> can be used to parse a message
             containing chunked records, and will return a message with unchunked
             (complete) records.</para>
       <para>A logical NDEF Record always contains a 3-bit TNF (Type Name Field)
@@ -68,11 +68,11 @@
           <description><i>payload</i>: the actual payload</description>
         </item>
       </list>
-      <para>Helpers such as <c>NdefRecord#createUri</c>, <c>NdefRecord#createMime</c>
-            and <c>NdefRecord#createExternal</c> are included to create well-formatted
+      <para>Helpers such as <c>NdefRecord#createUri</c>, <see cref="M:Android.Nfc.NdefRecord.CreateMime(System.String,System.Byte[])" />
+            and <see cref="M:Android.Nfc.NdefRecord.CreateExternal(System.String,System.String,System.Byte[])" /> are included to create well-formatted
             NDEF Records with correctly set tnf, type, id and payload fields, please
             use these helpers whenever possible.</para>
-      <para>Use the constructor <c>#NdefRecord(short, byte[], byte[], byte[])</c>
+      <para>Use the constructor <see cref="M:Android.Nfc.NdefRecord.#ctor(System.Int16,System.Byte[],System.Byte[],System.Byte[])" />
             if you know what you are doing and what to set the fields individually.
             Only basic validation is performed with this constructor, so it is possible
             to create records that do not confirm to the strict NFC Forum
@@ -81,7 +81,7 @@
             indicate location with an NDEF message, provide support for chunking of
             NDEF records, and to pack optional fields. This class does not expose
             those details. To write an NDEF Record as binary you must first put it
-            into an <c>NdefMessage</c>, then call <c>NdefMessage#toByteArray()</c>.</para>
+            into an <c>NdefMessage</c>, then call <see cref="M:Android.Nfc.NdefMessage.ToByteArray" />.</para>
       <para>
         <c>NdefMessage</c> and <c>NdefRecord</c> implementations are
             always available, even on Android devices that do not have NFC hardware.</para>
@@ -133,16 +133,16 @@
         <summary>Construct an NDEF Record from raw bytes.</summary>
         <remarks>
           <para>Construct an NDEF Record from raw bytes.</para>
-          <para>This method is deprecated, use <c>NdefMessage#NdefMessage(byte[])</c>
+          <para>This method is deprecated, use <see cref="M:Android.Nfc.NdefMessage.#ctor(System.Byte[])" />
             instead. This is because it does not make sense to parse a record:
             the NDEF binary format is only defined for a message, and the
             record flags MB and ME do not make sense outside of the context of
             an entire message.</para>
           <para>This implementation will attempt to parse a single record by ignoring
             the MB and ME flags, and otherwise following the rules of
-            <c>NdefMessage#NdefMessage(byte[])</c>.</para>
+            <see cref="M:Android.Nfc.NdefMessage.#ctor(System.Byte[])" />.</para>
           <para />
-          <para>This member is deprecated. use <c>NdefMessage#NdefMessage(byte[])</c> instead.</para>
+          <para>This member is deprecated. use <see cref="M:Android.Nfc.NdefMessage.#ctor(System.Byte[])" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/nfc/NdefRecord#NdefRecord(byte[])" title="Reference documentation">Java documentation for <code>android.nfc.NdefRecord.NdefRecord(byte[])</code>.</a>
@@ -203,15 +203,15 @@
               <description>The tnf paramter must be a 3-bit value.</description>
             </item>
             <item>
-              <description>Records with a tnf of <c>#TNF_EMPTY</c> cannot have a type,
+              <description>Records with a tnf of <see cref="F:Android.Nfc.NdefRecord.TnfEmpty" /> cannot have a type,
             id or payload.</description>
             </item>
             <item>
-              <description>Records with a tnf of <c>#TNF_UNKNOWN</c> or 0x07
+              <description>Records with a tnf of <see cref="F:Android.Nfc.NdefRecord.TnfUnknown" /> or 0x07
             cannot have a type.</description>
             </item>
             <item>
-              <description>Records with a tnf of <c>#TNF_UNCHANGED</c> are not allowed
+              <description>Records with a tnf of <see cref="F:Android.Nfc.NdefRecord.TnfUnchanged" /> are not allowed
             since this class only represents complete (unchunked) records.</description>
             </item>
           </list>
@@ -275,7 +275,7 @@
           <para>When an Android device dispatches an <c>NdefMessage</c>
             containing one or more Android application records,
             the applications contained in those records will be the
-            preferred target for the <c>NfcAdapter#ACTION_NDEF_DISCOVERED</c>
+            preferred target for the <see cref="F:Android.Nfc.NfcAdapter.ActionNdefDiscovered" />
             intent, in the order in which they appear in the message.
             This dispatch behavior was first added to Android in
             Ice Cream Sandwich.</para>
@@ -283,7 +283,7 @@
             a Market link will be opened to the first application.</para>
           <para>Note that Android application records do not overrule
             applications that have called
-            <c>NfcAdapter#enableForegroundDispatch</c>.</para>
+            <see cref="M:Android.Nfc.NfcAdapter.EnableForegroundDispatch(Android.App.Activity,Android.App.PendingIntent,Android.Content.IntentFilter[],System.String[][])" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/nfc/NdefRecord#createApplicationRecord(java.lang.String)" title="Reference documentation">Java documentation for <code>android.nfc.NdefRecord.createApplicationRecord(java.lang.String)</code>.</a>
@@ -392,7 +392,7 @@
           <para>Use this method to encode MIME-typed data into an NDEF Record,
             such as "text/plain", or "image/jpeg".</para>
           <para>The mimeType parameter will be normalized with
-            <c>Intent#normalizeMimeType</c> to follow Android best
+            <see cref="M:Android.Content.Intent.NormalizeMimeType(System.String)" /> to follow Android best
             practices for intent filtering, for example to force lower-case.
             However the unchecked exception
             <c>IllegalArgumentException</c> may be thrown
@@ -495,11 +495,11 @@
         <remarks>
           <para>Create a new NDEF Record containing a URI.</para>
           <para>Use this method to encode a URI (or URL) into an NDEF Record.</para>
-          <para>Uses the well known URI type representation: <c>#TNF_WELL_KNOWN</c>
-            and <c>#RTD_URI</c>. This is the most efficient encoding
+          <para>Uses the well known URI type representation: <see cref="F:Android.Nfc.NdefRecord.TnfWellKnown" />
+            and <see cref="P:Android.Nfc.NdefRecord.RtdUri" />. This is the most efficient encoding
             of a URI into NDEF.</para>
           <para>The uri parameter will be normalized with
-            <c>Uri#normalizeScheme</c> to set the scheme to lower case to
+            <see cref="M:Android.Net.Uri.NormalizeScheme" /> to set the scheme to lower case to
             follow Android best practices for intent filtering.
             However the unchecked exception
             <c>IllegalArgumentException</c> may be thrown if the uri
@@ -550,11 +550,11 @@
         <remarks>
           <para>Create a new NDEF Record containing a URI.</para>
           <para>Use this method to encode a URI (or URL) into an NDEF Record.</para>
-          <para>Uses the well known URI type representation: <c>#TNF_WELL_KNOWN</c>
-            and <c>#RTD_URI</c>. This is the most efficient encoding
+          <para>Uses the well known URI type representation: <see cref="F:Android.Nfc.NdefRecord.TnfWellKnown" />
+            and <see cref="P:Android.Nfc.NdefRecord.RtdUri" />. This is the most efficient encoding
             of a URI into NDEF.</para>
           <para>The uriString parameter will be normalized with
-            <c>Uri#normalizeScheme</c> to set the scheme to lower case to
+            <see cref="M:Android.Net.Uri.NormalizeScheme" /> to set the scheme to lower case to
             follow Android best practices for intent filtering.
             However the unchecked exception
             <c>IllegalArgumentException</c> may be thrown if the uriString
@@ -632,7 +632,7 @@
  marshalled representation.</summary>
         <returns>a bitmask indicating the set of special object types marshaled by this Parcelable object instance. Value is either 0 or CONTENTS_FILE_DESCRIPTOR</returns>
         <remarks>
-          <para>Describe the kinds of special objects contained in this Parcelable instance's marshaled representation. For example, if the object will include a file descriptor in the output of writeToParcel(Parcel,int), the return value of this method must include the CONTENTS_FILE_DESCRIPTOR bit.</para>
+          <para>Describe the kinds of special objects contained in this Parcelable instance's marshaled representation. For example, if the object will include a file descriptor in the output of <see cref="M:Android.Nfc.NdefRecord.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />, the return value of this method must include the CONTENTS_FILE_DESCRIPTOR bit.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/nfc/NdefRecord#describeContents()" title="Reference documentation">Android reference for <code>android.nfc.NdefRecord.describeContents</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1240,7 +1240,7 @@
             BNF construct defined by RFC 3986.</para>
           <para>When creating new records prefer <c>#createUri</c>,
             since it offers more compact URI encoding
-            (#RTD_URI allows compression of common URI prefixes).</para>
+            (<see cref="P:Android.Nfc.NdefRecord.RtdUri" /> allows compression of common URI prefixes).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/nfc/NdefRecord#TNF_ABSOLUTE_URI" title="Reference documentation">Java documentation for <code>android.nfc.NdefRecord.TNF_ABSOLUTE_URI</code>.</a>
@@ -1326,7 +1326,7 @@
         <remarks>
           <para>Indicates the type field contains an external type name.</para>
           <para>Used to encode custom payloads. When creating new records
-            use the helper <c>#createExternal</c>.</para>
+            use the helper <see cref="M:Android.Nfc.NdefRecord.CreateExternal(System.String,System.String,System.Byte[])" />.</para>
           <para>The external-type RTD format is specified in NFCForum-TS-RTD_1.0.</para>
           <para />
           <para>Note this TNF should not be used with RTD_TEXT or RTD_URI constants.
@@ -1376,7 +1376,7 @@
           <para>Indicates the type field contains a media-type BNF
             construct, defined by RFC 2046.</para>
           <para>Use this with MIME type names such as "image/jpeg", or
-            using the helper <c>#createMime</c>.</para>
+            using the helper <see cref="M:Android.Nfc.NdefRecord.CreateMime(System.String,System.Byte[])" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/nfc/NdefRecord#TNF_MIME_MEDIA" title="Reference documentation">Java documentation for <code>android.nfc.NdefRecord.TNF_MIME_MEDIA</code>.</a>
@@ -1510,7 +1510,7 @@
         <summary>Indicates the type field contains a well-known RTD type name.</summary>
         <remarks>
           <para>Indicates the type field contains a well-known RTD type name.</para>
-          <para>Use this tnf with RTD types such as <c>#RTD_TEXT</c>, <c>#RTD_URI</c>.</para>
+          <para>Use this tnf with RTD types such as <see cref="P:Android.Nfc.NdefRecord.RtdText" />, <see cref="P:Android.Nfc.NdefRecord.RtdUri" />.</para>
           <para>The RTD type name format is specified in NFCForum-TS-RTD_1.0.</para>
           <para>
             <format type="text/html">
@@ -1559,7 +1559,7 @@
         <returns>The record's binary encoding with the message-begin and message-end flags set, as a single-record NDEF message. Use <see cref="M:Android.Nfc.NdefMessage.ToByteArray" /> instead.</returns>
         <remarks>
           <para>Return this NDEF Record as a byte array.</para>
-          <para>This method is deprecated, use <c>NdefMessage#toByteArray</c>
+          <para>This method is deprecated, use <see cref="M:Android.Nfc.NdefMessage.ToByteArray" />
             instead. This is because the NDEF binary format is not defined for
             a record outside of the context of a message: the MB and ME flags
             cannot be set without knowing the location inside a message.</para>
@@ -1567,7 +1567,7 @@
             always setting the MB and ME flags (in other words, assume this
             is a single-record NDEF Message).</para>
           <para />
-          <para>This member is deprecated. use <c>NdefMessage#toByteArray()</c> instead</para>
+          <para>This member is deprecated. use <see cref="M:Android.Nfc.NdefMessage.ToByteArray" /> instead</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/nfc/NdefRecord#toByteArray()" title="Reference documentation">Java documentation for <code>android.nfc.NdefRecord.toByteArray()</code>.</a>
@@ -1607,16 +1607,16 @@
         <returns>MIME type as a string, or null if this is not a MIME record</returns>
         <remarks>
           <para>Map this record to a MIME type, or return null if it cannot be mapped.</para>
-          <para>Currently this method considers all <c>#TNF_MIME_MEDIA</c> records to
-            be MIME records, as well as some <c>#TNF_WELL_KNOWN</c> records such as
-            <c>#RTD_TEXT</c>. If this is a MIME record then the MIME type as string
+          <para>Currently this method considers all <see cref="F:Android.Nfc.NdefRecord.TnfMimeMedia" /> records to
+            be MIME records, as well as some <see cref="F:Android.Nfc.NdefRecord.TnfWellKnown" /> records such as
+            <see cref="P:Android.Nfc.NdefRecord.RtdText" />. If this is a MIME record then the MIME type as string
             is returned, otherwise null is returned.</para>
           <para>This method does not perform validation that the MIME type is
             actually valid. It always attempts to
             return a string containing the type if this is a MIME record.</para>
           <para>The returned MIME type will by normalized to lower-case using
-            <c>Intent#normalizeMimeType</c>.</para>
-          <para>The MIME payload can be obtained using <c>#getPayload</c>.</para>
+            <see cref="M:Android.Content.Intent.NormalizeMimeType(System.String)" />.</para>
+          <para>The MIME payload can be obtained using <see cref="M:Android.Nfc.NdefRecord.GetPayload" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/nfc/NdefRecord#toMimeType()" title="Reference documentation">Java documentation for <code>android.nfc.NdefRecord.toMimeType()</code>.</a>
@@ -1659,17 +1659,17 @@
           <para>Currently this method considers the following to be URI records:</para>
           <list type="bullet">
             <item>
-              <description><c>#TNF_ABSOLUTE_URI</c> records.</description>
+              <description><see cref="F:Android.Nfc.NdefRecord.TnfAbsoluteUri" /> records.</description>
             </item>
             <item>
-              <description><c>#TNF_WELL_KNOWN</c> with a type of <c>#RTD_URI</c>.</description>
+              <description><see cref="F:Android.Nfc.NdefRecord.TnfWellKnown" /> with a type of <see cref="P:Android.Nfc.NdefRecord.RtdUri" />.</description>
             </item>
             <item>
-              <description><c>#TNF_WELL_KNOWN</c> with a type of <c>#RTD_SMART_POSTER</c>
+              <description><see cref="F:Android.Nfc.NdefRecord.TnfWellKnown" /> with a type of <see cref="P:Android.Nfc.NdefRecord.RtdSmartPoster" />
             and containing a URI record in the NDEF message nested in the payload.</description>
             </item>
             <item>
-              <description><c>#TNF_EXTERNAL_TYPE</c> records.</description>
+              <description><see cref="F:Android.Nfc.NdefRecord.TnfExternalType" /> records.</description>
             </item>
           </list>
           <para>If this is not a URI record by the above rules, then null is returned.</para>
@@ -1677,7 +1677,7 @@
             actually valid: it always attempts to create and return a URI if
             this record appears to be a URI record by the above rules.</para>
           <para>The returned URI will be normalized to have a lower case scheme
-            using <c>Uri#normalizeScheme</c>.</para>
+            using <see cref="M:Android.Net.Uri.NormalizeScheme" />.</para>
           <para />
           <para>
             <format type="text/html">

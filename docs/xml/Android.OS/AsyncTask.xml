@@ -113,23 +113,23 @@
       <para>When an asynchronous task is executed, the task goes through 4 steps:</para>
       <list type="number">
         <item>
-          <description><c>#onPreExecute()</c>, invoked on the UI thread before the task
+          <description><see cref="M:Android.OS.AsyncTask.OnPreExecute" />, invoked on the UI thread before the task
                 is executed. This step is normally used to setup the task, for instance by
                 showing a progress bar in the user interface.</description>
         </item>
         <item>
           <description><c>#doInBackground</c>, invoked on the background thread
-                immediately after <c>#onPreExecute()</c> finishes executing. This step is used
+                immediately after <see cref="M:Android.OS.AsyncTask.OnPreExecute" /> finishes executing. This step is used
                 to perform background computation that can take a long time. The parameters
                 of the asynchronous task are passed to this step. The result of the computation must
                 be returned by this step and will be passed back to the last step. This step
-                can also use <c>#publishProgress</c> to publish one or more units
+                can also use <see cref="M:Android.OS.AsyncTask.PublishProgress(Java.Lang.Object[])" /> to publish one or more units
                 of progress. These values are published on the UI thread, in the
                 <c>#onProgressUpdate</c> step.</description>
         </item>
         <item>
           <description><c>#onProgressUpdate</c>, invoked on the UI thread after a
-                call to <c>#publishProgress</c>. The timing of the execution is
+                call to <see cref="M:Android.OS.AsyncTask.PublishProgress(Java.Lang.Object[])" />. The timing of the execution is
                 undefined. This method is used to display any form of progress in the user
                 interface while the background computation is still executing. For instance,
                 it can be used to animate a progress bar or show logs in a text field.</description>
@@ -141,12 +141,12 @@
         </item>
       </list>
       <para><b>Cancelling a task</b></para>
-      <para>A task can be cancelled at any time by invoking <c>#cancel(boolean)</c>. Invoking
-            this method will cause subsequent calls to <c>#isCancelled()</c> to return true.
-            After invoking this method, <c>#onCancelled(Object)</c>, instead of
+      <para>A task can be cancelled at any time by invoking <see cref="M:Android.OS.AsyncTask.Cancel(System.Boolean)" />. Invoking
+            this method will cause subsequent calls to <see cref="P:Android.OS.AsyncTask.IsCancelled" /> to return true.
+            After invoking this method, <see cref="M:Android.OS.AsyncTask.OnCancelled(Java.Lang.Object)" />, instead of
             <c>#onPostExecute(Object)</c> will be invoked after <c>#doInBackground(Object[])</c>
             returns. To ensure that a task is cancelled as quickly as possible, you should always
-            check the return value of <c>#isCancelled()</c> periodically from
+            check the return value of <see cref="P:Android.OS.AsyncTask.IsCancelled" /> periodically from
             <c>#doInBackground(Object[])</c>, if possible (inside a loop for instance.)</para>
       <para><b>Threading rules</b></para>
       <para>There are a few threading rules that must be followed for this class to
@@ -154,7 +154,7 @@
       <list type="bullet">
         <item>
           <description>The AsyncTask class must be loaded on the UI thread. This is done
-                automatically as of <c>android.os.Build.VERSION_CODES#JELLY_BEAN</c>.</description>
+                automatically as of <see cref="F:Android.OS.BuildVersionCodes.JellyBean" />.</description>
         </item>
         <item>
           <description>The task instance must be created on the UI thread.</description>
@@ -163,7 +163,7 @@
           <description><c>#execute</c> must be invoked on the UI thread.</description>
         </item>
         <item>
-          <description>Do not call <c>#onPreExecute()</c>, <c>#onPostExecute</c>,
+          <description>Do not call <see cref="M:Android.OS.AsyncTask.OnPreExecute" />, <c>#onPostExecute</c>,
                 <c>#doInBackground</c>, <c>#onProgressUpdate</c> manually.</description>
         </item>
         <item>
@@ -176,7 +176,7 @@
             without explicit synchronizations.</para>
       <list type="bullet">
         <item>
-          <description>The memory effects of <c>#onPreExecute</c>, and anything else
+          <description>The memory effects of <see cref="M:Android.OS.AsyncTask.OnPreExecute" />, and anything else
                 executed before the call to <c>#execute</c>, including the construction
                 of the AsyncTask object, are visible to <c>#doInBackground</c>.</description>
         </item>
@@ -186,26 +186,26 @@
         </item>
         <item>
           <description>Any memory effects of <c>#doInBackground</c> preceding a call
-                to <c>#publishProgress</c> are visible to the corresponding
+                to <see cref="M:Android.OS.AsyncTask.PublishProgress(Java.Lang.Object[])" /> are visible to the corresponding
                 <c>#onProgressUpdate</c> call. (But <c>#doInBackground</c> continues to
                 run, and care needs to be taken that later updates in <c>#doInBackground</c>
                 do not interfere with an in-progress <c>#onProgressUpdate</c> call.)</description>
         </item>
         <item>
-          <description>Any memory effects preceding a call to <c>#cancel</c> are visible
-                after a call to <c>#isCancelled</c> that returns true as a result, or
+          <description>Any memory effects preceding a call to <see cref="M:Android.OS.AsyncTask.Cancel(System.Boolean)" /> are visible
+                after a call to <see cref="P:Android.OS.AsyncTask.IsCancelled" /> that returns true as a result, or
                 during and after a resulting call to <c>#onCancelled</c>.</description>
         </item>
       </list>
       <para><b>Order of execution</b></para>
       <para>When first introduced, AsyncTasks were executed serially on a single background
-            thread. Starting with <c>android.os.Build.VERSION_CODES#DONUT</c>, this was changed
+            thread. Starting with <see cref="F:Android.OS.BuildVersionCodes.Donut" />, this was changed
             to a pool of threads allowing multiple tasks to operate in parallel. Starting with
-            <c>android.os.Build.VERSION_CODES#HONEYCOMB</c>, tasks are executed on a single
+            <see cref="F:Android.OS.BuildVersionCodes.Honeycomb" />, tasks are executed on a single
             thread to avoid common application errors caused by parallel execution.</para>
       <para>If you truly want parallel execution, you can invoke
-            <c>#executeOnExecutor(java.util.concurrent.Executor, Object[])</c> with
-            <c>#THREAD_POOL_EXECUTOR</c>.</para>
+            <see cref="M:Android.OS.AsyncTask.ExecuteOnExecutor(Java.Util.Concurrent.IExecutor,Java.Lang.Object[])" /> with
+            <see cref="P:Android.OS.AsyncTask.ThreadPoolExecutor" />.</para>
       <para>This member is deprecated. Use the standard <c>java.util.concurrent</c> or
               <see href="https://developer.android.com/topic/libraries/architecture/coroutines">
               Kotlin concurrency utilities</see> instead.</para>
@@ -328,12 +328,12 @@
             then the <c>mayInterruptIfRunning</c> parameter determines
             whether the thread executing this task should be interrupted in
             an attempt to stop the task.</para>
-          <para>Calling this method will result in <c>#onCancelled(Object)</c> being
+          <para>Calling this method will result in <see cref="M:Android.OS.AsyncTask.OnCancelled(Java.Lang.Object)" /> being
             invoked on the UI thread after <c>#doInBackground(Object[])</c> returns.
             Calling this method guarantees that onPostExecute(Object) is never
             subsequently invoked, even if <c>cancel</c> returns false, but
             <c>#onPostExecute</c> has not yet run.  To finish the
-            task as early as possible, check <c>#isCancelled()</c> periodically from
+            task as early as possible, check <see cref="P:Android.OS.AsyncTask.IsCancelled" /> periodically from
             <c>#doInBackground(Object[])</c>.</para>
           <para>This only requests cancellation. It never waits for a running
             background task to terminate, even if <c>mayInterruptIfRunning</c> is
@@ -402,7 +402,7 @@
             support testing frameworks, it is recommended that this also tolerates
             direct execution on the foreground thread, as part of the <c>#execute</c> call.
             
-            This method can call <c>#publishProgress</c> to publish updates
+            This method can call <see cref="M:Android.OS.AsyncTask.PublishProgress(Java.Lang.Object[])" /> to publish updates
             on the UI thread.</para>
           <para>
             <format type="text/html">
@@ -513,13 +513,13 @@
           <para>Note: this function schedules the task on a queue for a single background
             thread or pool of threads depending on the platform version.  When first
             introduced, AsyncTasks were executed serially on a single background thread.
-            Starting with <c>android.os.Build.VERSION_CODES#DONUT</c>, this was changed
+            Starting with <see cref="F:Android.OS.BuildVersionCodes.Donut" />, this was changed
             to a pool of threads allowing multiple tasks to operate in parallel. Starting
-            <c>android.os.Build.VERSION_CODES#HONEYCOMB</c>, tasks are back to being
+            <see cref="F:Android.OS.BuildVersionCodes.Honeycomb" />, tasks are back to being
             executed on a single thread to avoid common application errors caused
             by parallel execution.  If you truly want parallel execution, you can use
-            the <c>#executeOnExecutor</c> version of this method
-            with <c>#THREAD_POOL_EXECUTOR</c>; however, see commentary there for warnings
+            the <see cref="M:Android.OS.AsyncTask.ExecuteOnExecutor(Java.Util.Concurrent.IExecutor,Java.Lang.Object[])" /> version of this method
+            with <see cref="P:Android.OS.AsyncTask.ThreadPoolExecutor" />; however, see commentary there for warnings
             on its use.</para>
           <para>This method must be invoked on the UI thread.</para>
           <para>
@@ -574,7 +574,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="exec">The executor to use.  <c>#THREAD_POOL_EXECUTOR</c> is available as a
+        <param name="exec">The executor to use.  <see cref="P:Android.OS.AsyncTask.ThreadPoolExecutor" /> is available as a
                          convenient process-wide thread pool for tasks that are loosely coupled.</param>
         <param name="params">The parameters of the task.</param>
         <summary>Executes the task with the specified parameters.</summary>
@@ -582,7 +582,7 @@
         <remarks>
           <para>Executes the task with the specified parameters. The task returns
             itself (this) so that the caller can keep a reference to it.</para>
-          <para>This method is typically used with <c>#THREAD_POOL_EXECUTOR</c> to
+          <para>This method is typically used with <see cref="P:Android.OS.AsyncTask.ThreadPoolExecutor" /> to
             allow multiple tasks to run in parallel on a pool of threads managed by
             AsyncTask, however you can also use your own <c>Executor</c> for custom
             behavior.</para>
@@ -595,7 +595,7 @@
             of the data to be over-written by an older one, leading to obscure data
             loss and stability issues.  Such changes are best
             executed in serial; to guarantee such work is serialized regardless of
-            platform version you can use this function with <c>#SERIAL_EXECUTOR</c>.</para>
+            platform version you can use this function with <see cref="P:Android.OS.AsyncTask.SerialExecutor" />.</para>
           <para>This method must be invoked on the UI thread.</para>
           <para>
             <format type="text/html">
@@ -849,7 +849,7 @@
           <c>true</c> if task was cancelled before it completed</value>
         <remarks>
           <para>Returns <c>true</c> if this task was cancelled before it completed
-            normally. If you are calling <c>#cancel(boolean)</c> on the task,
+            normally. If you are calling <see cref="M:Android.OS.AsyncTask.Cancel(System.Boolean)" /> on the task,
             the value returned by this method should be checked periodically from
             <c>#doInBackground(Object[])</c> to end the task as soon as possible.</para>
           <para>
@@ -929,13 +929,13 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Applications should preferably override <c>#onCancelled(Object)</c>.</summary>
+        <summary>Applications should preferably override <see cref="M:Android.OS.AsyncTask.OnCancelled(Java.Lang.Object)" />.</summary>
         <remarks>
-          <para>Applications should preferably override <c>#onCancelled(Object)</c>.
+          <para>Applications should preferably override <see cref="M:Android.OS.AsyncTask.OnCancelled(Java.Lang.Object)" />.
             This method is invoked by the default implementation of
-            <c>#onCancelled(Object)</c>.
+            <see cref="M:Android.OS.AsyncTask.OnCancelled(Java.Lang.Object)" />.
             The default version does nothing.</para>
-          <para>Runs on the UI thread after <c>#cancel(boolean)</c> is invoked and
+          <para>Runs on the UI thread after <see cref="M:Android.OS.AsyncTask.Cancel(System.Boolean)" /> is invoked and
             <c>#doInBackground(Object[])</c> has finished.</para>
           <para>
             <format type="text/html">
@@ -980,12 +980,12 @@
       <Docs>
         <param name="result">The result, if any, computed in
                           <c>#doInBackground(Object[])</c>, can be null</param>
-        <summary>Runs on the UI thread after <c>#cancel(boolean)</c> is invoked and
+        <summary>Runs on the UI thread after <see cref="M:Android.OS.AsyncTask.Cancel(System.Boolean)" /> is invoked and
             <c>#doInBackground(Object[])</c> has finished.</summary>
         <remarks>
-          <para>Runs on the UI thread after <c>#cancel(boolean)</c> is invoked and
+          <para>Runs on the UI thread after <see cref="M:Android.OS.AsyncTask.Cancel(System.Boolean)" /> is invoked and
             <c>#doInBackground(Object[])</c> has finished.</para>
-          <para>The default implementation simply invokes <c>#onCancelled()</c> and
+          <para>The default implementation simply invokes <see cref="M:Android.OS.AsyncTask.OnCancelled" /> and
             ignores the result. If you write your own implementation, do not call
             <c>super.onCancelled(result)</c>.</para>
           <para>
@@ -1078,7 +1078,7 @@
         <summary>Runs on the UI thread before <c>#doInBackground</c>.</summary>
         <remarks>
           <para>Runs on the UI thread before <c>#doInBackground</c>.
-            Invoked directly by <c>#execute</c> or <c>#executeOnExecutor</c>.
+            Invoked directly by <c>#execute</c> or <see cref="M:Android.OS.AsyncTask.ExecuteOnExecutor(Java.Util.Concurrent.IExecutor,Java.Lang.Object[])" />.
             The default version does nothing.</para>
           <para>
             <format type="text/html">
@@ -1133,10 +1133,10 @@
       </Parameters>
       <Docs>
         <param name="values">The values indicating progress.</param>
-        <summary>Runs on the UI thread after <c>#publishProgress</c> is invoked.</summary>
+        <summary>Runs on the UI thread after <see cref="M:Android.OS.AsyncTask.PublishProgress(Java.Lang.Object[])" /> is invoked.</summary>
         <remarks>
-          <para>Runs on the UI thread after <c>#publishProgress</c> is invoked.
-            The specified values are the values passed to <c>#publishProgress</c>.
+          <para>Runs on the UI thread after <see cref="M:Android.OS.AsyncTask.PublishProgress(Java.Lang.Object[])" /> is invoked.
+            The specified values are the values passed to <see cref="M:Android.OS.AsyncTask.PublishProgress(Java.Lang.Object[])" />.
             The default version does nothing.</para>
           <para>
             <format type="text/html">
