@@ -108,7 +108,7 @@
         <remarks>
           <para>Activity action: Launch UI to manage (e.g. grant/revoke) health permissions.</para>
           <para>Shows a list of apps which request at least one permission of the Health permission group.</para>
-          <para>Input: <c>android.content.Intent#EXTRA_PACKAGE_NAME</c> string extra with the name of the
+          <para>Input: <see cref="F:Android.Content.Intent.ExtraPackageName" /> string extra with the name of the
             app requesting the action. Optional: Adding package name extras launches a UI to manager
             (e.g. grant/revoke) for this app.</para>
           <para>
@@ -200,7 +200,7 @@
             has exported an activity that responds to this intent. The launched activity is responsible
             for making permission requests and any other prerequisites for connecting to Health Connect.</para>
           <para>Applications exporting an activity that is launched by this intent must also
-            guard it with <c>HealthPermissions#START_ONBOARDING</c> so that only the system can launch
+            guard it with <see cref="F:Android.Health.Connect.HealthPermissions.StartOnboarding" /> so that only the system can launch
             it.</para>
           <para>
             <format type="text/html">
@@ -402,12 +402,12 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Used in conjunction with <c>android.content.Intent#ACTION_VIEW_PERMISSION_USAGE</c> to
+        <summary>Used in conjunction with <see cref="F:Android.Content.Intent.ActionViewPermissionUsage" /> to
             launch UI to show an app’s health permission rationale/data policy.</summary>
         <remarks>
-          <para>Used in conjunction with <c>android.content.Intent#ACTION_VIEW_PERMISSION_USAGE</c> to
+          <para>Used in conjunction with <see cref="F:Android.Content.Intent.ActionViewPermissionUsage" /> to
             launch UI to show an app’s health permission rationale/data policy.</para>
-          <para><b>Note:</b> Used by apps to define an intent filter in conjunction with <c>android.content.Intent#ACTION_VIEW_PERMISSION_USAGE</c> that the HC UI can link out to.</para>
+          <para><b>Note:</b> Used by apps to define an intent filter in conjunction with <see cref="F:Android.Content.Intent.ActionViewPermissionUsage" /> that the HC UI can link out to.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/health/connect/HealthConnectManager#CATEGORY_HEALTH_PERMISSIONS" title="Reference documentation">Java documentation for <code>android.health.connect.HealthConnectManager.CATEGORY_HEALTH_PERMISSIONS</code>.</a>
@@ -448,13 +448,13 @@
         <Parameter Name="request" Type="Android.Health.Connect.MatchmakingRequest" />
       </Parameters>
       <Docs>
-        <param name="request">A MatchmakingRequest that contains: A non-null set of Record classes. If non-empty, the flow focuses on these specific types. If empty, the flow focuses on types for which the calling package has permission to read.; A non-null set of DataOrigin to include in matchmaking. If non-empty, only specified data origins are considered. App data origins must be visible to the calling app (declared in &lt;queries&gt;). Device data origins (from getDeviceDataSources(Executor,OutcomeReceiver)) do not require manifest declaration.; A non-null set of DataOrigin to exclude from matchmaking. If non-empty, specified data origins are EXCLUDED. App data origins must be visible to the calling app. Device data origins do not require manifest declaration.</param>
+        <param name="request">A MatchmakingRequest that contains: A non-null set of Record classes. If non-empty, the flow focuses on these specific types. If empty, the flow focuses on types for which the calling package has permission to read.; A non-null set of DataOrigin to include in matchmaking. If non-empty, only specified data origins are considered. App data origins must be visible to the calling app (declared in &lt;queries&gt;). Device data origins (from <see cref="M:Android.Health.Connect.HealthConnectManager.GetDeviceDataSources(Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver)" />) do not require manifest declaration.; A non-null set of DataOrigin to exclude from matchmaking. If non-empty, specified data origins are EXCLUDED. App data origins must be visible to the calling app. Device data origins do not require manifest declaration.</param>
         <summary>Creates an Intent to launch a Health Connect flow where users can: Discover compatible data sources: See other installed data sources that have not yet granted permissions to write some of the Record classes the calling app can read; Grant missing permissions: Easily grant these discovered data sources the necessary write permissions for health data record types that haven't been granted yet.</summary>
         <returns>The non-null intent to launch the Health Connect flow.</returns>
         <remarks>
           <para>Creates an Intent to launch a Health Connect flow where users can: Discover compatible data sources: See other installed data sources that have not yet granted permissions to write some of the Record classes the calling app can read; Grant missing permissions: Easily grant these discovered data sources the necessary write permissions for health data record types that haven't been granted yet. Only Record types the calling package is permitted to read are being considered This flow helps users connect new data sources to Health Connect, by matching record types readable by the calling package to appropriate writing data sources.</para>
-          <para>How to launch this Intent: This intent must be launched using the ActivityResultLauncher with an appropriate contract (e.g., ActivityResultContracts.StartActivityForResult), or the android.app.Activity.startActivityForResult(Intent,int) API. It is not designed to be used with a android.app.Activity.startActivity(Intent) call. The launched activity may return a result code (e.g., Activity.RESULT_OK or Activity.RESULT_CANCELED) indicating the user's interaction with the flow:; Activity.RESULT_OK: The user has successfully granted permissions to at least one application; Activity.RESULT_CANCELED: The user has canceled the flow, either by closing the activity or by not granting any permissions. Activity.RESULT_CANCELED can also occur if the intent was launched in a discouraged way when no matching apps are available. This can be avoided by ensuring isMatchmakingPossible(MatchmakingRequest,Executor,OutcomeReceiver) returns true before launching the intent</para>
-          <para>The launched flow will only show packages that have declared, but not yet been granted write permissions (that have not been denied by the user twice) for at least one of the relevant recordTypes, and for the relevant included/excluded data sources:; If recordTypes is not empty: The launched screen will focus on data sources capable of writing data for at least one of the specified health recordTypes. The user can then grant write permissions to these discovered data sources specifically for these types. Record types the calling app does not have permission to read are considered ignored; If recordTypes is empty: The system first determines all health data record types for which the calling package has already been granted read permission. The launched flow will then display data sources capable of writing any of these record types, where the user can grant write permissions for these types; If includedDataSources is not empty: Only data sources whose package names are present in this set are considered for matchmaking. If a data source is an app, the calling app must have visibility of the package name (e.g. declared in the manifest inside &lt;queries&gt;). If a data source is a device, the calling app does not need to declare it in the manifest, but should identify available devices via getDeviceDataSources(Executor,OutcomeReceiver); If excludedDataSources is not empty: Data sources whose package names are present in this set are excluded from matchmaking. As with inclusion, app data sources must be visible to the calling app, while device data sources do not require manifest declaration; If both are empty: All compatible data sources are considered.</para>
+          <para>How to launch this Intent: This intent must be launched using the ActivityResultLauncher with an appropriate contract (e.g., ActivityResultContracts.StartActivityForResult), or the <see cref="M:Android.App.Activity.StartActivityForResult(Android.Content.Intent,System.Int32)" /> API. It is not designed to be used with a <see cref="M:Android.Content.ContextWrapper.StartActivity(Android.Content.Intent)" /> call. The launched activity may return a result code (e.g., Activity.RESULT_OK or Activity.RESULT_CANCELED) indicating the user's interaction with the flow:; Activity.RESULT_OK: The user has successfully granted permissions to at least one application; Activity.RESULT_CANCELED: The user has canceled the flow, either by closing the activity or by not granting any permissions. Activity.RESULT_CANCELED can also occur if the intent was launched in a discouraged way when no matching apps are available. This can be avoided by ensuring <see cref="M:Android.Health.Connect.HealthConnectManager.IsMatchmakingPossible(Android.Health.Connect.MatchmakingRequest,Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver)" /> returns true before launching the intent</para>
+          <para>The launched flow will only show packages that have declared, but not yet been granted write permissions (that have not been denied by the user twice) for at least one of the relevant recordTypes, and for the relevant included/excluded data sources:; If recordTypes is not empty: The launched screen will focus on data sources capable of writing data for at least one of the specified health recordTypes. The user can then grant write permissions to these discovered data sources specifically for these types. Record types the calling app does not have permission to read are considered ignored; If recordTypes is empty: The system first determines all health data record types for which the calling package has already been granted read permission. The launched flow will then display data sources capable of writing any of these record types, where the user can grant write permissions for these types; If includedDataSources is not empty: Only data sources whose package names are present in this set are considered for matchmaking. If a data source is an app, the calling app must have visibility of the package name (e.g. declared in the manifest inside &lt;queries&gt;). If a data source is a device, the calling app does not need to declare it in the manifest, but should identify available devices via <see cref="M:Android.Health.Connect.HealthConnectManager.GetDeviceDataSources(Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver)" />; If excludedDataSources is not empty: Data sources whose package names are present in this set are excluded from matchmaking. As with inclusion, app data sources must be visible to the calling app, while device data sources do not require manifest declaration; If both are empty: All compatible data sources are considered.</para>
           <para>Note: includedDataSources and excludedDataSources cannot both be non-empty at the same time.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/health/connect/HealthConnectManager#createMatchmakingIntent(android.health.connect.MatchmakingRequest)" title="Reference documentation">Android reference for <code>android.health.connect.HealthConnectManager.createMatchmakingIntent</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -508,8 +508,8 @@
             healthcare systems), unless the data has been reconciled and all records have a unique
             combination of resource type and resource id.</para>
           <para>The <c>CreateMedicalDataSourceRequest.Builder#setDisplayName display name</c> must be
-            unique per app, and <c>CreateMedicalDataSourceRequest.Builder#setFhirVersion</c> FHIR
-            version} must be a version supported by Health Connect, as documented on the <c>FhirVersion</c>. See <c>CreateMedicalDataSourceRequest.Builder#setFhirBaseUri</c> for more
+            unique per app, and <see cref="M:Android.Health.Connect.CreateMedicalDataSourceRequest.Builder.SetFhirVersion(Android.Health.Connect.DataTypes.FhirVersion)" /> FHIR
+            version} must be a version supported by Health Connect, as documented on the <c>FhirVersion</c>. See <see cref="M:Android.Health.Connect.CreateMedicalDataSourceRequest.Builder.SetFhirBaseUri(Android.Net.Uri)" /> for more
             details on the FHIR base URI.</para>
           <para>
             <format type="text/html">
@@ -560,7 +560,7 @@
         <remarks>
           <para>Deletes a <c>MedicalDataSource</c> and all data linked to it.</para>
           <para>If the provided data source <c>id</c> is either invalid, or does not exist, or owned by
-            another apps, the caller will receive an exception with code <c>HealthConnectException#ERROR_INVALID_ARGUMENT</c> via <c>callback.onError()</c>.</para>
+            another apps, the caller will receive an exception with code <see cref="F:Android.Health.Connect.HealthConnectExceptionErrorReason.InvalidArgument" /> via <c>callback.onError()</c>.</para>
           <para>Regarding permissions:</para>
           <list type="bullet">
             <item>
@@ -833,9 +833,9 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>An exercise route requested via <c>#ACTION_REQUEST_EXERCISE_ROUTE</c>.</summary>
+        <summary>An exercise route requested via <see cref="F:Android.Health.Connect.HealthConnectManager.ActionRequestExerciseRoute" />.</summary>
         <remarks>
-          <para>An exercise route requested via <c>#ACTION_REQUEST_EXERCISE_ROUTE</c>.</para>
+          <para>An exercise route requested via <see cref="F:Android.Health.Connect.HealthConnectManager.ActionRequestExerciseRoute" />.</para>
           <para>This is returned for a successful request to access a route associated with an exercise
             session.</para>
           <para>
@@ -875,9 +875,9 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>A string ID of a session to be used with <c>#ACTION_REQUEST_EXERCISE_ROUTE</c>.</summary>
+        <summary>A string ID of a session to be used with <see cref="F:Android.Health.Connect.HealthConnectManager.ActionRequestExerciseRoute" />.</summary>
         <remarks>
-          <para>A string ID of a session to be used with <c>#ACTION_REQUEST_EXERCISE_ROUTE</c>.</para>
+          <para>A string ID of a session to be used with <see cref="F:Android.Health.Connect.HealthConnectManager.ActionRequestExerciseRoute" />.</para>
           <para>This is used to specify route of which exercise session we want to request.</para>
           <para>
             <format type="text/html">
@@ -921,7 +921,7 @@
         <Parameter Name="callback" Type="Android.OS.IOutcomeReceiver" />
       </Parameters>
       <Docs>
-        <param name="changeLogsRequest">The token from <c>HealthConnectManager#getChangeLogToken</c>.</param>
+        <param name="changeLogsRequest">The token from <see cref="M:Android.Health.Connect.HealthConnectManager.GetChangeLogToken(Android.Health.Connect.ChangeLog.ChangeLogTokenRequest,Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver)" />.</param>
         <param name="executor">Executor on which to invoke the callback.</param>
         <param name="callback">Callback to receive result of performing this operation.</param>
         <summary>Get change logs post the time when <c>token</c> was generated.</summary>
@@ -1019,7 +1019,7 @@
         <Parameter Name="callback" Type="Android.OS.IOutcomeReceiver" />
       </Parameters>
       <Docs>
-        <param name="executor">Executor on which to invoke the callback. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use Context.getMainExecutor(). Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
+        <param name="executor">Executor on which to invoke the callback. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
         <param name="callback">Callback to receive result of performing this operation. This value cannot be null.</param>
         <summary>Retrieves the DeviceDataSource for the current device.</summary>
         <remarks>
@@ -1058,13 +1058,13 @@
         <Parameter Name="callback" Type="Android.OS.IOutcomeReceiver" />
       </Parameters>
       <Docs>
-        <param name="executor">Executor on which to invoke the callback. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use Context.getMainExecutor(). Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
+        <param name="executor">Executor on which to invoke the callback. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
         <param name="callback">Callback to receive result of performing this operation. This value cannot be null.</param>
         <summary>Returns a set of record type classes that device data sources are capable of providing.</summary>
         <remarks>
           <para>Returns a set of record type classes that device data sources are capable of providing.</para>
           <para>Use this method to avoid making unnecessary permission requests when reading device data in case the data type is not provided by any device data sources.</para>
-          <para>This will filter out any permission sensitive data types the caller does not hold read permissions for. Data types belonging to getPermissionSensitiveDeviceDataSourceCapabilities() are excluded from the response unless the caller holds read permissions for those data types.</para>
+          <para>This will filter out any permission sensitive data types the caller does not hold read permissions for. Data types belonging to <see cref="P:Android.Health.Connect.HealthConnectManager.PermissionSensitiveDeviceDataSourceCapabilities" /> are excluded from the response unless the caller holds read permissions for those data types.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/health/connect/HealthConnectManager#getDeviceDataSourceCapabilities(java.util.concurrent.Executor,%20android.os.OutcomeReceiver&lt;android.health.connect.DeviceDataSourceCapabilities,android.health.connect.HealthConnectException&gt;)" title="Reference documentation">Android reference for <code>android.health.connect.HealthConnectManager.getDeviceDataSourceCapabilities</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1098,7 +1098,7 @@
         <Parameter Name="callback" Type="Android.OS.IOutcomeReceiver" />
       </Parameters>
       <Docs>
-        <param name="executor">Executor on which to invoke the callback. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use Context.getMainExecutor(). Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
+        <param name="executor">Executor on which to invoke the callback. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
         <param name="callback">Callback to receive result of performing this operation. This value cannot be null.</param>
         <summary>Retrieves the list of all DeviceDataSources.</summary>
         <remarks>
@@ -1171,7 +1171,7 @@
             </item>
             <item>
               <description>A caller without any read or write permissions for health data will not be able to get
-                  any medical data sources and receive an exception with code <c>HealthConnectException#ERROR_SECURITY</c> via <c>callback.onError()</c>, even for data
+                  any medical data sources and receive an exception with code <see cref="F:Android.Health.Connect.HealthConnectExceptionErrorReason.Security" /> via <c>callback.onError()</c>, even for data
                   sources the caller has created.</description>
             </item>
             <item>
@@ -1186,7 +1186,7 @@
             </item>
             <item>
               <description>For any given data source, a caller can get that data source in the background if it
-                  has both permission to read any of the data linked to that data source, and <c>android.health.connect.HealthPermissions#READ_HEALTH_DATA_IN_BACKGROUND</c>.</description>
+                  has both permission to read any of the data linked to that data source, and <see cref="F:Android.Health.Connect.HealthPermissions.ReadHealthDataInBackground" />.</description>
             </item>
             <item>
               <description>In all other cases the caller is not permitted to get the given data source and it will
@@ -1249,7 +1249,7 @@
             </item>
             <item>
               <description>If any ID in <c>ids</c> is invalid, the caller will receive an exception with code
-                  <c>HealthConnectException#ERROR_INVALID_ARGUMENT</c> via <c>callback.onError()</c>.</description>
+                  <see cref="F:Android.Health.Connect.HealthConnectExceptionErrorReason.InvalidArgument" /> via <c>callback.onError()</c>.</description>
             </item>
             <item>
               <description>If any ID in <c>ids</c> does not exist, no data source will be returned for that ID.</description>
@@ -1269,7 +1269,7 @@
             </item>
             <item>
               <description>A caller without any read or write permissions for health data will not be able to get
-                  any medical data sources and receive an exception with code <c>HealthConnectException#ERROR_SECURITY</c> via <c>callback.onError()</c>, even for data
+                  any medical data sources and receive an exception with code <see cref="F:Android.Health.Connect.HealthConnectExceptionErrorReason.Security" /> via <c>callback.onError()</c>, even for data
                   sources the caller has created.</description>
             </item>
             <item>
@@ -1284,7 +1284,7 @@
             </item>
             <item>
               <description>For any given data source, a caller can get that data source in the background if it
-                  has both permission to read any of the data linked to that data source, and <c>android.health.connect.HealthPermissions#READ_HEALTH_DATA_IN_BACKGROUND</c>.</description>
+                  has both permission to read any of the data linked to that data source, and <see cref="F:Android.Health.Connect.HealthPermissions.ReadHealthDataInBackground" />.</description>
             </item>
             <item>
               <description>In all other cases the caller is not permitted to get the given data source and it will
@@ -1340,7 +1340,7 @@
         <remarks>
           <para>Inserts <c>records</c> into the HealthConnect database. The records returned in <c>InsertRecordsResponse</c> contains the unique IDs of the input records. The values are in same
             order as <c>records</c>. In case of an error or a permission failure the HealthConnect
-            service, <c>OutcomeReceiver#onError</c> will be invoked with a <c>HealthConnectException</c>.</para>
+            service, <see cref="M:Android.OS.IOutcomeReceiver.OnError(Java.Lang.Object)" /> will be invoked with a <c>HealthConnectException</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/health/connect/HealthConnectManager#insertRecords(java.util.List%3Candroid.health.connect.datatypes.Record%3E,%20java.util.concurrent.Executor,%20android.os.OutcomeReceiver%3Candroid.health.connect.InsertRecordsResponse,%20android.health.connect.HealthConnectException%3E)" title="Reference documentation">Java documentation for <code>android.health.connect.HealthConnectManager.insertRecords(java.util.List&lt;android.health.connect.datatypes.Record&gt;, java.util.concurrent.Executor, android.os.OutcomeReceiver&lt;android.health.connect.InsertRecordsResponse, android.health.connect.HealthConnectException&gt;)</code>.</a>
@@ -1383,12 +1383,12 @@
         <Parameter Name="callback" Type="Android.OS.IOutcomeReceiver" />
       </Parameters>
       <Docs>
-        <param name="request">A non-null MatchmakingRequest that contains a set of Record classes. See description at createMatchmakingIntent(MatchmakingRequest).</param>
-        <param name="executor">A non-null Executor on which the callback will be invoked. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use Context.getMainExecutor(). Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
+        <param name="request">A non-null MatchmakingRequest that contains a set of Record classes. See description at <see cref="M:Android.Health.Connect.HealthConnectManager.CreateMatchmakingIntent(Android.Health.Connect.MatchmakingRequest)" />.</param>
+        <param name="executor">A non-null Executor on which the callback will be invoked. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
         <param name="callback">A non-null OutcomeReceiver. Its <c>onResult</c> method receives a <see cref="T:Android.Health.Connect.MatchmakingResponse" />. The response's <see cref="P:Android.Health.Connect.MatchmakingResponse.IsMatchmakingPossible" /> property indicates whether matching writing data sources are available. The <c>onError</c> method is called if an error occurs.</param>
-        <summary>Checks if launching the intent returned by createMatchmakingIntent(MatchmakingRequest) with the same arguments will result in showing at least one matching data source.</summary>
+        <summary>Checks if launching the intent returned by <see cref="M:Android.Health.Connect.HealthConnectManager.CreateMatchmakingIntent(Android.Health.Connect.MatchmakingRequest)" /> with the same arguments will result in showing at least one matching data source.</summary>
         <remarks>
-          <para>Checks if launching the intent returned by createMatchmakingIntent(MatchmakingRequest) with the same arguments will result in showing at least one matching data source. Returns true if the flow launched by the Intent from createMatchmakingIntent(MatchmakingRequest) would display at least one matching data source, allowing the user to take action; Returns false if the launched flow would immediately return Activity.RESULT_CANCELED because there are no relevant data sources to show.</para>
+          <para>Checks if launching the intent returned by <see cref="M:Android.Health.Connect.HealthConnectManager.CreateMatchmakingIntent(Android.Health.Connect.MatchmakingRequest)" /> with the same arguments will result in showing at least one matching data source. Returns true if the flow launched by the Intent from <see cref="M:Android.Health.Connect.HealthConnectManager.CreateMatchmakingIntent(Android.Health.Connect.MatchmakingRequest)" /> would display at least one matching data source, allowing the user to take action; Returns false if the launched flow would immediately return Activity.RESULT_CANCELED because there are no relevant data sources to show.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/health/connect/HealthConnectManager#isMatchmakingPossible(android.health.connect.MatchmakingRequest,%20java.util.concurrent.Executor,%20android.os.OutcomeReceiver&lt;android.health.connect.MatchmakingResponse,android.health.connect.HealthConnectException&gt;)" title="Reference documentation">Android reference for <code>android.health.connect.HealthConnectManager.isMatchmakingPossible</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1502,7 +1502,7 @@
             </item>
             <item>
               <description>A caller without any read or write permissions for health data will not be able to get
-                  any medical resources and receive an exception with code <c>HealthConnectException#ERROR_SECURITY</c> via <c>callback.onError()</c>, even for medical
+                  any medical resources and receive an exception with code <see cref="F:Android.Health.Connect.HealthConnectExceptionErrorReason.Security" /> via <c>callback.onError()</c>, even for medical
                   resources the caller has created.</description>
             </item>
             <item>
@@ -1513,7 +1513,7 @@
             <item>
               <description>For any given medical resource, a caller can get that medical resource in the
                   foreground if the caller has the corresponding read permission, or in the background if
-                  it also has <c>android.health.connect.HealthPermissions#READ_HEALTH_DATA_IN_BACKGROUND</c>.</description>
+                  it also has <see cref="F:Android.Health.Connect.HealthPermissions.ReadHealthDataInBackground" />.</description>
             </item>
             <item>
               <description>In all other cases the caller is not permitted to get the given medical resource and it
@@ -1597,7 +1597,7 @@
             </item>
             <item>
               <description>A caller without any read or write permissions for health data will not be able to get
-                  any medical resources and receive an exception with code <c>HealthConnectException#ERROR_SECURITY</c> via <c>callback.onError()</c>, even for medical
+                  any medical resources and receive an exception with code <see cref="F:Android.Health.Connect.HealthConnectExceptionErrorReason.Security" /> via <c>callback.onError()</c>, even for medical
                   resources the caller has created.</description>
             </item>
             <item>
@@ -1608,7 +1608,7 @@
             <item>
               <description>For any given medical resource, a caller can get that medical resource in the
                   foreground if the caller has the corresponding read permission, or in the background if
-                  it also has <c>android.health.connect.HealthPermissions#READ_HEALTH_DATA_IN_BACKGROUND</c>.</description>
+                  it also has <see cref="F:Android.Health.Connect.HealthPermissions.ReadHealthDataInBackground" />.</description>
             </item>
             <item>
               <description>In all other cases the caller is not permitted to get the given medical resource and it
@@ -1790,10 +1790,10 @@
         <summary>Updates <c>records</c> into the HealthConnect database.</summary>
         <remarks>
           <para>Updates <c>records</c> into the HealthConnect database. In case of an error or a permission
-            failure the HealthConnect service, <c>OutcomeReceiver#onError</c> will be invoked with a
+            failure the HealthConnect service, <see cref="M:Android.OS.IOutcomeReceiver.OnError(Java.Lang.Object)" /> will be invoked with a
             <c>HealthConnectException</c>.</para>
           <para>In case the input record to be updated does not exist in the database or the caller is not
-            the owner of the record then <c>HealthConnectException#ERROR_INVALID_ARGUMENT</c> will be
+            the owner of the record then <see cref="F:Android.Health.Connect.HealthConnectExceptionErrorReason.InvalidArgument" /> will be
             thrown.</para>
           <para>
             <format type="text/html">
@@ -1852,11 +1852,11 @@
           <para>For each <c>UpsertMedicalResourceRequest</c>, one <c>MedicalResource</c> will be
             returned. The returned list of <c>MedicalResource</c>s will be in the same order as the
             <c>requests</c>.</para>
-          <para>Note that a <c>MedicalDataSource</c> needs to be created using <c>#createMedicalDataSource</c> before any <c>MedicalResource</c>s can be upserted for this
+          <para>Note that a <c>MedicalDataSource</c> needs to be created using <see cref="M:Android.Health.Connect.HealthConnectManager.CreateMedicalDataSource(Android.Health.Connect.CreateMedicalDataSourceRequest,Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver)" /> before any <c>MedicalResource</c>s can be upserted for this
             source.</para>
           <para>Medical data is represented using the <see href="https://hl7.org/fhir/">Fast Healthcare
-            Interoperability Resources (FHIR)</see> standard. The FHIR resource provided in <c>UpsertMedicalResourceRequest#getData()</c> is expected to be valid FHIR in JSON representation
-            for the specified <c>UpsertMedicalResourceRequest#getFhirVersion()</c> according to the <see href="https://hl7.org/fhir/resourcelist.html">FHIR spec</see>. Structural validation checks
+            Interoperability Resources (FHIR)</see> standard. The FHIR resource provided in <see cref="P:Android.Health.Connect.UpsertMedicalResourceRequest.Data" /> is expected to be valid FHIR in JSON representation
+            for the specified <see cref="P:Android.Health.Connect.UpsertMedicalResourceRequest.FhirVersion" /> according to the <see href="https://hl7.org/fhir/resourcelist.html">FHIR spec</see>. Structural validation checks
             such as resource structure, field types and presence of required fields are performed, but
             these checks may not cover all FHIR spec requirements and may change in future versions.</para>
           <para>Data written to Health Connect should be for a single individual only. However, the API
@@ -1878,17 +1878,17 @@
                   categories.</description>
             </item>
             <item>
-              <description>The <c>UpsertMedicalResourceRequest#getDataSourceId()</c> is valid.</description>
+              <description>The <see cref="P:Android.Health.Connect.UpsertMedicalResourceRequest.DataSourceId" /> is valid.</description>
             </item>
             <item>
-              <description>The <c>UpsertMedicalResourceRequest#getFhirVersion()</c> matches the <c>FhirVersion</c> of the <c>MedicalDataSource</c>.</description>
+              <description>The <see cref="P:Android.Health.Connect.UpsertMedicalResourceRequest.FhirVersion" /> matches the <c>FhirVersion</c> of the <c>MedicalDataSource</c>.</description>
             </item>
           </list>
           <para>If any request contains invalid <c>MedicalDataSource</c> IDs, the API will throw an
             <c>IllegalArgumentException</c>, and none of the <c>requests</c> will be upserted into the
             HealthConnect database.</para>
           <para>If any request is deemed invalid for any other reasons, the caller will receive an
-            exception with code <c>HealthConnectException#ERROR_INVALID_ARGUMENT</c> via <c>callback.onError()</c>, and none of the <c>requests</c> will be upserted into the HealthConnect
+            exception with code <see cref="F:Android.Health.Connect.HealthConnectExceptionErrorReason.InvalidArgument" /> via <c>callback.onError()</c>, and none of the <c>requests</c> will be upserted into the HealthConnect
             database.</para>
           <para>If data for any <c>UpsertMedicalResourceRequest</c> fails to be upserted, then no data
             from any <c>requests</c> will be upserted into the database.</para>

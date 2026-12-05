@@ -53,14 +53,14 @@
             or released.  Given these, the other methods in this class carry
             out all queuing and blocking mechanics. Subclasses can maintain
             other state fields, but only the atomically updated <c>int</c>
-            value manipulated using methods <c>#getState</c>, <c>#setState</c> and <c>#compareAndSetState</c> is tracked with respect
+            value manipulated using methods <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.State" />, <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.State" /> and <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.CompareAndSetState(System.Int32,System.Int32)" /> is tracked with respect
             to synchronization.</para>
       <para>Subclasses should be defined as non-public internal helper
             classes that are used to implement the synchronization properties
             of their enclosing class.  Class
             <c>AbstractQueuedSynchronizer</c> does not implement any
             synchronization interface.  Instead it defines methods such as
-            <c>#acquireInterruptibly</c> that can be invoked as
+            <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.AcquireInterruptibly(System.Int32)" /> that can be invoked as
             appropriate by concrete locks and related synchronizers to
             implement their public methods.</para>
       <para>This class supports either or both a default <i>exclusive</i>
@@ -77,10 +77,10 @@
             only shared modes need not define the methods supporting the unused mode.</para>
       <para>This class defines a nested <c>ConditionObject</c> class that
             can be used as a <c>Condition</c> implementation by subclasses
-            supporting exclusive mode for which method <c>#isHeldExclusively</c> reports whether synchronization is exclusively
-            held with respect to the current thread, method <c>#release</c>
-            invoked with the current <c>#getState</c> value fully releases
-            this object, and <c>#acquire</c>, given this saved state value,
+            supporting exclusive mode for which method <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.IsHeldExclusively" /> reports whether synchronization is exclusively
+            held with respect to the current thread, method <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.Release(System.Int32)" />
+            invoked with the current <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.State" /> value fully releases
+            this object, and <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.Acquire(System.Int32)" />, given this saved state value,
             eventually restores this object to its previous acquired state.  No
             <c>AbstractQueuedSynchronizer</c> method otherwise creates such a
             condition, so if this constraint cannot be met, do not use it.  The
@@ -99,22 +99,22 @@
       <para><b>Usage</b></para>
       <para>To use this class as the basis of a synchronizer, redefine the
             following methods, as applicable, by inspecting and/or modifying
-            the synchronization state using <c>#getState</c>, <c>#setState</c> and/or <c>#compareAndSetState</c>:</para>
+            the synchronization state using <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.State" />, <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.State" /> and/or <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.CompareAndSetState(System.Int32,System.Int32)" />:</para>
       <list type="bullet">
         <item>
-          <description><c>#tryAcquire</c></description>
+          <description><see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquire(System.Int32)" /></description>
         </item>
         <item>
-          <description><c>#tryRelease</c></description>
+          <description><see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryRelease(System.Int32)" /></description>
         </item>
         <item>
-          <description><c>#tryAcquireShared</c></description>
+          <description><see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquireShared(System.Int32)" /></description>
         </item>
         <item>
-          <description><c>#tryReleaseShared</c></description>
+          <description><see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryReleaseShared(System.Int32)" /></description>
         </item>
         <item>
-          <description><c>#isHeldExclusively</c></description>
+          <description><see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.IsHeldExclusively" /></description>
         </item>
       </list>
       <para>Each of these methods by default throws <c>UnsupportedOperationException</c>.  Implementations of these methods
@@ -147,7 +147,7 @@
             disable barging by internally invoking one or more of the inspection
             methods, thereby providing a <i>fair</i> FIFO acquisition order.
             In particular, most fair synchronizers can define <c>tryAcquire</c>
-            to return <c>false</c> if <c>#hasQueuedPredecessors</c> (a method
+            to return <c>false</c> if <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.HasQueuedPredecessors" /> (a method
             specifically designed to be used by fair synchronizers) returns
             <c>true</c>.  Other variations are possible.</para>
       <para>Throughput and scalability are generally highest for the
@@ -163,8 +163,8 @@
             spins when exclusive synchronization is only briefly held, without
             most of the liabilities when it isn't. If so desired, you can
             augment this by preceding calls to acquire methods with
-            "fast-path" checks, possibly prechecking <c>#hasContended</c>
-            and/or <c>#hasQueuedThreads</c> to only do so if the synchronizer
+            "fast-path" checks, possibly prechecking <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.HasContended" />
+            and/or <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.HasQueuedThreads" /> to only do so if the synchronizer
             is likely not to be contended.</para>
       <para>This class provides an efficient and scalable basis for
             synchronization in part by specializing its range of use to
@@ -376,15 +376,15 @@
       </Parameters>
       <Docs>
         <param name="arg">the acquire argument.  This value is conveyed to
-                   <c>#tryAcquire</c> but is otherwise uninterpreted and
+                   <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquire(System.Int32)" /> but is otherwise uninterpreted and
                    can represent anything you like.</param>
         <summary>Acquires in exclusive mode, ignoring interrupts.</summary>
         <remarks>
           <para>Acquires in exclusive mode, ignoring interrupts.  Implemented
-            by invoking at least once <c>#tryAcquire</c>,
+            by invoking at least once <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquire(System.Int32)" />,
             returning on success.  Otherwise the thread is queued, possibly
-            repeatedly blocking and unblocking, invoking <c>#tryAcquire</c> until success.  This method can be used
-            to implement method <c>Lock#lock</c>.</para>
+            repeatedly blocking and unblocking, invoking <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquire(System.Int32)" /> until success.  This method can be used
+            to implement method <see cref="M:Java.Util.Concurrent.Locks.ILock.Lock" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/locks/AbstractQueuedSynchronizer#acquire(int)" title="Reference documentation">Java documentation for <code>java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(int)</code>.</a>
@@ -423,17 +423,17 @@
       </Parameters>
       <Docs>
         <param name="arg">the acquire argument.  This value is conveyed to
-                   <c>#tryAcquire</c> but is otherwise uninterpreted and
+                   <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquire(System.Int32)" /> but is otherwise uninterpreted and
                    can represent anything you like.</param>
         <summary>Acquires in exclusive mode, aborting if interrupted.</summary>
         <remarks>
           <para>Acquires in exclusive mode, aborting if interrupted.
             Implemented by first checking interrupt status, then invoking
-            at least once <c>#tryAcquire</c>, returning on
+            at least once <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquire(System.Int32)" />, returning on
             success.  Otherwise the thread is queued, possibly repeatedly
-            blocking and unblocking, invoking <c>#tryAcquire</c>
+            blocking and unblocking, invoking <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquire(System.Int32)" />
             until success or the thread is interrupted.  This method can be
-            used to implement method <c>Lock#lockInterruptibly</c>.</para>
+            used to implement method <see cref="M:Java.Util.Concurrent.Locks.ILock.LockInterruptibly" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/locks/AbstractQueuedSynchronizer#acquireInterruptibly(int)" title="Reference documentation">Java documentation for <code>java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireInterruptibly(int)</code>.</a>
@@ -474,14 +474,14 @@
       </Parameters>
       <Docs>
         <param name="arg">the acquire argument.  This value is conveyed to
-                   <c>#tryAcquireShared</c> but is otherwise uninterpreted
+                   <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquireShared(System.Int32)" /> but is otherwise uninterpreted
                    and can represent anything you like.</param>
         <summary>Acquires in shared mode, ignoring interrupts.</summary>
         <remarks>
           <para>Acquires in shared mode, ignoring interrupts.  Implemented by
-            first invoking at least once <c>#tryAcquireShared</c>,
+            first invoking at least once <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquireShared(System.Int32)" />,
             returning on success.  Otherwise the thread is queued, possibly
-            repeatedly blocking and unblocking, invoking <c>#tryAcquireShared</c> until success.</para>
+            repeatedly blocking and unblocking, invoking <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquireShared(System.Int32)" /> until success.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/locks/AbstractQueuedSynchronizer#acquireShared(int)" title="Reference documentation">Java documentation for <code>java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireShared(int)</code>.</a>
@@ -520,16 +520,16 @@
       </Parameters>
       <Docs>
         <param name="arg">the acquire argument.
-            This value is conveyed to <c>#tryAcquireShared</c> but is
+            This value is conveyed to <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquireShared(System.Int32)" /> but is
             otherwise uninterpreted and can represent anything
             you like.</param>
         <summary>Acquires in shared mode, aborting if interrupted.</summary>
         <remarks>
           <para>Acquires in shared mode, aborting if interrupted.  Implemented
             by first checking interrupt status, then invoking at least once
-            <c>#tryAcquireShared</c>, returning on success.  Otherwise the
+            <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquireShared(System.Int32)" />, returning on success.  Otherwise the
             thread is queued, possibly repeatedly blocking and unblocking,
-            invoking <c>#tryAcquireShared</c> until success or the thread
+            invoking <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquireShared(System.Int32)" /> until success or the thread
             is interrupted.</para>
           <para>
             <format type="text/html">
@@ -627,7 +627,7 @@
         <remarks>
           <para>Returns a collection containing threads that may be waiting to
             acquire in exclusive mode. This has the same properties
-            as <c>#getQueuedThreads</c> except that it only returns
+            as <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.QueuedThreads" /> except that it only returns
             those threads waiting due to an exclusive acquire.</para>
           <para>
             <format type="text/html">
@@ -875,8 +875,8 @@
             due to the queue being empty.</para>
           <para>This method is designed to be used by a fair synchronizer to
             avoid barging.
-            Such a synchronizer's <c>#tryAcquire</c> method should return
-            <c>false</c>, and its <c>#tryAcquireShared</c> method should
+            Such a synchronizer's <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquire(System.Int32)" /> method should return
+            <c>false</c>, and its <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquireShared(System.Int32)" /> method should
             return a negative value, if this method returns <c>true</c>
             (unless this is a reentrant acquire).  For example, the <c>tryAcquire</c> method for a fair, reentrant, exclusive mode
             synchronizer might look like this:</para>
@@ -1317,14 +1317,14 @@
       </Parameters>
       <Docs>
         <param name="arg">the release argument.  This value is conveyed to
-                   <c>#tryRelease</c> but is otherwise uninterpreted and
+                   <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryRelease(System.Int32)" /> but is otherwise uninterpreted and
                    can represent anything you like.</param>
         <summary>Releases in exclusive mode.</summary>
-        <returns>the value returned from <c>#tryRelease</c></returns>
+        <returns>the value returned from <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryRelease(System.Int32)" /></returns>
         <remarks>
           <para>Releases in exclusive mode.  Implemented by unblocking one or
-            more threads if <c>#tryRelease</c> returns true.
-            This method can be used to implement method <c>Lock#unlock</c>.</para>
+            more threads if <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryRelease(System.Int32)" /> returns true.
+            This method can be used to implement method <see cref="M:Java.Util.Concurrent.Locks.ILock.Unlock" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/locks/AbstractQueuedSynchronizer#release(int)" title="Reference documentation">Java documentation for <code>java.util.concurrent.locks.AbstractQueuedSynchronizer.release(int)</code>.</a>
@@ -1363,13 +1363,13 @@
       </Parameters>
       <Docs>
         <param name="arg">the release argument.  This value is conveyed to
-                   <c>#tryReleaseShared</c> but is otherwise uninterpreted
+                   <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryReleaseShared(System.Int32)" /> but is otherwise uninterpreted
                    and can represent anything you like.</param>
         <summary>Releases in shared mode.</summary>
-        <returns>the value returned from <c>#tryReleaseShared</c></returns>
+        <returns>the value returned from <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryReleaseShared(System.Int32)" /></returns>
         <remarks>
           <para>Releases in shared mode.  Implemented by unblocking one or more
-            threads if <c>#tryReleaseShared</c> returns true.</para>
+            threads if <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryReleaseShared(System.Int32)" /> returns true.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/locks/AbstractQueuedSynchronizer#releaseShared(int)" title="Reference documentation">Java documentation for <code>java.util.concurrent.locks.AbstractQueuedSynchronizer.releaseShared(int)</code>.</a>
@@ -1414,7 +1414,7 @@
         <remarks>
           <para>Returns a collection containing threads that may be waiting to
             acquire in shared mode. This has the same properties
-            as <c>#getQueuedThreads</c> except that it only returns
+            as <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.QueuedThreads" /> except that it only returns
             those threads waiting due to a shared acquire.</para>
           <para>
             <format type="text/html">
@@ -1590,7 +1590,7 @@
             acquire.  If this method reports failure, the acquire method
             may queue the thread, if it is not already queued, until it is
             signalled by a release from some other thread. This can be used
-            to implement method <c>Lock#tryLock()</c>.</para>
+            to implement method <see cref="M:Java.Util.Concurrent.Locks.ILock.TryLock" />.</para>
           <para>The default
             implementation throws <c>UnsupportedOperationException</c>.</para>
           <para>
@@ -1638,7 +1638,7 @@
       </Parameters>
       <Docs>
         <param name="arg">the acquire argument.  This value is conveyed to
-                   <c>#tryAcquire</c> but is otherwise uninterpreted and
+                   <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquire(System.Int32)" /> but is otherwise uninterpreted and
                    can represent anything you like.</param>
         <param name="nanosTimeout">the maximum number of nanoseconds to wait</param>
         <summary>Attempts to acquire in exclusive mode, aborting if interrupted,
@@ -1648,11 +1648,11 @@
         <remarks>
           <para>Attempts to acquire in exclusive mode, aborting if interrupted,
             and failing if the given timeout elapses.  Implemented by first
-            checking interrupt status, then invoking at least once <c>#tryAcquire</c>, returning on success.  Otherwise, the thread is
+            checking interrupt status, then invoking at least once <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquire(System.Int32)" />, returning on success.  Otherwise, the thread is
             queued, possibly repeatedly blocking and unblocking, invoking
-            <c>#tryAcquire</c> until success or the thread is interrupted
+            <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquire(System.Int32)" /> until success or the thread is interrupted
             or the timeout elapses.  This method can be used to implement
-            method <c>Lock#tryLock(long, TimeUnit)</c>.</para>
+            method <see cref="M:Java.Util.Concurrent.Locks.ILock.TryLock(System.Int64,Java.Util.Concurrent.TimeUnit)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/locks/AbstractQueuedSynchronizer#tryAcquireNanos(int,%20long)" title="Reference documentation">Java documentation for <code>java.util.concurrent.locks.AbstractQueuedSynchronizer.tryAcquireNanos(int, long)</code>.</a>
@@ -1760,7 +1760,7 @@
       </Parameters>
       <Docs>
         <param name="arg">the acquire argument.  This value is conveyed to
-                   <c>#tryAcquireShared</c> but is otherwise uninterpreted
+                   <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquireShared(System.Int32)" /> but is otherwise uninterpreted
                    and can represent anything you like.</param>
         <param name="nanosTimeout">the maximum number of nanoseconds to wait</param>
         <summary>Attempts to acquire in shared mode, aborting if interrupted, and
@@ -1770,9 +1770,9 @@
         <remarks>
           <para>Attempts to acquire in shared mode, aborting if interrupted, and
             failing if the given timeout elapses.  Implemented by first
-            checking interrupt status, then invoking at least once <c>#tryAcquireShared</c>, returning on success.  Otherwise, the
+            checking interrupt status, then invoking at least once <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquireShared(System.Int32)" />, returning on success.  Otherwise, the
             thread is queued, possibly repeatedly blocking and unblocking,
-            invoking <c>#tryAcquireShared</c> until success or the thread
+            invoking <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquireShared(System.Int32)" /> until success or the thread
             is interrupted or the timeout elapses.</para>
           <para>
             <format type="text/html">

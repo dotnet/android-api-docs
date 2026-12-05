@@ -30,9 +30,9 @@
     <remarks>
       <para>Abstract base class for creating AccountAuthenticators.
             In order to be an authenticator one must extend this class, provide implementations for the
-            abstract methods, and write a service that returns the result of <c>#getIBinder()</c>
-            in the service's <c>android.app.Service#onBind(android.content.Intent)</c> when invoked
-            with an intent with action <c>AccountManager#ACTION_AUTHENTICATOR_INTENT</c>. This service
+            abstract methods, and write a service that returns the result of <see cref="P:Android.Accounts.AbstractAccountAuthenticator.IBinder" />
+            in the service's <see cref="M:Android.App.Service.OnBind(Android.Content.Intent)" /> when invoked
+            with an intent with action <see cref="F:Android.Accounts.AccountManager.ActionAuthenticatorIntent" />. This service
             must specify the following intent filter and metadata tags in its AndroidManifest.xml file</para>
       <code lang="text/java">&lt;intent-filter&gt;
                 &lt;action android:name="android.accounts.AccountAuthenticator" /&gt;
@@ -52,7 +52,7 @@
       <para>Replace the icons and labels with your own resources. The <c>android:accountType</c>
             attribute must be a string that uniquely identifies your authenticator and will be the same
             string that user will use when making calls on the <c>AccountManager</c> and it also
-            corresponds to <c>Account#type</c> for your accounts. One user of the android:icon is the
+            corresponds to <see cref="P:Android.Accounts.Account.Type" /> for your accounts. One user of the android:icon is the
             "Account &amp; Sync" settings page and one user of the android:smallIcon is the Contact Application's
             tab panels.</para>
       <para>The preferences attribute points to a PreferenceScreen xml hierarchy that contains
@@ -77,16 +77,16 @@
             &lt;li&gt; If the authenticator needs information from the user to satisfy the request then it
             will create an <c>Intent</c> to an activity that will prompt the user for the information
             and then carry out the request. This intent must be returned in a Bundle as key
-            <c>AccountManager#KEY_INTENT</c>.</para>
+            <see cref="F:Android.Accounts.AccountManager.KeyIntent" />.</para>
       <para>The activity needs to return the final result when it is complete so the Intent should contain
             the <c>AccountAuthenticatorResponse</c> as
-            <c>AccountManager#KEY_ACCOUNT_AUTHENTICATOR_RESPONSE</c>.
-            The activity must then call <c>AccountAuthenticatorResponse#onResult</c> or
-            <c>AccountAuthenticatorResponse#onError</c> when it is complete.
+            <see cref="F:Android.Accounts.AccountManager.KeyAccountAuthenticatorResponse" />.
+            The activity must then call <see cref="M:Android.Accounts.AccountAuthenticatorResponse.OnResult(Android.OS.Bundle)" /> or
+            <see cref="M:Android.Accounts.AccountAuthenticatorResponse.OnError(Android.Accounts.ErrorCode,System.String)" /> when it is complete.
             &lt;li&gt; If the authenticator cannot synchronously process the request and return a result then it
             may choose to return null and then use the AccountManagerResponse to send the result
             when it has completed the request. This asynchronous option is not available for the
-            <c>#addAccount</c> method, which must complete synchronously.
+            <see cref="M:Android.Accounts.AbstractAccountAuthenticator.AddAccount(Android.Accounts.AccountAuthenticatorResponse,System.String,System.String,System.String[],Android.OS.Bundle)" /> method, which must complete synchronously.
             &lt;/ul&gt;</para>
       <para>The following descriptions of each of the abstract authenticator methods will not describe the
             possible asynchronous nature of the request handling and will instead just describe the input
@@ -198,16 +198,16 @@
         <param name="requiredFeatures">a String array of authenticator-specific features that the added
             account must support, may be null</param>
         <param name="options">a Bundle of authenticator-specific options. It always contains
-            <c>AccountManager#KEY_CALLER_PID</c> and <c>AccountManager#KEY_CALLER_UID</c>
+            <see cref="F:Android.Accounts.AccountManager.KeyCallerPid" /> and <see cref="F:Android.Accounts.AccountManager.KeyCallerUid" />
             fields which will let authenticator know the identity of the caller.</param>
         <summary>Adds an account of the specified accountType.</summary>
         <returns>a Bundle result or null if the result is to be returned via the response. The result
             will contain either:
             &lt;ul&gt;
-            &lt;li&gt; <c>AccountManager#KEY_INTENT</c>, or
-            &lt;li&gt; <c>AccountManager#KEY_ACCOUNT_NAME</c> and <c>AccountManager#KEY_ACCOUNT_TYPE</c> of
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyIntent" />, or
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyAccountName" /> and <see cref="F:Android.Accounts.AccountManager.KeyAccountType" /> of
             the account that was added, or
-            &lt;li&gt; <c>AccountManager#KEY_ERROR_CODE</c> and <c>AccountManager#KEY_ERROR_MESSAGE</c> to
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyErrorCode" /> and <see cref="F:Android.Accounts.AccountManager.KeyErrorMessage" /> to
             indicate an error
             &lt;/ul&gt;</returns>
         <remarks>
@@ -258,7 +258,7 @@
         <param name="account">the account to clone, will never be null</param>
         <param name="accountCredentials">the Bundle containing the required credentials to create the
             account. Contents of the Bundle are only meaningful to the authenticator. This Bundle is
-            provided by <c>#getAccountCredentialsForCloning(AccountAuthenticatorResponse, Account)</c>.</param>
+            provided by <see cref="M:Android.Accounts.AbstractAccountAuthenticator.GetAccountCredentialsForCloning(Android.Accounts.AccountAuthenticatorResponse,Android.Accounts.Account)" />.</param>
         <summary>Creates an account based on credentials provided by the authenticator instance of another
             user on the device, who has chosen to share the account with this user.</summary>
         <returns>a Bundle result or null if the result is to be returned via the response.</returns>
@@ -312,9 +312,9 @@
         <returns>a Bundle result or null if the result is to be returned via the response. The result
             will contain either:
             &lt;ul&gt;
-            &lt;li&gt; <c>AccountManager#KEY_INTENT</c>, or
-            &lt;li&gt; <c>AccountManager#KEY_BOOLEAN_RESULT</c>, true if the check succeeded, false otherwise
-            &lt;li&gt; <c>AccountManager#KEY_ERROR_CODE</c> and <c>AccountManager#KEY_ERROR_MESSAGE</c> to
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyIntent" />, or
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyBooleanResult" />, true if the check succeeded, false otherwise
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyErrorCode" /> and <see cref="F:Android.Accounts.AccountManager.KeyErrorMessage" /> to
             indicate an error
             &lt;/ul&gt;</returns>
         <remarks>
@@ -421,31 +421,31 @@
         <param name="accountType">the type of account to authenticate with, will never
                        be null</param>
         <param name="sessionBundle">a bundle of session data created by
-                       <c>#startAddAccountSession</c> used for adding account to
-                       device, or by <c>#startUpdateCredentialsSession</c> used for
+                       <see cref="M:Android.Accounts.AbstractAccountAuthenticator.StartAddAccountSession(Android.Accounts.AccountAuthenticatorResponse,System.String,System.String,System.String[],Android.OS.Bundle)" /> used for adding account to
+                       device, or by <see cref="M:Android.Accounts.AbstractAccountAuthenticator.StartUpdateCredentialsSession(Android.Accounts.AccountAuthenticatorResponse,Android.Accounts.Account,System.String,Android.OS.Bundle)" /> used for
                        updating local credentials.</param>
-        <summary>Finishes the session started by #startAddAccountSession or
+        <summary>Finishes the session started by <see cref="M:Android.Accounts.AbstractAccountAuthenticator.StartAddAccountSession(Android.Accounts.AccountAuthenticatorResponse,System.String,System.String,System.String[],Android.OS.Bundle)" /> or
             #startUpdateCredentials by installing the account to device with
             AccountManager, or updating the local credentials.</summary>
         <returns>a Bundle result or null if the result is to be returned via the
                     response. The result will contain either:
                     &lt;ul&gt;
-                    &lt;li&gt;<c>AccountManager#KEY_INTENT</c>, or
-                    &lt;li&gt;<c>AccountManager#KEY_ACCOUNT_NAME</c> and
-                    <c>AccountManager#KEY_ACCOUNT_TYPE</c> of the account that was
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyIntent" />, or
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyAccountName" /> and
+                    <see cref="F:Android.Accounts.AccountManager.KeyAccountType" /> of the account that was
                     added or local credentials were updated, and optional
-                    <c>AccountManager#KEY_ACCOUNT_STATUS_TOKEN</c> for checking
+                    <see cref="F:Android.Accounts.AccountManager.KeyAccountStatusToken" /> for checking
                     the status of the account later, or
-                    &lt;li&gt;<c>AccountManager#KEY_ERROR_CODE</c> and
-                    <c>AccountManager#KEY_ERROR_MESSAGE</c> to indicate an error
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyErrorCode" /> and
+                    <see cref="F:Android.Accounts.AccountManager.KeyErrorMessage" /> to indicate an error
                     &lt;/ul&gt;</returns>
         <remarks>
-          <para>Finishes the session started by #startAddAccountSession or
+          <para>Finishes the session started by <see cref="M:Android.Accounts.AbstractAccountAuthenticator.StartAddAccountSession(Android.Accounts.AccountAuthenticatorResponse,System.String,System.String,System.String[],Android.OS.Bundle)" /> or
             #startUpdateCredentials by installing the account to device with
             AccountManager, or updating the local credentials. File I/O may be
             performed in this call.</para>
-          <para>Note: when overriding this method, <c>#startAddAccountSession</c> and
-            <c>#startUpdateCredentialsSession</c> should be overridden too.</para>
+          <para>Note: when overriding this method, <see cref="M:Android.Accounts.AbstractAccountAuthenticator.StartAddAccountSession(Android.Accounts.AccountAuthenticatorResponse,System.String,System.String,System.String[],Android.OS.Bundle)" /> and
+            <see cref="M:Android.Accounts.AbstractAccountAuthenticator.StartUpdateCredentialsSession(Android.Accounts.AccountAuthenticatorResponse,Android.Accounts.Account,System.String,Android.OS.Bundle)" /> should be overridden too.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/accounts/AbstractAccountAuthenticator#finishSession(android.accounts.AccountAuthenticatorResponse,%20java.lang.String,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.accounts.AbstractAccountAuthenticator.finishSession(android.accounts.AccountAuthenticatorResponse, java.lang.String, android.os.Bundle)</code>.</a>
@@ -491,7 +491,7 @@
         <remarks>
           <para>Returns a Bundle that contains whatever is required to clone the account on a different
             user. The Bundle is passed to the authenticator instance in the target user via
-            <c>#addAccountFromCredentials(AccountAuthenticatorResponse, Account, Bundle)</c>.
+            <see cref="M:Android.Accounts.AbstractAccountAuthenticator.AddAccountFromCredentials(Android.Accounts.AccountAuthenticatorResponse,Android.Accounts.Account,Android.OS.Bundle)" />.
             The default implementation returns null, indicating that cloning is not supported.</para>
           <para>
             <format type="text/html">
@@ -538,10 +538,10 @@
         <returns>a Bundle result or null if the result is to be returned via the response. The result
             will contain either:
             &lt;ul&gt;
-            &lt;li&gt; <c>AccountManager#KEY_INTENT</c>, or
-            &lt;li&gt; <c>AccountManager#KEY_BOOLEAN_RESULT</c>, true if the removal of the account is
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyIntent" />, or
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyBooleanResult" />, true if the removal of the account is
             allowed, false otherwise
-            &lt;li&gt; <c>AccountManager#KEY_ERROR_CODE</c> and <c>AccountManager#KEY_ERROR_MESSAGE</c> to
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyErrorCode" /> and <see cref="F:Android.Accounts.AccountManager.KeyErrorMessage" /> to
             indicate an error
             &lt;/ul&gt;</returns>
         <remarks>
@@ -593,7 +593,7 @@
         <param name="account">the account whose credentials are to be retrieved, will never be null</param>
         <param name="authTokenType">the type of auth token to retrieve, will never be null</param>
         <param name="options">a Bundle of authenticator-specific options. It always contains
-            <c>AccountManager#KEY_CALLER_PID</c> and <c>AccountManager#KEY_CALLER_UID</c>
+            <see cref="F:Android.Accounts.AccountManager.KeyCallerPid" /> and <see cref="F:Android.Accounts.AccountManager.KeyCallerUid" />
             fields which will let authenticator know the identity of the caller.</param>
         <summary>Gets an authtoken for an account.</summary>
         <returns>a Bundle result or null if the result is to be returned via the response.</returns>
@@ -604,15 +604,15 @@
             depending on whether a token was successfully issued and, if not, whether one
             could be issued via some <c>android.app.Activity</c>.</para>
           <para>If a token cannot be provided without some additional activity, the Bundle should contain
-            <c>AccountManager#KEY_INTENT</c> with an associated <c>Intent</c>. On the other hand, if
+            <see cref="F:Android.Accounts.AccountManager.KeyIntent" /> with an associated <c>Intent</c>. On the other hand, if
             there is no such activity, then a Bundle containing
-            <c>AccountManager#KEY_ERROR_CODE</c> and <c>AccountManager#KEY_ERROR_MESSAGE</c> should be
+            <see cref="F:Android.Accounts.AccountManager.KeyErrorCode" /> and <see cref="F:Android.Accounts.AccountManager.KeyErrorMessage" /> should be
             returned.</para>
           <para>If a token can be successfully issued, the implementation should return the
-            <c>AccountManager#KEY_ACCOUNT_NAME</c> and <c>AccountManager#KEY_ACCOUNT_TYPE</c> of the
-            account associated with the token as well as the <c>AccountManager#KEY_AUTHTOKEN</c>. In
+            <see cref="F:Android.Accounts.AccountManager.KeyAccountName" /> and <see cref="F:Android.Accounts.AccountManager.KeyAccountType" /> of the
+            account associated with the token as well as the <see cref="F:Android.Accounts.AccountManager.KeyAuthtoken" />. In
             addition <c>AbstractAccountAuthenticator</c> implementations that declare themselves
-            <c>android:customTokens=true</c> may also provide a non-negative <c>#KEY_CUSTOM_TOKEN_EXPIRY</c> long value containing the expiration timestamp of the expiration
+            <c>android:customTokens=true</c> may also provide a non-negative <see cref="F:Android.Accounts.AbstractAccountAuthenticator.KeyCustomTokenExpiry" /> long value containing the expiration timestamp of the expiration
             time (in millis since the unix epoch), tokens will be cached in memory based on
             application's packageName/signature for however long that was specified.</para>
           <para>Implementers should assume that tokens will be cached on the basis of account and
@@ -620,7 +620,7 @@
             determining to re-use a cached token. Furthermore, implementers should assume a supplied
             expiration time will be treated as non-binding advice.</para>
           <para>Finally, note that for <c>android:customTokens=false</c> authenticators, tokens are cached
-            indefinitely until some client calls <c>AccountManager#invalidateAuthToken(String,String)</c>.</para>
+            indefinitely until some client calls <see cref="M:Android.Accounts.AccountManager.InvalidateAuthToken(System.String,System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/accounts/AbstractAccountAuthenticator#getAuthToken(android.accounts.AccountAuthenticatorResponse,%20android.accounts.Account,%20java.lang.String,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.accounts.AbstractAccountAuthenticator.getAuthToken(android.accounts.AccountAuthenticatorResponse, android.accounts.Account, java.lang.String, android.os.Bundle)</code>.</a>
@@ -719,10 +719,10 @@
         <returns>a Bundle result or null if the result is to be returned via the response. The result
             will contain either:
             &lt;ul&gt;
-            &lt;li&gt; <c>AccountManager#KEY_INTENT</c>, or
-            &lt;li&gt; <c>AccountManager#KEY_BOOLEAN_RESULT</c>, true if the account has all the features,
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyIntent" />, or
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyBooleanResult" />, true if the account has all the features,
             false otherwise
-            &lt;li&gt; <c>AccountManager#KEY_ERROR_CODE</c> and <c>AccountManager#KEY_ERROR_MESSAGE</c> to
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyErrorCode" /> and <see cref="F:Android.Accounts.AccountManager.KeyErrorMessage" /> to
             indicate an error
             &lt;/ul&gt;</returns>
         <remarks>
@@ -818,10 +818,10 @@
         <returns>a Bundle result or null if the result is to be returned via the response. The result
                     will contain either:
                     &lt;ul&gt;
-                    &lt;li&gt;<c>AccountManager#KEY_BOOLEAN_RESULT</c>, true if update of account's
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyBooleanResult" />, true if update of account's
                     credentials is suggested, false otherwise
-                    &lt;li&gt;<c>AccountManager#KEY_ERROR_CODE</c> and
-                    <c>AccountManager#KEY_ERROR_MESSAGE</c> to indicate an error
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyErrorCode" /> and
+                    <see cref="F:Android.Accounts.AccountManager.KeyErrorMessage" /> to indicate an error
                     &lt;/ul&gt;</returns>
         <remarks>
           <para>Checks if update of the account credentials is suggested.</para>
@@ -974,21 +974,21 @@
         <returns>a Bundle result or null if the result is to be returned via the
                     response. The result will contain either:
                     &lt;ul&gt;
-                    &lt;li&gt;<c>AccountManager#KEY_INTENT</c>, or
-                    &lt;li&gt;<c>AccountManager#KEY_ACCOUNT_SESSION_BUNDLE</c> for adding
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyIntent" />, or
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyAccountSessionBundle" /> for adding
                     the account to device later, and if account is authenticated,
-                    optional <c>AccountManager#KEY_PASSWORD</c> and
-                    <c>AccountManager#KEY_ACCOUNT_STATUS_TOKEN</c> for checking the
+                    optional <see cref="F:Android.Accounts.AccountManager.KeyPassword" /> and
+                    <see cref="F:Android.Accounts.AccountManager.KeyAccountStatusToken" /> for checking the
                     status of the account, or
-                    &lt;li&gt;<c>AccountManager#KEY_ERROR_CODE</c> and
-                    <c>AccountManager#KEY_ERROR_MESSAGE</c> to indicate an error
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyErrorCode" /> and
+                    <see cref="F:Android.Accounts.AccountManager.KeyErrorMessage" /> to indicate an error
                     &lt;/ul&gt;</returns>
         <remarks>
           <para>Starts the add account session to authenticate user to an account of the
             specified accountType. No file I/O should be performed in this call.
-            Account should be added to device only when <c>#finishSession</c> is
+            Account should be added to device only when <see cref="M:Android.Accounts.AbstractAccountAuthenticator.FinishSession(Android.Accounts.AccountAuthenticatorResponse,System.String,Android.OS.Bundle)" /> is
             called after this.</para>
-          <para>Note: when overriding this method, <c>#finishSession</c> should be
+          <para>Note: when overriding this method, <see cref="M:Android.Accounts.AbstractAccountAuthenticator.FinishSession(Android.Accounts.AccountAuthenticatorResponse,System.String,Android.OS.Bundle)" /> should be
             overridden too.</para>
           <para>
             <format type="text/html">
@@ -1045,21 +1045,21 @@
         <returns>a Bundle result or null if the result is to be returned via the
                     response. The result will contain either:
                     &lt;ul&gt;
-                    &lt;li&gt;<c>AccountManager#KEY_INTENT</c>, or
-                    &lt;li&gt;<c>AccountManager#KEY_ACCOUNT_SESSION_BUNDLE</c> for
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyIntent" />, or
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyAccountSessionBundle" /> for
                     updating the locally stored credentials later, and if account is
-                    re-authenticated, optional <c>AccountManager#KEY_PASSWORD</c>
-                    and <c>AccountManager#KEY_ACCOUNT_STATUS_TOKEN</c> for checking
+                    re-authenticated, optional <see cref="F:Android.Accounts.AccountManager.KeyPassword" />
+                    and <see cref="F:Android.Accounts.AccountManager.KeyAccountStatusToken" /> for checking
                     the status of the account later, or
-                    &lt;li&gt;<c>AccountManager#KEY_ERROR_CODE</c> and
-                    <c>AccountManager#KEY_ERROR_MESSAGE</c> to indicate an error
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyErrorCode" /> and
+                    <see cref="F:Android.Accounts.AccountManager.KeyErrorMessage" /> to indicate an error
                     &lt;/ul&gt;</returns>
         <remarks>
           <para>Asks user to re-authenticate for an account but defers updating the
             locally stored credentials. No file I/O should be performed in this call.
-            Local credentials should be updated only when <c>#finishSession</c> is
+            Local credentials should be updated only when <see cref="M:Android.Accounts.AbstractAccountAuthenticator.FinishSession(Android.Accounts.AccountAuthenticatorResponse,System.String,Android.OS.Bundle)" /> is
             called after this.</para>
-          <para>Note: when overriding this method, <c>#finishSession</c> should be
+          <para>Note: when overriding this method, <see cref="M:Android.Accounts.AbstractAccountAuthenticator.FinishSession(Android.Accounts.AccountAuthenticatorResponse,System.String,Android.OS.Bundle)" /> should be
             overridden too.</para>
           <para>
             <format type="text/html">
@@ -1177,10 +1177,10 @@
         <returns>a Bundle result or null if the result is to be returned via the response. The result
             will contain either:
             &lt;ul&gt;
-            &lt;li&gt; <c>AccountManager#KEY_INTENT</c>, or
-            &lt;li&gt; <c>AccountManager#KEY_ACCOUNT_NAME</c> and <c>AccountManager#KEY_ACCOUNT_TYPE</c> of
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyIntent" />, or
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyAccountName" /> and <see cref="F:Android.Accounts.AccountManager.KeyAccountType" /> of
             the account whose credentials were updated, or
-            &lt;li&gt; <c>AccountManager#KEY_ERROR_CODE</c> and <c>AccountManager#KEY_ERROR_MESSAGE</c> to
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyErrorCode" /> and <see cref="F:Android.Accounts.AccountManager.KeyErrorMessage" /> to
             indicate an error
             &lt;/ul&gt;</returns>
         <remarks>

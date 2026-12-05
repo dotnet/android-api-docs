@@ -151,7 +151,7 @@
       <Parameters />
       <Docs>
         <summary>Attempt to cancel the current load task. Must be called on the main thread of the process. Cancellation is not an immediate operation, since the load is performed in a background thread. If there is currently a load in progress, this method requests that the load be canceled, and notes this is the case; once the background thread has completed its work its remaining state will be cleared. If another load request comes in during this time, it will be held until the canceled load is complete.</summary>
-        <returns>Returns false if the task could not be canceled, typically because it has already completed normally, or because startLoading() hasn't been called. Also returns false if a load that is waiting to be started is dropped. Returns true otherwise. When true is returned, the task is running or queued to run, and the OnLoadCanceledListener will be called when the task completes.</returns>
+        <returns>Returns false if the task could not be canceled, typically because it has already completed normally, or because <see cref="M:Android.Content.Loader.StartLoading" /> hasn't been called. Also returns false if a load that is waiting to be started is dropped. Returns true otherwise. When true is returned, the task is running or queued to run, and the OnLoadCanceledListener will be called when the task completes.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -191,10 +191,10 @@
         <remarks>
           <para>Called on the main thread to abort a load in progress.
             
-            Override this method to abort the current invocation of <c>#loadInBackground</c>
+            Override this method to abort the current invocation of <see cref="M:Android.Content.AsyncTaskLoader.LoadInBackground" />
             that is running in the background on a worker thread.
             
-            This method should do nothing if <c>#loadInBackground</c> has not started
+            This method should do nothing if <see cref="M:Android.Content.AsyncTaskLoader.LoadInBackground" /> has not started
             running or if it has already finished.</para>
           <para>
             <format type="text/html">
@@ -235,10 +235,10 @@
         <ReturnType>System.Boolean</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Returns true if the current invocation of <c>#loadInBackground</c> is being canceled.</summary>
-        <value>True if the current invocation of <c>#loadInBackground</c> is being canceled.</value>
+        <summary>Returns true if the current invocation of <see cref="M:Android.Content.AsyncTaskLoader.LoadInBackground" /> is being canceled.</summary>
+        <value>True if the current invocation of <see cref="M:Android.Content.AsyncTaskLoader.LoadInBackground" /> is being canceled.</value>
         <remarks>
-          <para>Returns true if the current invocation of <c>#loadInBackground</c> is being canceled.</para>
+          <para>Returns true if the current invocation of <see cref="M:Android.Content.AsyncTaskLoader.LoadInBackground" /> is being canceled.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/AsyncTaskLoader#isLoadInBackgroundCanceled()" title="Reference documentation">Java documentation for <code>android.content.AsyncTaskLoader.isLoadInBackgroundCanceled()</code>.</a>
@@ -321,18 +321,18 @@
             the result of the load operation.
             
             Implementations should not deliver the result directly, but should return them
-            from this method, which will eventually end up calling <c>#deliverResult</c> on
+            from this method, which will eventually end up calling <see cref="M:Android.Content.Loader.DeliverResult(Java.Lang.Object)" /> on
             the UI thread.  If implementations need to process the results on the UI thread
-            they may override <c>#deliverResult</c> and do so there.
+            they may override <see cref="M:Android.Content.Loader.DeliverResult(Java.Lang.Object)" /> and do so there.
             
             To support cancellation, this method should periodically check the value of
-            <c>#isLoadInBackgroundCanceled</c> and terminate when it returns true.
-            Subclasses may also override <c>#cancelLoadInBackground</c> to interrupt the load
-            directly instead of polling <c>#isLoadInBackgroundCanceled</c>.
+            <see cref="P:Android.Content.AsyncTaskLoader.IsLoadInBackgroundCanceled" /> and terminate when it returns true.
+            Subclasses may also override <see cref="M:Android.Content.AsyncTaskLoader.CancelLoadInBackground" /> to interrupt the load
+            directly instead of polling <see cref="P:Android.Content.AsyncTaskLoader.IsLoadInBackgroundCanceled" />.
             
             When the load is canceled, this method may either return normally or throw
             <c>OperationCanceledException</c>.  In either case, the <c>Loader</c> will
-            call <c>#onCanceled</c> to perform post-cancellation cleanup and to dispose of the
+            call <see cref="M:Android.Content.AsyncTaskLoader.OnCanceled(Java.Lang.Object)" /> to perform post-cancellation cleanup and to dispose of the
             result object, if any.</para>
           <para>
             <format type="text/html">
@@ -382,7 +382,7 @@
         <Parameter Name="data" Type="Java.Lang.Object" />
       </Parameters>
       <Docs>
-        <param name="data">The value that was returned by <c>#loadInBackground</c>, or null
+        <param name="data">The value that was returned by <see cref="M:Android.Content.AsyncTaskLoader.LoadInBackground" />, or null
             if the task threw <c>OperationCanceledException</c>.</param>
         <summary>Called if the task was canceled before it was completed.</summary>
         <remarks>
@@ -430,13 +430,13 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Calls <c>#loadInBackground()</c>.</summary>
+        <summary>Calls <see cref="M:Android.Content.AsyncTaskLoader.LoadInBackground" />.</summary>
         <returns>The result of the load operation.</returns>
         <remarks>
-          <para>Calls <c>#loadInBackground()</c>.
+          <para>Calls <see cref="M:Android.Content.AsyncTaskLoader.LoadInBackground" />.
             
             This method is reserved for use by the loader framework.
-            Subclasses should override <c>#loadInBackground</c> instead of this method.</para>
+            Subclasses should override <see cref="M:Android.Content.AsyncTaskLoader.LoadInBackground" /> instead of this method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/AsyncTaskLoader#onLoadInBackground()" title="Reference documentation">Java documentation for <code>android.content.AsyncTaskLoader.onLoadInBackground()</code>.</a>
@@ -484,7 +484,7 @@
         <summary>Set amount to throttle updates by.</summary>
         <remarks>
           <para>Set amount to throttle updates by.  This is the minimum time from
-            when the last <c>#loadInBackground()</c> call has completed until
+            when the last <see cref="M:Android.Content.AsyncTaskLoader.LoadInBackground" /> call has completed until
             a new load is scheduled.</para>
           <para>
             <format type="text/html">

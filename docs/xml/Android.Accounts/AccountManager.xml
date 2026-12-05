@@ -51,11 +51,11 @@
       <para>Applications accessing a server normally go through these steps:</para>
       <list type="bullet">
         <item>
-          <description>Get an instance of AccountManager using <c>#get(Context)</c>.</description>
+          <description>Get an instance of AccountManager using <see cref="M:Android.Accounts.AccountManager.Get(Android.Content.Context)" />.</description>
         </item>
         <item>
-          <description>List the available accounts using <c>#getAccountsByType</c> or
-            <c>#getAccountsByTypeAndFeatures</c>.  Normally applications will only
+          <description>List the available accounts using <see cref="M:Android.Accounts.AccountManager.GetAccountsByType(System.String)" /> or
+            <see cref="M:Android.Accounts.AccountManager.GetAccountsByTypeAndFeatures(System.String,System.String[],Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />.  Normally applications will only
             be interested in accounts with one particular <i>type</i>, which
             identifies the authenticator.  Account <i>features</i> are used to
             identify particular account subtypes and capabilities.  Both the account
@@ -65,13 +65,13 @@
         <item>
           <description>Select one or more of the available accounts, possibly by asking the
             user for their preference.  If no suitable accounts are available,
-            <c>#addAccount</c> may be called to prompt the user to create an
+            <see cref="M:Android.Accounts.AccountManager.AddAccount(System.String,System.String,System.String[],Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> may be called to prompt the user to create an
             account of the appropriate type.</description>
         </item>
         <item>
           <description><b>Important:</b> If the application is using a previously remembered
             account selection, it must make sure the account is still in the list
-            of accounts returned by <c>#getAccountsByType</c>.  Requesting an auth token
+            of accounts returned by <see cref="M:Android.Accounts.AccountManager.GetAccountsByType(System.String)" />.  Requesting an auth token
             for an account no longer on the device results in an undefined failure.</description>
         </item>
         <item>
@@ -88,7 +88,7 @@
         <item>
           <description><b>Important:</b> If the request fails with an authentication error,
             it could be that a cached auth token is stale and no longer honored by
-            the server.  The application must call <c>#invalidateAuthToken</c> to remove
+            the server.  The application must call <see cref="M:Android.Accounts.AccountManager.InvalidateAuthToken(System.String,System.String)" /> to remove
             the token from the cache, otherwise requests will continue failing!  After
             invalidating the auth token, immediately go back to the "Request an auth
             token" step above.  If the process fails the second time, then it can be
@@ -107,17 +107,17 @@
       <para>Many AccountManager methods take <c>AccountManagerCallback</c> and
             <c>Handler</c> as parameters.  These methods return immediately and
             run asynchronously. If a callback is provided then
-            <c>AccountManagerCallback#run</c> will be invoked on the Handler's
+            <see cref="M:Android.Accounts.IAccountManagerCallback.Run(Android.Accounts.IAccountManagerFuture)" /> will be invoked on the Handler's
             thread when the request completes, successfully or not.
-            The result is retrieved by calling <c>AccountManagerFuture#getResult()</c>
+            The result is retrieved by calling <see cref="P:Android.Accounts.IAccountManagerFuture.Result" />
             on the <c>AccountManagerFuture</c> returned by the method (and also passed
             to the callback).  This method waits for the operation to complete (if
             necessary) and either returns the result or throws an exception if an error
             occurred during the operation.  To make the request synchronously, call
-            <c>AccountManagerFuture#getResult()</c> immediately on receiving the
+            <see cref="P:Android.Accounts.IAccountManagerFuture.Result" /> immediately on receiving the
             future from the method; no callback need be supplied.</para>
       <para>Requests which may block, including
-            <c>AccountManagerFuture#getResult()</c>, must never be called on
+            <see cref="P:Android.Accounts.IAccountManagerFuture.Result" />, must never be called on
             the application's main event thread.  These operations throw
             <c>IllegalStateException</c> if they are used on the main thread.</para>
       <para>
@@ -226,10 +226,10 @@
             Intent extra will include the following fields:</para>
           <list type="bullet">
             <item>
-              <description><c>#KEY_ACCOUNT_NAME</c> - the name of the removed account</description>
+              <description><see cref="F:Android.Accounts.AccountManager.KeyAccountName" /> - the name of the removed account</description>
             </item>
             <item>
-              <description><c>#KEY_ACCOUNT_TYPE</c> - the type of the account</description>
+              <description><see cref="F:Android.Accounts.AccountManager.KeyAccountType" /> - the type of the account</description>
             </item>
           </list>
           <para>
@@ -319,7 +319,7 @@
         <param name="accountType">The type of account to add; must not be null</param>
         <param name="authTokenType">The type of auth token (see <c>#getAuthToken</c>)
                 this account will need to be able to generate, null for none</param>
-        <param name="requiredFeatures">The features (see <c>#hasFeatures</c>) this
+        <param name="requiredFeatures">The features (see <see cref="M:Android.Accounts.AccountManager.HasFeatures(Android.Accounts.Account,System.String[],Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />) this
                 account must have, null for none</param>
         <param name="addAccountOptions">Authenticator-specific options for the request,
                 may be null or empty</param>
@@ -337,14 +337,14 @@
         <returns>An <c>AccountManagerFuture</c> which resolves to a Bundle with
                 these fields if activity was specified and an account was created:
             &lt;ul&gt;
-            &lt;li&gt; <c>#KEY_ACCOUNT_NAME</c> - the name of the account created
-            &lt;li&gt; <c>#KEY_ACCOUNT_TYPE</c> - the type of the account
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyAccountName" /> - the name of the account created
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyAccountType" /> - the type of the account
             &lt;/ul&gt;
             
             If no activity was specified, the returned Bundle contains only
-            <c>#KEY_INTENT</c> with the <c>Intent</c> needed to launch the
+            <see cref="F:Android.Accounts.AccountManager.KeyIntent" /> with the <c>Intent</c> needed to launch the
             actual account creation process.  If an error occurred,
-            <c>AccountManagerFuture#getResult()</c> throws:
+            <see cref="P:Android.Accounts.IAccountManagerFuture.Result" /> throws:
             &lt;ul&gt;
             &lt;li&gt; <c>AuthenticatorException</c> if no authenticator was registered for
                  this account type or the authenticator failed to respond
@@ -417,8 +417,8 @@
           <para>Adds an account directly to the AccountManager. Normally used by sign-up
             wizards associated with authenticators, not directly by applications.</para>
           <para>Calling this method does not update the last authenticated timestamp,
-            referred by <c>#KEY_LAST_AUTHENTICATED_TIME</c>. To update it, call
-            <c>#notifyAccountAuthenticated(Account)</c> after getting success.
+            referred by <see cref="F:Android.Accounts.AccountManager.KeyLastAuthenticatedTime" />. To update it, call
+            <see cref="M:Android.Accounts.AccountManager.NotifyAccountAuthenticated(Android.Accounts.Account)" /> after getting success.
             However, if this method is called when it is triggered by addAccount() or
             addAccountAsUser() or similar functions, then there is no need to update
             timestamp manually as it is updated automatically by framework on
@@ -484,7 +484,7 @@
         <param name="password">The password to associate with the account, null for none</param>
         <param name="extras">String values to use for the account's userdata, null for none</param>
         <param name="visibility">Map from packageName to visibility values which will be set before account
-                   is added. See <c>#getAccountVisibility</c> for possible values. Declaring
+                   is added. See <see cref="M:Android.Accounts.AccountManager.GetAccountVisibility(Android.Accounts.Account,System.String)" /> for possible values. Declaring
                    package visibility needs for
                    package names in the map is needed, if the caller is targeting API level 34 and above.</param>
         <summary>Adds an account directly to the AccountManager.</summary>
@@ -496,8 +496,8 @@
           <para>Normally used by sign-up wizards associated with authenticators, not directly by
             applications.</para>
           <para>Calling this method does not update the last authenticated timestamp, referred by
-            <c>#KEY_LAST_AUTHENTICATED_TIME</c>. To update it, call
-            <c>#notifyAccountAuthenticated(Account)</c> after getting success.</para>
+            <see cref="F:Android.Accounts.AccountManager.KeyLastAuthenticatedTime" />. To update it, call
+            <see cref="M:Android.Accounts.AccountManager.NotifyAccountAuthenticated(Android.Accounts.Account)" /> after getting success.</para>
           <para>It is safe to call this method from the main thread.</para>
           <para>This method requires the caller to have a signature match with the authenticator that owns
             the specified account.</para>
@@ -621,13 +621,13 @@
           <para>Adds an <c>OnAccountsUpdateListener</c> to this instance of the <c>AccountManager</c>. This
             listener will be notified whenever user or AbstractAccountAuthenticator made changes to
             accounts of given types related to the caller -
-            either list of accounts returned by <c>#getAccounts()</c>
+            either list of accounts returned by <see cref="M:Android.Accounts.AccountManager.GetAccounts" />
             was changed, or new account was added for which user can grant access to the caller.</para>
           <para>As long as this listener is present, the AccountManager instance will not be
             garbage-collected, and neither will the <c>Context</c> used to retrieve it, which may be a
             large Activity instance. To avoid memory leaks, you must remove this listener before then.
             Normally listeners are added in an Activity or Service's <c>Activity#onCreate</c> and
-            removed in <c>Activity#onDestroy</c>.</para>
+            removed in <see cref="M:Android.App.Activity.OnDestroy" />.</para>
           <para>It is safe to call this method from the main thread.</para>
           <para>
             <format type="text/html">
@@ -859,7 +859,7 @@
       <Docs>
         <param name="account">The account to confirm password knowledge for</param>
         <param name="options">Authenticator-specific options for the request;
-                if the <c>#KEY_PASSWORD</c> string field is present, the
+                if the <see cref="F:Android.Accounts.AccountManager.KeyPassword" /> string field is present, the
                 authenticator may use it directly rather than prompting the user;
                 may be null or empty</param>
         <param name="activity">The <c>Activity</c> context to use for launching a new
@@ -878,19 +878,19 @@
                 with these fields if activity or password was supplied and
                 the account was successfully verified:
             &lt;ul&gt;
-            &lt;li&gt; <c>#KEY_ACCOUNT_NAME</c> - the name of the account verified
-            &lt;li&gt; <c>#KEY_ACCOUNT_TYPE</c> - the type of the account
-            &lt;li&gt; <c>#KEY_BOOLEAN_RESULT</c> - true to indicate success
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyAccountName" /> - the name of the account verified
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyAccountType" /> - the type of the account
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyBooleanResult" /> - true to indicate success
             &lt;/ul&gt;
             
             If no activity or password was specified, the returned Bundle contains
-            <c>#KEY_INTENT</c> with the <c>Intent</c> needed to launch the
+            <see cref="F:Android.Accounts.AccountManager.KeyIntent" /> with the <c>Intent</c> needed to launch the
             password prompt.
             
-            &lt;p&gt;Also the returning Bundle may contain <c>#KEY_LAST_AUTHENTICATED_TIME</c> indicating the last time the
+            &lt;p&gt;Also the returning Bundle may contain <see cref="F:Android.Accounts.AccountManager.KeyLastAuthenticatedTime" /> indicating the last time the
             credential was validated/created.
             
-            If an error occurred,<c>AccountManagerFuture#getResult()</c> throws:
+            If an error occurred,<see cref="P:Android.Accounts.IAccountManagerFuture.Result" /> throws:
             &lt;ul&gt;
             &lt;li&gt; <c>AuthenticatorException</c> if the authenticator failed to respond
             &lt;li&gt; <c>OperationCanceledException</c> if the operation was canceled for
@@ -972,9 +972,9 @@
         <summary>Offers the user an opportunity to change an authenticator's settings.</summary>
         <returns>An <c>AccountManagerFuture</c> which resolves to a Bundle
                 which is empty if properties were edited successfully, or
-                if no activity was specified, contains only <c>#KEY_INTENT</c>
+                if no activity was specified, contains only <see cref="F:Android.Accounts.AccountManager.KeyIntent" />
                 needed to launch the authenticator's settings dialog.
-                If an error occurred, <c>AccountManagerFuture#getResult()</c>
+                If an error occurred, <see cref="P:Android.Accounts.IAccountManagerFuture.Result" />
                 throws:
             &lt;ul&gt;
             &lt;li&gt; <c>AuthenticatorException</c> if no authenticator was registered for
@@ -1286,8 +1286,8 @@
         <Parameter Name="handler" Type="Android.OS.Handler" />
       </Parameters>
       <Docs>
-        <param name="sessionBundle">a <c>Bundle</c> created by <c>#startAddAccountSession</c> or
-                       <c>#startUpdateCredentialsSession</c></param>
+        <param name="sessionBundle">a <c>Bundle</c> created by <see cref="M:Android.Accounts.AccountManager.StartAddAccountSession(System.String,System.String,System.String[],Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> or
+                       <see cref="M:Android.Accounts.AccountManager.StartUpdateCredentialsSession(Android.Accounts.Account,System.String,Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /></param>
         <param name="activity">The <c>Activity</c> context to use for launching a new
                        authenticator-defined sub-Activity to prompt the user to
                        create an account or reauthenticate existing account; used
@@ -1299,22 +1299,22 @@
         <param name="handler">
           <c>Handler</c> identifying the callback thread, null for
                        the main thread</param>
-        <summary>Finishes the session started by <c>#startAddAccountSession</c> or
-            <c>#startUpdateCredentialsSession</c>.</summary>
+        <summary>Finishes the session started by <see cref="M:Android.Accounts.AccountManager.StartAddAccountSession(System.String,System.String,System.String[],Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> or
+            <see cref="M:Android.Accounts.AccountManager.StartUpdateCredentialsSession(Android.Accounts.Account,System.String,Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />.</summary>
         <returns>An <c>AccountManagerFuture</c> which resolves to a Bundle with
                     these fields if an activity was supplied and an account was added
                     to device or local credentials were updated::
                     &lt;ul&gt;
-                    &lt;li&gt;<c>#KEY_ACCOUNT_NAME</c> - the name of the account created
-                    &lt;li&gt;<c>#KEY_ACCOUNT_TYPE</c> - the type of the account
-                    &lt;li&gt;<c>#KEY_ACCOUNT_STATUS_TOKEN</c> - optional, token to check
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyAccountName" /> - the name of the account created
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyAccountType" /> - the type of the account
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyAccountStatusToken" /> - optional, token to check
                     status of the account
                     &lt;/ul&gt;
                     If no activity was specified and additional information is needed
                     from user, the returned Bundle may only contain
-                    <c>#KEY_INTENT</c> with the <c>Intent</c> needed to launch the
+                    <see cref="F:Android.Accounts.AccountManager.KeyIntent" /> with the <c>Intent</c> needed to launch the
                     actual account creation process. If an error occurred,
-                    <c>AccountManagerFuture#getResult()</c> throws:
+                    <see cref="P:Android.Accounts.IAccountManagerFuture.Result" /> throws:
                     &lt;ul&gt;
                     &lt;li&gt;<c>AuthenticatorException</c> if no authenticator was
                     registered for this account type or the authenticator failed to
@@ -1328,8 +1328,8 @@
                     trouble
                     &lt;/ul&gt;</returns>
         <remarks>
-          <para>Finishes the session started by <c>#startAddAccountSession</c> or
-            <c>#startUpdateCredentialsSession</c>. This will either add the account
+          <para>Finishes the session started by <see cref="M:Android.Accounts.AccountManager.StartAddAccountSession(System.String,System.String,System.String[],Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> or
+            <see cref="M:Android.Accounts.AccountManager.StartUpdateCredentialsSession(Android.Accounts.Account,System.String,Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />. This will either add the account
             to AccountManager or update the local credentials stored.</para>
           <para>This method may be called from any thread, but the returned
             <c>AccountManagerFuture</c> must not be used on the main thread.</para>
@@ -1539,12 +1539,12 @@
           <c>Account</c> type</param>
         <summary>Gets all accounts of given type and their visibility for specific package.</summary>
         <returns>Map with visibility for all accounts of given type
-            See <c>#getAccountVisibility</c> for possible values</returns>
+            See <see cref="M:Android.Accounts.AccountManager.GetAccountVisibility(Android.Accounts.Account,System.String)" /> for possible values</returns>
         <remarks>
           <para>Gets all accounts of given type and their visibility for specific package. This method
             requires the caller to have a signature match with the authenticator that manages
-            accountType. It is a helper method which combines calls to <c>#getAccountsByType</c> by
-            authenticator and <c>#getAccountVisibility</c> for every returned account.</para>
+            accountType. It is a helper method which combines calls to <see cref="M:Android.Accounts.AccountManager.GetAccountsByType(System.String)" /> by
+            authenticator and <see cref="M:Android.Accounts.AccountManager.GetAccountVisibility(Android.Accounts.Account,System.String)" /> for every returned account.</para>
           <para />
           <para>
             <format type="text/html">
@@ -1627,20 +1627,20 @@
             Policy regarding user data</see>.</para>
           <para>&lt;/div&gt;</para>
           <para>It is safe to call this method from the main thread.</para>
-          <para>Caller targeting API level <c>android.os.Build.VERSION_CODES#O</c> and above, will get list
+          <para>Caller targeting API level <see cref="F:Android.OS.BuildVersionCodes.O" /> and above, will get list
             of accounts made visible to it by user
             (see <c>#newChooseAccountIntent(Account, List, String[], String,
             String, String[], Bundle)</c>) or AbstractAccountAuthenticator
-            using <c>#setAccountVisibility</c>.
+            using <see cref="M:Android.Accounts.AccountManager.SetAccountVisibility(Android.Accounts.Account,System.String,Android.Accounts.AccountVisibility)" />.
             <c>android.Manifest.permission#GET_ACCOUNTS</c> permission is not used.</para>
-          <para>Caller targeting API level below <c>android.os.Build.VERSION_CODES#O</c> that have not been
+          <para>Caller targeting API level below <see cref="F:Android.OS.BuildVersionCodes.O" /> that have not been
             granted the <c>android.Manifest.permission#GET_ACCOUNTS</c> permission, will only see those
             accounts managed by AbstractAccountAuthenticators whose signature matches the client.</para>
           <para><b>NOTE:</b> If targeting your app to work on API level
-            <c>android.os.Build.VERSION_CODES#LOLLIPOP_MR1</c> and before,
+            <see cref="F:Android.OS.BuildVersionCodes.LollipopMr1" /> and before,
             <c>android.Manifest.permission#GET_ACCOUNTS</c> permission is
             needed for those platforms, irrespective of uid or signature match. See docs for this
-            function in API level <c>android.os.Build.VERSION_CODES#LOLLIPOP_MR1</c>.</para>
+            function in API level <see cref="F:Android.OS.BuildVersionCodes.LollipopMr1" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/accounts/AccountManager#getAccountsByType(java.lang.String)" title="Reference documentation">Java documentation for <code>android.accounts.AccountManager.getAccountsByType(java.lang.String)</code>.</a>
@@ -1698,27 +1698,27 @@
                     per account of the specified type which matches the requested features.</returns>
         <remarks>
           <para>Lists all accounts of a type which have certain features. The account type identifies the
-            authenticator (see <c>#getAccountsByType</c>). Account features are authenticator-specific
-            string tokens identifying boolean account properties (see <c>#hasFeatures</c>).</para>
-          <para>Unlike <c>#getAccountsByType</c>, this method calls the authenticator, which may contact the
+            authenticator (see <see cref="M:Android.Accounts.AccountManager.GetAccountsByType(System.String)" />). Account features are authenticator-specific
+            string tokens identifying boolean account properties (see <see cref="M:Android.Accounts.AccountManager.HasFeatures(Android.Accounts.Account,System.String[],Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />).</para>
+          <para>Unlike <see cref="M:Android.Accounts.AccountManager.GetAccountsByType(System.String)" />, this method calls the authenticator, which may contact the
             server or do other work to check account features, so the method returns an
             <c>AccountManagerFuture</c>.</para>
           <para>This method may be called from any thread, but the returned <c>AccountManagerFuture</c> must
             not be used on the main thread.</para>
-          <para>Caller targeting API level <c>android.os.Build.VERSION_CODES#O</c> and above, will get list
+          <para>Caller targeting API level <see cref="F:Android.OS.BuildVersionCodes.O" /> and above, will get list
             of accounts made visible to it by user
             (see <c>#newChooseAccountIntent(Account, List, String[], String,
             String, String[], Bundle)</c>) or AbstractAccountAuthenticator
-            using <c>#setAccountVisibility</c>.
+            using <see cref="M:Android.Accounts.AccountManager.SetAccountVisibility(Android.Accounts.Account,System.String,Android.Accounts.AccountVisibility)" />.
             <c>android.Manifest.permission#GET_ACCOUNTS</c> permission is not used.</para>
-          <para>Caller targeting API level below <c>android.os.Build.VERSION_CODES#O</c> that have not been
+          <para>Caller targeting API level below <see cref="F:Android.OS.BuildVersionCodes.O" /> that have not been
             granted the <c>android.Manifest.permission#GET_ACCOUNTS</c> permission, will only see those
             accounts managed by AbstractAccountAuthenticators whose signature matches the client.</para>
           <para><b>NOTE:</b> If targeting your app to work on API level
-            <c>android.os.Build.VERSION_CODES#LOLLIPOP_MR1</c> and before,
+            <see cref="F:Android.OS.BuildVersionCodes.LollipopMr1" /> and before,
             <c>android.Manifest.permission#GET_ACCOUNTS</c> permission is
             needed for those platforms, irrespective of uid or signature match. See docs for this
-            function in API level <c>android.os.Build.VERSION_CODES#LOLLIPOP_MR1</c>.</para>
+            function in API level <see cref="F:Android.OS.BuildVersionCodes.LollipopMr1" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/accounts/AccountManager#getAccountsByTypeAndFeatures(java.lang.String,%20java.lang.String[],%20android.accounts.AccountManagerCallback%3Candroid.accounts.Account[]%3E,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.accounts.AccountManager.getAccountsByTypeAndFeatures(java.lang.String, java.lang.String[], android.accounts.AccountManagerCallback&lt;android.accounts.Account[]&gt;, android.os.Handler)</code>.</a>
@@ -1772,8 +1772,8 @@
           <para>Returns the accounts visible to the specified package in an environment where some apps are
             not authorized to view all accounts. This method can only be called by system apps and
             authenticators managing the type.
-            Beginning API level <c>android.os.Build.VERSION_CODES#O</c> it also return accounts
-            which user can make visible to the application (see <c>#VISIBILITY_USER_MANAGED_VISIBLE</c>).</para>
+            Beginning API level <see cref="F:Android.OS.BuildVersionCodes.O" /> it also return accounts
+            which user can make visible to the application (see <see cref="F:Android.Accounts.AccountVisibility.UserManagedVisible" />).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/accounts/AccountManager#getAccountsByTypeForPackage(java.lang.String,%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.accounts.AccountManager.getAccountsByTypeForPackage(java.lang.String, java.lang.String)</code>.</a>
@@ -1827,22 +1827,22 @@
         <param name="packageName">Package name of the application to get account visibility</param>
         <summary>Get visibility of certain account for given application.</summary>
         <returns>int Visibility of given account. For the caller targeting API level 34 and above,
-            <c>#VISIBILITY_NOT_VISIBLE</c> is returned if the given package is filtered by the rules of
+            <see cref="F:Android.Accounts.AccountVisibility.NotVisible" /> is returned if the given package is filtered by the rules of
             package visibility.</returns>
         <remarks>
           <para>Get visibility of certain account for given application. Possible returned values are:</para>
           <list type="bullet">
             <item>
-              <description><c>#VISIBILITY_VISIBLE</c></description>
+              <description><see cref="F:Android.Accounts.AccountVisibility.Visible" /></description>
             </item>
             <item>
-              <description><c>#VISIBILITY_USER_MANAGED_VISIBLE</c></description>
+              <description><see cref="F:Android.Accounts.AccountVisibility.UserManagedVisible" /></description>
             </item>
             <item>
-              <description><c>#VISIBILITY_NOT_VISIBLE</c></description>
+              <description><see cref="F:Android.Accounts.AccountVisibility.NotVisible" /></description>
             </item>
             <item>
-              <description><c>#VISIBILITY_USER_MANAGED_NOT_VISIBLE</c></description>
+              <description><see cref="F:Android.Accounts.AccountVisibility.UserManagedNotVisible" /></description>
             </item>
           </list>
           <para>This method requires the caller to have a signature match with the authenticator that owns
@@ -1961,16 +1961,16 @@
         <returns>An <c>AccountManagerFuture</c> which resolves to a Bundle with
                 at least the following fields on success:
             &lt;ul&gt;
-            &lt;li&gt; <c>#KEY_ACCOUNT_NAME</c> - the name of the account you supplied
-            &lt;li&gt; <c>#KEY_ACCOUNT_TYPE</c> - the type of the account
-            &lt;li&gt; <c>#KEY_AUTHTOKEN</c> - the auth token you wanted
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyAccountName" /> - the name of the account you supplied
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyAccountType" /> - the type of the account
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyAuthtoken" /> - the auth token you wanted
             &lt;/ul&gt;
             
             (Other authenticator-specific values may be returned.)  If the user
             must enter credentials, the returned Bundle contains only
-            <c>#KEY_INTENT</c> with the <c>Intent</c> needed to launch a prompt.
+            <see cref="F:Android.Accounts.AccountManager.KeyIntent" /> with the <c>Intent</c> needed to launch a prompt.
             
-            If an error occurred, <c>AccountManagerFuture#getResult()</c> throws:
+            If an error occurred, <see cref="P:Android.Accounts.IAccountManagerFuture.Result" /> throws:
             &lt;ul&gt;
             &lt;li&gt; <c>AuthenticatorException</c> if the authenticator failed to respond
             &lt;li&gt; <c>OperationCanceledException</c> if the operation is canceled for
@@ -1996,7 +1996,7 @@
           <para>In that case, you may need to wait until the user responds, which
             could take hours or days or forever.  When the user does respond and
             supply a new password, the account manager will broadcast the
-            <c>#LOGIN_ACCOUNTS_CHANGED_ACTION</c> Intent and
+            <see cref="F:Android.Accounts.AccountManager.LoginAccountsChangedAction" /> Intent and
             notify <c>OnAccountsUpdateListener</c> which applications can
             use to try again.</para>
           <para>If notifyAuthFailure is not set, it is the application's
@@ -2073,13 +2073,13 @@
         <returns>An <c>AccountManagerFuture</c> which resolves to a Bundle with
                 at least the following fields:
             &lt;ul&gt;
-            &lt;li&gt; <c>#KEY_ACCOUNT_NAME</c> - the name of the account you supplied
-            &lt;li&gt; <c>#KEY_ACCOUNT_TYPE</c> - the type of the account
-            &lt;li&gt; <c>#KEY_AUTHTOKEN</c> - the auth token you wanted
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyAccountName" /> - the name of the account you supplied
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyAccountType" /> - the type of the account
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyAuthtoken" /> - the auth token you wanted
             &lt;/ul&gt;
             
             (Other authenticator-specific values may be returned.)  If an auth token
-            could not be fetched, <c>AccountManagerFuture#getResult()</c> throws:
+            could not be fetched, <see cref="P:Android.Accounts.IAccountManagerFuture.Result" /> throws:
             &lt;ul&gt;
             &lt;li&gt; <c>AuthenticatorException</c> if the authenticator failed to respond
             &lt;li&gt; <c>OperationCanceledException</c> if the operation is canceled for
@@ -2170,16 +2170,16 @@
         <returns>An <c>AccountManagerFuture</c> which resolves to a Bundle with
                 at least the following fields on success:
             &lt;ul&gt;
-            &lt;li&gt; <c>#KEY_ACCOUNT_NAME</c> - the name of the account you supplied
-            &lt;li&gt; <c>#KEY_ACCOUNT_TYPE</c> - the type of the account
-            &lt;li&gt; <c>#KEY_AUTHTOKEN</c> - the auth token you wanted
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyAccountName" /> - the name of the account you supplied
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyAccountType" /> - the type of the account
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyAuthtoken" /> - the auth token you wanted
             &lt;/ul&gt;
             
             (Other authenticator-specific values may be returned.)  If the user
             must enter credentials, the returned Bundle contains only
-            <c>#KEY_INTENT</c> with the <c>Intent</c> needed to launch a prompt.
+            <see cref="F:Android.Accounts.AccountManager.KeyIntent" /> with the <c>Intent</c> needed to launch a prompt.
             
-            If an error occurred, <c>AccountManagerFuture#getResult()</c> throws:
+            If an error occurred, <see cref="P:Android.Accounts.IAccountManagerFuture.Result" /> throws:
             &lt;ul&gt;
             &lt;li&gt; <c>AuthenticatorException</c> if the authenticator failed to respond
             &lt;li&gt; <c>OperationCanceledException</c> if the operation is canceled for
@@ -2205,7 +2205,7 @@
           <para>In that case, you may need to wait until the user responds, which
             could take hours or days or forever.  When the user does respond and
             supply a new password, the account manager will broadcast the
-            <c>#LOGIN_ACCOUNTS_CHANGED_ACTION</c> Intent and
+            <see cref="F:Android.Accounts.AccountManager.LoginAccountsChangedAction" /> Intent and
             notify <c>OnAccountsUpdateListener</c> which applications can
             use to try again.</para>
           <para>If notifyAuthFailure is not set, it is the application's
@@ -2274,12 +2274,12 @@
         <Parameter Name="handler" Type="Android.OS.Handler" />
       </Parameters>
       <Docs>
-        <param name="accountType">The account type required (see <c>#getAccountsByType</c>), must not be
+        <param name="accountType">The account type required (see <see cref="M:Android.Accounts.AccountManager.GetAccountsByType(System.String)" />), must not be
                    null</param>
         <param name="authTokenType">The desired auth token type (see <c>#getAuthToken</c>), must not be
                    null</param>
         <param name="features">Required features for the account (see
-                   <c>#getAccountsByTypeAndFeatures</c>), may be null or empty</param>
+                   <see cref="M:Android.Accounts.AccountManager.GetAccountsByTypeAndFeatures(System.String,System.String[],Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />), may be null or empty</param>
         <param name="activity">The <c>Activity</c> context to use for launching new sub-Activities to
                    prompt to add an account, select an account, and/or enter a password, as necessary;
                    used only to call startActivity(); should not be null</param>
@@ -2290,17 +2290,17 @@
         <param name="callback">Callback to invoke when the request completes, null for no callback</param>
         <param name="handler">
           <c>Handler</c> identifying the callback thread, null for the main thread</param>
-        <summary>This convenience helper combines the functionality of <c>#getAccountsByTypeAndFeatures</c>,
-            <c>#getAuthToken</c>, and <c>#addAccount</c>.</summary>
+        <summary>This convenience helper combines the functionality of <see cref="M:Android.Accounts.AccountManager.GetAccountsByTypeAndFeatures(System.String,System.String[],Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />,
+            <c>#getAuthToken</c>, and <see cref="M:Android.Accounts.AccountManager.AddAccount(System.String,System.String,System.String[],Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />.</summary>
         <returns>An <c>AccountManagerFuture</c> which resolves to a Bundle with at least the
                     following fields:
                     &lt;ul&gt;
-                    &lt;li&gt;<c>#KEY_ACCOUNT_NAME</c> - the name of the account
-                    &lt;li&gt;<c>#KEY_ACCOUNT_TYPE</c> - the type of the account
-                    &lt;li&gt;<c>#KEY_AUTHTOKEN</c> - the auth token you wanted
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyAccountName" /> - the name of the account
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyAccountType" /> - the type of the account
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyAuthtoken" /> - the auth token you wanted
                     &lt;/ul&gt;
             
-                    If an error occurred, <c>AccountManagerFuture#getResult()</c> throws:
+                    If an error occurred, <see cref="P:Android.Accounts.IAccountManagerFuture.Result" /> throws:
                     &lt;ul&gt;
                     &lt;li&gt;<c>AuthenticatorException</c> if no authenticator was registered for this
                     account type or the authenticator failed to respond
@@ -2310,10 +2310,10 @@
                     settings, usually because of network trouble
                     &lt;/ul&gt;</returns>
         <remarks>
-          <para>This convenience helper combines the functionality of <c>#getAccountsByTypeAndFeatures</c>,
-            <c>#getAuthToken</c>, and <c>#addAccount</c>.</para>
+          <para>This convenience helper combines the functionality of <see cref="M:Android.Accounts.AccountManager.GetAccountsByTypeAndFeatures(System.String,System.String[],Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />,
+            <c>#getAuthToken</c>, and <see cref="M:Android.Accounts.AccountManager.AddAccount(System.String,System.String,System.String[],Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />.</para>
           <para>This method gets a list of the accounts matching specific type and feature set which are
-            visible to the caller (see <c>#getAccountsByType</c> for details);
+            visible to the caller (see <see cref="M:Android.Accounts.AccountManager.GetAccountsByType(System.String)" /> for details);
             if there is exactly one already visible account, it is used; if there are some
             accounts for which user grant visibility, the user is prompted to pick one; if there are
             none, the user is prompted to add one. Finally, an auth token is acquired for the chosen
@@ -2425,9 +2425,9 @@
           <para>This method requires the caller to have a signature match with the authenticator that owns
             the specified account.</para>
           <para><b>NOTE:</b> If targeting your app to work on API level
-            <c>android.os.Build.VERSION_CODES#LOLLIPOP_MR1</c> and before, AUTHENTICATE_ACCOUNTS
+            <see cref="F:Android.OS.BuildVersionCodes.LollipopMr1" /> and before, AUTHENTICATE_ACCOUNTS
             permission is needed for those platforms. See docs for this function in API level
-            <c>android.os.Build.VERSION_CODES#LOLLIPOP_MR1</c>.</para>
+            <see cref="F:Android.OS.BuildVersionCodes.LollipopMr1" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/accounts/AccountManager#getPassword(android.accounts.Account)" title="Reference documentation">Java documentation for <code>android.accounts.AccountManager.getPassword(android.accounts.Account)</code>.</a>
@@ -2529,9 +2529,9 @@
           <para>This method requires the caller to have a signature match with the authenticator that owns
             the specified account.</para>
           <para><b>NOTE:</b> If targeting your app to work on API level
-            <c>android.os.Build.VERSION_CODES#LOLLIPOP_MR1</c> and before, AUTHENTICATE_ACCOUNTS
+            <see cref="F:Android.OS.BuildVersionCodes.LollipopMr1" /> and before, AUTHENTICATE_ACCOUNTS
             permission is needed for those platforms. See docs for this function in API level
-            <c>android.os.Build.VERSION_CODES#LOLLIPOP_MR1</c>.</para>
+            <see cref="F:Android.OS.BuildVersionCodes.LollipopMr1" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/accounts/AccountManager#getUserData(android.accounts.Account,%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.accounts.AccountManager.getUserData(android.accounts.Account, java.lang.String)</code>.</a>
@@ -2595,7 +2595,7 @@
             somewhere associated with the authenticator in question.</para>
           <para>This method may be called from any thread, but the returned <c>AccountManagerFuture</c> must
             not be used on the main thread.</para>
-          <para>If caller target API level is below <c>android.os.Build.VERSION_CODES#O</c>, it is
+          <para>If caller target API level is below <see cref="F:Android.OS.BuildVersionCodes.O" />, it is
             required to hold the permission <c>android.Manifest.permission#GET_ACCOUNTS</c> or have a
             signature match with the AbstractAccountAuthenticator that manages the account.</para>
           <para>
@@ -2692,18 +2692,18 @@
         <Parameter Name="handler" Type="Android.OS.Handler" />
       </Parameters>
       <Docs>
-        <param name="account">The <c>Account</c> to be checked whether <c>#updateCredentials</c> or
-            <c>#startUpdateCredentialsSession</c> should be called</param>
+        <param name="account">The <c>Account</c> to be checked whether <see cref="M:Android.Accounts.AccountManager.UpdateCredentials(Android.Accounts.Account,System.String,Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> or
+            <see cref="M:Android.Accounts.AccountManager.StartUpdateCredentialsSession(Android.Accounts.Account,System.String,Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> should be called</param>
         <param name="statusToken">a String of token to check account staus</param>
         <param name="callback">Callback to invoke when the request completes, null for no callback</param>
         <param name="handler">
           <c>Handler</c> identifying the callback thread, null for the main thread</param>
-        <summary>Checks whether <c>#updateCredentials</c> or <c>#startUpdateCredentialsSession</c> should be
+        <summary>Checks whether <see cref="M:Android.Accounts.AccountManager.UpdateCredentials(Android.Accounts.Account,System.String,Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> or <see cref="M:Android.Accounts.AccountManager.StartUpdateCredentialsSession(Android.Accounts.Account,System.String,Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> should be
             called with respect to the specified account.</summary>
         <returns>An <c>AccountManagerFuture</c> which resolves to a Boolean, true if the credentials
                     of the account should be updated.</returns>
         <remarks>
-          <para>Checks whether <c>#updateCredentials</c> or <c>#startUpdateCredentialsSession</c> should be
+          <para>Checks whether <see cref="M:Android.Accounts.AccountManager.UpdateCredentials(Android.Accounts.Account,System.String,Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> or <see cref="M:Android.Accounts.AccountManager.StartUpdateCredentialsSession(Android.Accounts.Account,System.String,Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> should be
             called with respect to the specified account.</para>
           <para>This method may be called from any thread, but the returned <c>AccountManagerFuture</c> must
             not be used on the main thread.</para>
@@ -2923,11 +2923,11 @@
       </ReturnValue>
       <Docs>
         <summary>Bundle key used for a <c>Bundle</c> in result from
-            <c>#startAddAccountSession</c> and friends which returns session data
+            <see cref="M:Android.Accounts.AccountManager.StartAddAccountSession(System.String,System.String,System.String[],Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> and friends which returns session data
             for installing an account later.</summary>
         <remarks>
           <para>Bundle key used for a <c>Bundle</c> in result from
-            <c>#startAddAccountSession</c> and friends which returns session data
+            <see cref="M:Android.Accounts.AccountManager.StartAddAccountSession(System.String,System.String,System.String[],Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> and friends which returns session data
             for installing an account later.</para>
           <para>
             <format type="text/html">
@@ -2971,11 +2971,11 @@
       </ReturnValue>
       <Docs>
         <summary>Bundle key used for the <c>String</c> account status token in result
-            from <c>#startAddAccountSession</c> and friends which returns
+            from <see cref="M:Android.Accounts.AccountManager.StartAddAccountSession(System.String,System.String,System.String[],Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> and friends which returns
             information about a particular account.</summary>
         <remarks>
           <para>Bundle key used for the <c>String</c> account status token in result
-            from <c>#startAddAccountSession</c> and friends which returns
+            from <see cref="M:Android.Accounts.AccountManager.StartAddAccountSession(System.String,System.String,System.String[],Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> and friends which returns
             information about a particular account.</para>
           <para>
             <format type="text/html">
@@ -3509,11 +3509,11 @@
       </ReturnValue>
       <Docs>
         <summary>Bundle key used to supply the password directly in options to
-            <c>#confirmCredentials</c>, rather than prompting the user with
+            <see cref="M:Android.Accounts.AccountManager.ConfirmCredentials(Android.Accounts.Account,Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />, rather than prompting the user with
             the standard password prompt.</summary>
         <remarks>
           <para>Bundle key used to supply the password directly in options to
-            <c>#confirmCredentials</c>, rather than prompting the user with
+            <see cref="M:Android.Accounts.AccountManager.ConfirmCredentials(Android.Accounts.Account,Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />, rather than prompting the user with
             the standard password prompt.</para>
           <para>
             <format type="text/html">
@@ -3673,11 +3673,11 @@
             account types when adding an account.</param>
         <param name="descriptionOverrideText">if non-null this string is used as the description in the
             accounts chooser screen rather than the default</param>
-        <param name="addAccountAuthTokenType">this string is passed as the <c>#addAccount</c>
+        <param name="addAccountAuthTokenType">this string is passed as the <see cref="M:Android.Accounts.AccountManager.AddAccount(System.String,System.String,System.String[],Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />
             authTokenType parameter</param>
-        <param name="addAccountRequiredFeatures">this string array is passed as the <c>#addAccount</c>
+        <param name="addAccountRequiredFeatures">this string array is passed as the <see cref="M:Android.Accounts.AccountManager.AddAccount(System.String,System.String,System.String[],Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />
             requiredFeatures parameter</param>
-        <param name="addAccountOptions">This <c>Bundle</c> is passed as the <c>#addAccount</c> options
+        <param name="addAccountOptions">This <c>Bundle</c> is passed as the <see cref="M:Android.Accounts.AccountManager.AddAccount(System.String,System.String,System.String[],Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> options
             parameter</param>
         <summary>Returns an intent to an <c>Activity</c> that prompts the user to choose from a list of
             accounts.</summary>
@@ -3688,10 +3688,10 @@
             The caller will then typically start the activity by calling
             <c>startActivityForResult(intent, ...);</c>.</para>
           <para>On success the activity returns a Bundle with the account name and type specified using
-            keys <c>#KEY_ACCOUNT_NAME</c> and <c>#KEY_ACCOUNT_TYPE</c>.
-            Chosen account is marked as <c>#VISIBILITY_USER_MANAGED_VISIBLE</c> to the caller
-            (see <c>#setAccountVisibility</c>) and will be returned to it in consequent
-            <c>#getAccountsByType</c>) calls.</para>
+            keys <see cref="F:Android.Accounts.AccountManager.KeyAccountName" /> and <see cref="F:Android.Accounts.AccountManager.KeyAccountType" />.
+            Chosen account is marked as <see cref="F:Android.Accounts.AccountVisibility.UserManagedVisible" /> to the caller
+            (see <see cref="M:Android.Accounts.AccountManager.SetAccountVisibility(Android.Accounts.Account,System.String,Android.Accounts.AccountVisibility)" />) and will be returned to it in consequent
+            <see cref="M:Android.Accounts.AccountManager.GetAccountsByType(System.String)" />) calls.</para>
           <para>The most common case is to call this with one account type, e.g.:</para>
           <para />
           <code lang="text/java">newChooseAccountIntent(null, null, new String[]{"com.google"}, null, null, null,
@@ -3775,11 +3775,11 @@
         <param name="alwaysPromptForAccount">boolean that is ignored.</param>
         <param name="descriptionOverrideText">if non-null this string is used as the description in the
             accounts chooser screen rather than the default</param>
-        <param name="addAccountAuthTokenType">this string is passed as the <c>#addAccount</c>
+        <param name="addAccountAuthTokenType">this string is passed as the <see cref="M:Android.Accounts.AccountManager.AddAccount(System.String,System.String,System.String[],Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />
             authTokenType parameter</param>
-        <param name="addAccountRequiredFeatures">this string array is passed as the <c>#addAccount</c>
+        <param name="addAccountRequiredFeatures">this string array is passed as the <see cref="M:Android.Accounts.AccountManager.AddAccount(System.String,System.String,System.String[],Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />
             requiredFeatures parameter</param>
-        <param name="addAccountOptions">This <c>Bundle</c> is passed as the <c>#addAccount</c> options
+        <param name="addAccountOptions">This <c>Bundle</c> is passed as the <see cref="M:Android.Accounts.AccountManager.AddAccount(System.String,System.String,System.String[],Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> options
             parameter</param>
         <summary>Deprecated in favor of <c>#newChooseAccountIntent(Account, List, String[], String,
             String, String[], Bundle)</c>.</summary>
@@ -3793,10 +3793,10 @@
             The caller will then typically start the activity by calling
             <c>startActivityForResult(intent, ...);</c>.</para>
           <para>On success the activity returns a Bundle with the account name and type specified using
-            keys <c>#KEY_ACCOUNT_NAME</c> and <c>#KEY_ACCOUNT_TYPE</c>.
-            Chosen account is marked as <c>#VISIBILITY_USER_MANAGED_VISIBLE</c> to the caller
-            (see <c>#setAccountVisibility</c>) and will be returned to it in consequent
-            <c>#getAccountsByType</c>) calls.</para>
+            keys <see cref="F:Android.Accounts.AccountManager.KeyAccountName" /> and <see cref="F:Android.Accounts.AccountManager.KeyAccountType" />.
+            Chosen account is marked as <see cref="F:Android.Accounts.AccountVisibility.UserManagedVisible" /> to the caller
+            (see <see cref="M:Android.Accounts.AccountManager.SetAccountVisibility(Android.Accounts.Account,System.String,Android.Accounts.AccountVisibility)" />) and will be returned to it in consequent
+            <see cref="M:Android.Accounts.AccountManager.GetAccountsByType(System.String)" />) calls.</para>
           <para>The most common case is to call this with one account type, e.g.:</para>
           <para />
           <code lang="text/java">newChooseAccountIntent(null, null, new String[]{"com.google"}, false, null,
@@ -3900,11 +3900,11 @@
       </ReturnValue>
       <Docs>
         <summary>Key to set default visibility for applications which don't satisfy conditions in
-            <c>#PACKAGE_NAME_KEY_LEGACY_VISIBLE</c>.</summary>
+            <see cref="F:Android.Accounts.AccountManager.PackageNameKeyLegacyVisible" />.</summary>
         <remarks>
           <para>Key to set default visibility for applications which don't satisfy conditions in
-            <c>#PACKAGE_NAME_KEY_LEGACY_VISIBLE</c>. If the value was not set by authenticator
-            <c>#VISIBILITY_USER_MANAGED_NOT_VISIBLE</c> is used.</para>
+            <see cref="F:Android.Accounts.AccountManager.PackageNameKeyLegacyVisible" />. If the value was not set by authenticator
+            <see cref="F:Android.Accounts.AccountVisibility.UserManagedNotVisible" /> is used.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/accounts/AccountManager#PACKAGE_NAME_KEY_LEGACY_NOT_VISIBLE" title="Reference documentation">Java documentation for <code>android.accounts.AccountManager.PACKAGE_NAME_KEY_LEGACY_NOT_VISIBLE</code>.</a>
@@ -3948,13 +3948,13 @@
       <Docs>
         <summary>Key to set visibility for applications which satisfy one of the following conditions:
             &lt;ul&gt;
-            &lt;li&gt;Target API level below <c>android.os.Build.VERSION_CODES#O</c> and have
+            &lt;li&gt;Target API level below <see cref="F:Android.OS.BuildVersionCodes.O" /> and have
             deprecated <c>android.Manifest.permission#GET_ACCOUNTS</c> permission.</summary>
         <remarks>
           <para>Key to set visibility for applications which satisfy one of the following conditions:</para>
           <list type="bullet">
             <item>
-              <description>Target API level below <c>android.os.Build.VERSION_CODES#O</c> and have
+              <description>Target API level below <see cref="F:Android.OS.BuildVersionCodes.O" /> and have
             deprecated <c>android.Manifest.permission#GET_ACCOUNTS</c> permission.</description>
             </item>
             <item>
@@ -3969,8 +3969,8 @@
             <c>android.Manifest.permission#WRITE_CONTACTS</c> permission check for the authenticator).</description>
             </item>
           </list>
-          <para>See <c>#getAccountVisibility</c>. If the value was not set by authenticator
-            <c>#VISIBILITY_USER_MANAGED_VISIBLE</c> is used.</para>
+          <para>See <see cref="M:Android.Accounts.AccountManager.GetAccountVisibility(Android.Accounts.Account,System.String)" />. If the value was not set by authenticator
+            <see cref="F:Android.Accounts.AccountVisibility.UserManagedVisible" /> is used.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/accounts/AccountManager#PACKAGE_NAME_KEY_LEGACY_VISIBLE" title="Reference documentation">Java documentation for <code>android.accounts.AccountManager.PACKAGE_NAME_KEY_LEGACY_VISIBLE</code>.</a>
@@ -4095,7 +4095,7 @@
             MANAGE_ACCOUNTS permission is needed for those platforms. See docs for
             this function in API level 22.</para>
           <para>This member is deprecated. use
-                <c>#removeAccount(Account, Activity, AccountManagerCallback, Handler)</c>
+                <see cref="M:Android.Accounts.AccountManager.RemoveAccount(Android.Accounts.Account,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />
                 instead</para>
           <para>
             <format type="text/html">
@@ -4157,12 +4157,12 @@
                 null for the main thread</param>
         <summary>Removes an account from the AccountManager.</summary>
         <returns>An <c>AccountManagerFuture</c> which resolves to a Bundle with
-                <c>#KEY_BOOLEAN_RESULT</c> if activity was specified and an account
+                <see cref="F:Android.Accounts.AccountManager.KeyBooleanResult" /> if activity was specified and an account
                 was removed or if active. If no activity was specified, the returned
-                Bundle contains only <c>#KEY_INTENT</c> with the <c>Intent</c>
+                Bundle contains only <see cref="F:Android.Accounts.AccountManager.KeyIntent" /> with the <c>Intent</c>
                 needed to launch the actual account removal process, if authenticator
                 needs the activity launch. If an error occurred,
-                <c>AccountManagerFuture#getResult()</c> throws:
+                <see cref="P:Android.Accounts.IAccountManagerFuture.Result" /> throws:
             &lt;ul&gt;
             &lt;li&gt; <c>AuthenticatorException</c> if no authenticator was registered for
                  this account type or the authenticator failed to respond
@@ -4416,23 +4416,23 @@
         <remarks>
           <para>Set visibility value of given account to certain package.
             Package name must match installed application, or be equal to
-            <c>#PACKAGE_NAME_KEY_LEGACY_VISIBLE</c> or <c>#PACKAGE_NAME_KEY_LEGACY_NOT_VISIBLE</c>.</para>
+            <see cref="F:Android.Accounts.AccountManager.PackageNameKeyLegacyVisible" /> or <see cref="F:Android.Accounts.AccountManager.PackageNameKeyLegacyNotVisible" />.</para>
           <para>Possible visibility values:</para>
           <list type="bullet">
             <item>
-              <description><c>#VISIBILITY_UNDEFINED</c></description>
+              <description><see cref="F:Android.Accounts.AccountVisibility.Undefined" /></description>
             </item>
             <item>
-              <description><c>#VISIBILITY_VISIBLE</c></description>
+              <description><see cref="F:Android.Accounts.AccountVisibility.Visible" /></description>
             </item>
             <item>
-              <description><c>#VISIBILITY_USER_MANAGED_VISIBLE</c></description>
+              <description><see cref="F:Android.Accounts.AccountVisibility.UserManagedVisible" /></description>
             </item>
             <item>
-              <description><c>#VISIBILITY_NOT_VISIBLE</c></description>
+              <description><see cref="F:Android.Accounts.AccountVisibility.NotVisible" /></description>
             </item>
             <item>
-              <description><c>#VISIBILITY_USER_MANAGED_NOT_VISIBLE</c></description>
+              <description><see cref="F:Android.Accounts.AccountVisibility.UserManagedNotVisible" /></description>
             </item>
           </list>
           <para>This method requires the caller to have a signature match with the authenticator that owns
@@ -4546,8 +4546,8 @@
             the user's account password on the server. Intended for use by the
             authenticator, not directly by applications.</para>
           <para>Calling this method does not update the last authenticated timestamp,
-            referred by <c>#KEY_LAST_AUTHENTICATED_TIME</c>. To update it, call
-            <c>#notifyAccountAuthenticated(Account)</c> after getting success.</para>
+            referred by <see cref="F:Android.Accounts.AccountManager.KeyLastAuthenticatedTime" />. To update it, call
+            <see cref="M:Android.Accounts.AccountManager.NotifyAccountAuthenticated(Android.Accounts.Account)" /> after getting success.</para>
           <para>It is safe to call this method from the main thread.</para>
           <para>This method requires the caller to have a signature match with the
             authenticator that manages the specified account.</para>
@@ -4668,7 +4668,7 @@
         <param name="accountType">The type of account to add; must not be null</param>
         <param name="authTokenType">The type of auth token (see <c>#getAuthToken</c>)
                        this account will need to be able to generate, null for none</param>
-        <param name="requiredFeatures">The features (see <c>#hasFeatures</c>) this
+        <param name="requiredFeatures">The features (see <see cref="M:Android.Accounts.AccountManager.HasFeatures(Android.Accounts.Account,System.String[],Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />) this
                        account must have, null for none</param>
         <param name="options">Authenticator-specific options for the request, may be
                        null or empty</param>
@@ -4687,18 +4687,18 @@
                     these fields if activity was specified and user was authenticated
                     with an account:
                     &lt;ul&gt;
-                    &lt;li&gt;<c>#KEY_ACCOUNT_SESSION_BUNDLE</c> - encrypted Bundle for
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyAccountSessionBundle" /> - encrypted Bundle for
                     adding the the to the device later.
-                    &lt;li&gt;<c>#KEY_ACCOUNT_STATUS_TOKEN</c> - optional, token to check
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyAccountStatusToken" /> - optional, token to check
                     status of the account
                     &lt;/ul&gt;
                     If no activity was specified, the returned Bundle contains only
-                    <c>#KEY_INTENT</c> with the <c>Intent</c> needed to launch the
+                    <see cref="F:Android.Accounts.AccountManager.KeyIntent" /> with the <c>Intent</c> needed to launch the
                     actual account creation process. If authenticator doesn't support
                     this method, the returned Bundle contains only
-                    <c>#KEY_ACCOUNT_SESSION_BUNDLE</c> with encrypted
+                    <see cref="F:Android.Accounts.AccountManager.KeyAccountSessionBundle" /> with encrypted
                     <c>options</c> needed to add account later. If an error
-                    occurred, <c>AccountManagerFuture#getResult()</c> throws:
+                    occurred, <see cref="P:Android.Accounts.IAccountManagerFuture.Result" /> throws:
                     &lt;ul&gt;
                     &lt;li&gt;<c>AuthenticatorException</c> if no authenticator was
                     registered for this account type or the authenticator failed to
@@ -4721,7 +4721,7 @@
             <c>AccountManagerFuture</c> must not be used on the main thread.</para>
           <para />
           <para><b>NOTE:</b> The account will not be installed to the device by calling
-            this api alone. #finishSession should be called after this to install the
+            this api alone. <see cref="M:Android.Accounts.AccountManager.FinishSession(Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> should be called after this to install the
             account on device.</para>
           <para>
             <format type="text/html">
@@ -4785,20 +4785,20 @@
           <c>Handler</c> identifying the callback thread, null for
                        the main thread</param>
         <summary>Asks the user to enter a new password for the account but not updating the
-            saved credentials for the account until <c>#finishSession</c> is called.</summary>
+            saved credentials for the account until <see cref="M:Android.Accounts.AccountManager.FinishSession(Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> is called.</summary>
         <returns>An <c>AccountManagerFuture</c> which resolves to a Bundle with
                     these fields if an activity was supplied and user was
                     successfully re-authenticated to the account:
                     &lt;ul&gt;
-                    &lt;li&gt;<c>#KEY_ACCOUNT_SESSION_BUNDLE</c> - encrypted Bundle for
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyAccountSessionBundle" /> - encrypted Bundle for
                     updating the local credentials on device later.
-                    &lt;li&gt;<c>#KEY_ACCOUNT_STATUS_TOKEN</c> - optional, token to check
+                    &lt;li&gt;<see cref="F:Android.Accounts.AccountManager.KeyAccountStatusToken" /> - optional, token to check
                     status of the account
                     &lt;/ul&gt;
                     If no activity was specified, the returned Bundle contains
-                    <c>#KEY_INTENT</c> with the <c>Intent</c> needed to launch the
+                    <see cref="F:Android.Accounts.AccountManager.KeyIntent" /> with the <c>Intent</c> needed to launch the
                     password prompt. If an error occurred,
-                    <c>AccountManagerFuture#getResult()</c> throws:
+                    <see cref="P:Android.Accounts.IAccountManagerFuture.Result" /> throws:
                     &lt;ul&gt;
                     &lt;li&gt;<c>AuthenticatorException</c> if the authenticator failed to
                     respond
@@ -4811,11 +4811,11 @@
                     &lt;/ul&gt;</returns>
         <remarks>
           <para>Asks the user to enter a new password for the account but not updating the
-            saved credentials for the account until <c>#finishSession</c> is called.</para>
+            saved credentials for the account until <see cref="M:Android.Accounts.AccountManager.FinishSession(Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> is called.</para>
           <para>This method may be called from any thread, but the returned
             <c>AccountManagerFuture</c> must not be used on the main thread.</para>
           <para><b>NOTE:</b> The saved credentials for the account alone will not be
-            updated by calling this API alone. #finishSession should be called after
+            updated by calling this API alone. <see cref="M:Android.Accounts.AccountManager.FinishSession(Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" /> should be called after
             this to update local credentials</para>
           <para>
             <format type="text/html">
@@ -4952,14 +4952,14 @@
                 with these fields if an activity was supplied and the account
                 credentials were successfully updated:
             &lt;ul&gt;
-            &lt;li&gt; <c>#KEY_ACCOUNT_NAME</c> - the name of the account
-            &lt;li&gt; <c>#KEY_ACCOUNT_TYPE</c> - the type of the account
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyAccountName" /> - the name of the account
+            &lt;li&gt; <see cref="F:Android.Accounts.AccountManager.KeyAccountType" /> - the type of the account
             &lt;/ul&gt;
             
             If no activity was specified, the returned Bundle contains
-            <c>#KEY_INTENT</c> with the <c>Intent</c> needed to launch the
+            <see cref="F:Android.Accounts.AccountManager.KeyIntent" /> with the <c>Intent</c> needed to launch the
             password prompt. If an error occurred,
-            <c>AccountManagerFuture#getResult()</c> throws:
+            <see cref="P:Android.Accounts.IAccountManagerFuture.Result" /> throws:
             &lt;ul&gt;
             &lt;li&gt; <c>AuthenticatorException</c> if the authenticator failed to respond
             &lt;li&gt; <c>OperationCanceledException</c> if the operation was canceled for
