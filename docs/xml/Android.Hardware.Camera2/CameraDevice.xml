@@ -50,7 +50,7 @@
             <c>android.Manifest.permission#CAMERA Camera</c> permission in its manifest
             in order to access camera devices.</para>
       <para>A given camera device may provide support at one of several levels defined
-            in <c>CameraCharacteristics#INFO_SUPPORTED_HARDWARE_LEVEL</c>.
+            in <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.InfoSupportedHardwareLevel" />.
             If a device supports <c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_LEGACY LEGACY</c> level,
             the camera device is running in backward compatibility mode and has minimum camera2 API support.
             If a device supports the <c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED LIMITED</c>
@@ -340,12 +340,12 @@
           <para>Close the connection to this camera device as quickly as possible.</para>
           <para>Immediately after this call, all calls to the camera device or active session interface
             will throw a <c>IllegalStateException</c>, except for calls to close(). Once the device has
-            fully shut down, the <c>StateCallback#onClosed</c> callback will be called, and the camera
+            fully shut down, the <see cref="M:Android.Hardware.Camera2.CameraDevice.StateCallback.OnClosed(Android.Hardware.Camera2.CameraDevice)" /> callback will be called, and the camera
             is free to be re-opened.</para>
-          <para>Immediately after this call, besides the final <c>StateCallback#onClosed</c> calls, no
+          <para>Immediately after this call, besides the final <see cref="M:Android.Hardware.Camera2.CameraDevice.StateCallback.OnClosed(Android.Hardware.Camera2.CameraDevice)" /> calls, no
             further callbacks from the device or the active session will occur, and any remaining
             submitted capture requests will be discarded, as if
-            <c>CameraCaptureSession#abortCaptures</c> had been called, except that no success or failure
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.AbortCaptures" /> had been called, except that no success or failure
             callbacks will be invoked.</para>
           <para>
             <format type="text/html">
@@ -530,29 +530,29 @@
             <item>
               <description>For drawing to a <c>android.view.SurfaceView SurfaceView</c>: Once the SurfaceView's
               Surface is <c>android.view.SurfaceHolder.Callback#surfaceCreated created</c>, set the size
-              of the Surface with <c>android.view.SurfaceHolder#setFixedSize</c> to be one of the sizes
+              of the Surface with <see cref="M:Android.Views.ISurfaceHolder.SetFixedSize(System.Int32,System.Int32)" /> to be one of the sizes
               returned by <c>StreamConfigurationMap#getOutputSizes(Class)
-              getOutputSizes(SurfaceHolder.class)</c> and then obtain the Surface by calling <c>android.view.SurfaceHolder#getSurface</c>. If the size is not set by the application, it will
+              getOutputSizes(SurfaceHolder.class)</c> and then obtain the Surface by calling <see cref="P:Android.Views.ISurfaceHolder.Surface" />. If the size is not set by the application, it will
               be rounded to the nearest supported size less than 1080p, by the camera device.</description>
             </item>
             <item>
               <description>For accessing through an OpenGL texture via a <c>android.graphics.SurfaceTexture
-              SurfaceTexture</c>: Set the size of the SurfaceTexture with <c>android.graphics.SurfaceTexture#setDefaultBufferSize</c> to be one of the sizes returned by
+              SurfaceTexture</c>: Set the size of the SurfaceTexture with <see cref="M:Android.Graphics.SurfaceTexture.SetDefaultBufferSize(System.Int32,System.Int32)" /> to be one of the sizes returned by
               <c>StreamConfigurationMap#getOutputSizes(Class) getOutputSizes(SurfaceTexture.class)</c>
               before creating a Surface from the SurfaceTexture with
-              <c>Surface#Surface(SurfaceTexture)</c>. If the size is not set by the application,
+              <see cref="M:Android.Views.Surface.#ctor(Android.Graphics.SurfaceTexture)" />. If the size is not set by the application,
               it will be set to be the smallest supported size less than 1080p, by the camera
               device.</description>
             </item>
             <item>
               <description>For recording with <c>android.media.MediaCodec</c>: Call
-              <c>android.media.MediaCodec#createInputSurface</c> after configuring
+              <see cref="M:Android.Media.MediaCodec.CreateInputSurface" /> after configuring
               the media codec to use one of the sizes returned by
               <c>StreamConfigurationMap#getOutputSizes(Class) getOutputSizes(MediaCodec.class)</c></description>
             </item>
             <item>
               <description>For recording with <c>android.media.MediaRecorder</c>: Call
-              <c>android.media.MediaRecorder#getSurface</c> after configuring the media recorder to use
+              <see cref="P:Android.Media.MediaRecorder.Surface" /> after configuring the media recorder to use
               one of the sizes returned by
               <c>StreamConfigurationMap#getOutputSizes(Class) getOutputSizes(MediaRecorder.class)</c>,
               or configuring it to use one of the supported
@@ -561,10 +561,10 @@
             <item>
               <description>For access to RAW, uncompressed YUV, or compressed JPEG data in the application: Create an
               <c>android.media.ImageReader</c> object with one of the supported output formats given by
-              <c>StreamConfigurationMap#getOutputFormats()</c>, setting its size to one of the
+              <see cref="M:Android.Hardware.Camera2.Params.StreamConfigurationMap.GetOutputFormats" />, setting its size to one of the
               corresponding supported sizes by passing the chosen output format into
-              <c>StreamConfigurationMap#getOutputSizes(int)</c>. Then obtain a
-              <c>android.view.Surface</c> from it with <c>android.media.ImageReader#getSurface()</c>.
+              <see cref="M:Android.Hardware.Camera2.Params.StreamConfigurationMap.GetOutputSizes(System.Int32)" />. Then obtain a
+              <c>android.view.Surface</c> from it with <see cref="P:Android.Media.ImageReader.Surface" />.
               If the ImageReader size is not set to a supported size, it will be rounded to a supported
               size less than 1080p by the camera device.</description>
             </item>
@@ -575,15 +575,15 @@
             since camera hardware may need to be powered on or reconfigured. Once the configuration is
             complete and the session is ready to actually capture data, the provided
             <c>CameraCaptureSession.StateCallback</c>'s
-            <c>CameraCaptureSession.StateCallback#onConfigured</c> callback will be called.</para>
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnConfigured(Android.Hardware.Camera2.CameraCaptureSession)" /> callback will be called.</para>
           <para>If a prior CameraCaptureSession already exists when this method is called, the previous
             session will no longer be able to accept new capture requests and will be closed. Any
             in-progress capture requests made on the prior session will be completed before it's closed.
-            <c>CameraCaptureSession.StateCallback#onConfigured</c> for the new session may be invoked
-            before <c>CameraCaptureSession.StateCallback#onClosed</c> is invoked for the prior
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnConfigured(Android.Hardware.Camera2.CameraCaptureSession)" /> for the new session may be invoked
+            before <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnClosed(Android.Hardware.Camera2.CameraCaptureSession)" /> is invoked for the prior
             session. Once the new session is <c>CameraCaptureSession.StateCallback#onConfigured
             configured</c>, it is able to start capturing its own requests. To minimize the transition time,
-            the <c>CameraCaptureSession#abortCaptures</c> call can be used to discard the remaining
+            the <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.AbortCaptures" /> call can be used to discard the remaining
             requests for the prior capture session before a new one is created. Note that once the new
             session is created, the old one can no longer have its captures aborted.</para>
           <para>Using larger resolution outputs, or more outputs, can result in slower
@@ -592,7 +592,7 @@
             any. This can be used to release the current session's target surfaces for another use.</para>
           <para>This function throws an <c>IllegalArgumentException</c> if called with a
             SessionConfiguration lacking state callbacks or valid output surfaces. The only exceptions
-            are deferred SurfaceView or SurfaceTexture outputs. See <c>OutputConfiguration#OutputConfiguration(Size, Class)</c> for details.</para>
+            are deferred SurfaceView or SurfaceTexture outputs. See <see cref="M:Android.Hardware.Camera2.Params.OutputConfiguration.#ctor(Android.Util.Size,Java.Lang.Class)" /> for details.</para>
           <para><b>Regular capture</b></para>
           <para>While any of the sizes from <c>StreamConfigurationMap#getOutputSizes</c> can be used when
             a single output stream is configured, a given camera device may not be able to support all
@@ -607,13 +607,13 @@
             but the camera device won't meet the frame rate guarantees as described in
             <c>StreamConfigurationMap#getOutputMinFrameDuration</c>. Or third, if the output set
             cannot be used at all, session creation will fail entirely, with
-            <c>CameraCaptureSession.StateCallback#onConfigureFailed</c> being invoked.</para>
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnConfigureFailed(Android.Hardware.Camera2.CameraCaptureSession)" /> being invoked.</para>
           <para>For the type column, <c>PRIV</c> refers to any target whose available sizes are found
-            using <c>StreamConfigurationMap#getOutputSizes(Class)</c> with no direct application-visible
+            using <see cref="M:Android.Hardware.Camera2.Params.StreamConfigurationMap.GetOutputSizes(Java.Lang.Class)" /> with no direct application-visible
             format, <c>YUV</c> refers to a target Surface using the
-            <c>android.graphics.ImageFormat#YUV_420_888</c> format, <c>JPEG</c> refers to the
-            <c>android.graphics.ImageFormat#JPEG</c> format, and <c>RAW</c> refers to the
-            <c>android.graphics.ImageFormat#RAW_SENSOR</c> format.</para>
+            <see cref="F:Android.Graphics.ImageFormatType.Yuv420888" /> format, <c>JPEG</c> refers to the
+            <see cref="F:Android.Graphics.ImageFormatType.Jpeg" /> format, and <c>RAW</c> refers to the
+            <see cref="F:Android.Graphics.ImageFormatType.RawSensor" /> format.</para>
           <para>For the maximum size column, <c>PREVIEW</c> refers to the best size match to the
             device's screen resolution, or to 1080p (<c>1920x1080</c>), whichever is
             smaller. <c>RECORD</c> refers to the camera device's maximum supported recording resolution,
@@ -634,7 +634,7 @@
              #rb { border-right-width: thick; }&lt;/style&gt;
             
             &lt;h5&gt;LEGACY-level guaranteed configurations&lt;/h5&gt;</para>
-          <para>Legacy devices (<c>CameraCharacteristics#INFO_SUPPORTED_HARDWARE_LEVEL</c><c>==</c><c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_LEGACY LEGACY</c>) support at
+          <para>Legacy devices (<see cref="P:Android.Hardware.Camera2.CameraCharacteristics.InfoSupportedHardwareLevel" /><c>==</c><c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_LEGACY LEGACY</c>) support at
             least the following stream combinations:
             
             &lt;table&gt;
@@ -650,7 +650,7 @@
             &lt;tr&gt; &lt;td&gt;<c>PRIV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>JPEG</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;Still capture plus in-app processing.&lt;/td&gt; &lt;/tr&gt;
             &lt;/table&gt;&lt;br&gt;</para>
           <para><b>LIMITED-level additional guaranteed configurations</b></para>
-          <para>Limited-level (<c>CameraCharacteristics#INFO_SUPPORTED_HARDWARE_LEVEL</c><c>==</c><c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED LIMITED</c>) devices
+          <para>Limited-level (<see cref="P:Android.Hardware.Camera2.CameraCharacteristics.InfoSupportedHardwareLevel" /><c>==</c><c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED LIMITED</c>) devices
             support at least the following stream combinations in addition to those for
             <c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_LEGACY LEGACY</c> devices:
             
@@ -665,7 +665,7 @@
             &lt;tr&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>JPEG</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;Two-input in-app processing with still capture.&lt;/td&gt; &lt;/tr&gt;
             &lt;/table&gt;&lt;br&gt;</para>
           <para><b>FULL-level additional guaranteed configurations</b></para>
-          <para>FULL-level (<c>CameraCharacteristics#INFO_SUPPORTED_HARDWARE_LEVEL</c><c>==</c><c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_FULL FULL</c>) devices
+          <para>FULL-level (<see cref="P:Android.Hardware.Camera2.CameraCharacteristics.InfoSupportedHardwareLevel" /><c>==</c><c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_FULL FULL</c>) devices
             support at least the following stream combinations in addition to those for
             <c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED LIMITED</c> devices:
             
@@ -680,7 +680,7 @@
             &lt;tr&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>640x480</c>&lt;/td&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;Preview plus two-input maximum-resolution in-app processing.&lt;/td&gt; &lt;/tr&gt;
             &lt;/table&gt;&lt;br&gt;</para>
           <para><b>RAW-capability additional guaranteed configurations</b></para>
-          <para>RAW-capability (<c>CameraCharacteristics#REQUEST_AVAILABLE_CAPABILITIES</c> includes
+          <para>RAW-capability (<see cref="P:Android.Hardware.Camera2.CameraCharacteristics.RequestAvailableCapabilities" /> includes
             <c>CameraMetadata#REQUEST_AVAILABLE_CAPABILITIES_RAW RAW</c>) devices additionally support
             at least the following stream combinations on both
             <c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_FULL FULL</c> and
@@ -699,7 +699,7 @@
             &lt;tr&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>JPEG</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;<c>RAW</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;In-app processing with simultaneous JPEG and DNG.&lt;/td&gt; &lt;/tr&gt;
             &lt;/table&gt;&lt;br&gt;</para>
           <para><b>BURST-capability additional guaranteed configurations</b></para>
-          <para>BURST-capability (<c>CameraCharacteristics#REQUEST_AVAILABLE_CAPABILITIES</c> includes
+          <para>BURST-capability (<see cref="P:Android.Hardware.Camera2.CameraCharacteristics.RequestAvailableCapabilities" /> includes
             <c>CameraMetadata#REQUEST_AVAILABLE_CAPABILITIES_BURST_CAPTURE BURST_CAPTURE</c>) devices
             support at least the below stream combinations in addition to those for
             <c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED LIMITED</c> devices. Note that all
@@ -715,10 +715,10 @@
             &lt;tr&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;Maximum-resolution two-input in-app processing.&lt;/td&gt; &lt;/tr&gt;
             &lt;/table&gt;&lt;br&gt;</para>
           <para><b>LEVEL-3 additional guaranteed configurations</b></para>
-          <para>LEVEL-3 (<c>CameraCharacteristics#INFO_SUPPORTED_HARDWARE_LEVEL</c><c>==</c><c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_3 LEVEL_3</c>)
+          <para>LEVEL-3 (<see cref="P:Android.Hardware.Camera2.CameraCharacteristics.InfoSupportedHardwareLevel" /><c>==</c><c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_3 LEVEL_3</c>)
             support at least the following stream combinations in addition to the combinations for
             <c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_FULL FULL</c> and for
-            RAW capability (<c>CameraCharacteristics#REQUEST_AVAILABLE_CAPABILITIES</c> includes
+            RAW capability (<see cref="P:Android.Hardware.Camera2.CameraCharacteristics.RequestAvailableCapabilities" /> includes
             <c>CameraMetadata#REQUEST_AVAILABLE_CAPABILITIES_RAW RAW</c>):
             
             &lt;table&gt;
@@ -729,7 +729,7 @@
             &lt;/table&gt;&lt;br&gt;</para>
           <para><b>Concurrent stream guaranteed configurations</b></para>
           <para>BACKWARD_COMPATIBLE devices capable of streaming concurrently with other devices as
-            described by <c>android.hardware.camera2.CameraManager#getConcurrentCameraIds</c> have the
+            described by <see cref="P:Android.Hardware.Camera2.CameraManager.ConcurrentCameraIds" /> have the
             following guaranteed streams (when streaming concurrently with other devices)</para>
           <para>Note: The sizes mentioned for these concurrent streams are the maximum sizes guaranteed
             to be supported. Sizes smaller than these, obtained by <c>StreamConfigurationMap#getOutputSizes</c> for a particular format, are supported as well.</para>
@@ -750,21 +750,21 @@
             720p(1280X720) whichever is lower.</para>
           <para>s1440p refers to the camera device's maximum resolution for that format from <c>StreamConfigurationMap#getOutputSizes</c> or
             1440p(1920X1440) whichever is lower.</para>
-          <para>MONOCHROME-capability (<c>CameraCharacteristics#REQUEST_AVAILABLE_CAPABILITIES</c>
+          <para>MONOCHROME-capability (<see cref="P:Android.Hardware.Camera2.CameraCharacteristics.RequestAvailableCapabilities" />
             includes <c>CameraMetadata#REQUEST_AVAILABLE_CAPABILITIES_MONOCHROME MONOCHROME</c>) devices
             supporting <c>android.graphics.ImageFormat#Y8 Y8</c> support substituting <c>YUV</c>
             streams with <c>Y8</c> in all guaranteed stream combinations for the device's hardware level
             and capabilities.</para>
           <para>Clients can access the above mandatory stream combination tables via
             <c>android.hardware.camera2.params.MandatoryStreamCombination</c>.</para>
-          <para>Devices capable of outputting HEIC formats (<c>StreamConfigurationMap#getOutputFormats</c>
-            contains <c>android.graphics.ImageFormat#HEIC</c>) will support substituting <c>JPEG</c>
+          <para>Devices capable of outputting HEIC formats (<see cref="M:Android.Hardware.Camera2.Params.StreamConfigurationMap.GetOutputFormats" />
+            contains <see cref="F:Android.Graphics.ImageFormatType.Heic" />) will support substituting <c>JPEG</c>
             streams with <c>HEIC</c> in all guaranteed stream combinations for the device's hardware
             level and capabilities. Calling createCaptureSession with both JPEG and HEIC outputs is not
             supported.</para>
           <para><b>LEGACY-level additional guaranteed combinations with multi-resolution outputs</b></para>
           <para>Devices capable of multi-resolution output for a particular format (
-            <c>android.hardware.camera2.params.MultiResolutionStreamConfigurationMap#getOutputInfo</c>
+            <see cref="M:Android.Hardware.Camera2.Params.MultiResolutionStreamConfigurationMap.GetOutputInfo(System.Int32)" />
             returns a non-empty list) support using <c>MultiResolutionImageReader</c> for MAXIMUM
             resolution streams of that format for all mandatory stream combinations. For example,
             if a LIMITED camera device supports multi-resolution output streams for both <c>JPEG</c> and
@@ -800,12 +800,12 @@
             &lt;/table&gt;&lt;br&gt;</para>
           <para>Here, SC Map, refers to the <c>StreamConfigurationMap</c>, the target stream sizes must
             be chosen from. <c>DEFAULT</c> refers to the default sensor pixel mode <c>StreamConfigurationMap</c> and <c>MAX_RES</c> refers to the maximum resolution <c>StreamConfigurationMap</c>. For <c>MAX_RES</c> streams, <c>MAX</c> in the <c>Max size</c> column refers to the maximum size from
-            <c>StreamConfigurationMap#getOutputSizes</c> and <c>StreamConfigurationMap#getHighResolutionOutputSizes</c>.
+            <c>StreamConfigurationMap#getOutputSizes</c> and <see cref="M:Android.Hardware.Camera2.Params.StreamConfigurationMap.GetHighResolutionOutputSizes(System.Int32)" />.
             Note: The same capture request must not mix targets from
             <c>StreamConfigurationMap</c>s corresponding to different sensor pixel modes.</para>
           <para><b>10-bit output additional guaranteed configurations</b></para>
           <para>10-bit output capable
-            <c>CameraMetadata#REQUEST_AVAILABLE_CAPABILITIES_DYNAMIC_RANGE_TEN_BIT</c>
+            <see cref="F:Android.Hardware.Camera2.RequestAvailableCapabilities.DynamicRangeTenBit" />
             devices support at least the following stream combinations:
             
             &lt;table&gt;
@@ -820,42 +820,42 @@
             &lt;tr&gt; &lt;td&gt;<c>PRIV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>PRIV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>RECORD</c>&lt;/td&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>RECORD</c>&lt;/td&gt; &lt;td&gt;High-resolution recording with in-app snapshot.&lt;/td&gt; &lt;/tr&gt;
             &lt;tr&gt; &lt;td&gt;<c>PRIV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>PRIV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>RECORD</c>&lt;/td&gt; &lt;td&gt;<c>JPEG</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>RECORD</c>&lt;/td&gt; &lt;td&gt;High-resolution recording with video snapshot.&lt;/td&gt; &lt;/tr&gt;
             &lt;/table&gt;&lt;br&gt;</para>
-          <para>Here PRIV can be either 8 or 10-bit <c>android.graphics.ImageFormat#PRIVATE</c> pixel
-            format. YUV can be either <c>android.graphics.ImageFormat#YUV_420_888</c> or
-            <c>android.graphics.ImageFormat#YCBCR_P010</c>.
+          <para>Here PRIV can be either 8 or 10-bit <see cref="F:Android.Graphics.ImageFormatType.Private" /> pixel
+            format. YUV can be either <see cref="F:Android.Graphics.ImageFormatType.Yuv420888" /> or
+            <see cref="F:Android.Graphics.ImageFormatType.YcbcrP010" />.
             For the maximum size column, PREVIEW refers to the best size match to the device's screen
             resolution, or to 1080p (1920x1080), whichever is smaller. RECORD refers to the camera
             device's maximum supported recording resolution, as determined by
             <c>android.media.CamcorderProfile</c>. MAXIMUM refers to the camera device's maximum output
-            resolution for that format or target from <c>StreamConfigurationMap#getOutputSizes(int)</c>.
+            resolution for that format or target from <see cref="M:Android.Hardware.Camera2.Params.StreamConfigurationMap.GetOutputSizes(System.Int32)" />.
             Do note that invalid combinations such as having a camera surface configured to use pixel
-            format <c>android.graphics.ImageFormat#YUV_420_888</c> with a 10-bit profile
+            format <see cref="F:Android.Graphics.ImageFormatType.Yuv420888" /> with a 10-bit profile
             will cause a capture session initialization failure.</para>
           <para>
-            <c>android.graphics.ImageFormat#JPEG_R</c> may also be supported if advertised by
+            <see cref="F:Android.Graphics.ImageFormatType.JpegR" /> may also be supported if advertised by
             <c>android.hardware.camera2.params.StreamConfigurationMap</c>. When initializing a capture
             session that includes a Jpeg/R camera output clients must consider the following items w.r.t.
             the 10-bit mandatory stream combination table:
             
             &lt;ul&gt;
                 &lt;li&gt;To generate the compressed Jpeg/R image a single
-                <c>android.graphics.ImageFormat#YCBCR_P010</c> output will be used internally by
+                <see cref="F:Android.Graphics.ImageFormatType.YcbcrP010" /> output will be used internally by
                 the camera device.&lt;/li&gt;
                 &lt;li&gt;On camera devices that are able to support concurrent 10 and 8-bit capture requests
-                see <c>android.hardware.camera2.params.DynamicRangeProfiles#getProfileCaptureRequestConstraints</c>
-                an extra <c>android.graphics.ImageFormat#JPEG</c> will also
+                see <see cref="M:Android.Hardware.Camera2.Params.DynamicRangeProfiles.GetProfileCaptureRequestConstraints(System.Int64)" />
+                an extra <see cref="F:Android.Graphics.ImageFormatType.Jpeg" /> will also
                 be configured internally to help speed up the encoding process.&lt;/li&gt;
             &lt;/ul&gt;
             
             Jpeg/R camera outputs will typically be able to support the MAXIMUM device resolution.
-            Clients can also call <c>StreamConfigurationMap#getOutputSizes(int)</c> for a complete list
+            Clients can also call <see cref="M:Android.Hardware.Camera2.Params.StreamConfigurationMap.GetOutputSizes(System.Int32)" /> for a complete list
             supported sizes.
             Camera clients that register a Jpeg/R output within a stream combination that doesn't fit
             in the mandatory stream table above can call
-            <c>#isSessionConfigurationSupported</c> to ensure that this particular
+            <see cref="M:Android.Hardware.Camera2.CameraDevice.IsSessionConfigurationSupported(Android.Hardware.Camera2.Params.SessionConfiguration)" /> to ensure that this particular
             configuration is supported.</para>
           <para><b>STREAM_USE_CASE capability additional guaranteed configurations</b></para>
-          <para>Devices with the STREAM_USE_CASE capability (<c>CameraCharacteristics#REQUEST_AVAILABLE_CAPABILITIES</c> includes <c>CameraCharacteristics#REQUEST_AVAILABLE_CAPABILITIES_STREAM_USE_CASE</c>) support below additional
+          <para>Devices with the STREAM_USE_CASE capability (<see cref="P:Android.Hardware.Camera2.CameraCharacteristics.RequestAvailableCapabilities" /> includes <see cref="F:Android.Hardware.Camera2.RequestAvailableCapabilities.StreamUseCase" />) support below additional
             stream combinations:
             
             &lt;table&gt;
@@ -876,8 +876,8 @@
             &lt;tr&gt; &lt;td&gt;<c>PRIV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>JPEG</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>STILL_CAPTURE</c>&lt;/td&gt; &lt;td&gt;Preview, in-application image processing, and JPEG still image capture&lt;/td&gt; &lt;/tr&gt;
             &lt;/table&gt;&lt;br&gt;</para>
           <para><b>STREAM_USE_CASE_CROPPED_RAW capability additional guaranteed configurations</b></para>
-          <para>Devices that include the <c>CameraMetadata#SCALER_AVAILABLE_STREAM_USE_CASES_CROPPED_RAW</c>
-            stream use-case in <c>CameraCharacteristics#SCALER_AVAILABLE_STREAM_USE_CASES</c>,
+          <para>Devices that include the <see cref="F:Android.Hardware.Camera2.ScalerAvailableStreamUseCases.CroppedRaw" />
+            stream use-case in <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.ScalerAvailableStreamUseCases" />,
             support the additional stream combinations below:
             
             &lt;table&gt;
@@ -890,11 +890,11 @@
             &lt;/table&gt;&lt;br&gt;</para>
           <para><b>Preview stabilization guaranteed stream configurations</b></para>
           <para>For devices where
-            <c>CameraCharacteristics#CONTROL_AVAILABLE_VIDEO_STABILIZATION_MODES</c> includes
-            <c>CameraMetadata#CONTROL_VIDEO_STABILIZATION_MODE_PREVIEW_STABILIZATION</c>,
+            <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.ControlAvailableVideoStabilizationModes" /> includes
+            <see cref="F:Android.Hardware.Camera2.ControlVideoStabilizationMode.PreviewStabilization" />,
             the following stream combinations are guaranteed,
-            for CaptureRequests where <c>CaptureRequest#CONTROL_VIDEO_STABILIZATION_MODE</c> is set to
-            <c>CameraMetadata#CONTROL_VIDEO_STABILIZATION_MODE_PREVIEW_STABILIZATION</c>&lt;table&gt;
+            for CaptureRequests where <see cref="P:Android.Hardware.Camera2.CaptureRequest.ControlVideoStabilizationMode" /> is set to
+            <see cref="F:Android.Hardware.Camera2.ControlVideoStabilizationMode.PreviewStabilization" />&lt;table&gt;
             &lt;tr&gt;&lt;th colspan="2" id="rb"&gt;Target 1&lt;/th&gt;&lt;th colspan="2" id="rb"&gt;Target 2&lt;/th&gt;&lt;th rowspan="2"&gt;Sample use case(s)&lt;/th&gt; &lt;/tr&gt;
             &lt;tr&gt;&lt;th&gt;Type&lt;/th&gt;&lt;th id="rb"&gt;Max size&lt;/th&gt;&lt;th&gt;Type&lt;/th&gt;&lt;th id="rb"&gt;Max size&lt;/th&gt;&lt;/tr&gt;
             &lt;tr&gt; &lt;td&gt;<c>PRIV / YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>s1440p</c>&lt;/td&gt;&lt;td colspan="2" id="rb"&gt;&lt;/td&gt; &lt;td&gt;Stabilized preview, GPU video processing, or no-preview stabilized video recording.&lt;/td&gt; &lt;/tr&gt;
@@ -905,10 +905,10 @@
             resolution, or to 1080p (1920x1080), whichever is smaller. RECORD refers to the camera
             device's maximum supported recording resolution, as determined by
             <c>android.media.CamcorderProfile</c>. MAXIMUM refers to the camera device's maximum output
-            resolution for that format or target from <c>StreamConfigurationMap#getOutputSizes(int)</c>.</para>
+            resolution for that format or target from <see cref="M:Android.Hardware.Camera2.Params.StreamConfigurationMap.GetOutputSizes(System.Int32)" />.</para>
           <para>Since the capabilities of camera devices vary greatly, a given camera device may support
             target combinations with sizes outside of these guarantees, but this can only be tested for
-            by calling <c>#isSessionConfigurationSupported</c> or attempting
+            by calling <see cref="M:Android.Hardware.Camera2.CameraDevice.IsSessionConfigurationSupported(Android.Hardware.Camera2.Params.SessionConfiguration)" /> or attempting
             to create a session with such targets.</para>
           <para>Exception on 176x144 (QCIF) resolution:
             Camera devices usually have a fixed capability for downscaling from larger resolution to
@@ -919,9 +919,9 @@
             is not.</para>
           <para><b>Reprocessing</b></para>
           <para>If a camera device supports YUV reprocessing
-            (<c>CameraCharacteristics#REQUEST_AVAILABLE_CAPABILITIES_YUV_REPROCESSING</c>) or PRIVATE
+            (<see cref="F:Android.Hardware.Camera2.RequestAvailableCapabilities.YuvReprocessing" />) or PRIVATE
             reprocessing
-            (<c>CameraCharacteristics#REQUEST_AVAILABLE_CAPABILITIES_PRIVATE_REPROCESSING</c>), the
+            (<see cref="F:Android.Hardware.Camera2.RequestAvailableCapabilities.PrivateReprocessing" />), the
             application can also create a reprocessable capture session to submit reprocess capture
             requests in addition to regular capture requests, by setting an
             <c>android.hardware.camera2.params.SessionConfiguration#setInputConfiguration
@@ -944,18 +944,18 @@
             same source, either from a new capture by the camera device, or from the input Surface
             depending on if the request is a reprocess capture request.</para>
           <para>Input formats and sizes supported by the camera device can be queried via
-            <c>StreamConfigurationMap#getInputFormats</c> and
-            <c>StreamConfigurationMap#getInputSizes</c>. For each supported input format, the camera
+            <see cref="M:Android.Hardware.Camera2.Params.StreamConfigurationMap.GetInputFormats" /> and
+            <see cref="M:Android.Hardware.Camera2.Params.StreamConfigurationMap.GetInputSizes(System.Int32)" />. For each supported input format, the camera
             device supports a set of output formats and sizes for reprocessing that can be queried via
-            <c>StreamConfigurationMap#getValidOutputFormatsForInput</c> and
+            <see cref="M:Android.Hardware.Camera2.Params.StreamConfigurationMap.GetValidOutputFormatsForInput(System.Int32)" /> and
             <c>StreamConfigurationMap#getOutputSizes</c>. While output Surfaces with formats that
             aren't valid reprocess output targets for the input configuration can be part of a session,
             they cannot be used as targets for a reprocessing request.</para>
-          <para>Since the application cannot access <c>android.graphics.ImageFormat#PRIVATE</c> images
+          <para>Since the application cannot access <see cref="F:Android.Graphics.ImageFormatType.Private" /> images
             directly, an output Surface created by <c>android.media.ImageReader#newInstance</c> with
-            <c>android.graphics.ImageFormat#PRIVATE</c> as the format will be considered as intended to
+            <see cref="F:Android.Graphics.ImageFormatType.Private" /> as the format will be considered as intended to
             be used for reprocessing input and thus the <c>android.media.ImageReader</c> size must
-            match one of the supported input sizes for <c>android.graphics.ImageFormat#PRIVATE</c>
+            match one of the supported input sizes for <see cref="F:Android.Graphics.ImageFormatType.Private" />
             format. Otherwise, creating a reprocessable capture session will fail.</para>
           <para>Starting from API level 30, recreating a reprocessable capture session will flush all the
             queued but not yet processed buffers from the input surface.</para>
@@ -968,7 +968,7 @@
             output targets in a reprocess <c>CaptureRequest</c>, the guaranteed output targets that can
             be included in a <c>CaptureRequest</c> simultaneously are listed in the tables under
             <c>#createCaptureSession createCaptureSession</c>. For example, with a FULL-capability
-            (<c>CameraCharacteristics#INFO_SUPPORTED_HARDWARE_LEVEL</c><c>==</c><c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_FULL FULL</c>) device that supports PRIVATE
+            (<see cref="P:Android.Hardware.Camera2.CameraCharacteristics.InfoSupportedHardwareLevel" /><c>==</c><c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_FULL FULL</c>) device that supports PRIVATE
             reprocessing, an application can create a reprocessable capture session with 1 input,
             (<c>PRIV</c>, <c>MAXIMUM</c>), and 3 outputs, (<c>PRIV</c>, <c>MAXIMUM</c>),
             (<c>PRIV</c>, <c>PREVIEW</c>), and (<c>YUV</c>, <c>MAXIMUM</c>). However, it's not
@@ -980,14 +980,14 @@
             guaranteed output targets that can be submitted in a regular or reprocess
             <c>CaptureRequest</c> simultaneously.</para>
           <para>Reprocessing with 10-bit output targets on 10-bit capable
-            <c>CameraCharacteristics#REQUEST_AVAILABLE_CAPABILITIES_DYNAMIC_RANGE_TEN_BIT</c> devices is
+            <see cref="F:Android.Hardware.Camera2.RequestAvailableCapabilities.DynamicRangeTenBit" /> devices is
             not supported. Trying to initialize a repreocessable capture session with one ore more
-            output configurations set <c>OutputConfiguration#setDynamicRangeProfile</c> to use
+            output configurations set <see cref="P:Android.Hardware.Camera2.Params.OutputConfiguration.DynamicRangeProfile" /> to use
             a 10-bit dynamic range profile <c>android.hardware.camera2.params.DynamicRangeProfiles</c>
             will trigger <c>IllegalArgumentException</c>.</para>
           <para>&lt;style scoped&gt;
              #rb { border-right-width: thick; }&lt;/style&gt;</para>
-          <para>LIMITED-level (<c>CameraCharacteristics#INFO_SUPPORTED_HARDWARE_LEVEL</c><c>==</c><c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED LIMITED</c>) devices
+          <para>LIMITED-level (<see cref="P:Android.Hardware.Camera2.CameraCharacteristics.InfoSupportedHardwareLevel" /><c>==</c><c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED LIMITED</c>) devices
             support at least the following stream combinations for creating a reprocessable capture
             session in addition to those listed earlier for regular captures for
             <c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED LIMITED</c> devices:
@@ -1001,7 +1001,7 @@
             &lt;tr&gt; &lt;td&gt;<c>PRIV</c>/<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;Same as input&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>JPEG</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;&lt;/td&gt;&lt;td id="rb"&gt;&lt;/td&gt; &lt;td&gt;ZSL still and in-app processing imaging.&lt;/td&gt; &lt;/tr&gt;
             &lt;tr&gt; &lt;td&gt;<c>PRIV</c>/<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;Same as input&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>JPEG</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;ZSL in-app processing with still capture.&lt;/td&gt; &lt;/tr&gt;
             &lt;/table&gt;&lt;br&gt;</para>
-          <para>FULL-level (<c>CameraCharacteristics#INFO_SUPPORTED_HARDWARE_LEVEL</c><c>==</c><c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_FULL FULL</c>) devices
+          <para>FULL-level (<see cref="P:Android.Hardware.Camera2.CameraCharacteristics.InfoSupportedHardwareLevel" /><c>==</c><c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_FULL FULL</c>) devices
             support at least the following stream combinations for creating a reprocessable capture
             session in addition to those for
             <c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED LIMITED</c> devices:
@@ -1017,7 +1017,7 @@
             &lt;tr&gt; &lt;td&gt;<c>PRIV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;<c>PRIV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;&lt;/td&gt;&lt;td id="rb"&gt;&lt;/td&gt; &lt;td&gt;Maximum-resolution two-input ZSL in-app processing.&lt;/td&gt; &lt;/tr&gt;
             &lt;tr&gt; &lt;td&gt;<c>PRIV</c>/<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;Same as input&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;<c>PRIV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>JPEG</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;ZSL still capture and in-app processing.&lt;/td&gt; &lt;/tr&gt;
             &lt;/table&gt;&lt;br&gt;</para>
-          <para>RAW-capability (<c>CameraCharacteristics#REQUEST_AVAILABLE_CAPABILITIES</c> includes
+          <para>RAW-capability (<see cref="P:Android.Hardware.Camera2.CameraCharacteristics.RequestAvailableCapabilities" /> includes
             <c>CameraMetadata#REQUEST_AVAILABLE_CAPABILITIES_RAW RAW</c>) devices additionally support
             at least the following stream combinations for creating a reprocessable capture session
             on both <c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_FULL FULL</c> and
@@ -1033,7 +1033,7 @@
             &lt;tr&gt; &lt;td&gt;<c>PRIV</c>/<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;Same as input&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;<c>PRIV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>JPEG</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;<c>RAW</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;Mutually exclusive ZSL still capture and preview with DNG capture.&lt;/td&gt; &lt;/tr&gt;
             &lt;tr&gt; &lt;td&gt;<c>PRIV</c>/<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;Same as input&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;<c>YUV</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>PREVIEW</c>&lt;/td&gt; &lt;td&gt;<c>JPEG</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;<c>RAW</c>&lt;/td&gt;&lt;td id="rb"&gt;<c>MAXIMUM</c>&lt;/td&gt; &lt;td&gt;Mutually exclusive ZSL in-app processing with still capture and DNG capture.&lt;/td&gt; &lt;/tr&gt;
             &lt;/table&gt;&lt;br&gt;</para>
-          <para>LEVEL-3 (<c>CameraCharacteristics#INFO_SUPPORTED_HARDWARE_LEVEL</c><c>==</c><c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_3 LEVEL_3</c>) devices
+          <para>LEVEL-3 (<see cref="P:Android.Hardware.Camera2.CameraCharacteristics.InfoSupportedHardwareLevel" /><c>==</c><c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_3 LEVEL_3</c>) devices
             support at least the following stream combinations for creating a reprocessable capture
             session in addition to those for
             <c>CameraMetadata#INFO_SUPPORTED_HARDWARE_LEVEL_FULL FULL</c> devices. Note that while
@@ -1089,14 +1089,14 @@
             <c>android.hardware.camera2.params.SessionConfiguration#SESSION_REGULAR
             normal capture session</c>
             for high speed capture if the desired high speed FPS ranges are advertised by
-            <c>CameraCharacteristics#CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES</c>, in which case all API
+            <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.ControlAeAvailableTargetFpsRanges" />, in which case all API
             semantics associated with normal capture sessions applies.</para>
           <para>A
             <c>android.hardware.camera2.params.SessionConfiguration#SESSION_HIGH_SPEED
             high-speed capture session</c>
             can be use for high speed video recording (&gt;=120fps) when the camera device supports high
-            speed video capability (i.e., <c>CameraCharacteristics#REQUEST_AVAILABLE_CAPABILITIES</c>
-            contains <c>CameraMetadata#REQUEST_AVAILABLE_CAPABILITIES_CONSTRAINED_HIGH_SPEED_VIDEO</c>).
+            speed video capability (i.e., <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.RequestAvailableCapabilities" />
+            contains <see cref="F:Android.Hardware.Camera2.RequestAvailableCapabilities.ConstrainedHighSpeedVideo" />).
             A constrained high-speed capture session has special limitations compared with a normal
             capture session:</para>
           <para>&lt;ul&gt;
@@ -1105,22 +1105,22 @@
               captures, a high speed capture session will only support up to 2 output Surfaces, though
               the application might choose to configure just one Surface (e.g., preview only). All
               Surfaces must be either video encoder surfaces (acquired by
-              <c>android.media.MediaRecorder#getSurface</c> or
-              <c>android.media.MediaCodec#createInputSurface</c>) or preview surfaces (obtained from
+              <see cref="P:Android.Media.MediaRecorder.Surface" /> or
+              <see cref="M:Android.Media.MediaCodec.CreateInputSurface" />) or preview surfaces (obtained from
               <c>android.view.SurfaceView</c>, <c>android.graphics.SurfaceTexture</c> via
-              <c>android.view.Surface#Surface(android.graphics.SurfaceTexture)</c>). The Surface sizes
-              must be one of the sizes reported by <c>StreamConfigurationMap#getHighSpeedVideoSizes</c>.
+              <see cref="M:Android.Views.Surface.#ctor(Android.Graphics.SurfaceTexture)" />). The Surface sizes
+              must be one of the sizes reported by <see cref="M:Android.Hardware.Camera2.Params.StreamConfigurationMap.GetHighSpeedVideoSizes" />.
               When multiple Surfaces are configured, their size must be same.&lt;/li&gt;
             
             &lt;li&gt;An active high speed capture session only accepts request lists created via
-              <c>CameraConstrainedHighSpeedCaptureSession#createHighSpeedRequestList</c>, and the
+              <see cref="M:Android.Hardware.Camera2.CameraConstrainedHighSpeedCaptureSession.CreateHighSpeedRequestList(Android.Hardware.Camera2.CaptureRequest)" />, and the
               request list can only be submitted to this session via
               <c>CameraCaptureSession#captureBurst captureBurst</c>, or
               <c>CameraCaptureSession#setRepeatingBurst setRepeatingBurst</c>.&lt;/li&gt;
             
             &lt;li&gt;The FPS ranges being requested to this session must be selected from
-              <c>StreamConfigurationMap#getHighSpeedVideoFpsRangesFor</c>. The application can still use
-              <c>CaptureRequest#CONTROL_AE_TARGET_FPS_RANGE</c> to control the desired FPS range.
+              <see cref="M:Android.Hardware.Camera2.Params.StreamConfigurationMap.GetHighSpeedVideoFpsRangesFor(Android.Util.Size)" />. The application can still use
+              <see cref="P:Android.Hardware.Camera2.CaptureRequest.ControlAeTargetFpsRange" /> to control the desired FPS range.
               Switching to an FPS range that has different
               <c>android.util.Range#getUpper() maximum FPS</c> may trigger some camera device
               reconfigurations, which may introduce extra latency. It is recommended that the
@@ -1129,13 +1129,13 @@
             
             &lt;li&gt;For the request lists submitted to this session, the camera device will override the
               <c>CaptureRequest#CONTROL_MODE control mode</c>, auto-exposure (AE), auto-white balance
-              (AWB) and auto-focus (AF) to <c>CameraMetadata#CONTROL_MODE_AUTO</c>,
-              <c>CameraMetadata#CONTROL_AE_MODE_ON</c>, <c>CameraMetadata#CONTROL_AWB_MODE_AUTO</c>
-              and <c>CameraMetadata#CONTROL_AF_MODE_CONTINUOUS_VIDEO</c>, respectively. All
+              (AWB) and auto-focus (AF) to <see cref="F:Android.Hardware.Camera2.ControlMode.Auto" />,
+              <see cref="F:Android.Hardware.Camera2.ControlAEMode.On" />, <see cref="F:Android.Hardware.Camera2.ControlAwbMode.Auto" />
+              and <see cref="F:Android.Hardware.Camera2.ControlAFMode.ContinuousVideo" />, respectively. All
               post-processing block mode controls will be overridden to be FAST. Therefore, no manual
               control of capture and post-processing parameters is possible. Beside these, only a subset
               of controls will work, see
-              <c>CameraMetadata#REQUEST_AVAILABLE_CAPABILITIES_CONSTRAINED_HIGH_SPEED_VIDEO</c> for
+              <see cref="F:Android.Hardware.Camera2.RequestAvailableCapabilities.ConstrainedHighSpeedVideo" /> for
               more details.&lt;/li&gt;
             
             &lt;/ul&gt;</para>
@@ -1360,12 +1360,12 @@
           <para>Initialize a specific device-specific extension augmented camera capture
             session.</para>
           <para>Extension sessions can be used to enable device-specific operation modes like
-            <c>CameraExtensionCharacteristics#EXTENSION_NIGHT</c> or
-            <c>CameraExtensionCharacteristics#EXTENSION_HDR</c>. These modes are less flexible than the
+            <see cref="F:Android.Hardware.Camera2.CameraExtensionTypes.Night" /> or
+            <see cref="F:Android.Hardware.Camera2.CameraExtensionTypes.Hdr" />. These modes are less flexible than the
             full camera API, but enable access to more sophisticated processing algorithms that can
             capture multi-frame bursts to generate single output images. To query for available
             extensions on this device call
-            <c>CameraExtensionCharacteristics#getSupportedExtensions()</c>.</para>
+            <see cref="P:Android.Hardware.Camera2.CameraExtensionCharacteristics.SupportedExtensions" />.</para>
           <para>This method will also trigger the setup of the internal
             processing pipeline for extension augmented preview and multi-frame
             still capture.</para>
@@ -1373,7 +1373,7 @@
             session will no longer be able to accept new capture requests and will be closed. Any
             in-progress capture requests made on the prior session will be completed before it's closed.</para>
           <para>The CameraExtensionSession will be active until the client
-            either calls CameraExtensionSession.close() or creates a new camera
+            either calls <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.Close" /> or creates a new camera
             capture session. In both cases all internal resources will be
             released, continuous repeating requests stopped and any pending
             multi-frame capture requests flushed.</para>
@@ -1381,7 +1381,7 @@
             multi frame capture surface formats: ImageFormat.JPEG will be supported
             by all extensions and ImageFormat.YUV_420_888 may or may not be supported.
             Clients must query the multi-frame capture format support using
-            <c>CameraExtensionCharacteristics#getExtensionSupportedSizes(int, int)</c>.
+            <see cref="M:Android.Hardware.Camera2.CameraExtensionCharacteristics.GetExtensionSupportedSizes(System.Int32,System.Int32)" />.
             For repeating requests CameraExtensionSession supports only
             <c>android.graphics.SurfaceTexture</c> as output. Clients can query the supported resolution
             for the repeating request output using
@@ -1665,7 +1665,7 @@
           <list type="bullet">
             <item>
               <description>Supported stream combinations with exclusive dynamic range profiles as specified by
-            <c>android.hardware.camera2.params.DynamicRangeProfiles#getProfileCaptureRequestConstraints</c>.</description>
+            <see cref="M:Android.Hardware.Camera2.Params.DynamicRangeProfiles.GetProfileCaptureRequestConstraints(System.Int64)" />.</description>
             </item>
             <item>
               <description>Supported combinations of 'default' mode and 'max resolution' mode streams for devices
@@ -1677,16 +1677,16 @@
           <para><b>NOTE:</b></para>
           <list type="bullet">
             <item>
-              <description>For apps targeting <c>android.os.Build.VERSION_CODES#VANILLA_ICE_CREAM</c> and above,
+              <description>For apps targeting <see cref="F:Android.OS.BuildVersionCodes.VanillaIceCream" /> and above,
             this method will automatically delegate to
-            <c>CameraDeviceSetup#isSessionConfigurationSupported</c> whenever possible. This
+            <see cref="M:Android.Hardware.Camera2.CameraDevice.CameraDeviceSetup.IsSessionConfigurationSupported(Android.Hardware.Camera2.Params.SessionConfiguration)" /> whenever possible. This
             means that the output of this method will consider parameters set through
-            <c>SessionConfiguration#setSessionParameters</c> as well.</description>
+            <see cref="P:Android.Hardware.Camera2.Params.SessionConfiguration.SessionParameters" /> as well.</description>
             </item>
             <item>
               <description>Session Parameters will be ignored for apps targeting &lt;=
-            <c>android.os.Build.VERSION_CODES#UPSIDE_DOWN_CAKE</c>, or if
-            <c>CameraManager#isCameraDeviceSetupSupported</c> returns false for the camera id
+            <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" />, or if
+            <see cref="M:Android.Hardware.Camera2.CameraManager.IsCameraDeviceSetupSupported(System.String)" /> returns false for the camera id
             associated with this <c>CameraDevice</c>.</description>
             </item>
           </list>

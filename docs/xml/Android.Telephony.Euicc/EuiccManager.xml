@@ -34,11 +34,11 @@
     <remarks>
       <para>EuiccManager is the application interface to eUICCs, or eSIMs/embedded SIMs.</para>
       <para>You do not instantiate this class directly; instead, you retrieve an instance through
-            <c>Context#getSystemService(String)</c> and <c>Context#EUICC_SERVICE</c>. This instance will be
+            <see cref="M:Android.Content.Context.GetSystemService(System.String)" /> and <see cref="F:Android.Content.Context.EuiccService" />. This instance will be
             created using the default eUICC.</para>
       <para>On a device with multiple eUICCs, you may want to create multiple EuiccManagers. To do this
-            you can call <c>#createForCardId</c>.</para>
-      <para>See <c>#isEnabled</c> before attempting to use these APIs.</para>
+            you can call <see cref="M:Android.Telephony.Euicc.EuiccManager.CreateForCardId(System.Int32)" />.</para>
+      <para>See <see cref="P:Android.Telephony.Euicc.EuiccManager.IsEnabled" /> before attempting to use these APIs.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/telephony/euicc/EuiccManager" title="Reference documentation">Java documentation for <code>android.telephony.euicc.EuiccManager</code>.</a>
@@ -104,8 +104,8 @@
           <para>Intent action to launch the embedded SIM (eUICC) management settings screen.</para>
           <para>This screen shows a list of embedded profiles and offers the user the ability to switch
             between them, download new profiles, and delete unused profiles.</para>
-          <para>The activity will immediately finish with <c>android.app.Activity#RESULT_CANCELED</c> if
-            <c>#isEnabled</c> is false.
+          <para>The activity will immediately finish with <see cref="F:Android.App.Result.Canceled" /> if
+            <see cref="P:Android.Telephony.Euicc.EuiccManager.IsEnabled" /> is false.
             
             This is ued by non-LPA app to bring up LUI.</para>
           <para>
@@ -193,11 +193,11 @@
           <para>Intent action sent by a carrier app to launch the eSIM activation flow provided by the LPA UI
             (LUI). The carrier app must send this intent with one of the following:</para>
           <para>
-            <c>#EXTRA_USE_QR_SCANNER</c> not set or set to false: The LPA should try to get an
+            <see cref="F:Android.Telephony.Euicc.EuiccManager.ExtraUseQrScanner" /> not set or set to false: The LPA should try to get an
             activation code from the carrier app by binding to the carrier app service implementing
             <c>android.service.euicc.EuiccService#ACTION_BIND_CARRIER_PROVISIONING_SERVICE</c>.</para>
           <para>
-            <c>#EXTRA_USE_QR_SCANNER</c> set to true: The LPA should launch a QR scanner for the user
+            <see cref="F:Android.Telephony.Euicc.EuiccManager.ExtraUseQrScanner" /> set to true: The LPA should launch a QR scanner for the user
             to scan an eSIM profile QR code.</para>
           <para>Upon completion, the LPA should return one of the following results to the carrier app:</para>
           <para>
@@ -245,8 +245,8 @@
       </ReturnValue>
       <Docs>
         <summary>Returns the available memory in bytes of the eUICC.</summary>
-        <value>the available memory in bytes. May be <c>#EUICC_MEMORY_FIELD_UNAVAILABLE</c> if the
-                eUICC is not ready. Check <c>#isEnabled</c> for more information.</value>
+        <value>the available memory in bytes. May be <see cref="F:Android.Telephony.Euicc.EuiccManager.EuiccMemoryFieldUnavailable" /> if the
+                eUICC is not ready. Check <see cref="P:Android.Telephony.Euicc.EuiccManager.IsEnabled" /> for more information.</value>
         <remarks>
           <para>Returns the available memory in bytes of the eUICC.</para>
           <para>
@@ -349,12 +349,12 @@
           <para>Requires that the calling app has carrier privileges according to the metadata of the
             profile to be deleted, or the
             <c>android.Manifest.permission#WRITE_EMBEDDED_SUBSCRIPTIONS</c> permission.
-            Starting from Android <c>android.os.Build.VERSION_CODES#VANILLA_ICE_CREAM</c>, if the
+            Starting from Android <see cref="F:Android.OS.BuildVersionCodes.VanillaIceCream" />, if the
             caller is a device owner, profile owner, or holds the
             <c>android.Manifest.permission#MANAGE_DEVICE_POLICY_MANAGED_SUBSCRIPTIONS</c> permission,
             then the caller can delete a subscription that was downloaded by that caller.
             If such a caller tries to delete any other subscription then the
-            operation will fail with <c>#EMBEDDED_SUBSCRIPTION_RESULT_ERROR</c>.</para>
+            operation will fail with <see cref="F:Android.Telephony.Euicc.EuiccManager.EmbeddedSubscriptionResultError" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telephony/euicc/EuiccManager#deleteSubscription(int,%20android.app.PendingIntent)" title="Reference documentation">Java documentation for <code>android.telephony.euicc.EuiccManager.deleteSubscription(int, android.app.PendingIntent)</code>.</a>
@@ -411,9 +411,9 @@
             or the calling app must be authorized to manage both the currently-active
             subscription on the
             current eUICC and the subscription to be downloaded according to the subscription metadata.
-            Without the former, an <c>#EMBEDDED_SUBSCRIPTION_RESULT_RESOLVABLE_ERROR</c> will be
+            Without the former, an <see cref="F:Android.Telephony.Euicc.EuiccManager.EmbeddedSubscriptionResultResolvableError" /> will be
             returned in the callback intent to prompt the user to accept the download.</para>
-          <para>Starting from Android <c>android.os.Build.VERSION_CODES#VANILLA_ICE_CREAM</c>,
+          <para>Starting from Android <see cref="F:Android.OS.BuildVersionCodes.VanillaIceCream" />,
             if the caller has the
             <c>android.Manifest.permission#MANAGE_DEVICE_POLICY_MANAGED_SUBSCRIPTIONS</c> permission or
             is a profile owner or device owner, then the downloaded subscription
@@ -421,16 +421,16 @@
             In case the caller is device owner or profile owner of an organization-owned device, <c>switchAfterDownload</c> can be set to true to automatically enable the subscription after
             download. If the caller is a profile owner on non organization owned device
             <c>switchAfterDownload</c> should be false otherwise the operation will fail with
-            <c>#EMBEDDED_SUBSCRIPTION_RESULT_ERROR</c>.</para>
+            <see cref="F:Android.Telephony.Euicc.EuiccManager.EmbeddedSubscriptionResultError" />.</para>
           <para>On a multi-active SIM device, requires the
             <c>android.Manifest.permission#WRITE_EMBEDDED_SUBSCRIPTIONS</c> permission, or a calling app
             only if the targeted eUICC does not currently have an active subscription or the calling app
             is authorized to manage the active subscription on the target eUICC, and the calling app is
             authorized to manage any active subscription on any SIM. Without it, an
-            <c>#EMBEDDED_SUBSCRIPTION_RESULT_RESOLVABLE_ERROR</c> will be returned in the callback
+            <see cref="F:Android.Telephony.Euicc.EuiccManager.EmbeddedSubscriptionResultResolvableError" /> will be returned in the callback
             intent to prompt the user to accept the download. The caller should also be authorized to
             manage the subscription to be downloaded.</para>
-          <para>If device support <c>PackageManager#FEATURE_TELEPHONY_EUICC_MEP</c> and
+          <para>If device support <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonyEuiccMep" /> and
             switchAfterDownload is <c>true</c>, the subscription will be enabled on an esim port based
             on the following selection rules:</para>
           <list type="bullet">
@@ -444,10 +444,10 @@
             </item>
             <item>
               <description>In DSDS mode, find first available port to download and enable the subscription.
-               (see <c>#isSimPortAvailable(int)</c>)</description>
+               (see <see cref="M:Android.Telephony.Euicc.EuiccManager.IsSimPortAvailable(System.Int32)" />)</description>
             </item>
           </list>
-          <para>If there is no available port, an <c>#EMBEDDED_SUBSCRIPTION_RESULT_RESOLVABLE_ERROR</c>
+          <para>If there is no available port, an <see cref="F:Android.Telephony.Euicc.EuiccManager.EmbeddedSubscriptionResultResolvableError" />
             will be returned in the callback intent to prompt the user to disable an already-active
             subscription.</para>
           <para>
@@ -544,7 +544,7 @@
         <remarks>
           <para>Result code for an operation indicating that an unresolvable error occurred.
             
-            <c>#EXTRA_EMBEDDED_SUBSCRIPTION_DETAILED_CODE</c> will be populated with a detailed error
+            <see cref="F:Android.Telephony.Euicc.EuiccManager.ExtraEmbeddedSubscriptionDetailedCode" /> will be populated with a detailed error
             code for logging/debugging purposes only.</para>
           <para>
             <format type="text/html">
@@ -1584,14 +1584,14 @@
             OperationCode and the reaming three bytes is the ErrorCode.
             
             OperationCode is the first byte of the result code and is a categorization which defines what
-            type of operation took place when an error occurred. e.g <c>#OPERATION_DOWNLOAD</c> means
+            type of operation took place when an error occurred. e.g <see cref="F:Android.Telephony.Euicc.Operation.Download" /> means
             the error is related to download.Since the OperationCode only uses at most one byte, the
             maximum allowed quantity is 255(0xFF).
             
             ErrorCode is the remaining three bytes of the result code, and it denotes what happened.
-            e.g a combination of <c>#OPERATION_DOWNLOAD</c> and <c>#ERROR_TIME_OUT</c> will suggest the
+            e.g a combination of <see cref="F:Android.Telephony.Euicc.Operation.Download" /> and <see cref="F:Android.Telephony.Euicc.Error.TimeOut" /> will suggest the
             download operation has timed out. The only exception here is
-            <c>#OPERATION_SMDX_SUBJECT_REASON_CODE</c>, where instead of ErrorCode, SubjectCode[5.2.6.1
+            <see cref="F:Android.Telephony.Euicc.Operation.SmdxSubjectReasonCode" />, where instead of ErrorCode, SubjectCode[5.2.6.1
             from GSMA (SGP.22 v2.2) and ReasonCode[5.2.6.2] from GSMA (SGP.22 v2.2) are encoded.</para>
           <para>
             <format type="text/html">
@@ -1673,11 +1673,11 @@
       </ReturnValue>
       <Docs>
         <summary>Key for an extra set on <c>PendingIntent</c> result callbacks providing a
-            ErrorCode of <c>#EXTRA_EMBEDDED_SUBSCRIPTION_DETAILED_CODE</c>,
+            ErrorCode of <see cref="F:Android.Telephony.Euicc.EuiccManager.ExtraEmbeddedSubscriptionDetailedCode" />,
             value will be an int.</summary>
         <remarks>
           <para>Key for an extra set on <c>PendingIntent</c> result callbacks providing a
-            ErrorCode of <c>#EXTRA_EMBEDDED_SUBSCRIPTION_DETAILED_CODE</c>,
+            ErrorCode of <see cref="F:Android.Telephony.Euicc.EuiccManager.ExtraEmbeddedSubscriptionDetailedCode" />,
             value will be an int.</para>
           <para>
             <format type="text/html">
@@ -1717,11 +1717,11 @@
       </ReturnValue>
       <Docs>
         <summary>Key for an extra set on <c>PendingIntent</c> result callbacks providing a
-            OperationCode of <c>#EXTRA_EMBEDDED_SUBSCRIPTION_DETAILED_CODE</c>,
+            OperationCode of <see cref="F:Android.Telephony.Euicc.EuiccManager.ExtraEmbeddedSubscriptionDetailedCode" />,
             value will be an int.</summary>
         <remarks>
           <para>Key for an extra set on <c>PendingIntent</c> result callbacks providing a
-            OperationCode of <c>#EXTRA_EMBEDDED_SUBSCRIPTION_DETAILED_CODE</c>,
+            OperationCode of <see cref="F:Android.Telephony.Euicc.EuiccManager.ExtraEmbeddedSubscriptionDetailedCode" />,
             value will be an int.</para>
           <para>
             <format type="text/html">
@@ -1765,7 +1765,7 @@
         <remarks>
           <para>Key for an extra set on <c>PendingIntent</c> result callbacks providing a
             ReasonCode[5.2.6.2] from GSMA (SGP.22 v2.2) decoded from
-            <c>#EXTRA_EMBEDDED_SUBSCRIPTION_DETAILED_CODE</c>.
+            <see cref="F:Android.Telephony.Euicc.EuiccManager.ExtraEmbeddedSubscriptionDetailedCode" />.
             The value of this extra will be a String.</para>
           <para>
             <format type="text/html">
@@ -1809,7 +1809,7 @@
         <remarks>
           <para>Key for an extra set on <c>PendingIntent</c> result callbacks providing a
             SubjectCode[5.2.6.1] from GSMA (SGP.22 v2.2) decoded from
-            <c>#EXTRA_EMBEDDED_SUBSCRIPTION_DETAILED_CODE</c>.
+            <see cref="F:Android.Telephony.Euicc.EuiccManager.ExtraEmbeddedSubscriptionDetailedCode" />.
             The value of this extra will be a String.</para>
           <para>
             <format type="text/html">
@@ -1848,10 +1848,10 @@
         <ReturnType>System.String</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Key for an extra set on actions <c>#ACTION_START_EUICC_ACTIVATION</c> providing a boolean
+        <summary>Key for an extra set on actions <see cref="F:Android.Telephony.Euicc.EuiccManager.ActionStartEuiccActivation" /> providing a boolean
             value of whether to start eSIM activation with QR scanner.</summary>
         <remarks>
-          <para>Key for an extra set on actions <c>#ACTION_START_EUICC_ACTIVATION</c> providing a boolean
+          <para>Key for an extra set on actions <see cref="F:Android.Telephony.Euicc.EuiccManager.ActionStartEuiccActivation" /> providing a boolean
             value of whether to start eSIM activation with QR scanner.</para>
           <para>Expected type of the extra data: boolean</para>
           <para>
@@ -1895,7 +1895,7 @@
         <value>true if embedded subscriptions are currently enabled.</value>
         <remarks>
           <para>Whether embedded subscriptions are currently enabled.</para>
-          <para>Even on devices with the <c>PackageManager#FEATURE_TELEPHONY_EUICC</c> feature, embedded
+          <para>Even on devices with the <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonyEuicc" /> feature, embedded
             subscriptions may be turned off, e.g. because of a carrier restriction from an inserted
             physical SIM. Therefore, this runtime check should be used before accessing embedded
             subscription APIs.</para>
@@ -2432,9 +2432,9 @@
         <summary>Identifies a GSMA SGP.22 subject and reason code in an eUICC detailed result. The operation code occupies the first byte; the remaining three bytes contain the subject and reason codes instead of an error code.</summary>
         <remarks>
           <para>SubjectCode[5.2.6.1] and ReasonCode[5.2.6.2] error from GSMA (SGP.22 v2.2)
-            When <c>#OPERATION_SMDX_SUBJECT_REASON_CODE</c> is the operation code in
-            <c>#EXTRA_EMBEDDED_SUBSCRIPTION_DETAILED_CODE</c>, the remaining three bytes of the integer
-            result from <c>#EXTRA_EMBEDDED_SUBSCRIPTION_DETAILED_CODE</c> will be used to stored the
+            When <see cref="F:Android.Telephony.Euicc.Operation.SmdxSubjectReasonCode" /> is the operation code in
+            <see cref="F:Android.Telephony.Euicc.EuiccManager.ExtraEmbeddedSubscriptionDetailedCode" />, the remaining three bytes of the integer
+            result from <see cref="F:Android.Telephony.Euicc.EuiccManager.ExtraEmbeddedSubscriptionDetailedCode" /> will be used to stored the
             SubjectCode and ReasonCode from the GSMA spec and NOT ErrorCode.
             
             The encoding will follow the format of:
@@ -2452,7 +2452,7 @@
             Base2:   0000    1010    1000    1011    0001    0000    0101    0001
             Base16:  0       A       8       B       1       0       5       1
             
-            Thus the integer stored in <c>#EXTRA_EMBEDDED_SUBSCRIPTION_DETAILED_CODE</c> is
+            Thus the integer stored in <see cref="F:Android.Telephony.Euicc.EuiccManager.ExtraEmbeddedSubscriptionDetailedCode" /> is
             0xA8B1051(176885841)</para>
           <para>
             <format type="text/html">
@@ -2597,13 +2597,13 @@
                 in progress when the resolution activity completes; it is not fully finished until the
                 callback intent is triggered.</param>
         <param name="resultIntent">the Intent provided to the initial callback intent which failed with
-                <c>#EMBEDDED_SUBSCRIPTION_RESULT_RESOLVABLE_ERROR</c>.</param>
+                <see cref="F:Android.Telephony.Euicc.EuiccManager.EmbeddedSubscriptionResultResolvableError" />.</param>
         <param name="callbackIntent">a PendingIntent to launch when the operation completes. This is
                 trigered upon completion of the original operation that required user resolution.</param>
         <summary>Start an activity to resolve a user-resolvable error.</summary>
         <remarks>
           <para>Start an activity to resolve a user-resolvable error.</para>
-          <para>If an operation returns <c>#EMBEDDED_SUBSCRIPTION_RESULT_RESOLVABLE_ERROR</c>, this
+          <para>If an operation returns <see cref="F:Android.Telephony.Euicc.EuiccManager.EmbeddedSubscriptionResultResolvableError" />, this
             method may be called to prompt the user to resolve the issue.</para>
           <para>This method may only be called once for a particular error.</para>
           <para>
@@ -2656,10 +2656,10 @@
       </Parameters>
       <Docs>
         <param name="subscriptionId">the ID of the subscription to enable. May be
-                <c>android.telephony.SubscriptionManager#INVALID_SUBSCRIPTION_ID</c> to deactivate the
+                <see cref="F:Android.Telephony.SubscriptionManager.InvalidSubscriptionId" /> to deactivate the
                 current profile without activating another profile to replace it. Calling apps targeting
-                on android T must use <c>#switchToSubscription(int, int, PendingIntent)</c> API for
-                disable profile, port index can be found from <c>SubscriptionInfo#getPortIndex()</c>.
+                on android T must use <see cref="M:Android.Telephony.Euicc.EuiccManager.SwitchToSubscription(System.Int32,System.Int32,Android.App.PendingIntent)" /> API for
+                disable profile, port index can be found from <see cref="P:Android.Telephony.SubscriptionInfo.PortIndex" />.
                 If it's a disable operation, requires the
                 <c>android.Manifest.permission#WRITE_EMBEDDED_SUBSCRIPTIONS</c> permission, or the
                 calling app must be authorized to manage the active subscription on the target eUICC.</param>
@@ -2670,20 +2670,20 @@
           <para>Requires the <c>android.Manifest.permission#WRITE_EMBEDDED_SUBSCRIPTIONS</c> permission,
             or the calling app must be authorized to manage both the currently-active subscription and
             the subscription to be enabled according to the subscription metadata. Without the former,
-            an <c>#EMBEDDED_SUBSCRIPTION_RESULT_RESOLVABLE_ERROR</c> will be returned in the callback
+            an <see cref="F:Android.Telephony.Euicc.EuiccManager.EmbeddedSubscriptionResultResolvableError" /> will be returned in the callback
             intent to prompt the user to accept the download.</para>
           <para>On a multi-active SIM device, requires the
             <c>android.Manifest.permission#WRITE_EMBEDDED_SUBSCRIPTIONS</c> permission, or a calling app
              only if the targeted eUICC does not currently have an active subscription or the calling app
             is authorized to manage the active subscription on the target eUICC, and the calling app is
             authorized to manage any active subscription on any SIM. Without it, an
-            <c>#EMBEDDED_SUBSCRIPTION_RESULT_RESOLVABLE_ERROR</c> will be returned in the callback
+            <see cref="F:Android.Telephony.Euicc.EuiccManager.EmbeddedSubscriptionResultResolvableError" /> will be returned in the callback
             intent to prompt the user to accept the download. The caller should also be authorized to
             manage the subscription to be enabled.</para>
-          <para>From Android T, devices might support <c>PackageManager#FEATURE_TELEPHONY_EUICC_MEP</c>,
+          <para>From Android T, devices might support <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonyEuiccMep" />,
             the subscription can be installed on different port from the eUICC. Calling apps with
-            carrier privilege (see <c>TelephonyManager#hasCarrierPrivileges</c>) over the currently
-            active subscriptions can use <c>#switchToSubscription(int, int, PendingIntent)</c> to
+            carrier privilege (see <see cref="P:Android.Telephony.TelephonyManager.HasCarrierPrivileges" />) over the currently
+            active subscriptions can use <see cref="M:Android.Telephony.Euicc.EuiccManager.SwitchToSubscription(System.Int32,System.Int32,Android.App.PendingIntent)" /> to
             specify which port to enable the subscription. Otherwise, use this API to enable the
             subscription on the eUICC and the platform will internally resolve a port based on following
             rules:</para>
@@ -2702,10 +2702,10 @@
             </item>
             <item>
               <description>In DSDS mode, find first available port to enable the subscription.
-               (see <c>#isSimPortAvailable(int)</c>)</description>
+               (see <see cref="M:Android.Telephony.Euicc.EuiccManager.IsSimPortAvailable(System.Int32)" />)</description>
             </item>
           </list>
-          <para>If there is no available port, an <c>#EMBEDDED_SUBSCRIPTION_RESULT_RESOLVABLE_ERROR</c>
+          <para>If there is no available port, an <see cref="F:Android.Telephony.Euicc.EuiccManager.EmbeddedSubscriptionResultResolvableError" />
             will be returned in the callback intent to prompt the user to disable an already-active
             subscription.</para>
           <para>
@@ -2755,14 +2755,14 @@
       </Parameters>
       <Docs>
         <param name="subscriptionId">the ID of the subscription to enable. May be
-                <c>android.telephony.SubscriptionManager#INVALID_SUBSCRIPTION_ID</c> to deactivate the
+                <see cref="F:Android.Telephony.SubscriptionManager.InvalidSubscriptionId" /> to deactivate the
                 current profile without activating another profile to replace it. If it's a disable
                 operation, requires the <c>android.Manifest.permission#WRITE_EMBEDDED_SUBSCRIPTIONS</c>
                 permission, or the calling app must be authorized to manage the active subscription on
                 the target eUICC. From Android T, multiple enabled profiles is supported. Calling apps
                 targeting on android T must use <c>#switchToSubscription(int, int, PendingIntent)</c>
                 API for disable profile, port index can be found from
-                <c>SubscriptionInfo#getPortIndex()</c>.</param>
+                <see cref="P:Android.Telephony.SubscriptionInfo.PortIndex" />.</param>
         <param name="portIndex">the index of the port to target for the enabled subscription</param>
         <param name="callbackIntent">a PendingIntent to launch when the operation completes.</param>
         <summary>Switch to (enable) the given subscription.</summary>
@@ -2770,16 +2770,16 @@
           <para>Switch to (enable) the given subscription.</para>
           <para>Requires the <c>android.Manifest.permission#WRITE_EMBEDDED_SUBSCRIPTIONS</c> permission,
             or the caller must be having both the carrier privileges
-            (see <c>TelephonyManager#hasCarrierPrivileges</c>) over any currently active subscriptions
+            (see <see cref="P:Android.Telephony.TelephonyManager.HasCarrierPrivileges" />) over any currently active subscriptions
             and the subscription to be enabled according to the subscription metadata.
             Without the former permissions, an SecurityException is thrown.</para>
           <para>If the caller is passing invalid port index,
-            an <c>#EMBEDDED_SUBSCRIPTION_RESULT_ERROR</c> with detailed error code
-            <c>#ERROR_INVALID_PORT</c> will be returned. The port index is invalid if one of the
+            an <see cref="F:Android.Telephony.Euicc.EuiccManager.EmbeddedSubscriptionResultError" /> with detailed error code
+            <see cref="F:Android.Telephony.Euicc.Error.InvalidPort" /> will be returned. The port index is invalid if one of the
             following requirements is met:</para>
           <list type="bullet">
             <item>
-              <description>index is beyond the range of <c>UiccCardInfo#getPorts()</c>.</description>
+              <description>index is beyond the range of <see cref="P:Android.Telephony.UiccCardInfo.Ports" />.</description>
             </item>
             <item>
               <description>In SS(Single SIM) mode, the embedded slot already has an active port with different
@@ -2791,7 +2791,7 @@
             </item>
           </list>
           <para>Depending on the target port and permission check,
-            an <c>#EMBEDDED_SUBSCRIPTION_RESULT_RESOLVABLE_ERROR</c> might be returned to the callback
+            an <see cref="F:Android.Telephony.Euicc.EuiccManager.EmbeddedSubscriptionResultResolvableError" /> might be returned to the callback
             intent to prompt the user to authorize before the switch.</para>
           <para>
             <format type="text/html">
