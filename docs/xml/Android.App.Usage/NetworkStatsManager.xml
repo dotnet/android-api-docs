@@ -39,38 +39,38 @@
             data about themselves. See the below note for special cases in which apps can obtain data about
             other applications.</para>
       <para><b>Summary queries</b></para>
-      <para><c>#querySummaryForDevice</c></para>
+      <para><see cref="M:Android.App.Usage.NetworkStatsManager.QuerySummaryForDevice(Android.Net.ConnectivityType,System.String,System.Int64,System.Int64)" /></para>
       <para>
-        <c>#querySummaryForUser</c>
+        <see cref="M:Android.App.Usage.NetworkStatsManager.QuerySummaryForUser(Android.Net.ConnectivityType,System.String,System.Int64,System.Int64)" />
       </para>
       <para>
-        <c>#querySummary</c>
+        <see cref="M:Android.App.Usage.NetworkStatsManager.QuerySummary(Android.Net.ConnectivityType,System.String,System.Int64,System.Int64)" />
       </para>
       <para>These queries aggregate network usage across the whole interval. Therefore there will be only one
             bucket for a particular key, state, metered and roaming combination. In case of the user-wide
             and device-wide summaries a single bucket containing the totalised network usage is returned.</para>
       <para><b>History queries</b></para>
-      <para><c>#queryDetailsForUid</c></para>
+      <para><see cref="M:Android.App.Usage.NetworkStatsManager.QueryDetailsForUid(Android.Net.ConnectivityType,System.String,System.Int64,System.Int64,System.Int32)" /></para>
       <para>
-        <c>#queryDetails</c>
+        <see cref="M:Android.App.Usage.NetworkStatsManager.QueryDetails(Android.Net.ConnectivityType,System.String,System.Int64,System.Int64)" />
       </para>
       <para>These queries do not aggregate over time but do aggregate over state, metered and roaming.
             Therefore there can be multiple buckets for a particular key. However, all Buckets will have
-            <c>state</c><c>NetworkStats.Bucket#STATE_ALL</c>,
-            <c>defaultNetwork</c><c>NetworkStats.Bucket#DEFAULT_NETWORK_ALL</c>,
-            <c>metered</c><c>NetworkStats.Bucket#METERED_ALL</c>,
-            <c>roaming</c><c>NetworkStats.Bucket#ROAMING_ALL</c>.</para>
-      <para><b>NOTE:</b> Calling <c>#querySummaryForDevice</c> or accessing stats for apps other than the
+            <c>state</c><see cref="F:Android.App.Usage.NetworkUsageState.All" />,
+            <c>defaultNetwork</c><see cref="F:Android.App.Usage.NetworkStatsDefault.All" />,
+            <c>metered</c><see cref="F:Android.App.Usage.MeteredStates.All" />,
+            <c>roaming</c><see cref="F:Android.App.Usage.NetworkUsageRoaming.All" />.</para>
+      <para><b>NOTE:</b> Calling <see cref="M:Android.App.Usage.NetworkStatsManager.QuerySummaryForDevice(Android.Net.ConnectivityType,System.String,System.Int64,System.Int64)" /> or accessing stats for apps other than the
             calling app requires the permission <c>android.Manifest.permission#PACKAGE_USAGE_STATS</c>,
             which is a system-level permission and will not be granted to third-party apps. However,
             declaring the permission implies intention to use the API and the user of the device can grant
             permission through the Settings application.</para>
       <para>Profile owner apps are automatically granted permission to query data on the profile they manage
-            (that is, for any query except <c>#querySummaryForDevice</c>). Device owner apps and carrier-
+            (that is, for any query except <see cref="M:Android.App.Usage.NetworkStatsManager.QuerySummaryForDevice(Android.Net.ConnectivityType,System.String,System.Int64,System.Int64)" />). Device owner apps and carrier-
             privileged apps likewise get access to usage data for all users on the device.</para>
       <para>In addition to tethering usage, usage by removed users and apps, and usage by the system
             is also included in the results for callers with one of these higher levels of access.</para>
-      <para><b>NOTE:</b> Prior to API level <c>android.os.Build.VERSION_CODES#N</c>, all calls to these APIs required
+      <para><b>NOTE:</b> Prior to API level <see cref="F:Android.OS.BuildVersionCodes.N" />, all calls to these APIs required
             the above permission, even to access an app's own data usage, and carrier-privileged apps were
             not included.</para>
       <para>
@@ -180,21 +180,21 @@
       </Parameters>
       <Docs>
         <param name="networkType">As defined in <c>ConnectivityManager</c>, e.g.
-                       <c>ConnectivityManager#TYPE_MOBILE</c>, <c>ConnectivityManager#TYPE_WIFI</c>
+                       <see cref="F:Android.Net.ConnectivityType.Mobile" />, <see cref="F:Android.Net.ConnectivityType.Wifi" />
                        etc.</param>
         <param name="subscriberId">If applicable, the subscriber id of the network interface.
                                 &lt;p&gt;Starting with API level 29, the <c>subscriberId</c> is guarded by
                                 additional restrictions. Calling apps that do not meet the new
                                 requirements to access the <c>subscriberId</c> can provide a <c>null</c> value when querying for the mobile network type to receive usage
-                                for all mobile networks. For additional details see <c>TelephonyManager#getSubscriberId()</c>.
+                                for all mobile networks. For additional details see <see cref="P:Android.Telephony.TelephonyManager.SubscriberId" />.
                                 &lt;p&gt;Starting with API level 31, calling apps can provide a
                                 <c>subscriberId</c> with wifi network type to receive usage for
                                 wifi networks which is under the given subscription if applicable.
                                 Otherwise, pass <c>null</c> when querying all wifi networks.</param>
         <param name="startTime">Start of period. Defined in terms of "Unix time", see
-                       <c>java.lang.System#currentTimeMillis</c>.</param>
+                       <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />.</param>
         <param name="endTime">End of period. Defined in terms of "Unix time", see
-                       <c>java.lang.System#currentTimeMillis</c>.</param>
+                       <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />.</param>
         <summary>Query network usage statistics details.</summary>
         <returns>Statistics object or null if permissions are insufficient or error happened during
                     statistics collection.</returns>
@@ -203,11 +203,11 @@
             calling user. Result is aggregated over state but not aggregated over time, uid, tag,
             metered, nor roaming. This means buckets' start and end timestamps are going to be between
             'startTime' and 'endTime' parameters. State is going to be
-            <c>NetworkStats.Bucket#STATE_ALL</c>, uid will vary,
-            tag <c>NetworkStats.Bucket#TAG_NONE</c>,
-            default network is going to be <c>NetworkStats.Bucket#DEFAULT_NETWORK_ALL</c>,
-            metered is going to be <c>NetworkStats.Bucket#METERED_ALL</c>,
-            and roaming is going to be <c>NetworkStats.Bucket#ROAMING_ALL</c>.</para>
+            <see cref="F:Android.App.Usage.NetworkUsageState.All" />, uid will vary,
+            tag <see cref="F:Android.App.Usage.NetworkStats.Bucket.TagNone" />,
+            default network is going to be <see cref="F:Android.App.Usage.NetworkStatsDefault.All" />,
+            metered is going to be <see cref="F:Android.App.Usage.MeteredStates.All" />,
+            and roaming is going to be <see cref="F:Android.App.Usage.NetworkUsageRoaming.All" />.</para>
           <para>Only includes buckets that atomically occur in the inclusive time range. Doesn't
             interpolate across partial buckets. Since bucket length is in the order of hours, this
             method cannot be used to measure data usage on a fine grained time scale.
@@ -271,21 +271,21 @@
       </Parameters>
       <Docs>
         <param name="networkType">As defined in <c>ConnectivityManager</c>, e.g.
-                       <c>ConnectivityManager#TYPE_MOBILE</c>, <c>ConnectivityManager#TYPE_WIFI</c>
+                       <see cref="F:Android.Net.ConnectivityType.Mobile" />, <see cref="F:Android.Net.ConnectivityType.Wifi" />
                        etc.</param>
         <param name="subscriberId">If applicable, the subscriber id of the network interface.
                                 &lt;p&gt;Starting with API level 29, the <c>subscriberId</c> is guarded by
                                 additional restrictions. Calling apps that do not meet the new
                                 requirements to access the <c>subscriberId</c> can provide a <c>null</c> value when querying for the mobile network type to receive usage
-                                for all mobile networks. For additional details see <c>TelephonyManager#getSubscriberId()</c>.
+                                for all mobile networks. For additional details see <see cref="P:Android.Telephony.TelephonyManager.SubscriberId" />.
                                 &lt;p&gt;Starting with API level 31, calling apps can provide a
                                 <c>subscriberId</c> with wifi network type to receive usage for
                                 wifi networks which is under the given subscription if applicable.
                                 Otherwise, pass <c>null</c> when querying all wifi networks.</param>
         <param name="startTime">Start of period. Defined in terms of "Unix time", see
-                       <c>java.lang.System#currentTimeMillis</c>.</param>
+                       <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />.</param>
         <param name="endTime">End of period. Defined in terms of "Unix time", see
-                       <c>java.lang.System#currentTimeMillis</c>.</param>
+                       <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />.</param>
         <param name="uid">UID of app</param>
         <summary>Query network usage statistics details for a given uid.</summary>
         <returns>Statistics which is described above.</returns>
@@ -352,23 +352,23 @@
       </Parameters>
       <Docs>
         <param name="networkType">As defined in <c>ConnectivityManager</c>, e.g.
-                       <c>ConnectivityManager#TYPE_MOBILE</c>, <c>ConnectivityManager#TYPE_WIFI</c>
+                       <see cref="F:Android.Net.ConnectivityType.Mobile" />, <see cref="F:Android.Net.ConnectivityType.Wifi" />
                        etc.</param>
         <param name="subscriberId">If applicable, the subscriber id of the network interface.
                                 &lt;p&gt;Starting with API level 29, the <c>subscriberId</c> is guarded by
                                 additional restrictions. Calling apps that do not meet the new
                                 requirements to access the <c>subscriberId</c> can provide a <c>null</c> value when querying for the mobile network type to receive usage
-                                for all mobile networks. For additional details see <c>TelephonyManager#getSubscriberId()</c>.
+                                for all mobile networks. For additional details see <see cref="P:Android.Telephony.TelephonyManager.SubscriberId" />.
                                 &lt;p&gt;Starting with API level 31, calling apps can provide a
                                 <c>subscriberId</c> with wifi network type to receive usage for
                                 wifi networks which is under the given subscription if applicable.
                                 Otherwise, pass <c>null</c> when querying all wifi networks.</param>
         <param name="startTime">Start of period. Defined in terms of "Unix time", see
-                       <c>java.lang.System#currentTimeMillis</c>.</param>
+                       <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />.</param>
         <param name="endTime">End of period. Defined in terms of "Unix time", see
-                       <c>java.lang.System#currentTimeMillis</c>.</param>
+                       <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />.</param>
         <param name="uid">UID of app</param>
-        <param name="tag">TAG of interest. Use <c>NetworkStats.Bucket#TAG_NONE</c> for aggregated data
+        <param name="tag">TAG of interest. Use <see cref="F:Android.App.Usage.NetworkStats.Bucket.TagNone" /> for aggregated data
                        across all the tags.</param>
         <summary>Query network usage statistics details for a given uid and tag.</summary>
         <returns>Statistics which is described above.</returns>
@@ -380,9 +380,9 @@
             This means buckets' start and end timestamps are going to be between 'startTime' and
             'endTime' parameters. The uid is going to be the same as the 'uid' parameter, the tag
             the same as the 'tag' parameter, and the state the same as the 'state' parameter.
-            defaultNetwork is going to be <c>NetworkStats.Bucket#DEFAULT_NETWORK_ALL</c>,
-            metered is going to be <c>NetworkStats.Bucket#METERED_ALL</c>, and
-            roaming is going to be <c>NetworkStats.Bucket#ROAMING_ALL</c>.</para>
+            defaultNetwork is going to be <see cref="F:Android.App.Usage.NetworkStatsDefault.All" />,
+            metered is going to be <see cref="F:Android.App.Usage.MeteredStates.All" />, and
+            roaming is going to be <see cref="F:Android.App.Usage.NetworkUsageRoaming.All" />.</para>
           <para>Only includes buckets that atomically occur in the inclusive time range. Doesn't
             interpolate across partial buckets. Since bucket length is in the order of hours, this
             method cannot be used to measure data usage on a fine grained time scale.
@@ -455,25 +455,25 @@
       </Parameters>
       <Docs>
         <param name="networkType">As defined in <c>ConnectivityManager</c>, e.g.
-                       <c>ConnectivityManager#TYPE_MOBILE</c>, <c>ConnectivityManager#TYPE_WIFI</c>
+                       <see cref="F:Android.Net.ConnectivityType.Mobile" />, <see cref="F:Android.Net.ConnectivityType.Wifi" />
                        etc.</param>
         <param name="subscriberId">If applicable, the subscriber id of the network interface.
                                 &lt;p&gt;Starting with API level 29, the <c>subscriberId</c> is guarded by
                                 additional restrictions. Calling apps that do not meet the new
                                 requirements to access the <c>subscriberId</c> can provide a <c>null</c> value when querying for the mobile network type to receive usage
-                                for all mobile networks. For additional details see <c>TelephonyManager#getSubscriberId()</c>.
+                                for all mobile networks. For additional details see <see cref="P:Android.Telephony.TelephonyManager.SubscriberId" />.
                                 &lt;p&gt;Starting with API level 31, calling apps can provide a
                                 <c>subscriberId</c> with wifi network type to receive usage for
                                 wifi networks which is under the given subscription if applicable.
                                 Otherwise, pass <c>null</c> when querying all wifi networks.</param>
         <param name="startTime">Start of period. Defined in terms of "Unix time", see
-                       <c>java.lang.System#currentTimeMillis</c>.</param>
+                       <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />.</param>
         <param name="endTime">End of period. Defined in terms of "Unix time", see
-                       <c>java.lang.System#currentTimeMillis</c>.</param>
+                       <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />.</param>
         <param name="uid">UID of app</param>
-        <param name="tag">TAG of interest. Use <c>NetworkStats.Bucket#TAG_NONE</c> for aggregated data
+        <param name="tag">TAG of interest. Use <see cref="F:Android.App.Usage.NetworkStats.Bucket.TagNone" /> for aggregated data
                        across all the tags.</param>
-        <param name="state">state of interest. Use <c>NetworkStats.Bucket#STATE_ALL</c> to aggregate
+        <param name="state">state of interest. Use <see cref="F:Android.App.Usage.NetworkUsageState.All" /> to aggregate
                        traffic from all states.</param>
         <summary>Query network usage statistics details for a given uid, tag, and state.</summary>
         <returns>Statistics which is described above.</returns>
@@ -484,9 +484,9 @@
             This means buckets' start and end timestamps are going to be between 'startTime' and
             'endTime' parameters. The uid is going to be the same as the 'uid' parameter, the tag
             the same as the 'tag' parameter, and the state the same as the 'state' parameter.
-            defaultNetwork is going to be <c>NetworkStats.Bucket#DEFAULT_NETWORK_ALL</c>,
-            metered is going to be <c>NetworkStats.Bucket#METERED_ALL</c>, and
-            roaming is going to be <c>NetworkStats.Bucket#ROAMING_ALL</c>.</para>
+            defaultNetwork is going to be <see cref="F:Android.App.Usage.NetworkStatsDefault.All" />,
+            metered is going to be <see cref="F:Android.App.Usage.MeteredStates.All" />, and
+            roaming is going to be <see cref="F:Android.App.Usage.NetworkUsageRoaming.All" />.</para>
           <para>Only includes buckets that atomically occur in the inclusive time range. Doesn't
             interpolate across partial buckets. Since bucket length is in the order of hours, this
             method cannot be used to measure data usage on a fine grained time scale.
@@ -546,21 +546,21 @@
       </Parameters>
       <Docs>
         <param name="networkType">As defined in <c>ConnectivityManager</c>, e.g.
-                       <c>ConnectivityManager#TYPE_MOBILE</c>, <c>ConnectivityManager#TYPE_WIFI</c>
+                       <see cref="F:Android.Net.ConnectivityType.Mobile" />, <see cref="F:Android.Net.ConnectivityType.Wifi" />
                        etc.</param>
         <param name="subscriberId">If applicable, the subscriber id of the network interface.
                                 &lt;p&gt;Starting with API level 29, the <c>subscriberId</c> is guarded by
                                 additional restrictions. Calling apps that do not meet the new
                                 requirements to access the <c>subscriberId</c> can provide a <c>null</c> value when querying for the mobile network type to receive usage
-                                for all mobile networks. For additional details see <c>TelephonyManager#getSubscriberId()</c>.
+                                for all mobile networks. For additional details see <see cref="P:Android.Telephony.TelephonyManager.SubscriberId" />.
                                 &lt;p&gt;Starting with API level 31, calling apps can provide a
                                 <c>subscriberId</c> with wifi network type to receive usage for
                                 wifi networks which is under the given subscription if applicable.
                                 Otherwise, pass <c>null</c> when querying all wifi networks.</param>
         <param name="startTime">Start of period. Defined in terms of "Unix time", see
-                       <c>java.lang.System#currentTimeMillis</c>.</param>
+                       <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />.</param>
         <param name="endTime">End of period. Defined in terms of "Unix time", see
-                       <c>java.lang.System#currentTimeMillis</c>.</param>
+                       <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />.</param>
         <summary>Query network usage statistics summaries.</summary>
         <returns>Statistics object or null if permissions are insufficient or error happened during
                     statistics collection.</returns>
@@ -627,21 +627,21 @@
       </Parameters>
       <Docs>
         <param name="networkType">As defined in <c>ConnectivityManager</c>, e.g.
-                       <c>ConnectivityManager#TYPE_MOBILE</c>, <c>ConnectivityManager#TYPE_WIFI</c>
+                       <see cref="F:Android.Net.ConnectivityType.Mobile" />, <see cref="F:Android.Net.ConnectivityType.Wifi" />
                        etc.</param>
         <param name="subscriberId">If applicable, the subscriber id of the network interface.
                                 &lt;p&gt;Starting with API level 29, the <c>subscriberId</c> is guarded by
                                 additional restrictions. Calling apps that do not meet the new
                                 requirements to access the <c>subscriberId</c> can provide a <c>null</c> value when querying for the mobile network type to receive usage
-                                for all mobile networks. For additional details see <c>TelephonyManager#getSubscriberId()</c>.
+                                for all mobile networks. For additional details see <see cref="P:Android.Telephony.TelephonyManager.SubscriberId" />.
                                 &lt;p&gt;Starting with API level 31, calling apps can provide a
                                 <c>subscriberId</c> with wifi network type to receive usage for
                                 wifi networks which is under the given subscription if applicable.
                                 Otherwise, pass <c>null</c> when querying all wifi networks.</param>
         <param name="startTime">Start of period. Defined in terms of "Unix time", see
-                       <c>java.lang.System#currentTimeMillis</c>.</param>
+                       <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />.</param>
         <param name="endTime">End of period. Defined in terms of "Unix time", see
-                       <c>java.lang.System#currentTimeMillis</c>.</param>
+                       <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />.</param>
         <summary>Query network usage statistics summaries.</summary>
         <returns>Bucket object or null if permissions are insufficient or error happened during
                     statistics collection.</returns>
@@ -701,21 +701,21 @@
       </Parameters>
       <Docs>
         <param name="networkType">As defined in <c>ConnectivityManager</c>, e.g.
-                       <c>ConnectivityManager#TYPE_MOBILE</c>, <c>ConnectivityManager#TYPE_WIFI</c>
+                       <see cref="F:Android.Net.ConnectivityType.Mobile" />, <see cref="F:Android.Net.ConnectivityType.Wifi" />
                        etc.</param>
         <param name="subscriberId">If applicable, the subscriber id of the network interface.
                                 &lt;p&gt;Starting with API level 29, the <c>subscriberId</c> is guarded by
                                 additional restrictions. Calling apps that do not meet the new
                                 requirements to access the <c>subscriberId</c> can provide a <c>null</c> value when querying for the mobile network type to receive usage
-                                for all mobile networks. For additional details see <c>TelephonyManager#getSubscriberId()</c>.
+                                for all mobile networks. For additional details see <see cref="P:Android.Telephony.TelephonyManager.SubscriberId" />.
                                 &lt;p&gt;Starting with API level 31, calling apps can provide a
                                 <c>subscriberId</c> with wifi network type to receive usage for
                                 wifi networks which is under the given subscription if applicable.
                                 Otherwise, pass <c>null</c> when querying all wifi networks.</param>
         <param name="startTime">Start of period. Defined in terms of "Unix time", see
-                       <c>java.lang.System#currentTimeMillis</c>.</param>
+                       <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />.</param>
         <param name="endTime">End of period. Defined in terms of "Unix time", see
-                       <c>java.lang.System#currentTimeMillis</c>.</param>
+                       <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />.</param>
         <summary>Query network usage statistics summaries.</summary>
         <returns>Bucket object or null if permissions are insufficient or error happened during
                     statistics collection.</returns>
@@ -778,7 +778,7 @@
       </Parameters>
       <Docs>
         <param name="networkType">Type of network to monitor. Either ConnectivityManager.TYPE_MOBILE or ConnectivityManager.TYPE_WIFI.</param>
-        <param name="subscriberId">If applicable, the subscriber id of the network interface. Starting with API level 29, the subscriberId is guarded by additional restrictions. Calling apps that do not meet the new requirements to access the subscriberId can provide a null value when registering for the mobile network type to receive notifications for all mobile networks. For additional details see TelephonyManager.getSubscriberId(). Starting with API level 31, calling apps can provide a subscriberId with wifi network type to receive usage for wifi networks which is under the given subscription if applicable. Otherwise, pass null to receive notifications for all wifi networks.</param>
+        <param name="subscriberId">If applicable, the subscriber id of the network interface. Starting with API level 29, the subscriberId is guarded by additional restrictions. Calling apps that do not meet the new requirements to access the subscriberId can provide a null value when registering for the mobile network type to receive notifications for all mobile networks. For additional details see <see cref="P:Android.Telephony.TelephonyManager.SubscriberId" />. Starting with API level 31, calling apps can provide a subscriberId with wifi network type to receive usage for wifi networks which is under the given subscription if applicable. Otherwise, pass null to receive notifications for all wifi networks.</param>
         <param name="thresholdBytes">Threshold in bytes to be notified on.</param>
         <param name="callback">The UsageCallback that the system will call when data usage has exceeded the specified threshold. This value cannot be null.</param>
         <summary>Registers to receive notifications about data usage on specified networks.</summary>
@@ -846,7 +846,7 @@
       </Parameters>
       <Docs>
         <param name="networkType">Type of network to monitor. Either ConnectivityManager.TYPE_MOBILE or ConnectivityManager.TYPE_WIFI.</param>
-        <param name="subscriberId">If applicable, the subscriber id of the network interface. Starting with API level 29, the subscriberId is guarded by additional restrictions. Calling apps that do not meet the new requirements to access the subscriberId can provide a null value when registering for the mobile network type to receive notifications for all mobile networks. For additional details see TelephonyManager.getSubscriberId(). Starting with API level 31, calling apps can provide a subscriberId with wifi network type to receive usage for wifi networks which is under the given subscription if applicable. Otherwise, pass null to receive notifications for all wifi networks.</param>
+        <param name="subscriberId">If applicable, the subscriber id of the network interface. Starting with API level 29, the subscriberId is guarded by additional restrictions. Calling apps that do not meet the new requirements to access the subscriberId can provide a null value when registering for the mobile network type to receive notifications for all mobile networks. For additional details see <see cref="P:Android.Telephony.TelephonyManager.SubscriberId" />. Starting with API level 31, calling apps can provide a subscriberId with wifi network type to receive usage for wifi networks which is under the given subscription if applicable. Otherwise, pass null to receive notifications for all wifi networks.</param>
         <param name="thresholdBytes">Threshold in bytes to be notified on.</param>
         <param name="callback">The UsageCallback that the system will call when data usage has exceeded the specified threshold. This value cannot be null.</param>
         <param name="handler">The handler to dispatch callback events through. If null, on API level 32 and lower the callback runs on the looper of the thread that calls this method; starting with API level 33, the callback runs directly on the Binder thread that delivers the notification.</param>

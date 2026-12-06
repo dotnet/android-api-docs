@@ -45,10 +45,10 @@
       <para>Represents an ongoing session of a blob's contribution to the blob store managed by the
             system.</para>
       <para>Clients that want to contribute a blob need to first create a <c>Session</c> using
-            <c>#createSession(BlobHandle)</c> and once the session is created, clients can open and
-            close this session multiple times using <c>#openSession(long)</c> and
-            <c>Session#close()</c> before committing it using
-            <c>Session#commit(Executor, Consumer)</c>, at which point system will take
+            <see cref="M:Android.App.Blob.BlobStoreManager.CreateSession(Android.App.Blob.BlobHandle)" /> and once the session is created, clients can open and
+            close this session multiple times using <see cref="M:Android.App.Blob.BlobStoreManager.OpenSession(System.Int64)" /> and
+            <see cref="M:Android.App.Blob.BlobStoreManager.Session.Close" /> before committing it using
+            <see cref="M:Android.App.Blob.BlobStoreManager.Session.Commit(Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" />, at which point system will take
             ownership of the blob and the client can no longer make any modifications to the blob's
             content.</para>
       <para>
@@ -158,14 +158,14 @@
       <Docs>
         <param name="packageName">the name of the package which should be allowed to access the blob.</param>
         <param name="certificate">the input bytes representing a certificate of type
-                               <c>android.content.pm.PackageManager#CERT_INPUT_SHA256</c>.</param>
+                               <see cref="F:Android.Content.PM.CertificateType.Sha256" />.</param>
         <summary>Allow <c>packageName</c> with a particular signing certificate to access this blob
             data once it is committed using a <c>BlobHandle</c> representing the blob.</summary>
         <remarks>
           <para>Allow <c>packageName</c> with a particular signing certificate to access this blob
             data once it is committed using a <c>BlobHandle</c> representing the blob.</para>
           <para>This needs to be called before committing the blob using
-            <c>#commit(Executor, Consumer)</c>.</para>
+            <see cref="M:Android.App.Blob.BlobStoreManager.Session.Commit(Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/blob/BlobStoreManager.Session#allowPackageAccess(java.lang.String,%20byte[])" title="Reference documentation">Java documentation for <code>android.app.blob.BlobStoreManager.Session.allowPackageAccess(java.lang.String, byte[])</code>.</a>
@@ -212,9 +212,9 @@
           <para><b>Note:</b> This is only meant to be used from libraries and SDKs where
             the apps which we want to allow access is not known ahead of time.
             If a blob is being committed to be shared with a particular set of apps, it is highly
-            recommended to use <c>#allowPackageAccess(String, byte[])</c> instead.</para>
+            recommended to use <see cref="M:Android.App.Blob.BlobStoreManager.Session.AllowPackageAccess(System.String,System.Byte[])" /> instead.</para>
           <para>This needs to be called before committing the blob using
-            <c>#commit(Executor, Consumer)</c>.</para>
+            <see cref="M:Android.App.Blob.BlobStoreManager.Session.Commit(Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/blob/BlobStoreManager.Session#allowPublicAccess()" title="Reference documentation">Java documentation for <code>android.app.blob.BlobStoreManager.Session.allowPublicAccess()</code>.</a>
@@ -259,7 +259,7 @@
           <para>Allow packages which are signed with the same certificate as the caller to access this
             blob data once it is committed using a <c>BlobHandle</c> representing the blob.</para>
           <para>This needs to be called before committing the blob using
-            <c>#commit(Executor, Consumer)</c>.</para>
+            <see cref="M:Android.App.Blob.BlobStoreManager.Session.Commit(Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/blob/BlobStoreManager.Session#allowSameSignatureAccess()" title="Reference documentation">Java documentation for <code>android.app.blob.BlobStoreManager.Session.allowSameSignatureAccess()</code>.</a>
@@ -304,7 +304,7 @@
         <summary>Close this session.</summary>
         <remarks>
           <para>Close this session. It can be re-opened for writing/reading if it has not been
-            abandoned (using <c>#abandon</c>) or committed (using <c>#commit</c>).</para>
+            abandoned (using <see cref="M:Android.App.Blob.BlobStoreManager.Session.Abandon" />) or committed (using <see cref="M:Android.App.Blob.BlobStoreManager.Session.Commit(Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" />).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/blob/BlobStoreManager.Session#close()" title="Reference documentation">Java documentation for <code>android.app.blob.BlobStoreManager.Session.close()</code>.</a>
@@ -362,8 +362,8 @@
             <c>BlobHandle#createWithSha256(byte[], CharSequence, long, String)</c>  BlobHandle}
             associated with this session.</para>
           <para>Committing the same data more than once will result in replacing the corresponding
-            access mode (via calling one of <c>#allowPackageAccess(String, byte[])</c>,
-            <c>#allowSameSignatureAccess()</c>, etc) with the latest one.</para>
+            access mode (via calling one of <see cref="M:Android.App.Blob.BlobStoreManager.Session.AllowPackageAccess(System.String,System.Byte[])" />,
+            <see cref="M:Android.App.Blob.BlobStoreManager.Session.AllowSameSignatureAccess" />, etc) with the latest one.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/blob/BlobStoreManager.Session#commit(java.util.concurrent.Executor,%20java.util.function.Consumer%3Cjava.lang.Integer%3E)" title="Reference documentation">Java documentation for <code>android.app.blob.BlobStoreManager.Session.commit(java.util.concurrent.Executor, java.util.function.Consumer&lt;java.lang.Integer&gt;)</code>.</a>
@@ -407,13 +407,13 @@
       <Docs>
         <param name="packageName">the name of the package to check the access for.</param>
         <param name="certificate">the input bytes representing a certificate of type
-                               <c>android.content.pm.PackageManager#CERT_INPUT_SHA256</c>.</param>
+                               <see cref="F:Android.Content.PM.CertificateType.Sha256" />.</param>
         <summary>Returns <c>true</c> if access has been allowed for a <c>packageName</c> using either
-            <c>#allowPackageAccess(String, byte[])</c>.</summary>
+            <see cref="M:Android.App.Blob.BlobStoreManager.Session.AllowPackageAccess(System.String,System.Byte[])" />.</summary>
         <returns><see langword="true" /> if access was explicitly allowed for the specified package name and certificate with <see cref="M:Android.App.Blob.BlobStoreManager.Session.AllowPackageAccess(System.String,System.Byte[])" />; otherwise, <see langword="false" />.</returns>
         <remarks>
           <para>Returns <c>true</c> if access has been allowed for a <c>packageName</c> using either
-            <c>#allowPackageAccess(String, byte[])</c>.
+            <see cref="M:Android.App.Blob.BlobStoreManager.Session.AllowPackageAccess(System.String,System.Byte[])" />.
             Otherwise, <c>false</c>.</para>
           <para>
             <format type="text/html">
@@ -453,11 +453,11 @@
       </ReturnValue>
       <Docs>
         <summary>Returns <c>true</c> if public access has been allowed by using
-            <c>#allowPublicAccess()</c>.</summary>
+            <see cref="M:Android.App.Blob.BlobStoreManager.Session.AllowPublicAccess" />.</summary>
         <value><see langword="true" /> if public access was allowed with <see cref="M:Android.App.Blob.BlobStoreManager.Session.AllowPublicAccess" />; otherwise, <see langword="false" />.</value>
         <remarks>
           <para>Returns <c>true</c> if public access has been allowed by using
-            <c>#allowPublicAccess()</c>. Otherwise, <c>false</c>.</para>
+            <see cref="M:Android.App.Blob.BlobStoreManager.Session.AllowPublicAccess" />. Otherwise, <c>false</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/blob/BlobStoreManager.Session#isPublicAccessAllowed()" title="Reference documentation">Java documentation for <code>android.app.blob.BlobStoreManager.Session.isPublicAccessAllowed()</code>.</a>
@@ -496,11 +496,11 @@
       </ReturnValue>
       <Docs>
         <summary>Returns <c>true</c> if access has been allowed for packages signed with the same
-            certificate as the caller by using <c>#allowSameSignatureAccess()</c>.</summary>
+            certificate as the caller by using <see cref="M:Android.App.Blob.BlobStoreManager.Session.AllowSameSignatureAccess" />.</summary>
         <value><see langword="true" /> if access for packages signed with the caller's certificate was allowed with <see cref="M:Android.App.Blob.BlobStoreManager.Session.AllowSameSignatureAccess" />; otherwise, <see langword="false" />.</value>
         <remarks>
           <para>Returns <c>true</c> if access has been allowed for packages signed with the same
-            certificate as the caller by using <c>#allowSameSignatureAccess()</c>.
+            certificate as the caller by using <see cref="M:Android.App.Blob.BlobStoreManager.Session.AllowSameSignatureAccess" />.
             Otherwise, <c>false</c>.</para>
           <para>
             <format type="text/html">

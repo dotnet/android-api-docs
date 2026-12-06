@@ -171,10 +171,10 @@
       <MemberValue>0</MemberValue>
       <Docs>
         <summary>Detach the notification supplied to
-            <c>#setNotification(JobParameters, int, Notification, int)</c> when the job ends.</summary>
+            <see cref="M:Android.App.Job.JobService.SetNotification(Android.App.Job.JobParameters,System.Int32,Android.App.Notification,Android.App.Job.JobEndNotificationPolicy)" /> when the job ends.</summary>
         <remarks>
           <para>Detach the notification supplied to
-            <c>#setNotification(JobParameters, int, Notification, int)</c> when the job ends.
+            <see cref="M:Android.App.Job.JobService.SetNotification(Android.App.Job.JobParameters,System.Int32,Android.App.Notification,Android.App.Job.JobEndNotificationPolicy)" /> when the job ends.
             The notification will remain shown even after JobScheduler stops the job.</para>
           <para>
             <format type="text/html">
@@ -219,10 +219,10 @@
       <MemberValue>1</MemberValue>
       <Docs>
         <summary>Cancel and remove the notification supplied to
-            <c>#setNotification(JobParameters, int, Notification, int)</c> when the job ends.</summary>
+            <see cref="M:Android.App.Job.JobService.SetNotification(Android.App.Job.JobParameters,System.Int32,Android.App.Notification,Android.App.Job.JobEndNotificationPolicy)" /> when the job ends.</summary>
         <remarks>
           <para>Cancel and remove the notification supplied to
-            <c>#setNotification(JobParameters, int, Notification, int)</c> when the job ends.
+            <see cref="M:Android.App.Job.JobService.SetNotification(Android.App.Job.JobParameters,System.Int32,Android.App.Notification,Android.App.Job.JobEndNotificationPolicy)" /> when the job ends.
             The notification will be removed from the notification shade.</para>
           <para>
             <format type="text/html">
@@ -266,7 +266,7 @@
       </Parameters>
       <Docs>
         <param name="params">The parameters identifying this job, as supplied to
-                          the job in the <c>#onStartJob(JobParameters)</c> callback.</param>
+                          the job in the <see cref="M:Android.App.Job.JobService.OnStartJob(Android.App.Job.JobParameters)" /> callback.</param>
         <param name="wantsReschedule">
           <c>true</c> if this job should be rescheduled according
                 to the back-off criteria specified when it was first scheduled; <c>false</c>
@@ -276,11 +276,11 @@
         <remarks>
           <para>Call this to inform the JobScheduler that the job has finished its work.  When the
             system receives this message, it releases the wakelock being held for the job.
-            This does not need to be called if <c>#onStopJob(JobParameters)</c> has been called.</para>
+            This does not need to be called if <see cref="M:Android.App.Job.JobService.OnStopJob(Android.App.Job.JobParameters)" /> has been called.</para>
           <para>You can request that the job be scheduled again by passing <c>true</c> as
             the <c>wantsReschedule</c> parameter. This will apply back-off policy
             for the job; this policy can be adjusted through the
-            <c>android.app.job.JobInfo.Builder#setBackoffCriteria(long, int)</c> method
+            <see cref="M:Android.App.Job.JobInfo.Builder.SetBackoffCriteria(System.Int64,Android.App.Job.BackoffPolicy)" /> method
             when the job is originally scheduled.  The job's initial
             requirements are preserved when jobs are rescheduled, regardless of backed-off
             policy.</para>
@@ -376,13 +376,13 @@
       </Parameters>
       <Docs>
         <param name="params">The parameters identifying this job, similar to what was supplied to the job in
-                          the <c>#onStartJob(JobParameters)</c> callback, but with an updated network.</param>
+                          the <see cref="M:Android.App.Job.JobService.OnStartJob(Android.App.Job.JobParameters)" /> callback, but with an updated network.</param>
         <summary>This method is called that for a job that has a network constraint when the network
             to be used by the job changes.</summary>
         <remarks>
           <para>This method is called that for a job that has a network constraint when the network
             to be used by the job changes. The new network object will be available via
-            <c>JobParameters#getNetwork()</c>. Any network that results in this method call will
+            <see cref="P:Android.App.Job.JobParameters.Network" />. Any network that results in this method call will
             match the job's requested network constraints.</para>
           <para>For example, if a device is on a metered mobile network and then connects to an
             unmetered WiFi network, and the job has indicated that both networks satisfy its
@@ -429,9 +429,9 @@
       </Parameters>
       <Docs>
         <param name="params">Parameters specifying info about this job, including the optional
-                extras configured with <c>JobInfo.Builder#setExtras(android.os.PersistableBundle)</c>.
+                extras configured with <see cref="M:Android.App.Job.JobInfo.Builder.SetExtras(Android.OS.PersistableBundle)" />.
                 This object serves to identify this specific running job instance when calling
-                <c>#jobFinished(JobParameters, boolean)</c>.</param>
+                <see cref="M:Android.App.Job.JobService.JobFinished(Android.App.Job.JobParameters,System.Boolean)" />.</param>
         <summary>Called to indicate that the job has begun executing.</summary>
         <returns>
           <c>true</c> if your service will continue running, using a separate thread
@@ -442,20 +442,20 @@
             on your application's main thread.</para>
           <para>Return <c>true</c> from this method if your job needs to continue running.  If you
             do this, the job remains active until you call
-            <c>#jobFinished(JobParameters, boolean)</c> to tell the system that it has completed
+            <see cref="M:Android.App.Job.JobService.JobFinished(Android.App.Job.JobParameters,System.Boolean)" /> to tell the system that it has completed
             its work, or until the job's required constraints are no longer satisfied.  For
             example, if the job was scheduled using
             <c>JobInfo.Builder#setRequiresCharging(boolean) setRequiresCharging(true)</c>,
             it will be immediately halted by the system if the user unplugs the device from power,
-            the job's <c>#onStopJob(JobParameters)</c> callback will be invoked, and the app
+            the job's <see cref="M:Android.App.Job.JobService.OnStopJob(Android.App.Job.JobParameters)" /> callback will be invoked, and the app
             will be expected to shut down all ongoing work connected with that job.</para>
           <para>The system holds a wakelock on behalf of your app as long as your job is executing.
             This wakelock is acquired before this method is invoked, and is not released until either
-            you call <c>#jobFinished(JobParameters, boolean)</c>, or after the system invokes
-            <c>#onStopJob(JobParameters)</c> to notify your job that it is being shut down
+            you call <see cref="M:Android.App.Job.JobService.JobFinished(Android.App.Job.JobParameters,System.Boolean)" />, or after the system invokes
+            <see cref="M:Android.App.Job.JobService.OnStopJob(Android.App.Job.JobParameters)" /> to notify your job that it is being shut down
             prematurely.</para>
           <para>Returning <c>false</c> from this method means your job is already finished.  The
-            system's wakelock for the job will be released, and <c>#onStopJob(JobParameters)</c>
+            system's wakelock for the job will be released, and <see cref="M:Android.App.Job.JobService.OnStopJob(Android.App.Job.JobParameters)" />
             will not be invoked.</para>
           <para>
             <format type="text/html">
@@ -498,10 +498,10 @@
       </Parameters>
       <Docs>
         <param name="params">The parameters identifying this job, similar to what was supplied to the job in
-                          the <c>#onStartJob(JobParameters)</c> callback, but with the stop reason
+                          the <see cref="M:Android.App.Job.JobService.OnStartJob(Android.App.Job.JobParameters)" /> callback, but with the stop reason
                           included.</param>
         <summary>This method is called if the system has determined that you must stop execution of your job
-            even before you've had a chance to call <c>#jobFinished(JobParameters, boolean)</c>.</summary>
+            even before you've had a chance to call <see cref="M:Android.App.Job.JobService.JobFinished(Android.App.Job.JobParameters,System.Boolean)" />.</summary>
         <returns>
           <c>true</c> to indicate to the JobScheduler whether you'd like to reschedule
             this job based on the retry criteria provided at job creation-time; or <c>false</c>
@@ -625,7 +625,7 @@
       </Parameters>
       <Docs>
         <param name="params">The parameters identifying this job, as supplied to
-                                            the job in the <c>#onStartJob(JobParameters)</c> callback.</param>
+                                            the job in the <see cref="M:Android.App.Job.JobService.OnStartJob(Android.App.Job.JobParameters)" /> callback.</param>
         <param name="notificationId">The ID for this notification, as per
                                             <c>android.app.NotificationManager#notify(int,
                                             Notification)</c>.</param>
@@ -635,9 +635,9 @@
         <remarks>
           <para>Provide JobScheduler with a notification to post and tie to this job's lifecycle.
             This is only required for those user-initiated jobs which return <c>true</c> via
-            <c>JobParameters#isUserInitiatedJob()</c>.
+            <see cref="P:Android.App.Job.JobParameters.IsUserInitiatedJob" />.
             If the app does not call this method for a required notification within
-            10 seconds after <c>#onStartJob(JobParameters)</c> is called,
+            10 seconds after <see cref="M:Android.App.Job.JobService.OnStartJob(Android.App.Job.JobParameters)" /> is called,
             the system will trigger an ANR and stop this job.
             
             The notification must provide an accurate description of the work that the job is doing
