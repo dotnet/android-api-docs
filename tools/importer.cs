@@ -105,6 +105,12 @@ static partial class ImporterProgram
         "If this method is used and no authenticator of any of the specified types is available at the time BiometricPrompt#authenticate(...) is called, authentication will be canceled and AuthenticationCallback.onAuthenticationError(int,CharSequence) will be invoked with an appropriate error code.";
     const string BiometricAllowedAuthenticatorsCredential =
         "This method should be preferred over setDeviceCredentialAllowed(boolean) and overrides the latter if both are used. Using this method to enable device credential authentication (with Authenticators.DEVICE_CREDENTIAL) will replace the negative button on the prompt. On API levels 30 through 35 and the initial Android 16 release (API 36.0), it is an error to also call setNegativeButton(CharSequence,Executor,DialogInterface.OnClickListener): Build() throws an IllegalArgumentException.";
+    const string BiometricAllowedAuthenticatorsCredentialSetterCref =
+        "M:Android.Hardware.Biometrics.BiometricPrompt.Builder.SetDeviceCredentialAllowed(System.Boolean)";
+    const string BiometricAllowedAuthenticatorsNegativeButtonSetterCref =
+        "M:Android.Hardware.Biometrics.BiometricPrompt.Builder.SetNegativeButton(Java.Lang.ICharSequence,Java.Util.Concurrent.IExecutor,Android.Content.IDialogInterfaceOnClickListener)";
+    const string BiometricAllowedAuthenticatorsCallbackCref =
+        "M:Android.Hardware.Biometrics.BiometricPrompt.AuthenticationCallback.OnAuthenticationError(Android.Hardware.Biometrics.BiometricErrorCode,Java.Lang.ICharSequence)";
     const string BiometricAllowedAuthenticatorsKeyGeneration =
         "If unlocking cryptographic operation(s), it is the application's responsibility to request authentication with the proper set of authenticators (e.g. match the authenticators specified during key generation).";
     const string UserAgent = "dotnet-android-api-docs-importer/1.0 (+https://github.com/dotnet/android-api-docs)";
@@ -9379,7 +9385,7 @@ static partial class ImporterProgram
 
         var remarks = owner.Docs.Element("remarks");
         return remarks is not null &&
-            (IsPotentialImporterOwnedRemarks(remarks, owner.SourceRequest.Kind) ||
+            (IsPotentialImporterOwnedRemarks(remarks, owner.SourceRequest.Kind, owner.Id) ||
              IsPotentialHybridImporterOwnedRemarks(remarks, owner.SourceRequest.Kind) ||
              FindDreamFocusRepairParagraph(owner.Id, owner.Docs, null) is not null);
     }
@@ -9464,7 +9470,8 @@ static partial class ImporterProgram
         {
             return RefreshIncompleteImporterRemarks(text, file, owner, docs);
         }
-        if (remarks is null || !IsPotentialImporterOwnedRemarks(remarks, docs.SourceKind))
+        if (remarks is null ||
+            !IsPotentialImporterOwnedRemarks(remarks, docs.SourceKind, owner.Id))
         {
             return new RemarksRefreshResult(
                 text,
@@ -9617,7 +9624,10 @@ static partial class ImporterProgram
             null);
     }
 
-    static bool IsPotentialImporterOwnedRemarks(XElement remarks, string sourceKind)
+    static bool IsPotentialImporterOwnedRemarks(
+        XElement remarks,
+        string sourceKind,
+        string? memberId = null)
     {
         if (remarks.HasAttributes ||
             remarks.Nodes().Any(node => node switch
@@ -9657,7 +9667,7 @@ static partial class ImporterProgram
 
         return elements
             .Take(sourceReferenceIndexes[0])
-            .All(IsImporterRenderedSourceParagraph);
+            .All(element => IsImporterRenderedSourceParagraph(element, memberId));
     }
 
     static bool IsPotentialHybridImporterOwnedRemarks(XElement remarks, string sourceKind)
@@ -9724,13 +9734,64 @@ static partial class ImporterProgram
         return coalesced;
     }
 
-    static bool IsImporterRenderedSourceParagraph(XElement element)
+    static XElement? ElementWithExactCrefs(
+        string elementName,
+        string text,
+        params (string Label, string Cref)[] references)
+    {
+        var nodes = new List<object>();
+        var offset = 0;
+        foreach (var (label, cref) in references)
+        {
+            var start = text.IndexOf(label, offset, StringComparison.Ordinal);
+            if (start < 0 || text.IndexOf(label, start + label.Length, StringComparison.Ordinal) >= 0)
+                return null;
+            nodes.Add(text[offset..start]);
+            nodes.Add(new XElement("see", new XAttribute("cref", cref)));
+            offset = start + label.Length;
+        }
+        nodes.Add(text[offset..]);
+        return new XElement(elementName, nodes);
+    }
+
+    static XElement? ParagraphWithExactCrefs(
+        string text,
+        params (string Label, string Cref)[] references) =>
+        ElementWithExactCrefs("para", text, references);
+
+    static bool IsKnownBiometricAllowedAuthenticatorsCrefParagraph(XElement element)
+    {
+        if (element.Name != "para" || element.HasAttributes)
+            return false;
+
+        var credential = ParagraphWithExactCrefs(
+            BiometricAllowedAuthenticatorsCredential,
+            ("setDeviceCredentialAllowed(boolean)", BiometricAllowedAuthenticatorsCredentialSetterCref),
+            ("setNegativeButton(CharSequence,Executor,DialogInterface.OnClickListener)",
+                BiometricAllowedAuthenticatorsNegativeButtonSetterCref));
+        var availabilityText = BiometricAllowedAuthenticatorsAvailability.Replace(
+            "BiometricPrompt#authenticate", "BiometricPrompt.authenticate", StringComparison.Ordinal);
+        var availability = ParagraphWithExactCrefs(
+            availabilityText,
+            ("AuthenticationCallback.onAuthenticationError(int,CharSequence)",
+                BiometricAllowedAuthenticatorsCallbackCref));
+        return (credential is not null && ImporterMarkupEquals(element, credential)) ||
+            (availability is not null && ImporterMarkupEquals(element, availability));
+    }
+
+    static bool IsImporterRenderedSourceParagraph(XElement element, string? memberId = null)
     {
         if (element.Name.LocalName == "para" &&
             !element.HasAttributes &&
             HasPlainTextContent(element, out var prose))
         {
             return NormalizeText(prose).Length > 0;
+        }
+
+        if (memberId == BiometricAllowedAuthenticatorsMemberId &&
+            IsKnownBiometricAllowedAuthenticatorsCrefParagraph(element))
+        {
+            return true;
         }
 
         if (element.Name.LocalName == "code" &&
@@ -11162,7 +11223,7 @@ static partial class ImporterProgram
                 continue;
             }
 
-            if (!IsImporterRenderedSourceParagraph(element))
+            if (!IsImporterRenderedSourceParagraph(element, owner.Id))
             {
                 return new RemarksRefreshResult(
                     text,
@@ -21042,15 +21103,49 @@ static partial class ImporterProgram
                         (string?)signature.Attribute("Language") == "DocId" &&
                         (string?)signature.Attribute("Value") ==
                             BiometricAllowedAuthenticatorsMemberId));
-                var remarks = member.Element("Docs")!.Element("remarks")!.Value;
+                var paragraphs = member.Element("Docs")!.Element("remarks")!.Elements("para").ToList();
+                var expectedAvailabilityMarkup = ParagraphWithExactCrefs(
+                    expectedAvailability,
+                    ("AuthenticationCallback.onAuthenticationError(int,CharSequence)",
+                        BiometricAllowedAuthenticatorsCallbackCref));
+                bool HasExpectedParagraph(string expected, XElement? crefParagraph) =>
+                    paragraphs.Any(paragraph =>
+                        (HasPlainTextContent(paragraph, out var value) &&
+                         value.Contains(expected, StringComparison.Ordinal)) ||
+                        (crefParagraph is not null && ImporterMarkupEquals(paragraph, crefParagraph)));
                 Assert(
-                    remarks.Contains(BiometricAllowedAuthenticatorsWeakDefault, StringComparison.Ordinal) &&
-                    remarks.Contains(BiometricAllowedAuthenticatorsStrongDefault, StringComparison.Ordinal) &&
-                    remarks.Contains(expectedAvailability, StringComparison.Ordinal) &&
-                    remarks.Contains(BiometricAllowedAuthenticatorsCredential, StringComparison.Ordinal) &&
-                    remarks.Contains(BiometricAllowedAuthenticatorsKeyGeneration, StringComparison.Ordinal),
+                    HasExpectedParagraph(BiometricAllowedAuthenticatorsWeakDefault, null) &&
+                    HasExpectedParagraph(BiometricAllowedAuthenticatorsStrongDefault, null) &&
+                    HasExpectedParagraph(expectedAvailability, expectedAvailabilityMarkup) &&
+                    HasExpectedParagraph(BiometricAllowedAuthenticatorsCredential,
+                        ParagraphWithExactCrefs(
+                            BiometricAllowedAuthenticatorsCredential,
+                            ("setDeviceCredentialAllowed(boolean)", BiometricAllowedAuthenticatorsCredentialSetterCref),
+                            ("setNegativeButton(CharSequence,Executor,DialogInterface.OnClickListener)",
+                                BiometricAllowedAuthenticatorsNegativeButtonSetterCref))) &&
+                    HasExpectedParagraph(BiometricAllowedAuthenticatorsKeyGeneration, null),
                     assertion);
             }
+
+            WriteFixture(original);
+            var liveFile = LoadedFile.Load(repositoryRoot, path);
+            liveFile.SelectOwners(BiometricAllowedAuthenticatorsMemberId);
+            Assert(HasPotentialImporterOwnedRemarksRefresh(liveFile, liveFile.Owners.Single()),
+                "BiometricPrompt.Builder ownership guard accepts only the exact merged cref links");
+            var alteredCrefDocument = XDocument.Parse(original, LoadOptions.PreserveWhitespace);
+            var liveMember = alteredCrefDocument.Root!.Element("Members")!.Elements("Member")
+                .Single(candidate => candidate.Elements("MemberSignature").Any(signature =>
+                    (string?)signature.Attribute("Language") == "DocId" &&
+                    (string?)signature.Attribute("Value") == BiometricAllowedAuthenticatorsMemberId));
+            var alteredCref = liveMember.Element("Docs")!.Element("remarks")!.Descendants("see")
+                .Single(element => (string?)element.Attribute("cref") ==
+                    BiometricAllowedAuthenticatorsCredentialSetterCref);
+            alteredCref.SetAttributeValue("cref", "M:Fixture.Other.Setter(System.Boolean)");
+            WriteFixture(alteredCrefDocument.ToString(SaveOptions.DisableFormatting));
+            var alteredCrefFile = LoadedFile.Load(repositoryRoot, path);
+            alteredCrefFile.SelectOwners(BiometricAllowedAuthenticatorsMemberId);
+            Assert(!HasPotentialImporterOwnedRemarksRefresh(alteredCrefFile, alteredCrefFile.Owners.Single()),
+                "BiometricPrompt.Builder ownership guard rejects an altered cref target");
 
             var malformedSource = Source(malformedList: true);
             var parsed = SourcePage.Parse(request, malformedSource).Members.Single().Docs!;
@@ -36206,10 +36301,19 @@ static partial class ImporterProgram
             var byteDocument = NewDocument(byteOwner);
             Parameter(DocumentDocs(byteDocument), "prefix").Value = "To be added.";
             Write(byteDocument);
-            Assert(RunPipeline(byteMemberId) == 1 &&
-                Parameter(CurrentDocs(), "prefix").Value == incorrectPrefix &&
-                CurrentDocs().Element("summary")!.Value == byteRaw.Summary,
-                "the registered neighboring byte overload still imports its correct byte-data contract");
+            var byteApplied = RunPipeline(byteMemberId);
+            var byteResult = CurrentDocs();
+            var expectedByteSummary = ElementWithExactCrefs(
+                "summary",
+                byteRaw.Summary,
+                ("BluetoothLeDeviceFilter.getRenamePrefixLengthLimit()",
+                    "P:Android.Companion.BluetoothLeDeviceFilter.RenamePrefixLengthLimit"));
+            Assert(byteApplied == 1 &&
+                Parameter(byteResult, "prefix").Value == incorrectPrefix &&
+                expectedByteSummary is not null &&
+                ImporterMarkupEquals(byteResult.Element("summary")!, expectedByteSummary),
+                $"the registered neighboring byte overload still imports its correct byte-data contract " +
+                $"(applied={byteApplied}, prefix={Parameter(byteResult, "prefix").Value}, summary={byteResult.Element("summary")!.Value})");
             AssertRepeat(byteMemberId);
         }
         finally
