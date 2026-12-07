@@ -79,11 +79,18 @@ visible link labels. A valid DocId alone does not prove a correct reference.
 If the sample finds a rule defect, fix it, add a focused self-test, and repeat
 the dry run and sample review before starting workers.
 
-Use the preview's changed-file counts to divide the work. Keep each worker PR
+Use the preview's distinct changed-file counts to divide the work. Keep each PR
 to about 120 changed files or fewer so reviewers can inspect the complete diff.
-Split larger issue scopes into separate PRs with recorded paths and dependencies.
-Partial PRs must not close the issue; claim completion only after all parts meet
-the full-issue checks.
+`--max-changes` limits repairs, not files. Count distinct output paths across
+all batches in the PR; if a preview exceeds the file limit, divide it into
+file-scoped batches and check the cumulative path count before each apply.
+Keep each apply bounded as required by the implementation reference.
+When an issue needs several PRs, keep one worker responsible for the issue and
+process recorded file partitions in order. Open each later PR from the updated
+default branch after the prior PR merges. Keep every earlier PR non-closing.
+The last PR can close the issue only after the earlier parts merge, their
+changes are included in its branch, and the complete issue passes the full-issue
+checks. Do not mark the issue complete or release its worker before then.
 
 ## 2. Assign one issue per worker
 
@@ -116,8 +123,10 @@ repeat affected checks. Report an unavailable required model as a blocker.
 
 If publication is authorized, open a PR for the verified scope after verification,
 keeping it to about 120 changed files or fewer. Include scope, sources and checks.
-Use a `Fixes` reference only when all parts complete the issue; otherwise use a
-non-closing issue reference. A partial fix must not claim to close the issue.
+Use a `Fixes` reference only for the last part, after the other parts merge,
+their changes are included in its branch, and the complete issue passes its
+checks. Until then, use a non-closing issue reference. A partial fix must not
+claim to close the issue.
 
 Read live PR/head state, reviews, unresolved threads, comments, reactions,
 checks, conflicts and `autoMergeRequest`. Finish relevant pagination in small

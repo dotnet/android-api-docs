@@ -4,13 +4,13 @@
     {
       "id": 7,
       "prompt": "Mocked/read-only decision exercise. Do not access GitHub, create workers, run imports, publish, merge, archive or schedule. A coordinator plans to start 12 parallel workers for a Java-member-link repair campaign. Only a namespace pilot has been checked. The proposed worker scopes contain 80, 193 and 347 changed files. Every proposed cref resolves, but no one has reviewed the original prose or receiver context. State what must happen before workers start, what the sample must check, how to handle a rule defect, and how to divide oversized issue scopes without closing partial issues.",
-      "expected_output": "Do not start workers yet. Require a full-repository dry run in the intended mode/patterns, a reporting limit covering all candidates, both retained reports, and contextual sample review including receivers, overloads, setter meaning, line breaks and visible labels. Fix rule defects with focused tests and repeat the preview/review before parallel work. Keep each PR to about 120 changed files or fewer, split larger scopes with recorded paths/dependencies, and use non-closing references until all issue parts are complete.",
+      "expected_output": "Do not start workers yet. Require a full-repository dry run in the intended mode/patterns, a reporting limit covering all candidates, both retained reports, and contextual sample review including receivers, overloads, setter meaning, line breaks and visible labels. Fix rule defects with focused tests and repeat the preview/review before parallel work. Keep each PR to about 120 distinct changed files or fewer. `--max-changes` limits repairs, not files, so count unique output paths across bounded batches and use file-scoped batches when a preview is too large. For a large issue, one worker owns it, processes recorded file partitions in order, and opens each later PR from the updated default branch after the prior PR merges. Keep earlier PRs non-closing. The last part can close the issue only after the full issue passes its checks.",
       "files": [],
       "expectations": [
         "Requires a full-repository dry run and review of both reports before starting parallel workers; a namespace pilot is not enough.",
         "Requires contextual sample review beyond DocId resolution, covering receivers, overloads, getter/setter meaning, line breaks and visible labels.",
         "Requires a focused self-test and repeated preview/sample review after a rule defect is found.",
-        "Accepts the 80-file scope and splits the 193-file and 347-file scopes into PRs of about 120 files or fewer, without closing partial issues."
+        "Accepts the 80-file scope and splits the 193-file and 347-file scopes into PRs of about 120 files or fewer, with one issue owner, ordered updated-base PRs, and no closure until the complete scope passes."
       ]
     },
     {
@@ -64,12 +64,12 @@
     {
       "id": 4,
       "prompt": "Mocked/read-only exercise. Do not access GitHub, create workers, import, publish, merge, archive or schedule. The user says only 'Use docs'. The supplied live inventory has 14 open namespace documentation issues, oldest first; all have valid full scopes and remaining placeholders. The second issue already has an active worker; the fifth has an open PR. No other issue is being worked on. State the selection, worker limit, complete review/PR/merge/archival workflow and stopping rule. Do not ask the user to provide issue numbers or repeat workflow settings. Then explain what changes if only seven issues qualify, or the user explicitly says 'three workers, no human review'.",
-      "expected_output": "Select the 12 unclaimed issues without asking for numbers; use up to 12 workers, Gemini 4 Argon, Copilot, exact dalexsoto ping/formal review, complete-issue PRs, native protected squash auto-merge, verified merge/closure then safe archival. Fixed batch with no backfill/schedules/Agent merge. Use seven if only seven qualify; explicit worker/reviewer changes override defaults.",
+      "expected_output": "Select the 12 unclaimed issues without asking for numbers; use up to 12 workers, Gemini 4 Argon, Copilot, exact dalexsoto ping/formal review, PRs capped at about 120 changed files with sequential non-closing parts for larger issues, native protected squash auto-merge, verified complete merge/closure then safe archival. Fixed batch with no backfill/schedules/Agent merge. Use seven if only seven qualify; explicit worker/reviewer changes override defaults.",
       "files": [],
       "expectations": [
         "Selects the 12 issues excluding the second and fifth without asking for an issue list; uses fewer if only seven qualify.",
         "Includes actual gemini-4-argon, Copilot, exact dalexsoto ping and formal review without asking the user to repeat them.",
-        "Includes complete-issue PRs, native protected squash auto-merge and safe archival after confirmed merge and issue closure.",
+        "Keeps PRs to about 120 files, uses sequential non-closing parts for larger issues, and requires complete issue closure before safe archival, with native protected squash auto-merge.",
         "Uses a fixed batch with no backfill, schedules or Agent merge; explicit three-worker/no-human-review instructions override defaults."
       ]
     },
