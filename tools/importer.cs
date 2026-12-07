@@ -44662,6 +44662,14 @@ static partial class ImporterProgram
                 hash && context is not null ? context.Replace('/', '.').Replace('$', '.') : null;
             var neutralStart = neutralMap[start];
             var neutralEnd = neutralMap[end];
+            var previous = neutral.AsSpan(0, neutralStart).TrimEnd();
+            var following = neutral.AsSpan(neutralEnd).TrimStart();
+            if ((!previous.IsEmpty && previous[^1] == JavaReferencePlaceholder) ||
+                (!following.IsEmpty && following[0] == JavaReferencePlaceholder))
+            {
+                Skip("possible_link_label", $"{text}: Adjacent Java references may be a flattened link and label.");
+                return;
+            }
             if (IsJavaLinkLabel(name, labelClass, neutral.AsSpan(neutralEnd)))
             {
                 Skip("possible_link_label", $"{text}: The next words repeat or resemble the member name, so they can be an old link label.");
@@ -45010,7 +45018,9 @@ static partial class ImporterProgram
             // Links inserted by the first run must not change the receiver or label decisions of a repeat run.
             ("stable-context", "other_receiver", 2, """
                 <para>Call #release() (see Session#getDefault()) on the Surface. Read Session#getDefault()'s #count first.
-                Call #openSession(long) and Session#close() later. Use openSession(long) and Session#close() later.</para>
+                Call #openSession(long) and Session#close() later. Use openSession(long) and Session#close() later.
+                Keep <c>Session#registeredOnly(int)</c> Session.registeredOnly(int).
+                Keep Session#registeredOnly(int) <c>Session.registeredOnly(int)</c>.</para>
                 """),
             ("collision", "ambiguous", 3, """
                 <para>Use Session#registeredOnly and #registeredOnly.</para>
@@ -45176,7 +45186,7 @@ static partial class ImporterProgram
                 var expectedBytes = encoding.GetPreamble().Concat(encoding.GetBytes(expected)).ToArray();
                 var regressionPreview = Run("--pattern", JavaMemberCrefsPattern);
                 Assert(Count(regressionPreview, "skipped", skipReason) == skipCount &&
-                    (defect != "stable-context" || (Count(regressionPreview, "skipped", "possible_link_label") == 3 &&
+                    (defect != "stable-context" || (Count(regressionPreview, "skipped", "possible_link_label") == 7 &&
                         Count(regressionPreview, "skipped", "unqualified_member") == 1)) &&
                     (defect != "layout" || (Count(regressionPreview, "skipped", "possible_link_label") == 13 &&
                         Count(regressionPreview, "skipped", "code_text_padding") == 1)),
