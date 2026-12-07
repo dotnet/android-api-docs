@@ -36,15 +36,15 @@
       <para><b>Registration.</b> Unlike the case for other barriers, the
             number of parties <i>registered</i> to synchronize on a phaser
             may vary over time.  Tasks may be registered at any time (using
-            methods <c>#register</c>, <c>#bulkRegister</c>, or forms of
+            methods <see cref="M:Java.Util.Concurrent.Phaser.Register" />, <see cref="M:Java.Util.Concurrent.Phaser.BulkRegister(System.Int32)" />, or forms of
             constructors establishing initial numbers of parties), and
-            optionally deregistered upon any arrival (using <c>#arriveAndDeregister</c>).  As is the case with most basic
+            optionally deregistered upon any arrival (using <see cref="M:Java.Util.Concurrent.Phaser.ArriveAndDeregister" />).  As is the case with most basic
             synchronization constructs, registration and deregistration affect
             only internal counts; they do not establish any further internal
             bookkeeping, so tasks cannot query whether they are registered.
             (However, you can introduce such bookkeeping by subclassing this
             class.)</para>
-      <para><b>Synchronization.</b> Like a <c>CyclicBarrier</c>, a <c>Phaser</c> may be repeatedly awaited.  Method <c>#arriveAndAwaitAdvance</c> has effect analogous to <c>java.util.concurrent.CyclicBarrier#await CyclicBarrier.await</c>. Each
+      <para><b>Synchronization.</b> Like a <c>CyclicBarrier</c>, a <c>Phaser</c> may be repeatedly awaited.  Method <see cref="M:Java.Util.Concurrent.Phaser.ArriveAndAwaitAdvance" /> has effect analogous to <c>java.util.concurrent.CyclicBarrier#await CyclicBarrier.await</c>. Each
             generation of a phaser has an associated phase number. The phase
             number starts at zero, and advances when all parties arrive at the
             phaser, wrapping around to zero after reaching <c>Integer.MAX_VALUE</c>. The use of phase numbers enables independent
@@ -53,20 +53,20 @@
             registered party:</para>
       <list type="bullet">
         <item>
-          <description><b>Arrival.</b> Methods <c>#arrive</c> and
-                  <c>#arriveAndDeregister</c> record arrival.  These methods
+          <description><b>Arrival.</b> Methods <see cref="M:Java.Util.Concurrent.Phaser.Arrive" /> and
+                  <see cref="M:Java.Util.Concurrent.Phaser.ArriveAndDeregister" /> record arrival.  These methods
                   do not block, but return an associated <i>arrival phase
                   number</i>; that is, the phase number of the phaser to which
                   the arrival applied. When the final party for a given phase
                   arrives, an optional action is performed and the phase
                   advances.  These actions are performed by the party
                   triggering a phase advance, and are arranged by overriding
-                  method <c>#onAdvance(int, int)</c>, which also controls
+                  method <see cref="M:Java.Util.Concurrent.Phaser.OnAdvance(System.Int32,System.Int32)" />, which also controls
                   termination. Overriding this method is similar to, but more
                   flexible than, providing a barrier action to a <c>CyclicBarrier</c>.</description>
         </item>
         <item>
-          <description><b>Waiting.</b> Method <c>#awaitAdvance</c> requires an
+          <description><b>Waiting.</b> Method <see cref="M:Java.Util.Concurrent.Phaser.AwaitAdvance(System.Int32)" /> requires an
                   argument indicating an arrival phase number, and returns when
                   the phaser advances to (or is already at) a different phase.
                   Unlike similar constructions using <c>CyclicBarrier</c>,
@@ -84,7 +84,7 @@
         </item>
       </list>
       <para><b>Termination.</b> A phaser may enter a <i>termination</i>
-            state, that may be checked using method <c>#isTerminated</c>. Upon
+            state, that may be checked using method <see cref="P:Java.Util.Concurrent.Phaser.IsTerminated" />. Upon
             termination, all synchronization methods immediately return without
             waiting for advance, as indicated by a negative return value.
             Similarly, attempts to register upon termination have no effect.
@@ -93,7 +93,7 @@
             parties to become zero.  As illustrated below, when phasers control
             actions with a fixed number of iterations, it is often convenient
             to override this method to cause termination when the current phase
-            number reaches a threshold. Method <c>#forceTermination</c> is
+            number reaches a threshold. Method <see cref="M:Java.Util.Concurrent.Phaser.ForceTermination" /> is
             also available to abruptly release waiting threads and allow them
             to terminate.</para>
       <para><b>Tiering.</b> Phasers may be <i>tiered</i> (i.e.,
@@ -106,15 +106,15 @@
       <para>In a tree of tiered phasers, registration and deregistration of
             child phasers with their parent are managed automatically.
             Whenever the number of registered parties of a child phaser becomes
-            non-zero (as established in the <c>#Phaser(Phaser,int)</c>
-            constructor, <c>#register</c>, or <c>#bulkRegister</c>), the
+            non-zero (as established in the <see cref="M:Java.Util.Concurrent.Phaser.#ctor(Java.Util.Concurrent.Phaser,System.Int32)" />
+            constructor, <see cref="M:Java.Util.Concurrent.Phaser.Register" />, or <see cref="M:Java.Util.Concurrent.Phaser.BulkRegister(System.Int32)" />), the
             child phaser is registered with its parent.  Whenever the number of
             registered parties becomes zero as the result of an invocation of
-            <c>#arriveAndDeregister</c>, the child phaser is deregistered
+            <see cref="M:Java.Util.Concurrent.Phaser.ArriveAndDeregister" />, the child phaser is deregistered
             from its parent.</para>
       <para><b>Monitoring.</b> While synchronization methods may be invoked
             only by registered parties, the current state of a phaser may be
-            monitored by any caller.  At any given moment there are <c>#getRegisteredParties</c> parties in total, of which <c>#getArrivedParties</c> have arrived at the current phase (<c>#getPhase</c>).  When the remaining (<c>#getUnarrivedParties</c>)
+            monitored by any caller.  At any given moment there are <see cref="P:Java.Util.Concurrent.Phaser.RegisteredParties" /> parties in total, of which <see cref="P:Java.Util.Concurrent.Phaser.ArrivedParties" /> have arrived at the current phase (<see cref="P:Java.Util.Concurrent.Phaser.Phase" />).  When the remaining (<see cref="P:Java.Util.Concurrent.Phaser.UnarrivedParties" />)
             parties arrive, the phase advances.  The values returned by these
             methods may reflect transient states and so are not in general
             useful for synchronization control.  Method <c>#toString</c>
@@ -792,7 +792,7 @@
             terminated, in which case registration has no effect.</returns>
         <remarks>
           <para>Adds the given number of new unarrived parties to this phaser.
-            If an ongoing invocation of <c>#onAdvance</c> is in progress,
+            If an ongoing invocation of <see cref="M:Java.Util.Concurrent.Phaser.OnAdvance(System.Int32,System.Int32)" /> is in progress,
             this method may await its completion before returning.  If this
             phaser has a parent, and the given number of parties is greater
             than zero, and this phaser previously had no registered
@@ -970,7 +970,7 @@
             advance, and to control termination. This method is invoked
             upon arrival of the party advancing this phaser (when all other
             waiting parties are dormant).  If this method returns <c>true</c>, this phaser will be set to a final termination state
-            upon advance, and subsequent calls to <c>#isTerminated</c>
+            upon advance, and subsequent calls to <see cref="P:Java.Util.Concurrent.Phaser.IsTerminated" />
             will return true. Any (unchecked) Exception or Error thrown by
             an invocation of this method is propagated to the party
             attempting to advance this phaser, in which case no advance
@@ -1112,7 +1112,7 @@
             terminated, in which case registration has no effect.</returns>
         <remarks>
           <para>Adds a new unarrived party to this phaser.  If an ongoing
-            invocation of <c>#onAdvance</c> is in progress, this method
+            invocation of <see cref="M:Java.Util.Concurrent.Phaser.OnAdvance(System.Int32,System.Int32)" /> is in progress, this method
             may await its completion before returning.  If this phaser has
             a parent, and this phaser previously had no registered parties,
             this child phaser is also registered with its parent. If
