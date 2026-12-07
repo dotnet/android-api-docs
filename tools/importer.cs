@@ -44097,8 +44097,83 @@ static partial class ImporterProgram
     static readonly Regex JavaLinkDebrisAfterRegex = new(@"\A\s*[^{}<>\r\n]*\}", RegexOptions.CultureInvariant);
     static readonly Regex JavaLinkLabelAfterRegex = new(@"\A(?:[ \t\r\n]+(?<word>[A-Za-z]+(?:-[A-Za-z]+)*)){1,6}", RegexOptions.CultureInvariant);
     static readonly Regex JavaNameWordRegex = new(@"[A-Z]?[a-z]+|[A-Z]+(?![a-z])", RegexOptions.CultureInvariant);
-    static readonly Regex JavaOtherReceiverBeforeRegex = new(@"\b(?<receiver>[A-Za-z][A-Za-z0-9_$]*)['’]s\s*\z", RegexOptions.CultureInvariant);
-    static readonly Regex JavaOtherReceiverAfterRegex = new(@"\b(?:(?:on|from|in|of|for|at|by|within|across|into|onto|through|with|after|upon|via|against|inside|outside)\s+(?:(?:the|a|an)\s+)?|to\s+(?:the|a|an|another|other|that|this)\s+)(?<receiver>[A-Za-z][A-Za-z0-9_$]*)\b", RegexOptions.CultureInvariant);
+    // Stands for a Java reference, an inserted <see/> or a reference in <c>, so a repeat run reads the same context.
+    const char JavaReferencePlaceholder = '\uFFFC';
+    static readonly Regex JavaOtherReceiverBeforeRegex = new(@"(?:\b(?<receiver>[A-Za-z][A-Za-z0-9_$]*)|(?<receiver>\uFFFC))['’]s\s*\z", RegexOptions.CultureInvariant);
+    static readonly Regex JavaOtherReceiverAfterRegex = new(@"\b(?:(?:on|from|in|of|for|at|by|within|across|into|onto|through|with|after|upon|via|against|inside|outside)\s+(?:(?:the|a|an)\s+)?|to\s+(?:the|a|an|another|other|that|this)\s+)(?:(?<receiver>[A-Za-z][A-Za-z0-9_$]*)\b|(?<receiver>\uFFFC))", RegexOptions.CultureInvariant);
+
+    // Returns the content with each Java reference context replaced by one placeholder, and a map from content offsets to view offsets.
+    static (string View, int[] Map) JavaNeutralContext(string content)
+    {
+        var view = new StringBuilder(content.Length);
+        var map = new int[content.Length + 1];
+        void Copy(int from, int to)
+        {
+            for (var index = from; index < to; index++)
+            {
+                map[index] = view.Length;
+                view.Append(content[index]);
+            }
+        }
+        void Replace(int from, int to)
+        {
+            for (var index = from; index < to; index++)
+                map[index] = view.Length;
+            view.Append(JavaReferencePlaceholder);
+        }
+        void Text(int from, int to)
+        {
+            var segment = content[from..to];
+            var next = 0;
+            foreach (Match match in JavaMemberReferenceRegex.Matches(segment))
+            {
+                Copy(from + next, from + match.Index);
+                Replace(from + match.Index, from + match.Index + match.Length);
+                next = match.Index + match.Length;
+            }
+            Copy(from + next, to);
+        }
+        var position = 0;
+        while (position < content.Length)
+        {
+            var open = content.IndexOf('<', position);
+            Text(position, open < 0 ? content.Length : open);
+            if (open < 0)
+                break;
+            var special = JavaMarkupSpecialEnd(content, open);
+            if (special != 0 || !TryFindMarkupEnd(content, open, out var tagEnd))
+            {
+                var stop = special > 0 ? special : content.Length;
+                Copy(open, stop);
+                position = stop;
+                continue;
+            }
+            var name = JavaTagName(content, open);
+            var tag = content[open..tagEnd];
+            if (name == "see" && content[tagEnd - 2] == '/')
+            {
+                Replace(open, tagEnd);
+                position = tagEnd;
+                continue;
+            }
+            if ((tag == "<c>" || tag == "<code>") &&
+                TryFindJavaElementEnd(content, name, tagEnd, out var innerEnd, out var elementEnd))
+            {
+                var inner = content[tagEnd..innerEnd];
+                var whole = JavaMemberReferenceRegex.Match(inner);
+                if (whole.Success && whole.Index == 0 && whole.Length == inner.Length)
+                {
+                    Replace(open, elementEnd);
+                    position = elementEnd;
+                    continue;
+                }
+            }
+            Copy(open, tagEnd);
+            position = tagEnd;
+        }
+        map[content.Length] = view.Length;
+        return (view.ToString(), map);
+    }
 
     static bool IsJavaLinkLabel(string name, string? className, ReadOnlySpan<char> after)
     {
@@ -44549,7 +44624,8 @@ static partial class ImporterProgram
             return;
         var java = index.JavaMembers;
         var context = JavaContextClass(root, owner);
-
+        // Receiver and label checks read this view, so inserted links do not change later decisions.
+        var (neutral, neutralMap) = JavaNeutralContext(content);
         void Skip(string reason, string detail) => skip(id, target, JavaMemberCrefsPattern, reason, detail);
         void SkipAll(string text, string reason, string why)
         {
@@ -44584,7 +44660,9 @@ static partial class ImporterProgram
             // A flattened Javadoc link may leave its label after the reference.
             var labelClass = cls.Success ? cls.Value :
                 hash && context is not null ? context.Replace('/', '.').Replace('$', '.') : null;
-            if (IsJavaLinkLabel(name, labelClass, content.AsSpan(end)))
+            var neutralStart = neutralMap[start];
+            var neutralEnd = neutralMap[end];
+            if (IsJavaLinkLabel(name, labelClass, neutral.AsSpan(neutralEnd)))
             {
                 Skip("possible_link_label", $"{text}: The next words repeat or resemble the member name, so they can be an old link label.");
                 return;
@@ -44616,13 +44694,12 @@ static partial class ImporterProgram
             if (!cls.Success && (arguments is not null || hash))
             {
                 var contextName = context is null ? null : JavaSimpleName(context);
-                var before = content.AsSpan(Math.Max(0, start - 48), Math.Min(start, 48));
-                var after = content.AsSpan(end, Math.Min(content.Length - end, 120));
+                var before = neutral.AsSpan(Math.Max(0, neutralStart - 48), Math.Min(neutralStart, 48));
+                var after = neutral.AsSpan(neutralEnd, Math.Min(neutral.Length - neutralEnd, 120));
                 var sentenceEnd = after.IndexOfAny(".;:!?<>".AsSpan());
                 if (sentenceEnd >= 0)
                     after = after[..sentenceEnd];
                 var beforeMatch = JavaOtherReceiverBeforeRegex.Match(before.ToString());
-                var afterMatch = JavaOtherReceiverAfterRegex.Match(after.ToString());
                 var receiver = beforeMatch.Success ? beforeMatch.Groups["receiver"].Value : null;
                 if (receiver is null || string.Equals(receiver, contextName, StringComparison.OrdinalIgnoreCase))
                     receiver = JavaOtherReceiverAfterRegex.Matches(after.ToString()).Cast<Match>()
@@ -44630,7 +44707,8 @@ static partial class ImporterProgram
                         .FirstOrDefault(candidate => !string.Equals(candidate, contextName, StringComparison.OrdinalIgnoreCase));
                 if (receiver is not null)
                 {
-                    Skip("other_receiver", $"{text}: The surrounding prose assigns the call to {receiver}, not the documented type.");
+                    var receiverText = receiver == JavaReferencePlaceholder.ToString() ? "another Java reference" : receiver;
+                    Skip("other_receiver", $"{text}: The surrounding prose assigns the call to {receiverText}, not the documented type.");
                     return;
                 }
             }
@@ -44849,6 +44927,10 @@ static partial class ImporterProgram
                 "        <value>Fixture.</value>")}}
             {{Member("Release", "Method", "M:Fixture.JavaCrefs.Session.Release", Register("release", "()V"),
                 "        <summary>Fixture.</summary>")}}
+            {{Member("OpenSession", "Method", "M:Fixture.JavaCrefs.Session.OpenSession(System.Int64)",
+                Register("openSession", "(J)V"), "        <summary>Fixture.</summary>")}}
+            {{Member("Close", "Method", "M:Fixture.JavaCrefs.Session.Close", Register("close", "()V"),
+                "        <summary>Fixture.</summary>")}}
             {{Member("RegisteredOnly", "Method", "M:Fixture.JavaCrefs.Session.RegisteredOnly(System.Int32)",
                 Register("registeredOnly", "(I)V"), "        <summary>Fixture.</summary>")}}
             {{Member("RegisteredOnlyField", "Field", "F:Fixture.JavaCrefs.Session.RegisteredOnlyField",
@@ -44924,6 +45006,11 @@ static partial class ImporterProgram
                 """),
             ("signature", "missing_signature", 2, """
                 <para>Use Session#release without a signature.</para>
+                """),
+            // Links inserted by the first run must not change the receiver or label decisions of a repeat run.
+            ("stable-context", "other_receiver", 2, """
+                <para>Call #release() (see Session#getDefault()) on the Surface. Read Session#getDefault()'s #count first.
+                Call #openSession(long) and Session#close() later. Use openSession(long) and Session#close() later.</para>
                 """),
             ("collision", "ambiguous", 3, """
                 <para>Use Session#registeredOnly and #registeredOnly.</para>
@@ -45071,6 +45158,11 @@ static partial class ImporterProgram
                     "other-receiver" => input.Replace("Call #show(Bundle) to display.",
                         $"Call {See(showBundleId)} to display.", StringComparison.Ordinal),
                     "setter" => input.Replace("Session#getDefault()", See("P:Fixture.JavaCrefs.Session.Default")),
+                    "stable-context" => input
+                        .Replace("Session#getDefault()", See("P:Fixture.JavaCrefs.Session.Default"), StringComparison.Ordinal)
+                        .Replace("Session#close()", See("M:Fixture.JavaCrefs.Session.Close"), StringComparison.Ordinal)
+                        .Replace("#openSession(long)", See("M:Fixture.JavaCrefs.Session.OpenSession(System.Int64)"),
+                            StringComparison.Ordinal),
                     "layout" => input
                         .Replace("Keep #show(Bundle) and", $"Keep {See(showBundleId)} and", StringComparison.Ordinal)
                         .Replace("and Session.show(Bundle).", $"and {See(showBundleId)}.", StringComparison.Ordinal)
@@ -45084,6 +45176,8 @@ static partial class ImporterProgram
                 var expectedBytes = encoding.GetPreamble().Concat(encoding.GetBytes(expected)).ToArray();
                 var regressionPreview = Run("--pattern", JavaMemberCrefsPattern);
                 Assert(Count(regressionPreview, "skipped", skipReason) == skipCount &&
+                    (defect != "stable-context" || (Count(regressionPreview, "skipped", "possible_link_label") == 3 &&
+                        Count(regressionPreview, "skipped", "unqualified_member") == 1)) &&
                     (defect != "layout" || (Count(regressionPreview, "skipped", "possible_link_label") == 13 &&
                         Count(regressionPreview, "skipped", "code_text_padding") == 1)),
                     $"java-member-crefs reports the {defect} guard ({Count(regressionPreview, "skipped", skipReason)} {skipReason}, " +
