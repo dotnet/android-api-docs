@@ -28,10 +28,10 @@
             changes. Should be extended by applications wanting notifications.
             
             A <c>NetworkCallback</c> is registered by calling
-            <c>#requestNetwork(NetworkRequest, NetworkCallback)</c>,
-            <c>#registerNetworkCallback(NetworkRequest, NetworkCallback)</c>,
-            or <c>#registerDefaultNetworkCallback(NetworkCallback)</c>. A <c>NetworkCallback</c> is
-            unregistered by calling <c>#unregisterNetworkCallback(NetworkCallback)</c>.
+            <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)" />,
+            <see cref="M:Android.Net.ConnectivityManager.RegisterNetworkCallback(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)" />,
+            or <see cref="M:Android.Net.ConnectivityManager.RegisterDefaultNetworkCallback(Android.Net.ConnectivityManager.NetworkCallback)" />. A <c>NetworkCallback</c> is
+            unregistered by calling <see cref="M:Android.Net.ConnectivityManager.UnregisterNetworkCallback(Android.Net.ConnectivityManager.NetworkCallback)" />.
             A <c>NetworkCallback</c> should be registered at most once at any time.
             A <c>NetworkCallback</c> that has been unregistered can be registered again.</para>
       <para>
@@ -176,16 +176,16 @@
             returned.
             
             Use this flag to include any location sensitive data in <c>NetworkCapabilities</c> sent
-            via <c>#onCapabilitiesChanged(Network, NetworkCapabilities)</c>.</para>
+            via <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnCapabilitiesChanged(Android.Net.Network,Android.Net.NetworkCapabilities)" />.</para>
           <para>These include:</para>
           <list type="bullet">
             <item>
               <description>Some transport info instances (retrieved via
-            <c>NetworkCapabilities#getTransportInfo()</c>) like <c>android.net.wifi.WifiInfo</c>
+            <see cref="P:Android.Net.NetworkCapabilities.TransportInfo" />) like <c>android.net.wifi.WifiInfo</c>
             contain location sensitive information.</description>
             </item>
             <item>
-              <description>OwnerUid (retrieved via <c>NetworkCapabilities#getOwnerUid()</c> is location
+              <description>OwnerUid (retrieved via <see cref="P:Android.Net.NetworkCapabilities.OwnerUid" /> is location
             sensitive for wifi suggestor apps (i.e using
             <c>android.net.wifi.WifiNetworkSuggestion WifiNetworkSuggestion</c>).</description>
             </item>
@@ -278,16 +278,16 @@
             callback will no longer receive method calls about other networks that may have been
             passed to this method previously. The previously-best network may have disconnected, or
             it may still be around and the newly-best network may simply be better.</para>
-          <para>Starting with <c>android.os.Build.VERSION_CODES#O</c>, this will always immediately
-            be followed by a call to <c>#onCapabilitiesChanged(Network, NetworkCapabilities)</c>
-            then by a call to <c>#onLinkPropertiesChanged(Network, LinkProperties)</c>, and a call
-            to <c>#onBlockedStatusChanged(Network, boolean)</c>.</para>
-          <para>Do NOT call <c>#getNetworkCapabilities(Network)</c> or
-            <c>#getLinkProperties(Network)</c> or other synchronous ConnectivityManager methods in
+          <para>Starting with <see cref="F:Android.OS.BuildVersionCodes.O" />, this will always immediately
+            be followed by a call to <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnCapabilitiesChanged(Android.Net.Network,Android.Net.NetworkCapabilities)" />
+            then by a call to <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnLinkPropertiesChanged(Android.Net.Network,Android.Net.LinkProperties)" />, and a call
+            to <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnBlockedStatusChanged(Android.Net.Network,System.Boolean)" />.</para>
+          <para>Do NOT call <see cref="M:Android.Net.ConnectivityManager.GetNetworkCapabilities(Android.Net.Network)" /> or
+            <see cref="M:Android.Net.ConnectivityManager.GetLinkProperties(Android.Net.Network)" /> or other synchronous ConnectivityManager methods in
             this callback as this is prone to race conditions (there is no guarantee the objects
             returned by these methods will be current). Instead, wait for a call to
-            <c>#onCapabilitiesChanged(Network, NetworkCapabilities)</c> and
-            <c>#onLinkPropertiesChanged(Network, LinkProperties)</c> whose arguments are guaranteed
+            <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnCapabilitiesChanged(Android.Net.Network,Android.Net.NetworkCapabilities)" /> and
+            <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnLinkPropertiesChanged(Android.Net.Network,Android.Net.LinkProperties)" /> whose arguments are guaranteed
             to be well-ordered with respect to other callbacks.</para>
           <para>
             <format type="text/html">
@@ -334,8 +334,8 @@
         <param name="blocked">The blocked status of this <c>Network</c>.</param>
         <summary>Called when access to the specified network is blocked or unblocked.</summary>
         <remarks>
-          <para>Do NOT call <c>#getNetworkCapabilities(Network)</c> or
-            <c>#getLinkProperties(Network)</c> or other synchronous ConnectivityManager methods in
+          <para>Do NOT call <see cref="M:Android.Net.ConnectivityManager.GetNetworkCapabilities(Android.Net.Network)" /> or
+            <see cref="M:Android.Net.ConnectivityManager.GetLinkProperties(Android.Net.Network)" /> or other synchronous ConnectivityManager methods in
             this callback as this is prone to race conditions : calling these methods while in a
             callback may return an outdated or even a null object.</para>
           <para>
@@ -381,9 +381,9 @@
         <summary>Called when the network corresponding to this request changes capabilities but still
             satisfies the requested criteria.</summary>
         <remarks>
-          <para>Starting with <c>android.os.Build.VERSION_CODES#O</c> this method is guaranteed
-            to be called immediately after <c>#onAvailable</c>.</para>
-          <para>Do NOT call <c>#getLinkProperties(Network)</c> or other synchronous
+          <para>Starting with <see cref="F:Android.OS.BuildVersionCodes.O" /> this method is guaranteed
+            to be called immediately after <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnAvailable(Android.Net.Network)" />.</para>
+          <para>Do NOT call <see cref="M:Android.Net.ConnectivityManager.GetLinkProperties(Android.Net.Network)" /> or other synchronous
             ConnectivityManager methods in this callback as this is prone to race conditions :
             calling these methods while in a callback may return an outdated or even a null object.</para>
           <para>
@@ -427,9 +427,9 @@
         <param name="linkProperties">The new <c>LinkProperties</c> for this network.</param>
         <summary>Called when the network corresponding to this request changes <c>LinkProperties</c>.</summary>
         <remarks>
-          <para>Starting with <c>android.os.Build.VERSION_CODES#O</c> this method is guaranteed
-            to be called immediately after <c>#onAvailable</c>.</para>
-          <para>Do NOT call <c>#getNetworkCapabilities(Network)</c> or other synchronous
+          <para>Starting with <see cref="F:Android.OS.BuildVersionCodes.O" /> this method is guaranteed
+            to be called immediately after <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnAvailable(Android.Net.Network)" />.</para>
+          <para>Do NOT call <see cref="M:Android.Net.ConnectivityManager.GetNetworkCapabilities(Android.Net.Network)" /> or other synchronous
             ConnectivityManager methods in this callback as this is prone to race conditions :
             calling these methods while in a callback may return an outdated or even a null object.</para>
           <para>
@@ -477,12 +477,12 @@
             requests left for it.</summary>
         <remarks>
           <para>Called when the network is about to be lost, typically because there are no outstanding
-            requests left for it. This may be paired with a <c>NetworkCallback#onAvailable</c> call
+            requests left for it. This may be paired with a <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnAvailable(Android.Net.Network)" /> call
             with the new replacement network for graceful handover. This method is not guaranteed
-            to be called before <c>NetworkCallback#onLost</c> is called, for example in case a
+            to be called before <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnLost(Android.Net.Network)" /> is called, for example in case a
             network is suddenly disconnected.</para>
-          <para>Do NOT call <c>#getNetworkCapabilities(Network)</c> or
-            <c>#getLinkProperties(Network)</c> or other synchronous ConnectivityManager methods in
+          <para>Do NOT call <see cref="M:Android.Net.ConnectivityManager.GetNetworkCapabilities(Android.Net.Network)" /> or
+            <see cref="M:Android.Net.ConnectivityManager.GetLinkProperties(Android.Net.Network)" /> or other synchronous ConnectivityManager methods in
             this callback as this is prone to race conditions ; calling these methods while in a
             callback may return an outdated or even a null object.</para>
           <para>
@@ -531,8 +531,8 @@
             the criteria of the request.</para>
           <para>If the callback was registered with registerNetworkCallback() it will be called for
             each network which no longer satisfies the criteria of the callback.</para>
-          <para>Do NOT call <c>#getNetworkCapabilities(Network)</c> or
-            <c>#getLinkProperties(Network)</c> or other synchronous ConnectivityManager methods in
+          <para>Do NOT call <see cref="M:Android.Net.ConnectivityManager.GetNetworkCapabilities(Android.Net.Network)" /> or
+            <see cref="M:Android.Net.ConnectivityManager.GetLinkProperties(Android.Net.Network)" /> or other synchronous ConnectivityManager methods in
             this callback as this is prone to race conditions ; calling these methods while in a
             callback may return an outdated or even a null object.</para>
           <para>
@@ -589,7 +589,7 @@
             called before any other callback unless the reservation is unavailable.
             
             Once a reservation is made, the reserved <c>NetworkCapabilities</c> will not be updated,
-            and the reservation remains in place until the reserved network connects or <c>#onUnavailable</c> is called.</para>
+            and the reservation remains in place until the reserved network connects or <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnUnavailable" /> is called.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/ConnectivityManager.NetworkCallback#onReserved(android.net.NetworkCapabilities)" title="Reference documentation">Java documentation for <code>android.net.ConnectivityManager.NetworkCallback.onReserved(android.net.NetworkCapabilities)</code>.</a>
@@ -629,11 +629,11 @@
       <Parameters />
       <Docs>
         <summary>If the callback was registered with one of the <c>requestNetwork</c> methods, this will
-            be called if no network is found within the timeout specified in <c>#requestNetwork(NetworkRequest, NetworkCallback, int)</c> call or if the requested network
+            be called if no network is found within the timeout specified in <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback,System.Int32)" /> call or if the requested network
             request cannot be fulfilled (whether or not a timeout was specified).</summary>
         <remarks>
           <para>If the callback was registered with one of the <c>requestNetwork</c> methods, this will
-            be called if no network is found within the timeout specified in <c>#requestNetwork(NetworkRequest, NetworkCallback, int)</c> call or if the requested network
+            be called if no network is found within the timeout specified in <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback,System.Int32)" /> call or if the requested network
             request cannot be fulfilled (whether or not a timeout was specified).
             
             If the callback was registered when reserving a network, this method indicates that the
@@ -641,7 +641,7 @@
             system could not satisfy the reservation, or after the reserved network connects.
             
             When this callback is invoked the associated <c>NetworkRequest</c> will have already
-            been removed and released, as if <c>#unregisterNetworkCallback(NetworkCallback)</c> had
+            been removed and released, as if <see cref="M:Android.Net.ConnectivityManager.UnregisterNetworkCallback(Android.Net.ConnectivityManager.NetworkCallback)" /> had
             been called.</para>
           <para>
             <format type="text/html">
