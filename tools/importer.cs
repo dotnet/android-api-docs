@@ -44123,7 +44123,7 @@ static partial class ImporterProgram
     }
 
     // Parameters is the JNI parameter list, for example "(Landroid/os/Bundle;I)"; it is null for fields.
-    sealed record JavaMemberEntry(string Name, string? Parameters, string DocId, bool Obsolete);
+    sealed record JavaMemberEntry(string Name, string? Parameters, string DocId, bool Obsolete, bool Setter = false);
 
     sealed class JavaMemberIndex
     {
@@ -44210,7 +44210,9 @@ static partial class ImporterProgram
                         else if (signature.Success && signature.Value.IndexOf(')') is var close and > 0)
                         {
                             index.Add(raw, new JavaMemberEntry(
-                                register.Groups["name"].Value, signature.Value[..(close + 1)], docId, obsolete));
+                                register.Groups["name"].Value, signature.Value[..(close + 1)], docId, obsolete,
+                                member.Element("MemberType")?.Value == "Property" &&
+                                    attribute.StartsWith("[set:", StringComparison.Ordinal)));
                         }
                     }
                 }
@@ -44385,6 +44387,13 @@ static partial class ImporterProgram
         var hasFields = arguments is null && scopes.Any(scope =>
             java.Members.GetValueOrDefault(scope)?.Any(entry => entry.Name == name && entry.Parameters is null) == true);
         detail = "";
+        if (arguments is null && !hasFields && scopes.Any(scope =>
+            java.Members.GetValueOrDefault(scope)?.Any(entry => entry.Name == name) == true))
+        {
+            reason = "missing_signature";
+            detail = "A method reference without parameters does not identify an overload, even if only one is registered.";
+            return null;
+        }
         // "foo()" is often shorthand for an overload with parameters; the nearest declaring class decides.
         if (arguments is { Count: 0 } && scopes.FirstOrDefault(scope =>
                 java.Members.GetValueOrDefault(scope)?.Any(entry => entry.Name == name) == true) is { } nearest &&
@@ -44439,6 +44448,12 @@ static partial class ImporterProgram
         {
             reason = "ambiguous";
             detail = "Matches " + string.Join(", ", current);
+            return null;
+        }
+        if (entries.Any(entry => !entry.Obsolete && entry.Setter))
+        {
+            reason = "setter_reference";
+            detail = "A property link would remove the Java setter operation from the text.";
             return null;
         }
         reason = "";
@@ -44538,6 +44553,11 @@ static partial class ImporterProgram
             var hash = text.Contains('#', StringComparison.Ordinal);
             var reason = (cls.Success ? (hash ? "class_hash" : "dotted_class") : (hash ? "hash" : "plain")) +
                 (code ? "_code" : "");
+            if (text.Contains('\r', StringComparison.Ordinal) || text.Contains('\n', StringComparison.Ordinal))
+            {
+                Skip("multiline_reference", $"{text}: A replacement would remove a line break.");
+                return;
+            }
             if (JavadocInlineTagEndRegex.IsMatch(content.AsSpan(Math.Max(0, start - 20), Math.Min(start, 20))))
             {
                 Skip("javadoc_inline_tag", $"{text}: The reference is inside a Javadoc inline tag.");
@@ -44550,7 +44570,7 @@ static partial class ImporterProgram
                 return;
             }
             // Javadoc links can be flattened into "#member label", which should not become a cref plus leftover words.
-            if (!code && hash && IsJavaLinkLabel(name, content.AsSpan(end)))
+            if (IsJavaLinkLabel(name, content.AsSpan(end)))
             {
                 Skip("possible_link_label", $"{text}: The next words repeat or resemble the member name, so they can be an old link label.");
                 return;
@@ -44620,6 +44640,11 @@ static partial class ImporterProgram
             if (docId == id)
             {
                 Skip("self_reference", $"{text}: {docId} is the documented member, so a link would point to its own page.");
+                return;
+            }
+            if (!cls.Success && arguments is not null)
+            {
+                Skip("unqualified_member", $"{text}: The receiver cannot be proven from an unqualified call in prose.");
                 return;
             }
             if (!index.DocIds.Contains(docId))
@@ -44743,10 +44768,10 @@ static partial class ImporterProgram
               </Interfaces>
               <Docs>
                 <summary>Fixture.</summary>
-                <remarks>Call #show(Bundle) or Session#getLastValue() first. Keep getLastValue().toString() as text. Read #count or the cache. Keep #count count of items. Keep Session#getLastValue() last value.
-            Call notify() and clear(). Use #equals(Object) or #reset(). Keep #NaN NaN as text. See <c>#show(Bundle)</c>
+                <remarks>Call Session#show(Bundle) or Session#getLastValue() first. Keep getLastValue().toString() as text. Read #count or the cache. Keep #count count of items. Keep Session#getLastValue() last value.
+            Call notify() and Session.clear(). Use #equals(Object) or #reset(). Keep #NaN NaN as text. See <c>#show(Bundle)</c>
             Session.show(Bundle)} for details.
-            Create #Session(String) first. Call #apply(Options) or #configure(Options) later.</remarks>
+            Create Session#Session(String) first. Call #apply(Options) or Session#configure(Options) later.</remarks>
               </Docs>
               <Members>
             {{Member(".ctor", "Constructor", "M:Fixture.JavaCrefs.Session.#ctor(System.String)",
@@ -44760,8 +44785,8 @@ static partial class ImporterProgram
                 "        <summary>Fixture.</summary>")}}
             {{Member("OnShow", "Method", onShowId, Register("onShow", "(Landroid/os/Bundle;I)V"),
                 "        <param name=\"flags\">Flags such as #SHOW_WITH_ASSIST.</param>\n" +
-                "        <summary>Called by <c>show(Bundle)</c>.</summary>\n" +
-                "        <remarks>See getLastValue() and #show.\n" +
+                "        <summary>Called by <c>Session#show(Bundle)</c>.</summary>\n" +
+                "        <remarks>See Session.getLastValue() and #show.\n" +
                 "<para><code>\nonShow(Bundle, int)\n</code></para>\n" + JavaLink + "</remarks>")}}
             {{Member("Show", "Method", "M:Fixture.JavaCrefs.Session.Show", Register("show", "()V"),
                 "        <summary>Fixture.</summary>")}}
@@ -44769,6 +44794,14 @@ static partial class ImporterProgram
                 "        <summary>Fixture.</summary>")}}
             {{Member("LastValue", "Property", "P:Fixture.JavaCrefs.Session.LastValue",
                 Attribute("[get: Android.Runtime.Register(\"getLastValue\", \"()Ljava/lang/Object;\", \"GetGetLastValueHandler\")]"),
+                "        <value>Fixture.</value>")}}
+            {{Member("Release", "Method", "M:Fixture.JavaCrefs.Session.Release", Register("release", "()V"),
+                "        <summary>Fixture.</summary>")}}
+            {{Member("RegisteredOnly", "Method", "M:Fixture.JavaCrefs.Session.RegisteredOnly(System.Int32)",
+                Register("registeredOnly", "(I)V"), "        <summary>Fixture.</summary>")}}
+            {{Member("Default", "Property", "P:Fixture.JavaCrefs.Session.Default",
+                Attribute("[get: Android.Runtime.Register(\"getDefault\", \"()Lfixture/jc/Session;\", \"\")]") + "\n" +
+                Attribute("[set: Android.Runtime.Register(\"setDefault\", \"(Lfixture/jc/Session;)V\", \"\")]"),
                 "        <value>Fixture.</value>")}}
             {{Member("Count", "Property", "P:Fixture.JavaCrefs.Session.Count",
                 Attribute("[Android.Runtime.Register(\"count\")]"),
@@ -44795,7 +44828,7 @@ static partial class ImporterProgram
               <Members>
             {{Member("WithAssist", "Field", "F:Fixture.JavaCrefs.ShowFlags.WithAssist",
                 Attribute("[Android.Runtime.IntDefinition(null, JniField=\"fixture/jc/Session.SHOW_WITH_ASSIST\")]"),
-                "        <summary>Flag for use with onShow(Bundle, int).</summary>")}}
+                "        <summary>Flag for use with Session.onShow(Bundle, int).</summary>")}}
               </Members>
             </Type>
             """;
@@ -44815,6 +44848,27 @@ static partial class ImporterProgram
               </Members>
             </Type>
             """;
+        var regressions = new[]
+        {
+            ("receiver", "unqualified_member", 4, """
+                <para>Call release() on the Surface. Call <c>#release()</c> on that Surface.
+                Override #release in the other object. Call #release() on that object.
+                The player's release() method is separate.</para>
+                """),
+            ("signature", "missing_signature", 3, """
+                <para>Use Session#registeredOnly for a flag. Keep Session#release without a signature.</para>
+                """),
+            ("setter", "setter_reference", 4, """
+                <para>Call Session#setDefault(Session) to register it. Assign null with <c>Session#setDefault(Session)</c>.
+                Session#setDefault(Session) is not supported here.
+                Use Session#getDefault() and Session#setDefault(Session) to read and register.</para>
+                """),
+            ("layout", "multiline_reference", 1, """
+                <para>Call Session#show(
+                Bundle) later. Keep Session.getLastValue() last value.
+                Keep <c>Session#getLastValue()</c> last value.</para>
+                """),
+        };
         var supertypes = new Dictionary<string, string>
         {
             ["Object.xml"] = SimpleType("Object", "Java.Lang.Object", "java/lang/Object", null,
@@ -44836,17 +44890,17 @@ static partial class ImporterProgram
                 "fixture/jc/Session$Options", null, ""),
         };
         var expectedSession = session
-            .Replace("Call #show(Bundle) or Session#getLastValue() first.",
+            .Replace("Call Session#show(Bundle) or Session#getLastValue() first.",
                 $"Call {See(showBundleId)} or {See("P:Fixture.JavaCrefs.Session.LastValue")} first.")
             .Replace("Read #count or", $"Read {See("P:Fixture.JavaCrefs.Session.Count")} or")
-            .Replace("and clear().", $"and {See("M:Fixture.JavaCrefs.Middle.Clear")}.")
+            .Replace("and Session.clear().", $"and {See("M:Fixture.JavaCrefs.Middle.Clear")}.")
             .Replace("Flags such as #SHOW_WITH_ASSIST.", $"Flags such as {See("F:Fixture.JavaCrefs.ShowFlags.WithAssist")}.")
-            .Replace("Called by <c>show(Bundle)</c>.", $"Called by {See(showBundleId)}.")
-            .Replace("See getLastValue() and", $"See {See("P:Fixture.JavaCrefs.Session.LastValue")} and")
-            .Replace("Create #Session(String) first.", $"Create {See("M:Fixture.JavaCrefs.Session.#ctor(System.String)")} first.")
-            .Replace("or #configure(Options) later.",
+            .Replace("Called by <c>Session#show(Bundle)</c>.", $"Called by {See(showBundleId)}.")
+            .Replace("See Session.getLastValue() and", $"See {See("P:Fixture.JavaCrefs.Session.LastValue")} and")
+            .Replace("Create Session#Session(String) first.", $"Create {See("M:Fixture.JavaCrefs.Session.#ctor(System.String)")} first.")
+            .Replace("or Session#configure(Options) later.",
                 $"or {See("M:Fixture.JavaCrefs.Session.Configure(Fixture.JavaCrefs.Session.Options)")} later.");
-        var expectedFlags = flags.Replace("onShow(Bundle, int).", See(onShowId) + ".");
+        var expectedFlags = flags.Replace("Session.onShow(Bundle, int).", See(onShowId) + ".");
 
         var docsRoot = Path.Combine(repositoryRoot, "docs", "xml");
         var directory = Path.Combine(docsRoot, ".java-member-crefs-self-test-" + Guid.NewGuid().ToString("N"));
@@ -44893,11 +44947,12 @@ static partial class ImporterProgram
             var preview = Run("--pattern", JavaMemberCrefsPattern);
             foreach (var (status, reason, expectedCount) in new[]
             {
-                ("would_apply", "hash", 5),
-                ("would_apply", "class_hash", 1),
-                ("would_apply", "plain", 3),
-                ("would_apply", "plain_code", 1),
-                ("skipped", "ambiguous", 2),
+                ("would_apply", "hash", 2),
+                ("would_apply", "class_hash", 4),
+                ("would_apply", "dotted_class", 3),
+                ("would_apply", "class_hash_code", 1),
+                ("skipped", "ambiguous", 1),
+                ("skipped", "missing_signature", 1),
                 ("skipped", "nearer_overload", 1),
                 ("skipped", "no_member_name", 1),
                 ("skipped", "no_match", 1),
@@ -44919,6 +44974,33 @@ static partial class ImporterProgram
                 "java-member-crefs writes only unique matches and keeps links, code blocks and ambiguous names");
             Assert(Run("--pattern", JavaMemberCrefsPattern, "--apply").GetProperty("appliedCount").GetInt32() == 0,
                 "java-member-crefs repeat run makes no change");
+            foreach (var (defect, skipReason, skipCount, original) in regressions)
+            foreach (var newline in new[] { "\n", "\r\n" })
+            {
+                var input = expectedSession.Replace("later.</remarks>", "later.\n" + original + "</remarks>")
+                    .ReplaceLineEndings(newline);
+                var expected = defect == "setter"
+                    ? input.Replace("Session#getDefault()", See("P:Fixture.JavaCrefs.Session.Default"))
+                    : input;
+                var encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: newline == "\r\n");
+                File.WriteAllText(sessionPath, input, encoding);
+                var inputBytes = File.ReadAllBytes(sessionPath);
+                var expectedBytes = encoding.GetPreamble().Concat(encoding.GetBytes(expected)).ToArray();
+                var regressionPreview = Run("--pattern", JavaMemberCrefsPattern);
+                Assert(Count(regressionPreview, "skipped", skipReason) == skipCount &&
+                    (defect != "layout" || Count(regressionPreview, "skipped", "possible_link_label") == 5),
+                    $"java-member-crefs reports the {defect} guard");
+                Assert(regressionPreview.GetProperty("errorCount").GetInt32() == 0 &&
+                    File.ReadAllBytes(sessionPath).SequenceEqual(inputBytes),
+                    $"java-member-crefs {defect} preview does not write");
+                var regressionApply = Run("--pattern", JavaMemberCrefsPattern, "--apply");
+                Assert(regressionApply.GetProperty("errorCount").GetInt32() == 0 &&
+                    File.ReadAllBytes(sessionPath).SequenceEqual(expectedBytes),
+                    $"java-member-crefs preserves the {defect} regression prose");
+                Assert(Run("--pattern", JavaMemberCrefsPattern, "--apply").GetProperty("appliedCount").GetInt32() == 0 &&
+                    File.ReadAllBytes(sessionPath).SequenceEqual(expectedBytes),
+                    $"java-member-crefs {defect} repeat preserves bytes");
+            }
         }
         finally
         {
