@@ -143,13 +143,13 @@
         <summary>Commits the blobs to make it retrievable and immutable.</summary>
         <remarks>
           <para>Commits the blobs to make it retrievable and immutable.</para>
-          <para>After this call, the blob is readable via <c>#openBlobForRead</c>. Any change to the
-            content or rewrite via <c>#openBlobForWrite</c> of this blob won't be allowed.</para>
+          <para>After this call, the blob is readable via <see cref="M:Android.App.AppSearch.AppSearchSession.OpenBlobForRead(System.Collections.Generic.ICollection{Android.App.AppSearch.AppSearchBlobHandle},Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" />. Any change to the
+            content or rewrite via <see cref="M:Android.App.AppSearch.AppSearchSession.OpenBlobForWrite(System.Collections.Generic.ICollection{Android.App.AppSearch.AppSearchBlobHandle},Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" /> of this blob won't be allowed.</para>
           <para>If the blob is already stored in AppSearch and committed. A failed <c>AppSearchResult</c>
-            with error code <c>AppSearchResult#RESULT_ALREADY_EXISTS</c> will be associated with the
+            with error code <see cref="F:Android.App.AppSearch.AppSearchResultCode.ResultAlreadyExists" /> will be associated with the
             <c>AppSearchBlobHandle</c>.</para>
           <para>If the blob content doesn't match the digest in <c>AppSearchBlobHandle</c>, a failed
-            <c>AppSearchResult</c> with error code <c>AppSearchResult#RESULT_INVALID_ARGUMENT</c> will
+            <c>AppSearchResult</c> with error code <see cref="F:Android.App.AppSearch.AppSearchResultCode.InvalidArgument" /> will
             be associated with the <c>AppSearchBlobHandle</c>. The pending Blob file will be removed
             from AppSearch.</para>
           <para>Pending blobs won't be lost or auto-commit if <c>AppSearchSession</c> closed. Pending
@@ -204,8 +204,8 @@
         <param name="callback">Callback to receive the pending result of performing this operation. The keys
                 of the <c>AppSearchBatchResult</c> represent the input document IDs from the <c>GetByDocumentIdRequest</c> object. The values are either the corresponding <c>GenericDocument</c> object for the ID on success, or an <c>AppSearchResult</c> object on
                 failure. For example, if an ID is not found, the value for that ID will be set to an
-                <c>AppSearchResult</c> object with result code: <c>AppSearchResult#RESULT_NOT_FOUND</c>. If an unexpected internal error occurs in the
-                AppSearch service, <c>BatchResultCallback#onSystemError</c> will be invoked with a
+                <c>AppSearchResult</c> object with result code: <see cref="F:Android.App.AppSearch.AppSearchResultCode.NotFound" />. If an unexpected internal error occurs in the
+                AppSearch service, <see cref="M:Android.App.AppSearch.IBatchResultCallback.OnSystemError(Java.Lang.Throwable)" /> will be invoked with a
                 <c>Throwable</c>.</param>
         <summary>Gets <c>GenericDocument</c> objects by document IDs in a namespace from the <c>AppSearchSession</c> database.</summary>
         <remarks>
@@ -299,9 +299,9 @@
       <Docs>
         <param name="executor">Executor on which to invoke the callback.</param>
         <param name="callback">Callback to receive the pending results of schema.</param>
-        <summary>Retrieves the schema most recently successfully provided to <c>#setSchema</c>.</summary>
+        <summary>Retrieves the schema most recently successfully provided to <see cref="M:Android.App.AppSearch.AppSearchSession.SetSchema(Android.App.AppSearch.SetSchemaRequest,Java.Util.Concurrent.IExecutor,Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" />.</summary>
         <remarks>
-          <para>Retrieves the schema most recently successfully provided to <c>#setSchema</c>.</para>
+          <para>Retrieves the schema most recently successfully provided to <see cref="M:Android.App.AppSearch.AppSearchSession.SetSchema(Android.App.AppSearch.SetSchemaRequest,Java.Util.Concurrent.IExecutor,Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/appsearch/AppSearchSession#getSchema(java.util.concurrent.Executor,%20java.util.function.Consumer%3Candroid.app.appsearch.AppSearchResult%3Candroid.app.appsearch.GetSchemaResponse%3E%3E)" title="Reference documentation">Java documentation for <code>android.app.appsearch.AppSearchSession.getSchema(java.util.concurrent.Executor, java.util.function.Consumer&lt;android.app.appsearch.AppSearchResult&lt;android.app.appsearch.GetSchemaResponse&gt;&gt;)</code>.</a>
@@ -456,7 +456,7 @@
         <summary>Opens a batch of AppSearch Blobs for reading.</summary>
         <remarks>
           <para>Opens a batch of AppSearch Blobs for reading.</para>
-          <para>Only blobs committed via <c>#commitBlob</c> are available for reading.</para>
+          <para>Only blobs committed via <see cref="M:Android.App.AppSearch.AppSearchSession.CommitBlob(System.Collections.Generic.ICollection{Android.App.AppSearch.AppSearchBlobHandle},Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" /> are available for reading.</para>
           <para>The returned <c>OpenBlobForReadResponse</c> must be closed after use to
             avoid resource leaks. Failing to close it will result in system file descriptor exhaustion.</para>
           <para>
@@ -512,10 +512,10 @@
             fields in AppSearch, blobs are stored as blob files on disk rather than in memory, and use
             <c>android.os.ParcelFileDescriptor</c> to read and write. This allows for efficient handling
             of large, non-searchable content.</para>
-          <para>Once done writing, call <c>#commitBlob</c> to commit blob files.</para>
+          <para>Once done writing, call <see cref="M:Android.App.AppSearch.AppSearchSession.CommitBlob(System.Collections.Generic.ICollection{Android.App.AppSearch.AppSearchBlobHandle},Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" /> to commit blob files.</para>
           <para>This call will create a empty blob file for each given <c>AppSearchBlobHandle</c>, and a
             <c>android.os.ParcelFileDescriptor</c> of that blob file will be returned in the <c>OpenBlobForWriteResponse</c>.</para>
-          <para>If the blob file is already stored in AppSearch and committed. A failed <c>AppSearchResult</c> with error code <c>AppSearchResult#RESULT_ALREADY_EXISTS</c> will be
+          <para>If the blob file is already stored in AppSearch and committed. A failed <c>AppSearchResult</c> with error code <see cref="F:Android.App.AppSearch.AppSearchResultCode.ResultAlreadyExists" /> will be
             associated with the <c>AppSearchBlobHandle</c>.</para>
           <para>If the blob file is already stored in AppSearch but not committed. A <c>android.os.ParcelFileDescriptor</c> of that blob file will be returned for continue writing.</para>
           <para>For given duplicate <c>AppSearchBlobHandle</c>, the same <c>android.os.ParcelFileDescriptor</c> pointing to the same blob file will be returned.</para>
@@ -574,12 +574,12 @@
                 the returned <c>AppSearchBatchResult</c> are the IDs of the input documents. The values
                 are either <c>null</c> if the corresponding document was successfully indexed, or a
                 failed <c>AppSearchResult</c> otherwise. If an unexpected internal error occurs in the
-                AppSearch service, <c>BatchResultCallback#onSystemError</c> will be invoked with a
+                AppSearch service, <see cref="M:Android.App.AppSearch.IBatchResultCallback.OnSystemError(Java.Lang.Throwable)" /> will be invoked with a
                 <c>Throwable</c>.</param>
         <summary>Indexes documents into the <c>AppSearchSession</c> database.</summary>
         <remarks>
           <para>Indexes documents into the <c>AppSearchSession</c> database.</para>
-          <para>Each <c>GenericDocument</c> object must have a <c>schemaType</c> field set to an <c>AppSearchSchema</c> type that has been previously registered by calling the <c>#setSchema</c>
+          <para>Each <c>GenericDocument</c> object must have a <c>schemaType</c> field set to an <c>AppSearchSchema</c> type that has been previously registered by calling the <see cref="M:Android.App.AppSearch.AppSearchSession.SetSchema(Android.App.AppSearch.SetSchemaRequest,Java.Util.Concurrent.IExecutor,Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" />
             method.</para>
           <para>
             <format type="text/html">
@@ -630,12 +630,12 @@
         <param name="callback">Callback to receive the pending result of performing this operation. The keys
                 of the returned <c>AppSearchBatchResult</c> represent the input IDs from the <c>RemoveByDocumentIdRequest</c> object. The values are either <c>null</c> on success, or a
                 failed <c>AppSearchResult</c> otherwise. IDs that are not found will return a failed
-                <c>AppSearchResult</c> with a result code of <c>AppSearchResult#RESULT_NOT_FOUND</c>.
-                If an unexpected internal error occurs in the AppSearch service, <c>BatchResultCallback#onSystemError</c> will be invoked with a <c>Throwable</c>..</param>
+                <c>AppSearchResult</c> with a result code of <see cref="F:Android.App.AppSearch.AppSearchResultCode.NotFound" />.
+                If an unexpected internal error occurs in the AppSearch service, <see cref="M:Android.App.AppSearch.IBatchResultCallback.OnSystemError(Java.Lang.Throwable)" /> will be invoked with a <c>Throwable</c>..</param>
         <summary>Removes <c>GenericDocument</c> objects by document IDs in a namespace from the <c>AppSearchSession</c> database.</summary>
         <remarks>
           <para>Removes <c>GenericDocument</c> objects by document IDs in a namespace from the <c>AppSearchSession</c> database.</para>
-          <para>Removed documents will no longer be surfaced by <c>#search</c> or <c>#getByDocumentId</c> calls.</para>
+          <para>Removed documents will no longer be surfaced by <see cref="M:Android.App.AppSearch.AppSearchSession.Search(System.String,Android.App.AppSearch.SearchSpec)" /> or <see cref="M:Android.App.AppSearch.AppSearchSession.GetByDocumentId(Android.App.AppSearch.GetByDocumentIdRequest,Java.Util.Concurrent.IExecutor,Android.App.AppSearch.IBatchResultCallback)" /> calls.</para>
           <para>Once the database crosses the document count or byte usage threshold, removed documents
             will be deleted from disk.</para>
           <para>
@@ -744,7 +744,7 @@
         <remarks>
           <para>Removes the blob data from AppSearch.</para>
           <para>After this call, the blob data is removed immediately and cannot be recovered. It will not
-            accessible via <c>#openBlobForRead</c>. <c>#openBlobForWrite</c> could reopen and rewrite
+            accessible via <see cref="M:Android.App.AppSearch.AppSearchSession.OpenBlobForRead(System.Collections.Generic.ICollection{Android.App.AppSearch.AppSearchBlobHandle},Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" />. <see cref="M:Android.App.AppSearch.AppSearchSession.OpenBlobForWrite(System.Collections.Generic.ICollection{Android.App.AppSearch.AppSearchBlobHandle},Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" /> could reopen and rewrite
             it.</para>
           <para>This API can be used to remove pending blob data and committed blob data.</para>
           <para>Removing a committed blob data that is still referenced by documents will
@@ -804,8 +804,8 @@
           <para>Reports usage of a particular document by namespace and ID.</para>
           <para>A usage report represents an event in which a user interacted with or viewed a document.</para>
           <para>For each call to <c>#reportUsage</c>, AppSearch updates usage count and usage recency
-            metrics for that particular document. These metrics are used for ordering <c>#search</c>
-            results by the <c>SearchSpec#RANKING_STRATEGY_USAGE_COUNT</c> and <c>SearchSpec#RANKING_STRATEGY_USAGE_LAST_USED_TIMESTAMP</c> ranking strategies.</para>
+            metrics for that particular document. These metrics are used for ordering <see cref="M:Android.App.AppSearch.AppSearchSession.Search(System.String,Android.App.AppSearch.SearchSpec)" />
+            results by the <see cref="F:Android.App.AppSearch.RankingStrategy.UsageCount" /> and <see cref="F:Android.App.AppSearch.RankingStrategy.UsageLastUsedTimestamp" /> ranking strategies.</para>
           <para>Reporting usage of a document is optional.</para>
           <para>
             <format type="text/html">
@@ -937,7 +937,7 @@
             document's type defines the specified property. Unlike the "hasProperty" function below, this
             function does NOT require that the document actually hold any values for this property.</para>
           <para>NUMERIC_SEARCH: This feature covers numeric search expressions. In the query language, the
-            values of properties that have <c>AppSearchSchema.LongPropertyConfig#INDEXING_TYPE_RANGE</c>
+            values of properties that have <see cref="F:Android.App.AppSearch.LongPropertyConfigIndexingType.Range" />
             set can be matched with a numeric search expression (the property, a supported comparator and
             an integer value). Supported comparators are &lt;, &lt;=, ==, &gt;= and &gt;.</para>
           <para>Ex. `price &lt; 10` will match all documents that has a numeric value in its price property
@@ -962,7 +962,7 @@
             <item>
               <description>matchScoreExpression matches all documents with scores falling within the specified
                   range. These scores are calculated using the provided score expression, which adheres
-                  to the syntax defined in <c>SearchSpec.Builder#setRankingStrategy(String)</c>.</description>
+                  to the syntax defined in <see cref="M:Android.App.AppSearch.SearchSpec.Builder.SetRankingStrategy(System.String)" />.</description>
             </item>
             <item>
               <description>"score_expression" is a string value that specifies the score expression.</description>
@@ -980,7 +980,7 @@
             
             &lt;ul&gt;
               &lt;li&gt;semanticSearch matches all documents that have at least one embedding vector with a
-                  matching model signature (see <c>EmbeddingVector#getModelSignature()</c>) and a
+                  matching model signature (see <see cref="P:Android.App.AppSearch.EmbeddingVector.ModelSignature" />) and a
                   similarity score within the range specified based on the provided metric.
               &lt;li&gt;getEmbeddingParameter({embedding_index}) retrieves the embedding search passed in
                   <c>SearchSpec.Builder#addEmbeddingParameters</c> based on the index specified, which
@@ -988,7 +988,7 @@
               &lt;li&gt;"low" and "high" are floating point numbers that specify the similarity score range. If
                   omitted, they default to negative and positive infinity, respectively.
               &lt;li&gt;"metric" is a string value that specifies how embedding similarities should be
-                  calculated. If omitted, it defaults to the metric specified in <c>SearchSpec.Builder#setDefaultEmbeddingSearchMetricType(int)</c>. Possible values:
+                  calculated. If omitted, it defaults to the metric specified in <see cref="M:Android.App.AppSearch.SearchSpec.Builder.SetDefaultEmbeddingSearchMetricType(System.Int32)" />. Possible values:
                   &lt;ul&gt;
                     &lt;li&gt;"COSINE"
                     &lt;li&gt;"DOT_PRODUCT"
@@ -1017,13 +1017,13 @@
             tokens are then AND'd together. This function is useful for callers who wish to provide user
             input, but want to ensure that that user input does not invoke any query operators.</para>
           <para>Usage: getSearchStringParameter({search_parameter_strings_index})</para>
-          <para>Ex. `foo OR getSearchStringParameter(0)` with <c>SearchSpec#getSearchStringParameters</c>
+          <para>Ex. `foo OR getSearchStringParameter(0)` with <see cref="P:Android.App.AppSearch.SearchSpec.SearchStringParameters" />
             returning {"bar OR baz."}. The string "bar OR baz." will be segmented into "bar", "OR",
             "baz", ".". Punctuation is removed and the segments are normalized to "bar", "or", "baz".
             This query will be equivalent to `foo OR (bar AND or AND baz)`.</para>
           <para>Additional search specifications, such as filtering by <c>AppSearchSchema</c> type or
             adding projection, can be set by calling the corresponding <c>SearchSpec.Builder</c> setter.</para>
-          <para>This method is lightweight. The heavy work will be done in <c>SearchResults#getNextPage</c>.</para>
+          <para>This method is lightweight. The heavy work will be done in <see cref="M:Android.App.AppSearch.SearchResults.GetNextPage(Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/appsearch/AppSearchSession#search(java.lang.String,%20android.app.appsearch.SearchSpec)" title="Reference documentation">Java documentation for <code>android.app.appsearch.AppSearchSession.search(java.lang.String, android.app.appsearch.SearchSpec)</code>.</a>
@@ -1073,10 +1073,10 @@
         <param name="callback">Callback to receive the pending result of performing this operation, which is
                 a List of <c>SearchSuggestionResult</c> on success. The returned suggestion Strings are
                 ordered by the number of <c>SearchResult</c> you could get by using that suggestion in
-                <c>#search</c>.</param>
-        <summary>Retrieves suggested Strings that could be used as <c>queryExpression</c> in <c>#search(String, SearchSpec)</c> API.</summary>
+                <see cref="M:Android.App.AppSearch.AppSearchSession.Search(System.String,Android.App.AppSearch.SearchSpec)" />.</param>
+        <summary>Retrieves suggested Strings that could be used as <c>queryExpression</c> in <see cref="M:Android.App.AppSearch.AppSearchSession.Search(System.String,Android.App.AppSearch.SearchSpec)" /> API.</summary>
         <remarks>
-          <para>Retrieves suggested Strings that could be used as <c>queryExpression</c> in <c>#search(String, SearchSpec)</c> API.</para>
+          <para>Retrieves suggested Strings that could be used as <c>queryExpression</c> in <see cref="M:Android.App.AppSearch.AppSearchSession.Search(System.String,Android.App.AppSearch.SearchSpec)" /> API.</para>
           <para>The <c>suggestionQueryExpression</c> can contain one term with no operators, or contain
             multiple terms and operators. Operators will be considered as a normal term. Please see the
             operator examples below. The <c>suggestionQueryExpression</c> must end with a valid term,
@@ -1101,20 +1101,20 @@
             suggested results are:</para>
           <list type="bullet">
             <item>
-              <description>"term1" - Use it to be queryExpression in <c>#search</c> could get 3 <c>SearchResult</c>s, which contains document 1, 2 and 3.</description>
+              <description>"term1" - Use it to be queryExpression in <see cref="M:Android.App.AppSearch.AppSearchSession.Search(System.String,Android.App.AppSearch.SearchSpec)" /> could get 3 <c>SearchResult</c>s, which contains document 1, 2 and 3.</description>
             </item>
             <item>
-              <description>"term2" - Use it to be queryExpression in <c>#search</c> could get 2 <c>SearchResult</c>s, which contains document 2 and 3.</description>
+              <description>"term2" - Use it to be queryExpression in <see cref="M:Android.App.AppSearch.AppSearchSession.Search(System.String,Android.App.AppSearch.SearchSpec)" /> could get 2 <c>SearchResult</c>s, which contains document 2 and 3.</description>
             </item>
             <item>
-              <description>"term3" - Use it to be queryExpression in <c>#search</c> could get 1 <c>SearchResult</c>, which contains document 3.</description>
+              <description>"term3" - Use it to be queryExpression in <see cref="M:Android.App.AppSearch.AppSearchSession.Search(System.String,Android.App.AppSearch.SearchSpec)" /> could get 1 <c>SearchResult</c>, which contains document 3.</description>
             </item>
           </list>
           <para>Search suggestions with the multiple term <c>suggestionQueryExpression</c> "org t", the
             suggested result will be "org term1" - The last token is completed by the suggested String.</para>
-          <para>Operators in <c>#search</c> are supported.</para>
+          <para>Operators in <see cref="M:Android.App.AppSearch.AppSearchSession.Search(System.String,Android.App.AppSearch.SearchSpec)" /> are supported.</para>
           <para><b>NOTE:</b> Exclusion and Grouped Terms in the last term is not supported.</para>
-          <para>example: "apple -f": This Api will throw an <c>android.app.appsearch.exceptions.AppSearchException</c> with <c>AppSearchResult#RESULT_INVALID_ARGUMENT</c>.</para>
+          <para>example: "apple -f": This Api will throw an <c>android.app.appsearch.exceptions.AppSearchException</c> with <see cref="F:Android.App.AppSearch.AppSearchResultCode.InvalidArgument" />.</para>
           <para>example: "apple (f)": This Api will return an empty results.</para>
           <para>Invalid example: All these input <c>suggestionQueryExpression</c> don't have a valid last
             token, AppSearch will return an empty result list.</para>
