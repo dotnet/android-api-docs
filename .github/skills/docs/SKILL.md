@@ -21,7 +21,7 @@ status does not start work.
 | Workers | One isolated worker per issue; up to 12 concurrent |
 | Reviews | `gemini-4-argon`, then Copilot, then `dalexsoto` |
 | Human ping | Post exactly `@dalexsoto review` and formally request review |
-| PRs | Open complete-issue PRs; set native protected squash auto-merge immediately after opening |
+| PRs | Keep each PR to about 120 changed files or fewer; set native protected squash auto-merge immediately after opening |
 | Finish | Verify merge and issue closure, then archive each finished worker |
 | Limits | Fixed batch unless a timed campaign is requested; no schedules or Agent merge |
 
@@ -65,6 +65,33 @@ Update both tables when state changes. On resume, check existing workers and
 live PR state before starting replacements. For a status-only request, report
 current state without starting work.
 
+## Check the campaign before assigning workers
+
+Before starting parallel workers, run a full-repository dry run over `docs\xml`
+with the intended importer mode and patterns. Set the dry-run reporting limit
+high enough to include all candidates. Retain and review both reports in session
+storage; do not apply repository-wide changes.
+
+Review a sample of proposed edits against the original prose, surrounding
+context and exact target bindings. Cover each replacement form and include
+receiver identity, overload selection, getter/setter meaning, line breaks and
+visible link labels. A valid DocId alone does not prove a correct reference.
+If the sample finds a rule defect, fix it, add a focused self-test, and repeat
+the dry run and sample review before starting workers.
+
+Use the preview's distinct changed-file counts to divide the work. Keep each PR
+to about 120 changed files or fewer so reviewers can inspect the complete diff.
+`--max-changes` limits repairs, not files. Count distinct output paths across
+all batches in the PR; if a preview exceeds the file limit, divide it into
+file-scoped batches and check the cumulative path count before each apply.
+Keep each apply bounded as required by the implementation reference.
+When an issue needs several PRs, keep one worker responsible for the issue and
+process recorded file partitions in order. Open each later PR from the updated
+default branch after the prior PR merges. Keep every earlier PR non-closing.
+The last PR can close the issue only after the earlier parts merge, their
+changes are included in its branch, and the complete issue passes the full-issue
+checks. Do not mark the issue complete or release its worker before then.
+
 ## 2. Assign one issue per worker
 
 Use an isolated default-base worktree. Change the base only if requested or
@@ -94,9 +121,12 @@ Use the requested rubber-duck model. For `gemini-4-argon`, select it explicitly
 and verify it was used; do not substitute another model. Fix findings and
 repeat affected checks. Report an unavailable required model as a blocker.
 
-If publication is authorized, open a full-issue PR after verification. Include
-the correct `Fixes` reference, scope, sources and checks. A partial fix must
-not claim to close the issue.
+If publication is authorized, open a PR for the verified scope after verification,
+keeping it to about 120 changed files or fewer. Include scope, sources and checks.
+Use a `Fixes` reference only for the last part, after the other parts merge,
+their changes are included in its branch, and the complete issue passes its
+checks. Until then, use a non-closing issue reference. A partial fix must not
+claim to close the issue.
 
 Read live PR/head state, reviews, unresolved threads, comments, reactions,
 checks, conflicts and `autoMergeRequest`. Finish relevant pagination in small
