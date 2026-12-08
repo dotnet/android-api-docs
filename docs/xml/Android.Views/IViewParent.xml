@@ -538,7 +538,7 @@
         <param name="v">The view that currently has focus</param>
         <param name="direction">One of FOCUS_UP, FOCUS_DOWN, FOCUS_LEFT, and FOCUS_RIGHT</param>
         <summary>Find the nearest view in the specified direction that wants to take focus</summary>
-        <returns>The result of the focus search operation.</returns>
+        <returns>The nearest view in the specified direction that wants to take focus.</returns>
         <remarks>
           <para>Find the nearest view in the specified direction that wants to take focus</para>
           <para>
@@ -1069,8 +1069,8 @@
           <para>Request a fling from a nested scroll.</para>
           <para>This method signifies that a nested scrolling child has detected suitable conditions
             for a fling. Generally this means that a touch scroll has ended with a
-            <c>VelocityTracker velocity</c> in the direction of scrolling that meets or exceeds
-            the <c>ViewConfiguration#getScaledMinimumFlingVelocity() minimum fling velocity</c>
+            <see cref="T:Android.Views.VelocityTracker" /> velocity in the direction of scrolling that meets or exceeds
+            the minimum fling velocity from <see cref="P:Android.Views.ViewConfiguration.ScaledMinimumFlingVelocity" />
             along a scrollable axis.</para>
           <para>If a nested scrolling child view would normally fling but it is at the edge of
             its own content, it can use this method to delegate the fling to its nested scrolling
@@ -1126,11 +1126,11 @@
           <para>React to a nested fling before the target view consumes it.</para>
           <para>This method siginfies that a nested scrolling child has detected a fling with the given
             velocity along each axis. Generally this means that a touch scroll has ended with a
-            <c>VelocityTracker velocity</c> in the direction of scrolling that meets or exceeds
-            the <c>ViewConfiguration#getScaledMinimumFlingVelocity() minimum fling velocity</c>
+            <see cref="T:Android.Views.VelocityTracker" /> velocity in the direction of scrolling that meets or exceeds
+            the minimum fling velocity from <see cref="P:Android.Views.ViewConfiguration.ScaledMinimumFlingVelocity" />
             along a scrollable axis.</para>
           <para>If a nested scrolling parent is consuming motion as part of a
-            <c>#onNestedPreScroll(View, int, int, int[]) pre-scroll</c>, it may be appropriate for
+            <see cref="M:Android.Views.IViewParent.OnNestedPreScroll(Android.Views.View,System.Int32,System.Int32,System.Int32[])" /> pre-scroll, it may be appropriate for
             it to also consume the pre-fling to complete that same motion. By returning
             <c>true</c> from this method, the parent indicates that the child should not
             fling its own internal content as well.</para>
@@ -1196,7 +1196,7 @@
       <Docs>
         <param name="target">The target view dispatching this action</param>
         <param name="action">Action being performed; see
-                          <c>android.view.accessibility.AccessibilityNodeInfo</c></param>
+                          <see cref="T:Android.Views.Accessibility.AccessibilityNodeInfo" /></param>
         <param name="arguments">Optional action arguments</param>
         <summary>React to an accessibility action delegated by a target descendant view before the target
             processes it.</summary>
@@ -1390,7 +1390,7 @@
         <remarks>
           <para>React to the successful claiming of a nested scroll operation.</para>
           <para>This method will be called after
-            <c>#onStartNestedScroll(View, View, int) onStartNestedScroll</c> returns true. It offers
+            <see cref="M:Android.Views.IViewParent.OnStartNestedScroll(Android.Views.View,Android.Views.View,Android.Views.ScrollAxis)" /> returns true. It offers
             an opportunity for the view and its superclasses to perform initial configuration
             for the nested scroll. Implementations of this method should always call their superclass's
             implementation of this method if one is present.</para>
@@ -1734,6 +1734,11 @@
               &lt;li&gt;the view port will be scrolled only just enough to make the
                   rectangle visible&lt;/li&gt;
             &lt;ul&gt;</para>
+          <para><b>Warning:</b> Use of this API is discouraged because it does not support
+            user-configurable options related to display magnification behaviors. Instead, use
+            <see cref="M:Android.Views.IViewParent.RequestChildRectangleOnScreen(Android.Views.View,Android.Graphics.Rect,System.Boolean,System.Int32)" /> to include a request source.
+            A request source of <see cref="F:Android.Views.ViewRectangleOnScreenRequestSource.Undefined" />
+            will be inferred from invocations of this original API.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/ViewParent#requestChildRectangleOnScreen(android.view.View,%20android.graphics.Rect,%20boolean)" title="Reference documentation">Java documentation for <code>android.view.ViewParent.requestChildRectangleOnScreen(android.view.View, android.graphics.Rect, boolean)</code>.</a>
@@ -1878,11 +1883,9 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Ask that a new dispatch of <c>View#fitSystemWindows(Rect)
-            View.fitSystemWindows(Rect)</c> be performed.</summary>
+        <summary>Ask that a new dispatch of <c>View.FitSystemWindows</c> be performed.</summary>
         <remarks>
-          <para>Ask that a new dispatch of <c>View#fitSystemWindows(Rect)
-            View.fitSystemWindows(Rect)</c> be performed.</para>
+          <para>Ask that a new dispatch of <c>View.FitSystemWindows</c> be performed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/ViewParent#requestFitSystemWindows()" title="Reference documentation">Java documentation for <code>android.view.ViewParent.requestFitSystemWindows()</code>.</a>
@@ -2191,6 +2194,10 @@
             <see cref="F:Android.Views.ActionModeType.Primary" />.</summary>
         <returns>The new action mode if it was started, null otherwise</returns>
         <remarks>
+          <para>In most cases, a subclass does not need to override this. However, if the
+            subclass is added directly to the window manager (for example, with
+            <see cref="M:Android.Views.IViewManager.AddView(Android.Views.View,Android.Views.ViewGroup.LayoutParams)" />),
+            then it should override this and start the action mode.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/ViewParent#startActionModeForChild(android.view.View,%20android.view.ActionMode.Callback)" title="Reference documentation">Java documentation for <code>android.view.ViewParent.startActionModeForChild(android.view.View, android.view.ActionMode.Callback)</code>.</a>
@@ -2244,10 +2251,14 @@
       <Docs>
         <param name="originalView">The source view where the action mode was first invoked</param>
         <param name="callback">The callback that will handle lifecycle events for the action mode</param>
-        <param name="type">The Android.Views.ActionModeType value used for type.</param>
+        <param name="type">One of <see cref="F:Android.Views.ActionModeType.Primary" /> or <see cref="F:Android.Views.ActionModeType.Floating" />.</param>
         <summary>Start an action mode of the specified type for the specified view.</summary>
         <returns>The new action mode if it was started, null otherwise</returns>
         <remarks>
+          <para>In most cases, a subclass does not need to override this. However, if the
+            subclass is added directly to the window manager (for example, with
+            <see cref="M:Android.Views.IViewManager.AddView(Android.Views.View,Android.Views.ViewGroup.LayoutParams)" />),
+            then it should override this and start the action mode.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/ViewParent#startActionModeForChild(android.view.View,%20android.view.ActionMode.Callback,%20int)" title="Reference documentation">Java documentation for <code>android.view.ViewParent.startActionModeForChild(android.view.View, android.view.ActionMode.Callback, int)</code>.</a>

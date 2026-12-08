@@ -1672,7 +1672,9 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="outChildren">The output list that will receive children for accessibility.</param>
+        <param name="outChildren">The output list that will receive children for accessibility.
+            To receive additions, pass an <see cref="T:Android.Runtime.JavaList`1" /> created with its default constructor.
+            Other managed lists are copied to Java and are not updated.</param>
         <summary>Adds the children of this View relevant for accessibility to the given list
             as output.</summary>
         <remarks>
@@ -1797,7 +1799,9 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="views">Focusable views found so far</param>
+        <param name="views">Focusable views found so far.
+            To receive additions, pass an <see cref="T:Android.Runtime.JavaList`1" /> created with its default constructor.
+            Other managed lists are copied to Java and are not updated.</param>
         <param name="direction">The direction of the focus</param>
         <summary>Add any focusable views that are descendants of this view (possibly
             including this view if it is focusable itself) to views.</summary>
@@ -1865,7 +1869,8 @@
       </Parameters>
       <Docs>
         <param name="views">Focusable views found so far or null if all we are interested is
-                   the number of focusables.</param>
+                   the number of focusables. To receive additions, pass an <see cref="T:Android.Runtime.JavaList`1" />
+                   created with its default constructor. Other managed lists are copied to Java and are not updated.</param>
         <param name="direction">The direction of the focus.</param>
         <param name="focusableMode">The type of focusables to be added.</param>
         <summary>Adds any focusable views that are descendants of this view (possibly
@@ -1929,7 +1934,9 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="views">Keyboard navigation cluster roots found so far</param>
+        <param name="views">Keyboard navigation cluster roots found so far.
+            To receive additions, pass a Java-backed <see cref="T:Android.Runtime.JavaCollection`1" />.
+            Other managed collections are copied to Java and are not updated.</param>
         <param name="direction">Direction to look</param>
         <summary>Adds any keyboard navigation cluster roots that are descendants of this view (possibly
             including this view if it is a cluster root itself) to views.</summary>
@@ -1975,6 +1982,8 @@
         <param name="listener">Listener to attach</param>
         <summary>Add a listener for attach state changes.</summary>
         <remarks>
+          <para>This listener is called whenever the view is attached to or detached from a window.
+            Remove the listener using <see cref="M:Android.Views.View.RemoveOnAttachStateChangeListener(Android.Views.View.IOnAttachStateChangeListener)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#addOnAttachStateChangeListener(android.view.View.OnAttachStateChangeListener)" title="Reference documentation">Java documentation for <code>android.view.View.addOnAttachStateChangeListener(android.view.View.OnAttachStateChangeListener)</code>.</a>
@@ -2061,6 +2070,7 @@
         <param name="listener">a receiver of unhandled <c>KeyEvent</c>s.</param>
         <summary>Adds a listener which will receive unhandled <c>KeyEvent</c>s.</summary>
         <remarks>
+          <para>This must be called on the UI thread.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#addOnUnhandledKeyEventListener(android.view.View.OnUnhandledKeyEventListener)" title="Reference documentation">Java documentation for <code>android.view.View.addOnUnhandledKeyEventListener(android.view.View.OnUnhandledKeyEventListener)</code>.</a>
@@ -2104,7 +2114,9 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="views">Touchable views found so far</param>
+        <param name="views">Touchable views found so far.
+            To receive additions, pass an <see cref="T:Android.Runtime.JavaList`1" /> created with its default constructor.
+            Other managed lists are copied to Java and are not updated.</param>
         <summary>Add any touchable views that are descendants of this view (possibly
             including this view if it is touchable itself) to views.</summary>
         <remarks>
@@ -2488,27 +2500,30 @@
         <summary>Convenience method for sending a <see cref="F:Android.Views.Accessibility.EventTypes.Announcement" /><c>AccessibilityEvent</c> to suggest that an accessibility service announce the
             specified text to its users.</summary>
         <remarks>
+          <para>This method was deprecated in API level 36. Use one of the methods described below to
+            describe the UI's semantics instead of using an announcement, as accessibility services may
+            choose to ignore events dispatched with this method.</para>
           <para>Convenience method for sending a <see cref="F:Android.Views.Accessibility.EventTypes.Announcement" /><c>AccessibilityEvent</c> to suggest that an accessibility service announce the
             specified text to its users.</para>
-          <para>Note: The event generated with this API carries no semantic meaning, and is appropriate only
-            in exceptional situations. Apps can generally achieve correct behavior for accessibility by
-            accurately supplying the semantics of their UI.
-            They should not need to specify what exactly is announced to users.</para>
-          <para>In general, only announce transitions and don't generate a confirmation message for simple
-            actions like a button press. Label your controls concisely and precisely instead, and for
-            significant UI changes like window changes, use
+          <para>Note: The event generated with this API carries no semantic meaning, and accessibility
+            services may choose to ignore it. Apps that accurately supply accessibility with the
+            semantics of their UI should not need to specify what exactly is announced.</para>
+          <para>In general, do not attempt to generate announcements as confirmation messages for simple
+            actions like a button press. Label your controls concisely and precisely instead.</para>
+          <para>To convey significant UI changes like window changes, use
             <see cref="P:Android.App.Activity.TitleFormatted" /> and
             <see cref="P:Android.Views.View.AccessibilityPaneTitleFormatted" />.</para>
           <para>Use <see cref="P:Android.Views.View.AccessibilityLiveRegion" /> to inform the user of changes to critical
             views within the user interface. These should still be used sparingly as they may generate
             announcements every time a View is updated.</para>
           <para>For notifying users about errors, such as in a login screen with text that displays an
-            "incorrect password" notification, that view should send an AccessibilityEvent of type
-            <see cref="F:Android.Views.Accessibility.ContentChangeTypes.Error" /> and set
-            <see cref="P:Android.Views.Accessibility.AccessibilityNodeInfo.ErrorFormatted" /> instead. Custom widgets should expose
-            error-setting methods that support accessibility automatically. For example, instead of
-            explicitly sending this event when using a TextView, use
-            <see cref="P:Android.Widget.TextView.ErrorFormatted" />.</para>
+            "incorrect password" notification, set
+            <see cref="P:Android.Views.Accessibility.AccessibilityNodeInfo.ErrorFormatted" /> and dispatch a
+            <see cref="F:Android.Views.Accessibility.EventTypes.WindowContentChanged" /> event with a change type of
+            <see cref="F:Android.Views.Accessibility.ContentChangeTypes.Error" />, instead. Some widgets may
+            expose methods that convey error states to accessibility automatically, such as
+            <see cref="P:Android.Widget.TextView.ErrorFormatted" />, which manages these accessibility
+            semantics and event dispatch for callers.</para>
           <para>Use <see cref="P:Android.Views.View.StateDescriptionFormatted" /> to convey state changes to views within the
             user interface. While a live region may send different types of events generated by the view,
             state description will send <see cref="F:Android.Views.Accessibility.EventTypes.WindowContentChanged" /> events of
@@ -2554,27 +2569,30 @@
         <summary>Convenience method for sending a <see cref="F:Android.Views.Accessibility.EventTypes.Announcement" /><c>AccessibilityEvent</c> to suggest that an accessibility service announce the
             specified text to its users.</summary>
         <remarks>
+          <para>This method was deprecated in API level 36. Use one of the methods described below to
+            describe the UI's semantics instead of using an announcement, as accessibility services may
+            choose to ignore events dispatched with this method.</para>
           <para>Convenience method for sending a <see cref="F:Android.Views.Accessibility.EventTypes.Announcement" /><c>AccessibilityEvent</c> to suggest that an accessibility service announce the
             specified text to its users.</para>
-          <para>Note: The event generated with this API carries no semantic meaning, and is appropriate only
-            in exceptional situations. Apps can generally achieve correct behavior for accessibility by
-            accurately supplying the semantics of their UI.
-            They should not need to specify what exactly is announced to users.</para>
-          <para>In general, only announce transitions and don't generate a confirmation message for simple
-            actions like a button press. Label your controls concisely and precisely instead, and for
-            significant UI changes like window changes, use
+          <para>Note: The event generated with this API carries no semantic meaning, and accessibility
+            services may choose to ignore it. Apps that accurately supply accessibility with the
+            semantics of their UI should not need to specify what exactly is announced.</para>
+          <para>In general, do not attempt to generate announcements as confirmation messages for simple
+            actions like a button press. Label your controls concisely and precisely instead.</para>
+          <para>To convey significant UI changes like window changes, use
             <see cref="P:Android.App.Activity.TitleFormatted" /> and
             <see cref="P:Android.Views.View.AccessibilityPaneTitleFormatted" />.</para>
           <para>Use <see cref="P:Android.Views.View.AccessibilityLiveRegion" /> to inform the user of changes to critical
             views within the user interface. These should still be used sparingly as they may generate
             announcements every time a View is updated.</para>
           <para>For notifying users about errors, such as in a login screen with text that displays an
-            "incorrect password" notification, that view should send an AccessibilityEvent of type
-            <see cref="F:Android.Views.Accessibility.ContentChangeTypes.Error" /> and set
-            <see cref="P:Android.Views.Accessibility.AccessibilityNodeInfo.ErrorFormatted" /> instead. Custom widgets should expose
-            error-setting methods that support accessibility automatically. For example, instead of
-            explicitly sending this event when using a TextView, use
-            <see cref="P:Android.Widget.TextView.ErrorFormatted" />.</para>
+            "incorrect password" notification, set
+            <see cref="P:Android.Views.Accessibility.AccessibilityNodeInfo.ErrorFormatted" /> and dispatch a
+            <see cref="F:Android.Views.Accessibility.EventTypes.WindowContentChanged" /> event with a change type of
+            <see cref="F:Android.Views.Accessibility.ContentChangeTypes.Error" />, instead. Some widgets may
+            expose methods that convey error states to accessibility automatically, such as
+            <see cref="P:Android.Widget.TextView.ErrorFormatted" />, which manages these accessibility
+            semantics and event dispatch for callers.</para>
           <para>Use <see cref="P:Android.Views.View.StateDescriptionFormatted" /> to convey state changes to views within the
             user interface. While a live region may send different types of events generated by the view,
             state description will send <see cref="F:Android.Views.Accessibility.EventTypes.WindowContentChanged" /> events of
@@ -2842,18 +2860,18 @@
               <description>Pass the actual value to the equivalent setter in the view.</description>
             </item>
           </list>
-          <para>For example, a text-field view could implement the method this way:</para>
-          <code lang="text/java">&#64;Override
-            public void autofill(AutofillValue value) {
-              if (!value.isText() || !this.isEditable()) {
-                 return;
-              }
-              CharSequence text = value.getTextValue();
-              if (text != null) {
-                this.setText(text);
-              }
-            }
-            </code>
+          <para>For example, a class derived from <see cref="T:Android.Widget.TextView" /> could implement
+            the method this way:</para>
+          <code lang="csharp">public override void Autofill(Android.Views.Autofill.AutofillValue? value)
+{
+    if (value is null || !value.IsText || !Enabled ||
+        EditableText is null || !OnCheckIsTextEditor())
+        return;
+
+    var text = value.TextValueFormatted;
+    if (text is not null)
+        TextFormatted = text;
+}</code>
           <para>If the value is updated asynchronously, the next call to
             <see cref="M:Android.Views.Autofill.AutofillManager.NotifyValueChanged(Android.Views.View)" /> must happen <b>after</b> the value was
             changed to the autofilled value. If not, the view will not be considered autofilled.</para>
@@ -4757,9 +4775,9 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Calling this method is equivalent to calling <c>buildDrawingCache(false)</c>.</summary>
+        <summary>Calling this method is equivalent to calling <c>BuildDrawingCache(false)</c>.</summary>
         <remarks>
-          <para>Calling this method is equivalent to calling <c>buildDrawingCache(false)</c>.</para>
+          <para>Calling this method is equivalent to calling <c>BuildDrawingCache(false)</c>.</para>
           <para>This member is deprecated. The view drawing cache was largely made obsolete with the introduction of
             hardware-accelerated rendering in API 11. With hardware-acceleration, intermediate cache
             layers are largely unnecessary and can easily result in a net loss in performance due to the
@@ -5999,13 +6017,14 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Called by a parent to request that a child update its values for mScrollX
-            and mScrollY if necessary.</summary>
+        <summary>Called by a parent to request that a child update its
+            <see cref="P:Android.Views.View.ScrollX" /> and <see cref="P:Android.Views.View.ScrollY" />
+            values if necessary.</summary>
         <remarks>
-          <para>Called by a parent to request that a child update its values for mScrollX
-            and mScrollY if necessary. This will typically be done if the child is
-            animating a scroll using a <c>android.widget.Scroller Scroller</c>
-            object.</para>
+          <para>Called by a parent to request that a child update its
+            <see cref="P:Android.Views.View.ScrollX" /> and <see cref="P:Android.Views.View.ScrollY" />
+            values if necessary. This will typically be done if the child is
+            animating a scroll using a <see cref="T:Android.Widget.Scroller" /> object.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#computeScroll()" title="Reference documentation">Java documentation for <code>android.view.View.computeScroll()</code>.</a>
@@ -7176,7 +7195,9 @@
             is the <see cref="F:Android.Views.Translation.TranslationDataFormat.Text" />.</param>
         <param name="capability">a <c>TranslationCapability</c> that holds translation capability.
             information, e.g. source spec, target spec.</param>
-        <param name="requests">fill in with <c>ViewTranslationRequest</c>s for translation purpose.</param>
+        <param name="requests">Fill in with <c>ViewTranslationRequest</c>s for translation purpose.
+            To receive additions, pass an <see cref="T:Android.Runtime.JavaList`1" />.
+            Other managed lists are copied to Java and are not updated.</param>
         <summary>Dispatch to collect the <c>ViewTranslationRequest</c>s for translation purpose by traversing
             the hierarchy when the app requests ui translation.</summary>
         <remarks>
@@ -7388,9 +7409,9 @@
       <Docs>
         <param name="x">hotspot x coordinate</param>
         <param name="y">hotspot y coordinate</param>
-        <summary>Dispatches drawableHotspotChanged to all of this View's children.</summary>
+        <summary>Dispatches <see cref="M:Android.Views.View.DrawableHotspotChanged(System.Single,System.Single)" /> to all of this View's children.</summary>
         <remarks>
-          <para>Dispatches drawableHotspotChanged to all of this View's children.</para>
+          <para>Dispatches <see cref="M:Android.Views.View.DrawableHotspotChanged(System.Single,System.Single)" /> to all of this View's children.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#dispatchDrawableHotspotChanged(float,%20float)" title="Reference documentation">Java documentation for <code>android.view.View.dispatchDrawableHotspotChanged(float, float)</code>.</a>
@@ -8132,7 +8153,8 @@
         <remarks>
           <para>Dispatches an <c>AccessibilityEvent</c> to the <c>View</c> to add the text content of the
             view and its children.</para>
-          <para><b>Note:</b> This method should only be used with event.setText().
+          <para><b>Note:</b> This method should only be used with
+            <see cref="P:Android.Views.Accessibility.AccessibilityEvent.Text" />.
             Avoid mutating other event state in this method. In general, put UI metadata in the node for
             services to easily query.</para>
           <list type="bullet">
@@ -8255,9 +8277,9 @@
           <list type="bullet">
             <item>
               <description>Either call
-                  <c>super.dispatchProvideAutofillStructure(structure, flags)</c> or explicitly
-                  set the <c>AutofillId</c> in the structure (for example, by calling
-                  <c>structure.setAutofillId(getAutofillId())</c>).</description>
+                  <c>base.DispatchProvideAutofillStructure(structure, flags)</c> or explicitly
+                  set the <see cref="P:Android.Views.ViewStructure.AutofillId" /> in the structure
+                  (for example, by assigning <c>structure.AutofillId = AutofillId</c>).</description>
             </item>
             <item>
               <description>Decide how to handle the <see cref="F:Android.Views.AutofillFlags.IncludeNotImportantViews" /> flag - when
@@ -8494,9 +8516,9 @@
       </Parameters>
       <Docs>
         <param name="activated">The new activated state</param>
-        <summary>Dispatch setActivated to all of this View's children.</summary>
+        <summary>Dispatch the <see cref="P:Android.Views.View.Activated" /> state to all of this View's children.</summary>
         <remarks>
-          <para>Dispatch setActivated to all of this View's children.</para>
+          <para>Dispatch the <see cref="P:Android.Views.View.Activated" /> state to all of this View's children.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#dispatchSetActivated(boolean)" title="Reference documentation">Java documentation for <code>android.view.View.dispatchSetActivated(boolean)</code>.</a>
@@ -8536,9 +8558,9 @@
       </Parameters>
       <Docs>
         <param name="pressed">The new pressed state</param>
-        <summary>Dispatch setPressed to all of this View's children.</summary>
+        <summary>Dispatch the <see cref="P:Android.Views.View.Pressed" /> state to all of this View's children.</summary>
         <remarks>
-          <para>Dispatch setPressed to all of this View's children.</para>
+          <para>Dispatch the <see cref="P:Android.Views.View.Pressed" /> state to all of this View's children.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#dispatchSetPressed(boolean)" title="Reference documentation">Java documentation for <code>android.view.View.dispatchSetPressed(boolean)</code>.</a>
@@ -8578,9 +8600,9 @@
       </Parameters>
       <Docs>
         <param name="selected">The new selected state</param>
-        <summary>Dispatch setSelected to all of this View's children.</summary>
+        <summary>Dispatch <see cref="P:Android.Views.View.Selected" /> to all of this View's children.</summary>
         <remarks>
-          <para>Dispatch setSelected to all of this View's children.</para>
+          <para>Dispatch <see cref="P:Android.Views.View.Selected" /> to all of this View's children.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#dispatchSetSelected(boolean)" title="Reference documentation">Java documentation for <code>android.view.View.dispatchSetSelected(boolean)</code>.</a>
@@ -8723,8 +8745,9 @@
       </Parameters>
       <Docs>
         <param name="visibility">The System.Int32 value used for visibility.</param>
-        <summary>Notifies this view that the system UI visibility has changed.</summary>
+        <summary>Dispatch callbacks to <see cref="M:Android.Views.View.SetOnSystemUiVisibilityChangeListener(Android.Views.View.IOnSystemUiVisibilityChangeListener)" /> down the view hierarchy.</summary>
         <remarks>
+          <para>This managed overload is obsolete. Use the overload that accepts <see cref="T:Android.Views.SystemUiFlags" />.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -11098,10 +11121,8 @@
           <para>Finds the first descendant view with the given ID, the view itself if
             the ID matches <see cref="P:Android.Views.View.Id" />, or <c>null</c> if the ID is invalid
             (&lt; 0) or there is no matching view in the hierarchy.</para>
-          <para><b>Note:</b> In most cases -- depending on compiler support --
-            the resulting view is automatically cast to the target class type. If
-            the target class type is unconstrained, an explicit cast may be
-            necessary.</para>
+          <para>In C#, cast the returned <see cref="T:Android.Views.View" /> to the target type, or use
+            <see cref="M:Android.Views.View.FindViewById``1(System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#findViewById(int)" title="Reference documentation">Java documentation for <code>android.view.View.findViewById(int)</code>.</a>
@@ -11163,7 +11184,7 @@
         <summary>Finds the view with the specified ID as the requested type.</summary>
         <returns>The returned view as <typeparamref name="T" />, or <c>null</c> if <paramref name="id" /> is <see cref="F:Android.Views.View.NoId" /> or the search returns no view.</returns>
         <remarks>
-          <para>This managed convenience overload performs the same search as the non-generic overload. It returns <c>null</c> if <paramref name="id" /> is <see cref="F:Android.Views.View.NoId" /> or the search returns no view. On Android 5.0 through 7.1 (API 21 through 25), the search also returns <c>null</c> for any other negative ID. It throws <see cref="T:System.InvalidCastException" /> when the returned view cannot be cast to <typeparamref name="T" />.</para>
+          <para>This managed convenience overload performs the same search as the non-generic overload. It returns <c>null</c> if <paramref name="id" /> is <see cref="F:Android.Views.View.NoId" /> or the search returns no view. It throws <see cref="T:System.InvalidCastException" /> when the returned view cannot be cast to <typeparamref name="T" />.</para>
         </remarks>
       </Docs>
     </Member>
@@ -11248,7 +11269,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="outViews">The output list of matching Views.</param>
+        <param name="outViews">The output list of matching Views. To receive additions, pass an <see cref="T:Android.Runtime.JavaList`1" /> created with its default constructor. Other managed lists are copied to Java and are not updated.</param>
         <param name="searched">The text to match against.</param>
         <param name="flags">The Android.Views.FindViewsWith value used for flags.</param>
         <summary>Finds the Views that contain given text.</summary>
@@ -11305,7 +11326,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="outViews">The output list of matching Views.</param>
+        <param name="outViews">The output list of matching Views. To receive additions, pass an <see cref="T:Android.Runtime.JavaList`1" /> created with its default constructor. Other managed lists are copied to Java and are not updated.</param>
         <param name="searched">The text to match against.</param>
         <param name="flags">The Android.Views.FindViewsWith value used for flags.</param>
         <summary>Finds the Views that contain given text.</summary>
@@ -12121,8 +12142,8 @@
         <summary>Forces this view to be laid out during the next layout pass.</summary>
         <remarks>
           <para>Forces this view to be laid out during the next layout pass.
-            This method does not call <see cref="M:Android.Views.View.RequestLayout" /> or forceLayout()
-            on the parent.</para>
+            This method does not call <see cref="M:Android.Views.View.RequestLayout" /> or
+            <see cref="M:Android.Views.View.ForceLayout" /> on the parent.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#forceLayout()" title="Reference documentation">Java documentation for <code>android.view.View.forceLayout()</code>.</a>
@@ -16548,6 +16569,7 @@
         <summary>Checks whether the view has the FITS_SYSTEM_WINDOWS flag set.</summary>
         <returns><c>true</c> if the flag is set; otherwise, <c>false</c>.</returns>
         <remarks>
+          <para>This method is obsolete and unsupported on Android 16 and later.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#fitsSystemWindows()" title="Reference documentation">Java documentation for <code>android.view.View.fitsSystemWindows()</code>.</a>
@@ -21374,24 +21396,27 @@
           <para>Generic motion events with source class <see cref="F:Android.Views.InputSourceType.ClassPointer" />
             are delivered to the view under the pointer.  All other generic motion events are
             delivered to the focused view.</para>
-          <code lang="text/java">public boolean onGenericMotionEvent(MotionEvent event) {
-                if (event.isFromSource(InputDevice.SOURCE_CLASS_JOYSTICK)) {
-                    if (event.getAction() == MotionEvent.ACTION_MOVE) {
+          <code lang="text/csharp">public override bool OnGenericMotionEvent(MotionEvent? e)
+            {
+                if (e is null)
+                    return false;
+                if (e.IsFromSource(InputSourceType.ClassJoystick)) {
+                    if (e.Action == MotionEventActions.Move) {
                         // process the joystick movement...
                         return true;
                     }
                 }
-                if (event.isFromSource(InputDevice.SOURCE_CLASS_POINTER)) {
-                    switch (event.getAction()) {
-                        case MotionEvent.ACTION_HOVER_MOVE:
+                if (e.IsFromSource(InputSourceType.ClassPointer)) {
+                    switch (e.Action) {
+                        case MotionEventActions.HoverMove:
                             // process the hover movement...
                             return true;
-                        case MotionEvent.ACTION_SCROLL:
+                        case MotionEventActions.Scroll:
                             // process the scroll wheel movement...
                             return true;
                     }
                 }
-                return super.onGenericMotionEvent(event);
+                return base.OnGenericMotionEvent(e);
             }</code>
           <para>
             <format type="text/html">
@@ -21555,9 +21580,12 @@
             the event.</para>
           <para>Example: Setting the password property of an event in addition
                      to properties set by the super implementation:</para>
-          <code lang="text/java">public void onInitializeAccessibilityEvent(AccessibilityEvent event) {
-                super.onInitializeAccessibilityEvent(event);
-                event.setPassword(true);
+          <code lang="text/csharp">public override void OnInitializeAccessibilityEvent(AccessibilityEvent? e)
+            {
+                if (e is null)
+                    return;
+                base.OnInitializeAccessibilityEvent(e);
+                e.Password = true;
             }</code>
           <para>If an <c>AccessibilityDelegate</c> has been specified via calling
             <see cref="M:Android.Views.View.SetAccessibilityDelegate(Android.Views.View.AccessibilityDelegate)" /> its
@@ -22294,12 +22322,22 @@
             metadata in the node for services to easily query, than in transient events.</para>
           <para>Example: Adding formatted date string to an accessibility event in addition
                      to the text added by the super implementation:</para>
-          <code lang="text/java">public void onPopulateAccessibilityEvent(AccessibilityEvent event) {
-                super.onPopulateAccessibilityEvent(event);
-                final int flags = DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_WEEKDAY;
-                String selectedDateUtterance = DateUtils.formatDateTime(mContext,
-                    mCurrentDate.getTimeInMillis(), flags);
-                event.getText().add(selectedDateUtterance);
+          <code lang="text/csharp">public override void OnPopulateAccessibilityEvent(Android.Views.Accessibility.AccessibilityEvent? e)
+            {
+                if (e is null)
+                    return;
+
+                base.OnPopulateAccessibilityEvent(e);
+                var currentDate = DateTimeOffset.UtcNow;
+                var flags = Android.Text.Format.FormatStyleFlags.ShowDate
+                    | Android.Text.Format.FormatStyleFlags.ShowWeekday;
+                var selectedDateUtterance = Android.Text.Format.DateUtils.FormatDateTime(
+                    Context,
+                    currentDate.ToUnixTimeMilliseconds(),
+                    flags);
+                var eventText = e.Text;
+                if (selectedDateUtterance is not null &amp;&amp; eventText is not null)
+                    eventText.Add(new Java.Lang.String(selectedDateUtterance));
             }</code>
           <para>If an <c>AccessibilityDelegate</c> has been specified via calling
             <see cref="M:Android.Views.View.SetAccessibilityDelegate(Android.Views.View.AccessibilityDelegate)" /> its
@@ -22754,10 +22792,10 @@
         <param name="structure">Fill in with structured view data.  The default implementation
             fills in all data that can be inferred from the view itself.</param>
         <summary>Called when assist structure is being retrieved from a view as part of
-            <c>android.app.Activity#onProvideAssistData Activity.onProvideAssistData</c>.</summary>
+            <see cref="M:Android.App.Activity.OnProvideAssistData(Android.OS.Bundle)" />.</summary>
         <remarks>
           <para>Called when assist structure is being retrieved from a view as part of
-            <c>android.app.Activity#onProvideAssistData Activity.onProvideAssistData</c>.</para>
+            <see cref="M:Android.App.Activity.OnProvideAssistData(Android.OS.Bundle)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#onProvideStructure(android.view.ViewStructure)" title="Reference documentation">Java documentation for <code>android.view.View.onProvideStructure(android.view.ViewStructure)</code>.</a>
@@ -22800,11 +22838,11 @@
       <Docs>
         <param name="structure">The Android.Views.ViewStructure value used for structure.</param>
         <summary>Called when assist structure is being retrieved from a view as part of
-            <c>android.app.Activity#onProvideAssistData Activity.onProvideAssistData</c> to
+            <see cref="M:Android.App.Activity.OnProvideAssistData(Android.OS.Bundle)" /> to
             generate additional virtual structure under this view.</summary>
         <remarks>
           <para>Called when assist structure is being retrieved from a view as part of
-            <c>android.app.Activity#onProvideAssistData Activity.onProvideAssistData</c> to
+            <see cref="M:Android.App.Activity.OnProvideAssistData(Android.OS.Bundle)" /> to
             generate additional virtual structure under this view.  The default implementation
             uses <see cref="P:Android.Views.View.AccessibilityNodeProvider" /> to try to generate this from the
             view's virtual accessibility nodes, if any.  You can override this for a more
@@ -22867,7 +22905,9 @@
           <para>Implements the default behavior for receiving content for this type of view. The default
             view implementation is a no-op (returns the passed-in content without acting on it).</para>
           <para>Widgets should override this method to define their default behavior for receiving
-            content. Apps should <c>#setOnReceiveContentListener set a listener</c> to provide
+            content. Apps should use
+            <see cref="M:Android.Views.View.SetOnReceiveContentListener(System.String[],Android.Views.IOnReceiveContentListener)" />
+            to set a listener to provide
             app-specific handling for receiving content.</para>
           <para>See <see cref="M:Android.Views.View.SetOnReceiveContentListener(System.String[],Android.Views.IOnReceiveContentListener)" /> and <see cref="M:Android.Views.View.PerformReceiveContent(Android.Views.ContentInfo)" /> for more info.</para>
           <para>
@@ -22925,22 +22965,34 @@
             customize the icon for the given pointer.
             
             For example, the pointer icon for a stylus pointer can be resolved in the following way:
-            <c>&lt;pre&gt;
-            &#64;Override
-            public PointerIcon onResolvePointerIcon(MotionEvent event, int pointerIndex) {
-                final int toolType = event.getToolType(pointerIndex);
-                if (!event.isFromSource(InputDevice.SOURCE_MOUSE)
-                        &amp;&amp; event.isFromSource(InputDevice.SOURCE_STYLUS)
-                        &amp;&amp; (toolType == MotionEvent.TOOL_TYPE_STYLUS
-                                || toolType == MotionEvent.TOOL_TYPE_ERASER)) {
-                    // Show this pointer icon only if this pointer is a stylus.
-                    return PointerIcon.getSystemIcon(mContext, PointerIcon.TYPE_WAIT);
-                }
-                // Use the default logic for determining the pointer icon for other non-stylus pointers,
-                // like for the mouse cursor.
-                return super.onResolvePointerIcon(event, pointerIndex);
-            }
-            &lt;/pre&gt;</c></para>
+          </para>
+          <code lang="text/csharp">
+              public override Android.Views.PointerIcon? OnResolvePointerIcon(
+                  Android.Views.MotionEvent? e,
+                  int pointerIndex)
+              {
+                  if (e is null)
+                      return null;
+
+                  var toolType = e.GetToolType(pointerIndex);
+                  if (!e.IsFromSource(Android.Views.InputSourceType.Mouse)
+                      &amp;&amp; e.IsFromSource(Android.Views.InputSourceType.Stylus)
+                      &amp;&amp; (toolType == Android.Views.MotionEventToolType.Stylus
+                          || toolType == Android.Views.MotionEventToolType.Eraser))
+                  {
+                      // Show this pointer icon only if this pointer is a stylus.
+                      var context = Context;
+                      if (context is null)
+                          return null;
+                      return Android.Views.PointerIcon.GetSystemIcon(
+                          context,
+                          Android.Views.PointerIconType.Wait);
+                  }
+                  // Use the default logic for determining the pointer icon for other non-stylus pointers,
+                  // like for the mouse cursor.
+                  return base.OnResolvePointerIcon(e, pointerIndex);
+              }
+          </code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#onResolvePointerIcon(android.view.MotionEvent,%20int)" title="Reference documentation">Java documentation for <code>android.view.View.onResolvePointerIcon(android.view.MotionEvent, int)</code>.</a>
@@ -23203,6 +23255,7 @@
           <para>Called when scroll capture is requested, to search for appropriate content to scroll. If
             applicable, this view adds itself to the provided list for consideration, subject to the
             flags set by <see cref="P:Android.Views.View.ScrollCaptureHint" />.</para>
+          <exception cref="T:Java.Lang.IllegalStateException">If this view is not attached to a window.</exception>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#onScrollCaptureSearch(android.graphics.Rect,%20android.graphics.Point,%20java.util.function.Consumer%3Candroid.view.ScrollCaptureTarget%3E)" title="Reference documentation">Java documentation for <code>android.view.View.onScrollCaptureSearch(android.graphics.Rect, android.graphics.Point, java.util.function.Consumer&lt;android.view.ScrollCaptureTarget&gt;)</code>.</a>
@@ -23428,10 +23481,14 @@
       </Parameters>
       <Docs>
         <param name="e">The motion event.</param>
-        <summary>Implement this method to handle touch screen motion events.</summary>
+        <summary>Implement this method to handle pointer events.</summary>
         <returns>True if the event was handled, false otherwise.</returns>
         <remarks>
-          <para>Implement this method to handle touch screen motion events.</para>
+          <para>Implement this method to handle pointer events. This method is called to handle motion
+            events where pointers are down on the view. For example, this could include touchscreen
+            touches, stylus touches, or click-and-drag events from a mouse. However, it is not called
+            for motion events that do not involve pointers being down, such as hover events or mouse
+            scroll wheel movements.</para>
           <para>If this method is used to detect click actions, it is recommended that
             the actions be performed by implementing and calling
             <see cref="M:Android.Views.View.PerformClick" />. This will ensure consistent system behavior,
@@ -23596,9 +23653,10 @@
         <Parameter Name="response" Type="Android.Util.LongSparseArray" />
       </Parameters>
       <Docs>
-        <param name="response">a <c>ViewTranslationResponse</c> SparseArray for the request that send by
+        <param name="response">The <see cref="T:Android.Util.LongSparseArray" /> containing the translated
+            <see cref="T:Android.Views.Translation.ViewTranslationResponse" /> values for the request sent by
             <see cref="M:Android.Views.View.OnCreateVirtualViewTranslationRequests(System.Int64[],System.Int32[],Java.Util.Functions.IConsumer)" /> that contains the translated information
-            which can be shown in the view. The key of SparseArray is the virtual child ids.</param>
+            which can be shown in the view. Its keys are the virtual child IDs.</param>
         <summary>Called when the content from <see cref="M:Android.Views.View.OnCreateVirtualViewTranslationRequests(System.Int64[],System.Int32[],Java.Util.Functions.IConsumer)" /> had been
             translated by the TranslationService.</summary>
         <remarks>
@@ -25012,7 +25070,7 @@
       <Docs>
         <param name="request">the HapticFeedbackRequest encapsulating the request for haptic. This value cannot be null.</param>
         <summary>Provides haptic feedback using a <see cref="T:Android.OS.Vibrators.HapticFeedbackRequest" />.</summary>
-        <returns>true if the haptic feedback request was sent to the system; otherwise, false, for example if the vibration usage is invalid or feedback is suppressed. A return value of true does not guarantee that vibration occurs.</returns>
+        <returns>false if <see cref="P:Android.Views.View.HapticFeedbackEnabled" /> is false, this view is not attached to a visible window, or the vibration usage is invalid (neither <see cref="F:Android.OS.VibrationAttributesUsageClass.Feedback" /> nor <see cref="F:Android.OS.VibrationAttributesUsageType.Unknown" />); otherwise, true, indicating that the haptic feedback request was sent to the system. true may be returned even if no vibration occurs because the service determines that the device state does not allow it, for example, because the user disabled vibrations for this usage.</returns>
         <remarks>
           <para>Like <see cref="M:Android.Views.View.PerformHapticFeedback(Android.Views.FeedbackConstants,Android.Views.FeedbackFlags)" />, but takes a <see cref="T:Android.OS.Vibrators.HapticFeedbackRequest" />.</para>
           <para>Using a HapticFeedbackRequest allows you to make more elaborate haptic feedback requests, including setting the usage type for the requested feedback.</para>
@@ -25210,9 +25268,9 @@
         <Parameter Name="y" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="x">x coordinate of the anchoring touch event, or <c>Float#NaN</c>
+        <param name="x">x coordinate of the anchoring touch event, or <see cref="F:System.Single.NaN" />
                      to disable anchoring</param>
-        <param name="y">y coordinate of the anchoring touch event, or <c>Float#NaN</c>
+        <param name="y">y coordinate of the anchoring touch event, or <see cref="F:System.Single.NaN" />
                      to disable anchoring</param>
         <summary>Calls this view's OnLongClickListener, if it is defined.</summary>
         <returns>
@@ -25278,7 +25336,7 @@
             of the passed-in content).</returns>
         <remarks>
           <para>Receives the given content. If no listener is set, invokes <see cref="M:Android.Views.View.OnReceiveContent(Android.Views.ContentInfo)" />. If a
-            listener is <c>#setOnReceiveContentListener set</c>, invokes the listener instead; if the
+            listener is set using <see cref="M:Android.Views.View.SetOnReceiveContentListener(System.String[],Android.Views.IOnReceiveContentListener)" />, invokes the listener instead; if the
             listener returns a non-null result, invokes <see cref="M:Android.Views.View.OnReceiveContent(Android.Views.ContentInfo)" /> to handle it.</para>
           <para>
             <format type="text/html">
@@ -25442,7 +25500,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="soundConstant">One of the constants defined in <c>SoundEffectConstants</c>.</param>
+        <param name="soundConstant">One of the constants defined in <see cref="T:Android.Views.SoundEffectConstants" />.</param>
         <summary>Play a sound effect for this view.</summary>
         <remarks>
           <para>Play a sound effect for this view.</para>
@@ -25673,14 +25731,14 @@
         <Parameter Name="action" Type="Java.Lang.IRunnable" />
       </Parameters>
       <Docs>
-        <param name="action">The Runnable that will be executed.</param>
-        <summary>Causes the Runnable to be added to the message queue.</summary>
-        <returns>Returns true if the Runnable was successfully placed in to the
+        <param name="action">The <see cref="T:Java.Lang.IRunnable" /> that will be executed.</param>
+        <summary>Causes the <see cref="T:Java.Lang.IRunnable" /> to be added to the message queue.</summary>
+        <returns>Returns true if the <see cref="T:Java.Lang.IRunnable" /> was successfully placed in to the
                     message queue.  Returns false on failure, usually because the
                     looper processing the message queue is exiting.</returns>
         <remarks>
-          <para>Causes the Runnable to be added to the message queue.
-            The runnable will be run on the user interface thread.</para>
+          <para>Causes the <see cref="T:Java.Lang.IRunnable" /> to be added to the message queue.
+            It will be run on the user interface thread.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#post(java.lang.Runnable)" title="Reference documentation">Java documentation for <code>android.view.View.post(java.lang.Runnable)</code>.</a>
@@ -25721,9 +25779,10 @@
       </Parameters>
       <Docs>
         <param name="action">The action that will be executed.</param>
-        <summary>Posts an action to run on this view UI thread.</summary>
-        <returns><c>true</c> if the view accepted the action. If the view is attached to a window, this means that the action was placed in the message queue. If the view is not attached, the action is kept in a pending queue and is placed in the message queue when the view is attached. <c>false</c> on failure, usually because the looper processing the message queue is exiting. A result of <c>true</c> does not mean that the action will run.</returns>
+        <summary>Causes the <see cref="T:System.Action" /> to be added to the message queue.</summary>
+        <returns><c>true</c> if the action was successfully placed in the message queue. <c>false</c> on failure, usually because the looper processing the message queue is exiting.</returns>
         <remarks>
+          <para>Causes the <see cref="T:System.Action" /> to be added to the message queue. It will be run on the user interface thread.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -25752,21 +25811,21 @@
         <Parameter Name="delayMillis" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="action">The Runnable that will be executed.</param>
-        <param name="delayMillis">The delay (in milliseconds) until the Runnable
+        <param name="action">The <see cref="T:Java.Lang.IRunnable" /> that will be executed.</param>
+        <param name="delayMillis">The delay (in milliseconds) until the <see cref="T:Java.Lang.IRunnable" />
                    will be executed.</param>
-        <summary>Causes the Runnable to be added to the message queue, to be run
+        <summary>Causes the <see cref="T:Java.Lang.IRunnable" /> to be added to the message queue, to be run
             after the specified amount of time elapses.</summary>
-        <returns>true if the Runnable was successfully placed in to the
+        <returns>true if the <see cref="T:Java.Lang.IRunnable" /> was successfully placed in to the
                     message queue.  Returns false on failure, usually because the
                     looper processing the message queue is exiting.  Note that a
-                    result of true does not mean the Runnable will be processed --
+                    result of true does not mean the <see cref="T:Java.Lang.IRunnable" /> will be processed --
                     if the looper is quit before the delivery time of the message
                     occurs then the message will be dropped.</returns>
         <remarks>
-          <para>Causes the Runnable to be added to the message queue, to be run
+          <para>Causes the <see cref="T:Java.Lang.IRunnable" /> to be added to the message queue, to be run
             after the specified amount of time elapses.
-            The runnable will be run on the user interface thread.</para>
+            It will be run on the user interface thread.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#postDelayed(java.lang.Runnable,%20long)" title="Reference documentation">Java documentation for <code>android.view.View.postDelayed(java.lang.Runnable, long)</code>.</a>
@@ -25809,9 +25868,10 @@
       <Docs>
         <param name="action">The action that will be executed.</param>
         <param name="delayMillis">The delay (in milliseconds) until the action will be executed.</param>
-        <summary>Posts an action to run on this view UI thread after a delay.</summary>
-        <returns><c>true</c> if the view accepted the action. If the view is attached to a window, this means that the action was placed in the message queue. If the view is not attached, the action is kept in a pending queue and is placed in the message queue when the view is attached. <c>false</c> on failure, usually because the looper processing the message queue is exiting. A result of <c>true</c> does not mean that the action will run: if the looper is quit before the delivery time of the message, the message is dropped.</returns>
+        <summary>Causes the <see cref="T:System.Action" /> to be added to the message queue, to be run after the specified amount of time elapses.</summary>
+        <returns><c>true</c> if the action was successfully placed in the message queue. <c>false</c> on failure, usually because the looper processing the message queue is exiting. A result of <c>true</c> does not mean the action will be processed: if the looper is quit before the delivery time of the message, the message will be dropped.</returns>
         <remarks>
+          <para>Causes the <see cref="T:System.Action" /> to be added to the message queue, to be run after the specified amount of time elapses. It will be run on the user interface thread.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -26137,11 +26197,11 @@
         <Parameter Name="action" Type="Java.Lang.IRunnable" />
       </Parameters>
       <Docs>
-        <param name="action">The Runnable that will be executed.</param>
-        <summary>Causes the Runnable to execute on the next animation time step.</summary>
+        <param name="action">The <see cref="T:Java.Lang.IRunnable" /> that will be executed.</param>
+        <summary>Causes the <see cref="T:Java.Lang.IRunnable" /> to execute on the next animation time step.</summary>
         <remarks>
-          <para>Causes the Runnable to execute on the next animation time step.
-            The runnable will be run on the user interface thread.</para>
+          <para>Causes the <see cref="T:Java.Lang.IRunnable" /> to execute on the next animation time step.
+            It will be run on the user interface thread.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#postOnAnimation(java.lang.Runnable)" title="Reference documentation">Java documentation for <code>android.view.View.postOnAnimation(java.lang.Runnable)</code>.</a>
@@ -26182,15 +26242,15 @@
         <Parameter Name="delayMillis" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="action">The Runnable that will be executed.</param>
-        <param name="delayMillis">The delay (in milliseconds) until the Runnable
+        <param name="action">The <see cref="T:Java.Lang.IRunnable" /> that will be executed.</param>
+        <param name="delayMillis">The delay (in milliseconds) until the <see cref="T:Java.Lang.IRunnable" />
                    will be executed.</param>
-        <summary>Causes the Runnable to execute on the next animation time step,
+        <summary>Causes the <see cref="T:Java.Lang.IRunnable" /> to execute on the next animation time step,
             after the specified amount of time elapses.</summary>
         <remarks>
-          <para>Causes the Runnable to execute on the next animation time step,
+          <para>Causes the <see cref="T:Java.Lang.IRunnable" /> to execute on the next animation time step,
             after the specified amount of time elapses.
-            The runnable will be run on the user interface thread.</para>
+            It will be run on the user interface thread.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#postOnAnimationDelayed(java.lang.Runnable,%20long)" title="Reference documentation">Java documentation for <code>android.view.View.postOnAnimationDelayed(java.lang.Runnable, long)</code>.</a>
@@ -27245,8 +27305,8 @@
         <summary>Call this to force a view to update its drawable state.</summary>
         <remarks>
           <para>Call this to force a view to update its drawable state. This will cause
-            drawableStateChanged to be called on this view. Views that are interested
-            in the new state should call getDrawableState.</para>
+            <see cref="M:Android.Views.View.DrawableStateChanged" /> to be called on this view. Views that are interested
+            in the new state should call <see cref="M:Android.Views.View.GetDrawableState" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#refreshDrawableState()" title="Reference documentation">Java documentation for <code>android.view.View.refreshDrawableState()</code>.</a>
@@ -27294,12 +27354,12 @@
         <Parameter Name="listener" Type="Android.Views.View+ICalledFromWrongThreadListener" />
       </Parameters>
       <Docs>
-        <param name="listener">The listener to register. This value cannot be null.</param>
+        <param name="listener">The <see cref="T:Android.Views.View.ICalledFromWrongThreadListener" /> to register. This value cannot be null.</param>
         <summary>Registers a listener that is notified when a View API is called from the wrong thread.</summary>
         <remarks>
           <para>Registers a listener that is notified when a View API is called from the wrong thread.</para>
           <para>Most View APIs should only be called on the UI thread, and will throw a CalledFromWrongThreadException if they are called from the wrong thread. View APIs that throw CalledFromWrongThreadException will not notify registered listeners.</para>
-          <para>For certain APIs, if they are called on the wrong thread then an exception may not be thrown, subject to App Compatibility settings. Instead, applications may be notified when a call to such an API is made from the wrong thread by registering a CalledFromWrongThreadListener using this method.</para>
+          <para>For certain APIs, if they are called on the wrong thread then an exception may not be thrown, subject to App Compatibility settings. Instead, applications may be notified when a call to such an API is made from the wrong thread by registering a <see cref="T:Android.Views.View.ICalledFromWrongThreadListener" /> using this method.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/view/View#registerCalledFromWrongThreadListener(android.view.View.CalledFromWrongThreadListener)" title="Reference documentation">Android reference for <code>android.view.View.registerCalledFromWrongThreadListener</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -27370,14 +27430,14 @@
         <Parameter Name="action" Type="Java.Lang.IRunnable" />
       </Parameters>
       <Docs>
-        <param name="action">The Runnable to remove from the message handling queue</param>
-        <summary>Removes the specified Runnable from the message queue.</summary>
-        <returns>true if this view could ask the Handler to remove the Runnable,
-                    false otherwise. When the returned value is true, the Runnable
+        <param name="action">The <see cref="T:Java.Lang.IRunnable" /> to remove from the message handling queue</param>
+        <summary>Removes the specified <see cref="T:Java.Lang.IRunnable" /> from the message queue.</summary>
+        <returns>true if this view could ask the Handler to remove the <see cref="T:Java.Lang.IRunnable" />,
+                    false otherwise. When the returned value is true, the <see cref="T:Java.Lang.IRunnable" />
                     may or may not have been actually removed from the message queue
-                    (for instance, if the Runnable was not in the queue already.)</returns>
+                    (for instance, if the <see cref="T:Java.Lang.IRunnable" /> was not in the queue already.)</returns>
         <remarks>
-          <para>Removes the specified Runnable from the message queue.</para>
+          <para>Removes the specified <see cref="T:Java.Lang.IRunnable" /> from the message queue.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#removeCallbacks(java.lang.Runnable)" title="Reference documentation">Java documentation for <code>android.view.View.removeCallbacks(java.lang.Runnable)</code>.</a>
@@ -27419,7 +27479,7 @@
         <Parameter Name="action" Type="System.Action" />
       </Parameters>
       <Docs>
-        <param name="action">The action to remove from the message handling queue</param>
+        <param name="action">The <see cref="T:System.Action" /> to remove from the message handling queue.</param>
         <summary>Attempts to remove a pending execution of the specified action that was posted with <see cref="M:Android.Views.View.Post(System.Action)" /> or <see cref="M:Android.Views.View.PostDelayed(System.Action,System.Int64)" />.</summary>
         <returns><c>false</c> if no managed wrapper is currently registered for this <paramref name="action" /> delegate instance; nothing is removed in that case, even if a post of the action is still pending. Otherwise, the result of passing the registered wrapper to <see cref="M:Android.Views.View.RemoveCallbacks(Java.Lang.IRunnable)" />. A result of <c>true</c> does not mean that a pending callback was removed. Only the most recently registered wrapper is tracked for a delegate instance, including wrappers registered by other views or for drawable scheduling. When a wrapper executes normally, it clears the registration even if a newer wrapper replaced it. Pending callbacks can therefore become unavailable to this overload. To cancel repeated work reliably, post one <see cref="T:Java.Lang.IRunnable" /> instance (for example, a <see cref="T:Java.Lang.Runnable" />) and pass that same instance to <see cref="M:Android.Views.View.RemoveCallbacks(Java.Lang.IRunnable)" />, or check a cancellation flag inside the action.</returns>
         <remarks>
@@ -27450,9 +27510,10 @@
         <Parameter Name="listener" Type="Android.Views.View+IOnAttachStateChangeListener" />
       </Parameters>
       <Docs>
-        <param name="listener">Listener to remove</param>
+        <param name="listener">The <see cref="T:Android.Views.View.IOnAttachStateChangeListener" /> to remove.</param>
         <summary>Remove a listener for attach state changes.</summary>
         <remarks>
+          <para>The listener will receive no further notification of window attach/detach events.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#removeOnAttachStateChangeListener(android.view.View.OnAttachStateChangeListener)" title="Reference documentation">Java documentation for <code>android.view.View.removeOnAttachStateChangeListener(android.view.View.OnAttachStateChangeListener)</code>.</a>
@@ -27491,7 +27552,7 @@
         <Parameter Name="listener" Type="Android.Views.View+IOnLayoutChangeListener" />
       </Parameters>
       <Docs>
-        <param name="listener">The listener for layout bounds change.</param>
+        <param name="listener">The <see cref="T:Android.Views.View.IOnLayoutChangeListener" /> for layout bounds change.</param>
         <summary>Remove a listener for layout changes.</summary>
         <remarks>
           <para>
@@ -27535,9 +27596,10 @@
         <Parameter Name="listener" Type="Android.Views.View+IOnUnhandledKeyEventListener" />
       </Parameters>
       <Docs>
-        <param name="listener">a receiver of unhandled <c>KeyEvent</c>s.</param>
-        <summary>Removes a listener which will receive unhandled <c>KeyEvent</c>s.</summary>
+        <param name="listener">A <see cref="T:Android.Views.View.IOnUnhandledKeyEventListener" /> that receives unhandled <see cref="T:Android.Views.KeyEvent" />s.</param>
+        <summary>Removes a <see cref="T:Android.Views.View.IOnUnhandledKeyEventListener" /> which will receive unhandled <see cref="T:Android.Views.KeyEvent" />s.</summary>
         <remarks>
+          <para>This must be called on the UI thread.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#removeOnUnhandledKeyEventListener(android.view.View.OnUnhandledKeyEventListener)" title="Reference documentation">Java documentation for <code>android.view.View.removeOnUnhandledKeyEventListener(android.view.View.OnUnhandledKeyEventListener)</code>.</a>
@@ -27912,9 +27974,9 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Ask that a new dispatch of <c>#fitSystemWindows(Rect)</c> be performed.</summary>
+        <summary>Ask that a new dispatch of <see cref="M:Android.Views.View.FitSystemWindows(Android.Graphics.Rect)" /> be performed.</summary>
         <remarks>
-          <para>Ask that a new dispatch of <c>#fitSystemWindows(Rect)</c> be performed.</para>
+          <para>Ask that a new dispatch of <see cref="M:Android.Views.View.FitSystemWindows(Android.Graphics.Rect)" /> be performed.</para>
           <para>This member is deprecated. Use <see cref="M:Android.Views.View.RequestApplyInsets" /> for newer platform versions.</para>
           <para>
             <format type="text/html">
@@ -28012,7 +28074,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="direction">One of FOCUS_UP, FOCUS_DOWN, FOCUS_LEFT, and FOCUS_RIGHT</param>
+        <param name="direction">One of <see cref="F:Android.Views.FocusSearchDirection.Up" />, <see cref="F:Android.Views.FocusSearchDirection.Down" />, <see cref="F:Android.Views.FocusSearchDirection.Left" />, and <see cref="F:Android.Views.FocusSearchDirection.Right" />.</param>
         <summary>Call this to try to give focus to a specific view or to one of its
             descendants and give it a hint about what direction focus is heading.</summary>
         <returns>Whether this view or one of its descendants actually took focus.</returns>
@@ -28074,7 +28136,7 @@
         <Parameter Name="previouslyFocusedRect" Type="Android.Graphics.Rect" />
       </Parameters>
       <Docs>
-        <param name="direction">One of FOCUS_UP, FOCUS_DOWN, FOCUS_LEFT, and FOCUS_RIGHT</param>
+        <param name="direction">One of <see cref="F:Android.Views.FocusSearchDirection.Up" />, <see cref="F:Android.Views.FocusSearchDirection.Down" />, <see cref="F:Android.Views.FocusSearchDirection.Left" />, and <see cref="F:Android.Views.FocusSearchDirection.Right" />.</param>
         <param name="previouslyFocusedRect">The rectangle (in this View's coordinate system)
                    to give a finer grained hint about where focus is coming from.  May be null
                    if there is no hint.</param>
@@ -28231,41 +28293,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Requests pointer capture mode.</summary>
+        <summary>Requests pointer capture in relative or absolute mode.</summary>
         <remarks>
-          <para>Requests pointer capture mode.</para>
-          <para>When the window has pointer capture, the mouse pointer icon will disappear and will not
-            change its position. Enabling pointer capture will change the behavior of input devices in
-            the following ways:</para>
-          <list type="bullet">
-            <item>
-              <description>Events from a mouse will be delivered with the source
-                <see cref="F:Android.Views.InputSourceType.MouseRelative" />, and relative position changes will be
-                available through <c>MotionEvent#getX</c> and <c>MotionEvent#getY</c>.</description>
-            </item>
-            <item>
-              <description>Events from a touchpad or trackpad will be delivered with the source
-                <see cref="F:Android.Views.InputSourceType.Touchpad" />, where the absolute position of each of the pointers
-                on the touchpad will be available through <see cref="M:Android.Views.MotionEvent.GetX(System.Int32)" /> and
-                <see cref="M:Android.Views.MotionEvent.GetY(System.Int32)" />, and their relative movements are stored in
-                <see cref="F:Android.Views.Axis.RelativeX" /> and <see cref="F:Android.Views.Axis.RelativeY" />.</description>
-            </item>
-            <item>
-              <description>Events from other types of devices, such as touchscreens, will not be affected.</description>
-            </item>
-          </list>
-          <para>When pointer capture changes, connected mouse and trackpad devices may be reconfigured,
-            and their properties (such as their sources or motion ranges) may change. Use an
-            <c>android.hardware.input.InputManager.InputDeviceListener</c> to be notified when a device
-            changes (which may happen after enabling or disabling pointer capture), and use
-            <see cref="M:Android.Views.InputDevice.GetDevice(System.Int32)" /> to get the updated <c>InputDevice</c>.</para>
-          <para>Events captured through pointer capture will be dispatched to
-            <see cref="M:Android.Views.View.IOnCapturedPointerListener.OnCapturedPointer(Android.Views.View,Android.Views.MotionEvent)" /> if an
-            <c>OnCapturedPointerListener</c> is set, and otherwise to
-            <see cref="M:Android.Views.View.OnCapturedPointerEvent(Android.Views.MotionEvent)" />.</para>
-          <para>If the window already has pointer capture, this call does nothing.</para>
-          <para>The capture may be released through <see cref="M:Android.Views.View.ReleasePointerCapture" />, or will be lost
-            automatically when the window loses focus.</para>
+          <para>Equivalent to calling <see cref="M:Android.Views.View.RequestPointerCapture(System.Int32)" /> with
+            <see cref="F:Android.Views.View.PointerCaptureModeRelative" /> or
+            <see cref="F:Android.Views.View.PointerCaptureModeAbsolute" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#requestPointerCapture()" title="Reference documentation">Java documentation for <code>android.view.View.requestPointerCapture()</code>.</a>
@@ -28313,7 +28345,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="mode">The mode that determines how touchpad events are delivered. Pass the integer value of <see cref="F:Android.Views.PointerCaptureMode.Uncaptured" />, <see cref="F:Android.Views.PointerCaptureMode.Absolute" />, or <see cref="F:Android.Views.PointerCaptureMode.Relative" />.</param>
+        <param name="mode">The mode in which to capture the pointer, which determines how events from touchpads are delivered.</param>
         <summary>Requests pointer capture in the specified mode.</summary>
         <remarks>
           <para>Requests pointer capture in the specified mode.</para>
@@ -28323,7 +28355,7 @@
           <para>Events from other types of devices, such as touchscreens, will not be affected.</para>
           <para>Pointer ballistics curves and the user's pointer speed settings will not be applied in this mode.</para>
           <para>When pointer capture changes, connected mouse and touchpad devices may be reconfigured, and their properties, such as their sources or motion ranges, may change. Use an <see cref="T:Android.Hardware.Input.InputManager.IInputDeviceListener" /> to be notified when a device changes, and use <see cref="M:Android.Views.InputDevice.GetDevice(System.Int32)" /> to get the updated device.</para>
-          <para>Captured events are dispatched to <see cref="M:Android.Views.View.IOnCapturedPointerListener.OnCapturedPointer(Android.Views.View,Android.Views.MotionEvent)" /> if a listener is set. If the listener is not set or returns <c>false</c>, the event is dispatched to <see cref="M:Android.Views.View.OnCapturedPointerEvent(Android.Views.MotionEvent)" />.</para>
+          <para>Events captured through pointer capture will be dispatched to <see cref="M:Android.Views.View.IOnCapturedPointerListener.OnCapturedPointer(Android.Views.View,Android.Views.MotionEvent)" /> if an <see cref="T:Android.Views.View.IOnCapturedPointerListener" /> is set, and otherwise to <see cref="M:Android.Views.View.OnCapturedPointerEvent(Android.Views.MotionEvent)" />.</para>
           <para>If the window already has pointer capture in the same mode, this call does nothing. If it already has pointer capture in a different mode, it will transition to the new mode.</para>
           <para>The capture may be released through <see cref="M:Android.Views.View.ReleasePointerCapture" />, or will be lost automatically when the window loses focus.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/view/View#requestPointerCapture(int)" title="Reference documentation">Android reference for <code>android.view.View.requestPointerCapture</code>.</a></format></para>
@@ -28354,7 +28386,7 @@
         <Parameter Name="rectangle" Type="Android.Graphics.Rect" />
       </Parameters>
       <Docs>
-        <param name="rectangle">The rectangle in the View's content coordinate space</param>
+        <param name="rectangle">The <see cref="T:Android.Graphics.Rect" /> in the View's content coordinate space.</param>
         <summary>Request that a rectangle of this view be visible on the screen,
             scrolling if necessary just enough.</summary>
         <returns>Whether any parent scrolled.</returns>
@@ -28367,6 +28399,12 @@
           <para>The Rectangle passed into this method should be in the View's content coordinate space.
             It should not be affected by which part of the View is currently visible or its scroll
             position.</para>
+          <para><b>WARNING:</b> Use of this API is discouraged because it does not support
+            user-configurable options related to display magnification behaviors. Instead, use
+            <see cref="M:Android.Views.View.RequestRectangleOnScreen(Android.Graphics.Rect,System.Boolean,System.Int32)" />
+            to include a request source. A request source of
+            <see cref="F:Android.Views.ViewRectangleOnScreenRequestSource.Undefined" /> will be inferred
+            from invocations of this original API.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#requestRectangleOnScreen(android.graphics.Rect)" title="Reference documentation">Java documentation for <code>android.view.View.requestRectangleOnScreen(android.graphics.Rect)</code>.</a>
@@ -28405,7 +28443,7 @@
         <Parameter Name="immediate" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="rectangle">The rectangle in the View's content coordinate space</param>
+        <param name="rectangle">The <see cref="T:Android.Graphics.Rect" /> in the View's content coordinate space.</param>
         <param name="immediate">True to forbid animated scrolling, false otherwise</param>
         <summary>Request that a rectangle of this view be visible on the screen,
             scrolling if necessary just enough.</summary>
@@ -28421,6 +28459,12 @@
             position.</para>
           <para>When <c>immediate</c> is set to true, scrolling will not be
             animated.</para>
+          <para><b>WARNING:</b> Use of this API is discouraged because it does not support
+            user-configurable options related to display magnification behaviors. Instead, use
+            <see cref="M:Android.Views.View.RequestRectangleOnScreen(Android.Graphics.Rect,System.Boolean,System.Int32)" />
+            to include a request source. A request source of
+            <see cref="F:Android.Views.ViewRectangleOnScreenRequestSource.Undefined" /> will be inferred
+            from invocations of this original API.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#requestRectangleOnScreen(android.graphics.Rect,%20boolean)" title="Reference documentation">Java documentation for <code>android.view.View.requestRectangleOnScreen(android.graphics.Rect, boolean)</code>.</a>
@@ -28479,7 +28523,7 @@
         <param name="immediate">True to forbid animated scrolling, false otherwise</param>
         <param name="source">The type of user interaction that requested this rectangle. Pass the integer value of <see cref="F:Android.Views.ViewRectangleOnScreenRequestSource.Undefined" />, <see cref="F:Android.Views.ViewRectangleOnScreenRequestSource.ScrollOnly" />, <see cref="F:Android.Views.ViewRectangleOnScreenRequestSource.TextCursor" />, or <see cref="F:Android.Views.ViewRectangleOnScreenRequestSource.InputFocus" />.</param>
         <summary>Request that a rectangle of this view be visible on the screen, scrolling if necessary just enough.</summary>
-        <returns><c>true</c> if at least one parent reports that it scrolled or will scroll to handle the request; otherwise, <c>false</c>. Scrolling may be animated.</returns>
+        <returns>Whether any parent scrolled.</returns>
         <remarks>
           <para>Request that a rectangle of this view be visible on the screen, scrolling if necessary just enough.</para>
           <para>A View should call this if it maintains some notion of which part of its content is interesting. For example, a text editing view should call this when its cursor moves.</para>
@@ -28514,7 +28558,7 @@
         <Parameter Name="e" Type="Android.Views.MotionEvent" />
       </Parameters>
       <Docs>
-        <param name="e">The Android.Views.MotionEvent value used for e.</param>
+        <param name="e">A touch event whose stream should be delivered without batching.</param>
         <summary>Request unbuffered dispatch of the given stream of MotionEvents to this View.</summary>
         <remarks>
           <para>Request unbuffered dispatch of the given stream of MotionEvents to this View.
@@ -28526,7 +28570,7 @@
             provides many of benefits, and just requesting unbuffered dispatch on most MotionEvent
             streams will not improve your input latency. Side effects include: increased latency,
             jittery scrolls and inability to take advantage of system resampling. Talk to your input
-            professional to see if <c>#requestUnbufferedDispatch(MotionEvent)</c> is right for
+            professional to see if <see cref="M:Android.Views.View.RequestUnbufferedDispatch(Android.Views.MotionEvent)" /> is right for
             you.</para>
           <para>To receive unbuffered events for arbitrary input device source classes, use
             <see cref="M:Android.Views.View.RequestUnbufferedDispatch(System.Int32)" />,</para>
@@ -28637,17 +28681,14 @@
       <Docs>
         <param name="id">the ID to search for</param>
         <summary>Finds the first descendant view with the given ID, the view itself if the ID matches
-            <see cref="P:Android.Views.View.Id" />, or throws an IllegalArgumentException if the ID is invalid or there is no
+            <see cref="P:Android.Views.View.Id" />, or throws an <see cref="T:Java.Lang.IllegalArgumentException" /> if the ID is invalid or there is no
             matching view in the hierarchy.</summary>
         <returns>a view with given ID</returns>
         <remarks>
           <para>Finds the first descendant view with the given ID, the view itself if the ID matches
-            <see cref="P:Android.Views.View.Id" />, or throws an IllegalArgumentException if the ID is invalid or there is no
+            <see cref="P:Android.Views.View.Id" />, or throws an <see cref="T:Java.Lang.IllegalArgumentException" /> if the ID is invalid or there is no
             matching view in the hierarchy.</para>
-          <para><b>Note:</b> In most cases -- depending on compiler support --
-            the resulting view is automatically cast to the target class type. If
-            the target class type is unconstrained, an explicit cast may be
-            necessary.</para>
+          <para><b>Note:</b> This overload returns <see cref="T:Java.Lang.Object" />. Use the generic overload <see cref="M:Android.Views.View.RequireViewById``1(System.Int32)" /> when the view type is known.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#requireViewById(int)" title="Reference documentation">Java documentation for <code>android.view.View.requireViewById(int)</code>.</a>
@@ -28735,11 +28776,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Clears any pivot previously set by a call to  <c>#setPivotX(float)</c> or
-            <c>#setPivotY(float)</c>.</summary>
+        <summary>Clears any pivot previously set by a call to <see cref="P:Android.Views.View.PivotX" /> or
+            <see cref="P:Android.Views.View.PivotY" />.</summary>
         <remarks>
-          <para>Clears any pivot previously set by a call to  <c>#setPivotX(float)</c> or
-            <c>#setPivotY(float)</c>. After calling this <see cref="P:Android.Views.View.IsPivotSet" /> will be false
+          <para>Clears any pivot previously set by a call to <see cref="P:Android.Views.View.PivotX" /> or
+            <see cref="P:Android.Views.View.PivotY" />. After calling this <see cref="P:Android.Views.View.IsPivotSet" /> will be false
             and the pivot used for rotation will return to default of being centered on the view.</para>
           <para>
             <format type="text/html">
@@ -28959,10 +29000,13 @@
         <Parameter Name="container" Type="Android.Util.SparseArray" />
       </Parameters>
       <Docs>
-        <param name="container">The SparseArray which holds previously frozen states.</param>
+        <param name="container">The <see cref="T:Android.Util.SparseArray" /> which holds previously frozen states.</param>
         <summary>Restore this view hierarchy's frozen state from the given container.</summary>
         <remarks>
           <para>Restore this view hierarchy's frozen state from the given container.</para>
+          <para>See also <see cref="M:Android.Views.View.SaveHierarchyState(Android.Util.SparseArray)" />,
+            <see cref="M:Android.Views.View.DispatchRestoreInstanceState(Android.Util.SparseArray)" />,
+            and <see cref="M:Android.Views.View.OnRestoreInstanceState(Android.OS.IParcelable)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#restoreHierarchyState(android.util.SparseArray%3Candroid.os.Parcelable%3E)" title="Reference documentation">Java documentation for <code>android.view.View.restoreHierarchyState(android.util.SparseArray&lt;android.os.Parcelable&gt;)</code>.</a>
@@ -29527,10 +29571,10 @@
         <Parameter Name="defStyleRes" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="context">Context under which this view is created.</param>
-        <param name="styleable">A reference to styleable array R.styleable.Foo</param>
-        <param name="attrs">AttributeSet used to construct this view.</param>
-        <param name="t">Resolved <c>TypedArray</c> returned by a call to
+        <param name="context"><see cref="T:Android.Content.Context" /> under which this view is created.</param>
+        <param name="styleable">A reference to a styleable array, such as <c>Resource.Styleable.Foo</c>.</param>
+        <param name="attrs">The <see cref="T:Android.Util.IAttributeSet" /> used to construct this view.</param>
+        <param name="t">Resolved <see cref="T:Android.Content.Res.TypedArray" /> returned by a call to
                    <see cref="M:Android.Content.Res.Resources.ObtainAttributes(Android.Util.IAttributeSet,System.Int32[])" />.</param>
         <param name="defStyleAttr">Default style attribute passed into the view constructor.</param>
         <param name="defStyleRes">Default style resource passed into the view constructor.</param>
@@ -29695,10 +29739,13 @@
         <Parameter Name="container" Type="Android.Util.SparseArray" />
       </Parameters>
       <Docs>
-        <param name="container">The SparseArray in which to save the view's state.</param>
+        <param name="container">The <see cref="T:Android.Util.SparseArray" /> in which to save the view's state.</param>
         <summary>Store this view hierarchy's frozen state into the given container.</summary>
         <remarks>
           <para>Store this view hierarchy's frozen state into the given container.</para>
+          <para>See also <see cref="M:Android.Views.View.RestoreHierarchyState(Android.Util.SparseArray)" />,
+            <see cref="M:Android.Views.View.DispatchSaveInstanceState(Android.Util.SparseArray)" />,
+            and <see cref="M:Android.Views.View.OnSaveInstanceState" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#saveHierarchyState(android.util.SparseArray%3Candroid.os.Parcelable%3E)" title="Reference documentation">Java documentation for <code>android.view.View.saveHierarchyState(android.util.SparseArray&lt;android.os.Parcelable&gt;)</code>.</a>
@@ -29936,8 +29983,8 @@
         <Parameter Name="when" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="who">the recipient of the action</param>
-        <param name="what">the action to run on the drawable</param>
+        <param name="who">The <see cref="T:Android.Graphics.Drawables.Drawable" /> that receives the action.</param>
+        <param name="what">The <see cref="T:Java.Lang.IRunnable" /> to run on the drawable.</param>
         <param name="when">the time at which the action must occur. Uses the
                    <see cref="M:Android.OS.SystemClock.UptimeMillis" /> timebase.</param>
         <summary>Schedules an action on a drawable to occur at a specified time.</summary>
@@ -29982,8 +30029,8 @@
         <Parameter Name="when" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="who">the recipient of the action</param>
-        <param name="what">the action to run on the drawable</param>
+        <param name="who">The <see cref="T:Android.Graphics.Drawables.Drawable" /> that receives the action.</param>
+        <param name="what">The <c>Action</c> to run on the drawable.</param>
         <param name="when">the time at which the action must occur. Uses the <see cref="M:Android.OS.SystemClock.UptimeMillis" /> timebase.</param>
         <summary>Schedules a drawable action to run at the specified time.</summary>
         <remarks>
@@ -31350,14 +31397,14 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="accessibilityDataSensitive">The Android.Views.AccessibilityDataSensitive value used for accessibility data sensitive.</param>
+        <param name="accessibilityDataSensitive">The <see cref="T:Android.Views.AccessibilityDataSensitive" /> value used for accessibility data sensitivity.</param>
         <summary>Specifies whether this view should only allow interactions from
-            <c>android.accessibilityservice.AccessibilityService</c>s with the
+            instances of <see cref="T:Android.AccessibilityServices.AccessibilityService" /> with the
             <see cref="P:Android.AccessibilityServices.AccessibilityServiceInfo.IsAccessibilityTool" /> property
             set to true.</summary>
         <remarks>
           <para>Specifies whether this view should only allow interactions from
-            <c>android.accessibilityservice.AccessibilityService</c>s with the
+            instances of <see cref="T:Android.AccessibilityServices.AccessibilityService" /> with the
             <see cref="P:Android.AccessibilityServices.AccessibilityServiceInfo.IsAccessibilityTool" /> property
             set to true.</para>
           <para>
@@ -31396,11 +31443,17 @@
         <Parameter Name="delegate" Type="Android.Views.View+AccessibilityDelegate" />
       </Parameters>
       <Docs>
-        <param name="delegate">the object to which accessibility method calls should be
-                            delegated</param>
+        <param name="delegate">The <see cref="T:Android.Views.View.AccessibilityDelegate" /> that receives accessibility method calls.</param>
         <summary>Sets a delegate for implementing accessibility support via composition
             (as opposed to inheritance).</summary>
         <remarks>
+          <para>Before <see cref="F:Android.OS.BuildVersionCodes.M" />, delegate methods on views in the
+            <c>Android.Widget</c> namespace ran before host methods. This could prevent properties such
+            as the class name from being changed in an override of
+            <see cref="M:Android.Views.View.AccessibilityDelegate.OnInitializeAccessibilityNodeInfo(Android.Views.View,Android.Views.Accessibility.AccessibilityNodeInfo)" />
+            because the host class overwrote those changes. Starting with
+            <see cref="F:Android.OS.BuildVersionCodes.M" />, delegate methods run after host methods,
+            which allows properties to be changed without being overwritten.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setAccessibilityDelegate(android.view.View.AccessibilityDelegate)" title="Reference documentation">Java documentation for <code>android.view.View.setAccessibilityDelegate(android.view.View.AccessibilityDelegate)</code>.</a>
@@ -31497,15 +31550,15 @@
             initiate handwriting mode for a delegate editor view from the same package as the delegator
             view. This method allows specifying a different trusted package which may contain a delegate
             editor view linked to this delegator view.</para>
-          <para>This method has no effect unless <c>#setHandwritingDelegatorCallback</c> is also called
-            to configure this view to act as a handwriting delegator.</para>
+          <para>This method has no effect unless <see cref="P:Android.Views.View.HandwritingDelegatorCallback" />
+            is set to configure this view to act as a handwriting delegator.</para>
           <para>If this method is called on the delegator view, then <see cref="M:Android.Views.View.SetAllowedHandwritingDelegatorPackage(System.String)" /> should also be called on the delegate editor view.</para>
           <para>For example, to configure a delegator view in package 1:</para>
-          <code lang="text/java">delegatorView.setHandwritingDelegatorCallback(callback);
-            delegatorView.setAllowedHandwritingDelegatePackage(package2);</code>
+          <code lang="text/csharp">delegatorView.HandwritingDelegatorCallback = callback;
+            delegatorView.SetAllowedHandwritingDelegatePackage(package2);</code>
           <para>Then to configure the corresponding delegate editor view in package 2:</para>
-          <code lang="text/java">delegateEditorView.setIsHandwritingDelegate(true);
-            delegateEditorView.setAllowedHandwritingDelegatorPackage(package1);</code>
+          <code lang="text/csharp">delegateEditorView.IsHandwritingDelegate = true;
+            delegateEditorView.SetAllowedHandwritingDelegatorPackage(package1);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setAllowedHandwritingDelegatePackage(java.lang.String)" title="Reference documentation">Java documentation for <code>android.view.View.setAllowedHandwritingDelegatePackage(java.lang.String)</code>.</a>
@@ -31557,8 +31610,8 @@
             delegate editor view may act as a handwriting delegator. This method allows specifying a
             different trusted package which may contain a delegator view linked to this delegate editor
             view.</para>
-          <para>This method has no effect unless <c>#setIsHandwritingDelegate</c> is also called to
-            configure this view to act as a handwriting delegate.</para>
+          <para>This method has no effect unless <see cref="P:Android.Views.View.IsHandwritingDelegate" />
+            is set to configure this view to act as a handwriting delegate.</para>
           <para>If this method is called on the delegate editor view, then <see cref="M:Android.Views.View.SetAllowedHandwritingDelegatePackage(System.String)" /> should also be called on the delegator view.</para>
           <para>
             <format type="text/html">
@@ -31612,9 +31665,27 @@
       </Parameters>
       <Docs>
         <param name="autofillHints">The autofill hints to set. If the array is emtpy, <c>null</c> is set.</param>
-        <summary>Sets the hints that help an <c>android.service.autofill.AutofillService</c> determine how
+        <summary>Sets the hints that help an <see cref="T:Android.Service.Autofill.AutofillService" /> determine how
             to autofill the view with the user's data.</summary>
         <remarks>
+          <para>Typically, there is only one way to autofill a view, but there could be more than one.
+            For example, an application could accept either a username or an email address to identify
+            a user.</para>
+          <para>These hints are not validated by the Android system but are passed as-is to the service.
+            They can have any value, but it is recommended to use constants such as
+            <see cref="F:Android.Views.View.AutofillHintUsername" />,
+            <see cref="F:Android.Views.View.AutofillHintPassword" />,
+            <see cref="F:Android.Views.View.AutofillHintEmailAddress" />,
+            <see cref="F:Android.Views.View.AutofillHintName" />,
+            <see cref="F:Android.Views.View.AutofillHintPhone" />,
+            <see cref="F:Android.Views.View.AutofillHintPostalAddress" />,
+            <see cref="F:Android.Views.View.AutofillHintPostalCode" />,
+            <see cref="F:Android.Views.View.AutofillHintCreditCardNumber" />,
+            <see cref="F:Android.Views.View.AutofillHintCreditCardSecurityCode" />,
+            <see cref="F:Android.Views.View.AutofillHintCreditCardExpirationDate" />,
+            <see cref="F:Android.Views.View.AutofillHintCreditCardExpirationDay" />,
+            <see cref="F:Android.Views.View.AutofillHintCreditCardExpirationMonth" />, or
+            <see cref="F:Android.Views.View.AutofillHintCreditCardExpirationYear" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setAutofillHints(java.lang.String[])" title="Reference documentation">Java documentation for <code>android.view.View.setAutofillHints(java.lang.String[])</code>.</a>
@@ -31655,10 +31726,10 @@
         <Parameter Name="renderEffect" Type="Android.Graphics.RenderEffect" />
       </Parameters>
       <Docs>
-        <param name="renderEffect">to be applied to the View. Passing null clears the previously configured RenderEffect</param>
-        <summary>Configure the RenderEffect to apply to the backdrop contents of this View.</summary>
+        <param name="renderEffect">The <see cref="T:Android.Graphics.RenderEffect" /> to apply to the view. Passing null clears the previously configured effect.</param>
+        <summary>Configure the <see cref="T:Android.Graphics.RenderEffect" /> to apply to the backdrop contents of this View.</summary>
         <remarks>
-          <para>Configure the RenderEffect to apply to the backdrop contents of this view before it is drawn. For example, if <see cref="M:Android.Graphics.RenderEffect.CreateBlurEffect(System.Single,System.Single,Android.Graphics.RenderEffect,Android.Graphics.Shader.TileMode)" /> is provided, the content behind this view is blurred before the view is drawn.</para>
+          <para>Configure the <see cref="T:Android.Graphics.RenderEffect" /> to apply to the backdrop contents of this view before it is drawn. For example, if <see cref="M:Android.Graphics.RenderEffect.CreateBlurEffect(System.Single,System.Single,Android.Graphics.RenderEffect,Android.Graphics.Shader.TileMode)" /> is provided, the content behind this view is blurred before the view is drawn.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/view/View#setBackdropRenderEffect(android.graphics.RenderEffect)" title="Reference documentation">Android reference for <code>android.view.View.setBackdropRenderEffect</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -31933,18 +32004,18 @@
       </Parameters>
       <Docs>
         <param name="fitSystemWindows">If true, then the default implementation of
-            <c>#fitSystemWindows(Rect)</c> will be executed.</param>
+            <see cref="M:Android.Views.View.FitSystemWindows(Android.Graphics.Rect)" /> will be executed.</param>
         <summary>Sets whether or not this view should account for system screen decorations
             such as the status bar and inset its content; that is, controlling whether
-            the default implementation of <c>#fitSystemWindows(Rect)</c> will be
+            the default implementation of <see cref="M:Android.Views.View.FitSystemWindows(Android.Graphics.Rect)" /> will be
             executed.</summary>
         <remarks>
           <para>Sets whether or not this view should account for system screen decorations
             such as the status bar and inset its content; that is, controlling whether
-            the default implementation of <c>#fitSystemWindows(Rect)</c> will be
+            the default implementation of <see cref="M:Android.Views.View.FitSystemWindows(Android.Graphics.Rect)" /> will be
             executed.  See that method for more details.</para>
           <para>Note that if you are providing your own implementation of
-            <c>#fitSystemWindows(Rect)</c>, then there is no need to set this
+            <see cref="M:Android.Views.View.FitSystemWindows(Android.Graphics.Rect)" />, then there is no need to set this
             flag to true -- your implementation will be overriding the default
             implementation that checks this flag.</para>
           <para>
@@ -32005,7 +32076,7 @@
           <para>Sets whether this view can receive focus.</para>
           <para>Setting this to <see cref="F:Android.Views.ViewFocusability.FocusableAuto" /> tells the framework to determine focusability
             automatically based on the view's interactivity. This is the default.</para>
-          <para>Setting this to NOT_FOCUSABLE will ensure that this view is also not focusable
+          <para>Setting this to <see cref="F:Android.Views.ViewFocusability.NotFocusable" /> will ensure that this view is also not focusable
             in touch mode.</para>
           <para>
             <format type="text/html">
@@ -32054,10 +32125,10 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="gravity">see <c>android.view.Gravity</c></param>
+        <param name="gravity">see <see cref="T:Android.Views.GravityFlags" /></param>
         <summary>Describes how the foreground is positioned.</summary>
         <remarks>
-          <para>Describes how the foreground is positioned. Defaults to START and TOP.</para>
+          <para>Describes how the foreground is positioned. Defaults to <see cref="F:Android.Views.GravityFlags.Start" /> and <see cref="F:Android.Views.GravityFlags.Top" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setForegroundGravity(int)" title="Reference documentation">Java documentation for <code>android.view.View.setForegroundGravity(int)</code>.</a>
@@ -32118,7 +32189,7 @@
           <para>This method is mainly used to enlarge the view's handwriting bounds for a better user
             experience.</para>
           <para>Note that when the view is clipped (e.g. the view is in a
-            <c>android.widget.ScrollView</c>), the offsets are applied after the view's handwriting
+            <see cref="T:Android.Widget.ScrollView" />), the offsets are applied after the view's handwriting
             bounds is clipped.</para>
           <para>
             <format type="text/html">
@@ -32159,29 +32230,29 @@
         <param name="paint">The paint used to compose the layer. This argument is optional
                    and can be null. It is ignored when the layer type is
                    <see cref="F:Android.Views.LayerType.None" /></param>
-        <summary>Updates the <c>Paint</c> object used with the current layer (used only if the current
+        <summary>Updates the <see cref="T:Android.Graphics.Paint" /> object used with the current layer (used only if the current
             layer type is not set to <see cref="F:Android.Views.LayerType.None" />).</summary>
         <remarks>
-          <para>Updates the <c>Paint</c> object used with the current layer (used only if the current
-            layer type is not set to <see cref="F:Android.Views.LayerType.None" />). Changed properties of the Paint
+          <para>Updates the <see cref="T:Android.Graphics.Paint" /> object used with the current layer (used only if the current
+            layer type is not set to <see cref="F:Android.Views.LayerType.None" />). Changed properties of the <see cref="T:Android.Graphics.Paint" />
             provided to <see cref="M:Android.Views.View.SetLayerType(Android.Views.LayerType,Android.Graphics.Paint)" /> will be used the next time
-            the View is redrawn, but <c>#setLayerPaint(android.graphics.Paint)</c> must be called to
+            the View is redrawn, but <see cref="M:Android.Views.View.SetLayerPaint(Android.Graphics.Paint)" /> must be called to
             ensure that the view gets redrawn immediately.</para>
-          <para>A layer is associated with an optional <c>android.graphics.Paint</c>
+          <para>A layer is associated with an optional <see cref="T:Android.Graphics.Paint" />
             instance that controls how the layer is composed on screen. The following
             properties of the paint are taken into account when composing the layer:</para>
           <list type="bullet">
             <item>
-              <description><c>android.graphics.Paint#getAlpha() Translucency (alpha)</c></description>
+              <description><see cref="P:Android.Graphics.Paint.Alpha" /> Translucency (alpha)</description>
             </item>
             <item>
-              <description><c>android.graphics.Paint#getXfermode() Blending mode</c></description>
+              <description><see cref="P:Android.Graphics.Paint.Xfermode" /> Blending mode</description>
             </item>
             <item>
-              <description><c>android.graphics.Paint#getColorFilter() Color filter</c></description>
+              <description><see cref="P:Android.Graphics.Paint.ColorFilter" /> Color filter</description>
             </item>
           </list>
-          <para>If this view has an alpha value set to &lt; 1.0 by calling <c>#setAlpha(float)</c>, the
+          <para>If this view has an alpha value set to &lt; 1.0 by calling <see cref="P:Android.Views.View.Alpha" />, the
             alpha value of the layer's paint is superseded by this view's alpha value.</para>
           <para>
             <format type="text/html">
@@ -32240,22 +32311,22 @@
           <para>Specifies the type of layer backing this view. The layer can be
             <see cref="F:Android.Views.LayerType.None" />, <see cref="F:Android.Views.LayerType.Software" /> or
             <see cref="F:Android.Views.LayerType.Hardware" />.</para>
-          <para>A layer is associated with an optional <c>android.graphics.Paint</c>
+          <para>A layer is associated with an optional <see cref="T:Android.Graphics.Paint" />
             instance that controls how the layer is composed on screen. The following
             properties of the paint are taken into account when composing the layer:</para>
           <list type="bullet">
             <item>
-              <description><c>android.graphics.Paint#getAlpha() Translucency (alpha)</c></description>
+              <description><see cref="P:Android.Graphics.Paint.Alpha" /> Translucency (alpha)</description>
             </item>
             <item>
-              <description><c>android.graphics.Paint#getXfermode() Blending mode</c></description>
+              <description><see cref="P:Android.Graphics.Paint.Xfermode" /> Blending mode</description>
             </item>
             <item>
-              <description><c>android.graphics.Paint#getColorFilter() Color filter</c></description>
+              <description><see cref="P:Android.Graphics.Paint.ColorFilter" /> Color filter</description>
             </item>
           </list>
           <para>If this view has an alpha value set to &lt; 1.0 by calling
-            <c>#setAlpha(float)</c>, the alpha value of the layer's paint is superseded
+            <see cref="P:Android.Views.View.Alpha" />, the alpha value of the layer's paint is superseded
             by this view's alpha value.</para>
           <para>Refer to the documentation of <see cref="F:Android.Views.LayerType.None" />,
             <see cref="F:Android.Views.LayerType.Software" /> and <see cref="F:Android.Views.LayerType.Hardware" />
@@ -32493,6 +32564,7 @@
         <summary>Set an <c>OnApplyWindowInsetsListener</c> to take over the policy for applying
             window insets to this view.</summary>
         <remarks>
+          <para>The listener's <see cref="M:Android.Views.View.IOnApplyWindowInsetsListener.OnApplyWindowInsets(Android.Views.View,Android.Views.WindowInsets)" /> method is called instead of the view's <see cref="M:Android.Views.View.OnApplyWindowInsets(Android.Views.WindowInsets)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setOnApplyWindowInsetsListener(android.view.View.OnApplyWindowInsetsListener)" title="Reference documentation">Java documentation for <code>android.view.View.setOnApplyWindowInsetsListener(android.view.View.OnApplyWindowInsetsListener)</code>.</a>
@@ -32576,6 +32648,7 @@
         <param name="l">The callback that will run</param>
         <summary>Register a callback to be invoked when this view is clicked.</summary>
         <remarks>
+          <para>If this view is not <see cref="P:Android.Views.View.Clickable" />, it becomes clickable.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setOnClickListener(android.view.View.OnClickListener)" title="Reference documentation">Java documentation for <code>android.view.View.setOnClickListener(android.view.View.OnClickListener)</code>.</a>
@@ -32621,6 +32694,7 @@
         <param name="l">The callback that will run</param>
         <summary>Register a callback to be invoked when this view is context clicked.</summary>
         <remarks>
+          <para>If this view is not <see cref="P:Android.Views.View.ContextClickable" />, it becomes context clickable.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setOnContextClickListener(android.view.View.OnContextClickListener)" title="Reference documentation">Java documentation for <code>android.view.View.setOnContextClickListener(android.view.View.OnContextClickListener)</code>.</a>
@@ -32661,6 +32735,7 @@
         <summary>Register a callback to be invoked when the context menu for this view is
             being built.</summary>
         <remarks>
+          <para>If this view is not <see cref="P:Android.Views.View.LongClickable" />, it becomes long clickable.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setOnCreateContextMenuListener(android.view.View.OnCreateContextMenuListener)" title="Reference documentation">Java documentation for <code>android.view.View.setOnCreateContextMenuListener(android.view.View.OnCreateContextMenuListener)</code>.</a>
@@ -32698,9 +32773,10 @@
         <Parameter Name="l" Type="Android.Views.View+IOnDragListener" />
       </Parameters>
       <Docs>
-        <param name="l">An implementation of <c>android.view.View.OnDragListener</c>.</param>
+        <param name="l">An implementation of <see cref="T:Android.Views.View.IOnDragListener" />.</param>
         <summary>Register a drag event listener callback object for this View.</summary>
         <remarks>
+          <para>To send a drag event to a view, the system calls the listener's <see cref="M:Android.Views.View.IOnDragListener.OnDrag(Android.Views.View,Android.Views.DragEvent)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setOnDragListener(android.view.View.OnDragListener)" title="Reference documentation">Java documentation for <code>android.view.View.setOnDragListener(android.view.View.OnDragListener)</code>.</a>
@@ -32821,6 +32897,7 @@
         <param name="l">the key listener to attach to this view</param>
         <summary>Register a callback to be invoked when a hardware key is pressed in this view.</summary>
         <remarks>
+          <para>Key presses in software input methods will generally not trigger the listener's <see cref="M:Android.Views.View.IOnKeyListener.OnKey(Android.Views.View,Android.Views.Keycode,Android.Views.KeyEvent)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setOnKeyListener(android.view.View.OnKeyListener)" title="Reference documentation">Java documentation for <code>android.view.View.setOnKeyListener(android.view.View.OnKeyListener)</code>.</a>
@@ -32861,6 +32938,7 @@
         <param name="l">The callback that will run</param>
         <summary>Register a callback to be invoked when this view is clicked and held.</summary>
         <remarks>
+          <para>If this view is not <see cref="P:Android.Views.View.LongClickable" />, it becomes long clickable.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setOnLongClickListener(android.view.View.OnLongClickListener)" title="Reference documentation">Java documentation for <code>android.view.View.setOnLongClickListener(android.view.View.OnLongClickListener)</code>.</a>
@@ -32915,13 +32993,13 @@
                              such as "image/*", but may not start with a wildcard. This argument must
                              not be null or empty if a non-null listener is passed in.</param>
         <param name="listener">The listener to use. This can be null to reset to the default behavior.</param>
-        <summary>Sets the listener to be <c>#performReceiveContent used</c> to handle insertion of
+        <summary>Sets the listener used by <see cref="M:Android.Views.View.PerformReceiveContent(Android.Views.ContentInfo)" /> to handle insertion of
             content into this view.</summary>
         <remarks>
-          <para>Sets the listener to be <c>#performReceiveContent used</c> to handle insertion of
+          <para>Sets the listener used by <see cref="M:Android.Views.View.PerformReceiveContent(Android.Views.ContentInfo)" /> to handle insertion of
             content into this view.</para>
           <para>Depending on the type of view, this listener may be invoked for different scenarios. For
-            example, for an editable <c>android.widget.TextView</c>, this listener will be invoked for
+            example, for an editable <see cref="T:Android.Widget.TextView" />, this listener will be invoked for
             the following scenarios:</para>
           <list type="number">
             <item>
@@ -32999,6 +33077,7 @@
         <summary>Register a callback to be invoked when the scroll X or Y positions of
             this view change.</summary>
         <remarks>
+          <para>Some views handle scrolling independently from <see cref="T:Android.Views.View" /> and may have separate listeners for scroll-type events. For example, <see cref="T:Android.Widget.ListView" /> allows clients to register a listener with <see cref="M:Android.Widget.AbsListView.SetOnScrollListener(Android.Widget.AbsListView.IOnScrollListener)" /> to listen for changes in list scroll position.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setOnScrollChangeListener(android.view.View.OnScrollChangeListener)" title="Reference documentation">Java documentation for <code>android.view.View.setOnScrollChangeListener(android.view.View.OnScrollChangeListener)</code>.</a>
@@ -33042,6 +33121,7 @@
         <param name="l">The <c>OnSystemUiVisibilityChangeListener</c> to receive callbacks.</param>
         <summary>Set a listener to receive callbacks when the visibility of the system bar changes.</summary>
         <remarks>
+          <para>This member is deprecated. Use <see cref="M:Android.Views.WindowInsets.IsVisible(System.Int32)" /> to find out about system bar visibilities by setting a <see cref="T:Android.Views.View.IOnApplyWindowInsetsListener" /> on this view.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setOnSystemUiVisibilityChangeListener(android.view.View.OnSystemUiVisibilityChangeListener)" title="Reference documentation">Java documentation for <code>android.view.View.setOnSystemUiVisibilityChangeListener(android.view.View.OnSystemUiVisibilityChangeListener)</code>.</a>
@@ -33133,7 +33213,7 @@
             of the shadow is consistent between different views with different colors.</para>
           <para>The opacity of the final ambient shadow is a function of the shadow caster height, the
             alpha channel of the outlineAmbientShadowColor (typically opaque), and the
-            <c>android.R.attr#ambientShadowAlpha</c> theme attribute.</para>
+            <see cref="F:Android.Resource.Attribute.AmbientShadowAlpha" /> theme attribute.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setOutlineAmbientShadowColor(int)" title="Reference documentation">Java documentation for <code>android.view.View.setOutlineAmbientShadowColor(int)</code>.</a>
@@ -33184,7 +33264,7 @@
             of the shadow is consistent between different views with different colors.</para>
           <para>The opacity of the final spot shadow is a function of the shadow caster height, the
             alpha channel of the outlineSpotShadowColor (typically opaque), and the
-            <c>android.R.attr#spotShadowAlpha</c> theme attribute.</para>
+            <see cref="F:Android.Resource.Attribute.SpotShadowAlpha" /> theme attribute.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setOutlineSpotShadowColor(int)" title="Reference documentation">Java documentation for <code>android.view.View.setOutlineSpotShadowColor(int)</code>.</a>
@@ -33335,25 +33415,25 @@
         <param name="request">the request to be fired when this view is entered</param>
         <param name="callback">to be invoked when either a response or an exception needs to be
                             propagated for the given view</param>
-        <summary>Sets a <c>CredentialManager</c> request to retrieve credentials, when the user focuses
+        <summary>Sets an <see cref="T:Android.Credentials.CredentialManager" /> request to retrieve credentials, when the user focuses
             on this given view.</summary>
         <remarks>
-          <para>Sets a <c>CredentialManager</c> request to retrieve credentials, when the user focuses
+          <para>Sets an <see cref="T:Android.Credentials.CredentialManager" /> request to retrieve credentials, when the user focuses
             on this given view.
 
             When this view is focused, the given <c>request</c> will be fired to
-            <c>CredentialManager</c>, which will fetch content from all
-            <c>android.service.credentials.CredentialProviderService</c> services on the
+            <see cref="T:Android.Credentials.CredentialManager" />, which will fetch content from all
+            <see cref="T:Android.Service.Credentials.CredentialProviderService" /> services on the
             device, and then display credential options to the user on a relevant UI
             (dropdown, keyboard suggestions etc.).
 
-            When the user selects a credential, the final <c>GetCredentialResponse</c> will be
+            When the user selects a credential, the final <see cref="T:Android.Credentials.GetCredentialResponse" /> will be
             propagated to the given <c>callback</c>. Developers are expected to handle the response
             programmatically and perform a relevant action, e.g. signing in the user.</para>
-          <para>For details on how to  build a Credential Manager request, please see
-            <c>GetCredentialRequest</c>.</para>
+          <para>For details on how to build a Credential Manager request, please see
+            <see cref="T:Android.Credentials.GetCredentialRequest" />.</para>
           <para>This API should be called at any point before the user focuses on the view, e.g. during
-            <c>onCreate</c> of an Activity.</para>
+            <see cref="M:Android.App.Activity.OnCreate(Android.OS.Bundle)" /> of an Activity.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setPendingCredentialRequest(android.credentials.GetCredentialRequest,%20android.os.OutcomeReceiver%3Candroid.credentials.GetCredentialResponse,android.credentials.GetCredentialException%3E)" title="Reference documentation">Java documentation for <code>android.view.View.setPendingCredentialRequest(android.credentials.GetCredentialRequest, android.os.OutcomeReceiver&lt;android.credentials.GetCredentialResponse,android.credentials.GetCredentialException&gt;)</code>.</a>
@@ -33395,10 +33475,10 @@
       </Parameters>
       <Docs>
         <param name="renderEffect">to be applied to the View. Passing null clears the previously configured
-                                <c>RenderEffect</c></param>
-        <summary>Configure the <c>android.graphics.RenderEffect</c> to apply to this View.</summary>
+                                <see cref="T:Android.Graphics.RenderEffect" /></param>
+        <summary>Configure the <see cref="T:Android.Graphics.RenderEffect" /> to apply to this View.</summary>
         <remarks>
-          <para>Configure the <c>android.graphics.RenderEffect</c> to apply to this View.
+          <para>Configure the <see cref="T:Android.Graphics.RenderEffect" /> to apply to this View.
             This will apply a visual effect to the results of the View before it is drawn. For example if
             <see cref="M:Android.Graphics.RenderEffect.CreateBlurEffect(System.Single,System.Single,Android.Graphics.RenderEffect,Android.Graphics.Shader.TileMode)" />
             is provided, the contents will be drawn in a separate layer, then this layer will be blurred
@@ -33449,7 +33529,7 @@
           <para>Sets the callback to receive scroll capture requests. This component is the adapter between
             the scroll capture API and application UI code. If no callback is set, the system may provide
             an implementation. Any value provided here will take precedence over a system version.</para>
-          <para>This view will be ignored when <see cref="F:Android.Views.ScrollCaptureHint.Exclude" /> is set in its <c>#setScrollCaptureHint(int) scrollCaptureHint</c>, regardless whether a callback has been set.</para>
+          <para>This view will be ignored when <see cref="F:Android.Views.ScrollCaptureHint.Exclude" /> is set in its <see cref="P:Android.Views.View.ScrollCaptureHint" /> property, regardless whether a callback has been set.</para>
           <para>It is recommended to set the scroll capture hint <see cref="F:Android.Views.ScrollCaptureHint.Include" /> when
             setting a custom callback to help ensure it is selected as the target.</para>
           <para>
@@ -33739,7 +33819,7 @@
         <summary>Changes the visibility of this View without triggering any other changes.</summary>
         <remarks>
           <para>Changes the visibility of this View without triggering any other changes. This should only
-            be used by animation frameworks, such as <c>android.transition.Transition</c>, where
+            be used by animation frameworks, such as <see cref="T:Android.Transitions.Transition" />, where
             visibility changes should not adjust focus or trigger a new layout. Application developers
             should use <see cref="P:Android.Views.View.Visibility" /> instead to ensure that the hierarchy is correctly updated.</para>
           <para>Only call this method when a temporary visibility must be applied during an
@@ -33789,12 +33869,12 @@
         <Parameter Name="callback" Type="Android.Views.Translation.IViewTranslationCallback" />
       </Parameters>
       <Docs>
-        <param name="callback">a <c>ViewTranslationCallback</c> that is used to control how to display the
+        <param name="callback">a <see cref="T:Android.Views.Translation.IViewTranslationCallback" /> that is used to control how to display the
             translated information</param>
-        <summary>Sets a <c>ViewTranslationCallback</c> that is used to display/hide the translated
+        <summary>Sets a <see cref="T:Android.Views.Translation.IViewTranslationCallback" /> that is used to display/hide the translated
             information.</summary>
         <remarks>
-          <para>Sets a <c>ViewTranslationCallback</c> that is used to display/hide the translated
+          <para>Sets a <see cref="T:Android.Views.Translation.IViewTranslationCallback" /> that is used to display/hide the translated
             information. Developers can provide the customized implementation for show/hide translated
             information.</para>
           <para>
@@ -33843,7 +33923,7 @@
             offscreen bitmap.</summary>
         <remarks>
           <para>When a View's drawing cache is enabled, drawing is redirected to an
-            offscreen bitmap. Some views, like an ImageView, must be able to
+            offscreen bitmap. Some views, like an <see cref="T:Android.Widget.ImageView" />, must be able to
             bypass this mechanism if they already draw a single bitmap, to avoid
             unnecessary usage of the memory.</para>
           <para>This member is deprecated. The view drawing cache was largely made obsolete with the introduction of
@@ -33852,12 +33932,12 @@
             cost of creating and updating the layer. In the rare cases where caching layers are useful,
             such as for alpha animations, <see cref="M:Android.Views.View.SetLayerType(Android.Views.LayerType,Android.Graphics.Paint)" /> handles this with hardware
             rendering. For software-rendered snapshots of a small part of the View hierarchy or
-            individual Views it is recommended to create a <c>Canvas</c> from either a <c>Bitmap</c> or
-            <c>android.graphics.Picture</c> and call <see cref="M:Android.Views.View.Draw(Android.Graphics.Canvas)" /> on the View. However these
+            individual Views it is recommended to create a <see cref="T:Android.Graphics.Canvas" /> from either a <see cref="T:Android.Graphics.Bitmap" /> or
+            <see cref="T:Android.Graphics.Picture" /> and call <see cref="M:Android.Views.View.Draw(Android.Graphics.Canvas)" /> on the View. However these
             software-rendered usages are discouraged and have compatibility issues with hardware-only
-            rendering features such as <c>android.graphics.Bitmap.Config#HARDWARE Config.HARDWARE</c>
+            rendering features such as <see cref="P:Android.Graphics.Bitmap.Config.Hardware" />
             bitmaps, real-time shadows, and outline clipping. For screenshots of the UI for feedback
-            reports or unit testing the <c>PixelCopy</c> API is recommended.</para>
+            reports or unit testing the <see cref="T:Android.Views.PixelCopy" /> API is recommended.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setWillNotCacheDrawing(boolean)" title="Reference documentation">Java documentation for <code>android.view.View.setWillNotCacheDrawing(boolean)</code>.</a>
@@ -33901,7 +33981,7 @@
         <remarks>
           <para>If this view doesn't do any drawing on its own, set this flag to
             allow further optimizations. By default, this flag is not set on
-            View, but could be set on some View subclasses such as ViewGroup.
+            View, but could be set on some View subclasses such as <see cref="T:Android.Views.ViewGroup" />.
 
             Typically, if you override <see cref="M:Android.Views.View.OnDraw(Android.Graphics.Canvas)" />
             you should clear this flag.</para>
@@ -33947,9 +34027,10 @@
       </Parameters>
       <Docs>
         <param name="callback">The callback to set.</param>
-        <summary>Sets a <c>WindowInsetsAnimation.Callback</c> to be notified about animations of windows that
+        <summary>Sets a <see cref="T:Android.Views.WindowInsetsAnimation.Callback" /> to be notified about animations of windows that
             cause insets.</summary>
         <remarks>
+          <para>The callback's <see cref="P:Android.Views.WindowInsetsAnimation.Callback.DispatchMode" /> affects whether animation callbacks are dispatched to this view's children.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setWindowInsetsAnimationCallback(android.view.WindowInsetsAnimation.Callback)" title="Reference documentation">Java documentation for <code>android.view.View.setWindowInsetsAnimationCallback(android.view.WindowInsetsAnimation.Callback)</code>.</a>
@@ -33987,11 +34068,11 @@
       </Parameters>
       <Docs>
         <param name="x">The visual x position of this view, in pixels.</param>
-        <summary>Sets the visual x position of this view, in pixels. This is equivalent to setting the translationX property to be the difference between the x value passed in and the current left property.</summary>
+        <summary>Sets the visual x position of this view, in pixels. This is equivalent to setting the <see cref="P:Android.Views.View.TranslationX" /> property to be the difference between the x value passed in and the current <see cref="P:Android.Views.View.Left" /> property.</summary>
         <remarks>
           <para>Sets the visual x position of this view, in pixels. This is equivalent to setting the
-            <c>#setTranslationX(float) translationX</c> property to be the difference between
-            the x value passed in and the current <c>#getLeft() left</c> property.</para>
+            <see cref="P:Android.Views.View.TranslationX" /> property to be the difference between
+            the x value passed in and the current <see cref="P:Android.Views.View.Left" /> property.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setX(float)" title="Reference documentation">Java documentation for <code>android.view.View.setX(float)</code>.</a>
@@ -34030,11 +34111,11 @@
       </Parameters>
       <Docs>
         <param name="y">The visual y position of this view, in pixels.</param>
-        <summary>Sets the visual y position of this view, in pixels. This is equivalent to setting the translationY property to be the difference between the y value passed in and the current top property.</summary>
+        <summary>Sets the visual y position of this view, in pixels. This is equivalent to setting the <see cref="P:Android.Views.View.TranslationY" /> property to be the difference between the y value passed in and the current <see cref="P:Android.Views.View.Top" /> property.</summary>
         <remarks>
           <para>Sets the visual y position of this view, in pixels. This is equivalent to setting the
-            <c>#setTranslationY(float) translationY</c> property to be the difference between
-            the y value passed in and the current <c>#getTop() top</c> property.</para>
+            <see cref="P:Android.Views.View.TranslationY" /> property to be the difference between
+            the y value passed in and the current <see cref="P:Android.Views.View.Top" /> property.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setY(float)" title="Reference documentation">Java documentation for <code>android.view.View.setY(float)</code>.</a>
@@ -34073,11 +34154,11 @@
       </Parameters>
       <Docs>
         <param name="z">The visual z position of this view, in pixels.</param>
-        <summary>Sets the visual z position of this view, in pixels. This is equivalent to setting the translationZ property to be the difference between the z value passed in and the current elevation property.</summary>
+        <summary>Sets the visual z position of this view, in pixels. This is equivalent to setting the <see cref="P:Android.Views.View.TranslationZ" /> property to be the difference between the z value passed in and the current <see cref="P:Android.Views.View.Elevation" /> property.</summary>
         <remarks>
           <para>Sets the visual z position of this view, in pixels. This is equivalent to setting the
-            <c>#setTranslationZ(float) translationZ</c> property to be the difference between
-            the z value passed in and the current <c>#getElevation() elevation</c> property.</para>
+            <see cref="P:Android.Views.View.TranslationZ" /> property to be the difference between
+            the z value passed in and the current <see cref="P:Android.Views.View.Elevation" /> property.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#setZ(float)" title="Reference documentation">Java documentation for <code>android.view.View.setZ(float)</code>.</a>
@@ -34117,7 +34198,7 @@
           <c>true</c> if the context menu was shown, <c>false</c>
                     otherwise</returns>
         <remarks>
-          <para>Shows the context menu for this view.</para>
+          <para>Shows the context menu for this view. See also <see cref="M:Android.Views.View.ShowContextMenu(System.Single,System.Single)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#showContextMenu()" title="Reference documentation">Java documentation for <code>android.view.View.showContextMenu()</code>.</a>
@@ -34161,9 +34242,9 @@
       </Parameters>
       <Docs>
         <param name="x">the X coordinate in pixels relative to the view to which the
-                     menu should be anchored, or <c>Float#NaN</c> to disable anchoring</param>
+                     menu should be anchored, or <see cref="F:System.Single.NaN" /> to disable anchoring</param>
         <param name="y">the Y coordinate in pixels relative to the view to which the
-                     menu should be anchored, or <c>Float#NaN</c> to disable anchoring</param>
+                     menu should be anchored, or <see cref="F:System.Single.NaN" /> to disable anchoring</param>
         <summary>Shows the context menu for this view anchored to the specified
             view-relative coordinate.</summary>
         <returns>
@@ -34497,7 +34578,7 @@
       <Docs>
         <param name="data">A <see cref="T:Android.Content.ClipData" /> object pointing to the data to be
  transferred by the drag and drop operation.</param>
-        <param name="shadowBuilder">A drag-shadow builder object for building the
+        <param name="shadowBuilder">A <see cref="T:Android.Views.View.DragShadowBuilder" /> object for building the
  drag shadow.</param>
         <param name="myLocalState">An <see cref="T:Java.Lang.Object" /> containing local data about the drag and
  drop operation. This Object is put into every DragEvent object sent by the system during the
@@ -34512,6 +34593,7 @@
         <summary>Starts a drag and drop operation.</summary>
         <returns>The result of the start drag operation.</returns>
         <remarks>
+          <para>This member is deprecated. Use <see cref="M:Android.Views.View.StartDragAndDrop(Android.Content.ClipData,Android.Views.View.DragShadowBuilder,Java.Lang.Object,System.Int32)" /> for newer platform versions.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#startDrag(android.content.ClipData,%20android.view.View.DragShadowBuilder,%20java.lang.Object,%20int)" title="Reference documentation">Java documentation for <code>android.view.View.startDrag(android.content.ClipData, android.view.View.DragShadowBuilder, java.lang.Object, int)</code>.</a>
@@ -34556,11 +34638,11 @@
         <Parameter Name="flags" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="data">A <c>android.content.ClipData</c> object pointing to the data to be
+        <param name="data">A <see cref="T:Android.Content.ClipData" /> object pointing to the data to be
             transferred by the drag and drop operation.</param>
-        <param name="shadowBuilder">A <c>android.view.View.DragShadowBuilder</c> object for building the
+        <param name="shadowBuilder">A <see cref="T:Android.Views.View.DragShadowBuilder" /> object for building the
             drag shadow.</param>
-        <param name="myLocalState">An <c>java.lang.Object</c> containing local data about the drag and
+        <param name="myLocalState">An <see cref="T:Java.Lang.Object" /> containing local data about the drag and
             drop operation. When dispatching drag events to views in the same activity this object
             will be available through <see cref="P:Android.Views.DragEvent.LocalState" />. Views in other
             activities will not have access to this data (<see cref="P:Android.Views.DragEvent.LocalState" />
@@ -34579,6 +34661,7 @@
                     &lt;li&gt;<see cref="F:Android.Views.DragFlags.GlobalUriRead" />&lt;/li&gt;
                     &lt;li&gt;<see cref="F:Android.Views.DragFlags.GlobalUriWrite" />&lt;/li&gt;
                     &lt;li&gt;<see cref="F:Android.Views.DragFlags.Opaque" />&lt;/li&gt;
+                    &lt;li&gt;<see cref="F:Android.Views.DragFlags.AccessibilityAction" />&lt;/li&gt;
                 &lt;/ul&gt;</param>
         <summary>Starts a drag and drop operation.</summary>
         <returns>
@@ -34586,6 +34669,9 @@
             <c>false</c> if it fails anywhere. Returning <c>false</c> means the system was unable to
             do a drag because of another ongoing operation or some other reasons.</returns>
         <remarks>
+          <para>When your application calls this method, it passes a <see cref="T:Android.Views.View.DragShadowBuilder" /> object to the system. The system calls <see cref="M:Android.Views.View.DragShadowBuilder.OnProvideShadowMetrics(Android.Graphics.Point,Android.Graphics.Point)" /> to get metrics for the drag shadow, then calls <see cref="M:Android.Views.View.DragShadowBuilder.OnDrawShadow(Android.Graphics.Canvas)" /> to draw the shadow.</para>
+          <para>After the system has the drag shadow, it sends drag events to all currently visible views in your application. It calls either the view's <see cref="M:Android.Views.View.IOnDragListener.OnDrag(Android.Views.View,Android.Views.DragEvent)" /> listener method or <see cref="M:Android.Views.View.OnDragEvent(Android.Views.DragEvent)" />. Both receive a <see cref="T:Android.Views.DragEvent" /> whose <see cref="P:Android.Views.DragEvent.Action" /> is <see cref="F:Android.Views.DragAction.Started" />.</para>
+          <para>Your application can call <see cref="M:Android.Views.View.StartDragAndDrop(Android.Content.ClipData,Android.Views.View.DragShadowBuilder,Java.Lang.Object,System.Int32)" /> on any attached view. The view does not have to be the one whose drag-shadow builder is used or be related to the view the user selected to drag.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#startDragAndDrop(android.content.ClipData,%20android.view.View.DragShadowBuilder,%20java.lang.Object,%20int)" title="Reference documentation">Java documentation for <code>android.view.View.startDragAndDrop(android.content.ClipData, android.view.View.DragShadowBuilder, java.lang.Object, int)</code>.</a>
@@ -34637,22 +34723,22 @@
         <remarks>
           <para>Begin a nestable scroll operation along the given axes.</para>
           <para>A view starting a nested scroll promises to abide by the following contract:</para>
-          <para>The view will call startNestedScroll upon initiating a scroll operation. In the case
+          <para>The view will call <see cref="M:Android.Views.View.StartNestedScroll(Android.Views.ScrollAxis)" /> upon initiating a scroll operation. In the case
             of a touch scroll this corresponds to the initial <see cref="F:Android.Views.MotionEventActions.Down" />.
             In the case of touch scrolling the nested scroll will be terminated automatically in
             the same manner as <see cref="M:Android.Views.IViewParent.RequestDisallowInterceptTouchEvent(System.Boolean)" />.
             In the event of programmatic scrolling the caller must explicitly call
             <see cref="M:Android.Views.View.StopNestedScroll" /> to indicate the end of the nested scroll.</para>
-          <para>If <c>startNestedScroll</c> returns true, a cooperative parent was found.
+          <para>If <see cref="M:Android.Views.View.StartNestedScroll(Android.Views.ScrollAxis)" /> returns true, a cooperative parent was found.
             If it returns false the caller may ignore the rest of this contract until the next scroll.
-            Calling startNestedScroll while a nested scroll is already in progress will return true.</para>
+            Calling <see cref="M:Android.Views.View.StartNestedScroll(Android.Views.ScrollAxis)" /> while a nested scroll is already in progress will return true.</para>
           <para>At each incremental step of the scroll the caller should invoke
-            <c>#dispatchNestedPreScroll(int, int, int[], int[]) dispatchNestedPreScroll</c>
+            <see cref="M:Android.Views.View.DispatchNestedPreScroll(System.Int32,System.Int32,System.Int32[],System.Int32[])" />
             once it has calculated the requested scrolling delta. If it returns true the nested scrolling
             parent at least partially consumed the scroll and the caller should adjust the amount it
             scrolls by.</para>
           <para>After applying the remainder of the scroll delta the caller should invoke
-            <c>#dispatchNestedScroll(int, int, int, int, int[]) dispatchNestedScroll</c>, passing
+            <see cref="M:Android.Views.View.DispatchNestedScroll(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32[])" />, passing
             both the delta consumed and the delta unconsumed. A nested scrolling parent may treat
             these values differently. See <see cref="M:Android.Views.IViewParent.OnNestedScroll(Android.Views.View,System.Int32,System.Int32,System.Int32,System.Int32)" />.</para>
           <para>
@@ -34667,8 +34753,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <altmember cref="M:Android.Views.View.StopNestedScroll" />
-        <altmember cref="M:Android.Views.View.DispatchNestedPreScroll(System.Int32, System.Int32, System.Int32, System.Int32)" />
-        <altmember cref="M:Android.Views.View.DispatchNestedScroll(System.Int32, System.Int32, System.Int32, System.Int32, System.Int32)" />
+        <altmember cref="M:Android.Views.View.DispatchNestedPreScroll(System.Int32,System.Int32,System.Int32[],System.Int32[])" />
+        <altmember cref="M:Android.Views.View.DispatchNestedScroll(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32[])" />
       </Docs>
     </Member>
     <Member MemberName="StateDescription">
@@ -37885,7 +37971,7 @@
         <Parameter Name="shadowBuilder" Type="Android.Views.View+DragShadowBuilder" />
       </Parameters>
       <Docs>
-        <param name="shadowBuilder">A <c>android.view.View.DragShadowBuilder</c> object for building the
+        <param name="shadowBuilder">A <see cref="T:Android.Views.View.DragShadowBuilder" /> object for building the
             new drag shadow.</param>
         <summary>Updates the drag shadow for the ongoing drag and drop operation.</summary>
         <remarks>
@@ -38641,12 +38727,12 @@
             cost of creating and updating the layer. In the rare cases where caching layers are useful,
             such as for alpha animations, <see cref="M:Android.Views.View.SetLayerType(Android.Views.LayerType,Android.Graphics.Paint)" /> handles this with hardware
             rendering. For software-rendered snapshots of a small part of the View hierarchy or
-            individual Views it is recommended to create a <c>Canvas</c> from either a <c>Bitmap</c> or
-            <c>android.graphics.Picture</c> and call <see cref="M:Android.Views.View.Draw(Android.Graphics.Canvas)" /> on the View. However these
+            individual Views it is recommended to create a <see cref="T:Android.Graphics.Canvas" /> from either a <see cref="T:Android.Graphics.Bitmap" /> or
+            <see cref="T:Android.Graphics.Picture" /> and call <see cref="M:Android.Views.View.Draw(Android.Graphics.Canvas)" /> on the View. However these
             software-rendered usages are discouraged and have compatibility issues with hardware-only
             rendering features such as <c>android.graphics.Bitmap.Config#HARDWARE Config.HARDWARE</c>
             bitmaps, real-time shadows, and outline clipping. For screenshots of the UI for feedback
-            reports or unit testing the <c>PixelCopy</c> API is recommended.</para>
+            reports or unit testing the <see cref="T:Android.Views.PixelCopy" /> API is recommended.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/View#willNotCacheDrawing()" title="Reference documentation">Java documentation for <code>android.view.View.willNotCacheDrawing()</code>.</a>

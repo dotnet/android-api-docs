@@ -121,11 +121,12 @@
         <Parameter Name="t" Type="Android.Views.SurfaceControl+Transaction" />
       </Parameters>
       <Docs>
-        <param name="t">The Android.Views.SurfaceControl+Transaction value used for t.</param>
+        <param name="t">The transaction to apply with the next draw.</param>
         <summary>Consume the passed in transaction, and request the View hierarchy to apply it atomically
             with the next draw.</summary>
         <returns>The result of the apply transaction on draw operation.</returns>
         <remarks>
+          <para>The transaction is merged with the view root's buffer transaction so they appear on-screen atomically. This does not schedule a draw; if there are no other changes to the view hierarchy, you may need to call <see cref="M:Android.Views.View.Invalidate" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/AttachedSurfaceControl#applyTransactionOnDraw(android.view.SurfaceControl.Transaction)" title="Reference documentation">Java documentation for <code>android.view.AttachedSurfaceControl.applyTransactionOnDraw(android.view.SurfaceControl.Transaction)</code>.</a>
@@ -245,9 +246,9 @@
         <Parameter Name="child" Type="Android.Views.SurfaceControl" />
       </Parameters>
       <Docs>
-        <param name="child">The Android.Views.SurfaceControl value used for child.</param>
-        <summary>Create a transaction which will reparent child to the View hierarchy root SurfaceControl. See SurfaceControl.Transaction.reparent . This transacton must be applied or merged in to another transaction by the caller, otherwise it will have no effect.</summary>
-        <returns>The result of the build reparent transaction operation.</returns>
+        <param name="child">The surface control to reparent.</param>
+        <summary>Create a transaction which will reparent <paramref name="child" /> to the view hierarchy root surface control. See <see cref="M:Android.Views.SurfaceControl.Transaction.Reparent(Android.Views.SurfaceControl,Android.Views.SurfaceControl)" />. The caller must apply the transaction or merge it into another transaction; otherwise, it has no effect.</summary>
+        <returns>A new transaction which performs the reparent operation when applied.</returns>
         <remarks>
           <para>For details, see the Android reference documentation for android.view.AttachedSurfaceControl.buildReparentTransaction.</para>
           <para>
@@ -381,10 +382,10 @@
         <Parameter Name="listener" Type="Android.Views.SurfaceControl+IOnJankDataListener" />
       </Parameters>
       <Docs>
-        <param name="executor">The Java.Util.Concurrent.IExecutor value used for executor.</param>
-        <param name="listener">The Android.Views.SurfaceControl+IOnJankDataListener value used for listener.</param>
+        <param name="executor">The executor on which the listener will be invoked.</param>
+        <param name="listener">The listener to add.</param>
         <summary>Registers a listener to receive jank classification data about rendered frames.</summary>
-        <returns>The result of the register on jank data listener operation.</returns>
+        <returns>The registration for the listener.</returns>
         <remarks>
           <para>Use <see cref="M:Android.Views.SurfaceControl.OnJankDataListenerRegistration.RemoveAfter(System.Int64)" /> to unregister the listener. The default Android interface implementation does not register the listener and returns a no-op registration.</para>
           <para>For details, see the Android reference documentation for android.view.AttachedSurfaceControl.registerOnJankDataListener.</para>
@@ -469,6 +470,7 @@
                           expressed in window-space.</param>
         <summary>Set a crop region on all children parented to the layer represented by this
             AttachedSurfaceControl.</summary>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If negative insets are provided.</exception>
         <remarks>
           <para>Set a crop region on all children parented to the layer represented by this
             AttachedSurfaceControl. This includes SurfaceView, and an example usage may

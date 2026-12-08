@@ -111,8 +111,8 @@
         <Parameter Name="transfer" Type="Android.Runtime.JniHandleOwnership" />
       </Parameters>
       <Docs>
-        <param name="javaReference">A <see cref="T:System.IntPtr" />containing a Java Native Interface (JNI) object reference.</param>
-        <param name="transfer">A <see cref="T:Android.Runtime.JniHandleOwnership" />indicating how to handle <paramref name="javaReference" /></param>
+        <param name="javaReference">A <see cref="T:System.IntPtr" /> that contains a JNI reference to the Java object.</param>
+        <param name="transfer">A <see cref="T:Android.Runtime.JniHandleOwnership" /> value that specifies how <paramref name="javaReference" /> is handled, including whether the incoming reference is released and whether the managed peer is registered.</param>
         <summary>A constructor used when creating managed representations of JNI objects; called by the runtime.</summary>
         <remarks>
         </remarks>
@@ -143,7 +143,7 @@
       <Parameters />
       <Docs>
         <summary>Default implementation does nothing.</summary>
-        <returns>true if a batch edit is now in progress, false otherwise. The default implementation does nothing and always returns false.</returns>
+        <returns>true if a batch edit is now in progress, false otherwise. Since this method starts a batch edit, that means it will always return true unless the input connection is no longer valid.</returns>
         <remarks>
           <para>Default implementation does nothing.</para>
           <para>
@@ -195,12 +195,10 @@
       <Docs>
         <param name="states">The states to be cleared, may be one or more bits as
  per <see cref="P:Android.Views.KeyEvent.MetaState" />.</param>
-        <summary>Default implementation uses <c>MetaKeyKeyListener#clearMetaKeyState(long, int)
-            MetaKeyKeyListener.clearMetaKeyState(long, int)</c> to clear the state.</summary>
-        <returns>The default implementation returns <see langword="true" /> when an editable buffer is available, or <see langword="false" /> otherwise.</returns>
+        <summary>Default implementation uses <see cref="M:Android.Text.Method.MetaKeyKeyListener.ClearMetaKeyState(Android.Text.IEditable,Android.Views.MetaKeyStates)" /> to clear the state.</summary>
+        <returns><see langword="true" /> on success, <see langword="false" /> if the input connection is no longer valid.</returns>
         <remarks>
-          <para>Default implementation uses <c>MetaKeyKeyListener#clearMetaKeyState(long, int)
-            MetaKeyKeyListener.clearMetaKeyState(long, int)</c> to clear the state.</para>
+          <para>Default implementation uses <see cref="M:Android.Text.Method.MetaKeyKeyListener.ClearMetaKeyState(Android.Text.IEditable,Android.Views.MetaKeyStates)" /> to clear the state.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/BaseInputConnection#clearMetaKeyStates(int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.BaseInputConnection.clearMetaKeyStates(int)</code>.</a>
@@ -243,9 +241,9 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Default implementation calls <see cref="M:Android.Views.InputMethods.BaseInputConnection.FinishComposingText" /> and <c>setImeConsumesInput(false)</c>.</summary>
+        <summary>Default implementation calls <see cref="M:Android.Views.InputMethods.BaseInputConnection.FinishComposingText" /> and <see cref="M:Android.Views.InputMethods.IInputConnection.SetImeConsumesInput(System.Boolean)" /> with <see langword="false" />.</summary>
         <remarks>
-          <para>Default implementation calls <see cref="M:Android.Views.InputMethods.BaseInputConnection.FinishComposingText" /> and <c>setImeConsumesInput(false)</c>.</para>
+          <para>Default implementation calls <see cref="M:Android.Views.InputMethods.BaseInputConnection.FinishComposingText" /> and <see cref="M:Android.Views.InputMethods.IInputConnection.SetImeConsumesInput(System.Boolean)" /> with <see langword="false" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/BaseInputConnection#closeConnection()" title="Reference documentation">Java documentation for <code>android.view.inputmethod.BaseInputConnection.closeConnection()</code>.</a>
@@ -287,7 +285,7 @@
       <Docs>
         <param name="text">The committed completion.</param>
         <summary>Default implementation does nothing and returns false.</summary>
-        <returns>The default implementation returns <see langword="false" />.</returns>
+        <returns>For editor authors, return <see langword="true" /> if a batch edit is still in progress after closing the latest one (in other words, if the nesting count is still a positive number). Return <see langword="false" /> otherwise. For IME authors, you will always receive <see langword="true" /> as long as the request was sent to the editor, and receive <see langword="false" /> only if the input connection is no longer valid.</returns>
         <remarks>
           <para>Default implementation does nothing and returns false.</para>
           <para>
@@ -346,10 +344,9 @@
         <param name="inputContentInfo">Content to be inserted. This value cannot be null.</param>
         <param name="flags"><see cref="F:Android.Views.InputMethods.InputContentFlags.GrantReadUriPermission" /> if the content provider permits URI grants, or <see cref="F:Android.Views.InputMethods.InputContentFlags.None" /> if the application does not need to call <see cref="M:Android.Views.InputMethods.InputContentInfo.RequestPermission" />.</param>
         <param name="opts">optional bundle data. This can be null.</param>
-        <summary>Attempts to deliver content to the target view.</summary>
-        <returns>On Android 12 and later, the default implementation returns <see langword="true" /> if the target view consumes all the content. It returns <see langword="false" /> if content remains or a requested permission cannot be obtained. On Android 11 and earlier, the default implementation returns <see langword="false" />.</returns>
+        <summary>Default implementation invokes <see cref="M:Android.Views.View.PerformReceiveContent(Android.Views.ContentInfo)" /> on the target view if the view allows content insertion; otherwise returns <see langword="false" /> without any side effects.</summary>
+        <returns><see langword="true" /> if this request is accepted by the application, whether the request is already handled or still being handled in the background, <see langword="false" /> otherwise.</returns>
         <remarks>
-          <para>On Android 12 and later, the default implementation calls <see cref="M:Android.Views.View.PerformReceiveContent(Android.Views.ContentInfo)" /> if the target view is configured to receive content and any requested URI permission is granted. On Android 11 and earlier, it does nothing.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/BaseInputConnection#commitContent(android.view.inputmethod.InputContentInfo,%20int,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.BaseInputConnection.commitContent(android.view.inputmethod.InputContentInfo, int, android.os.Bundle)</code>.</a>
@@ -391,7 +388,7 @@
       <Docs>
         <param name="correctionInfo">Detailed information about the correction.</param>
         <summary>Default implementation does nothing and returns false.</summary>
-        <returns>The default implementation returns <see langword="false" />.</returns>
+        <returns><see langword="true" /> if the command was sent, whether or not the associated editor understood it; <see langword="false" /> if the input connection is no longer valid.</returns>
         <remarks>
           <para>Default implementation does nothing and returns false.</para>
           <para>
@@ -446,7 +443,7 @@
         you are providing so it is not possible to correctly specify
         locations there.</param>
         <summary>Default implementation replaces any existing composing text with the given text.</summary>
-        <returns>The default implementation returns <see langword="true" />, even when no editable buffer is available.</returns>
+        <returns><see langword="true" /> on success, <see langword="false" /> if the input connection is no longer valid.</returns>
         <remarks>
           <para>Default implementation replaces any existing composing text with the given text. In addition,
             only if fallback mode, a key event is sent for the new text and the current editable buffer
@@ -486,7 +483,7 @@
         <param name="text">The text to commit.</param>
         <param name="newCursorPosition">The new cursor position around the text, in Java characters. If &gt; 0, this is relative to the end of the text - 1; if &lt;= 0, this is relative to the start of the text. So a value of 1 will always advance the cursor to the position after the full text being inserted. Note that this means you can't position the cursor within the text, because the editor can make modifications to the text you are providing so it is not possible to correctly specify locations there.</param>
         <summary>Default implementation replaces any existing composing text with the given text.</summary>
-        <returns>The result of the character sequence overload. Its default implementation returns <see langword="true" />, even when no editable buffer is available.</returns>
+        <returns><see langword="true" /> on success, <see langword="false" /> if the input connection is no longer valid.</returns>
         <remarks>
           <para>Default implementation replaces any existing composing text with the given text. In addition,
             only if fallback mode, a key event is sent for the new text and the current editable buffer
@@ -601,7 +598,7 @@
                 of the text, then this method does not fail but deletes all the characters in that range.</param>
         <summary>The default implementation performs the deletion around the current selection position of the
             editable text.</summary>
-        <returns>The default implementation returns <see langword="true" /> when an editable buffer is available, or <see langword="false" /> otherwise. A <see langword="true" /> result does not guarantee that text was deleted.</returns>
+        <returns><see langword="true" /> on success, <see langword="false" /> if the input connection is no longer valid. Before <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />, this API returned <see langword="false" /> when the target application does not implement this method.</returns>
         <remarks>
           <para>The default implementation performs the deletion around the current selection position of the
             editable text.</para>
@@ -726,7 +723,7 @@
       <Parameters />
       <Docs>
         <summary>The default implementation removes the composing state from the current editable text.</summary>
-        <returns>The default implementation returns <see langword="true" />, even when no editable buffer is available.</returns>
+        <returns><see langword="true" /> on success, <see langword="false" /> if the input connection is no longer valid.</returns>
         <remarks>
           <para>The default implementation removes the composing state from the current editable text. In
             addition, only if fallback mode, a key event is sent for the new text and the current
@@ -871,14 +868,14 @@
       </Parameters>
       <Docs>
         <param name="reqModes">The desired modes to retrieve, as defined by
- <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='M:Android Text TextUtils GetCapsMode(Java Lang ICharSequence,System Int32,System Int32)';scope=Xamarin" title="M:Android.Text.TextUtils.GetCapsMode(Java.Lang.ICharSequence,System.Int32,System.Int32)">M:Android.Text.TextUtils.GetCapsMode(Java.Lang.ICharSequence,System.Int32,System.Int32)</a></format>. These
+ <see cref="M:Android.Text.TextUtils.GetCapsMode(Java.Lang.ICharSequence,System.Int32,Android.Text.CapitalizationMode)" />. These
  constants are defined so that you can simply pass the current
  <see cref="P:Android.Views.InputMethods.EditorInfo.InputType" /> value
  directly in to here.</param>
-        <summary>The default implementation uses TextUtils.getCapsMode to get the cursor caps mode for the current selection position in the editable text, unless in fallback mode in which case 0 is always returned.</summary>
+        <summary>The default implementation uses <see cref="M:Android.Text.TextUtils.GetCapsMode(Java.Lang.ICharSequence,System.Int32,Android.Text.CapitalizationMode)" /> to get the cursor caps mode for the current selection position in the editable text, unless in fallback mode in which case 0 is always returned.</summary>
         <returns>The <see cref="T:Android.Text.CapitalizationMode" /> flags in effect at the current cursor position.</returns>
         <remarks>
-          <para>The default implementation uses TextUtils.getCapsMode to get the cursor caps mode for the
+          <para>The default implementation uses <see cref="M:Android.Text.TextUtils.GetCapsMode(Java.Lang.ICharSequence,System.Int32,Android.Text.CapitalizationMode)" /> to get the cursor caps mode for the
             current selection position in the editable text, unless in fallback mode in which case 0 is
             always returned.</para>
           <para>
@@ -975,7 +972,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="flags">The options passed to the character sequence retrieval method.</param>
+        <param name="flags">Supplies additional options controlling how the text is returned. May be either <see cref="F:Android.Views.InputMethods.GetTextFlags.None" /> or <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" />.</param>
         <summary>The default implementation returns the text currently selected, or null if none is selected.</summary>
         <returns>The selected text as a string, or <see langword="null" /> when no text is selected.</returns>
         <remarks>
@@ -1026,8 +1023,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="flags">Supplies additional options controlling how the text is
- returned. May be either 0 or <see cref="F:Android.Views.InputMethods.InputConnection.GetTextWithStyles" />.</param>
+        <param name="flags">Supplies additional options controlling how the text is returned. May be either <see cref="F:Android.Views.InputMethods.GetTextFlags.None" /> or <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" />.</param>
         <summary>The default implementation returns the text currently selected, or null if none is selected.</summary>
         <returns>the text that is currently selected, if any, or null if no text is selected.</returns>
         <remarks>
@@ -1083,7 +1079,7 @@
         <param name="flags">Options for the returned text: 0 or the integer value of <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" />.</param>
         <summary>The default implementation returns the given amount of text around the current cursor
             position in the buffer.</summary>
-        <returns>The available surrounding text and selection, or <see langword="null" /> when they cannot be obtained.</returns>
+        <returns>This value may be <see langword="null" />.</returns>
         <remarks>
           <para>The default implementation returns the given amount of text around the current cursor
             position in the buffer.</para>
@@ -1125,11 +1121,11 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="length">The non-negative maximum number of characters to retrieve.</param>
-        <param name="flags">The options passed to the character sequence retrieval method.</param>
+        <param name="length">Value is 0 or greater.</param>
+        <param name="flags">Supplies additional options controlling how the text is returned. May be either <see cref="F:Android.Views.InputMethods.GetTextFlags.None" /> or <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" />.</param>
         <summary>The default implementation returns the given amount of text from the current cursor position
             in the buffer.</summary>
-        <returns>The retrieved text as a string, or <see langword="null" /> when the character sequence retrieval method returns <see langword="null" />. A valid buffer can yield an empty string at a text boundary or for a zero-length request.</returns>
+        <returns>This value may be <see langword="null" />.</returns>
         <remarks>
           <para>The default implementation returns the given amount of text from the current cursor position
             in the buffer.</para>
@@ -1180,12 +1176,11 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="length">The expected length of the text.</param>
-        <param name="flags">Supplies additional options controlling how the text is
- returned. May be either 0 or <see cref="F:Android.Views.InputMethods.InputConnection.GetTextWithStyles" />.</param>
+        <param name="length">Value is 0 or greater.</param>
+        <param name="flags">Supplies additional options controlling how the text is returned. May be either <see cref="F:Android.Views.InputMethods.GetTextFlags.None" /> or <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" />.</param>
         <summary>The default implementation returns the given amount of text from the current cursor position
             in the buffer.</summary>
-        <returns>The available text after the selection, or <see langword="null" /> when no editable buffer is available.</returns>
+        <returns>This value may be <see langword="null" />.</returns>
         <remarks>
           <para>The default implementation returns the given amount of text from the current cursor position
             in the buffer.</para>
@@ -1228,11 +1223,11 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="length">The non-negative maximum number of characters to retrieve.</param>
-        <param name="flags">The options passed to the character sequence retrieval method.</param>
+        <param name="length">Value is 0 or greater.</param>
+        <param name="flags">Supplies additional options controlling how the text is returned. May be either <see cref="F:Android.Views.InputMethods.GetTextFlags.None" /> or <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" />.</param>
         <summary>The default implementation returns the given amount of text from the current cursor position
             in the buffer.</summary>
-        <returns>The retrieved text as a string, or <see langword="null" /> when the character sequence retrieval method returns <see langword="null" />. A valid buffer can yield an empty string at a text boundary or for a zero-length request.</returns>
+        <returns>This value may be <see langword="null" />.</returns>
         <remarks>
           <para>The default implementation returns the given amount of text from the current cursor position
             in the buffer.</para>
@@ -1283,12 +1278,11 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="length">The expected length of the text.</param>
-        <param name="flags">Supplies additional options controlling how the text is
- returned. May be either 0 or <see cref="F:Android.Views.InputMethods.InputConnection.GetTextWithStyles" />.</param>
+        <param name="length">Value is 0 or greater.</param>
+        <param name="flags">Supplies additional options controlling how the text is returned. May be either <see cref="F:Android.Views.InputMethods.GetTextFlags.None" /> or <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" />.</param>
         <summary>The default implementation returns the given amount of text from the current cursor position
             in the buffer.</summary>
-        <returns>The available text before the selection, or <see langword="null" /> when no editable buffer is available.</returns>
+        <returns>This value may be <see langword="null" />.</returns>
         <remarks>
           <para>The default implementation returns the given amount of text from the current cursor position
             in the buffer.</para>
@@ -1362,9 +1356,9 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Removes this instance from the runtime's Java object lookup.</summary>
+        <summary>Unregister this instance so that the runtime will not return it from future <see cref="M:Java.Interop.JniRuntime+JniValueManager.PeekValue" /> invocations.</summary>
         <remarks>
-          <para>Call this method to prevent future runtime lookups of the Java object from returning this managed instance.</para>
+          <para>Call this method when you would like to prevent this instance from being returned by future <see cref="M:Java.Interop.JniRuntime+JniValueManager.PeekValue" /> invocations.</para>
         </remarks>
       </Docs>
     </Member>
@@ -1435,9 +1429,9 @@
         <Parameter Name="id" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="id">The resource identifier of the context menu action to request.</param>
+        <param name="id" />
         <summary>The default implementation does nothing.</summary>
-        <returns><see langword="false" /> in the base implementation, which does not perform the action.</returns>
+        <returns />
         <remarks>
           <para>The default implementation does nothing.</para>
           <para>
@@ -1487,11 +1481,9 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="actionCode">This must be one of the action constants for
- <see cref="P:Android.Views.InputMethods.EditorInfo.ImeOptions" />, such as
- <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='Android Views InputMethods EditorInfo IME_ACTION_GO';scope=Xamarin" title="Android.Views.InputMethods.EditorInfo.IME_ACTION_GO">Android.Views.InputMethods.EditorInfo.IME_ACTION_GO</a></format>.</param>
+        <param name="actionCode">This must be an action value for <see cref="T:Android.Views.InputMethods.ImeAction" />, such as <see cref="F:Android.Views.InputMethods.ImeAction.Go" />, or the value of <see cref="P:Android.Views.InputMethods.EditorInfo.ActionId" /> cast to <see cref="T:Android.Views.InputMethods.ImeAction" /> when a custom action is available.</param>
         <summary>The default implementation turns this into the enter key.</summary>
-        <returns>The default implementation returns <see langword="true" /> after it calls <c>sendKeyEvent</c> for the enter key events.</returns>
+        <returns><see langword="true" /> on success, <see langword="false" /> if the input connection is no longer valid.</returns>
         <remarks>
           <para>The default implementation turns this into the enter key.</para>
           <para>
@@ -1651,12 +1643,12 @@
         <param name="end">Value is 0 or greater</param>
         <param name="text">The replacement text for the specified range.</param>
         <param name="newCursorPosition">the new cursor position around the text. If &gt; 0, this is relative to the end of the text - 1; if &lt;= 0, this is relative to the start of the text. So a value of 1 will always advance you to the position after the full text being inserted. Note that this means you can't position the cursor within the text.</param>
-        <param name="textAttribute">Optional text metadata; the base implementation does not use this argument.</param>
+        <param name="textAttribute">This value may be <see langword="null" />.</param>
         <summary>Replace the specific range in the editor with suggested text.</summary>
-        <returns>The default implementation returns <see langword="true" /> when an editable buffer is available, or <see langword="false" /> otherwise.</returns>
+        <returns><see langword="true" /> if the replace command was sent to the associated editor, regardless of whether the replacement succeeded; <see langword="false" /> otherwise.</returns>
         <remarks>
           <para>Replace the specific range in the editor with suggested text.</para>
-          <para>The default implementation removes composing spans, clips the range to the editable buffer, replaces that range with the supplied text, and moves the cursor according to newCursorPosition.</para>
+          <para>This method finishes whatever composing text is currently active and leaves the text as-is, replaces the specified range with the passed <see cref="T:Java.Lang.ICharSequence" />, and then moves the cursor according to <paramref name="newCursorPosition" />. This behaves like calling <see cref="M:Android.Views.InputMethods.BaseInputConnection.FinishComposingText" />, <see cref="M:Android.Views.InputMethods.BaseInputConnection.SetSelection(System.Int32,System.Int32)" />, and then <see cref="M:Android.Views.InputMethods.IInputConnection.CommitText(Java.Lang.ICharSequence,System.Int32,Android.Views.InputMethods.TextAttribute)" />.</para>
           <para>Similar to <see cref="M:Android.Views.InputMethods.BaseInputConnection.SetSelection(System.Int32,System.Int32)" />, the order of start and end is not important. In effect, the region from start to end and the region from end to start is the same. Editor authors, be ready to accept a start that is greater than end.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/view/inputmethod/BaseInputConnection#replaceText(int,%20int,%20java.lang.CharSequence,%20int,%20android.view.inputmethod.TextAttribute)" title="Reference documentation">Android reference for <code>android.view.inputmethod.BaseInputConnection.replaceText</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -1708,12 +1700,12 @@
         <param name="end">Value is 0 or greater</param>
         <param name="text">The replacement string for the specified range.</param>
         <param name="newCursorPosition">the new cursor position around the text. If &gt; 0, this is relative to the end of the text - 1; if &lt;= 0, this is relative to the start of the text. So a value of 1 will always advance you to the position after the full text being inserted. Note that this means you can't position the cursor within the text.</param>
-        <param name="textAttribute">Optional text metadata passed to the character sequence overload.</param>
+        <param name="textAttribute">This value may be <see langword="null" />.</param>
         <summary>Replace the specific range in the editor with suggested text.</summary>
-        <returns>The result of the character sequence overload. Its default implementation returns <see langword="true" /> when an editable buffer is available, or <see langword="false" /> otherwise.</returns>
+        <returns><see langword="true" /> if the replace command was sent to the associated editor, regardless of whether the replacement succeeded; <see langword="false" /> otherwise.</returns>
         <remarks>
           <para>Replace the specific range in the editor with suggested text.</para>
-          <para>The default implementation removes composing spans, clips the range to the editable buffer, replaces that range with the supplied text, and moves the cursor according to newCursorPosition.</para>
+          <para>This method finishes whatever composing text is currently active and leaves the text as-is, replaces the specified range with the passed string, and then moves the cursor according to <paramref name="newCursorPosition" />. This behaves like calling <see cref="M:Android.Views.InputMethods.BaseInputConnection.FinishComposingText" />, <see cref="M:Android.Views.InputMethods.BaseInputConnection.SetSelection(System.Int32,System.Int32)" />, and then <see cref="M:Android.Views.InputMethods.IInputConnection.CommitText(System.String,System.Int32,Android.Views.InputMethods.TextAttribute)" />.</para>
           <para>Similar to <see cref="M:Android.Views.InputMethods.BaseInputConnection.SetSelection(System.Int32,System.Int32)" />, the order of start and end is not important. In effect, the region from start to end and the region from end to start is the same. Editor authors, be ready to accept a start that is greater than end.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/view/inputmethod/BaseInputConnection#replaceText(int,%20int,%20java.lang.CharSequence,%20int,%20android.view.inputmethod.TextAttribute)" title="Reference documentation">Android reference for <code>android.view.inputmethod.BaseInputConnection.replaceText</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -1747,10 +1739,10 @@
       </Parameters>
       <Docs>
         <param name="enabled">Whether the connected input method is in fullscreen mode.</param>
-        <summary>Reports the current fullscreen mode.</summary>
-        <returns>The default implementation returns <see langword="true" />.</returns>
+        <summary>Updates <see cref="T:Android.Views.InputMethods.InputMethodManager" /> with the current fullscreen mode.</summary>
+        <returns>For editor authors, the return value is always ignored. For IME authors, this always returns <see langword="true" /> on <see cref="F:Android.OS.BuildVersionCodes.NMr1" /> and prior devices, and <see langword="false" /> on <see cref="F:Android.OS.BuildVersionCodes.O" /> and later devices.</returns>
         <remarks>
-          <para>Reports the current fullscreen mode. On API levels 21 through 23, the default implementation updates InputMethodManager with the mode. On API level 24 and later, it does nothing.</para>
+          <para>Updates <see cref="T:Android.Views.InputMethods.InputMethodManager" /> with the current fullscreen mode.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/BaseInputConnection#reportFullscreenMode(boolean)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.BaseInputConnection.reportFullscreenMode(boolean)</code>.</a>
@@ -1791,14 +1783,9 @@
         <Parameter Name="cursorUpdateMode" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="cursorUpdateMode">
-          <format type="text/html">
-            <a href="https://docs.microsoft.com/en-us/search/index?search='Android Views InputMethods InputConnection CURSOR_UPDATE_IMMEDIATE';scope=Xamarin" title="Android.Views.InputMethods.InputConnection.CURSOR_UPDATE_IMMEDIATE">Android.Views.InputMethods.InputConnection.CURSOR_UPDATE_IMMEDIATE</a>
-          </format> and/or
- <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='Android Views InputMethods InputConnection CURSOR_UPDATE_MONITOR';scope=Xamarin" title="Android.Views.InputMethods.InputConnection.CURSOR_UPDATE_MONITOR">Android.Views.InputMethods.InputConnection.CURSOR_UPDATE_MONITOR</a></format>. Pass <c>0</c> to disable the effect of
- <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='Android Views InputMethods InputConnection CURSOR_UPDATE_MONITOR';scope=Xamarin" title="Android.Views.InputMethods.InputConnection.CURSOR_UPDATE_MONITOR">Android.Views.InputMethods.InputConnection.CURSOR_UPDATE_MONITOR</a></format>.</param>
+        <param name="cursorUpdateMode">Use any combination of the update modes <see cref="F:Android.Views.InputMethods.CursorUpdate.Immediate" /> and <see cref="F:Android.Views.InputMethods.CursorUpdate.Monitor" />, and the data filters <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.CharacterBounds" />, <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.EditorBounds" />, <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.InsertionMarker" />, <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.VisibleLineBounds" />, and <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.TextAppearance" />. Cast the mode and filter values to <c>int</c> before combining them and passing them. Pass <c>0</c> to disable updates. Unknown flags are rejected and cause this method to return <see langword="false" />.</param>
         <summary>The default implementation does nothing.</summary>
-        <returns>The default implementation returns <see langword="false" />.</returns>
+        <returns><see langword="true" /> if the request is scheduled. <see langword="false" /> if the application will not call <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateCursorAnchorInfo(Android.Views.View,Android.Views.InputMethods.CursorAnchorInfo)" />. Since Android <see cref="F:Android.OS.BuildVersionCodes.N" /> until <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />, this API returned <see langword="false" /> when the target application does not implement this method.</returns>
         <remarks>
           <para>The default implementation does nothing.</para>
           <para>
@@ -1843,7 +1830,7 @@
         <param name="e">The key event.</param>
         <summary>Provides standard implementation for sending a key event to the window attached to the input
             connection's view.</summary>
-        <returns>The default implementation returns <see langword="false" /> after it forwards the event.</returns>
+        <returns><see langword="true" /> on success, <see langword="false" /> if the input connection is no longer valid.</returns>
         <remarks>
           <para>Provides standard implementation for sending a key event to the window attached to the input
             connection's view.</para>
@@ -1891,12 +1878,12 @@
         <param name="start">the position in the text at which the composing region begins</param>
         <param name="end">the position in the text at which the composing region ends</param>
         <summary>Mark a certain region of text as composing text.</summary>
-        <returns>The default implementation returns <see langword="true" />, even when no editable buffer is available.</returns>
+        <returns><see langword="true" /> on success, <see langword="false" /> if the input connection is no longer valid. Since Android <see cref="F:Android.OS.BuildVersionCodes.N" /> until <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />, this API returned <see langword="false" /> when the target application does not implement this method.</returns>
         <remarks>
-          <para>Mark a certain region of text as composing text. If there was a composing region, the composing span is removed, as if <see cref="M:Android.Views.InputMethods.BaseInputConnection.FinishComposingText" /> has been called. Outside fallback mode, the characters are left as they were. The default style for composing text is used.</para>
+          <para>Mark a certain region of text as composing text. If there was a composing region, the characters are left as they were and the composing span is removed, as if <see cref="M:Android.Views.InputMethods.BaseInputConnection.FinishComposingText" /> has been called. The default style for composing text is used.</para>
           <para>The passed indices are clipped to the contents bounds. If the resulting region is zero-sized, no region is marked and the effect is the same as that of calling <see cref="M:Android.Views.InputMethods.BaseInputConnection.FinishComposingText" />. The order of start and end is not important. In effect, the region from start to end and the region from end to start is the same. Editor authors, be ready to accept a start that is greater than end.</para>
-          <para>Outside fallback mode, this does not change the contents of the text, so editors should not call <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateSelection(Android.Views.View,System.Int32,System.Int32,System.Int32,System.Int32)" /> and IMEs should not receive <see cref="M:Android.InputMethodServices.InputMethodService.OnUpdateSelection(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" />.</para>
-          <para>Outside fallback mode, this has no impact on the cursor/selection position. It may result in the cursor being anywhere inside or outside the composing region, including cases where the selection and the composing region overlap partially or entirely. In fallback mode, the default implementation may send the current text as key events and clear the editable buffer.</para>
+          <para>Since this does not change the contents of the text, editors should not call <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateSelection(Android.Views.View,System.Int32,System.Int32,System.Int32,System.Int32)" /> and IMEs should not receive <see cref="M:Android.InputMethodServices.InputMethodService.OnUpdateSelection(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" />.</para>
+          <para>This has no impact on the cursor/selection position. It may result in the cursor being anywhere inside or outside the composing region, including cases where the selection and the composing region overlap partially or entirely.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/view/inputmethod/BaseInputConnection#setComposingRegion(int,%20int)" title="Reference documentation">Android reference for <code>android.view.inputmethod.BaseInputConnection.setComposingRegion</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1930,10 +1917,10 @@
         <Parameter Name="text" Type="Android.Text.ISpannable" />
       </Parameters>
       <Docs>
-        <param name="text">the spannable text to mark as composing</param>
-        <summary>Marks the given text as composing text.</summary>
+        <param name="text">the spannable text to remove composing spans</param>
+        <summary>Removes the composing spans from the given text if any.</summary>
         <remarks>
-          <para>Marks the given text as composing text. Existing spans in the text are also marked as composing.</para>
+          <para>Removes the composing spans from the given text if any.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/BaseInputConnection#setComposingSpans(android.text.Spannable)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.BaseInputConnection.setComposingSpans(android.text.Spannable)</code>.</a>
@@ -1991,7 +1978,7 @@
         specify locations there.</param>
         <summary>The default implementation places the given text into the editable, replacing any existing
             composing text.</summary>
-        <returns>The default implementation returns <see langword="true" />, even when no editable buffer is available.</returns>
+        <returns><see langword="true" /> on success, <see langword="false" /> if the input connection is no longer valid.</returns>
         <remarks>
           <para>The default implementation places the given text into the editable, replacing any existing
             composing text. The new text is marked as in a composing state with the composing style.</para>
@@ -2031,7 +2018,7 @@
         <param name="newCursorPosition">The new cursor position around the text. If &gt; 0, this is relative to the end of the text - 1; if &lt;= 0, this is relative to the start of the text. So a value of 1 will always advance you to the position after the full text being inserted. Note that this means you can't position the cursor within the text, because the editor can make modifications to the text you are providing so it is not possible to correctly specify locations there.</param>
         <summary>The default implementation places the given text into the editable, replacing any existing
             composing text.</summary>
-        <returns>The result of the character sequence overload. Its default implementation returns <see langword="true" />, even when no editable buffer is available.</returns>
+        <returns>The result of <see cref="M:Android.Views.InputMethods.BaseInputConnection.SetComposingText(Java.Lang.ICharSequence,System.Int32)" />.</returns>
         <remarks>
           <para>The default implementation places the given text into the editable, replacing any existing
             composing text. The new text is marked as in a composing state with the composing style.</para>
@@ -2078,7 +2065,7 @@
         <param name="start">the character index where the selection should start.</param>
         <param name="end">the character index where the selection should end.</param>
         <summary>The default implementation changes the selection position in the current editable text.</summary>
-        <returns>The default implementation returns <see langword="false" /> if no editable buffer is available; otherwise, it returns <see langword="true" />, including when it ignores an out-of-range selection.</returns>
+        <returns><see langword="true" /> on success, <see langword="false" /> if the input connection is no longer valid.</returns>
         <remarks>
           <para>The default implementation changes the selection position in the current editable text.</para>
           <para>

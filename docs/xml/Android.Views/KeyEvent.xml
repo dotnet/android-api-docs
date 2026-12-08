@@ -782,7 +782,7 @@
         <param name="action">The new action code of the event.</param>
         <summary>Create a new key event that is the same as the given one, but whose
             action is replaced with the given value.</summary>
-        <returns>The result of the change action operation.</returns>
+        <returns>A new key event with the specified action.</returns>
         <remarks>
           <para>Create a new key event that is the same as the given one, but whose
             action is replaced with the given value.</para>
@@ -835,7 +835,7 @@
         <param name="flags">The new flags constant.</param>
         <summary>Create a new key event that is the same as the given one, but whose
             flags are replaced with the given value.</summary>
-        <returns>The result of the change flags operation.</returns>
+        <returns>A new key event with the specified flags.</returns>
         <remarks>
           <para>Create a new key event that is the same as the given one, but whose
             flags are replaced with the given value.</para>
@@ -884,7 +884,7 @@
         <param name="newRepeat">The new repeat count of the event.</param>
         <summary>Create a new key event that is the same as the given one, but whose
             event time and repeat count are replaced with the given value.</summary>
-        <returns>The result of the change time repeat operation.</returns>
+        <returns>A new key event with the specified event time and repeat count.</returns>
         <remarks>
           <para>Create a new key event that is the same as the given one, but whose
             event time and repeat count are replaced with the given value.</para>
@@ -943,7 +943,7 @@
             in the original event.</param>
         <summary>Create a new key event that is the same as the given one, but whose
             event time and repeat count are replaced with the given value.</summary>
-        <returns>The result of the change time repeat operation.</returns>
+        <returns>A new key event with the specified event time, repeat count, and flags.</returns>
         <remarks>
           <para>Create a new key event that is the same as the given one, but whose
             event time and repeat count are replaced with the given value.</para>
@@ -1105,6 +1105,7 @@
         <summary>Dispatches this key event to a callback receiver.</summary>
         <returns>The result of the dispatch operation.</returns>
         <remarks>
+          <para>This member is deprecated. Use <see cref="M:Android.Views.KeyEvent.Dispatch(Android.Views.KeyEvent.ICallback,Android.Views.KeyEvent.DispatcherState,Java.Lang.Object)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/KeyEvent#dispatch(android.view.KeyEvent.Callback)" title="Reference documentation">Java documentation for <code>android.view.KeyEvent.dispatch(android.view.KeyEvent.Callback)</code>.</a>
@@ -1148,8 +1149,9 @@
         <param name="state">State information retained across events.</param>
         <param name="target">The target of the dispatch, for use in tracking.</param>
         <summary>Dispatches this key event to a callback receiver.</summary>
-        <returns>The result of the dispatch operation.</returns>
+        <returns>The return value from the callback method that was called.</returns>
         <remarks>
+          <para>If this is an <see cref="F:Android.Views.KeyEventActions.Multiple" /> event and it is not handled, an attempt will be made to deliver a single normal event.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/KeyEvent#dispatch(android.view.KeyEvent.Callback,%20android.view.KeyEvent.DispatcherState,%20java.lang.Object)" title="Reference documentation">Java documentation for <code>android.view.KeyEvent.dispatch(android.view.KeyEvent.Callback, android.view.KeyEvent.DispatcherState, java.lang.Object)</code>.</a>
@@ -1355,11 +1357,11 @@
         <param name="c">The System.Int32 value used for c.</param>
         <summary>Get the character that is produced by putting accent on the character
             c.</summary>
-        <returns>The result of the get dead char operation.</returns>
+        <returns>The character produced by applying the accent to the character.</returns>
         <remarks>
           <para>Get the character that is produced by putting accent on the character
             c.
-            For example, getDeadChar('`', 'e') returns &amp;egrave;.</para>
+            For example, <c>GetDeadChar('`', 'e')</c> returns the code point for <c>&#x00E8;</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/KeyEvent#getDeadChar(int,%20int)" title="Reference documentation">Java documentation for <code>android.view.KeyEvent.getDeadChar(int, int)</code>.</a>
@@ -1406,6 +1408,7 @@
         <summary>Get the character conversion data for a given key code.</summary>
         <returns>True if the key was mapped.  If the key was not mapped, results is not modified.</returns>
         <remarks>
+          <para>This member is deprecated. Use <see cref="P:Android.Views.KeyEvent.DisplayLabel" />, <see cref="P:Android.Views.KeyEvent.Number" />, or <see cref="M:Android.Views.KeyEvent.GetUnicodeChar(Android.Views.MetaKeyStates)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/KeyEvent#getKeyData(android.view.KeyCharacterMap.KeyData)" title="Reference documentation">Java documentation for <code>android.view.KeyEvent.getKeyData(android.view.KeyCharacterMap.KeyData)</code>.</a>
@@ -1451,7 +1454,8 @@
           <para>Gets the first character in the character array that can be generated
             by the specified key code.</para>
           <para>This is a convenience function that returns the same value as
-            <c>#getMatch(char[],int) getMatch(chars, 0)</c>.</para>
+            <see cref="M:Android.Views.KeyEvent.GetMatch(System.Char[],Android.Views.MetaKeyStates)" /> with
+            <see cref="F:Android.Views.MetaKeyStates.None" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/KeyEvent#getMatch(char[])" title="Reference documentation">Java documentation for <code>android.view.KeyEvent.getMatch(char[])</code>.</a>
@@ -1548,10 +1552,10 @@
         <Parameter Name="metaState" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="chars">The System.Char[] value used for chars.</param>
-        <param name="metaState">The System.Int32 value used for meta state.</param>
+        <param name="chars">The array of matching characters to consider.</param>
+        <param name="metaState">The preferred meta key modifier state.</param>
         <summary>Gets a matching candidate character, preferring the specified meta-key state when more than one matches.</summary>
-        <returns>The result of the get match operation.</returns>
+        <returns>The matching associated character, or <c>'\0'</c> if none.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1595,7 +1599,7 @@
           <para>Gets the Unicode character generated by the specified key and meta
             key state combination.</para>
           <para>Returns the Unicode character that the specified key would produce
-            when the specified meta bits (see <c>MetaKeyKeyListener</c>)
+            when the specified meta bits (see <see cref="T:Android.Text.Method.MetaKeyKeyListener" />)
             were active.</para>
           <para>Returns 0 if the key is not one that is used to type Unicode
             characters.</para>
@@ -1640,9 +1644,9 @@
         <Parameter Name="meta" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="meta">The System.Int32 value used for meta.</param>
+        <param name="meta">The meta key modifier state.</param>
         <summary>Gets the Unicode character generated by this key event with the specified meta state.</summary>
-        <returns>The result of the get unicode char operation.</returns>
+        <returns>The associated character or combining accent, or 0 if none.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -2068,11 +2072,11 @@
       </Parameters>
       <Docs>
         <param name="keyCode">The System.Int32 value used for key code.</param>
-        <summary>Returns whether this key will be sent to the <c>android.media.session.MediaSession.Callback</c> if not handled.</summary>
-        <returns>The result of the is media session key operation.</returns>
+        <summary>Returns whether this key will be sent to the <see cref="T:Android.Media.Session.MediaSession.Callback" /> if not handled.</summary>
+        <returns><see langword="true" /> if the key will be sent to the media session callback when not handled; otherwise, <see langword="false" />.</returns>
         <remarks>
-          <para>Returns whether this key will be sent to the <c>android.media.session.MediaSession.Callback</c> if not handled.</para>
-          <para>The following key codes are considered <c>android.media.session.MediaSession</c> keys:</para>
+          <para>Returns whether this key will be sent to the <see cref="T:Android.Media.Session.MediaSession.Callback" /> if not handled.</para>
+          <para>The following key codes are considered <see cref="T:Android.Media.Session.MediaSession" /> keys:</para>
           <list type="bullet">
             <item>
               <description><see cref="F:Android.Views.Keycode.MediaPlay" /></description>
@@ -5681,7 +5685,7 @@
             and the other bits that were specified in the input.  The same is process is
             performed for shift, control and meta.</para>
           <para>If the specified meta state contains synthetic meta states defined by
-            <c>MetaKeyKeyListener</c>, then those states are translated here and the original
+            <see cref="T:Android.Text.Method.MetaKeyKeyListener" />, then those states are translated here and the original
             synthetic meta states are removed from the result.
             <see cref="F:Android.Text.Method.MetaStates.CapLocked" /> is translated to <see cref="F:Android.Views.MetaKeyStates.CapsLockOn" />.
             <see cref="F:Android.Text.Method.MetaStates.AltLocked" /> is translated to <see cref="F:Android.Views.MetaKeyStates.AltOn" />.

@@ -404,6 +404,7 @@
             generally safe, it's recommended to do so as soon as possible. In the worst-case
             scenario where a <c>flush()</c> is never called, SI will attempt to process the
             events after a short delay based on view appearance and disappearance events.</para>
+          <para>Note: This function belongs to Content Capture Version 1. See <see cref="P:Android.Views.ContentCaptures.ContentCaptureSession.ContentCaptureVersion" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/contentcapture/ContentCaptureSession#flush()" title="Reference documentation">Java documentation for <code>android.view.contentcapture.ContentCaptureSession.flush()</code>.</a>
@@ -509,6 +510,7 @@
         <summary>Creates a new <c>AutofillId</c> for a virtual child, so it can be used to uniquely identify
             the children in the session.</summary>
         <returns>if for the virtual child</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="hostId" /> is a virtual child ID.</exception>
         <remarks>
           <para>Creates a new <c>AutofillId</c> for a virtual child, so it can be used to uniquely identify
             the children in the session.</para>
@@ -569,7 +571,7 @@
             The structure for the a child must be created using
             <see cref="M:Android.Views.ContentCaptures.ContentCaptureSession.NewVirtualViewStructure(Android.Views.Autofill.AutofillId,System.Int64)" />, and the
             <c>autofillId</c> for a child can be obtained either through
-            <c>childStructure.getAutofillId()</c> or
+            <c>childStructure.AutofillId</c> (see <see cref="P:Android.Views.ViewStructure.AutofillId" />) or
             <see cref="M:Android.Views.ContentCaptures.ContentCaptureSession.NewAutofillId(Android.Views.Autofill.AutofillId,System.Int64)" />.</para>
           <para>When the virtual view hierarchy represents a web page, you should also:
             
@@ -582,7 +584,7 @@
           <para>&lt;b&gt;Note: &lt;/b&gt;the following methods of the <c>structure</c> will be ignored:</para>
           <list type="bullet">
             <item>
-              <description><c>ViewStructure#setChildCount(int)</c></description>
+              <description><see cref="P:Android.Views.ViewStructure.ChildCount" /></description>
             </item>
             <item>
               <description><see cref="M:Android.Views.ViewStructure.AddChildCount(System.Int32)" /></description>
@@ -621,6 +623,8 @@
               <description><see cref="M:Android.Views.ViewStructure.SetTransformation(Android.Graphics.Matrix)" /></description>
             </item>
           </list>
+          <para>Note: This function belongs to Content Capture Version 1. See <see cref="P:Android.Views.ContentCaptures.ContentCaptureSession.ContentCaptureVersion" />.</para>
+          <para>Note: This function belongs to Content Capture Version 1. See <see cref="P:Android.Views.ContentCaptures.ContentCaptureSession.ContentCaptureVersion" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/contentcapture/ContentCaptureSession#newViewStructure(android.view.View)" title="Reference documentation">Java documentation for <code>android.view.contentcapture.ContentCaptureSession.newViewStructure(android.view.View)</code>.</a>
@@ -671,6 +675,7 @@
         <remarks>
           <para>Creates a <c>ViewStructure</c> for a "virtual" view, so it can be passed to
             <see cref="M:Android.Views.ContentCaptures.ContentCaptureSession.NotifyViewAppeared(Android.Views.ViewStructure)" /> by the view managing the virtual view hierarchy.</para>
+          <para>Note: This function belongs to Content Capture Version 1. See <see cref="P:Android.Views.ContentCaptures.ContentCaptureSession.ContentCaptureVersion" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/contentcapture/ContentCaptureSession#newVirtualViewStructure(android.view.autofill.AutofillId,%20long)" title="Reference documentation">Java documentation for <code>android.view.contentcapture.ContentCaptureSession.newVirtualViewStructure(android.view.autofill.AutofillId, long)</code>.</a>
@@ -756,18 +761,19 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="id">The <c>AutofillId</c> of the node.</param>
-        <param name="properties">The <c>ContentCaptureNodeProperties</c> holding the attributes for this
-                              node, or <see langword="null" /> to make no property updates.</param>
+        <param name="id">The <see cref="T:Android.Views.Autofill.AutofillId" /> of the node.</param>
+        <param name="properties">The <see cref="T:Android.Views.ContentCaptures.ContentCaptureNodeProperties" /> holding the attributes for this
+                              node. This value may be <see langword="null" />.</param>
         <summary>Creates a new node or updates an existing one according to the changes in properties.</summary>
         <remarks>
           <para>Creates a new node or updates an existing one according to the changes in properties.</para>
-          <para>This is the primary method to construct and report the UI hierarchy in Content Capture Version 2. It unifies the reporting of both standard Views and virtual views (e.g., inside a Webview) into a single, cohesive API. Call this method when a node is attached, laid out, and ready to be drawn in the active UI hierarchy, or when its properties (like text or bounds) change.</para>
+          <para>This is the primary method to construct and report the UI hierarchy in Content Capture Version 2. It unifies the reporting of both standard <see cref="T:Android.Views.View" /> instances and virtual views (e.g., inside a Webview) into a single, cohesive API. Call this method when a node is attached, laid out, and ready to be drawn in the active UI hierarchy, or when its properties (like text or bounds) change.</para>
           <para>For standard views, obtain the ID from <see cref="P:Android.Views.View.AutofillId" />. For virtual views, create the ID using <see cref="M:Android.Views.ContentCaptures.ContentCaptureSession.NewAutofillId(Android.Views.Autofill.AutofillId,System.Int64)" />.</para>
-          <para>To minimize memory allocations, applications should reuse a single ContentCaptureNodeProperties instance, calling <see cref="M:Android.Views.ContentCaptures.ContentCaptureNodeProperties.Clear" /> before populating it for a new node.</para>
-          <para>If the node already exists, only the properties explicitly set in the ContentCaptureNodeProperties payload will be updated. The parent-child relationship is modified based on the parent ID configuration: Setting parent ID to null: Guarantees that this node is treated as a root node with no parent; Not setting parent ID at all: Leaves the existing parent unchanged. If the node is appearing for the first time, it defaults to a root node.</para>
+          <para>To minimize memory allocations, applications should reuse a single <see cref="T:Android.Views.ContentCaptures.ContentCaptureNodeProperties" /> instance, calling <see cref="M:Android.Views.ContentCaptures.ContentCaptureNodeProperties.Clear" /> before populating it for a new node.</para>
+          <para>If the node already exists, only the properties explicitly set in the <see cref="T:Android.Views.ContentCaptures.ContentCaptureNodeProperties" /> payload will be updated. The parent-child relationship is modified based on the parent ID configuration: Setting parent ID to null: Guarantees that this node is treated as a root node with no parent; Not setting parent ID at all: Leaves the existing parent unchanged. If the node is appearing for the first time, it defaults to a root node.</para>
           <para>Note: This function belongs to Content Capture Version 2.</para>
           <para>Call this method on the thread that created the UI element. This is usually the application's main thread.</para>
+          <para>See also: <see cref="P:Android.Views.ContentCaptures.ContentCaptureSession.ContentCaptureVersion" />, <see cref="T:Android.Views.ContentCaptures.ContentCaptureNodeProperties" />, and <see cref="M:Android.Views.ContentCaptures.ContentCaptureSession.NotifyNodeDisappeared(Android.Views.Autofill.AutofillId)" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/view/contentcapture/ContentCaptureSession#notifyNodeAppearedOrChanged(android.view.autofill.AutofillId,%20android.view.contentcapture.ContentCaptureNodeProperties)" title="Reference documentation">Android reference for <code>android.view.contentcapture.ContentCaptureSession.notifyNodeAppearedOrChanged</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -800,14 +806,15 @@
         <Parameter Name="id" Type="Android.Views.Autofill.AutofillId" />
       </Parameters>
       <Docs>
-        <param name="id">The <c>AutofillId</c> of the node to delete.</param>
+        <param name="id">The <see cref="T:Android.Views.Autofill.AutofillId" /> of the node to delete.</param>
         <summary>Removes a node from the active content capture hierarchy.</summary>
         <remarks>
           <para>Removes a node from the active content capture hierarchy.</para>
-          <para>This is the primary method to report the removal of UI components in Content Capture Version 2. It applies to both standard Views and virtual views, signaling that the node is no longer part of the visible hierarchy.</para>
+          <para>This is the primary method to report the removal of UI components in Content Capture Version 2. It applies to both standard <see cref="T:Android.Views.View" /> instances and virtual views, signaling that the node is no longer part of the visible hierarchy.</para>
           <para>When a node is deleted: Its internal resources (such as text and content description allocations) are freed; Its children are orphaned and promoted to root nodes (their parent pointer is cleared). If you want to remove an entire subtree, you must recursively call this method for all descendant nodes in the subtree. Re-adding this node will not automatically relink previous children.</para>
           <para>Note: This function belongs to Content Capture Version 2.</para>
           <para>Call this method on the thread that created the UI element. This is usually the application's main thread.</para>
+          <para>See also: <see cref="P:Android.Views.ContentCaptures.ContentCaptureSession.ContentCaptureVersion" /> and <see cref="M:Android.Views.ContentCaptures.ContentCaptureSession.NotifyNodeAppearedOrChanged(Android.Views.Autofill.AutofillId,Android.Views.ContentCaptures.ContentCaptureNodeProperties)" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/view/contentcapture/ContentCaptureSession#notifyNodeDisappeared(android.view.autofill.AutofillId)" title="Reference documentation">Android reference for <code>android.view.contentcapture.ContentCaptureSession.notifyNodeDisappeared</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -922,7 +929,7 @@
         <Parameter Name="node" Type="Android.Views.ViewStructure" />
       </Parameters>
       <Docs>
-        <param name="node">node that has been added.</param>
+        <param name="node"><see cref="T:Android.Views.ViewStructure" /> node that has been added.</param>
         <summary>Notifies the Content Capture Service that a node has been added to the view structure.</summary>
         <remarks>
           <para>Notifies the Content Capture Service that a node has been added to the view structure.</para>
@@ -931,6 +938,7 @@
             <see cref="M:Android.Views.View.OnProvideContentCaptureStructure(Android.Views.ViewStructure,System.Int32)" />.</para>
           <para>Consider use <see cref="M:Android.Views.ContentCaptures.ContentCaptureSession.NotifyViewsAppeared(System.Collections.Generic.IList{Android.Views.ViewStructure})" /> which has a better performance when notifying
             a list of nodes has appeared.</para>
+          <para>Note: This function belongs to Content Capture Version 1.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/contentcapture/ContentCaptureSession#notifyViewAppeared(android.view.ViewStructure)" title="Reference documentation">Java documentation for <code>android.view.contentcapture.ContentCaptureSession.notifyViewAppeared(android.view.ViewStructure)</code>.</a>
@@ -971,7 +979,7 @@
         <Parameter Name="id" Type="Android.Views.Autofill.AutofillId" />
       </Parameters>
       <Docs>
-        <param name="id">id of the node that has been removed.</param>
+        <param name="id"><see cref="T:Android.Views.Autofill.AutofillId" /> id of the node that has been removed.</param>
         <summary>Notifies the Content Capture Service that a node has been removed from the view structure.</summary>
         <remarks>
           <para>Notifies the Content Capture Service that a node has been removed from the view structure.</para>
@@ -979,6 +987,7 @@
             automatically by the Android System for standard views.</para>
           <para>Consider use <see cref="M:Android.Views.ContentCaptures.ContentCaptureSession.NotifyViewsDisappeared(Android.Views.Autofill.AutofillId,System.Int64[])" /> which has a better performance when notifying
             a list of nodes has disappeared.</para>
+          <para>Note: This function belongs to Content Capture Version 1. See <see cref="P:Android.Views.ContentCaptures.ContentCaptureSession.ContentCaptureVersion" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/contentcapture/ContentCaptureSession#notifyViewDisappeared(android.view.autofill.AutofillId)" title="Reference documentation">Java documentation for <code>android.view.contentcapture.ContentCaptureSession.notifyViewDisappeared(android.view.autofill.AutofillId)</code>.</a>
@@ -1063,13 +1072,14 @@
         <Parameter Name="appearedNodes" Type="System.Collections.Generic.IList&lt;Android.Views.ViewStructure&gt;" />
       </Parameters>
       <Docs>
-        <param name="appearedNodes">nodes that have appeared. Each element represents a view node that has
+        <param name="appearedNodes">nodes that have appeared. Each element represents a <see cref="T:Android.Views.ViewStructure" /> node that has
             been added to the view structure. The order of the elements is important, which should be
             preserved as the attached order of when the node is attached to the virtual view hierarchy.</param>
         <summary>Notifies the Content Capture Service that a list of nodes has appeared in the view structure.</summary>
         <remarks>
           <para>Notifies the Content Capture Service that a list of nodes has appeared in the view structure.</para>
           <para>Typically called manually by views that handle their own virtual view hierarchy.</para>
+          <para>Note: This function belongs to Content Capture Version 1. See <see cref="P:Android.Views.ContentCaptures.ContentCaptureSession.ContentCaptureVersion" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/contentcapture/ContentCaptureSession#notifyViewsAppeared(java.util.List%3Candroid.view.ViewStructure%3E)" title="Reference documentation">Java documentation for <code>android.view.contentcapture.ContentCaptureSession.notifyViewsAppeared(java.util.List&lt;android.view.ViewStructure&gt;)</code>.</a>
@@ -1116,12 +1126,15 @@
         <param name="virtualIds">ids of the virtual children.</param>
         <summary>Notifies the Content Capture Service that many nodes has been removed from a virtual view
             structure.</summary>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="hostId" /> is an autofill id for a virtual view.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="virtualIds" /> is empty.</exception>
         <remarks>
           <para>Notifies the Content Capture Service that many nodes has been removed from a virtual view
             structure.</para>
           <para>Should only be called by views that handle their own virtual view hierarchy.</para>
           <para>After UPSIDE_DOWN_CAKE, this method wraps the virtual children with a pair of view tree
             appearing and view tree appeared events.</para>
+          <para>Note: This function belongs to Content Capture Version 1. See <see cref="P:Android.Views.ContentCaptures.ContentCaptureSession.ContentCaptureVersion" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/contentcapture/ContentCaptureSession#notifyViewsDisappeared(android.view.autofill.AutofillId,%20long[])" title="Reference documentation">Java documentation for <code>android.view.contentcapture.ContentCaptureSession.notifyViewsDisappeared(android.view.autofill.AutofillId, long[])</code>.</a>
@@ -1170,11 +1183,12 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="id">of the node.</param>
-        <param name="text">new text.</param>
+        <param name="id"><see cref="T:Android.Views.Autofill.AutofillId" /> of the node.</param>
+        <param name="text">new <see cref="T:Java.Lang.ICharSequence" />.</param>
         <summary>Notifies the Intelligence Service that the value of a text node has been changed.</summary>
         <remarks>
           <para>Notifies the Intelligence Service that the value of a text node has been changed.</para>
+          <para>Note: This function belongs to Content Capture Version 1. See <see cref="P:Android.Views.ContentCaptures.ContentCaptureSession.ContentCaptureVersion" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/contentcapture/ContentCaptureSession#notifyViewTextChanged(android.view.autofill.AutofillId,%20java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.view.contentcapture.ContentCaptureSession.notifyViewTextChanged(android.view.autofill.AutofillId, java.lang.CharSequence)</code>.</a>
@@ -1219,11 +1233,12 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="id">of the node.</param>
+        <param name="id"><see cref="T:Android.Views.Autofill.AutofillId" /> of the node.</param>
         <param name="text">new text.</param>
         <summary>Notifies the Intelligence Service that the value of a text node has been changed.</summary>
         <remarks>
           <para>Notifies the Intelligence Service that the value of a text node has been changed.</para>
+          <para>Note: This function belongs to Content Capture Version 1. See <see cref="P:Android.Views.ContentCaptures.ContentCaptureSession.ContentCaptureVersion" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/contentcapture/ContentCaptureSession#notifyViewTextChanged(android.view.autofill.AutofillId,%20java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.view.contentcapture.ContentCaptureSession.notifyViewTextChanged(android.view.autofill.AutofillId, java.lang.CharSequence)</code>.</a>

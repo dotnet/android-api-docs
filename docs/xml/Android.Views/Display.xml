@@ -763,8 +763,7 @@
         <param name="outSmallestSize">Filled in with the smallest width and height
             that the application will encounter, in pixels (not dp units).  The x
             (width) dimension here directly corresponds to
-            <c>android.content.res.Configuration#smallestScreenWidthDp
-            Configuration.smallestScreenWidthDp</c>, except the value here is in raw
+            <see cref="P:Android.Content.Res.Configuration.SmallestScreenWidthDp" />, except the value here is in raw
             screen pixels rather than dp units.  Your application may of course
             still get smaller space yet if, for example, a soft keyboard is
             being displayed.</param>
@@ -830,8 +829,8 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns the display's HDR capabilities.</summary>
-        <returns>The result of the get hdr capabilities operation.</returns>
+        <summary>Returns the current display mode's HDR capabilities.</summary>
+        <returns>The current display mode's HDR capabilities.</returns>
         <remarks>
           <para>
             <format type="text/html">
@@ -950,7 +949,7 @@
       <Parameters />
       <Docs>
         <summary>Returns the active mode of the display.</summary>
-        <returns>The result of the get mode operation.</returns>
+        <returns>The active mode of the display.</returns>
         <remarks>
           <para>
             <format type="text/html">
@@ -1035,11 +1034,11 @@
             consuming half of the partition. In this case,
             <see cref="P:Android.Views.IWindowManager.CurrentWindowMetrics" /> reports the fullscreen window is half of the
             screen in size, and each split screen window is a quarter of the screen in size. On the other
-            hand, <c>#getRealMetrics</c> reports half of the screen size for all windows, since the
+            hand, <c>GetRealMetrics</c> reports half of the screen size for all windows, since the
             application windows are all restricted to their respective partitions.</para>
           <para>This member is deprecated. Use <see cref="P:Android.Views.IWindowManager.CurrentWindowMetrics" /> to identify the current size
             of the activity window. UI-related work, such as choosing UI layouts, should rely
-            upon <see cref="P:Android.Views.WindowMetrics.Bounds" />. Use <c>Configuration#densityDpi</c> to
+            upon <see cref="P:Android.Views.WindowMetrics.Bounds" />. Use <see cref="P:Android.Content.Res.Configuration.DensityDpi" /> to
             get the current density.</para>
           <para>
             <format type="text/html">
@@ -1125,7 +1124,7 @@
             consuming half of the partition. In this case,
             <see cref="P:Android.Views.IWindowManager.CurrentWindowMetrics" /> reports the fullscreen window is half of the
             screen in size, and each split screen window is a quarter of the screen in size. On the other
-            hand, <c>#getRealSize</c> reports half of the screen size for all windows, since the
+            hand, <c>GetRealSize</c> reports half of the screen size for all windows, since the
             application windows are all restricted to their respective partitions.</para>
           <para>This member is deprecated. Use <see cref="P:Android.Views.IWindowManager.CurrentWindowMetrics" /> to identify the current size
             of the activity window. UI-related work, such as choosing UI layouts, should rely
@@ -1362,13 +1361,14 @@
         <param name="category">either <see cref="F:Android.Views.DisplayFrameRateCategory.Normal" />
                             or <see cref="F:Android.Views.DisplayFrameRateCategory.High" /></param>
         <summary>Gets the display-defined frame rate given a descriptive frame rate category.</summary>
-        <returns>The result of the get suggested frame rate operation.</returns>
+        <returns>The display-defined frame rate for the category.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="category" /> is neither <see cref="F:Android.Views.DisplayFrameRateCategory.Normal" /> nor <see cref="F:Android.Views.DisplayFrameRateCategory.High" />.</exception>
         <remarks>
           <para>Gets the display-defined frame rate given a descriptive frame rate category.</para>
           <para>For example, an animation that does not require fast render rates can use
             the <see cref="F:Android.Views.DisplayFrameRateCategory.Normal" /> to get the suggested frame rate.</para>
-          <code lang="text/java">float desiredMinRate = display.getSuggestedFrameRate(FRAME_RATE_CATEGORY_NORMAL);
-            surface.setFrameRate(desiredMinRate, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT);</code>
+          <code lang="csharp">float desiredMinRate = display.GetSuggestedFrameRate(DisplayFrameRateCategory.Normal);
+surface.SetFrameRate(desiredMinRate, (int)SurfaceFrameRateCompatibility.Default);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/Display#getSuggestedFrameRate(int)" title="Reference documentation">Java documentation for <code>android.view.Display.getSuggestedFrameRate(int)</code>.</a>
@@ -1414,7 +1414,7 @@
       <Parameters />
       <Docs>
         <summary>Gets the supported modes of this display, might include synthetic modes</summary>
-        <returns>The result of the get supported modes operation.</returns>
+        <returns>The display's supported modes, which may include synthetic modes.</returns>
         <remarks>
           <para>
             <format type="text/html">
@@ -1455,7 +1455,7 @@
       <Parameters />
       <Docs>
         <summary>Get the supported refresh rates of this display in frames per second.</summary>
-        <returns>The result of the get supported refresh rates operation.</returns>
+        <returns>The display's supported refresh rates in frames per second.</returns>
         <remarks>
           <para>Get the supported refresh rates of this display in frames per second.</para>
           <list type="bullet">
@@ -2330,11 +2330,12 @@
         <param name="executor">The executor to invoke the listener on</param>
         <param name="listener">The listener to invoke when the HDR/SDR ratio changes</param>
         <summary>Registers a listener that will be invoked whenever the display's hdr/sdr ratio has changed.</summary>
+        <exception cref="T:Java.Lang.IllegalStateException"><see cref="P:Android.Views.Display.IsHdrSdrRatioAvailable" /> is false.</exception>
         <remarks>
           <para>Registers a listener that will be invoked whenever the display's hdr/sdr ratio has changed.
             After receiving the callback on the specified Executor, call <see cref="P:Android.Views.Display.HdrSdrRatio" /> to
             get the updated value.
-            If <see cref="P:Android.Views.Display.IsHdrSdrRatioAvailable" /> is false, then an IllegalStateException will be thrown</para>
+            If <see cref="P:Android.Views.Display.IsHdrSdrRatioAvailable" /> is false, then an <see cref="T:Java.Lang.IllegalStateException" /> will be thrown</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/Display#registerHdrSdrRatioChangedListener(java.util.concurrent.Executor,%20java.util.function.Consumer%3Candroid.view.Display%3E)" title="Reference documentation">Java documentation for <code>android.view.Display.registerHdrSdrRatioChangedListener(java.util.concurrent.Executor, java.util.function.Consumer&lt;android.view.Display&gt;)</code>.</a>
@@ -2595,9 +2596,9 @@
         <Parameter Name="listener" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="listener">The previously
-                             <c>#registerHdrSdrRatioChangedListener(Executor, Consumer) registered</c>
-                             hdr/sdr ratio listener to remove.</param>
+        <param name="listener">The HDR/SDR ratio listener previously registered with
+                             <see cref="M:Android.Views.Display.RegisterHdrSdrRatioChangedListener(Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" />
+                             to remove.</param>
         <summary>Unregisters a listener for HDR-to-SDR ratio changes.</summary>
         <remarks>
           <para>

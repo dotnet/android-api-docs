@@ -204,6 +204,7 @@
                             <see cref="F:Android.Views.SurfaceOrientation.Rotation90" />, <see cref="F:Android.Views.SurfaceOrientation.Rotation180" /> and
                             <see cref="F:Android.Views.SurfaceOrientation.Rotation270" />.</param>
         <summary>Adds a listener to start monitoring the proposed rotation of the current associated context.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">If this method is called on an instance that is not associated with a UI context.</exception>
         <remarks>
           <para>Adds a listener to start monitoring the proposed rotation of the current associated context.
             It reports the current recommendation for the rotation that takes various factors (e.g.
@@ -268,10 +269,27 @@
             screen recording.</para>
           <para>An app is considered visible in screen recording if any activities owned by the
             registering process's UID are being recorded.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.DetectScreenRecording" />.</para>
           <para>Example:</para>
-          <code lang="text/java">windowManager.addScreenRecordingCallback(state -&gt; {
-                // handle change in screen recording state
-            });
+          <code lang="csharp">[System.Runtime.Versioning.SupportedOSPlatform("android35.0")]
+static (int CurrentState, ScreenRecordingCallback Callback) Register(
+    Android.Views.IWindowManager windowManager, Java.Util.Concurrent.IExecutor executor)
+{
+    var callback = new ScreenRecordingCallback();
+    return (windowManager.AddScreenRecordingCallback(executor, callback), callback);
+}
+
+sealed class ScreenRecordingCallback : Java.Lang.Object, Java.Util.Functions.IConsumer
+{
+    public void Accept(Java.Lang.Object? state)
+    {
+        if (state is Java.Lang.Integer value)
+        {
+            int recordingState = value.IntValue();
+            // Handle the recording state.
+        }
+    }
+}
             </code>
           <para>
             <format type="text/html">
@@ -1834,8 +1852,7 @@
             receive batched input event. For those events that are batched, the invocation will happen
             once per <c>Choreographer</c> frame, and other input events will be delivered immediately.
             This is different from
-            <c>#registerUnbatchedSurfaceControlInputReceiver(int, InputTransferToken, SurfaceControl,
-            Looper, SurfaceControlInputReceiver)</c> in that the input events are received batched. The
+            <see cref="M:Android.Views.IWindowManager.RegisterUnbatchedSurfaceControlInputReceiver(Android.Window.InputTransferToken,Android.Views.SurfaceControl,Android.OS.Looper,Android.Views.ISurfaceControlInputReceiver)" /> in that the input events are received batched. The
             caller must invoke <see cref="M:Android.Views.IWindowManager.UnregisterSurfaceControlInputReceiver(Android.Views.SurfaceControl)" /> to clean up
             the resources when no longer needing to use the <c>SurfaceControlInputReceiver</c></para>
           <para>
@@ -2035,8 +2052,7 @@
         <remarks>
           <para>Registers a <c>SurfaceControlInputReceiver</c> for a <c>SurfaceControl</c> that will
             receive every input event. This is different than calling
-            <c>#registerBatchedSurfaceControlInputReceiver(InputTransferToken, SurfaceControl,
-            Choreographer, SurfaceControlInputReceiver)</c> in that the input events are received
+            <see cref="M:Android.Views.IWindowManager.RegisterBatchedSurfaceControlInputReceiver(Android.Window.InputTransferToken,Android.Views.SurfaceControl,Android.Views.Choreographer,Android.Views.ISurfaceControlInputReceiver)" /> in that the input events are received
             unbatched.
             The caller must invoke <see cref="M:Android.Views.IWindowManager.UnregisterSurfaceControlInputReceiver(Android.Views.SurfaceControl)" /> to
             clean up the resources when no longer needing to use the <c>SurfaceControlInputReceiver</c></para>
@@ -2081,9 +2097,9 @@
       </Parameters>
       <Docs>
         <param name="listener">the listener to be removed</param>
-        <summary>Removes a listener, previously added with <c>#addCrossWindowBlurEnabledListener</c></summary>
+        <summary>Removes a listener, previously added with <see cref="M:Android.Views.IWindowManager.AddCrossWindowBlurEnabledListener(Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" />.</summary>
         <remarks>
-          <para>Removes a listener, previously added with <c>#addCrossWindowBlurEnabledListener</c></para>
+          <para>Removes a listener, previously added with <see cref="M:Android.Views.IWindowManager.AddCrossWindowBlurEnabledListener(Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/WindowManager#removeCrossWindowBlurEnabledListener(java.util.function.Consumer%3Cjava.lang.Boolean%3E)" title="Reference documentation">Java documentation for <code>android.view.WindowManager.removeCrossWindowBlurEnabledListener(java.util.function.Consumer&lt;java.lang.Boolean&gt;)</code>.</a>
@@ -2178,6 +2194,7 @@
         <summary>Removes a screen recording callback.</summary>
         <remarks>
           <para>Removes a screen recording callback.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.DetectScreenRecording" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/WindowManager#removeScreenRecordingCallback(java.util.function.Consumer%3Cjava.lang.Integer%3E)" title="Reference documentation">Java documentation for <code>android.view.WindowManager.removeScreenRecordingCallback(java.util.function.Consumer&lt;java.lang.Integer&gt;)</code>.</a>
@@ -2220,12 +2237,10 @@
       <Docs>
         <param name="view">The view to be removed.</param>
         <summary>Special variation of <see cref="M:Android.Views.IViewManager.RemoveView(Android.Views.View)" /> that immediately invokes
-            the given view hierarchy's <c>View#onDetachedFromWindow()
-            View.onDetachedFromWindow()</c> methods before returning.</summary>
+            the given view hierarchy's <see cref="M:Android.Views.View.OnDetachedFromWindow" /> methods before returning.</summary>
         <remarks>
           <para>Special variation of <see cref="M:Android.Views.IViewManager.RemoveView(Android.Views.View)" /> that immediately invokes
-            the given view hierarchy's <c>View#onDetachedFromWindow()
-            View.onDetachedFromWindow()</c> methods before returning.  This is not
+            the given view hierarchy's <see cref="M:Android.Views.View.OnDetachedFromWindow" /> methods before returning.  This is not
             for normal applications; using it correctly requires great care.</para>
           <para>
             <format type="text/html">
@@ -2330,10 +2345,8 @@
             </item>
             <item>
               <description>Registering a SurfaceControl for input and passing the host's token to either
-            <c>#registerBatchedSurfaceControlInputReceiver(InputTransferToken, SurfaceControl,
-            Choreographer, SurfaceControlInputReceiver)</c> or
-            <c>#registerUnbatchedSurfaceControlInputReceiver(InputTransferToken,
-            SurfaceControl, Looper, SurfaceControlInputReceiver)</c>.</description>
+            <see cref="M:Android.Views.IWindowManager.RegisterBatchedSurfaceControlInputReceiver(Android.Window.InputTransferToken,Android.Views.SurfaceControl,Android.Views.Choreographer,Android.Views.ISurfaceControlInputReceiver)" /> or
+            <see cref="M:Android.Views.IWindowManager.RegisterUnbatchedSurfaceControlInputReceiver(Android.Window.InputTransferToken,Android.Views.SurfaceControl,Android.OS.Looper,Android.Views.ISurfaceControlInputReceiver)" />.</description>
             </item>
           </list>
           <para>The host is likely to be an <c>AttachedSurfaceControl</c> so the host token can be
@@ -2341,10 +2354,8 @@
           <para>When the host wants to transfer touch gesture to the embedded, it can retrieve the embedded
             token via <see cref="P:Android.Views.SurfaceControlViewHost.SurfacePackage.InputTransferToken" /> or use the
             value returned from either
-            <c>#registerBatchedSurfaceControlInputReceiver(InputTransferToken, SurfaceControl,
-            Choreographer, SurfaceControlInputReceiver)</c> or
-            <c>#registerUnbatchedSurfaceControlInputReceiver(InputTransferToken, SurfaceControl,
-            Looper, SurfaceControlInputReceiver)</c> and pass its own token as the transferFromToken.</para>
+            <see cref="M:Android.Views.IWindowManager.RegisterBatchedSurfaceControlInputReceiver(Android.Window.InputTransferToken,Android.Views.SurfaceControl,Android.Views.Choreographer,Android.Views.ISurfaceControlInputReceiver)" /> or
+            <see cref="M:Android.Views.IWindowManager.RegisterUnbatchedSurfaceControlInputReceiver(Android.Window.InputTransferToken,Android.Views.SurfaceControl,Android.OS.Looper,Android.Views.ISurfaceControlInputReceiver)" /> and pass its own token as the transferFromToken.</para>
           <para>When the embedded wants to transfer touch gesture to the host, it can pass in its own
             token as the transferFromToken and use the associated host's <c>InputTransferToken</c> as
             the transferToToken</para>
@@ -2456,10 +2467,8 @@
           <para>Unregisters and cleans up the registered <c>SurfaceControlInputReceiver</c> for the
             specified token.</para>
           <para>Must be called on the same <c>Looper</c> thread to which was passed to the
-            <c>#registerBatchedSurfaceControlInputReceiver(InputTransferToken, SurfaceControl,
-            Choreographer, SurfaceControlInputReceiver)</c> or
-            <c>#registerUnbatchedSurfaceControlInputReceiver(InputTransferToken, SurfaceControl,
-            Looper, SurfaceControlInputReceiver)</c></para>
+            <see cref="M:Android.Views.IWindowManager.RegisterBatchedSurfaceControlInputReceiver(Android.Window.InputTransferToken,Android.Views.SurfaceControl,Android.Views.Choreographer,Android.Views.ISurfaceControlInputReceiver)" /> or
+            <see cref="M:Android.Views.IWindowManager.RegisterUnbatchedSurfaceControlInputReceiver(Android.Window.InputTransferToken,Android.Views.SurfaceControl,Android.OS.Looper,Android.Views.ISurfaceControlInputReceiver)" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/WindowManager#unregisterSurfaceControlInputReceiver(android.view.SurfaceControl)" title="Reference documentation">Java documentation for <code>android.view.WindowManager.unregisterSurfaceControlInputReceiver(android.view.SurfaceControl)</code>.</a>

@@ -103,7 +103,7 @@
         <Parameter Name="value" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="value">The value to be animated to.</param>
+        <param name="value">The value to be animated to. Value is between 0.0f and 1.0f inclusive.</param>
         <summary>This method will cause the View's <c>alpha</c> property to be animated to the
             specified value.</summary>
         <returns>This object, allowing calls to methods in this class to be chained.</returns>
@@ -805,7 +805,7 @@
         <returns>This object, allowing calls to methods in this class to be chained.</returns>
         <remarks>
           <para>Sets the duration for the underlying animator that animates the requested properties.
-            By default, the animator uses the default value for ValueAnimator. Calling this method
+            By default, the animator uses the default value for <see cref="T:Android.Animation.ValueAnimator" />. Calling this method
             will cause the declared value to be used instead.</para>
           <para>
             <format type="text/html">
@@ -851,13 +851,13 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="interpolator">The TimeInterpolator to be used for ensuing property animations. A value
+        <param name="interpolator">The <see cref="T:Android.Animation.ITimeInterpolator" /> to be used for ensuing property animations. A value
             of <c>null</c> will result in linear interpolation.</param>
         <summary>Sets the interpolator for the underlying animator that animates the requested properties.</summary>
         <returns>This object, allowing calls to methods in this class to be chained.</returns>
         <remarks>
           <para>Sets the interpolator for the underlying animator that animates the requested properties.
-            By default, the animator uses the default interpolator for ValueAnimator. Calling this method
+            By default, the animator uses the default interpolator for <see cref="T:Android.Animation.ValueAnimator" />. Calling this method
             will cause the declared object to be used instead.</para>
           <para>
             <format type="text/html">
@@ -903,7 +903,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="listener">The listener to be called with AnimatorListener events. A value of
+        <param name="listener">The listener to be called with <see cref="T:Android.Animation.Animator.IAnimatorListener" /> events. A value of
             <c>null</c> removes any existing listener.</param>
         <summary>Sets a listener for events in the underlying Animators that run the property
             animations.</summary>
@@ -921,6 +921,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 12" />
+        <altmember cref="T:Android.Animation.Animator.IAnimatorListener" />
       </Docs>
     </Member>
     <Member MemberName="SetStartDelay">
@@ -952,7 +953,7 @@
         <returns>This object, allowing calls to methods in this class to be chained.</returns>
         <remarks>
           <para>Sets the startDelay for the underlying animator that animates the requested properties.
-            By default, the animator uses the default value for ValueAnimator. Calling this method
+            By default, the animator uses the default value for <see cref="T:Android.Animation.ValueAnimator" />. Calling this method
             will cause the declared value to be used instead.</para>
           <para>
             <format type="text/html">
@@ -1000,10 +1001,15 @@
       <Docs>
         <param name="listener">The listener to be called with update events. A value of
             <c>null</c> removes any existing listener.</param>
-        <summary>Sets a listener for update events in the underlying ValueAnimator that runs
+        <summary>Sets a listener for update events in the underlying <see cref="T:Android.Animation.ValueAnimator" /> that runs
             the property animations.</summary>
         <returns>This object, allowing calls to methods in this class to be chained.</returns>
         <remarks>
+          <para>Note that the underlying <see cref="T:Android.Animation.ValueAnimator" /> is animating between
+            0 and 1 (these values are then turned into the actual property values internally
+            by <see cref="T:Android.Views.ViewPropertyAnimator" />). So the animator cannot give information on the current
+            values of the properties being animated by this <see cref="T:Android.Views.ViewPropertyAnimator" />, although
+            the <see cref="T:Android.Views.View" /> itself can be queried to get the current values.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/ViewPropertyAnimator#setUpdateListener(android.animation.ValueAnimator.AnimatorUpdateListener)" title="Reference documentation">Java documentation for <code>android.view.ViewPropertyAnimator.setUpdateListener(android.animation.ValueAnimator.AnimatorUpdateListener)</code>.</a>
@@ -1015,6 +1021,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <altmember cref="T:Android.Animation.ValueAnimator.IAnimatorUpdateListener" />
       </Docs>
     </Member>
     <Member MemberName="Start">
@@ -1040,7 +1047,7 @@
       <Docs>
         <summary>Starts the currently pending property animations immediately.</summary>
         <remarks>
-          <para>Starts the currently pending property animations immediately. Calling <c>start()</c>
+          <para>Starts the currently pending property animations immediately. Calling <see cref="M:Android.Views.ViewPropertyAnimator.Start" />
             is optional because all animations start automatically at the next opportunity. However,
             if the animations are needed to start immediately and synchronously (not at the time when
             the next event is processed by the hierarchy, which is when the animations would begin
@@ -1466,18 +1473,14 @@
         <returns>This object, allowing calls to methods in this class to be chained.</returns>
         <remarks>
           <para>Specifies an action to take place when the next animation ends. The action is only
-            run if the animation ends normally; if the ViewPropertyAnimator is canceled during
+            run if the animation ends normally; if the <see cref="T:Android.Views.ViewPropertyAnimator" /> is canceled during
             that animation, the runnable will not run.
             This method, along with <see cref="M:Android.Views.ViewPropertyAnimator.WithStartAction(Java.Lang.IRunnable)" />, is intended to help facilitate
-            choreographing ViewPropertyAnimator animations with other animations or actions
+            choreographing <see cref="T:Android.Views.ViewPropertyAnimator" /> animations with other animations or actions
             in the application.</para>
           <para>For example, the following code animates a view to x=200 and then back to 0:</para>
-          <code lang="text/java">Runnable endAction = new Runnable() {
-                    public void run() {
-                        view.animate().x(0);
-                    }
-                };
-                view.animate().x(200).withEndAction(endAction);
+          <code lang="text/csharp">var endAction = new Java.Lang.Runnable(() =&gt; view.Animate().X(0));
+                view.Animate().X(200).WithEndAction(endAction);
             </code>
           <para>
             <format type="text/html">
@@ -1514,26 +1517,26 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>The View associated with this ViewPropertyAnimator will have its
-            <c>View#setLayerType(int, android.graphics.Paint) layer type</c> set to
-            <see cref="F:Android.Views.LayerType.Hardware" /> for the duration of the next animation.</summary>
+        <summary>The <see cref="T:Android.Views.View" /> associated with this <see cref="T:Android.Views.ViewPropertyAnimator" /> will have its
+            layer type set to <see cref="F:Android.Views.LayerType.Hardware" /> for the duration of the next animation by calling
+            <see cref="M:Android.Views.View.SetLayerType(Android.Views.LayerType,Android.Graphics.Paint)" />.</summary>
         <returns>This object, allowing calls to methods in this class to be chained.</returns>
         <remarks>
-          <para>The View associated with this ViewPropertyAnimator will have its
-            <c>View#setLayerType(int, android.graphics.Paint) layer type</c> set to
+          <para>The <see cref="T:Android.Views.View" /> associated with this <see cref="T:Android.Views.ViewPropertyAnimator" /> will have its
+            layer type set to
             <see cref="F:Android.Views.LayerType.Hardware" /> for the duration of the next animation.
             As stated in the documentation for <see cref="F:Android.Views.LayerType.Hardware" />,
             the actual type of layer used internally depends on the runtime situation of the
-            view. If the activity and this view are hardware-accelerated, then the layer will be
+            view. If the activity and this <see cref="T:Android.Views.View" /> are hardware-accelerated, then the layer will be
             accelerated as well. If the activity or the view is not accelerated, then the layer will
             effectively be the same as <see cref="F:Android.Views.LayerType.Software" />.</para>
-          <para>This state is not persistent, either on the View or on this ViewPropertyAnimator: the
-            layer type of the View will be restored when the animation ends to what it was when this
-            method was called, and this setting on ViewPropertyAnimator is only valid for the next
+          <para>This state is not persistent, either on the <see cref="T:Android.Views.View" /> or on this
+            <see cref="T:Android.Views.ViewPropertyAnimator" />: the layer type of the View will be restored when the animation ends to what it was when this
+            method was called, and this setting on <see cref="T:Android.Views.ViewPropertyAnimator" /> is only valid for the next
             animation. Note that calling this method and then independently setting the layer type of
             the View (by a direct call to <see cref="M:Android.Views.View.SetLayerType(Android.Views.LayerType,Android.Graphics.Paint)" />) will
-            result in some inconsistency, including having the layer type restored to its pre-withLayer()
-            value when the animation ends.</para>
+            result in some inconsistency, including having the layer type restored to the value it had before this
+            <see cref="M:Android.Views.ViewPropertyAnimator.WithLayer" /> call when the animation ends.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/ViewPropertyAnimator#withLayer()" title="Reference documentation">Java documentation for <code>android.view.ViewPropertyAnimator.withLayer()</code>.</a>
@@ -1583,11 +1586,11 @@
         <summary>Specifies an action to take place when the next animation runs.</summary>
         <returns>This object, allowing calls to methods in this class to be chained.</returns>
         <remarks>
-          <para>Specifies an action to take place when the next animation runs. If there is a
-            <c>#setStartDelay(long) startDelay</c> set on this ViewPropertyAnimator, then the
-            action will run after that startDelay expires, when the actual animation begins.
+          <para>Specifies an action to take place when the next animation runs. If a start delay is set by
+            <see cref="M:Android.Views.ViewPropertyAnimator.SetStartDelay(System.Int64)" /> on this <see cref="T:Android.Views.ViewPropertyAnimator" />, then the
+            action will run after that delay expires, when the actual animation begins.
             This method, along with <see cref="M:Android.Views.ViewPropertyAnimator.WithEndAction(Java.Lang.IRunnable)" />, is intended to help facilitate
-            choreographing ViewPropertyAnimator animations with other animations or actions
+            choreographing <see cref="T:Android.Views.ViewPropertyAnimator" /> animations with other animations or actions
             in the application.</para>
           <para>
             <format type="text/html">
