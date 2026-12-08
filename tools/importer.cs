@@ -45431,6 +45431,8 @@ static partial class ImporterProgram
                     if (!interfaceConsts && member.Element("MemberType")?.Value == "Field")
                     {
                         var deprecated = typeDeprecated || attributes.Any(IsAnyObsoleteAttribute);
+                        var replacementEnum = attributes.Select(attribute => ReplacementEnumRegex.Match(attribute))
+                            .FirstOrDefault(match => match.Success)?.Groups["type"].Value;
                         foreach (var attribute in attributes)
                         {
                             var (name, jniField, isEnum) = FieldRegisterRegex.Match(attribute) is { Success: true } field && typeJni is not null
@@ -45441,7 +45443,7 @@ static partial class ImporterProgram
                             if (name is null || jniField is null)
                                 continue;
                             (System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(index.Constants, name, out _) ??= [])
-                                .Add(new ConstantCandidate(docId, jniField, isEnum, deprecated, ns));
+                                .Add(new ConstantCandidate(docId, jniField, isEnum, deprecated, ns, isEnum ? null : replacementEnum));
                             break;
                         }
                     }
@@ -45474,10 +45476,16 @@ static partial class ImporterProgram
 
         static bool IsAnyObsoleteAttribute(string attribute) =>
             attribute.StartsWith("[System.Obsolete", StringComparison.Ordinal);
+
+        // The binding marks a constant field that an enum replaces with [Obsolete] or [ObsoletedOSPlatform] and this message.
+        static readonly Regex ReplacementEnumRegex = new(
+            "^\\[System\\.(?:Obsolete|Runtime\\.Versioning\\.ObsoletedOSPlatform)\\(.*\"[^\"]*\\bUse (?<type>[A-Z]\\w*(?:\\.[A-Z]\\w*)+) enum directly instead of this field\\.",
+            RegexOptions.CultureInvariant);
     }
 
-    // A bound Java constant: JniField is "pkg/Outer$Inner.NAME" for both fields and enum members.
-    sealed record ConstantCandidate(string DocId, string JniField, bool Enum, bool Deprecated, string Namespace);
+    // A bound Java constant: JniField is "pkg/Outer$Inner.NAME" for both fields and enum members. ReplacementEnum is the
+    // enum type that the field's obsolete message names.
+    sealed record ConstantCandidate(string DocId, string JniField, bool Enum, bool Deprecated, string Namespace, string? ReplacementEnum = null);
 
     static readonly Regex TypeRegisterRegex = new(
         "^\\[Android\\.Runtime\\.Register\\(\"(?<jni>[^\"]+)\"", RegexOptions.CultureInvariant);
@@ -45781,12 +45789,15 @@ static partial class ImporterProgram
             $"<Docs><summary>Fixture.</summary></Docs><Members>{string.Concat(members)}</Members></Type>";
         static string Field(string docId, string name, string extra = "") =>
             Member(docId, "Field", Attribute($"[Android.Runtime.Register(\"{name}\", ApiSince=21)]") + extra);
+        static string ReplacedBy(string enumType) =>
+            "[System.Runtime.Versioning.ObsoletedOSPlatform(\"android30.0\", \"This constant will be removed in the future version. " +
+            $"Use {enumType} enum directly instead of this field.\")]";
         const string KeyEvent = "<Parameter Name=\"e\" Type=\"Android.Views.KeyEvent\" />";
         const string Summary =
             "<summary>Value is either 0 or CONTENTS_FILE_DESCRIPTOR. May be 0 or Parcelable.PARCELABLE_WRITE_RETURN_VALUE. " +
             "See <see cref=\"F:Android.OS.Parcelable.ParcelableWriteReturnValue\" />. " +
             "Needs <c>android.Manifest.permission#ACCESS_FINE_LOCATION</c>. Uses <c>#STATE_ON</c>, <c>Host#STATE_ON STATE_ON</c>, " +
-            "<c>#MODE_FAST</c>, <c>#DUP</c>, <c>#TWIN</c>, <c>#ONLY_OTHER</c>, <c>#MISSING</c> and <c>Host#STATE_ON on</c>. " +
+            "<c>#MODE_FAST</c>, <c>#DUP</c>, <c>#TWIN</c>, <c>#ONLY_OTHER</c>, <c>#FLAG</c>, <c>#LEGACY</c>, <c>#MISSING</c> and <c>Host#STATE_ON on</c>. " +
             "<a href=\"https://example.com\">CONTENTS_FILE_DESCRIPTOR</a> <format type=\"text/html\">PARCELABLE_WRITE_RETURN_VALUE</format></summary>";
         var files = new Dictionary<string, string>
         {
@@ -45801,6 +45812,8 @@ static partial class ImporterProgram
                 Field("F:Android.Manifest.Permission.AccessFineLocation", "ACCESS_FINE_LOCATION")),
             [Path.Combine("Fixture.Jcc", "Mode.xml")] = Type("Fixture.Jcc.Mode", "",
                 Member("F:Fixture.Jcc.Mode.Fast", "Field", Attribute("[Android.Runtime.IntDefinition(null, JniField=\"fixture/jcc/Host.MODE_FAST\")]"))),
+            [Path.Combine("Fixture.Jcc", "Flags.xml")] = Type("Fixture.Jcc.Flags", "",
+                Member("F:Fixture.Jcc.Flags.On", "Field", Attribute("[Android.Runtime.IntDefinition(null, JniField=\"fixture/jcc/Host.FLAG\")]"))),
             [Path.Combine("Fixture.Jcc", "Other.xml")] = Type("Fixture.Jcc.Other", "fixture/jcc/Other",
                 Field("F:Fixture.Jcc.Other.Dup", "DUP"), Field("F:Fixture.Jcc.Other.OnlyOther", "ONLY_OTHER")),
             [Path.Combine("Fixture.Jcc", "Host.xml")] = Type("Fixture.Jcc.Host", "fixture/jcc/Host",
@@ -45809,6 +45822,8 @@ static partial class ImporterProgram
                 Field("F:Fixture.Jcc.Host.Dup", "DUP"),
                 Field("F:Fixture.Jcc.Host.Twin", "TWIN"),
                 Field("F:Fixture.Jcc.Host.TwinCopy", "TWIN"),
+                Field("F:Fixture.Jcc.Host.Flag", "FLAG", Attribute(ReplacedBy("Fixture.Jcc.Flags"))),
+                Field("F:Fixture.Jcc.Host.Legacy", "LEGACY", Attribute(ReplacedBy("Fixture.Jcc.Flags"))),
                 Member("M:Fixture.Jcc.Host.Describe", "Method", "", "", Summary),
                 Member("M:Fixture.Jcc.Host.OnKey(Android.Views.KeyEvent)", "Method", "", KeyEvent,
                     "<remarks>Check event.getKeyCode() and <c>event.getRepeatCount()</c>.</remarks>"),
@@ -45826,6 +45841,8 @@ static partial class ImporterProgram
             .Replace("<c>Host#STATE_ON STATE_ON</c>", See("F:Fixture.Jcc.Host.StateOn"))
             .Replace("<c>#MODE_FAST</c>", See("F:Fixture.Jcc.Mode.Fast"))
             .Replace("<c>#DUP</c>", See("F:Fixture.Jcc.Host.Dup"))
+            .Replace("<c>#FLAG</c>", See("F:Fixture.Jcc.Flags.On"))
+            .Replace("<c>#LEGACY</c>", See("F:Fixture.Jcc.Host.Legacy"))
             .Replace("Check event.getKeyCode() and <c>event.getRepeatCount()</c>.",
                 $"Check {See("P:Android.Views.KeyEvent.KeyCode")} and {See("P:Android.Views.KeyEvent.RepeatCount")}.");
 
@@ -45871,7 +45888,7 @@ static partial class ImporterProgram
                 ("would_apply", "parcelable_constant", 2),
                 ("would_apply", "obsolete_cref", 1),
                 ("would_apply", "manifest_permission", 1),
-                ("would_apply", "hash_constant", 3),
+                ("would_apply", "hash_constant", 5),
                 ("would_apply", "type_constant", 1),
                 ("would_apply", "key_event_property", 2),
                 ("skipped", "unproven_receiver", 1),
@@ -45936,7 +45953,13 @@ static partial class ImporterProgram
         var liveFields = live.Where(candidate => !candidate.Enum).ToList();
         var liveEnums = live.Where(candidate => candidate.Enum).ToList();
         if (liveFields.Count == 1)
-            return (liveFields[0], "", "");
+        {
+            // Link to the enum member that the field's obsolete message names, when exactly one is bound to this Java field.
+            var replacement = liveFields[0].ReplacementEnum is { } enumType
+                ? liveEnums.Where(candidate => candidate.DocId.StartsWith("F:" + enumType + ".", StringComparison.Ordinal)).ToList()
+                : [];
+            return (replacement.Count == 1 ? replacement[0] : liveFields[0], "", "");
+        }
         if (liveFields.Count == 0 && liveEnums.Count == 1)
             return (liveEnums[0], "", "");
         return live.Count == 0
