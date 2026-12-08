@@ -2631,12 +2631,12 @@
             0 or have the <c>#SHOW_IMPLICIT</c> bit set.</param>
         <param name="view">The currently focused view, which would like to receive soft keyboard input.
                         Note that this view is only considered focused here if both it itself has
-                        <c>View#isFocused view focus</c>, and its containing window has
-                        <c>View#hasWindowFocus window focus</c>. Otherwise the call fails and
+                        view focus (<see cref="P:Android.Views.View.IsFocused" />), and its containing window has
+                        window focus (<see cref="P:Android.Views.View.HasWindowFocus" />). Otherwise the call fails and
                         returns <c>false</c>.</param>
         <summary>Explicitly request that the current input method's soft input area be
             shown to the user, if needed.</summary>
-        <returns>A status value for the request. A <see langword="true" /> value does not guarantee that the request was delivered or that the input method is shown. To request showing with insets, use <see cref="M:Android.Views.IWindowInsetsController.Show(System.Int32)" />. To observe visibility, use a <see cref="T:Android.Views.View.IOnApplyWindowInsetsListener" /> and check <see cref="M:Android.Views.WindowInsets.IsVisible(System.Int32)" /> for <see cref="M:Android.Views.WindowInsets.Type.Ime" />.</returns>
+        <returns><see langword="true" /> if a request was sent to system_server; otherwise, <see langword="false" />. This does not return the result of the request. If you need the result, use <see cref="M:Android.Views.IWindowInsetsController.Show(System.Int32)" /> instead and set a <see cref="T:Android.Views.View.IOnApplyWindowInsetsListener" />, then check <see cref="M:Android.Views.WindowInsets.IsVisible(System.Int32)" /> for <see cref="M:Android.Views.WindowInsets.Type.Ime" />.</returns>
         <remarks>
           <para>Synonym for <see cref="M:Android.Views.InputMethods.InputMethodManager.ShowSoftInput(Android.Views.View,Android.Views.InputMethods.ShowFlags,Android.OS.ResultReceiver)" /> without
             a result receiver: explicitly request that the current input method's
@@ -2695,20 +2695,18 @@
             0 or have the <c>#SHOW_IMPLICIT</c> bit set.</param>
         <param name="view">The currently focused view, which would like to receive soft keyboard input.
                         Note that this view is only considered focused here if both it itself has
-                        <c>View#isFocused view focus</c>, and its containing window has
-                        <c>View#hasWindowFocus window focus</c>. Otherwise the call fails and
+                        view focus (<see cref="P:Android.Views.View.IsFocused" />), and its containing window has
+                        window focus (<see cref="P:Android.Views.View.HasWindowFocus" />). Otherwise the call fails and
                         returns <c>false</c>.</param>
-        <param name="resultReceiver">An optional receiver for a result code. The receiver
-            is not a reliable way to determine whether the input method is shown or hidden.
+        <param name="resultReceiver">If non-null, this will be called by the IME when it has processed your request to tell you what it has done.
             The result code may be either <see cref="F:Android.Views.InputMethods.InputMethodResults.UnchangedShown" />,
             <see cref="F:Android.Views.InputMethods.InputMethodResults.UnchangedHidden" />, <see cref="F:Android.Views.InputMethods.InputMethodResults.Shown" />, or
             <see cref="F:Android.Views.InputMethods.InputMethodResults.Hidden" />.</param>
         <summary>Explicitly request that the current input method's soft input area be
             shown to the user, if needed.</summary>
         <returns>
-          A status value for the request. A <c>true</c> value does not guarantee that the request
-            was delivered or that the input method is shown. The result receiver is not a
-            reliable way to determine whether the input method is shown or hidden.</returns>
+          <c>true</c> if a request was sent to system_server; otherwise, <c>false</c>.
+            This does not return the result of the request. For the result, use <paramref name="resultReceiver" /> instead.</returns>
         <remarks>
           <para>Explicitly request that the current input method's soft input area be
             shown to the user, if needed.  Call this if the user interacts with
@@ -2723,6 +2721,7 @@
             logic objects such as <c>android.app.Activity</c> and <c>Context</c>
             can be garbage collected regardless of the lifetime of
             <c>ResultReceiver</c>.</para>
+          <para>This member was deprecated in API level 36. The <c>ResultReceiver</c> is not a reliable way to determine whether the input method is shown or hidden. If you need the result, use <see cref="M:Android.Views.IWindowInsetsController.Show(System.Int32)" /> instead and set a <see cref="T:Android.Views.View.IOnApplyWindowInsetsListener" /> to check the IME visibility in the provided <see cref="T:Android.Views.WindowInsets" />. If you do not need the result, use <see cref="M:Android.Views.InputMethods.InputMethodManager.ShowSoftInput(Android.Views.View,Android.Views.InputMethods.ShowFlags)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputMethodManager#showSoftInput(android.view.View,%20int,%20android.os.ResultReceiver)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputMethodManager.showSoftInput(android.view.View, int, android.os.ResultReceiver)</code>.</a>
@@ -2904,10 +2903,10 @@
             regular stylus handwriting session in that the IME does not use an input connection to
             communicate with a text editor. Instead, the IME directly returns recognised handwritten text
             via a callback.</para>
-          <para>The {code cursorAnchorInfo} may be used by the IME to improve the handwriting recognition
+          <para>The <paramref name="cursorAnchorInfo" /> may be used by the IME to improve the handwriting recognition
             accuracy and user experience of the handwriting session. Usually connectionless handwriting
             is used for a view which appears like a text editor but does not really support text editing.
-            For best results, the {code cursorAnchorInfo} should be populated as it would be for a real
+            For best results, the <paramref name="cursorAnchorInfo" /> should be populated as it would be for a real
             text editor (for example, the insertion marker location can be set to where the user would
             expect it to be, even if there is no visible cursor).</para>
           <para>
@@ -2977,8 +2976,7 @@
             editor view, called the delegate view, may call <see cref="M:Android.Views.InputMethods.InputMethodManager.AcceptStylusHandwritingDelegation(Android.Views.View)" /> which will request the IME to commit the recognised
             handwritten text from the connectionless session to the delegate view.</para>
           <para>The delegate view must belong to the same package as the delegator view for the delegation
-            to succeed. If the delegate view belongs to a different package, use <c>#startConnectionlessStylusHandwritingForDelegation(View, CursorAnchorInfo, String, Executor,
-            ConnectionlessHandwritingCallback)</c> instead.</para>
+            to succeed. If the delegate view belongs to a different package, use <see cref="M:Android.Views.InputMethods.InputMethodManager.StartConnectionlessStylusHandwritingForDelegation(Android.Views.View,Android.Views.InputMethods.CursorAnchorInfo,System.String,Java.Util.Concurrent.IExecutor,Android.Views.InputMethods.IConnectionlessHandwritingCallback)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputMethodManager#startConnectionlessStylusHandwritingForDelegation(android.view.View,%20android.view.inputmethod.CursorAnchorInfo,%20java.util.concurrent.Executor,%20android.view.inputmethod.ConnectionlessHandwritingCallback)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputMethodManager.startConnectionlessStylusHandwritingForDelegation(android.view.View, android.view.inputmethod.CursorAnchorInfo, java.util.concurrent.Executor, android.view.inputmethod.ConnectionlessHandwritingCallback)</code>.</a>
@@ -3095,7 +3093,8 @@
       </Parameters>
       <Docs>
         <param name="view">the View for which stylus handwriting is requested. It and
-            <c>View#hasWindowFocus its window</c> must be <c>View#hasFocus focused</c>.</param>
+            its window must have focus, as indicated by <see cref="P:Android.Views.View.HasFocus" />
+            and <see cref="P:Android.Views.View.HasWindowFocus" />.</param>
         <summary>Start stylus handwriting session.</summary>
         <remarks>
           <para>Start stylus handwriting session.
