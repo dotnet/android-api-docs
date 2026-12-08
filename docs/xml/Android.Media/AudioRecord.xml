@@ -152,7 +152,7 @@
       </Parameters>
       <Docs>
         <param name="audioSource">the recording source.
-              See <c>MediaRecorder.AudioSource</c> for the recording source definitions.</param>
+              See <see cref="T:Android.Media.AudioSource" /> for the recording source definitions.</param>
         <param name="sampleRateInHz">the sample rate expressed in Hertz. 44100Hz is currently the only
               rate that is guaranteed to work on all devices, but other rates such as 22050,
               16000, and 11025 may work on some devices.
@@ -171,7 +171,7 @@
               than this size. See <see cref="M:Android.Media.AudioRecord.GetMinBufferSize(System.Int32,Android.Media.ChannelIn,Android.Media.Encoding)" /> to determine the minimum
               required buffer size for the successful creation of an AudioRecord instance. Using values
               smaller than getMinBufferSize() will result in an initialization failure.</param>
-        <summary>Class constructor.</summary>
+        <summary>Class constructor. Requires the <see cref="F:Android.Manifest.Permission.RecordAudio" /> permission.</summary>
         <remarks>
           <para>Class constructor.
             Though some invalid parameters will result in an <c>IllegalArgumentException</c> exception,
@@ -328,15 +328,14 @@
         <Parameter Name="handler" Type="Android.OS.Handler" />
       </Parameters>
       <Docs>
-        <param name="listener">The <c>AudioRouting.OnRoutingChangedListener</c> interface to receive
-            notifications of rerouting events.</param>
-        <param name="handler">The handler for the callback thread. If <see langword="null" />, the recorder's creation-thread looper is used, or the main looper if that thread has no looper.</param>
-        <summary>Adds an <c>AudioRouting.OnRoutingChangedListener</c> to receive notifications of
-            routing changes on this AudioRecord.</summary>
+        <param name="listener">The recorder-specific listener to receive notifications of rerouting events.</param>
+        <param name="handler">The handler for the callback thread. If <see langword="null" />, the handler associated with the main looper is used.</param>
+        <summary>Adds a recorder-specific listener to receive notifications of routing changes on this AudioRecord.</summary>
         <remarks>
+          <para>This method was deprecated in API level 24. Use <see cref="T:Android.Media.IAudioRoutingOnRoutingChangedListener" /> instead.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/AudioRecord#addOnRoutingChangedListener(android.media.OnRoutingChangedListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.media.AudioRecord.addOnRoutingChangedListener(android.media.OnRoutingChangedListener, android.os.Handler)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/AudioRecord#addOnRoutingChangedListener(android.media.AudioRecord.OnRoutingChangedListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.media.AudioRecord.addOnRoutingChangedListener(android.media.AudioRecord.OnRoutingChangedListener, android.os.Handler)</code>.</a>
             </format>
           </para>
           <para>
@@ -382,15 +381,13 @@
         <Parameter Name="handler" Type="Android.OS.Handler" />
       </Parameters>
       <Docs>
-        <param name="listener">The <c>AudioRouting.OnRoutingChangedListener</c> interface to receive
-            notifications of rerouting events.</param>
-        <param name="handler">The handler for the callback thread. If <see langword="null" />, the recorder's creation-thread looper is used, or the main looper if that thread has no looper.</param>
-        <summary>Adds an <c>AudioRouting.OnRoutingChangedListener</c> to receive notifications of
-            routing changes on this AudioRecord.</summary>
+        <param name="listener">The <see cref="T:Android.Media.IAudioRoutingOnRoutingChangedListener" /> to receive notifications of rerouting events.</param>
+        <param name="handler">The handler for the callback thread. If <see langword="null" />, the handler associated with the main looper is used.</param>
+        <summary>Adds an <see cref="T:Android.Media.IAudioRoutingOnRoutingChangedListener" /> to receive notifications of routing changes on this AudioRecord.</summary>
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/AudioRecord#addOnRoutingChangedListener(android.media.OnRoutingChangedListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.media.AudioRecord.addOnRoutingChangedListener(android.media.OnRoutingChangedListener, android.os.Handler)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/AudioRecord#addOnRoutingChangedListener(android.media.AudioRouting.OnRoutingChangedListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.media.AudioRecord.addOnRoutingChangedListener(android.media.AudioRouting.OnRoutingChangedListener, android.os.Handler)</code>.</a>
             </format>
           </para>
           <para>
@@ -2031,15 +2028,14 @@
         <Parameter Name="cb" Type="Android.Media.AudioManager+AudioRecordingCallback" />
       </Parameters>
       <Docs>
-        <param name="executor">
-          <c>Executor</c> to handle the callbacks.</param>
+        <param name="executor">The executor that handles the callbacks. Callback and listener events are dispatched through this executor. Use <see cref="P:Android.Content.Context.MainExecutor" /> to dispatch events on the application's main thread, or supply an executor for an appropriate thread.</param>
         <param name="cb">non-null callback to register</param>
-        <summary>Register a callback to be notified of audio capture changes via a
-            <c>AudioManager.AudioRecordingCallback</c>.</summary>
+        <summary>Register an <see cref="T:Android.Media.AudioManager.AudioRecordingCallback" /> to be notified of audio capture changes.</summary>
         <remarks>
+          <para>A callback is received when the capture path configuration changes, such as pre-processing, format, or sampling rate, or when capture is silenced or unsilenced by the system.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/AudioRecord#registerAudioRecordingCallback(java.util.concurrent.Executor,%20android.media.AudioRecordingCallback)" title="Reference documentation">Java documentation for <code>android.media.AudioRecord.registerAudioRecordingCallback(java.util.concurrent.Executor, android.media.AudioRecordingCallback)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/AudioRecord#registerAudioRecordingCallback(java.util.concurrent.Executor,%20android.media.AudioManager.AudioRecordingCallback)" title="Reference documentation">Java documentation for <code>android.media.AudioRecord.registerAudioRecordingCallback(java.util.concurrent.Executor, android.media.AudioManager.AudioRecordingCallback)</code>.</a>
             </format>
           </para>
           <para>
@@ -2121,14 +2117,13 @@
         <Parameter Name="listener" Type="Android.Media.AudioRecord+IOnRoutingChangedListener" />
       </Parameters>
       <Docs>
-        <param name="listener">The previously added <c>AudioRouting.OnRoutingChangedListener</c> interface
-            to remove.</param>
-        <summary>Removes an <c>AudioRouting.OnRoutingChangedListener</c> which has been previously added
-            to receive rerouting notifications.</summary>
+        <param name="listener">The previously added recorder-specific listener to remove.</param>
+        <summary>Removes a recorder-specific listener previously added to receive rerouting notifications.</summary>
         <remarks>
+          <para>This method was deprecated in API level 24. Use <see cref="T:Android.Media.IAudioRoutingOnRoutingChangedListener" /> instead.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/AudioRecord#removeOnRoutingChangedListener(android.media.OnRoutingChangedListener)" title="Reference documentation">Java documentation for <code>android.media.AudioRecord.removeOnRoutingChangedListener(android.media.OnRoutingChangedListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/AudioRecord#removeOnRoutingChangedListener(android.media.AudioRecord.OnRoutingChangedListener)" title="Reference documentation">Java documentation for <code>android.media.AudioRecord.removeOnRoutingChangedListener(android.media.AudioRecord.OnRoutingChangedListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -2173,14 +2168,12 @@
         <Parameter Name="listener" Type="Android.Media.IAudioRoutingOnRoutingChangedListener" />
       </Parameters>
       <Docs>
-        <param name="listener">The previously added <c>AudioRouting.OnRoutingChangedListener</c> interface
-            to remove.</param>
-        <summary>Removes an <c>AudioRouting.OnRoutingChangedListener</c> which has been previously added
-            to receive rerouting notifications.</summary>
+        <param name="listener">The previously added <see cref="T:Android.Media.IAudioRoutingOnRoutingChangedListener" /> to remove.</param>
+        <summary>Removes an <see cref="T:Android.Media.IAudioRoutingOnRoutingChangedListener" /> previously added to receive rerouting notifications.</summary>
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/AudioRecord#removeOnRoutingChangedListener(android.media.OnRoutingChangedListener)" title="Reference documentation">Java documentation for <code>android.media.AudioRecord.removeOnRoutingChangedListener(android.media.OnRoutingChangedListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/AudioRecord#removeOnRoutingChangedListener(android.media.AudioRouting.OnRoutingChangedListener)" title="Reference documentation">Java documentation for <code>android.media.AudioRecord.removeOnRoutingChangedListener(android.media.AudioRouting.OnRoutingChangedListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -2698,6 +2691,7 @@
         <summary>Sets the listener the AudioRecord notifies when a previously set marker is reached or
  for each periodic record head position update.</summary>
         <remarks>
+          <para>Use this method to receive AudioRecord events in the handler associated with a different thread from the one on which the AudioRecord instance was created.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 3" />
@@ -2967,7 +2961,7 @@
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/AudioRecord#unregisterAudioRecordingCallback(android.media.AudioRecordingCallback)" title="Reference documentation">Java documentation for <code>android.media.AudioRecord.unregisterAudioRecordingCallback(android.media.AudioRecordingCallback)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/AudioRecord#unregisterAudioRecordingCallback(android.media.AudioManager.AudioRecordingCallback)" title="Reference documentation">Java documentation for <code>android.media.AudioRecord.unregisterAudioRecordingCallback(android.media.AudioManager.AudioRecordingCallback)</code>.</a>
             </format>
           </para>
           <para>

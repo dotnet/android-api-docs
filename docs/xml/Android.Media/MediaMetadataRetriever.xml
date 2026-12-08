@@ -146,6 +146,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">When an <see cref="T:Java.IO.IOException" /> is thrown while closing a <see cref="T:Android.Media.MediaDataSource" /> passed to <see cref="M:Android.Media.MediaMetadataRetriever.SetDataSource(Android.Media.MediaDataSource)" />. This throws clause exists since API level 33, but the method can throw in earlier API levels where the exception is not declared.</exception>
       </Docs>
     </Member>
     <Member MemberName="ExtractMetadata">
@@ -178,15 +179,15 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="keyCode">One of the constants listed below at the end of the class.</param>
-        <summary>Call this method after setDataSource().</summary>
+        <param name="keyCode">The metadata key to retrieve, as a <see cref="T:Android.Media.MetadataKey" /> value.</param>
+        <summary>Call this method after setting the data source with <c>SetDataSource</c>.</summary>
         <returns>The meta data value associate with the given keyCode on success;
             null on failure.</returns>
         <remarks>
-          <para>Call this method after setDataSource(). This method retrieves the
+          <para>Call this method after setting the data source with <c>SetDataSource</c>. This method retrieves the
             meta data value associated with the keyCode.</para>
-          <para>The keyCode currently supported is listed below as METADATA_XXX
-            constants. With any other value, it returns a null pointer.</para>
+          <para>The supported key codes are defined by <see cref="T:Android.Media.MetadataKey" />.
+            With any other value, the method returns <see langword="null" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/MediaMetadataRetriever#extractMetadata(int)" title="Reference documentation">Java documentation for <code>android.media.MediaMetadataRetriever.extractMetadata(int)</code>.</a>
@@ -296,10 +297,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Call this method after setDataSource().</summary>
+        <summary>Call this method after setting the data source with <c>SetDataSource</c>.</summary>
         <returns>null if no such graphic is found.</returns>
         <remarks>
-          <para>Call this method after setDataSource(). This method finds the optional
+          <para>Call this method after setting the data source with <c>SetDataSource</c>. This method finds the optional
             graphic or album/cover art associated associated with the data source. If
             there are more than one pictures, (any) one of them is returned.</para>
           <para>
@@ -363,6 +364,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the container does not contain video or image sequences.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the requested frame index does not exist.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetFrameAtIndex">
@@ -407,10 +410,10 @@
                    a valid frame. The total number of frames available for retrieval can be queried
                    via the <see cref="F:Android.Media.MetadataKey.VideoFrameCount" /> key.</param>
         <param name="params">BitmapParams that controls the returned bitmap config (such as pixel formats). This value cannot be null.</param>
-        <summary>This method is similar to <c>#getFrameAtIndex(int, BitmapParams)</c> except that
-            the default for <c>BitmapParams</c> will be used.</summary>
+        <summary>Retrieves a video frame by its index.</summary>
         <returns>A Bitmap containing the requested video frame, or null if the retrieval fails.</returns>
         <remarks>
+          <para>Call this method only after setting the data source with <c>SetDataSource</c>. After the bitmap is returned, you can query the actual parameters used to create it from <paramref name="params" />, such as <see cref="P:Android.Media.MediaMetadataRetriever.BitmapParams.ActualConfig" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/MediaMetadataRetriever#getFrameAtIndex(int,%20android.media.MediaMetadataRetriever.BitmapParams)" title="Reference documentation">Android reference for <code>android.media.MediaMetadataRetriever.getFrameAtIndex</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -418,6 +421,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the container does not contain video or image sequences.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the requested frame index does not exist.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetFrameAtTime">
@@ -449,18 +454,18 @@
             When this happens, a frame nearby will be returned. If timeUs is
             negative, time position and option will ignored, and any frame
             that the implementation considers as representative may be returned.</param>
-        <summary>Call this method after setDataSource().</summary>
+        <summary>Call this method after setting the data source with <c>SetDataSource</c>.</summary>
         <returns>A Bitmap of size dst_widthxdst_height containing a representative
                     video frame, which can be null, if such a frame cannot be retrieved.</returns>
         <remarks>
-          <para>Call this method after setDataSource(). This method finds a
+          <para>Call this method after setting the data source with <c>SetDataSource</c>. This method finds a
             representative frame close to the given time position if possible,
             and returns it as a bitmap. Call this method if one does not care
             how the frame is found as long as it is close to the given time;
             otherwise, please call <see cref="M:Android.Media.MediaMetadataRetriever.GetFrameAtTime(System.Int64,Android.Media.Option)" />.</para>
           <para>If you don't need a full-resolution
             frame (for example, because you need a thumbnail image), use
-            <c>#getScaledFrameAtTime getScaledFrameAtTime()</c> instead of this
+            <c>GetScaledFrameAtTime</c> instead of this
             method.</para>
           <para>
             <format type="text/html">
@@ -622,10 +627,12 @@
         <param name="timeUs">The time position where the frame will be retrieved. When retrieving the frame at the given time position, there is no guarantee that the data source has a frame located at the position. When this happens, a frame nearby will be returned. If timeUs is negative, time position and option will ignored, and any frame that the implementation considers as representative may be returned.</param>
         <param name="option">a hint on how the frame is found. Use OPTION_PREVIOUS_SYNC if one wants to retrieve a sync frame that has a timestamp earlier than or the same as timeUs. Use OPTION_NEXT_SYNC if one wants to retrieve a sync frame that has a timestamp later than or the same as timeUs. Use OPTION_CLOSEST_SYNC if one wants to retrieve a sync frame that has a timestamp closest to or the same as timeUs. Use OPTION_CLOSEST if one wants to retrieve a frame that may or may not be a sync frame but is closest to or the same as timeUs. OPTION_CLOSEST often has larger performance overhead compared to the other options if there is no sync frame located at timeUs. Value is one of the following: <see cref="F:Android.Media.Option.PreviousSync" /> <see cref="F:Android.Media.Option.NextSync" /> <see cref="F:Android.Media.Option.ClosestSync" /> <see cref="F:Android.Media.Option.Closest" /></param>
         <param name="params">BitmapParams that controls the returned bitmap config (such as pixel formats). This value cannot be null.</param>
-        <summary>Call this method after setDataSource().</summary>
+        <summary>Call this method after setting the data source with <c>SetDataSource</c>.</summary>
         <returns>A Bitmap containing a representative video frame, which
                     can be null, if such a frame cannot be retrieved.</returns>
         <remarks>
+          <para>This method finds a representative frame close to the given time position by considering the given option, if possible, and returns it as a bitmap.</para>
+          <para>If you do not need a full-resolution frame, for example for a thumbnail image, use <c>GetScaledFrameAtTime</c> instead.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/MediaMetadataRetriever#getFrameAtTime(long,%20int,%20android.media.MediaMetadataRetriever.BitmapParams)" title="Reference documentation">Android reference for <code>android.media.MediaMetadataRetriever.getFrameAtTime</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -674,8 +681,8 @@
                    value. The stream must contain at least numFrames frames starting at frameIndex.</param>
         <summary>This method is similar to <see cref="M:Android.Media.MediaMetadataRetriever.GetFramesAtIndex(System.Int32,System.Int32,Android.Media.MediaMetadataRetriever.BitmapParams)" /> except that
             the default for <c>BitmapParams</c> will be used.</summary>
-        <returns>An list of Bitmaps containing the requested video frames. The returned
-                    array could contain less frames than requested if the retrieval fails.</returns>
+        <returns>A list of bitmaps containing the requested video frames. The returned
+                    list could contain fewer frames than requested if the retrieval fails.</returns>
         <remarks>
           <para>This method is similar to <see cref="M:Android.Media.MediaMetadataRetriever.GetFramesAtIndex(System.Int32,System.Int32,Android.Media.MediaMetadataRetriever.BitmapParams)" /> except that
             the default for <c>BitmapParams</c> will be used.</para>
@@ -690,6 +697,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the container does not contain video or image sequences.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="frameIndex" /> or <paramref name="numFrames" /> is invalid, or the stream does not contain at least <paramref name="numFrames" /> frames starting at <paramref name="frameIndex" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetFramesAtIndex">
@@ -731,11 +740,12 @@
         <param name="numFrames">number of consecutive video frames to retrieve. Must be a positive
                    value. The stream must contain at least numFrames frames starting at frameIndex.</param>
         <param name="params">BitmapParams that controls the returned bitmap config (such as pixel formats). This value cannot be null.</param>
-        <summary>This method is similar to <c>#getFramesAtIndex(int, int, BitmapParams)</c> except that
-            the default for <c>BitmapParams</c> will be used.</summary>
-        <returns>An list of Bitmaps containing the requested video frames. The returned
-                    array could contain less frames than requested if the retrieval fails.</returns>
+        <summary>Retrieves consecutive video frames starting at the specified index.</summary>
+        <returns>A list of bitmaps containing the requested video frames. The returned
+                    list could contain fewer frames than requested if the retrieval fails.</returns>
         <remarks>
+          <para>Call this method only after setting the data source with <c>SetDataSource</c>. For more than one consecutive frame, this method is preferred over <see cref="M:Android.Media.MediaMetadataRetriever.GetFrameAtIndex(System.Int32,Android.Media.MediaMetadataRetriever.BitmapParams)" /> for efficiency.</para>
+          <para>After the bitmaps are returned, you can query the actual parameters used to create them from <paramref name="params" />, such as <see cref="P:Android.Media.MediaMetadataRetriever.BitmapParams.ActualConfig" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/MediaMetadataRetriever#getFramesAtIndex(int,%20int,%20android.media.MediaMetadataRetriever.BitmapParams)" title="Reference documentation">Android reference for <code>android.media.MediaMetadataRetriever.getFramesAtIndex</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -743,6 +753,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the container does not contain video or image sequences.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="frameIndex" /> or <paramref name="numFrames" /> is invalid, or the stream does not contain at least <paramref name="numFrames" /> frames starting at <paramref name="frameIndex" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetImageAtIndex">
@@ -790,6 +802,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the container does not contain still images.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the requested image does not exist.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetImageAtIndex">
@@ -832,10 +846,10 @@
       <Docs>
         <param name="imageIndex">0-based index of the image.</param>
         <param name="params">BitmapParams that controls the returned bitmap config (such as pixel formats). This value cannot be null.</param>
-        <summary>This method is similar to <c>#getImageAtIndex(int, BitmapParams)</c> except that
-            the default for <c>BitmapParams</c> will be used.</summary>
+        <summary>Retrieves a still image by its index.</summary>
         <returns>the requested still image, or null if the image cannot be retrieved.</returns>
         <remarks>
+          <para>Call this method only after setting the data source with <c>SetDataSource</c>. After the bitmap is returned, you can query the actual parameters used to create it from <paramref name="params" />, such as <see cref="P:Android.Media.MediaMetadataRetriever.BitmapParams.ActualConfig" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/MediaMetadataRetriever#getImageAtIndex(int,%20android.media.MediaMetadataRetriever.BitmapParams)" title="Reference documentation">Android reference for <code>android.media.MediaMetadataRetriever.getImageAtIndex</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -843,6 +857,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the container does not contain still images.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the requested image does not exist.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetPrimaryImage">
@@ -883,10 +899,10 @@
       </Parameters>
       <Docs>
         <param name="params">BitmapParams that controls the returned bitmap config (such as pixel formats). This value cannot be null.</param>
-        <summary>This method is similar to <c>#getPrimaryImage(BitmapParams)</c> except that
-            the default for <c>BitmapParams</c> will be used.</summary>
+        <summary>Retrieves the primary image of the media content.</summary>
         <returns>the primary image, or null if it cannot be retrieved.</returns>
         <remarks>
+          <para>Call this method only after setting the data source with <c>SetDataSource</c>. After the bitmap is returned, you can query the actual parameters used to create it from <paramref name="params" />, such as <see cref="P:Android.Media.MediaMetadataRetriever.BitmapParams.ActualConfig" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/MediaMetadataRetriever#getPrimaryImage(android.media.MediaMetadataRetriever.BitmapParams)" title="Reference documentation">Android reference for <code>android.media.MediaMetadataRetriever.getPrimaryImage</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -894,6 +910,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the container does not contain still images.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetScaledFrameAtTime">
@@ -950,8 +967,8 @@
             or may not be a sync frame but is closest to or the same as timeUs.
             <see cref="F:Android.Media.Option.Closest" /> often has larger performance overhead compared
             to the other options if there is no sync frame located at timeUs.</param>
-        <param name="dstWidth">expected output bitmap width</param>
-        <param name="dstHeight">expected output bitmap height</param>
+        <param name="dstWidth">Expected output bitmap width. The value must be 1 or greater.</param>
+        <param name="dstHeight">Expected output bitmap height. The value must be 1 or greater.</param>
         <summary>This method is similar to <see cref="M:Android.Media.MediaMetadataRetriever.GetScaledFrameAtTime(System.Int64,Android.Media.Option,System.Int32,System.Int32,Android.Media.MediaMetadataRetriever.BitmapParams)" />
             except that the device will choose the actual <c>Bitmap.Config</c> to use.</summary>
         <returns>A Bitmap containing a representative video frame, which can be null,
@@ -971,6 +988,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the option is invalid or width by height is less than or equal to zero.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetScaledFrameAtTime">
@@ -1038,15 +1056,13 @@
             or may not be a sync frame but is closest to or the same as timeUs.
             <see cref="F:Android.Media.Option.Closest" /> often has larger performance overhead compared
             to the other options if there is no sync frame located at timeUs.</param>
-        <param name="dstWidth">expected output bitmap width</param>
-        <param name="dstHeight">expected output bitmap height</param>
+        <param name="dstWidth">Expected output bitmap width. The value must be 1 or greater.</param>
+        <param name="dstHeight">Expected output bitmap height. The value must be 1 or greater.</param>
         <param name="params">BitmapParams that controls the returned bitmap config (such as pixel formats). This value cannot be null.</param>
-        <summary>This method is similar to <c>#getScaledFrameAtTime(long, int, int, int, BitmapParams)</c>
-            except that the device will choose the actual <c>Bitmap.Config</c> to use.</summary>
-        <returns>A Bitmap containing a representative video frame, which can be null,
-                    if such a frame cannot be retrieved. <see cref="M:Android.Graphics.Bitmap.GetConfig" /> can
-                    be used to query the actual <c>Bitmap.Config</c>.</returns>
+        <summary>Retrieves a video frame near a given timestamp, scaled to a desired size.</summary>
+        <returns>A scaled video frame whose bitmap is no larger than <paramref name="dstWidth" /> by <paramref name="dstHeight" />, or null if a frame cannot be retrieved.</returns>
         <remarks>
+          <para>Call this method after setting the data source with <c>SetDataSource</c>. It finds a representative frame close to the given time position by considering the given option, if possible, and returns it as a bitmap with the same aspect ratio as the source, scaled to fit within <paramref name="dstWidth" /> by <paramref name="dstHeight" />. This is useful for generating a thumbnail or obtaining a scaled frame at the given time position.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/MediaMetadataRetriever#getScaledFrameAtTime(long,%20int,%20int,%20int,%20android.media.MediaMetadataRetriever.BitmapParams)" title="Reference documentation">Android reference for <code>android.media.MediaMetadataRetriever.getScaledFrameAtTime</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -1054,6 +1070,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the option is invalid or width by height is less than or equal to zero.</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Interop.IJavaPeerable.UnregisterFromRuntime">
@@ -3173,6 +3190,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">When an <see cref="T:Java.IO.IOException" /> is thrown while closing a <see cref="T:Android.Media.MediaDataSource" /> passed to <see cref="M:Android.Media.MediaMetadataRetriever.SetDataSource(Android.Media.MediaDataSource)" />. This throws clause exists since API level 33, but the method can throw in earlier API levels where the exception is not declared.</exception>
         <since version="Added in API level 10" />
       </Docs>
     </Member>
@@ -3218,6 +3236,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException" />
       </Docs>
     </Member>
     <Member MemberName="SetDataSource">
@@ -3409,6 +3428,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the URI is invalid.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetDataSource">

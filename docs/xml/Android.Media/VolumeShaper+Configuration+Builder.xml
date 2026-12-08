@@ -126,6 +126,7 @@
       <Docs>
         <summary>Builds a new VolumeShaper.Configuration object.</summary>
         <returns>A new VolumeShaper.Configuration object. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalStateException">If the curve is not properly set.</exception>
         <remarks>
           <para>Builds a new VolumeShaper.Configuration object. The builder must contain a valid curve.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/VolumeShaper.Configuration.Builder#build()" title="Reference documentation">Android reference for <code>android.media.VolumeShaper.Configuration.Builder.build</code>.</a></format></para>
@@ -160,6 +161,7 @@
       <Docs>
         <summary>Inverts the volume curve so that the max volume becomes the min volume and vice versa.</summary>
         <returns>the same Builder instance. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalStateException">If the curve has not been set.</exception>
         <remarks>
           <para>Inverts the volume curve so that the max volume becomes the min volume and vice versa.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/VolumeShaper.Configuration.Builder#invertVolumes()" title="Reference documentation">Android reference for <code>android.media.VolumeShaper.Configuration.Builder.invertVolumes</code>.</a></format></para>
@@ -224,6 +226,7 @@
       <Docs>
         <summary>Reflects the volume curve so that the shaper changes volume from the end to the start.</summary>
         <returns>the same Builder instance. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalStateException">If the curve has not been set.</exception>
         <remarks>
           <para>Reflects the volume curve so that the shaper changes volume from the end to the start.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/VolumeShaper.Configuration.Builder#reflectTimes()" title="Reference documentation">Android reference for <code>android.media.VolumeShaper.Configuration.Builder.reflectTimes</code>.</a></format></para>
@@ -261,6 +264,8 @@
         <param name="volume">the target end volume to use.</param>
         <summary>Scale the curve end volume to a target value.</summary>
         <returns>the same Builder instance. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="volume" /> is not valid.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">If the curve has not been set.</exception>
         <remarks>
           <para>Scale the curve end volume to a target value. Keeps the start volume the same. This works best if the volume curve is monotonic.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/VolumeShaper.Configuration.Builder#scaleToEndVolume(float)" title="Reference documentation">Android reference for <code>android.media.VolumeShaper.Configuration.Builder.scaleToEndVolume</code>.</a></format></para>
@@ -298,6 +303,8 @@
         <param name="volume">the target start volume to use.</param>
         <summary>Scale the curve start volume to a target value.</summary>
         <returns>the same Builder instance. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="volume" /> is not valid.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">If the curve has not been set.</exception>
         <remarks>
           <para>Scale the curve start volume to a target value. Keeps the end volume the same. This works best if the volume curve is monotonic.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/VolumeShaper.Configuration.Builder#scaleToStartVolume(float)" title="Reference documentation">Android reference for <code>android.media.VolumeShaper.Configuration.Builder.scaleToStartVolume</code>.</a></format></para>
@@ -337,8 +344,9 @@
         <param name="volumes">an array of float values representing the amplitude of the volume curve. This value cannot be null.</param>
         <summary>Sets the volume curve.</summary>
         <returns>the same Builder instance. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="times" /> or <paramref name="volumes" /> is invalid.</exception>
         <remarks>
-          <para>Sets the volume curve. The volume curve is represented by a set of control points given by two float arrays of equal length, one representing the time (x) coordinates and one corresponding to the volume (y) coordinates. The length must be at least 2 and no greater than <see cref="P:Android.Media.VolumeShaper.Configuration.MaximumCurvePoints" />. The volume curve is normalized as follows: time (x) coordinates must be strictly increasing, start at 0.f and end at 1.f; volume (y) coordinates must be within 0.f to 1.f. The time scale is set by <see cref="M:Android.Media.VolumeShaper.Configuration.Builder.SetDuration(System.Int64)" />.</para>
+          <para>Sets the volume curve. The volume curve is represented by a set of control points given by two float arrays of equal length, one representing the time (x) coordinates and one corresponding to the volume (y) coordinates. The length must be at least 2 and no greater than <see cref="P:Android.Media.VolumeShaper.Configuration.MaximumCurvePoints" />. The volume curve is normalized as follows: time (x) coordinates should be monotonically increasing, from 0.f to 1.f; volume (y) coordinates must be within 0.f to 1.f. The time scale is set by <see cref="M:Android.Media.VolumeShaper.Configuration.Builder.SetDuration(System.Int64)" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/VolumeShaper.Configuration.Builder#setCurve(float[],%20float[])" title="Reference documentation">Android reference for <code>android.media.VolumeShaper.Configuration.Builder.setCurve</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -374,6 +382,7 @@
         <param name="durationMillis">The strictly positive duration of the volume curve, in milliseconds.</param>
         <summary>Sets the VolumeShaper duration in milliseconds.</summary>
         <returns>the same Builder instance. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="durationMillis" /> is not strictly positive.</exception>
         <remarks>
           <para>Sets the VolumeShaper duration in milliseconds. If omitted, the default duration is 1 second.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/VolumeShaper.Configuration.Builder#setDuration(long)" title="Reference documentation">Android reference for <code>android.media.VolumeShaper.Configuration.Builder.setDuration</code>.</a></format></para>
@@ -418,6 +427,7 @@
         <param name="interpolatorType">The method of interpolation used for the volume curve. Value is one of the following: <see cref="F:Android.Media.VolumeInterpolatorType.Step" /> <see cref="F:Android.Media.VolumeInterpolatorType.Linear" /> <see cref="F:Android.Media.VolumeInterpolatorType.Cubic" /> <see cref="F:Android.Media.VolumeInterpolatorType.CubicMonotonic" /></param>
         <summary>Sets the interpolator type.</summary>
         <returns>the same Builder instance. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="interpolatorType" /> is not valid.</exception>
         <remarks>
           <para>Sets the interpolator type. If omitted, the default interpolator type is <see cref="F:Android.Media.VolumeInterpolatorType.Cubic" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/VolumeShaper.Configuration.Builder#setInterpolatorType(int)" title="Reference documentation">Android reference for <code>android.media.VolumeShaper.Configuration.Builder.setInterpolatorType</code>.</a></format></para>

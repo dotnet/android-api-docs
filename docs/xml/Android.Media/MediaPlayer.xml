@@ -539,8 +539,7 @@
         <summary>Default constructor.</summary>
         <remarks>
           <para>Default constructor.</para>
-          <para>Consider using one of the create() methods for synchronously instantiating a MediaPlayer
-            from a Uri or resource.</para>
+          <para>Consider using <see cref="M:Android.Media.MediaPlayer.Create(Android.Content.Context,Android.Net.Uri)" /> or <see cref="M:Android.Media.MediaPlayer.Create(Android.Content.Context,System.Int32)" /> to synchronously instantiate a MediaPlayer from a Uri or resource.</para>
           <para>You must call <see cref="M:Android.Media.MediaPlayer.Release" /> when you are finished using the instantiated instance.
             Doing so frees any resources you have previously acquired.</para>
           <para>
@@ -589,8 +588,7 @@
         <remarks>
           <para>Default constructor with context.</para>
           <para />
-          <para>Consider using one of the create() methods for synchronously instantiating a
-             MediaPlayer from a Uri or resource.</para>
+          <para>Consider using <see cref="M:Android.Media.MediaPlayer.Create(Android.Content.Context,Android.Net.Uri)" /> or <see cref="M:Android.Media.MediaPlayer.Create(Android.Content.Context,System.Int32)" /> to synchronously instantiate a MediaPlayer from a Uri or resource.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/MediaPlayer#MediaPlayer(android.content.Context)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.MediaPlayer(android.content.Context)</code>.</a>
@@ -661,16 +659,16 @@
         <Parameter Name="handler" Type="Android.OS.Handler" />
       </Parameters>
       <Docs>
-        <param name="listener">The <c>AudioRouting.OnRoutingChangedListener</c> interface to receive
+        <param name="listener">The <see cref="T:Android.Media.IAudioRoutingOnRoutingChangedListener" /> interface to receive
             notifications of rerouting events.</param>
-        <param name="handler">Specifies the <c>Handler</c> object for the thread on which to execute
+        <param name="handler">Specifies the <see cref="T:Android.OS.Handler" /> object for the thread on which to execute
             the callback. If <c>null</c>, the handler on the main looper will be used.</param>
-        <summary>Adds an <c>AudioRouting.OnRoutingChangedListener</c> to receive notifications of routing
+        <summary>Adds an <see cref="T:Android.Media.IAudioRoutingOnRoutingChangedListener" /> to receive notifications of routing
             changes on this MediaPlayer.</summary>
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaPlayer#addOnRoutingChangedListener(android.media.OnRoutingChangedListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.addOnRoutingChangedListener(android.media.OnRoutingChangedListener, android.os.Handler)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaPlayer#addOnRoutingChangedListener(android.media.AudioRouting.OnRoutingChangedListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.addOnRoutingChangedListener(android.media.AudioRouting.OnRoutingChangedListener, android.os.Handler)</code>.</a>
             </format>
           </para>
           <para>
@@ -1248,8 +1246,7 @@
       </Parameters>
       <Docs>
         <param name="context">the Context to use</param>
-        <param name="resid">the raw resource id (&lt;var&gt;R.raw.&lt;something&gt;&lt;/var&gt;) for
-                         the resource to use as the datasource</param>
+        <param name="resid">the raw resource ID for the resource to use as the data source, for example <c>Resource.Raw.my_audio</c> for a resource named <c>my_audio</c></param>
         <summary>Convenience method to create a MediaPlayer for a given resource id.</summary>
         <returns>a MediaPlayer object, or null if creation failed</returns>
         <remarks>
@@ -1363,8 +1360,7 @@
       </Parameters>
       <Docs>
         <param name="context">the Context to use</param>
-        <param name="resid">the raw resource id (&lt;var&gt;R.raw.&lt;something&gt;&lt;/var&gt;) for
-                         the resource to use as the datasource</param>
+        <param name="resid">the raw resource ID for the resource to use as the data source, for example <c>Resource.Raw.my_audio</c> for a resource named <c>my_audio</c></param>
         <param name="audioAttributes">the <c>AudioAttributes</c> to be used by the media player.</param>
         <param name="audioSessionId">the audio session ID to be used by the media player,
                 see <see cref="M:Android.Media.AudioManager.GenerateAudioSessionId" /> to obtain a new session.</param>
@@ -1723,6 +1719,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if called before <see cref="M:Android.Media.MediaPlayer.Prepare" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetDrmPropertyString">
@@ -1780,6 +1777,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Media.MediaPlayer.NoDrmSchemeException" />
       </Docs>
     </Member>
     <Member MemberName="GetKeyRequest">
@@ -1858,6 +1856,15 @@
             to obtain or release keys used to decrypt encrypted content.</summary>
         <returns>A key-request object generated by the player's DRM engine for the selected request type.</returns>
         <remarks>
+          <para>A key request/response exchange occurs between the app and a license server
+            to obtain or release keys used to decrypt encrypted content.</para>
+          <para><c>GetKeyRequest</c> is used to obtain an opaque key request byte array that is
+            delivered to the license server. The opaque key request byte array is returned by
+            <see cref="M:Android.Media.MediaDrm.KeyRequest.GetData" />. The recommended URL to deliver the key request to is
+            returned by <see cref="P:Android.Media.MediaDrm.KeyRequest.DefaultUrl" />.</para>
+          <para>After the app has received the key request response from the server,
+            it should deliver the response to the DRM engine plugin using
+            <see cref="M:Android.Media.MediaPlayer.ProvideKeyResponse(System.Byte[],System.Byte[])" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/MediaPlayer#getKeyRequest(byte[],%20byte[],%20java.lang.String,%20int,%20java.util.Map)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.getKeyRequest(byte[], byte[], java.lang.String, int, java.util.Map)</code>.</a>
@@ -1869,6 +1876,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Media.MediaPlayer.NoDrmSchemeException">if there is no active DRM session.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetSelectedTrack">
@@ -2690,24 +2698,24 @@
       </Parameters>
       <Docs>
         <param name="uuid">The UUID of the crypto scheme. If not known beforehand, it can be retrieved
-            from the source through <c>getDrmInfo</c> or registering a <c>onDrmInfoListener</c>.</param>
+            from the source through <see cref="M:Android.Media.MediaPlayer.GetDrmInfo" /> or registering an <see cref="T:Android.Media.MediaPlayer.IOnDrmInfoListener" />.</param>
         <summary>Prepares the DRM for the current source</summary>
         <remarks>
           <para>Prepares the DRM for the current source</para>
-          <para>If <c>OnDrmConfigHelper</c> is registered, it will be called during
+          <para>If <see cref="T:Android.Media.MediaPlayer.IOnDrmConfigHelper" /> is registered, it will be called during
             preparation to allow configuration of the DRM properties before opening the
             DRM session. Note that the callback is called synchronously in the thread that called
-            <c>prepareDrm</c>. It should be used only for a series of <c>getDrmPropertyString</c>
-            and <c>setDrmPropertyString</c> calls and refrain from any lengthy operation.</para>
+            <c>PrepareDrm</c>. It should be used only for a series of <see cref="M:Android.Media.MediaPlayer.GetDrmPropertyString(System.String)" />
+            and <see cref="M:Android.Media.MediaPlayer.SetDrmPropertyString(System.String,System.String)" /> calls and refrain from any lengthy operation.</para>
           <para>If the device has not been provisioned before, this call also provisions the device
             which involves accessing the provisioning server and can take a variable time to
             complete depending on the network connectivity.
-            If <c>OnDrmPreparedListener</c> is registered, prepareDrm() runs in non-blocking
+            If <see cref="T:Android.Media.MediaPlayer.IOnDrmPreparedListener" /> is registered, PrepareDrm runs in non-blocking
             mode by launching the provisioning in the background and returning. The listener
             will be called when provisioning and preparation has finished. If a
-            <c>OnDrmPreparedListener</c> is not registered, prepareDrm() waits till provisioning
+            <see cref="T:Android.Media.MediaPlayer.IOnDrmPreparedListener" /> is not registered, PrepareDrm waits till provisioning
             and preparation has finished, i.e., runs in blocking mode.</para>
-          <para>If <c>OnDrmPreparedListener</c> is registered, it is called to indicate the DRM
+          <para>If <see cref="T:Android.Media.MediaPlayer.IOnDrmPreparedListener" /> is registered, it is called to indicate the DRM
             session being ready. The application should not make any assumption about its call
             sequence (e.g., before or after prepareDrm returns), or the thread context that will
             execute the listener (unless the listener is registered with a handler thread).</para>
@@ -2723,6 +2731,11 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if called before <see cref="M:Android.Media.MediaPlayer.Prepare" />, or the DRM was prepared already.</exception>
+        <exception cref="T:Android.Media.UnsupportedSchemeException">if the crypto scheme is not supported.</exception>
+        <exception cref="T:Android.Media.ResourceBusyException">if required DRM resources are in use.</exception>
+        <exception cref="T:Android.Media.MediaPlayer.ProvisioningNetworkErrorException">if provisioning is required but failed due to a network error.</exception>
+        <exception cref="T:Android.Media.MediaPlayer.ProvisioningServerErrorException">if provisioning is required but failed because the provisioning server denied the request.</exception>
       </Docs>
     </Member>
     <Member MemberName="ProvideKeyResponse">
@@ -2771,13 +2784,13 @@
         <param name="response">the byte array response from the server</param>
         <summary>A key response is received from the license server by the app, then it is
             provided to the DRM engine plugin using provideKeyResponse.</summary>
-        <returns>On Android API 37.2, a byte array with the offline key-set identifier, or an empty byte array after a successful streaming or release response.</returns>
+        <returns>A key-set identifier for an offline key request, or <see langword="null" /> for a streaming or release request.</returns>
         <remarks>
           <para>A key response is received from the license server by the app, then it is
             provided to the DRM engine plugin using provideKeyResponse. When the
             response is for an offline key request, a key-set identifier is returned that
             can be used to later restore the keys to a new session with the method
-            {@ link # restoreKeys}.
+            <see cref="M:Android.Media.MediaPlayer.RestoreKeys(System.Byte[])" />.
             When the response is for a streaming or release request, null is returned.</para>
           <para>
             <format type="text/html">
@@ -2790,6 +2803,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Media.MediaPlayer.NoDrmSchemeException">if there is no active DRM session.</exception>
+        <exception cref="T:Android.Media.DeniedByServerException">if the response indicates that the server rejected the request.</exception>
       </Docs>
     </Member>
     <Member MemberName="Release">
@@ -2873,6 +2888,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Media.MediaPlayer.NoDrmSchemeException">if there is no active DRM session to release.</exception>
       </Docs>
     </Member>
     <Member MemberName="RemoveOnRoutingChangedListener">
@@ -2909,14 +2925,14 @@
         <Parameter Name="listener" Type="Android.Media.IAudioRoutingOnRoutingChangedListener" />
       </Parameters>
       <Docs>
-        <param name="listener">The previously added <c>AudioRouting.OnRoutingChangedListener</c> interface
+        <param name="listener">The previously added <see cref="T:Android.Media.IAudioRoutingOnRoutingChangedListener" /> interface
             to remove.</param>
-        <summary>Removes an <c>AudioRouting.OnRoutingChangedListener</c> which has been previously added
+        <summary>Removes an <see cref="T:Android.Media.IAudioRoutingOnRoutingChangedListener" /> which has been previously added
             to receive rerouting notifications.</summary>
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaPlayer#removeOnRoutingChangedListener(android.media.OnRoutingChangedListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.removeOnRoutingChangedListener(android.media.OnRoutingChangedListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaPlayer#removeOnRoutingChangedListener(android.media.AudioRouting.OnRoutingChangedListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.removeOnRoutingChangedListener(android.media.AudioRouting.OnRoutingChangedListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -3010,6 +3026,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Media.MediaPlayer.NoDrmSchemeException" />
       </Docs>
     </Member>
     <Member MemberName="RoutedDevice">
@@ -3262,7 +3279,7 @@
         <summary>Moves the media to specified time position by considering the given mode.</summary>
         <remarks>
           <para>Moves the media to specified time position by considering the given mode.</para>
-          <para>When seekTo is finished, the user will be notified via OnSeekComplete supplied by the user.
+          <para>When seekTo is finished, the user will be notified via <see cref="M:Android.Media.MediaPlayer.IOnSeekCompleteListener.OnSeekComplete(Android.Media.MediaPlayer)" /> supplied by the user.
             There is at most one active seekTo processed at any time. If there is a to-be-completed
             seekTo, new seekTo requests will be queued in such a way that only the last request
             is kept. When current seekTo is completed, the queued request will be processed if
@@ -3279,6 +3296,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if the internal player engine has not been initialized.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the mode is invalid.</exception>
       </Docs>
     </Member>
     <Member MemberName="SelectTrack">
@@ -3535,6 +3554,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if it is called in an invalid state.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="afd" /> is not a valid AssetFileDescriptor.</exception>
+        <exception cref="T:Java.IO.IOException">if <paramref name="afd" /> cannot be read.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetDataSource">
@@ -3583,6 +3605,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if it is called in an invalid state.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="dataSource" /> is not a valid MediaDataSource.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetDataSource">
@@ -3631,8 +3655,8 @@
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.IllegalStateException">if it is called in an invalid state
 </exception>
-        <exception cref="T:Java.IO.IOException" />
-        <exception cref="T:Java.Lang.IllegalArgumentException" />
+        <exception cref="T:Java.IO.IOException">if <paramref name="fd" /> cannot be read.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="fd" /> is not a valid FileDescriptor.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetDataSource">
@@ -3799,6 +3823,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if it is called in an invalid state.</exception>
+        <exception cref="T:Java.IO.IOException" />
+        <exception cref="T:Java.Lang.IllegalArgumentException" />
+        <exception cref="T:Java.Lang.SecurityException" />
       </Docs>
     </Member>
     <Member MemberName="SetDataSource">
@@ -3852,8 +3880,8 @@
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.IllegalStateException">if it is called in an invalid state
 </exception>
-        <exception cref="T:Java.IO.IOException" />
-        <exception cref="T:Java.Lang.IllegalArgumentException" />
+        <exception cref="T:Java.IO.IOException">if <paramref name="fd" /> cannot be read.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="fd" /> is not a valid FileDescriptor.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetDataSource">
@@ -3929,6 +3957,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if cookies are provided and the installed handler is not a CookieManager.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if it is called in an invalid state.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <paramref name="context" /> or <paramref name="uri" /> is null.</exception>
+        <exception cref="T:Java.IO.IOException">if <paramref name="uri" /> has a file scheme and an I/O error occurs.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetDataSourceAsync">
@@ -4265,6 +4297,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.IllegalStateException">if the internal player engine has not been initialized or has been released.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetDrmPropertyString">
@@ -4323,6 +4356,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Media.MediaPlayer.NoDrmSchemeException" />
       </Docs>
     </Member>
     <Member MemberName="SetNextMediaPlayer">
@@ -4359,12 +4393,12 @@
             (i.e. reaches the end of the stream).
             The media framework will attempt to transition from this player to
             the next as seamlessly as possible. The next player can be set at
-            any time before completion, but shall be after setDataSource has been
-            called successfully. The next player must be prepared by the
+            any time before completion, but shall be after a data source has been
+            set successfully. The next player must be prepared by the
             app, and the application should not call <see cref="M:Android.Media.MediaPlayer.Start" /> on it.
             The next MediaPlayer must be different from 'this'. An exception
             will be thrown if next == this.
-            The application may call setNextMediaPlayer(null) to indicate no
+            The application may pass <see langword="null" /> to <see cref="M:Android.Media.MediaPlayer.SetNextMediaPlayer(Android.Media.MediaPlayer)" /> to indicate no
             next player should be started at the end of playback.
             If the current player is looping, it will keep looping and the next
             player will not be started.</para>
@@ -4415,7 +4449,7 @@
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnBufferingUpdateListener(android.media.OnBufferingUpdateListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnBufferingUpdateListener(android.media.OnBufferingUpdateListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnBufferingUpdateListener(android.media.MediaPlayer.OnBufferingUpdateListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnBufferingUpdateListener(android.media.MediaPlayer.OnBufferingUpdateListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -4460,7 +4494,7 @@
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnCompletionListener(android.media.OnCompletionListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnCompletionListener(android.media.OnCompletionListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnCompletionListener(android.media.MediaPlayer.OnCompletionListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnCompletionListener(android.media.MediaPlayer.OnCompletionListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -4507,9 +4541,10 @@
         <summary>Register a callback to be invoked for configuration of the DRM object before
             the session is created.</summary>
         <remarks>
+          <para>The callback will be invoked synchronously during the execution of <see cref="M:Android.Media.MediaPlayer.PrepareDrm(Java.Util.UUID)" />.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnDrmConfigHelper(android.media.OnDrmConfigHelper)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnDrmConfigHelper(android.media.OnDrmConfigHelper)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnDrmConfigHelper(android.media.MediaPlayer.OnDrmConfigHelper)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnDrmConfigHelper(android.media.MediaPlayer.OnDrmConfigHelper)</code>.</a>
             </format>
           </para>
           <para>
@@ -4557,7 +4592,7 @@
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnDrmInfoListener(android.media.OnDrmInfoListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnDrmInfoListener(android.media.OnDrmInfoListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnDrmInfoListener(android.media.MediaPlayer.OnDrmInfoListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnDrmInfoListener(android.media.MediaPlayer.OnDrmInfoListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -4654,7 +4689,7 @@
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnDrmPreparedListener(android.media.OnDrmPreparedListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnDrmPreparedListener(android.media.OnDrmPreparedListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnDrmPreparedListener(android.media.MediaPlayer.OnDrmPreparedListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnDrmPreparedListener(android.media.MediaPlayer.OnDrmPreparedListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -4743,7 +4778,7 @@
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnErrorListener(android.media.OnErrorListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnErrorListener(android.media.OnErrorListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnErrorListener(android.media.MediaPlayer.OnErrorListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnErrorListener(android.media.MediaPlayer.OnErrorListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -4787,7 +4822,7 @@
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnInfoListener(android.media.OnInfoListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnInfoListener(android.media.OnInfoListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnInfoListener(android.media.MediaPlayer.OnInfoListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnInfoListener(android.media.MediaPlayer.OnInfoListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -4833,9 +4868,10 @@
         <param name="listener">the listener called after a discontinuity</param>
         <summary>Sets the listener to be invoked when a media time discontinuity is encountered.</summary>
         <remarks>
+          <para>The listener will be called on the same thread as the one in which the MediaPlayer was created.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnMediaTimeDiscontinuityListener(android.media.OnMediaTimeDiscontinuityListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnMediaTimeDiscontinuityListener(android.media.OnMediaTimeDiscontinuityListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnMediaTimeDiscontinuityListener(android.media.MediaPlayer.OnMediaTimeDiscontinuityListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnMediaTimeDiscontinuityListener(android.media.MediaPlayer.OnMediaTimeDiscontinuityListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -4920,7 +4956,7 @@
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnPreparedListener(android.media.OnPreparedListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnPreparedListener(android.media.OnPreparedListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnPreparedListener(android.media.MediaPlayer.OnPreparedListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnPreparedListener(android.media.MediaPlayer.OnPreparedListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -4965,7 +5001,7 @@
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnSeekCompleteListener(android.media.OnSeekCompleteListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnSeekCompleteListener(android.media.OnSeekCompleteListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnSeekCompleteListener(android.media.MediaPlayer.OnSeekCompleteListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnSeekCompleteListener(android.media.MediaPlayer.OnSeekCompleteListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -5011,9 +5047,11 @@
         <param name="listener">the listener called when new data is available</param>
         <summary>Sets the listener to be invoked when a subtitle track has new data available.</summary>
         <remarks>
+          <para>The subtitle data comes from a subtitle track previously selected with <see cref="M:Android.Media.MediaPlayer.SelectTrack(System.Int32)" />. Use <see cref="M:Android.Media.MediaPlayer.GetTrackInfo" /> to determine which tracks are subtitles (of type <see cref="F:Android.Media.MediaTrackType.Subtitle" />). Subtitle track encodings can be determined by <see cref="P:Android.Media.MediaPlayer.TrackInfo.Format" />. See <see cref="T:Android.Media.SubtitleData" /> for an example of querying subtitle encoding.</para>
+          <para>The listener will be called on the same thread as the one in which the MediaPlayer was created.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnSubtitleDataListener(android.media.OnSubtitleDataListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnSubtitleDataListener(android.media.OnSubtitleDataListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnSubtitleDataListener(android.media.MediaPlayer.OnSubtitleDataListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnSubtitleDataListener(android.media.MediaPlayer.OnSubtitleDataListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -5056,6 +5094,7 @@
         <param name="handler">the Handler that receives the listener events. This value cannot be null.</param>
         <summary>Sets the listener to be invoked when a subtitle track has new data available.</summary>
         <remarks>
+          <para>The subtitle data comes from a subtitle track previously selected with <see cref="M:Android.Media.MediaPlayer.SelectTrack(System.Int32)" />. Use <see cref="M:Android.Media.MediaPlayer.GetTrackInfo" /> to determine which tracks are subtitles (of type <see cref="F:Android.Media.MediaTrackType.Subtitle" />). Subtitle track encodings can be determined by <see cref="P:Android.Media.MediaPlayer.TrackInfo.Format" />. See <see cref="T:Android.Media.SubtitleData" /> for an example of querying subtitle encoding.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnSubtitleDataListener(android.media.MediaPlayer.OnSubtitleDataListener,%20android.os.Handler)" title="Reference documentation">Android reference for <code>android.media.MediaPlayer.setOnSubtitleDataListener</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -5099,9 +5138,10 @@
         <param name="listener">the callback that will be run</param>
         <summary>Register a callback to be invoked when a selected track has timed metadata available.</summary>
         <remarks>
+          <para>Currently only HTTP live streaming data URIs embedded with timed ID3 tags generate <see cref="T:Android.Media.TimedMetaData" />.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnTimedMetaDataAvailableListener(android.media.OnTimedMetaDataAvailableListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnTimedMetaDataAvailableListener(android.media.OnTimedMetaDataAvailableListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnTimedMetaDataAvailableListener(android.media.MediaPlayer.OnTimedMetaDataAvailableListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnTimedMetaDataAvailableListener(android.media.MediaPlayer.OnTimedMetaDataAvailableListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -5145,7 +5185,7 @@
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnTimedTextListener(android.media.OnTimedTextListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnTimedTextListener(android.media.OnTimedTextListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnTimedTextListener(android.media.MediaPlayer.OnTimedTextListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnTimedTextListener(android.media.MediaPlayer.OnTimedTextListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -5190,7 +5230,7 @@
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnVideoSizeChangedListener(android.media.OnVideoSizeChangedListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnVideoSizeChangedListener(android.media.OnVideoSizeChangedListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaPlayer#setOnVideoSizeChangedListener(android.media.MediaPlayer.OnVideoSizeChangedListener)" title="Reference documentation">Java documentation for <code>android.media.MediaPlayer.setOnVideoSizeChangedListener(android.media.MediaPlayer.OnVideoSizeChangedListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -5362,6 +5402,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 14" />
+        <exception cref="T:Java.Lang.IllegalStateException">if the internal player engine has not been initialized or has been released.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetVideoScalingMode">
@@ -5401,14 +5442,14 @@
           <para>Sets video scaling mode. To make the target video scaling mode
             effective during playback, this method must be called after
             data source is set. If not called, the default video
-            scaling mode is <see cref="F:Android.Media.MediaPlayerVideoScalingModeNotInUse.ScaleToFit" />.</para>
+            scaling mode is <see cref="F:Android.Media.VideoScalingMode.ScaleToFit" />.</para>
           <para>The supported video scaling modes are:</para>
           <list type="bullet">
             <item>
-              <description><see cref="F:Android.Media.MediaPlayerVideoScalingModeNotInUse.ScaleToFit" /></description>
+              <description><see cref="F:Android.Media.VideoScalingMode.ScaleToFit" /></description>
             </item>
             <item>
-              <description><see cref="F:Android.Media.MediaPlayerVideoScalingModeNotInUse.ScaleToFitWithCropping" /></description>
+              <description><see cref="F:Android.Media.VideoScalingMode.ScaleToFitWithCropping" /></description>
             </item>
           </list>
           <para>

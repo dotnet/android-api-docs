@@ -92,8 +92,7 @@
           <para>Returns an <c>Intent</c> that <b>must</b> be passed to
             <see cref="M:Android.App.Activity.StartActivityForResult(Android.Content.Intent,System.Int32)" /> (or similar) in order to start screen
             capture. The activity will prompt the user whether to allow screen capture.  The result of
-            this activity (received by overriding <c>Activity#onActivityResult(int, int, Intent)
-            onActivityResult(int, int, Intent)</c>) should be passed to
+            this activity (received by overriding <see cref="M:Android.App.Activity.OnActivityResult(System.Int32,Android.App.Result,Android.Content.Intent)" />) should be passed to
             <see cref="M:Android.Media.Projection.MediaProjectionManager.GetMediaProjection(System.Int32,Android.Content.Intent)" />.</para>
           <para>Identical to calling <see cref="M:Android.Media.Projection.MediaProjectionManager.CreateScreenCaptureIntent(Android.Media.Projection.MediaProjectionConfig)" /> with
             a <see cref="M:Android.Media.Projection.MediaProjectionConfig.CreateConfigForUserChoice" />.</para>
@@ -152,7 +151,7 @@
             capture. Customizes the activity and resulting <c>MediaProjection</c> session based up
             the provided <c>config</c>. The activity will prompt the user whether to allow screen
             capture. The result of this activity (received by overriding
-            <c>Activity#onActivityResult(int, int, Intent) onActivityResult(int, int, Intent)</c>)
+            <see cref="M:Android.App.Activity.OnActivityResult(System.Int32,Android.App.Result,Android.Content.Intent)" />)
             should be passed to <see cref="M:Android.Media.Projection.MediaProjectionManager.GetMediaProjection(System.Int32,Android.Content.Intent)" />.</para>
           <para>If <c>MediaProjectionConfig</c> was created from:</para>
           <list type="bullet">
@@ -182,6 +181,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the configuration provides its own app content but no <see cref="T:Android.Media.Projection.AppContentProjectionService" /> is declared.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetMediaProjection">
@@ -214,10 +214,8 @@
         <Parameter Name="resultData" Type="Android.Content.Intent" />
       </Parameters>
       <Docs>
-        <param name="resultCode">The result code from <c>Activity#onActivityResult(int, int, Intent)
-                              onActivityResult(int, int, Intent)</c>.</param>
-        <param name="resultData">The result data from <c>Activity#onActivityResult(int, int, Intent)
-                              onActivityResult(int, int, Intent)</c>.</param>
+        <param name="resultCode">The result code from <see cref="M:Android.App.Activity.OnActivityResult(System.Int32,Android.App.Result,Android.Content.Intent)" />, cast to <c>int</c>.</param>
+        <param name="resultData">The result data from <see cref="M:Android.App.Activity.OnActivityResult(System.Int32,Android.App.Result,Android.Content.Intent)" />.</param>
         <summary>Retrieves the <c>MediaProjection</c> obtained from a successful screen
             capture request.</summary>
         <returns>The media projection obtained from a successful screen capture request, or null if
@@ -225,7 +223,7 @@
         <remarks>
           <para>Retrieves the <c>MediaProjection</c> obtained from a successful screen
             capture request. The result code and data from the request are provided by overriding
-            <c>Activity#onActivityResult(int, int, Intent) onActivityResult(int, int, Intent)</c>,
+            <see cref="M:Android.App.Activity.OnActivityResult(System.Int32,Android.App.Result,Android.Content.Intent)" />,
             which is called after starting an activity using <see cref="M:Android.Media.Projection.MediaProjectionManager.CreateScreenCaptureIntent" />.</para>
           <para>Starting from Android <c>android.os.Build.VERSION_CODES#R R</c>, if your application
             requests the <c>android.Manifest.permission#SYSTEM_ALERT_WINDOW SYSTEM_ALERT_WINDOW</c>
@@ -262,6 +260,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">On devices before Android 10 (API level 29), if a projection previously obtained from the same result data has not yet been stopped.</exception>
+        <exception cref="T:Java.Lang.SecurityException">On Android 10 (API level 29) and later devices, if the call is not made from a foreground service with the media projection type, unless the caller is a privileged app.</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">

@@ -1904,7 +1904,7 @@
         <param name="format">The format of the input data (decoder) or the desired
                           format of the output data (encoder). Passing <c>null</c>
                           as <c>format</c> is equivalent to passing an
-                          <c>MediaFormat#MediaFormat an empty mediaformat</c>.</param>
+                          empty <see cref="M:Android.Media.MediaFormat.#ctor" />.</param>
         <param name="surface">Specify a surface on which to render the output of this
                            decoder. Pass <c>null</c> as <c>surface</c> if the
                            codec does not generate raw video output (e.g. not a video
@@ -1928,6 +1928,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the surface has been released or is invalid, the format is unacceptable, for example because a mandatory key is missing, or the flags are not set properly, such as a missing <see cref="F:Android.Media.MediaCodecConfigFlags.Encode" /> for an encoder.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">If the codec is not in the Uninitialized state.</exception>
+        <exception cref="T:Android.Media.MediaCodec.CryptoException">For a DRM error.</exception>
+        <exception cref="T:Android.Media.MediaCodec.CodecException">For a codec error.</exception>
       </Docs>
     </Member>
     <Member MemberName="Configure">
@@ -1970,7 +1974,7 @@
         <param name="format">The format of the input data (decoder) or the desired
                           format of the output data (encoder). Passing <c>null</c>
                           as <c>format</c> is equivalent to passing an
-                          <c>MediaFormat#MediaFormat an empty mediaformat</c>.</param>
+                          empty <see cref="M:Android.Media.MediaFormat.#ctor" />.</param>
         <param name="surface">Specify a surface on which to render the output of this
                            decoder. Pass <c>null</c> as <c>surface</c> if the
                            codec does not generate raw video output (e.g. not a video
@@ -2003,7 +2007,7 @@
         <exception cref="T:Java.Lang.IllegalArgumentException">if the surface has been released (or is invalid),
  or the format is unacceptable (e.g. missing a mandatory key),
  or the flags are not set properly
- (e.g. missing <see cref="F:Android.Media.MediaCodec.ConfigureFlagEncode" /> for an encoder).</exception>
+ (e.g. missing <see cref="F:Android.Media.MediaCodecConfigFlags.Encode" /> for an encoder).</exception>
         <exception cref="T:Java.Lang.IllegalStateException">if not in the Uninitialized state.</exception>
         <exception cref="T:Android.Media.MediaCodec.CryptoException">upon DRM error.</exception>
         <exception cref="T:Android.Media.MediaCodec.CodecException">upon codec error.
@@ -2260,7 +2264,7 @@
         <remarks>
           <para>If you know the exact name of the component you want to instantiate
             use this method to instantiate it. Use with caution.
-            Likely to be used with information obtained from <c>android.media.MediaCodecList</c></para>
+            Likely to be used with information obtained from <see cref="T:Android.Media.MediaCodecList" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/MediaCodec#createByCodecName(java.lang.String)" title="Reference documentation">Java documentation for <code>android.media.MediaCodec.createByCodecName(java.lang.String)</code>.</a>
@@ -2446,8 +2450,8 @@
         <returns>The encoder's input surface, created after codec configuration and before starting. The caller must release the surface when finished.</returns>
         <remarks>
           <para>Requests a Surface to use as the input to an encoder, in place of input buffers.  This
-            may only be called after <c>#configure</c> and before <see cref="M:Android.Media.MediaCodec.Start" />.</para>
-          <para>The application is responsible for calling release() on the Surface when
+            may only be called after <see cref="M:Android.Media.MediaCodec.Configure(Android.Media.MediaFormat,Android.Views.Surface,Android.Media.MediaCrypto,Android.Media.MediaCodecConfigFlags)" /> and before <see cref="M:Android.Media.MediaCodec.Start" />.</para>
+          <para>The application is responsible for calling <see cref="M:Android.Views.Surface.Release" /> on the Surface when
             done.</para>
           <para>The Surface must be rendered with a hardware-accelerated API, such as OpenGL ES.
             <see cref="M:Android.Views.Surface.LockCanvas(Android.Graphics.Rect)" /> may fail or produce
@@ -2501,7 +2505,7 @@
             surface, such as video encoders. A persistent input can be reused by subsequent
             <c>MediaCodec</c> or <c>MediaRecorder</c> instances, but can only be used by at
             most one codec or recorder instance concurrently.</para>
-          <para>The application is responsible for calling release() on the Surface when done.</para>
+          <para>The application is responsible for calling <see cref="M:Android.Views.Surface.Release" /> on the Surface when done.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/MediaCodec#createPersistentInputSurface()" title="Reference documentation">Java documentation for <code>android.media.MediaCodec.createPersistentInputSurface()</code>.</a>
@@ -2754,6 +2758,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the codec was not configured in surface mode or does not support detaching the output surface.</exception>
       </Docs>
     </Member>
     <Member MemberName="Flush">
@@ -2780,21 +2785,21 @@
         <summary>Flush both input and output ports of the component.</summary>
         <remarks>
           <para>Flush both input and output ports of the component.</para>
-          <para>Upon return, all indices previously returned in calls to <c>#dequeueInputBuffer
-            dequeueInputBuffer</c> and <c>#dequeueOutputBuffer dequeueOutputBuffer</c> &amp;mdash; or obtained
-            via <c>Callback#onInputBufferAvailable onInputBufferAvailable</c> or
-            <c>Callback#onOutputBufferAvailable onOutputBufferAvailable</c> callbacks &amp;mdash; become
+          <para>Upon return, all indices previously returned in calls to <see cref="M:Android.Media.MediaCodec.DequeueInputBuffer(System.Int64)" />
+            and <see cref="M:Android.Media.MediaCodec.DequeueOutputBuffer(Android.Media.MediaCodec.BufferInfo,System.Int64)" />, or obtained
+            via <see cref="M:Android.Media.MediaCodec.Callback.OnInputBufferAvailable(Android.Media.MediaCodec,System.Int32)" /> or
+            <see cref="M:Android.Media.MediaCodec.Callback.OnOutputBufferAvailable(Android.Media.MediaCodec,System.Int32,Android.Media.MediaCodec.BufferInfo)" /> callbacks, become
             invalid, and all buffers are owned by the codec.</para>
           <para>If the codec is configured in asynchronous mode, call <see cref="M:Android.Media.MediaCodec.Start" />
             after <c>flush</c> has returned to resume codec operations. The codec
             will not request input buffers until this has happened.
-            &lt;strong&gt;Note, however, that there may still be outstanding <c>onOutputBufferAvailable</c>
+            <b>Note, however, that there may still be outstanding <see cref="M:Android.Media.MediaCodec.Callback.OnOutputBufferAvailable(Android.Media.MediaCodec,System.Int32,Android.Media.MediaCodec.BufferInfo)" />
             callbacks that were not handled prior to calling <c>flush</c>.
             The indices returned via these callbacks also become invalid upon calling <c>flush</c> and
-            should be discarded.&lt;/strong&gt;</para>
+            should be discarded.</b></para>
           <para>If the codec is configured in synchronous mode, codec will resume
             automatically if it is configured with an input surface.  Otherwise, it
-            will resume when <c>#dequeueInputBuffer dequeueInputBuffer</c> is called.</para>
+            will resume when <see cref="M:Android.Media.MediaCodec.DequeueInputBuffer(System.Int64)" /> is called.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/MediaCodec#flush()" title="Reference documentation">Java documentation for <code>android.media.MediaCodec.flush()</code>.</a>
@@ -2841,13 +2846,13 @@
       <Docs>
         <param name="index">The index of a client-owned input buffer previously
                          returned from a call to <see cref="M:Android.Media.MediaCodec.DequeueInputBuffer(System.Int64)" />,
-                         or received via an onInputBufferAvailable callback.</param>
-        <summary>Returns a <c>java.nio.Buffer#clear cleared</c>, writable ByteBuffer
+                         or received via an <see cref="M:Android.Media.MediaCodec.Callback.OnInputBufferAvailable(Android.Media.MediaCodec,System.Int32)" /> callback.</param>
+        <summary>Returns a cleared, writable <see cref="T:Java.Nio.ByteBuffer" />
             object for a dequeued input buffer index to contain the input data.</summary>
         <returns>the input buffer, or null if the index is not a dequeued
             input buffer, or if the codec is configured for surface input.</returns>
         <remarks>
-          <para>Returns a <c>java.nio.Buffer#clear cleared</c>, writable ByteBuffer
+          <para>Returns a cleared, writable <see cref="T:Java.Nio.ByteBuffer" />
             object for a dequeued input buffer index to contain the input data.
             
             After calling this method any ByteBuffer or Image object
@@ -2895,7 +2900,7 @@
       <Parameters />
       <Docs>
         <summary>Retrieve the set of input buffers.</summary>
-        <returns>The legacy input byte-buffer entries cached by the codec. They are for synchronous buffer mode, not surface input or block-model operation.</returns>
+        <returns>The input buffers.</returns>
         <remarks>
           <para>Retrieve the set of input buffers.  Call this after <see cref="M:Android.Media.MediaCodec.Start" />
             returns. After calling this method, any ByteBuffers
@@ -2905,7 +2910,7 @@
             each time an input buffer is dequeued.
             
             <b>Note:</b> As of API 21, dequeued input buffers are
-            automatically <c>java.nio.Buffer#clear cleared</c>.
+            automatically cleared (see <see cref="M:Java.Nio.Buffer.Clear" />).
             
             <i>Do not use this method if using an input surface.</i></para>
           <para>
@@ -2955,7 +2960,7 @@
       <Docs>
         <param name="index">The index of a client-owned input buffer previously
                          returned from a call to <see cref="M:Android.Media.MediaCodec.DequeueInputBuffer(System.Int64)" />,
-                         or received via an onInputBufferAvailable callback.</param>
+                         or received via an <see cref="M:Android.Media.MediaCodec.Callback.OnInputBufferAvailable(Android.Media.MediaCodec,System.Int32)" /> callback.</param>
         <summary>Returns a writable Image object for a dequeued input buffer
             index to contain the raw input video frame.</summary>
         <returns>the input image, or null if the index is not a
@@ -3012,7 +3017,7 @@
       <Docs>
         <param name="index">The index of a client-owned output buffer previously
                          returned from a call to <see cref="M:Android.Media.MediaCodec.DequeueOutputBuffer(Android.Media.MediaCodec.BufferInfo,System.Int64)" />,
-                         or received via an onOutputBufferAvailable callback.</param>
+                         or received via an <see cref="M:Android.Media.MediaCodec.Callback.OnOutputBufferAvailable(Android.Media.MediaCodec,System.Int32,Android.Media.MediaCodec.BufferInfo)" /> callback.</param>
         <summary>Returns a read-only ByteBuffer for a dequeued output buffer
             index.</summary>
         <returns>the output buffer, or null if the index is not a dequeued
@@ -3066,10 +3071,10 @@
       <Parameters />
       <Docs>
         <summary>Retrieve the set of output buffers.</summary>
-        <returns>The legacy output byte-buffer entries cached by the codec. They are for synchronous buffer mode, not surface output or block-model operation.</returns>
+        <returns>The output buffers.</returns>
         <remarks>
           <para>Retrieve the set of output buffers.  Call this after <see cref="M:Android.Media.MediaCodec.Start" />
-            returns and whenever dequeueOutputBuffer signals an output
+            returns and whenever <see cref="M:Android.Media.MediaCodec.DequeueOutputBuffer(Android.Media.MediaCodec.BufferInfo,System.Int64)" /> signals an output
             buffer change by returning <see cref="F:Android.Media.MediaCodecInfoState.OutputBuffersChanged" />. After calling this method, any
             ByteBuffers previously returned by an earlier call to this
             method MUST no longer be used.</para>
@@ -3187,6 +3192,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If not using the block model.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the output buffer is not available or the index is out of range.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetOutputImage">
@@ -3218,7 +3225,7 @@
       <Docs>
         <param name="index">The index of a client-owned output buffer previously
                          returned from a call to <see cref="M:Android.Media.MediaCodec.DequeueOutputBuffer(Android.Media.MediaCodec.BufferInfo,System.Int64)" />,
-                         or received via an onOutputBufferAvailable callback.</param>
+                         or received via an <see cref="M:Android.Media.MediaCodec.Callback.OnOutputBufferAvailable(Android.Media.MediaCodec,System.Int32,Android.Media.MediaCodec.BufferInfo)" /> callback.</param>
         <summary>Returns a read-only Image object for a dequeued output buffer
             index that contains the raw video frame.</summary>
         <returns>the output image, or null if the index is not a
@@ -3285,6 +3292,7 @@
           <c>ParameterDescriptor</c> object that describes the parameter.
                     <c>null</c> if unrecognized / not able to describe.</returns>
         <remarks>
+          <para>This method can be called in any codec state except for released state.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/MediaCodec#getParameterDescriptor(java.lang.String)" title="Reference documentation">Java documentation for <code>android.media.MediaCodec.getParameterDescriptor(java.lang.String)</code>.</a>
@@ -3296,6 +3304,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If in the Released state.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetQueueRequest">
@@ -3341,6 +3350,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If not using the block model.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the input slot is not available or the index is out of range.</exception>
       </Docs>
     </Member>
     <Member MemberName="InfoOutputBuffersChanged">
@@ -4327,7 +4338,7 @@
         <param name="presentationTimeUs">The presentation timestamp in microseconds for this
                                       buffer. This is normally the media time at which this
                                       buffer should be presented (rendered). When using an output
-                                      surface, this will be propagated as the <c>SurfaceTexture#getTimestamp timestamp</c> for the frame (after
+                                      surface, this will be propagated as the <see cref="P:Android.Graphics.SurfaceTexture.Timestamp" /> for the frame (after
                                       conversion to nanoseconds).</param>
         <param name="flags">A bitmask of flags
                          <see cref="F:Android.Media.MediaCodecBufferFlags.CodecConfig" /> and <see cref="F:Android.Media.MediaCodecBufferFlags.EndOfStream" />.
@@ -4346,7 +4357,7 @@
             preceded by "codec specific data", i.e. setup data used to initialize
             the codec such as PPS/SPS in the case of AVC video or code tables
             in the case of vorbis audio.
-            The class <c>android.media.MediaExtractor</c> provides codec
+            The class <see cref="T:Android.Media.MediaExtractor" /> provides codec
             specific data as part of
             the returned track format in entries named "csd-0", "csd-1" ...</para>
           <para>These buffers can be submitted directly after <see cref="M:Android.Media.MediaCodec.Start" /> or
@@ -4381,7 +4392,7 @@
         <exception cref="T:Java.Lang.IllegalStateException">if not in the Executing state.</exception>
         <exception cref="T:Android.Media.MediaCodec.CodecException">upon codec error.</exception>
         <exception cref="T:Android.Media.MediaCodec.CryptoException">if a crypto object has been specified in
-         <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='M:Android Media MediaCodec Configure(Android Media MediaFormat,Android Views Surface,Android Views Surface,Android Views Surface)';scope=Xamarin" title="M:Android.Media.MediaCodec.Configure(Android.Media.MediaFormat,Android.Views.Surface,Android.Views.Surface,Android.Views.Surface)">M:Android.Media.MediaCodec.Configure(Android.Media.MediaFormat,Android.Views.Surface,Android.Views.Surface,Android.Views.Surface)</a></format></exception>
+         <see cref="M:Android.Media.MediaCodec.Configure(Android.Media.MediaFormat,Android.Views.Surface,Android.Media.MediaCrypto,Android.Media.MediaCodecConfigFlags)" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="QueueInputBuffers">
@@ -4425,8 +4436,8 @@
             is supported only in asynchronous mode. While this method can be used for all codecs,
             it is meant for buffer batching, which is only supported by codecs that advertise
             FEATURE_MultipleFrames. Other codecs will not output large output buffers via
-            onOutputBuffersAvailable, and instead will output single-access-unit output via
-            onOutputBufferAvailable.</para>
+            <see cref="M:Android.Media.MediaCodec.Callback.OnOutputBuffersAvailable(Android.Media.MediaCodec,System.Int32,Java.Util.ArrayDeque)" />, and instead will output single-access-unit output via
+            <see cref="M:Android.Media.MediaCodec.Callback.OnOutputBufferAvailable(Android.Media.MediaCodec,System.Int32,Android.Media.MediaCodec.BufferInfo)" />.</para>
           <para>Output buffer size can be configured using the following MediaFormat keys.
             <see cref="F:Android.Media.MediaFormat.KeyBufferBatchMaxOutputSize" /> and
             <see cref="F:Android.Media.MediaFormat.KeyBufferBatchThresholdOutputSize" />.
@@ -4449,6 +4460,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If not in the Executing state or not in asynchronous mode.</exception>
+        <exception cref="T:Android.Media.MediaCodec.CodecException">Upon a codec error.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="bufferInfos" /> is empty, contains null, or the access units are not contiguous.</exception>
+        <exception cref="T:Android.Media.MediaCodec.CryptoException">If a crypto object was specified in <see cref="M:Android.Media.MediaCodec.Configure(Android.Media.MediaFormat,Android.Views.Surface,Android.Media.MediaCrypto,Android.Media.MediaCodecConfigFlags)" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="QueueSecureInputBuffer">
@@ -4497,12 +4512,13 @@
                          <see cref="F:Android.Media.MediaCodecBufferFlags.CodecConfig" /> and <see cref="F:Android.Media.MediaCodecBufferFlags.EndOfStream" />.
                          While not prohibited, most codecs do not use the
                          <see cref="F:Android.Media.MediaCodecBufferFlags.KeyFrame" /> flag for input buffers.</param>
-        <summary>Similar to <c>#queueInputBuffer queueInputBuffer</c> but submits a buffer that is
+        <summary>Similar to <see cref="M:Android.Media.MediaCodec.QueueInputBuffer(System.Int32,System.Int32,System.Int32,System.Int64,Android.Media.MediaCodecBufferFlags)" /> but submits a buffer that is
             potentially encrypted.</summary>
         <remarks>
+          <para>See the notes for <see cref="M:Android.Media.MediaCodec.QueueInputBuffer(System.Int32,System.Int32,System.Int32,System.Int64,Android.Media.MediaCodecBufferFlags)" />.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaCodec#queueSecureInputBuffer(int,%20int,%20android.media.CryptoInfo,%20long,%20int)" title="Reference documentation">Java documentation for <code>android.media.MediaCodec.queueSecureInputBuffer(int, int, android.media.CryptoInfo, long, int)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaCodec#queueSecureInputBuffer(int,%20int,%20android.media.MediaCodec.CryptoInfo,%20long,%20int)" title="Reference documentation">Java documentation for <code>android.media.MediaCodec.queueSecureInputBuffer(int, int, android.media.MediaCodec.CryptoInfo, long, int)</code>.</a>
             </format>
           </para>
           <para>
@@ -4558,12 +4574,12 @@
                                decryption of the contents. The ArrayDeque and the CryptoInfo objects
                                provided can be reused immediately after the call returns. These objects
                                should correspond to bufferInfo objects to ensure correct decryption.</param>
-        <summary>Similar to <c>#queueInputBuffers queueInputBuffers</c> but submits multiple access units
+        <summary>Similar to <see cref="M:Android.Media.MediaCodec.QueueInputBuffers(System.Int32,Java.Util.ArrayDeque)" /> but submits multiple access units
             in a buffer that is potentially encrypted.</summary>
         <remarks>
-          <para>Similar to <c>#queueInputBuffers queueInputBuffers</c> but submits multiple access units
+          <para>Similar to <see cref="M:Android.Media.MediaCodec.QueueInputBuffers(System.Int32,Java.Util.ArrayDeque)" /> but submits multiple access units
             in a buffer that is potentially encrypted.
-            &lt;strong&gt;Check out further notes at <c>#queueInputBuffers queueInputBuffers</c>.&lt;/strong&gt;</para>
+            <b>See the notes for <see cref="M:Android.Media.MediaCodec.QueueInputBuffers(System.Int32,Java.Util.ArrayDeque)" />.</b></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/MediaCodec#queueSecureInputBuffers(int,%20java.util.ArrayDeque%3Candroid.media.MediaCodec.BufferInfo%3E,%20java.util.ArrayDeque%3Candroid.media.MediaCodec.CryptoInfo%3E)" title="Reference documentation">Java documentation for <code>android.media.MediaCodec.queueSecureInputBuffers(int, java.util.ArrayDeque&lt;android.media.MediaCodec.BufferInfo&gt;, java.util.ArrayDeque&lt;android.media.MediaCodec.CryptoInfo&gt;)</code>.</a>
@@ -4575,6 +4591,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If not in the Executing state or not in asynchronous mode.</exception>
+        <exception cref="T:Android.Media.MediaCodec.CodecException">Upon a codec error.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="bufferInfos" /> is empty, contains null, or the access units are not contiguous.</exception>
+        <exception cref="T:Android.Media.MediaCodec.CryptoException">If an error occurs while attempting to decrypt the buffer. An error code associated with the exception helps identify the reason for the failure.</exception>
       </Docs>
     </Member>
     <Member MemberName="Release">
@@ -4711,38 +4731,26 @@
             and return it to the codec to render it on the output surface. If you
             have not specified an output surface when configuring this video codec,
             this call will simply return the buffer to the codec.</para>
-          <para>The timestamp may have special meaning depending on the destination surface.
-            
-            &lt;table&gt;
-            &lt;tr&gt;&lt;th&gt;SurfaceView specifics&lt;/th&gt;&lt;/tr&gt;
-            &lt;tr&gt;&lt;td&gt;
-            If you render your buffer on a <c>android.view.SurfaceView</c>,
+          <para>The timestamp may have special meaning depending on the destination surface.</para>
+          <para><b>SurfaceView specifics:</b> If you render your buffer on a <see cref="T:Android.Views.SurfaceView" />,
             you can use the timestamp to render the buffer at a specific time (at the
             VSYNC at or after the buffer timestamp).  For this to work, the timestamp
-            needs to be <i>reasonably close</i> to the current <c>System#nanoTime</c>.
-            Currently, this is set as within one (1) second. A few notes:
-            
-            &lt;ul&gt;
-            &lt;li&gt;the buffer will not be returned to the codec until the timestamp
-            has passed and the buffer is no longer used by the <c>android.view.Surface</c>.
-            &lt;li&gt;buffers are processed sequentially, so you may block subsequent buffers to
-            be displayed on the <c>android.view.Surface</c>.  This is important if you
-            want to react to user action, e.g. stop the video or seek.
-            &lt;li&gt;if multiple buffers are sent to the <c>android.view.Surface</c> to be
-            rendered at the same VSYNC, the last one will be shown, and the other ones
-            will be dropped.
-            &lt;li&gt;if the timestamp is <i>not</i> "reasonably close" to the current system
-            time, the <c>android.view.Surface</c> will ignore the timestamp, and
-            display the buffer at the earliest feasible time.  In this mode it will not
-            drop frames.
-            &lt;li&gt;for best performance and quality, call this method when you are about
-            two VSYNCs' time before the desired render time.  For 60Hz displays, this is
-            about 33 msec.
-            &lt;/ul&gt;
-            &lt;/td&gt;&lt;/tr&gt;
-            &lt;/table&gt;
-            
-            Once an output buffer is released to the codec, it MUST NOT
+            needs to be <i>reasonably close</i> to the current <see cref="M:Java.Lang.JavaSystem.NanoTime" />.
+            Currently, this is set as within one (1) second. A few notes:</para>
+          <list type="bullet">
+            <item><description>The buffer will not be returned to the codec until the timestamp
+            has passed and the buffer is no longer used by the <see cref="T:Android.Views.Surface" />.</description></item>
+            <item><description>Buffers are processed sequentially, so you may block subsequent buffers to
+            be displayed on the surface. This is important if you want to react to user action, e.g. stop the video or seek.</description></item>
+            <item><description>If multiple buffers are sent to the surface to be rendered at the same VSYNC,
+            the last one will be shown, and the other ones will be dropped.</description></item>
+            <item><description>If the timestamp is <i>not</i> "reasonably close" to the current system
+            time, the surface will ignore the timestamp and display the buffer at the earliest feasible time.
+            In this mode it will not drop frames.</description></item>
+            <item><description>For best performance and quality, call this method when you are about
+            two VSYNCs' time before the desired render time. For 60Hz displays, this is about 33 msec.</description></item>
+          </list>
+          <para>Once an output buffer is released to the codec, it MUST NOT
             be used until it is later retrieved by <see cref="M:Android.Media.MediaCodec.GetOutputBuffer(System.Int32)" /> in response
             to a <see cref="M:Android.Media.MediaCodec.DequeueOutputBuffer(Android.Media.MediaCodec.BufferInfo,System.Int64)" /> return value or a
             <see cref="M:Android.Media.MediaCodec.Callback.OnOutputBufferAvailable(Android.Media.MediaCodec,System.Int32,Android.Media.MediaCodec.BufferInfo)" /> callback.</para>
@@ -4787,8 +4795,8 @@
         <remarks>
           <para>Returns the codec to its initial (Uninitialized) state.
             
-            Call this if an <c>MediaCodec.CodecException#isRecoverable unrecoverable</c>
-            error has occured to reset the codec to its initial state after creation.</para>
+            Call this if an error for which <see cref="P:Android.Media.MediaCodec.CodecException.IsRecoverable" /> is false
+            has occurred to reset the codec to its initial state after creation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/MediaCodec#reset()" title="Reference documentation">Java documentation for <code>android.media.MediaCodec.reset()</code>.</a>
@@ -4833,7 +4841,7 @@
         <Parameter Name="presentation" Type="Android.Media.AudioPresentation" />
       </Parameters>
       <Docs>
-        <param name="presentation">see <c>AudioPresentation</c>. In particular, id should be set.</param>
+        <param name="presentation">see <see cref="T:Android.Media.AudioPresentation" />. In particular, id should be set.</param>
         <summary>Sets the audio presentation.</summary>
         <remarks>
           <para>Sets the audio presentation.</para>
@@ -4878,14 +4886,15 @@
       </Parameters>
       <Docs>
         <param name="cb">The callback that will run.  Use <c>null</c> to clear a previously
-                      set callback (before <c>#configure configure</c> is called and run
+                      set callback (before <see cref="M:Android.Media.MediaCodec.Configure(Android.Media.MediaFormat,Android.Views.Surface,Android.Media.MediaCrypto,Android.Media.MediaCodecConfigFlags)" /> is called and run
                       in synchronous mode).</param>
         <summary>Sets an asynchronous callback for actionable MediaCodec events on the default
             looper.</summary>
         <remarks>
+          <para>Same as <see cref="M:Android.Media.MediaCodec.SetCallback(Android.Media.MediaCodec.Callback,Android.OS.Handler)" /> with handler set to <c>null</c>.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaCodec#setCallback(android.media.Callback)" title="Reference documentation">Java documentation for <code>android.media.MediaCodec.setCallback(android.media.Callback)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaCodec#setCallback(android.media.MediaCodec.Callback)" title="Reference documentation">Java documentation for <code>android.media.MediaCodec.setCallback(android.media.MediaCodec.Callback)</code>.</a>
             </format>
           </para>
           <para>
@@ -4930,11 +4939,15 @@
       </Parameters>
       <Docs>
         <param name="cb">The callback that will run.  Use <c>null</c> to clear a previously
-                      set callback (before <c>#configure configure</c> is called and run
+                      set callback (before <see cref="M:Android.Media.MediaCodec.Configure(Android.Media.MediaFormat,Android.Views.Surface,Android.Media.MediaCrypto,Android.Media.MediaCodecConfigFlags)" /> is called and run
                       in synchronous mode).</param>
-        <param name="handler">Callbacks run on the handler's thread. If this is null, the default handler uses the codec creation thread's looper, or the main looper if available and the creation thread has none.</param>
+        <param name="handler">Callbacks will happen on the handler's thread. If <c>null</c>,
+                      callbacks are done on the default thread (the caller's thread or the main thread).</param>
         <summary>Sets an asynchronous callback for actionable MediaCodec events.</summary>
         <remarks>
+          <para>If the client intends to use the component in asynchronous mode, a valid callback should be provided before <see cref="M:Android.Media.MediaCodec.Configure(Android.Media.MediaFormat,Android.Views.Surface,Android.Media.MediaCrypto,Android.Media.MediaCodecConfigFlags)" /> is called.</para>
+          <para>When asynchronous callback is enabled, the client should not call <c>GetInputBuffers</c>, <c>GetOutputBuffers</c>, <see cref="M:Android.Media.MediaCodec.DequeueInputBuffer(System.Int64)" /> or <see cref="M:Android.Media.MediaCodec.DequeueOutputBuffer(Android.Media.MediaCodec.BufferInfo,System.Int64)" />.</para>
+          <para><see cref="M:Android.Media.MediaCodec.Flush" /> behaves differently in asynchronous mode. After calling it, you must call <see cref="M:Android.Media.MediaCodec.Start" /> to resume receiving input buffers, even if an input surface was created.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/MediaCodec#setCallback(android.media.MediaCodec.Callback,%20android.os.Handler)" title="Reference documentation">Android reference for <code>android.media.MediaCodec.setCallback</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -4975,7 +4988,7 @@
         <summary>Configures the codec (e.g. encoder) to use a persistent input surface in place of input buffers.</summary>
         <remarks>
           <para>Configures the codec (e.g. encoder) to use a persistent input surface in place of input
-            buffers.  This may only be called after <c>#configure</c> and before <see cref="M:Android.Media.MediaCodec.Start" />, in
+            buffers.  This may only be called after <see cref="M:Android.Media.MediaCodec.Configure(Android.Media.MediaFormat,Android.Views.Surface,Android.Media.MediaCrypto,Android.Media.MediaCodecConfigFlags)" /> and before <see cref="M:Android.Media.MediaCodec.Start" />, in
             lieu of <see cref="M:Android.Media.MediaCodec.CreateInputSurface" />.</para>
           <para>
             <format type="text/html">
@@ -4988,6 +5001,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If not in the Configured state or the codec does not require an input surface.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the surface was not created by <see cref="M:Android.Media.MediaCodec.CreatePersistentInputSurface" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetOnFirstTunnelFrameReadyListener">
@@ -5031,7 +5046,7 @@
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaCodec#setOnFirstTunnelFrameReadyListener(android.os.Handler,%20android.media.OnFirstTunnelFrameReadyListener)" title="Reference documentation">Java documentation for <code>android.media.MediaCodec.setOnFirstTunnelFrameReadyListener(android.os.Handler, android.media.OnFirstTunnelFrameReadyListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaCodec#setOnFirstTunnelFrameReadyListener(android.os.Handler,%20android.media.MediaCodec.OnFirstTunnelFrameReadyListener)" title="Reference documentation">Java documentation for <code>android.media.MediaCodec.setOnFirstTunnelFrameReadyListener(android.os.Handler, android.media.MediaCodec.OnFirstTunnelFrameReadyListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -5080,9 +5095,11 @@
                       from which the codec was created, or a new thread if there was none.</param>
         <summary>Registers a callback to be invoked when an output frame is rendered on the output surface.</summary>
         <remarks>
+          <para>This method can be called in any codec state, but will only have an effect in the Executing state for codecs that render buffers to the output surface.</para>
+          <para><b>Note:</b> This callback is for informational purposes only: to get precise render timing samples, and can be significantly delayed and batched. Some frames may have been rendered even if there was no callback generated.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaCodec#setOnFrameRenderedListener(android.media.OnFrameRenderedListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.media.MediaCodec.setOnFrameRenderedListener(android.media.OnFrameRenderedListener, android.os.Handler)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaCodec#setOnFrameRenderedListener(android.media.MediaCodec.OnFrameRenderedListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.media.MediaCodec.setOnFrameRenderedListener(android.media.MediaCodec.OnFrameRenderedListener, android.os.Handler)</code>.</a>
             </format>
           </para>
           <para>
@@ -5139,6 +5156,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the codec does not support setting the output surface in the current state.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the new surface is not of a suitable type for the codec.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetParameters">
@@ -5219,10 +5238,10 @@
       </Parameters>
       <Docs>
         <param name="mode">Value is one of the following: <see cref="F:Android.Media.VideoScalingMode.ScaleToFit" /> <see cref="F:Android.Media.VideoScalingMode.ScaleToFitWithCropping" /></param>
-        <summary>If a surface has been specified in a previous call to <c>#configure</c>
+        <summary>If a surface has been specified in a previous call to <see cref="M:Android.Media.MediaCodec.Configure(Android.Media.MediaFormat,Android.Views.Surface,Android.Media.MediaCrypto,Android.Media.MediaCodecConfigFlags)" />,
             specifies the scaling mode to use.</summary>
         <remarks>
-          <para>If a surface has been specified in a previous call to <c>#configure</c>
+          <para>If a surface has been specified in a previous call to <see cref="M:Android.Media.MediaCodec.Configure(Android.Media.MediaFormat,Android.Views.Surface,Android.Media.MediaCrypto,Android.Media.MediaCodecConfigFlags)" />,
             specifies the scaling mode to use. The default is "scale to fit".</para>
           <para>The scaling mode may be reset to the <b>default</b> each time an
             <see cref="F:Android.Media.MediaCodecInfoState.OutputBuffersChanged" /> event is received from the codec; therefore, the client
@@ -5410,11 +5429,11 @@
         <param name="names">names of the vendor parameters to subscribe. This may be an empty list,
                          and in that case this method will not change the list of subscribed parameters.</param>
         <summary>Subscribe to vendor parameters, so that these parameters will be present in
-            <c>#getOutputFormat</c> and changes to these parameters generate
+            <see cref="P:Android.Media.MediaCodec.OutputFormat" /> and changes to these parameters generate
             output format change event.</summary>
         <remarks>
           <para>Subscribe to vendor parameters, so that these parameters will be present in
-            <c>#getOutputFormat</c> and changes to these parameters generate
+            <see cref="P:Android.Media.MediaCodec.OutputFormat" /> and changes to these parameters generate
             output format change event.</para>
           <para>Unrecognized parameter names or standard (non-vendor) parameter names will be ignored.
             <see cref="M:Android.Media.MediaCodec.Reset" /> also resets the list of subscribed parameters.
@@ -5423,7 +5442,7 @@
             running state with newly subscribed parameters, it takes effect no later than the
             processing of the subsequently queued buffer. For the new parameters, the codec will generate
             output format change event.</para>
-          <para>Note that any vendor parameters set in a <c>#configure</c> or
+          <para>Note that any vendor parameters set in a <see cref="M:Android.Media.MediaCodec.Configure(Android.Media.MediaFormat,Android.Views.Surface,Android.Media.MediaCrypto,Android.Media.MediaCodecConfigFlags)" /> or
             <see cref="M:Android.Media.MediaCodec.SetParameters(Android.OS.Bundle)" /> call are automatically subscribed.</para>
           <para>See also <see cref="F:Android.Media.MediaCodecInfoState.OutputFormatChanged" /> or <see cref="M:Android.Media.MediaCodec.Callback.OnOutputFormatChanged(Android.Media.MediaCodec,Android.Media.MediaFormat)" />
             for output format change events.</para>
@@ -5438,6 +5457,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If in the Released state.</exception>
       </Docs>
     </Member>
     <Member MemberName="SupportedVendorParameters">
@@ -5574,11 +5594,11 @@
         <param name="names">names of the vendor parameters to unsubscribe. This may be an empty list,
                          and in that case this method will not change the list of subscribed parameters.</param>
         <summary>Unsubscribe from vendor parameters, so that these parameters will not be present in
-            <c>#getOutputFormat</c> and changes to these parameters no longer generate
+            <see cref="P:Android.Media.MediaCodec.OutputFormat" /> and changes to these parameters no longer generate
             output format change event.</summary>
         <remarks>
           <para>Unsubscribe from vendor parameters, so that these parameters will not be present in
-            <c>#getOutputFormat</c> and changes to these parameters no longer generate
+            <see cref="P:Android.Media.MediaCodec.OutputFormat" /> and changes to these parameters no longer generate
             output format change event.</para>
           <para>Unrecognized parameter names, standard (non-vendor) parameter names will be ignored.
             <see cref="M:Android.Media.MediaCodec.Reset" /> also resets the list of subscribed parameters.
@@ -5587,7 +5607,7 @@
             running state with newly unsubscribed parameters, it takes effect no later than the
             processing of the subsequently queued buffer. For the removed parameters, the codec will
             generate output format change event.</para>
-          <para>Note that any vendor parameters set in a <c>#configure</c> or
+          <para>Note that any vendor parameters set in a <see cref="M:Android.Media.MediaCodec.Configure(Android.Media.MediaFormat,Android.Views.Surface,Android.Media.MediaCrypto,Android.Media.MediaCodecConfigFlags)" /> or
             <see cref="M:Android.Media.MediaCodec.SetParameters(Android.OS.Bundle)" /> call are automatically subscribed, and with this method
             they can be unsubscribed.</para>
           <para>See also <see cref="F:Android.Media.MediaCodecInfoState.OutputFormatChanged" /> or <see cref="M:Android.Media.MediaCodec.Callback.OnOutputFormatChanged(Android.Media.MediaCodec,Android.Media.MediaFormat)" />
@@ -5603,6 +5623,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If in the Released state.</exception>
       </Docs>
     </Member>
     <Member MemberName="VideoScalingModeScaleToFit">

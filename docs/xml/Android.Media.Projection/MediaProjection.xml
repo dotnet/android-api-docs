@@ -102,8 +102,12 @@
  greater than 0.</param>
         <param name="dpi">The density of the virtual display in dpi. Must be greater
  than 0.</param>
-        <param name="flags">A combination of virtual display flags. See <see cref="T:Android.Hardware.Display.DisplayManager" /> for the full
- list of flags.</param>
+        <param name="flags">A combination of <see cref="T:Android.Hardware.Display.VirtualDisplayFlags" /> values, cast to
+ <see cref="T:Android.Views.DisplayFlags" />. <see cref="F:Android.Hardware.Display.VirtualDisplayFlags.Presentation" />
+ is always enabled. <see cref="F:Android.Hardware.Display.VirtualDisplayFlags.OwnContentOnly" />,
+ <see cref="F:Android.Hardware.Display.VirtualDisplayFlags.AutoMirror" />, and
+ <see cref="F:Android.Hardware.Display.VirtualDisplayFlags.Public" /> may be overridden, depending
+ on how the component that manages media projection handles the user's consent.</param>
         <param name="surface">The surface to which the content of the virtual display
  should be rendered, or null if there is none initially.</param>
         <param name="callback">Callback to call when the virtual display's state
@@ -194,11 +198,12 @@
         <param name="callback">The callback to call.</param>
         <param name="handler">The handler on which the callback should be invoked, or
             null if the callback should be invoked on the calling thread's looper.</param>
-        <summary>Register a listener to receive notifications about when the <c>MediaProjection</c> changes state.</summary>
+        <summary>Register a listener to receive notifications when the <c>MediaProjection</c> or captured content changes state.</summary>
         <remarks>
+          <para>Register the callback before calling <see cref="M:Android.Media.Projection.MediaProjection.CreateVirtualDisplay(System.String,System.Int32,System.Int32,System.Int32,Android.Views.DisplayFlags,Android.Views.Surface,Android.Hardware.Display.VirtualDisplay.Callback,Android.OS.Handler)" /> so that notifications are not missed. Implement <see cref="M:Android.Media.Projection.MediaProjection.Callback.OnStop" /> to release the virtual display, surface, and other resources and update any UI that indicates the projection state.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/projection/MediaProjection#registerCallback(android.media.projection.Callback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.media.projection.MediaProjection.registerCallback(android.media.projection.Callback, android.os.Handler)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/projection/MediaProjection#registerCallback(android.media.projection.MediaProjection.Callback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.media.projection.MediaProjection.registerCallback(android.media.projection.MediaProjection.Callback, android.os.Handler)</code>.</a>
             </format>
           </para>
           <para>
@@ -207,7 +212,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <altmember cref="M:Android.Media.Projection.MediaProjection.UnregisterCallback(.Callback)" />
+        <exception cref="T:Java.Lang.NullPointerException">If <paramref name="callback" /> is null.</exception>
+        <altmember cref="M:Android.Media.Projection.MediaProjection.UnregisterCallback(Android.Media.Projection.MediaProjection.Callback)" />
       </Docs>
     </Member>
     <Member MemberName="Stop">
@@ -335,7 +341,7 @@
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/projection/MediaProjection#unregisterCallback(android.media.projection.Callback)" title="Reference documentation">Java documentation for <code>android.media.projection.MediaProjection.unregisterCallback(android.media.projection.Callback)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/projection/MediaProjection#unregisterCallback(android.media.projection.MediaProjection.Callback)" title="Reference documentation">Java documentation for <code>android.media.projection.MediaProjection.unregisterCallback(android.media.projection.MediaProjection.Callback)</code>.</a>
             </format>
           </para>
           <para>
@@ -344,7 +350,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <altmember cref="M:Android.Media.Projection.MediaProjection.RegisterCallback(.Callback, Android.OS.Handler)" />
+        <exception cref="T:Java.Lang.NullPointerException">If <paramref name="callback" /> is null.</exception>
+        <altmember cref="M:Android.Media.Projection.MediaProjection.RegisterCallback(Android.Media.Projection.MediaProjection.Callback,Android.OS.Handler)" />
       </Docs>
     </Member>
   </Members>

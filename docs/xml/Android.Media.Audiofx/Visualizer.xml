@@ -110,7 +110,7 @@
       </Parameters>
       <Docs>
         <param name="audioSession">system wide unique audio session identifier. If audioSession
-             is not 0, the visualizer will be attached to the MediaPlayer or AudioTrack in the
+             is not 0, the visualizer will be attached to the <see cref="T:Android.Media.MediaPlayer" /> or <see cref="T:Android.Media.AudioTrack" /> in the
              same audio session. Otherwise, the Visualizer will apply to the output mix.</param>
         <summary>Class constructor.</summary>
         <remarks>
@@ -648,17 +648,19 @@
             &lt;/table&gt;</para>
           <para>In order to obtain magnitude and phase values the following code can
             be used:</para>
-          <code lang="text/java">int n = fft.size();
-                  float[] magnitudes = new float[n / 2 + 1];
-                  float[] phases = new float[n / 2 + 1];
-                  magnitudes[0] = (float)Math.abs(fft[0]);      // DC
-                  magnitudes[n / 2] = (float)Math.abs(fft[1]);  // Nyquist
-                  phases[0] = phases[n / 2] = 0;
-                  for (int k = 1; k &lt; n / 2; k++) {
-                      int i = k * 2;
-                      magnitudes[k] = (float)Math.hypot(fft[i], fft[i + 1]);
-                      phases[k] = (float)Math.atan2(fft[i + 1], fft[i]);
-                  }</code>
+          <para>In .NET, interpret each FFT component as a signed 8-bit value.</para>
+          <code lang="csharp">int n = fft.Length;
+float[] magnitudes = new float[n / 2 + 1];
+float[] phases = new float[n / 2 + 1];
+magnitudes[0] = System.Math.Abs((int)unchecked((sbyte)fft[0]));      // DC
+magnitudes[n / 2] = System.Math.Abs((int)unchecked((sbyte)fft[1]));  // Nyquist
+phases[0] = phases[n / 2] = 0;
+for (int k = 1; k &lt; n / 2; k++) {
+    int real = unchecked((sbyte)fft[2 * k]);
+    int imaginary = unchecked((sbyte)fft[2 * k + 1]);
+    magnitudes[k] = (float)System.Math.Sqrt(real * real + imaginary * imaginary);
+    phases[k] = (float)System.Math.Atan2(imaginary, real);
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/audiofx/Visualizer#getFft(byte[])" title="Reference documentation">Java documentation for <code>android.media.audiofx.Visualizer.getFft(byte[])</code>.</a>
@@ -701,17 +703,18 @@
         <Parameter Name="measurement" Type="Android.Media.Audiofx.Visualizer+MeasurementPeakRms" />
       </Parameters>
       <Docs>
-        <param name="measurement">a non-null <c>Visualizer.MeasurementPeakRms</c> instance to store
+        <param name="measurement">a non-null <see cref="T:Android.Media.Audiofx.Visualizer.MeasurementPeakRms" /> instance to store
                the measurement values.</param>
         <summary>Retrieves the latest peak and RMS measurement.</summary>
-        <returns>
+        <returns>The integer value of
           <see cref="F:Android.Media.Audiofx.VisualizerStatus.Success" /> in case of success, <see cref="F:Android.Media.Audiofx.VisualizerStatus.BadValue" />,
                <see cref="F:Android.Media.Audiofx.VisualizerStatus.NoMemory" />, <see cref="F:Android.Media.Audiofx.VisualizerStatus.InvalidOperation" /> or <see cref="F:Android.Media.Audiofx.VisualizerStatus.DeadObject" />
                in case of failure.</returns>
         <remarks>
+          <para>Sets the <see cref="P:Android.Media.Audiofx.Visualizer.MeasurementPeakRms.MPeak" /> and <see cref="P:Android.Media.Audiofx.Visualizer.MeasurementPeakRms.MRms" /> properties of <paramref name="measurement" /> to the latest measured values.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/audiofx/Visualizer#getMeasurementPeakRms(android.media.audiofx.MeasurementPeakRms)" title="Reference documentation">Java documentation for <code>android.media.audiofx.Visualizer.getMeasurementPeakRms(android.media.audiofx.MeasurementPeakRms)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/audiofx/Visualizer#getMeasurementPeakRms(android.media.audiofx.Visualizer.MeasurementPeakRms)" title="Reference documentation">Java documentation for <code>android.media.audiofx.Visualizer.getMeasurementPeakRms(android.media.audiofx.Visualizer.MeasurementPeakRms)</code>.</a>
             </format>
           </para>
           <para>
@@ -780,6 +783,7 @@
         </remarks>
         <since version="Added in API level 9" />
         <exception cref="T:Java.Lang.IllegalStateException" />
+        <exception cref="T:Java.Lang.IllegalArgumentException" />
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
@@ -1217,7 +1221,7 @@
       <Docs>
         <param name="size">requested capture size</param>
         <summary>Sets the capture size, i.e. the number of bytes returned by <see cref="M:Android.Media.Audiofx.Visualizer.GetWaveForm(System.Byte[])" /> and <see cref="M:Android.Media.Audiofx.Visualizer.GetFft(System.Byte[])" /> methods.</summary>
-        <returns>
+        <returns>The integer value of
           <see cref="F:Android.Media.Audiofx.VisualizerStatus.Success" /> in case of success,
             <see cref="F:Android.Media.Audiofx.VisualizerStatus.InvalidOperation" /> if Visualizer effect enginer not enabled.</returns>
         <remarks>
@@ -1237,7 +1241,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
-        <exception cref="T:Java.Lang.IllegalStateException" />
+        <exception cref="T:Java.Lang.IllegalStateException">if the effect is not in proper state.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the size parameter is invalid (out of supported range).</exception>
       </Docs>
     </Member>
     <Member MemberName="SetDataCaptureListener">
@@ -1276,21 +1281,22 @@
         <Parameter Name="fft" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="listener">OnDataCaptureListener registered</param>
+        <param name="listener">The <see cref="T:Android.Media.Audiofx.Visualizer.IOnDataCaptureListener" /> interface to register, or <see langword="null" /> to stop capture updates.</param>
         <param name="rate">rate in milliHertz at which the capture should be updated</param>
-        <param name="waveform">true if a waveform capture is requested: the onWaveFormDataCapture()
-            method will be called on the OnDataCaptureListener interface.</param>
-        <param name="fft">true if a frequency capture is requested: the onFftDataCapture() method will be
-            called on the OnDataCaptureListener interface.</param>
-        <summary>Registers an OnDataCaptureListener interface and specifies the rate at which the capture
+        <param name="waveform">true if a waveform capture is requested: the <see cref="M:Android.Media.Audiofx.Visualizer.IOnDataCaptureListener.OnWaveFormDataCapture(Android.Media.Audiofx.Visualizer,System.Byte[],System.Int32)" />
+            method will be called on the listener.</param>
+        <param name="fft">true if a frequency capture is requested: the <see cref="M:Android.Media.Audiofx.Visualizer.IOnDataCaptureListener.OnFftDataCapture(Android.Media.Audiofx.Visualizer,System.Byte[],System.Int32)" /> method will be
+            called on the listener.</param>
+        <summary>Registers an <see cref="T:Android.Media.Audiofx.Visualizer.IOnDataCaptureListener" /> interface and specifies the rate at which the capture
             should be updated as well as the type of capture requested.</summary>
         <returns>
           <see cref="F:Android.Media.Audiofx.VisualizerStatus.Success" /> in case of success,
             <see cref="F:Android.Media.Audiofx.VisualizerStatus.NoInit" /> or <see cref="F:Android.Media.Audiofx.VisualizerStatus.BadValue" /> in case of failure.</returns>
         <remarks>
+          <para>Call this method with a null listener to stop receiving the capture updates.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/audiofx/Visualizer#setDataCaptureListener(android.media.audiofx.OnDataCaptureListener,%20int,%20boolean,%20boolean)" title="Reference documentation">Java documentation for <code>android.media.audiofx.Visualizer.setDataCaptureListener(android.media.audiofx.OnDataCaptureListener, int, boolean, boolean)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/audiofx/Visualizer#setDataCaptureListener(android.media.audiofx.Visualizer.OnDataCaptureListener,%20int,%20boolean,%20boolean)" title="Reference documentation">Java documentation for <code>android.media.audiofx.Visualizer.setDataCaptureListener(android.media.audiofx.Visualizer.OnDataCaptureListener, int, boolean, boolean)</code>.</a>
             </format>
           </para>
           <para>
@@ -1387,7 +1393,7 @@
                 <see cref="F:Android.Media.Audiofx.VisualizerMeasurementMode.None" /> (to cancel any measurement)
                 or <see cref="F:Android.Media.Audiofx.VisualizerMeasurementMode.PeakRms" />.</param>
         <summary>Sets the combination of measurement modes to be performed by this audio effect.</summary>
-        <returns>
+        <returns>The integer value of
           <see cref="F:Android.Media.Audiofx.VisualizerStatus.Success" /> in case of success, <see cref="F:Android.Media.Audiofx.VisualizerStatus.BadValue" /> in case of failure.</returns>
         <remarks>
           <para>Sets the combination of measurement modes to be performed by this audio effect.</para>
@@ -1438,7 +1444,7 @@
         <param name="mode">see <see cref="F:Android.Media.Audiofx.VisualizerScalingMode.Normalized" />
                 and <see cref="F:Android.Media.Audiofx.VisualizerScalingMode.AsPlayed" /></param>
         <summary>Set the type of scaling applied on the captured visualization data.</summary>
-        <returns>
+        <returns>The integer value of
           <see cref="F:Android.Media.Audiofx.VisualizerStatus.Success" /> in case of success,
                 <see cref="F:Android.Media.Audiofx.VisualizerStatus.BadValue" /> in case of failure.</returns>
         <remarks>

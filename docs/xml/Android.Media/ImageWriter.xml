@@ -151,8 +151,8 @@
             methods on this ImageWriter and Images previously provided by
             <see cref="M:Android.Media.ImageWriter.DequeueInputImage" /> will result in an
             <c>IllegalStateException</c>, and attempting to write into
-            <c>ByteBuffer ByteBuffers</c> returned by an earlier
-            <c>Image.Plane#getBuffer Plane#getBuffer</c> call will have undefined
+            <see cref="T:Java.Nio.ByteBuffer" /> objects returned by an earlier
+            <see cref="P:Android.Media.Image.Plane.Buffer" /> call will have undefined
             behavior.</para>
           <para>
             <format type="text/html">
@@ -269,7 +269,7 @@
             <c>IllegalStateException</c> to be thrown). Alternatively,
             the application can acquire images from some other component (e.g. an
             <c>ImageReader</c>), and queue them directly to this ImageWriter via the
-            <c>ImageWriter#queueInputImage queueInputImage()</c> method.</para>
+            <see cref="M:Android.Media.ImageWriter.QueueInputImage(Android.Media.Image)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/ImageWriter#dequeueInputImage()" title="Reference documentation">Java documentation for <code>android.media.ImageWriter.dequeueInputImage()</code>.</a>
@@ -281,6 +281,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the maximum number of images are dequeued, or the input surface has been abandoned by its consumer. Before Android P, also if the ImageWriter format is <see cref="F:Android.Graphics.ImageFormatType.Private" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="Format">
@@ -558,7 +559,7 @@
                        as small as possible to limit memory use. Once maxImages
                        Images are dequeued by the user, one of them has to be queued
                        back before a new Image can be dequeued for access via
-                       <see cref="M:Android.Media.ImageWriter.DequeueInputImage" />.</param>
+                       <see cref="M:Android.Media.ImageWriter.DequeueInputImage" />. The value must be at least 1.</param>
         <summary>Create a new ImageWriter.</summary>
         <returns>a new ImageWriter instance.</returns>
         <remarks>
@@ -625,9 +626,8 @@
                        as small as possible to limit memory use. Once maxImages
                        Images are dequeued by the user, one of them has to be queued
                        back before a new Image can be dequeued for access via
-                       <see cref="M:Android.Media.ImageWriter.DequeueInputImage" />.</param>
-        <param name="format">The format of this ImageWriter. It can be any valid format specified by
-                       <c>ImageFormat</c> or <c>PixelFormat</c>.</param>
+                       <see cref="M:Android.Media.ImageWriter.DequeueInputImage" />. The value must be at least 1.</param>
+        <param name="format">The format of this ImageWriter. Use a valid <see cref="T:Android.Graphics.ImageFormatType" /> value, or cast a valid <see cref="T:Android.Graphics.Format" /> value to <see cref="T:Android.Graphics.ImageFormatType" />.</param>
         <summary>Create a new ImageWriter with given number of max Images and format.</summary>
         <returns>a new ImageWriter instance.</returns>
         <remarks>
@@ -638,7 +638,7 @@
             more memory, so it is important to use only the minimum number necessary.</para>
           <para>The format specifies the image format of this ImageWriter. The format
             from the <c>surface</c> will be overridden with this format. For example,
-            if the surface is obtained from a <c>android.graphics.SurfaceTexture</c>, the default
+            if the surface is obtained from a <see cref="T:Android.Graphics.SurfaceTexture" />, the default
             format may be <see cref="F:Android.Graphics.Format.Rgba8888" />. If the application creates an ImageWriter
             with this surface and <see cref="F:Android.Graphics.ImageFormatType.Private" />, this ImageWriter will be able to operate
             with <see cref="F:Android.Graphics.ImageFormatType.Private" /> Images.</para>
@@ -722,10 +722,10 @@
             To avoid blocking, the application should ensure that there is at least
             one free Image available in this ImageWriter before calling this method.</para>
           <para>After this call, the input Image is no longer valid for further access,
-            as if the Image is <c>Image#close closed</c>. Attempting to access the
-            <c>ByteBuffer ByteBuffers</c> returned by an earlier
-            <c>Image.Plane#getBuffer Plane#getBuffer</c> call will result in an
-            <c>IllegalStateException</c>.</para>
+            as if <see cref="M:Android.Media.Image.Close" /> had been called. Attempting to access the
+            <see cref="T:Java.Nio.ByteBuffer" /> objects returned by an earlier
+            <see cref="P:Android.Media.Image.Plane.Buffer" /> call will result in an
+            <see cref="T:Java.Lang.IllegalStateException" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/ImageWriter#queueInputImage(android.media.Image)" title="Reference documentation">Java documentation for <code>android.media.ImageWriter.queueInputImage(android.media.Image)</code>.</a>
@@ -737,6 +737,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the image was previously queued or aborted, or the input surface has been abandoned by the consumer that provided it.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetOnImageReleasedListener">
@@ -780,7 +781,7 @@
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/ImageWriter#setOnImageReleasedListener(android.media.OnImageReleasedListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.media.ImageWriter.setOnImageReleasedListener(android.media.OnImageReleasedListener, android.os.Handler)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/ImageWriter#setOnImageReleasedListener(android.media.ImageWriter.OnImageReleasedListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.media.ImageWriter.setOnImageReleasedListener(android.media.ImageWriter.OnImageReleasedListener, android.os.Handler)</code>.</a>
             </format>
           </para>
           <para>
@@ -789,6 +790,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If no handler is specified and the calling thread has no looper.</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">

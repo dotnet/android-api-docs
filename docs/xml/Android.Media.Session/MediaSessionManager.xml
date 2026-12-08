@@ -84,6 +84,7 @@
         <summary>Add a listener to be notified when the list of active sessions
  changes.</summary>
         <remarks>
+          <para>This requires the <see cref="F:Android.Manifest.Permission.MediaContentControl" /> permission to be held by the calling app. You may also listen if your app is an enabled notification listener using the <see cref="T:Android.Service.Notification.NotificationListenerService" /> APIs, in which case you must pass the <see cref="T:Android.Content.ComponentName" /> of your enabled listener. An enabled notification listener can listen only to sessions for the calling process's user; cross-user calls require <see cref="F:Android.Manifest.Permission.MediaContentControl" />.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -127,11 +128,12 @@
         <param name="sessionListener">The listener to add.</param>
         <param name="notificationListener">The enabled notification listener component.
             May be null.</param>
-        <param name="handler">The handler to post events to.
+        <param name="handler">The handler to post events to. This value may be <see langword="null" />.
 </param>
         <summary>Add a listener to be notified when the list of active sessions
  changes.</summary>
         <remarks>
+          <para>This requires the <see cref="F:Android.Manifest.Permission.MediaContentControl" /> permission to be held by the calling app. You may also listen if your app is an enabled notification listener using the <see cref="T:Android.Service.Notification.NotificationListenerService" /> APIs, in which case you must pass the <see cref="T:Android.Content.ComponentName" /> of your enabled listener. An enabled notification listener can listen only to sessions for the calling process's user; cross-user calls require <see cref="F:Android.Manifest.Permission.MediaContentControl" />. Updates are posted to the specified handler or to the caller's thread if the handler is <see langword="null" />.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -230,6 +232,7 @@
         <remarks>
           <para>Add a listener to be notified when the list of active controllers changes for the packageName, as returned by <see cref="M:Android.Media.Session.MediaSessionManager.GetActiveSessionsForPackage(System.String)" />. The registered listener can be removed by calling <see cref="M:Android.Media.Session.MediaSessionManager.RemoveOnActiveSessionsForPackageChangedListener(Android.Media.Session.MediaSessionManager.IOnActiveSessionsChangedListener)" />.</para>
           <para>If the packageName is different from the <see cref="P:Android.Content.Context.PackageName" />, it requires the Manifest.permission.MEDIA_CONTENT_CONTROL permission be held by the calling app. You may also attach a listener if your app is an enabled notification listener using the NotificationListenerService APIs, in which case you must pass the ComponentName of your enabled listener.</para>
+          <para>An enabled notification listener can attach a listener only for the calling process's user; cross-user calls for another package require <see cref="F:Android.Manifest.Permission.MediaContentControl" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/session/MediaSessionManager#addOnActiveSessionsForPackageChangedListener(java.lang.String,%20java.util.concurrent.Executor,%20android.content.ComponentName,%20android.media.session.MediaSessionManager.OnActiveSessionsChangedListener)" title="Reference documentation">Android reference for <code>android.media.session.MediaSessionManager.addOnActiveSessionsForPackageChangedListener</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -264,7 +267,7 @@
       </Parameters>
       <Docs>
         <param name="executor">The executor on which the listener should be invoked. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
-        <param name="listener">A OnMediaKeyEventSessionChangedListener. This value cannot be null.</param>
+        <param name="listener">An <see cref="T:Android.Media.Session.MediaSessionManager.IOnMediaKeyEventSessionChangedListener" />. This value cannot be null.</param>
         <summary>Add a listener to be notified when the media key session is changed.</summary>
         <remarks>
           <para>Add a listener to be notified when the media key session is changed.</para>
@@ -306,8 +309,10 @@
       </Parameters>
       <Docs>
         <param name="listener">The listener to add</param>
-        <summary>This API is not generally intended for third party application developers.</summary>
+        <summary>Adds a listener to be notified when <c>Session2Tokens</c> changes.</summary>
         <remarks>
+          <para>This API is not generally intended for third-party application developers. Apps wanting media session functionality should use the <format type="text/html"><a href="https://developer.android.com/reference/androidx/media3/session/package-summary">AndroidX Media3 Session Library</a></format>.</para>
+          <para>This member was deprecated in API level 37 because <c>MediaSession2</c> is deprecated.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/session/MediaSessionManager#addOnSession2TokensChangedListener(android.media.session.OnSession2TokensChangedListener)" title="Reference documentation">Java documentation for <code>android.media.session.MediaSessionManager.addOnSession2TokensChangedListener(android.media.session.OnSession2TokensChangedListener)</code>.</a>
@@ -355,8 +360,10 @@
       <Docs>
         <param name="listener">The listener to add</param>
         <param name="handler">The handler to call listener on. This value cannot be null.</param>
-        <summary>This API is not generally intended for third party application developers.</summary>
+        <summary>Adds a listener to be notified when <c>Session2Tokens</c> changes.</summary>
         <remarks>
+          <para>This API is not generally intended for third-party application developers. Apps wanting media session functionality should use the <format type="text/html"><a href="https://developer.android.com/reference/androidx/media3/session/package-summary">AndroidX Media3 Session Library</a></format>.</para>
+          <para>This member was deprecated in API level 37 because <c>MediaSession2</c> is deprecated.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/session/MediaSessionManager#addOnSession2TokensChangedListener(android.media.session.MediaSessionManager.OnSession2TokensChangedListener,%20android.os.Handler)" title="Reference documentation">Android reference for <code>android.media.session.MediaSessionManager.addOnSession2TokensChangedListener</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -409,6 +416,7 @@
             your app is an enabled notification listener using the
             <c>NotificationListenerService</c> APIs, in which case you must pass the
             <c>ComponentName</c> of your enabled listener.</para>
+          <para>An enabled notification listener can retrieve sessions only for the calling process's user; cross-user calls require <see cref="F:Android.Manifest.Permission.MediaContentControl" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/session/MediaSessionManager#getActiveSessions(android.content.ComponentName)" title="Reference documentation">Java documentation for <code>android.media.session.MediaSessionManager.getActiveSessions(android.content.ComponentName)</code>.</a>
@@ -454,10 +462,10 @@
       </Parameters>
       <Docs>
         <param name="packageName">Package name of the application for which tokens should be fetched.</param>
-        <summary>Get a list of <c>MediaSession.Token</c> for all active sessions for the <c>packageName</c>.</summary>
+        <summary>Get a list of <see cref="T:Android.Media.Session.MediaSession.Token" /> objects for all active sessions for the <paramref name="packageName" />.</summary>
         <returns>A list of <c>MediaSession.Token</c> for active sessions owned by the specified package.</returns>
         <remarks>
-          <para>Get a list of MediaSession.Token for all active sessions for the packageName. The tokens will be provided in priority order with the most important controller at index 0.</para>
+          <para>Get a list of <see cref="T:Android.Media.Session.MediaSession.Token" /> objects for all active sessions for the <paramref name="packageName" />. The tokens will be provided in priority order with the most important controller at index 0.</para>
           <para>If the packageName is provided and is different from <see cref="P:Android.Content.Context.PackageName" />, this requires the Manifest.permission.MEDIA_CONTENT_CONTROL permission be held by the calling app.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/session/MediaSessionManager#getActiveSessionsForPackage(java.lang.String)" title="Reference documentation">Android reference for <code>android.media.session.MediaSessionManager.getActiveSessionsForPackage</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -505,11 +513,12 @@
       <Docs>
         <param name="packageName">Package name of the application for which tokens should be fetched.</param>
         <param name="notificationListener">The enabled notification listener component. May be null.</param>
-        <summary>Get a list of <c>MediaSession.Token</c> for all active sessions for the <c>packageName</c>.</summary>
+        <summary>Get a list of <see cref="T:Android.Media.Session.MediaSession.Token" /> objects for all active sessions for the <paramref name="packageName" />.</summary>
         <returns>A list of <c>MediaSession.Token</c> for active sessions owned by the specified package.</returns>
         <remarks>
-          <para>Get a list of MediaSession.Token for all active sessions for the packageName. The tokens will be provided in priority order with the most important controller at index 0.</para>
+          <para>Get a list of <see cref="T:Android.Media.Session.MediaSession.Token" /> objects for all active sessions for the <paramref name="packageName" />. The tokens will be provided in priority order with the most important controller at index 0.</para>
           <para>If the packageName is provided and is different from <see cref="P:Android.Content.Context.PackageName" />, this requires the Manifest.permission.MEDIA_CONTENT_CONTROL permission be held by the calling app. You may also retrieve this list if your app is an enabled notification listener using the NotificationListenerService APIs, in which case you must pass the ComponentName of your enabled listener. If none of them applies, it will throw a SecurityException.</para>
+          <para>An enabled notification listener can retrieve sessions only for the calling process's user; cross-user calls for another package require <see cref="F:Android.Manifest.Permission.MediaContentControl" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/session/MediaSessionManager#getActiveSessionsForPackage(java.lang.String,%20android.content.ComponentName)" title="Reference documentation">Android reference for <code>android.media.session.MediaSessionManager.getActiveSessionsForPackage</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -550,6 +559,7 @@
           <c>true</c> if the remote user is trusted and its package name matches with the UID.
                        <c>false</c> otherwise.</returns>
         <remarks>
+          <para>An app is trusted if it holds the <see cref="F:Android.Manifest.Permission.MediaContentControl" /> permission or has an enabled notification listener.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/session/MediaSessionManager#isTrustedForMediaControl(android.media.session.RemoteUserInfo)" title="Reference documentation">Java documentation for <code>android.media.session.MediaSessionManager.isTrustedForMediaControl(android.media.session.RemoteUserInfo)</code>.</a>
@@ -721,7 +731,7 @@
             created.</para>
           <para>Do not use this API directly, but create a new instance through the
             <c>MediaSession2.Builder</c> instead.</para>
-          <para>This member is deprecated. Don't use this method. A new media session is notified automatically.</para>
+          <para>This member was deprecated in API level 31. Don't use this method. A new media session is notified automatically.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/session/MediaSessionManager#notifySession2Created(android.media.Session2Token)" title="Reference documentation">Java documentation for <code>android.media.session.MediaSessionManager.notifySession2Created(android.media.Session2Token)</code>.</a>
@@ -878,8 +888,10 @@
       </Parameters>
       <Docs>
         <param name="listener">The listener to remove.</param>
-        <summary>This API is not generally intended for third party application developers.</summary>
+        <summary>Removes the listener to stop receiving session token updates.</summary>
         <remarks>
+          <para>This API is not generally intended for third-party application developers. Apps wanting media session functionality should use the <format type="text/html"><a href="https://developer.android.com/reference/androidx/media3/session/package-summary">AndroidX Media3 Session Library</a></format>.</para>
+          <para>This member was deprecated in API level 37 because <c>MediaSession2</c> is deprecated.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/session/MediaSessionManager#removeOnSession2TokensChangedListener(android.media.session.OnSession2TokensChangedListener)" title="Reference documentation">Java documentation for <code>android.media.session.MediaSessionManager.removeOnSession2TokensChangedListener(android.media.session.OnSession2TokensChangedListener)</code>.</a>
