@@ -34,18 +34,18 @@
     <remarks>
       <para>Base class for media route provider services.</para>
       <para>Media route provider services are used to publish <c>MediaRoute2Info media routes</c> such as
-            speakers, TVs, etc. The routes are published by calling <c>#notifyRoutes(Collection)</c>.
+            speakers, TVs, etc. The routes are published by calling <see cref="M:Android.Media.MediaRoute2ProviderService.NotifyRoutes(System.Collections.Generic.ICollection{Android.Media.MediaRoute2Info})" />.
             Media apps which use <c>MediaRouter2</c> can request to play their media on the routes.</para>
       <para>When <c>MediaRouter2 media router</c> wants to play media on a route,
-            <c>#onCreateSession(long, String, String, Bundle)</c> will be called to handle the request.
+            <see cref="M:Android.Media.MediaRoute2ProviderService.OnCreateSession(System.Int64,System.String,System.String,Android.OS.Bundle)" /> will be called to handle the request.
             A session can be considered as a group of currently selected routes for each connection.
             Create and manage the sessions by yourself, and notify the <c>RoutingSessionInfo
             session infos</c> when there are any changes.</para>
       <para>The system media router service will bind to media route provider services when a
             <c>RouteDiscoveryPreference discovery preference</c> is registered via
             a <c>MediaRouter2 media router</c> by an application. See
-            <c>#onDiscoveryPreferenceChanged(RouteDiscoveryPreference)</c> for the details.</para>
-      <para>Use <c>#notifyRequestFailed(long, int)</c> to notify the failure with previously received
+            <see cref="M:Android.Media.MediaRoute2ProviderService.OnDiscoveryPreferenceChanged(Android.Media.RouteDiscoveryPreference)" /> for the details.</para>
+      <para>Use <see cref="M:Android.Media.MediaRoute2ProviderService.NotifyRequestFailed(System.Int64,System.Int32)" /> to notify the failure with previously received
             request ID.</para>
       <para>
         <format type="text/html">
@@ -358,14 +358,14 @@
       </Parameters>
       <Docs>
         <param name="requestId">the ID of the previous request to create this session provided in
-                             <c>#onCreateSession(long, String, String, Bundle)</c>. Can be
-                             <c>#REQUEST_ID_NONE</c> if this session is created without any request.</param>
+                             <see cref="M:Android.Media.MediaRoute2ProviderService.OnCreateSession(System.Int64,System.String,System.String,Android.OS.Bundle)" />. Can be
+                             <see cref="F:Android.Media.MediaRoute2ProviderService.RequestIdNone" /> if this session is created without any request.</param>
         <param name="sessionInfo">information of the new session.
                                The <c>RoutingSessionInfo#getId() id</c> of the session must be unique.</param>
         <summary>Notifies clients of that the session is created and ready for use.</summary>
         <remarks>
           <para>Notifies clients of that the session is created and ready for use.</para>
-          <para>If this session is created without any creation request, use <c>#REQUEST_ID_NONE</c>
+          <para>If this session is created without any creation request, use <see cref="F:Android.Media.MediaRoute2ProviderService.RequestIdNone" />
             as the request ID.</para>
           <para>
             <format type="text/html">
@@ -572,15 +572,15 @@
         <remarks>
           <para>Called when the service receives a request to create a session.</para>
           <para>You should create and maintain your own session and notifies the client of
-            session info. Call <c>#notifySessionCreated(long, RoutingSessionInfo)</c>
+            session info. Call <see cref="M:Android.Media.MediaRoute2ProviderService.NotifySessionCreated(System.Int64,Android.Media.RoutingSessionInfo)" />
             with the given <c>requestId</c> to notify the information of a new session.
             The created session must have the same route feature and must include the given route
             specified by <c>routeId</c>.</para>
           <para>If the session can be controlled, you can optionally pass the control hints to
-            <c>RoutingSessionInfo.Builder#setControlHints(Bundle)</c>. Control hints is a
+            <see cref="M:Android.Media.RoutingSessionInfo.Builder.SetControlHints(Android.OS.Bundle)" />. Control hints is a
             <c>Bundle</c> which contains how to control the session.</para>
           <para>If you can't create the session or want to reject the request, call
-            <c>#notifyRequestFailed(long, int)</c> with the given <c>requestId</c>.</para>
+            <see cref="M:Android.Media.MediaRoute2ProviderService.NotifyRequestFailed(System.Int64,System.Int32)" /> with the given <c>requestId</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/MediaRoute2ProviderService#onCreateSession(long,%20java.lang.String,%20java.lang.String,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.media.MediaRoute2ProviderService.onCreateSession(long, java.lang.String, java.lang.String, android.os.Bundle)</code>.</a>
@@ -629,7 +629,7 @@
         <summary>Called when a client requests deselecting a route from the session.</summary>
         <remarks>
           <para>Called when a client requests deselecting a route from the session.
-            After the route is deselected, call <c>#notifySessionUpdated(RoutingSessionInfo)</c>
+            After the route is deselected, call <see cref="M:Android.Media.MediaRoute2ProviderService.NotifySessionUpdated(Android.Media.RoutingSessionInfo)" />
             to update session info.</para>
           <para>
             <format type="text/html">
@@ -741,7 +741,7 @@
         <remarks>
           <para>Called when any individual app's <c>RouteDiscoveryPreference discovery preference</c> has
             changed, which typically means the composite preference has also changed.</para>
-          <para>This is similar to <c>#onDiscoveryPreferenceChanged(RouteDiscoveryPreference)</c> but
+          <para>This is similar to <see cref="M:Android.Media.MediaRoute2ProviderService.OnDiscoveryPreferenceChanged(Android.Media.RouteDiscoveryPreference)" /> but
             provides more granular per-app preference information if the provider has permission to see
             it.</para>
           <para>
@@ -791,10 +791,10 @@
         <remarks>
           <para>Called when the session should be released. A client of the session or system can request
             a session to be released.</para>
-          <para>After releasing the session, call <c>#notifySessionReleased(String)</c>
+          <para>After releasing the session, call <see cref="M:Android.Media.MediaRoute2ProviderService.NotifySessionReleased(System.String)" />
             with the ID of the released session.
 
-            Note: Calling <c>#notifySessionReleased(String)</c> will <i>NOT</i> trigger
+            Note: Calling <see cref="M:Android.Media.MediaRoute2ProviderService.NotifySessionReleased(System.String)" /> will <i>NOT</i> trigger
             this method to be called.</para>
           <para>
             <format type="text/html">
@@ -844,7 +844,7 @@
         <summary>Called when a client requests selecting a route for the session.</summary>
         <remarks>
           <para>Called when a client requests selecting a route for the session.
-            After the route is selected, call <c>#notifySessionUpdated(RoutingSessionInfo)</c>
+            After the route is selected, call <see cref="M:Android.Media.MediaRoute2ProviderService.NotifySessionUpdated(Android.Media.RoutingSessionInfo)" />
             to update session info.</para>
           <para>
             <format type="text/html">
@@ -992,7 +992,7 @@
         <summary>Called when a client requests transferring a session to a route.</summary>
         <remarks>
           <para>Called when a client requests transferring a session to a route.
-            After the transfer is finished, call <c>#notifySessionUpdated(RoutingSessionInfo)</c>
+            After the transfer is finished, call <see cref="M:Android.Media.MediaRoute2ProviderService.NotifySessionUpdated(Android.Media.RoutingSessionInfo)" />
             to update session info.</para>
           <para>
             <format type="text/html">
@@ -1258,11 +1258,11 @@
       </ReturnValue>
       <MemberValue>0</MemberValue>
       <Docs>
-        <summary>The request ID to pass <c>#notifySessionCreated(long, RoutingSessionInfo)</c>
+        <summary>The request ID to pass <see cref="M:Android.Media.MediaRoute2ProviderService.NotifySessionCreated(System.Int64,Android.Media.RoutingSessionInfo)" />
             when <c>MediaRoute2ProviderService</c> created a session although there was no creation
             request.</summary>
         <remarks>
-          <para>The request ID to pass <c>#notifySessionCreated(long, RoutingSessionInfo)</c>
+          <para>The request ID to pass <see cref="M:Android.Media.MediaRoute2ProviderService.NotifySessionCreated(System.Int64,Android.Media.RoutingSessionInfo)" />
             when <c>MediaRoute2ProviderService</c> created a session although there was no creation
             request.</para>
           <para>

@@ -46,7 +46,7 @@
       <para>NOTE: Due to the shared, cooperative nature of the render thread it is critical that
             any <c>Surface</c> used must have a prompt, reliable consuming side. System-provided
             consumers such as <c>android.view.SurfaceView</c>,
-            <c>android.view.Window#takeSurface(SurfaceHolder.Callback2)</c>,
+            <see cref="M:Android.Views.Window.TakeSurface(Android.Views.ISurfaceHolderCallback2)" />,
             or <c>android.view.TextureView</c> all fit this requirement. However if custom consumers
             are used such as when using <c>SurfaceTexture</c> or <c>android.media.ImageReader</c>
             it is the app's responsibility to ensure that they consume updates promptly and rapidly.
@@ -155,15 +155,15 @@
         <remarks>
           <para>Destroys all the display lists associated with the current rendering content.
             This includes releasing a reference to the current content root RenderNode. It will
-            therefore be necessary to call <c>#setContentRoot(RenderNode)</c> in order to resume
+            therefore be necessary to call <see cref="M:Android.Graphics.HardwareRenderer.SetContentRoot(Android.Graphics.RenderNode)" /> in order to resume
             rendering after calling this, along with re-recording the display lists for the
             RenderNode tree.</para>
           <para>It is recommended, but not necessary, to use this in combination with lifecycle events
-            such as <c>Activity#onStop()</c> and <c>Activity#onStart()</c> or in response to
-            <c>android.content.ComponentCallbacks2#onTrimMemory(int)</c> signals such as
-            <c>android.content.ComponentCallbacks2#TRIM_MEMORY_UI_HIDDEN</c>
+            such as <see cref="M:Android.App.Activity.OnStop" /> and <see cref="M:Android.App.Activity.OnStart" /> or in response to
+            <see cref="M:Android.Content.IComponentCallbacks2.OnTrimMemory(Android.Content.TrimMemory)" /> signals such as
+            <see cref="F:Android.Content.TrimMemory.UiHidden" />
             
-            See also <c>#stop()</c>.</para>
+            See also <see cref="M:Android.Graphics.HardwareRenderer.Stop" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/HardwareRenderer#clearContent()" title="Reference documentation">Java documentation for <code>android.graphics.HardwareRenderer.clearContent()</code>.</a>
@@ -250,10 +250,10 @@
             associated with this renderer and releases the currently set <c>Surface</c>. This must
             be called when this HardwareRenderer is no longer needed.</para>
           <para>The renderer may be restored from this state by setting a new <c>Surface</c>, setting
-            new rendering content with <c>#setContentRoot(RenderNode)</c>, and resuming
+            new rendering content with <see cref="M:Android.Graphics.HardwareRenderer.SetContentRoot(Android.Graphics.RenderNode)" />, and resuming
             rendering by issuing a new <c>FrameRenderRequest</c>.</para>
           <para>It is recommended to call this in response to callbacks such as
-            <c>android.view.SurfaceHolder.Callback#surfaceDestroyed(SurfaceHolder)</c>.</para>
+            <see cref="M:Android.Views.ISurfaceHolderCallback.SurfaceDestroyed(Android.Views.ISurfaceHolder)" />.</para>
           <para>Note that if there are any outstanding frame commit callbacks they may never being
             invoked if the frame was deferred to a later vsync.</para>
           <para>
@@ -402,10 +402,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Notifies the hardware renderer that a call to <c>FrameRenderRequest#syncAndDraw()</c> will
+        <summary>Notifies the hardware renderer that a call to <see cref="M:Android.Graphics.HardwareRenderer.FrameRenderRequest.SyncAndDraw" /> will
             be coming soon.</summary>
         <remarks>
-          <para>Notifies the hardware renderer that a call to <c>FrameRenderRequest#syncAndDraw()</c> will
+          <para>Notifies the hardware renderer that a call to <see cref="M:Android.Graphics.HardwareRenderer.FrameRenderRequest.SyncAndDraw" /> will
             be coming soon. This is used to help schedule when RenderThread-driven animations will
             happen as the renderer wants to avoid producing more than one frame per vsync signal.</para>
           <para>
@@ -523,7 +523,7 @@
           <para>Sets the content root to render. It is not necessary to call this whenever the content
             recording changes. Any mutations to the RenderNode content, or any of the RenderNode's
             contained within the content node, will be applied whenever a new <c>FrameRenderRequest</c>
-            is issued via <c>#createRenderRequest()</c> and <c>FrameRenderRequest#syncAndDraw()</c>.</para>
+            is issued via <see cref="M:Android.Graphics.HardwareRenderer.CreateRenderRequest" /> and <see cref="M:Android.Graphics.HardwareRenderer.FrameRenderRequest.SyncAndDraw" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/HardwareRenderer#setContentRoot(android.graphics.RenderNode)" title="Reference documentation">Java documentation for <code>android.graphics.HardwareRenderer.setContentRoot(android.graphics.RenderNode)</code>.</a>
@@ -576,7 +576,7 @@
           <para>These values are typically provided by the current theme, see
             <c>android.R.attr#spotShadowAlpha</c> and <c>android.R.attr#ambientShadowAlpha</c>.</para>
           <para>This must be set at least once along with
-            <c>#setLightSourceGeometry(float, float, float, float)</c> before shadows will work.</para>
+            <see cref="M:Android.Graphics.HardwareRenderer.SetLightSourceGeometry(System.Single,System.Single,System.Single,System.Single)" /> before shadows will work.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/HardwareRenderer#setLightSourceAlpha(float,%20float)" title="Reference documentation">Java documentation for <code>android.graphics.HardwareRenderer.setLightSourceAlpha(float, float)</code>.</a>
@@ -634,7 +634,7 @@
           <para>The light source should be setup both as part of initial configuration, and whenever
             the window moves to ensure the light source stays anchored in display space instead
             of in window space.</para>
-          <para>This must be set at least once along with <c>#setLightSourceAlpha(float, float)</c>
+          <para>This must be set at least once along with <see cref="M:Android.Graphics.HardwareRenderer.SetLightSourceAlpha(System.Single,System.Single)" />
             before shadows will work.</para>
           <para>
             <format type="text/html">
@@ -727,7 +727,7 @@
       </Parameters>
       <Docs>
         <param name="surface">The surface to render into. If null then rendering will be stopped. If
-                           non-null then <c>Surface#isValid()</c> must be true.</param>
+                           non-null then <see cref="P:Android.Views.Surface.IsValid" /> must be true.</param>
         <summary>The surface to render into.</summary>
         <remarks>
           <para>The surface to render into. The surface is assumed to be associated with the display and
@@ -737,7 +737,7 @@
           <para>NOTE: Due to the shared, cooperative nature of the render thread it is critical that
             any <c>Surface</c> used must have a prompt, reliable consuming side. System-provided
             consumers such as <c>android.view.SurfaceView</c>,
-            <c>android.view.Window#takeSurface(SurfaceHolder.Callback2)</c>,
+            <see cref="M:Android.Views.Window.TakeSurface(Android.Views.ISurfaceHolderCallback2)" />,
             or <c>android.view.TextureView</c> all fit this requirement. However if custom consumers
             are used such as when using <c>SurfaceTexture</c> or <c>android.media.ImageReader</c>
             it is the app's responsibility to ensure that they consume updates promptly and rapidly.
@@ -785,8 +785,8 @@
         <remarks>
           <para>Resumes rendering into the surface. Any pending rendering requests
             will produce a new frame at the next vsync signal.</para>
-          <para>This is useful in combination with lifecycle events such as <c>Activity#onStart()</c>.
-            See <c>#stop()</c> for stopping rendering.</para>
+          <para>This is useful in combination with lifecycle events such as <see cref="M:Android.App.Activity.OnStart" />.
+            See <see cref="M:Android.Graphics.HardwareRenderer.Stop" /> for stopping rendering.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/HardwareRenderer#start()" title="Reference documentation">Java documentation for <code>android.graphics.HardwareRenderer.start()</code>.</a>
@@ -828,11 +828,11 @@
         <summary>Hard stops rendering into the surface.</summary>
         <remarks>
           <para>Hard stops rendering into the surface. If the renderer is stopped it will
-            block any attempt to render. Calls to <c>FrameRenderRequest#syncAndDraw()</c> will
+            block any attempt to render. Calls to <see cref="M:Android.Graphics.HardwareRenderer.FrameRenderRequest.SyncAndDraw" /> will
             still sync over the latest rendering content, however they will not render and instead
-            <c>#SYNC_CONTEXT_IS_STOPPED</c> will be returned.</para>
-          <para>This is useful in combination with lifecycle events such as <c>Activity#onStop()</c>.
-            See <c>#start()</c> for resuming rendering.</para>
+            <see cref="F:Android.Graphics.Sync.ContextIsStopped" /> will be returned.</para>
+          <para>This is useful in combination with lifecycle events such as <see cref="M:Android.App.Activity.OnStop" />.
+            See <see cref="M:Android.Graphics.HardwareRenderer.Start" /> for resuming rendering.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/HardwareRenderer#stop()" title="Reference documentation">Java documentation for <code>android.graphics.HardwareRenderer.stop()</code>.</a>
@@ -974,7 +974,7 @@
         <summary>The hardware renderer no longer has a valid <c>android.view.Surface</c> to render to.</summary>
         <remarks>
           <para>The hardware renderer no longer has a valid <c>android.view.Surface</c> to render to.
-            This can happen if <c>Surface#release()</c> was called. The user should no longer
+            This can happen if <see cref="M:Android.Views.Surface.Release" /> was called. The user should no longer
             attempt to call syncAndDraw until a new surface has been provided by calling
             setSurface.</para>
           <para>Spoiler: the reward is GPU-accelerated drawing, better find that Surface!</para>

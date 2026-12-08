@@ -36,13 +36,13 @@
       <para>This service is implemented by dialer apps that wishes to handle OMTP or similar visual
             voicemails. Telephony binds to this service when the cell service is first connected, a visual
             voicemail SMS has been received, or when a SIM has been removed. Telephony will only bind to the
-            default dialer for such events (See <c>TelecomManager#getDefaultDialerPackage()</c>). The
+            default dialer for such events (See <see cref="P:Android.Telecom.TelecomManager.DefaultDialerPackage" />). The
             <c>android.service.carrier.CarrierMessagingService</c> precedes the VisualVoicemailService in
             the SMS filtering chain and may intercept the visual voicemail SMS before it reaches this
             service.</para>
       <para>To extend this class, The service must be declared in the manifest file with
             the <c>android.Manifest.permission#BIND_VISUAL_VOICEMAIL_SERVICE</c> permission and include an
-            intent filter with the <c>#SERVICE_INTERFACE</c> action.</para>
+            intent filter with the <see cref="F:Android.Telephony.VisualVoicemailService.ServiceInterface" /> action.</para>
       <para>Below is an example manifest registration for a <c>VisualVoicemailService</c>.</para>
       <code lang="text/java">{@code
             &lt;service android:name="your.package.YourVisualVoicemailServiceImplementation"
@@ -218,15 +218,16 @@
         <Parameter Name="phoneAccountHandle" Type="Android.Telecom.PhoneAccountHandle" />
       </Parameters>
       <Docs>
-        <param name="task">The task representing this event. <c>VisualVoicemailTask#finish()</c> must be
+        <param name="task">The task representing this event. <see cref="M:Android.Telephony.VisualVoicemailService.VisualVoicemailTask.Finish" /> must be
             called when the task is completed.</param>
-        <param name="phoneAccountHandle">The <c>PhoneAccountHandle</c> triggering this event.</param>
-        <summary>Called when the cellular service is connected on a <c>PhoneAccountHandle</c> for the first
+        <param name="phoneAccountHandle">The <see cref="T:Android.Telecom.PhoneAccountHandle" /> triggering this event.</param>
+        <summary>Called when the cellular service is connected on a <see cref="T:Android.Telecom.PhoneAccountHandle" /> for the first
             time, or when the carrier config has changed.</summary>
         <remarks>
+          <para>It will not be called when the signal is lost then restored. This method must be called from the app's main thread.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/telephony/VisualVoicemailService#onCellServiceConnected(android.telephony.VisualVoicemailTask,%20android.telecom.PhoneAccountHandle)" title="Reference documentation">Java documentation for <code>android.telephony.VisualVoicemailService.onCellServiceConnected(android.telephony.VisualVoicemailTask, android.telecom.PhoneAccountHandle)</code>.</a>
+              <a href="https://developer.android.com/reference/android/telephony/VisualVoicemailService#onCellServiceConnected(android.telephony.VisualVoicemailService.VisualVoicemailTask,%20android.telecom.PhoneAccountHandle)" title="Reference documentation">Java documentation for <code>android.telephony.VisualVoicemailService.onCellServiceConnected(android.telephony.VisualVoicemailService.VisualVoicemailTask, android.telecom.PhoneAccountHandle)</code>.</a>
             </format>
           </para>
           <para>
@@ -269,14 +270,15 @@
         <Parameter Name="phoneAccountHandle" Type="Android.Telecom.PhoneAccountHandle" />
       </Parameters>
       <Docs>
-        <param name="task">The task representing this event. <c>VisualVoicemailTask#finish()</c> must be
+        <param name="task">The task representing this event. <see cref="M:Android.Telephony.VisualVoicemailService.VisualVoicemailTask.Finish" /> must be
             called when the task is completed.</param>
-        <param name="phoneAccountHandle">The <c>PhoneAccountHandle</c> triggering this event.</param>
+        <param name="phoneAccountHandle">The <see cref="T:Android.Telecom.PhoneAccountHandle" /> triggering this event.</param>
         <summary>Called when a SIM is removed.</summary>
         <remarks>
+          <para>This method must be called from the app's main thread.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/telephony/VisualVoicemailService#onSimRemoved(android.telephony.VisualVoicemailTask,%20android.telecom.PhoneAccountHandle)" title="Reference documentation">Java documentation for <code>android.telephony.VisualVoicemailService.onSimRemoved(android.telephony.VisualVoicemailTask, android.telecom.PhoneAccountHandle)</code>.</a>
+              <a href="https://developer.android.com/reference/android/telephony/VisualVoicemailService#onSimRemoved(android.telephony.VisualVoicemailService.VisualVoicemailTask,%20android.telecom.PhoneAccountHandle)" title="Reference documentation">Java documentation for <code>android.telephony.VisualVoicemailService.onSimRemoved(android.telephony.VisualVoicemailService.VisualVoicemailTask, android.telecom.PhoneAccountHandle)</code>.</a>
             </format>
           </para>
           <para>
@@ -319,17 +321,17 @@
         <Parameter Name="sms" Type="Android.Telephony.VisualVoicemailSms" />
       </Parameters>
       <Docs>
-        <param name="task">The task representing this event. <c>VisualVoicemailTask#finish()</c> must be
+        <param name="task">The task representing this event. <see cref="M:Android.Telephony.VisualVoicemailService.VisualVoicemailTask.Finish" /> must be
             called when the task is completed.</param>
         <param name="sms">The content of the received SMS.</param>
-        <summary>Called when a SMS matching the <c>VisualVoicemailSmsFilterSettings</c> set by
-            <c>TelephonyManager#setVisualVoicemailSmsFilterSettings(VisualVoicemailSmsFilterSettings)
-            </c>
+        <summary>Called when a SMS matching the <see cref="T:Android.Telephony.VisualVoicemailSmsFilterSettings" /> set by
+            <see cref="M:Android.Telephony.TelephonyManager.SetVisualVoicemailSmsFilterSettings(Android.Telephony.VisualVoicemailSmsFilterSettings)" />
             is received.</summary>
         <remarks>
+          <para>This method must be called from the app's main thread.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/telephony/VisualVoicemailService#onSmsReceived(android.telephony.VisualVoicemailTask,%20android.telephony.VisualVoicemailSms)" title="Reference documentation">Java documentation for <code>android.telephony.VisualVoicemailService.onSmsReceived(android.telephony.VisualVoicemailTask, android.telephony.VisualVoicemailSms)</code>.</a>
+              <a href="https://developer.android.com/reference/android/telephony/VisualVoicemailService#onSmsReceived(android.telephony.VisualVoicemailService.VisualVoicemailTask,%20android.telephony.VisualVoicemailSms)" title="Reference documentation">Java documentation for <code>android.telephony.VisualVoicemailService.onSmsReceived(android.telephony.VisualVoicemailService.VisualVoicemailTask, android.telephony.VisualVoicemailSms)</code>.</a>
             </format>
           </para>
           <para>
@@ -374,9 +376,10 @@
         <param name="task">The visual voicemail task that the system is about to terminate.</param>
         <summary>Called before the system is about to terminate a task.</summary>
         <remarks>
+          <para>The service should persist any necessary data and call <see cref="M:Android.Telephony.VisualVoicemailService.VisualVoicemailTask.Finish" /> on the task immediately. This method must be called from the app's main thread.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/telephony/VisualVoicemailService#onStopped(android.telephony.VisualVoicemailTask)" title="Reference documentation">Java documentation for <code>android.telephony.VisualVoicemailService.onStopped(android.telephony.VisualVoicemailTask)</code>.</a>
+              <a href="https://developer.android.com/reference/android/telephony/VisualVoicemailService#onStopped(android.telephony.VisualVoicemailService.VisualVoicemailTask)" title="Reference documentation">Java documentation for <code>android.telephony.VisualVoicemailService.onStopped(android.telephony.VisualVoicemailService.VisualVoicemailTask)</code>.</a>
             </format>
           </para>
           <para>

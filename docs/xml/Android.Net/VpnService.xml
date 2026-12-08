@@ -66,16 +66,16 @@
                   or killed by the system.</description>
         </item>
       </list>
-      <para>There are two primary methods in this class: <c>#prepare</c> and
-            <c>Builder#establish</c>. The former deals with user action and stops
+      <para>There are two primary methods in this class: <see cref="M:Android.Net.VpnService.Prepare(Android.Content.Context)" /> and
+            <see cref="M:Android.Net.VpnService.Builder.Establish" />. The former deals with user action and stops
             the VPN connection created by another application. The latter creates
             a VPN interface using the parameters supplied to the <c>Builder</c>.
-            An application must call <c>#prepare</c> to grant the right to use
+            An application must call <see cref="M:Android.Net.VpnService.Prepare(Android.Content.Context)" /> to grant the right to use
             other methods in this class, and the right can be revoked at any time.
             Here are the general steps to create a VPN connection:</para>
       <list type="number">
         <item>
-          <description>When the user presses the button to connect, call <c>#prepare</c>
+          <description>When the user presses the button to connect, call <see cref="M:Android.Net.VpnService.Prepare(Android.Content.Context)" />
                   and launch the returned intent, if non-null.</description>
         </item>
         <item>
@@ -87,21 +87,21 @@
         </item>
         <item>
           <description>Supply those parameters to a <c>Builder</c> and create a VPN
-                  interface by calling <c>Builder#establish</c>.</description>
+                  interface by calling <see cref="M:Android.Net.VpnService.Builder.Establish" />.</description>
         </item>
         <item>
           <description>Process and exchange packets between the tunnel and the returned
                   file descriptor.</description>
         </item>
         <item>
-          <description>When <c>#onRevoke</c> is invoked, close the file descriptor and
+          <description>When <see cref="M:Android.Net.VpnService.OnRevoke" /> is invoked, close the file descriptor and
                   shut down the tunnel gracefully.</description>
         </item>
       </list>
       <para>Services extending this class need to be declared with an appropriate
             permission and intent filter. Their access must be secured by
             <c>android.Manifest.permission#BIND_VPN_SERVICE</c> permission, and
-            their intent filter must match <c>#SERVICE_INTERFACE</c> action. Here
+            their intent filter must match <see cref="F:Android.Net.VpnService.ServiceInterface" /> action. Here
             is an example of declaring a VPN service in <c>AndroidManifest.xml</c>:</para>
       <code lang="text/java">&lt;service android:name=".ExampleVpnService"
                     android:permission="android.permission.BIND_VPN_SERVICE"&gt;
@@ -326,7 +326,7 @@
         <returns>In the default implementation, a binder for the VPN service action; otherwise, <see langword="null" />.</returns>
         <remarks>
           <para>Return the communication interface to the service. This method returns
-            <c>null</c> on <c>Intent</c>s other than <c>#SERVICE_INTERFACE</c>
+            <c>null</c> on <c>Intent</c>s other than <see cref="F:Android.Net.VpnService.ServiceInterface" />
             action. Applications overriding this method must identify the intent
             and return the corresponding interface accordingly.</para>
           <para>
@@ -426,11 +426,11 @@
             activity using <c>Activity#startActivityForResult</c> to get itself
             prepared. The activity may pop up a dialog to require user action, and
             the result will come back via its <c>Activity#onActivityResult</c>.
-            If the result is <c>Activity#RESULT_OK</c>, the application becomes
+            If the result is <see cref="F:Android.App.Result.Ok" />, the application becomes
             prepared and is granted to use other methods in this class.</para>
           <para>Only one application can be granted at the same time. The right
             is revoked when another application is granted. The application
-            losing the right will be notified via its <c>#onRevoke</c>. Unless
+            losing the right will be notified via its <see cref="M:Android.Net.VpnService.OnRevoke" />. Unless
             it becomes prepared again, subsequent calls to other methods in this
             class will fail.</para>
           <para>The user may disable the VPN at any time while it is activated, in
@@ -685,7 +685,7 @@
             &lt;/service&gt;
             } </code>
           <para>This meta-data field defaults to <c>true</c> if absent. It will only have effect on
-            <c>android.os.Build.VERSION_CODES#O_MR1</c> or higher.</para>
+            <see cref="F:Android.OS.BuildVersionCodes.OMr1" /> or higher.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/VpnService#SERVICE_META_DATA_SUPPORTS_ALWAYS_ON" title="Reference documentation">Java documentation for <code>android.net.VpnService.SERVICE_META_DATA_SUPPORTS_ALWAYS_ON</code>.</a>
@@ -742,9 +742,9 @@
           <para>Used by the system to know the actual networks that carry traffic for apps affected by
             this VPN in order to present this information to the user (e.g., via status bar icons).</para>
           <para>This method only needs to be called if the VPN has explicitly bound its underlying
-            communications channels &amp;mdash; such as the socket(s) passed to <c>#protect(int)</c> &amp;mdash;
-            to a <c>Network</c> using APIs such as <c>Network#bindSocket(Socket)</c> or
-            <c>Network#bindSocket(DatagramSocket)</c>. The VPN should call this method every time
+            communications channels &amp;mdash; such as the socket(s) passed to <see cref="M:Android.Net.VpnService.Protect(System.Int32)" /> &amp;mdash;
+            to a <c>Network</c> using APIs such as <see cref="M:Android.Net.Network.BindSocket(Java.Net.Socket)" /> or
+            <see cref="M:Android.Net.Network.BindSocket(Java.Net.DatagramSocket)" />. The VPN should call this method every time
             the set of <c>Network</c>s it is using changes.</para>
           <para><c>networks</c> is one of the following:</para>
           <list type="bullet">
@@ -765,7 +765,7 @@
             </item>
           </list>
           <para>This call will succeed only if the VPN is currently established. For setting this value
-            when the VPN has not yet been established, see <c>Builder#setUnderlyingNetworks</c>.</para>
+            when the VPN has not yet been established, see <see cref="M:Android.Net.VpnService.Builder.SetUnderlyingNetworks(Android.Net.Network[])" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/VpnService#setUnderlyingNetworks(android.net.Network[])" title="Reference documentation">Java documentation for <code>android.net.VpnService.setUnderlyingNetworks(android.net.Network[])</code>.</a>

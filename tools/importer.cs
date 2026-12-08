@@ -105,6 +105,12 @@ static partial class ImporterProgram
         "If this method is used and no authenticator of any of the specified types is available at the time BiometricPrompt#authenticate(...) is called, authentication will be canceled and AuthenticationCallback.onAuthenticationError(int,CharSequence) will be invoked with an appropriate error code.";
     const string BiometricAllowedAuthenticatorsCredential =
         "This method should be preferred over setDeviceCredentialAllowed(boolean) and overrides the latter if both are used. Using this method to enable device credential authentication (with Authenticators.DEVICE_CREDENTIAL) will replace the negative button on the prompt. On API levels 30 through 35 and the initial Android 16 release (API 36.0), it is an error to also call setNegativeButton(CharSequence,Executor,DialogInterface.OnClickListener): Build() throws an IllegalArgumentException.";
+    const string BiometricAllowedAuthenticatorsCredentialSetterCref =
+        "M:Android.Hardware.Biometrics.BiometricPrompt.Builder.SetDeviceCredentialAllowed(System.Boolean)";
+    const string BiometricAllowedAuthenticatorsNegativeButtonSetterCref =
+        "M:Android.Hardware.Biometrics.BiometricPrompt.Builder.SetNegativeButton(Java.Lang.ICharSequence,Java.Util.Concurrent.IExecutor,Android.Content.IDialogInterfaceOnClickListener)";
+    const string BiometricAllowedAuthenticatorsCallbackCref =
+        "M:Android.Hardware.Biometrics.BiometricPrompt.AuthenticationCallback.OnAuthenticationError(Android.Hardware.Biometrics.BiometricErrorCode,Java.Lang.ICharSequence)";
     const string BiometricAllowedAuthenticatorsKeyGeneration =
         "If unlocking cryptographic operation(s), it is the application's responsibility to request authentication with the proper set of authenticators (e.g. match the authenticators specified during key generation).";
     const string UserAgent = "dotnet-android-api-docs-importer/1.0 (+https://github.com/dotnet/android-api-docs)";
@@ -9379,7 +9385,7 @@ static partial class ImporterProgram
 
         var remarks = owner.Docs.Element("remarks");
         return remarks is not null &&
-            (IsPotentialImporterOwnedRemarks(remarks, owner.SourceRequest.Kind) ||
+            (IsPotentialImporterOwnedRemarks(remarks, owner.SourceRequest.Kind, owner.Id) ||
              IsPotentialHybridImporterOwnedRemarks(remarks, owner.SourceRequest.Kind) ||
              FindDreamFocusRepairParagraph(owner.Id, owner.Docs, null) is not null);
     }
@@ -9464,7 +9470,8 @@ static partial class ImporterProgram
         {
             return RefreshIncompleteImporterRemarks(text, file, owner, docs);
         }
-        if (remarks is null || !IsPotentialImporterOwnedRemarks(remarks, docs.SourceKind))
+        if (remarks is null ||
+            !IsPotentialImporterOwnedRemarks(remarks, docs.SourceKind, owner.Id))
         {
             return new RemarksRefreshResult(
                 text,
@@ -9617,7 +9624,10 @@ static partial class ImporterProgram
             null);
     }
 
-    static bool IsPotentialImporterOwnedRemarks(XElement remarks, string sourceKind)
+    static bool IsPotentialImporterOwnedRemarks(
+        XElement remarks,
+        string sourceKind,
+        string? memberId = null)
     {
         if (remarks.HasAttributes ||
             remarks.Nodes().Any(node => node switch
@@ -9657,7 +9667,7 @@ static partial class ImporterProgram
 
         return elements
             .Take(sourceReferenceIndexes[0])
-            .All(IsImporterRenderedSourceParagraph);
+            .All(element => IsImporterRenderedSourceParagraph(element, memberId));
     }
 
     static bool IsPotentialHybridImporterOwnedRemarks(XElement remarks, string sourceKind)
@@ -9724,13 +9734,64 @@ static partial class ImporterProgram
         return coalesced;
     }
 
-    static bool IsImporterRenderedSourceParagraph(XElement element)
+    static XElement? ElementWithExactCrefs(
+        string elementName,
+        string text,
+        params (string Label, string Cref)[] references)
+    {
+        var nodes = new List<object>();
+        var offset = 0;
+        foreach (var (label, cref) in references)
+        {
+            var start = text.IndexOf(label, offset, StringComparison.Ordinal);
+            if (start < 0 || text.IndexOf(label, start + label.Length, StringComparison.Ordinal) >= 0)
+                return null;
+            nodes.Add(text[offset..start]);
+            nodes.Add(new XElement("see", new XAttribute("cref", cref)));
+            offset = start + label.Length;
+        }
+        nodes.Add(text[offset..]);
+        return new XElement(elementName, nodes);
+    }
+
+    static XElement? ParagraphWithExactCrefs(
+        string text,
+        params (string Label, string Cref)[] references) =>
+        ElementWithExactCrefs("para", text, references);
+
+    static bool IsKnownBiometricAllowedAuthenticatorsCrefParagraph(XElement element)
+    {
+        if (element.Name != "para" || element.HasAttributes)
+            return false;
+
+        var credential = ParagraphWithExactCrefs(
+            BiometricAllowedAuthenticatorsCredential,
+            ("setDeviceCredentialAllowed(boolean)", BiometricAllowedAuthenticatorsCredentialSetterCref),
+            ("setNegativeButton(CharSequence,Executor,DialogInterface.OnClickListener)",
+                BiometricAllowedAuthenticatorsNegativeButtonSetterCref));
+        var availabilityText = BiometricAllowedAuthenticatorsAvailability.Replace(
+            "BiometricPrompt#authenticate", "BiometricPrompt.authenticate", StringComparison.Ordinal);
+        var availability = ParagraphWithExactCrefs(
+            availabilityText,
+            ("AuthenticationCallback.onAuthenticationError(int,CharSequence)",
+                BiometricAllowedAuthenticatorsCallbackCref));
+        return (credential is not null && ImporterMarkupEquals(element, credential)) ||
+            (availability is not null && ImporterMarkupEquals(element, availability));
+    }
+
+    static bool IsImporterRenderedSourceParagraph(XElement element, string? memberId = null)
     {
         if (element.Name.LocalName == "para" &&
             !element.HasAttributes &&
             HasPlainTextContent(element, out var prose))
         {
             return NormalizeText(prose).Length > 0;
+        }
+
+        if (memberId == BiometricAllowedAuthenticatorsMemberId &&
+            IsKnownBiometricAllowedAuthenticatorsCrefParagraph(element))
+        {
+            return true;
         }
 
         if (element.Name.LocalName == "code" &&
@@ -11162,7 +11223,7 @@ static partial class ImporterProgram
                 continue;
             }
 
-            if (!IsImporterRenderedSourceParagraph(element))
+            if (!IsImporterRenderedSourceParagraph(element, owner.Id))
             {
                 return new RemarksRefreshResult(
                     text,
@@ -21042,15 +21103,49 @@ static partial class ImporterProgram
                         (string?)signature.Attribute("Language") == "DocId" &&
                         (string?)signature.Attribute("Value") ==
                             BiometricAllowedAuthenticatorsMemberId));
-                var remarks = member.Element("Docs")!.Element("remarks")!.Value;
+                var paragraphs = member.Element("Docs")!.Element("remarks")!.Elements("para").ToList();
+                var expectedAvailabilityMarkup = ParagraphWithExactCrefs(
+                    expectedAvailability,
+                    ("AuthenticationCallback.onAuthenticationError(int,CharSequence)",
+                        BiometricAllowedAuthenticatorsCallbackCref));
+                bool HasExpectedParagraph(string expected, XElement? crefParagraph) =>
+                    paragraphs.Any(paragraph =>
+                        (HasPlainTextContent(paragraph, out var value) &&
+                         value.Contains(expected, StringComparison.Ordinal)) ||
+                        (crefParagraph is not null && ImporterMarkupEquals(paragraph, crefParagraph)));
                 Assert(
-                    remarks.Contains(BiometricAllowedAuthenticatorsWeakDefault, StringComparison.Ordinal) &&
-                    remarks.Contains(BiometricAllowedAuthenticatorsStrongDefault, StringComparison.Ordinal) &&
-                    remarks.Contains(expectedAvailability, StringComparison.Ordinal) &&
-                    remarks.Contains(BiometricAllowedAuthenticatorsCredential, StringComparison.Ordinal) &&
-                    remarks.Contains(BiometricAllowedAuthenticatorsKeyGeneration, StringComparison.Ordinal),
+                    HasExpectedParagraph(BiometricAllowedAuthenticatorsWeakDefault, null) &&
+                    HasExpectedParagraph(BiometricAllowedAuthenticatorsStrongDefault, null) &&
+                    HasExpectedParagraph(expectedAvailability, expectedAvailabilityMarkup) &&
+                    HasExpectedParagraph(BiometricAllowedAuthenticatorsCredential,
+                        ParagraphWithExactCrefs(
+                            BiometricAllowedAuthenticatorsCredential,
+                            ("setDeviceCredentialAllowed(boolean)", BiometricAllowedAuthenticatorsCredentialSetterCref),
+                            ("setNegativeButton(CharSequence,Executor,DialogInterface.OnClickListener)",
+                                BiometricAllowedAuthenticatorsNegativeButtonSetterCref))) &&
+                    HasExpectedParagraph(BiometricAllowedAuthenticatorsKeyGeneration, null),
                     assertion);
             }
+
+            WriteFixture(original);
+            var liveFile = LoadedFile.Load(repositoryRoot, path);
+            liveFile.SelectOwners(BiometricAllowedAuthenticatorsMemberId);
+            Assert(HasPotentialImporterOwnedRemarksRefresh(liveFile, liveFile.Owners.Single()),
+                "BiometricPrompt.Builder ownership guard accepts only the exact merged cref links");
+            var alteredCrefDocument = XDocument.Parse(original, LoadOptions.PreserveWhitespace);
+            var liveMember = alteredCrefDocument.Root!.Element("Members")!.Elements("Member")
+                .Single(candidate => candidate.Elements("MemberSignature").Any(signature =>
+                    (string?)signature.Attribute("Language") == "DocId" &&
+                    (string?)signature.Attribute("Value") == BiometricAllowedAuthenticatorsMemberId));
+            var alteredCref = liveMember.Element("Docs")!.Element("remarks")!.Descendants("see")
+                .Single(element => (string?)element.Attribute("cref") ==
+                    BiometricAllowedAuthenticatorsCredentialSetterCref);
+            alteredCref.SetAttributeValue("cref", "M:Fixture.Other.Setter(System.Boolean)");
+            WriteFixture(alteredCrefDocument.ToString(SaveOptions.DisableFormatting));
+            var alteredCrefFile = LoadedFile.Load(repositoryRoot, path);
+            alteredCrefFile.SelectOwners(BiometricAllowedAuthenticatorsMemberId);
+            Assert(!HasPotentialImporterOwnedRemarksRefresh(alteredCrefFile, alteredCrefFile.Owners.Single()),
+                "BiometricPrompt.Builder ownership guard rejects an altered cref target");
 
             var malformedSource = Source(malformedList: true);
             var parsed = SourcePage.Parse(request, malformedSource).Members.Single().Docs!;
@@ -36206,10 +36301,19 @@ static partial class ImporterProgram
             var byteDocument = NewDocument(byteOwner);
             Parameter(DocumentDocs(byteDocument), "prefix").Value = "To be added.";
             Write(byteDocument);
-            Assert(RunPipeline(byteMemberId) == 1 &&
-                Parameter(CurrentDocs(), "prefix").Value == incorrectPrefix &&
-                CurrentDocs().Element("summary")!.Value == byteRaw.Summary,
-                "the registered neighboring byte overload still imports its correct byte-data contract");
+            var byteApplied = RunPipeline(byteMemberId);
+            var byteResult = CurrentDocs();
+            var expectedByteSummary = ElementWithExactCrefs(
+                "summary",
+                byteRaw.Summary,
+                ("BluetoothLeDeviceFilter.getRenamePrefixLengthLimit()",
+                    "P:Android.Companion.BluetoothLeDeviceFilter.RenamePrefixLengthLimit"));
+            Assert(byteApplied == 1 &&
+                Parameter(byteResult, "prefix").Value == incorrectPrefix &&
+                expectedByteSummary is not null &&
+                ImporterMarkupEquals(byteResult.Element("summary")!, expectedByteSummary),
+                $"the registered neighboring byte overload still imports its correct byte-data contract " +
+                $"(applied={byteApplied}, prefix={Parameter(byteResult, "prefix").Value}, summary={byteResult.Element("summary")!.Value})");
             AssertRepeat(byteMemberId);
         }
         finally
@@ -44097,12 +44201,95 @@ static partial class ImporterProgram
     static readonly Regex JavaLinkDebrisAfterRegex = new(@"\A\s*[^{}<>\r\n]*\}", RegexOptions.CultureInvariant);
     static readonly Regex JavaLinkLabelAfterRegex = new(@"\A(?:[ \t\r\n]+(?<word>[A-Za-z]+(?:-[A-Za-z]+)*)){1,6}", RegexOptions.CultureInvariant);
     static readonly Regex JavaNameWordRegex = new(@"[A-Z]?[a-z]+|[A-Z]+(?![a-z])", RegexOptions.CultureInvariant);
+    // Stands for a Java reference, an inserted <see/> or a reference in <c>, so a repeat run reads the same context.
+    const char JavaReferencePlaceholder = '\uFFFC';
+    static readonly Regex JavaOtherReceiverBeforeRegex = new(@"(?:\b(?<receiver>[A-Za-z][A-Za-z0-9_$]*)|(?<receiver>\uFFFC))['’]s\s*\z", RegexOptions.CultureInvariant);
+    static readonly Regex JavaOtherReceiverAfterRegex = new(@"\b(?:(?:on|from|in|of|for|at|by|within|across|into|onto|through|with|after|upon|via|against|inside|outside)\s+(?:(?:the|a|an)\s+)?|to\s+(?:the|a|an|another|other|that|this)\s+)(?:(?<receiver>[A-Za-z][A-Za-z0-9_$]*)\b|(?<receiver>\uFFFC))", RegexOptions.CultureInvariant);
 
-    static bool IsJavaLinkLabel(string name, ReadOnlySpan<char> after)
+    // Returns the content with each Java reference context replaced by one placeholder, and a map from content offsets to view offsets.
+    static (string View, int[] Map) JavaNeutralContext(string content)
+    {
+        var view = new StringBuilder(content.Length);
+        var map = new int[content.Length + 1];
+        void Copy(int from, int to)
+        {
+            for (var index = from; index < to; index++)
+            {
+                map[index] = view.Length;
+                view.Append(content[index]);
+            }
+        }
+        void Replace(int from, int to)
+        {
+            for (var index = from; index < to; index++)
+                map[index] = view.Length;
+            view.Append(JavaReferencePlaceholder);
+        }
+        void Text(int from, int to)
+        {
+            var segment = content[from..to];
+            var next = 0;
+            foreach (Match match in JavaMemberReferenceRegex.Matches(segment))
+            {
+                Copy(from + next, from + match.Index);
+                Replace(from + match.Index, from + match.Index + match.Length);
+                next = match.Index + match.Length;
+            }
+            Copy(from + next, to);
+        }
+        var position = 0;
+        while (position < content.Length)
+        {
+            var open = content.IndexOf('<', position);
+            Text(position, open < 0 ? content.Length : open);
+            if (open < 0)
+                break;
+            var special = JavaMarkupSpecialEnd(content, open);
+            if (special != 0 || !TryFindMarkupEnd(content, open, out var tagEnd))
+            {
+                var stop = special > 0 ? special : content.Length;
+                Copy(open, stop);
+                position = stop;
+                continue;
+            }
+            var name = JavaTagName(content, open);
+            var tag = content[open..tagEnd];
+            if (name == "see" && content[tagEnd - 2] == '/')
+            {
+                Replace(open, tagEnd);
+                position = tagEnd;
+                continue;
+            }
+            if ((tag == "<c>" || tag == "<code>") &&
+                TryFindJavaElementEnd(content, name, tagEnd, out var innerEnd, out var elementEnd))
+            {
+                var inner = content[tagEnd..innerEnd];
+                var whole = JavaMemberReferenceRegex.Match(inner);
+                if (whole.Success && whole.Index == 0 && whole.Length == inner.Length)
+                {
+                    Replace(open, elementEnd);
+                    position = elementEnd;
+                    continue;
+                }
+            }
+            Copy(open, tagEnd);
+            position = tagEnd;
+        }
+        map[content.Length] = view.Length;
+        return (view.ToString(), map);
+    }
+
+    static bool IsJavaLinkLabel(string name, string? className, ReadOnlySpan<char> after)
     {
         var match = JavaLinkLabelAfterRegex.Match(after.ToString());
         if (!match.Success)
             return false;
+        var firstWord = match.Groups["word"].Captures[0].Value;
+        if ((className is not null &&
+                string.Equals(className[(className.LastIndexOf('.') + 1)..], firstWord, StringComparison.OrdinalIgnoreCase)) ||
+            (firstWord.Length < name.Length && name.StartsWith(firstWord, StringComparison.OrdinalIgnoreCase) &&
+                char.IsUpper(name[firstWord.Length])))
+            return true;
         var nameWords = JavaNameWordRegex.Matches(name).Select(word => word.Value.ToLowerInvariant())
             .Where(word => word.Length >= 4).ToList();
         foreach (Capture capture in match.Groups["word"].Captures)
@@ -44123,7 +44310,7 @@ static partial class ImporterProgram
     }
 
     // Parameters is the JNI parameter list, for example "(Landroid/os/Bundle;I)"; it is null for fields.
-    sealed record JavaMemberEntry(string Name, string? Parameters, string DocId, bool Obsolete);
+    sealed record JavaMemberEntry(string Name, string? Parameters, string DocId, bool Obsolete, bool Setter = false);
 
     sealed class JavaMemberIndex
     {
@@ -44210,7 +44397,9 @@ static partial class ImporterProgram
                         else if (signature.Success && signature.Value.IndexOf(')') is var close and > 0)
                         {
                             index.Add(raw, new JavaMemberEntry(
-                                register.Groups["name"].Value, signature.Value[..(close + 1)], docId, obsolete));
+                                register.Groups["name"].Value, signature.Value[..(close + 1)], docId, obsolete,
+                                member.Element("MemberType")?.Value == "Property" &&
+                                    attribute.StartsWith("[set:", StringComparison.Ordinal)));
                         }
                     }
                 }
@@ -44382,9 +44571,20 @@ static partial class ImporterProgram
     {
         var found = new Dictionary<string, List<JavaMemberEntry>>(StringComparer.Ordinal);
         var foundScope = new Dictionary<string, string>(StringComparer.Ordinal);
-        var hasFields = arguments is null && scopes.Any(scope =>
-            java.Members.GetValueOrDefault(scope)?.Any(entry => entry.Name == name && entry.Parameters is null) == true);
+        var namedEntries = scopes
+            .SelectMany(scope => java.Members.GetValueOrDefault(scope) ?? [])
+            .Where(entry => entry.Name == name)
+            .ToList();
+        var hasFields = arguments is null && namedEntries.Any(entry => entry.Parameters is null);
         detail = "";
+        if (arguments is null && namedEntries.Any(entry => entry.Parameters is not null))
+        {
+            reason = hasFields ? "ambiguous" : "missing_signature";
+            detail = hasFields
+                ? "The name identifies both a field and a method; a reference without parameters cannot distinguish them."
+                : "A name without parameters does not identify a method overload.";
+            return null;
+        }
         // "foo()" is often shorthand for an overload with parameters; the nearest declaring class decides.
         if (arguments is { Count: 0 } && scopes.FirstOrDefault(scope =>
                 java.Members.GetValueOrDefault(scope)?.Any(entry => entry.Name == name) == true) is { } nearest &&
@@ -44439,6 +44639,12 @@ static partial class ImporterProgram
         {
             reason = "ambiguous";
             detail = "Matches " + string.Join(", ", current);
+            return null;
+        }
+        if (entries.Any(entry => !entry.Obsolete && entry.Setter))
+        {
+            reason = "setter_reference";
+            detail = "A property link would remove the Java setter operation from the text.";
             return null;
         }
         reason = "";
@@ -44522,7 +44728,8 @@ static partial class ImporterProgram
             return;
         var java = index.JavaMembers;
         var context = JavaContextClass(root, owner);
-
+        // Receiver and label checks read this view, so inserted links do not change later decisions.
+        var (neutral, neutralMap) = JavaNeutralContext(content);
         void Skip(string reason, string detail) => skip(id, target, JavaMemberCrefsPattern, reason, detail);
         void SkipAll(string text, string reason, string why)
         {
@@ -44538,6 +44745,11 @@ static partial class ImporterProgram
             var hash = text.Contains('#', StringComparison.Ordinal);
             var reason = (cls.Success ? (hash ? "class_hash" : "dotted_class") : (hash ? "hash" : "plain")) +
                 (code ? "_code" : "");
+            if (text.Contains('\r', StringComparison.Ordinal) || text.Contains('\n', StringComparison.Ordinal))
+            {
+                Skip("multiline_reference", $"{text}: A replacement would remove a line break.");
+                return;
+            }
             if (JavadocInlineTagEndRegex.IsMatch(content.AsSpan(Math.Max(0, start - 20), Math.Min(start, 20))))
             {
                 Skip("javadoc_inline_tag", $"{text}: The reference is inside a Javadoc inline tag.");
@@ -44549,8 +44761,20 @@ static partial class ImporterProgram
                 Skip("javadoc_link_debris", $"{text}: The reference is part of a broken Javadoc link.");
                 return;
             }
-            // Javadoc links can be flattened into "#member label", which should not become a cref plus leftover words.
-            if (!code && hash && IsJavaLinkLabel(name, content.AsSpan(end)))
+            // A flattened Javadoc link may leave its label after the reference.
+            var labelClass = cls.Success ? cls.Value :
+                hash && context is not null ? context.Replace('/', '.').Replace('$', '.') : null;
+            var neutralStart = neutralMap[start];
+            var neutralEnd = neutralMap[end];
+            var previous = neutral.AsSpan(0, neutralStart).TrimEnd();
+            var following = neutral.AsSpan(neutralEnd).TrimStart();
+            if ((!previous.IsEmpty && previous[^1] == JavaReferencePlaceholder) ||
+                (!following.IsEmpty && following[0] == JavaReferencePlaceholder))
+            {
+                Skip("possible_link_label", $"{text}: Adjacent Java references may be a flattened link and label.");
+                return;
+            }
+            if (IsJavaLinkLabel(name, labelClass, neutral.AsSpan(neutralEnd)))
             {
                 Skip("possible_link_label", $"{text}: The next words repeat or resemble the member name, so they can be an old link label.");
                 return;
@@ -44578,6 +44802,27 @@ static partial class ImporterProgram
                 arguments = arguments.Select(argument => argument.Replace("...", "[]", StringComparison.Ordinal)).ToList();
                 if (context is not null)
                     arguments = arguments.Select(argument => JavaLexicalArgument(java, context, argument)).ToList();
+            }
+            if (!cls.Success && (arguments is not null || hash))
+            {
+                var contextName = context is null ? null : JavaSimpleName(context);
+                var before = neutral.AsSpan(Math.Max(0, neutralStart - 48), Math.Min(neutralStart, 48));
+                var after = neutral.AsSpan(neutralEnd, Math.Min(neutral.Length - neutralEnd, 120));
+                var sentenceEnd = after.IndexOfAny(".;:!?<>".AsSpan());
+                if (sentenceEnd >= 0)
+                    after = after[..sentenceEnd];
+                var beforeMatch = JavaOtherReceiverBeforeRegex.Match(before.ToString());
+                var receiver = beforeMatch.Success ? beforeMatch.Groups["receiver"].Value : null;
+                if (receiver is null || string.Equals(receiver, contextName, StringComparison.OrdinalIgnoreCase))
+                    receiver = JavaOtherReceiverAfterRegex.Matches(after.ToString()).Cast<Match>()
+                        .Select(match => match.Groups["receiver"].Value)
+                        .FirstOrDefault(candidate => !string.Equals(candidate, contextName, StringComparison.OrdinalIgnoreCase));
+                if (receiver is not null)
+                {
+                    var receiverText = receiver == JavaReferencePlaceholder.ToString() ? "another Java reference" : receiver;
+                    Skip("other_receiver", $"{text}: The surrounding prose assigns the call to {receiverText}, not the documented type.");
+                    return;
+                }
             }
             List<string> scopes;
             string owningClass;
@@ -44622,6 +44867,11 @@ static partial class ImporterProgram
                 Skip("self_reference", $"{text}: {docId} is the documented member, so a link would point to its own page.");
                 return;
             }
+            if (!cls.Success && !hash && arguments is not null)
+            {
+                Skip("unqualified_member", $"{text}: The receiver cannot be proven from an unqualified call in prose.");
+                return;
+            }
             if (!index.DocIds.Contains(docId))
             {
                 Skip("unresolved_target", $"{text}: {docId} is not a DocId in docs/xml.");
@@ -44643,8 +44893,20 @@ static partial class ImporterProgram
                 SkipAll(segment, "attribution", "The text is an attribution notice.");
                 return;
             }
-            foreach (Match match in JavaMemberReferenceRegex.Matches(segment))
+            var matches = JavaMemberReferenceRegex.Matches(segment);
+            bool Adjacent(Match first, Match second) =>
+                segment.AsSpan(first.Index + first.Length, second.Index - first.Index - first.Length).Trim().IsEmpty;
+            for (var index = 0; index < matches.Count; index++)
+            {
+                var match = matches[index];
+                if ((index > 0 && Adjacent(matches[index - 1], match)) ||
+                    (index + 1 < matches.Count && Adjacent(match, matches[index + 1])))
+                {
+                    Skip("possible_link_label", $"{match.Value}: Adjacent Java references may be a flattened link and label.");
+                    continue;
+                }
                 Resolve(match, start + match.Index, start + match.Index + match.Length, false);
+            }
         }
 
         for (var position = 0; ;)
@@ -44687,6 +44949,11 @@ static partial class ImporterProgram
                     continue;
                 }
                 var trimmed = inner.Trim();
+                if (trimmed.Length != inner.Length)
+                {
+                    SkipAll(inner, "code_text_padding", "The code element has whitespace around the reference.");
+                    continue;
+                }
                 var whole = JavaMemberReferenceRegex.Match(trimmed);
                 if (whole.Success && whole.Index == 0 && whole.Length == trimmed.Length)
                     Resolve(whole, open, elementEnd, true);
@@ -44743,10 +45010,10 @@ static partial class ImporterProgram
               </Interfaces>
               <Docs>
                 <summary>Fixture.</summary>
-                <remarks>Call #show(Bundle) or Session#getLastValue() first. Keep getLastValue().toString() as text. Read #count or the cache. Keep #count count of items. Keep Session#getLastValue() last value.
-            Call notify() and clear(). Use #equals(Object) or #reset(). Keep #NaN NaN as text. See <c>#show(Bundle)</c>
+                <remarks>Call Session#show(Bundle) or Session#getLastValue() first. Keep getLastValue().toString() as text. Read #count or the cache. Keep #count count of items. Keep Session#getLastValue() last value.
+            Call notify() and Session.clear(). Use #equals(Object) or #reset(). Keep #NaN NaN as text. See <c>#show(Bundle)</c>
             Session.show(Bundle)} for details.
-            Create #Session(String) first. Call #apply(Options) or #configure(Options) later.</remarks>
+            Create Session#Session(String) first. Call #apply(Options) or Session#configure(Options) later.</remarks>
               </Docs>
               <Members>
             {{Member(".ctor", "Constructor", "M:Fixture.JavaCrefs.Session.#ctor(System.String)",
@@ -44760,8 +45027,8 @@ static partial class ImporterProgram
                 "        <summary>Fixture.</summary>")}}
             {{Member("OnShow", "Method", onShowId, Register("onShow", "(Landroid/os/Bundle;I)V"),
                 "        <param name=\"flags\">Flags such as #SHOW_WITH_ASSIST.</param>\n" +
-                "        <summary>Called by <c>show(Bundle)</c>.</summary>\n" +
-                "        <remarks>See getLastValue() and #show.\n" +
+                "        <summary>Called by <c>Session#show(Bundle)</c>.</summary>\n" +
+                "        <remarks>See Session.getLastValue() and #show.\n" +
                 "<para><code>\nonShow(Bundle, int)\n</code></para>\n" + JavaLink + "</remarks>")}}
             {{Member("Show", "Method", "M:Fixture.JavaCrefs.Session.Show", Register("show", "()V"),
                 "        <summary>Fixture.</summary>")}}
@@ -44769,6 +45036,20 @@ static partial class ImporterProgram
                 "        <summary>Fixture.</summary>")}}
             {{Member("LastValue", "Property", "P:Fixture.JavaCrefs.Session.LastValue",
                 Attribute("[get: Android.Runtime.Register(\"getLastValue\", \"()Ljava/lang/Object;\", \"GetGetLastValueHandler\")]"),
+                "        <value>Fixture.</value>")}}
+            {{Member("Release", "Method", "M:Fixture.JavaCrefs.Session.Release", Register("release", "()V"),
+                "        <summary>Fixture.</summary>")}}
+            {{Member("OpenSession", "Method", "M:Fixture.JavaCrefs.Session.OpenSession(System.Int64)",
+                Register("openSession", "(J)V"), "        <summary>Fixture.</summary>")}}
+            {{Member("Close", "Method", "M:Fixture.JavaCrefs.Session.Close", Register("close", "()V"),
+                "        <summary>Fixture.</summary>")}}
+            {{Member("RegisteredOnly", "Method", "M:Fixture.JavaCrefs.Session.RegisteredOnly(System.Int32)",
+                Register("registeredOnly", "(I)V"), "        <summary>Fixture.</summary>")}}
+            {{Member("RegisteredOnlyField", "Field", "F:Fixture.JavaCrefs.Session.RegisteredOnlyField",
+                Attribute("[Android.Runtime.Register(\"registeredOnly\")]"), "        <summary>Fixture.</summary>")}}
+            {{Member("Default", "Property", "P:Fixture.JavaCrefs.Session.Default",
+                Attribute("[get: Android.Runtime.Register(\"getDefault\", \"()Lfixture/jc/Session;\", \"\")]") + "\n" +
+                Attribute("[set: Android.Runtime.Register(\"setDefault\", \"(Lfixture/jc/Session;)V\", \"\")]"),
                 "        <value>Fixture.</value>")}}
             {{Member("Count", "Property", "P:Fixture.JavaCrefs.Session.Count",
                 Attribute("[Android.Runtime.Register(\"count\")]"),
@@ -44795,7 +45076,7 @@ static partial class ImporterProgram
               <Members>
             {{Member("WithAssist", "Field", "F:Fixture.JavaCrefs.ShowFlags.WithAssist",
                 Attribute("[Android.Runtime.IntDefinition(null, JniField=\"fixture/jc/Session.SHOW_WITH_ASSIST\")]"),
-                "        <summary>Flag for use with onShow(Bundle, int).</summary>")}}
+                "        <summary>Flag for use with Session.onShow(Bundle, int).</summary>")}}
               </Members>
             </Type>
             """;
@@ -44815,6 +45096,56 @@ static partial class ImporterProgram
               </Members>
             </Type>
             """;
+        var regressions = new[]
+        {
+            ("receiver", "unqualified_member", 1, """
+                <para>Call release() on the Surface. Call <c>#release()</c> on that Surface.
+                Override #release in the other object. Call #release() on that object.
+                The player's release() method is separate. Call notify(int).</para>
+                """),
+            ("other-receiver", "other_receiver", 14, """
+                <para>Call release() on the Surface. Call <c>#release()</c> on that Surface.
+                Call #release() on that object. The player's release() method is separate.
+                Read the Surface's #count first. Override #release() in the other object.
+                Override #release() defined in the other object. Call #release() method on the Surface.
+                Call #release(),
+                    on the other Surface. Call #release()
+                    on the other Surface. Call #release() after the other Surface stops.
+                    Call #release() on the Session and on the other Surface. Call #release() to the other Surface.
+                Read the Surface's
+                    #count first.
+                Call #show(Bundle) to display. Read it on the Surface later.</para>
+                """),
+            ("signature", "missing_signature", 2, """
+                <para>Use Session#release without a signature.</para>
+                """),
+            // Links inserted by the first run must not change the receiver or label decisions of a repeat run.
+            ("stable-context", "other_receiver", 2, """
+                <para>Call #release() (see Session#getDefault()) on the Surface. Read Session#getDefault()'s #count first.
+                Call #openSession(long) and Session#close() later. Use openSession(long) and Session#close() later.
+                Keep <c>Session#registeredOnly(int)</c> Session.registeredOnly(int).
+                Keep Session#registeredOnly(int) <c>Session.registeredOnly(int)</c>.</para>
+                """),
+            ("collision", "ambiguous", 3, """
+                <para>Use Session#registeredOnly and #registeredOnly.</para>
+                """),
+            ("setter", "setter_reference", 4, """
+                <para>Call Session#setDefault(Session) to register it. Assign null with <c>Session#setDefault(Session)</c>.
+                Session#setDefault(Session) is not supported here.
+                Use Session#getDefault() and Session#setDefault(Session) to read and register.</para>
+                """),
+            ("layout", "multiline_reference", 1, """
+                <para>Call Session#show(
+                Bundle) later. Keep Session.getLastValue() here.
+                Keep <c>Session#getLastValue()</c> last value.
+                Keep #show(Bundle) and Session.show(Bundle). Keep Session#registeredOnly(int) Session.registeredOnly(int).
+                Keep Session#show(Bundle) Session.show(Bundle).
+                Keep Session#registeredOnly(int) Session.registeredOnly(int).
+                Keep <c>Session#getDefault()</c> get an <c>Default</c>.
+                Read Session#count Session. Session#getDefault() get an item.
+                Keep before<c> Session#getDefault() </c>after.</para>
+                """),
+        };
         var supertypes = new Dictionary<string, string>
         {
             ["Object.xml"] = SimpleType("Object", "Java.Lang.Object", "java/lang/Object", null,
@@ -44836,17 +45167,17 @@ static partial class ImporterProgram
                 "fixture/jc/Session$Options", null, ""),
         };
         var expectedSession = session
-            .Replace("Call #show(Bundle) or Session#getLastValue() first.",
+            .Replace("Call Session#show(Bundle) or Session#getLastValue() first.",
                 $"Call {See(showBundleId)} or {See("P:Fixture.JavaCrefs.Session.LastValue")} first.")
             .Replace("Read #count or", $"Read {See("P:Fixture.JavaCrefs.Session.Count")} or")
-            .Replace("and clear().", $"and {See("M:Fixture.JavaCrefs.Middle.Clear")}.")
+            .Replace("and Session.clear().", $"and {See("M:Fixture.JavaCrefs.Middle.Clear")}.")
             .Replace("Flags such as #SHOW_WITH_ASSIST.", $"Flags such as {See("F:Fixture.JavaCrefs.ShowFlags.WithAssist")}.")
-            .Replace("Called by <c>show(Bundle)</c>.", $"Called by {See(showBundleId)}.")
-            .Replace("See getLastValue() and", $"See {See("P:Fixture.JavaCrefs.Session.LastValue")} and")
-            .Replace("Create #Session(String) first.", $"Create {See("M:Fixture.JavaCrefs.Session.#ctor(System.String)")} first.")
-            .Replace("or #configure(Options) later.",
+            .Replace("Called by <c>Session#show(Bundle)</c>.", $"Called by {See(showBundleId)}.")
+            .Replace("See Session.getLastValue() and", $"See {See("P:Fixture.JavaCrefs.Session.LastValue")} and")
+            .Replace("Create Session#Session(String) first.", $"Create {See("M:Fixture.JavaCrefs.Session.#ctor(System.String)")} first.")
+            .Replace("or Session#configure(Options) later.",
                 $"or {See("M:Fixture.JavaCrefs.Session.Configure(Fixture.JavaCrefs.Session.Options)")} later.");
-        var expectedFlags = flags.Replace("onShow(Bundle, int).", See(onShowId) + ".");
+        var expectedFlags = flags.Replace("Session.onShow(Bundle, int).", See(onShowId) + ".");
 
         var docsRoot = Path.Combine(repositoryRoot, "docs", "xml");
         var directory = Path.Combine(docsRoot, ".java-member-crefs-self-test-" + Guid.NewGuid().ToString("N"));
@@ -44893,11 +45224,12 @@ static partial class ImporterProgram
             var preview = Run("--pattern", JavaMemberCrefsPattern);
             foreach (var (status, reason, expectedCount) in new[]
             {
-                ("would_apply", "hash", 5),
-                ("would_apply", "class_hash", 1),
-                ("would_apply", "plain", 3),
-                ("would_apply", "plain_code", 1),
-                ("skipped", "ambiguous", 2),
+                ("would_apply", "hash", 2),
+                ("would_apply", "class_hash", 4),
+                ("would_apply", "dotted_class", 3),
+                ("would_apply", "class_hash_code", 1),
+                ("skipped", "ambiguous", 1),
+                ("skipped", "missing_signature", 1),
                 ("skipped", "nearer_overload", 1),
                 ("skipped", "no_member_name", 1),
                 ("skipped", "no_match", 1),
@@ -44909,16 +45241,76 @@ static partial class ImporterProgram
             })
             {
                 Assert(Count(preview, status, reason) == expectedCount,
-                    $"java-member-crefs report records {status} {reason}");
+                    $"java-member-crefs report records {status} {reason} " +
+                    $"({Count(preview, status, reason)}; expected {expectedCount})");
             }
             Assert(preview.GetProperty("errorCount").GetInt32() == 0 && File.ReadAllText(sessionPath) == session,
                 "java-member-crefs dry run does not write");
             var applied = Run("--pattern", JavaMemberCrefsPattern, "--apply");
+            var appliedSession = File.ReadAllText(sessionPath);
+            var firstDifference = 0;
+            while (firstDifference < Math.Min(appliedSession.Length, expectedSession.Length) &&
+                appliedSession[firstDifference] == expectedSession[firstDifference])
+                firstDifference++;
+            var expectedContextStart = Math.Max(0, firstDifference - 80);
+            var actualContextStart = Math.Max(0, firstDifference - 80);
             Assert(applied.GetProperty("appliedCount").GetInt32() == 10 &&
-                File.ReadAllText(sessionPath) == expectedSession && File.ReadAllText(flagsPath) == expectedFlags,
-                "java-member-crefs writes only unique matches and keeps links, code blocks and ambiguous names");
+                appliedSession == expectedSession && File.ReadAllText(flagsPath) == expectedFlags,
+                $"java-member-crefs writes only unique matches and keeps links, code blocks and ambiguous names " +
+                $"(applied={applied.GetProperty("appliedCount").GetInt32()}, session_equal={appliedSession == expectedSession}, " +
+                $"difference={firstDifference}, expected='{expectedSession.Substring(expectedContextStart, Math.Min(240, expectedSession.Length - expectedContextStart))}', " +
+                $"actual='{appliedSession.Substring(actualContextStart, Math.Min(240, appliedSession.Length - actualContextStart))}')");
             Assert(Run("--pattern", JavaMemberCrefsPattern, "--apply").GetProperty("appliedCount").GetInt32() == 0,
                 "java-member-crefs repeat run makes no change");
+            foreach (var (defect, skipReason, skipCount, original) in regressions)
+            foreach (var newline in new[] { "\n", "\r\n" })
+            {
+                var input = expectedSession.Replace("later.</remarks>", "later.\n" + original + "</remarks>")
+                    .ReplaceLineEndings(newline);
+                var expected = defect switch
+                {
+                    "other-receiver" => input.Replace("Call #show(Bundle) to display.",
+                        $"Call {See(showBundleId)} to display.", StringComparison.Ordinal),
+                    "setter" => input.Replace("Session#getDefault()", See("P:Fixture.JavaCrefs.Session.Default")),
+                    "stable-context" => input
+                        .Replace("Session#getDefault()", See("P:Fixture.JavaCrefs.Session.Default"), StringComparison.Ordinal)
+                        .Replace("Session#close()", See("M:Fixture.JavaCrefs.Session.Close"), StringComparison.Ordinal)
+                        .Replace("#openSession(long)", See("M:Fixture.JavaCrefs.Session.OpenSession(System.Int64)"),
+                            StringComparison.Ordinal),
+                    "layout" => input
+                        .Replace("Keep #show(Bundle) and", $"Keep {See(showBundleId)} and", StringComparison.Ordinal)
+                        .Replace("and Session.show(Bundle).", $"and {See(showBundleId)}.", StringComparison.Ordinal)
+                        .Replace("Keep Session.getLastValue() here.",
+                            $"Keep {See("P:Fixture.JavaCrefs.Session.LastValue")} here.", StringComparison.Ordinal),
+                    _ => input,
+                };
+                var encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: newline == "\r\n");
+                File.WriteAllText(sessionPath, input, encoding);
+                var inputBytes = File.ReadAllBytes(sessionPath);
+                var expectedBytes = encoding.GetPreamble().Concat(encoding.GetBytes(expected)).ToArray();
+                var regressionPreview = Run("--pattern", JavaMemberCrefsPattern);
+                Assert(Count(regressionPreview, "skipped", skipReason) == skipCount &&
+                    (defect != "stable-context" || (Count(regressionPreview, "skipped", "possible_link_label") == 7 &&
+                        Count(regressionPreview, "skipped", "unqualified_member") == 1)) &&
+                    (defect != "layout" || (Count(regressionPreview, "skipped", "possible_link_label") == 13 &&
+                        Count(regressionPreview, "skipped", "code_text_padding") == 1)),
+                    $"java-member-crefs reports the {defect} guard ({Count(regressionPreview, "skipped", skipReason)} {skipReason}, " +
+                    $"{Count(regressionPreview, "skipped", "possible_link_label")} possible_link_label, " +
+                    $"{Count(regressionPreview, "skipped", "code_text_padding")} code_text_padding skips: " +
+                    string.Join(" | ", regressionPreview.GetProperty("entries").EnumerateArray()
+                        .Where(entry => entry.GetProperty("reason").GetString() == JavaMemberCrefsPattern + ":possible_link_label")
+                        .Select(entry => entry.GetProperty("detail").GetString())) + ")");
+                Assert(regressionPreview.GetProperty("errorCount").GetInt32() == 0 &&
+                    File.ReadAllBytes(sessionPath).SequenceEqual(inputBytes),
+                    $"java-member-crefs {defect} preview does not write");
+                var regressionApply = Run("--pattern", JavaMemberCrefsPattern, "--apply");
+                Assert(regressionApply.GetProperty("errorCount").GetInt32() == 0 &&
+                    File.ReadAllBytes(sessionPath).SequenceEqual(expectedBytes),
+                    $"java-member-crefs preserves the {defect} regression prose");
+                Assert(Run("--pattern", JavaMemberCrefsPattern, "--apply").GetProperty("appliedCount").GetInt32() == 0 &&
+                    File.ReadAllBytes(sessionPath).SequenceEqual(expectedBytes),
+                    $"java-member-crefs {defect} repeat preserves bytes");
+            }
         }
         finally
         {

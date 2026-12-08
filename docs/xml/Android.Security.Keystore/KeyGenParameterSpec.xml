@@ -61,13 +61,13 @@
             desired key type (e.g., <c>EC</c> or <c>AES</c> -- see
             <c>KeyProperties</c>.<c>KEY_ALGORITHM</c> constants) from the <c>AndroidKeyStore</c> provider
             with the <c>KeyGenParameterSpec</c> instance, and then generate a key or key pair using
-            <c>KeyGenerator#generateKey()</c> or <c>KeyPairGenerator#generateKeyPair()</c>.</para>
+            <see cref="M:Javax.Crypto.KeyGenerator.GenerateKey" /> or <see cref="M:Java.Security.KeyPairGenerator.GenerateKeyPair" />.</para>
       <para>The generated key pair or key will be returned by the generator and also stored in the Android
             Keystore under the alias specified in this spec. To obtain the secret or private key from the
             Android Keystore use <c>java.security.KeyStore#getKey(String, char[]) KeyStore.getKey(String, null)</c>
             or <c>java.security.KeyStore#getEntry(String, java.security.KeyStore.ProtectionParameter) KeyStore.getEntry(String, null)</c>.
             To obtain the public key from the Android Keystore use
-            <c>java.security.KeyStore#getCertificate(String)</c> and then
+            <see cref="M:Java.Security.KeyStore.GetCertificate(System.String)" /> and then
             <c>Certificate#getPublicKey()</c>.</para>
       <para>To help obtain algorithm-specific public parameters of key pairs stored in the Android
             Keystore, generated private keys implement <c>java.security.interfaces.ECKey</c> or
@@ -79,7 +79,7 @@
             key pairs without a certificate. The subject, serial number, and validity dates of the
             certificate can be customized in this spec. The certificate may be replaced at a later time by a
             certificate signed by a Certificate Authority (CA).</para>
-      <para>NOTE: If attestation is not requested using <c>Builder#setAttestationChallenge(byte[])</c>,
+      <para>NOTE: If attestation is not requested using <see cref="M:Android.Security.Keystore.KeyGenParameterSpec.Builder.SetAttestationChallenge(System.Byte[])" />,
             generated certificate may be self-signed. If a private key is not authorized to sign the
             certificate, then the certificate will be created with an invalid signature which will not
             verify. Such a certificate is still useful because it provides access to the public key. To
@@ -87,21 +87,21 @@
             following:</para>
       <list type="bullet">
         <item>
-          <description><c>KeyProperties#PURPOSE_SIGN</c>,</description>
+          <description><see cref="F:Android.Security.Keystore.KeyStorePurpose.Sign" />,</description>
         </item>
         <item>
           <description>operation without requiring the user to be authenticated (see
-            <c>Builder#setUserAuthenticationRequired(boolean)</c>),</description>
+            <see cref="M:Android.Security.Keystore.KeyGenParameterSpec.Builder.SetUserAuthenticationRequired(System.Boolean)" />),</description>
         </item>
         <item>
-          <description>signing/origination at this moment in time (see <c>Builder#setKeyValidityStart(Date)</c>
-            and <c>Builder#setKeyValidityForOriginationEnd(Date)</c>),</description>
+          <description>signing/origination at this moment in time (see <see cref="M:Android.Security.Keystore.KeyGenParameterSpec.Builder.SetKeyValidityStart(Java.Util.Date)" />
+            and <see cref="M:Android.Security.Keystore.KeyGenParameterSpec.Builder.SetKeyValidityForOriginationEnd(Java.Util.Date)" />),</description>
         </item>
         <item>
           <description>suitable digest,</description>
         </item>
         <item>
-          <description>(RSA keys only) padding scheme <c>KeyProperties#SIGNATURE_PADDING_RSA_PKCS1</c>.</description>
+          <description>(RSA keys only) padding scheme <see cref="F:Android.Security.Keystore.KeyProperties.SignaturePaddingRsaPkcs1" />.</description>
         </item>
       </list>
       <para>NOTE: The key material of the generated symmetric and private keys is not accessible. The key
@@ -608,11 +608,11 @@
             signed by a chain of certificates rooted at a trustworthy CA key. Otherwise the chain will
             be rooted at an untrusted certificate.</para>
           <para>If this method returns <c>null</c>, and the spec is used to generate an asymmetric (RSA
-            or EC) key pair, the public key will have a self-signed certificate if it has purpose <c>KeyProperties#PURPOSE_SIGN</c>. If does not have purpose <c>KeyProperties#PURPOSE_SIGN</c>, it
+            or EC) key pair, the public key will have a self-signed certificate if it has purpose <see cref="F:Android.Security.Keystore.KeyStorePurpose.Sign" />. If does not have purpose <see cref="F:Android.Security.Keystore.KeyStorePurpose.Sign" />, it
             will have a fake certificate.</para>
           <para>Symmetric keys, such as AES and HMAC keys, do not have public key certificates. If a
             KeyGenParameterSpec with getAttestationChallenge returning non-null is used to generate a
-            symmetric (AES or HMAC) key, <c>javax.crypto.KeyGenerator#generateKey()</c> will throw
+            symmetric (AES or HMAC) key, <see cref="M:Javax.Crypto.KeyGenerator.GenerateKey" /> will throw
             <c>java.security.InvalidAlgorithmParameterException</c>.</para>
           <para>
             <format type="text/html">
@@ -847,16 +847,16 @@
         <ReturnType>System.Boolean</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Returns <c>true</c> if attestation for the base device properties (<c>Build#BRAND</c>,
-            <c>Build#DEVICE</c>, <c>Build#MANUFACTURER</c>, <c>Build#MODEL</c>, <c>Build#PRODUCT</c>)
+        <summary>Returns <c>true</c> if attestation for the base device properties (<see cref="P:Android.OS.Build.Brand" />,
+            <see cref="P:Android.OS.Build.Device" />, <see cref="P:Android.OS.Build.Manufacturer" />, <see cref="P:Android.OS.Build.Model" />, <see cref="P:Android.OS.Build.Product" />)
             was requested to be added in the attestation certificate for the generated key.</summary>
         <value><see langword="true" /> if base device properties were requested for attestation; otherwise, <see langword="false" />.</value>
         <remarks>
-          <para>Returns <c>true</c> if attestation for the base device properties (<c>Build#BRAND</c>,
-            <c>Build#DEVICE</c>, <c>Build#MANUFACTURER</c>, <c>Build#MODEL</c>, <c>Build#PRODUCT</c>)
+          <para>Returns <c>true</c> if attestation for the base device properties (<see cref="P:Android.OS.Build.Brand" />,
+            <see cref="P:Android.OS.Build.Device" />, <see cref="P:Android.OS.Build.Manufacturer" />, <see cref="P:Android.OS.Build.Model" />, <see cref="P:Android.OS.Build.Product" />)
             was requested to be added in the attestation certificate for the generated key.
             
-            <c>javax.crypto.KeyGenerator#generateKey()</c> will throw
+            <see cref="M:Javax.Crypto.KeyGenerator.GenerateKey" /> will throw
             <c>java.security.ProviderException</c> if device properties attestation fails or is not
             supported.</para>
           <para>
@@ -947,7 +947,7 @@
             enrolled or all enrolled biometrics are removed. Before API level 30, this has effect only for keys that
             require biometric user authentication for every use. On API level 30 and later, it also
             has effect for time-bound keys that allow only biometric authentication (see
-            <c>KeyGenParameterSpec.Builder#setUserAuthenticationParameters(int, int)</c>).</para>
+            <see cref="M:Android.Security.Keystore.KeyGenParameterSpec.Builder.SetUserAuthenticationParameters(System.Int32,System.Int32)" />).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec#isInvalidatedByBiometricEnrollment()" title="Reference documentation">Java documentation for <code>android.security.keystore.KeyGenParameterSpec.isInvalidatedByBiometricEnrollment()</code>.</a>
@@ -1257,7 +1257,7 @@
             user.
             
             Confirmation is separate from user authentication (see
-            <c>Builder#setUserAuthenticationRequired(boolean)</c>). Keys can be created that require
+            <see cref="M:Android.Security.Keystore.KeyGenParameterSpec.Builder.SetUserAuthenticationRequired(System.Boolean)" />). Keys can be created that require
             confirmation but not user authentication, or user authentication but not confirmation, or
             both. Confirmation verifies that some user with physical possession of the device has
             approved a displayed message. User authentication verifies that the correct user is present
@@ -1413,7 +1413,7 @@
         <value>The requested size in bits, or <c>-1</c> if no size was explicitly set.</value>
         <remarks>
           <para>Returns the requested key size. If <c>-1</c>, the size should be looked up from
-            <c>#getAlgorithmParameterSpec()</c>, if provided, otherwise an algorithm-specific default
+            <see cref="P:Android.Security.Keystore.KeyGenParameterSpec.AlgorithmParameterSpec" />, if provided, otherwise an algorithm-specific default
             size should be used.</para>
           <para>
             <format type="text/html">
@@ -1649,12 +1649,12 @@
       </ReturnValue>
       <Docs>
         <summary>Returns the maximum number of times the limited use key is allowed to be used or
-            <c>KeyProperties#UNRESTRICTED_USAGE_COUNT</c> if there’s no restriction on the number of
+            <see cref="F:Android.Security.Keystore.KeyProperties.UnrestrictedUsageCount" /> if there’s no restriction on the number of
             times the key can be used.</summary>
         <value>The configured use limit, or <c>-1</c> for no use-count restriction.</value>
         <remarks>
           <para>Returns the maximum number of times the limited use key is allowed to be used or
-            <c>KeyProperties#UNRESTRICTED_USAGE_COUNT</c> if there’s no restriction on the number of
+            <see cref="F:Android.Security.Keystore.KeyProperties.UnrestrictedUsageCount" /> if there’s no restriction on the number of
             times the key can be used.</para>
           <para>
             <format type="text/html">
@@ -1851,7 +1851,7 @@
                     key.</value>
         <remarks>
           <para>Gets the modes of authentication that can authorize use of this key. This has effect only if
-            user authentication is required (see <c>#isUserAuthenticationRequired()</c>).</para>
+            user authentication is required (see <see cref="P:Android.Security.Keystore.KeyGenParameterSpec.IsUserAuthenticationRequired" />).</para>
           <para>This authorization applies only to secret key and private key operations. Public key
             operations are not restricted.</para>
           <para>
@@ -1898,7 +1898,7 @@
         <remarks>
           <para>Gets the duration of time (seconds) for which this key is authorized to be used after the
             user is successfully authenticated. This has effect only if user authentication is required
-            (see <c>#isUserAuthenticationRequired()</c>).</para>
+            (see <see cref="P:Android.Security.Keystore.KeyGenParameterSpec.IsUserAuthenticationRequired" />).</para>
           <para>This authorization applies only to secret key and private key operations. Public key
             operations are not restricted.</para>
           <para>

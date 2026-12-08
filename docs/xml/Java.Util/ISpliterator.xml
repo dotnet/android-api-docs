@@ -42,16 +42,16 @@
       <para>A Spliterator may traverse elements individually (<c>#tryAdvance tryAdvance()</c>) or sequentially in bulk
             (<c>#forEachRemaining forEachRemaining()</c>).</para>
       <para>A Spliterator may also partition off some of its elements (using
-            <c>#trySplit</c>) as another Spliterator, to be used in
+            <see cref="M:Java.Util.ISpliterator.TrySplit" />) as another Spliterator, to be used in
             possibly-parallel operations.  Operations using a Spliterator that
             cannot split, or does so in a highly imbalanced or inefficient
             manner, are unlikely to benefit from parallelism.  Traversal
             and splitting exhaust elements; each Spliterator is useful for only a single
             bulk computation.</para>
-      <para>A Spliterator also reports a set of <c>#characteristics()</c> of its
-            structure, source, and elements from among <c>#ORDERED</c>,
-            <c>#DISTINCT</c>, <c>#SORTED</c>, <c>#SIZED</c>, <c>#NONNULL</c>,
-            <c>#IMMUTABLE</c>, <c>#CONCURRENT</c>, and <c>#SUBSIZED</c>. These may
+      <para>A Spliterator also reports a set of <see cref="M:Java.Util.ISpliterator.Characteristics" /> of its
+            structure, source, and elements from among <see cref="F:Java.Util.SpliteratorCharacteristics.Ordered" />,
+            <see cref="F:Java.Util.SpliteratorCharacteristics.Distinct" />, <see cref="F:Java.Util.SpliteratorCharacteristics.Sorted" />, <see cref="F:Java.Util.SpliteratorCharacteristics.Sized" />, <see cref="F:Java.Util.SpliteratorCharacteristics.Nonnull" />,
+            <see cref="F:Java.Util.SpliteratorCharacteristics.Immutable" />, <see cref="F:Java.Util.SpliteratorCharacteristics.Concurrent" />, and <see cref="F:Java.Util.SpliteratorCharacteristics.Subsized" />. These may
             be employed by Spliterator clients to control, specialize or simplify
             computation.  For example, a Spliterator for a <c>Collection</c> would
             report <c>SIZED</c>, a Spliterator for a <c>Set</c> would report
@@ -81,8 +81,8 @@
             after all elements have been traversed, rather than checking per-element and
             failing immediately.</para>
       <para>Spliterators can provide an estimate of the number of remaining elements
-            via the <c>#estimateSize</c> method.  Ideally, as reflected in characteristic
-            <c>#SIZED</c>, this value corresponds exactly to the number of elements
+            via the <see cref="M:Java.Util.ISpliterator.EstimateSize" /> method.  Ideally, as reflected in characteristic
+            <see cref="F:Java.Util.SpliteratorCharacteristics.Sized" />, this value corresponds exactly to the number of elements
             that would be encountered in a successful traversal.  However, even when not
             exactly known, an estimated value may still be useful to operations
             being performed on the source, such as helping to determine whether it is
@@ -93,20 +93,20 @@
             thread at a time.  This is generally easy to attain via <i>serial
             thread-confinement</i>, which often is a natural consequence of typical
             parallel algorithms that work by recursive decomposition.  A thread calling
-            <c>#trySplit()</c> may hand over the returned Spliterator to another thread,
+            <see cref="M:Java.Util.ISpliterator.TrySplit" /> may hand over the returned Spliterator to another thread,
             which in turn may traverse or further split that Spliterator.  The behaviour
             of splitting and traversal is undefined if two or more threads operate
             concurrently on the same spliterator.  If the original thread hands a
             spliterator off to another thread for processing, it is best if that handoff
             occurs before any elements are consumed with <c>#tryAdvance(Consumer)
             tryAdvance()</c>, as certain guarantees (such as the accuracy of
-            <c>#estimateSize()</c> for <c>SIZED</c> spliterators) are only valid before
+            <see cref="M:Java.Util.ISpliterator.EstimateSize" /> for <c>SIZED</c> spliterators) are only valid before
             traversal has begun.</para>
       <para>Primitive subtype specializations of <c>Spliterator</c> are provided for
             <c>OfInt int</c>, <c>OfLong long</c>, and <c>OfDouble double</c> values.
             The subtype default implementations of
-            <c>Spliterator#tryAdvance(java.util.function.Consumer)</c>
-            and <c>Spliterator#forEachRemaining(java.util.function.Consumer)</c> box
+            <see cref="M:Java.Util.ISpliterator.TryAdvance(Java.Util.Functions.IConsumer)" />
+            and <see cref="M:Java.Util.ISpliterator.ForEachRemaining(Java.Util.Functions.IConsumer)" /> box
             primitive values to instances of their corresponding wrapper class.  Such
             boxing may undermine any performance advantages gained by using the primitive
             specializations.  To avoid boxing, the corresponding primitive-based methods
@@ -171,9 +171,9 @@
         <returns>a representation of characteristics</returns>
         <remarks>
           <para>Returns a set of characteristics of this Spliterator and its
-            elements. The result is represented as ORed values from <c>#ORDERED</c>, <c>#DISTINCT</c>, <c>#SORTED</c>, <c>#SIZED</c>,
-            <c>#NONNULL</c>, <c>#IMMUTABLE</c>, <c>#CONCURRENT</c>,
-            <c>#SUBSIZED</c>.  Repeated calls to <c>characteristics()</c> on
+            elements. The result is represented as ORed values from <see cref="F:Java.Util.SpliteratorCharacteristics.Ordered" />, <see cref="F:Java.Util.SpliteratorCharacteristics.Distinct" />, <see cref="F:Java.Util.SpliteratorCharacteristics.Sorted" />, <see cref="F:Java.Util.SpliteratorCharacteristics.Sized" />,
+            <see cref="F:Java.Util.SpliteratorCharacteristics.Nonnull" />, <see cref="F:Java.Util.SpliteratorCharacteristics.Immutable" />, <see cref="F:Java.Util.SpliteratorCharacteristics.Concurrent" />,
+            <see cref="F:Java.Util.SpliteratorCharacteristics.Subsized" />.  Repeated calls to <c>characteristics()</c> on
             a given spliterator, prior to or in-between calls to <c>trySplit</c>,
             should always return the same result.</para>
           <para>If a Spliterator reports an inconsistent set of
@@ -217,12 +217,12 @@
         <ReturnType>Java.Util.IComparator</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>If this Spliterator's source is <c>#SORTED</c> by a <c>Comparator</c>,
+        <summary>If this Spliterator's source is <see cref="F:Java.Util.SpliteratorCharacteristics.Sorted" /> by a <c>Comparator</c>,
             returns that <c>Comparator</c>.</summary>
         <value>a Comparator, or <c>null</c> if the elements are sorted in the
             natural order.</value>
         <remarks>
-          <para>If this Spliterator's source is <c>#SORTED</c> by a <c>Comparator</c>,
+          <para>If this Spliterator's source is <see cref="F:Java.Util.SpliteratorCharacteristics.Sorted" /> by a <c>Comparator</c>,
             returns that <c>Comparator</c>. If the source is <c>SORTED</c> in
             Comparable natural order, returns <c>null</c>.  Otherwise,
             if the source is not <c>SORTED</c>, throws <c>IllegalStateException</c>.</para>
@@ -265,18 +265,18 @@
       <Parameters />
       <Docs>
         <summary>Returns an estimate of the number of elements that would be
-            encountered by a <c>#forEachRemaining</c> traversal, or returns <c>Long#MAX_VALUE</c> if infinite, unknown, or too expensive to compute.</summary>
+            encountered by a <see cref="M:Java.Util.ISpliterator.ForEachRemaining(Java.Util.Functions.IConsumer)" /> traversal, or returns <see cref="F:Java.Lang.Long.MaxValue" /> if infinite, unknown, or too expensive to compute.</summary>
         <returns>the estimated size, or <c>Long.MAX_VALUE</c> if infinite,
                     unknown, or too expensive to compute.</returns>
         <remarks>
           <para>Returns an estimate of the number of elements that would be
-            encountered by a <c>#forEachRemaining</c> traversal, or returns <c>Long#MAX_VALUE</c> if infinite, unknown, or too expensive to compute.</para>
-          <para>If this Spliterator is <c>#SIZED</c> and has not yet been partially
-            traversed or split, or this Spliterator is <c>#SUBSIZED</c> and has
+            encountered by a <see cref="M:Java.Util.ISpliterator.ForEachRemaining(Java.Util.Functions.IConsumer)" /> traversal, or returns <see cref="F:Java.Lang.Long.MaxValue" /> if infinite, unknown, or too expensive to compute.</para>
+          <para>If this Spliterator is <see cref="F:Java.Util.SpliteratorCharacteristics.Sized" /> and has not yet been partially
+            traversed or split, or this Spliterator is <see cref="F:Java.Util.SpliteratorCharacteristics.Subsized" /> and has
             not yet been partially traversed, this estimate must be an accurate
             count of elements that would be encountered by a complete traversal.
             Otherwise, this estimate may be arbitrarily inaccurate, but must decrease
-            as specified across invocations of <c>#trySplit</c>.</para>
+            as specified across invocations of <see cref="M:Java.Util.ISpliterator.TrySplit" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/Spliterator#estimateSize()" title="Reference documentation">Java documentation for <code>java.util.Spliterator.estimateSize()</code>.</a>
@@ -314,12 +314,12 @@
         <ReturnType>System.Int64</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Convenience method that returns <c>#estimateSize()</c> if this
-            Spliterator is <c>#SIZED</c>, else <c>-1</c>.</summary>
+        <summary>Convenience method that returns <see cref="M:Java.Util.ISpliterator.EstimateSize" /> if this
+            Spliterator is <see cref="F:Java.Util.SpliteratorCharacteristics.Sized" />, else <c>-1</c>.</summary>
         <value>the exact size, if known, else <c>-1</c>.</value>
         <remarks>
-          <para>Convenience method that returns <c>#estimateSize()</c> if this
-            Spliterator is <c>#SIZED</c>, else <c>-1</c>.</para>
+          <para>Convenience method that returns <see cref="M:Java.Util.ISpliterator.EstimateSize" /> if this
+            Spliterator is <see cref="F:Java.Util.SpliteratorCharacteristics.Sized" />, else <c>-1</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/Spliterator#getExactSizeIfKnown()" title="Reference documentation">Java documentation for <code>java.util.Spliterator.getExactSizeIfKnown()</code>.</a>
@@ -367,7 +367,7 @@
         <remarks>
           <para>Performs the given action for each remaining element, sequentially in
             the current thread, until all elements have been processed or the action
-            throws an exception.  If this Spliterator is <c>#ORDERED</c>, actions
+            throws an exception.  If this Spliterator is <see cref="F:Java.Util.SpliteratorCharacteristics.Ordered" />, actions
             are performed in encounter order.  Exceptions thrown by the action
             are relayed to the caller.</para>
           <para>Subsequent behavior of a spliterator is unspecified if the action throws
@@ -413,12 +413,12 @@
       </Parameters>
       <Docs>
         <param name="characteristics">the characteristics to check for</param>
-        <summary>Returns <c>true</c> if this Spliterator's <c>#characteristics</c> contain all of the given characteristics.</summary>
+        <summary>Returns <c>true</c> if this Spliterator's <see cref="M:Java.Util.ISpliterator.Characteristics" /> contain all of the given characteristics.</summary>
         <returns>
           <c>true</c> if all the specified characteristics are present,
             else <c>false</c></returns>
         <remarks>
-          <para>Returns <c>true</c> if this Spliterator's <c>#characteristics</c> contain all of the given characteristics.</para>
+          <para>Returns <c>true</c> if this Spliterator's <see cref="M:Java.Util.ISpliterator.Characteristics" /> contain all of the given characteristics.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/Spliterator#hasCharacteristics(int)" title="Reference documentation">Java documentation for <code>java.util.Spliterator.hasCharacteristics(int)</code>.</a>
@@ -468,7 +468,7 @@
         <remarks>
           <para>If a remaining element exists: performs the given action on it,
             returning <c>true</c>; else returns <c>false</c>.  If this
-            Spliterator is <c>#ORDERED</c> the action is performed on the
+            Spliterator is <see cref="F:Java.Util.SpliteratorCharacteristics.Ordered" /> the action is performed on the
             next element in encounter order.  Exceptions thrown by the
             action are relayed to the caller.</para>
           <para>Subsequent behavior of a spliterator is unspecified if the action throws
@@ -520,21 +520,21 @@
           <para>If this spliterator can be partitioned, returns a Spliterator
             covering elements, that will, upon return from this method, not
             be covered by this Spliterator.</para>
-          <para>If this Spliterator is <c>#ORDERED</c>, the returned Spliterator
+          <para>If this Spliterator is <see cref="F:Java.Util.SpliteratorCharacteristics.Ordered" />, the returned Spliterator
             must cover a strict prefix of the elements.</para>
           <para>Unless this Spliterator covers an infinite number of elements,
             repeated calls to <c>trySplit()</c> must eventually return <c>null</c>.
             Upon non-null return:</para>
           <list type="bullet">
             <item>
-              <description>the value reported for <c>estimateSize()</c> before splitting,
-            must, after splitting, be greater than or equal to <c>estimateSize()</c>
+              <description>the value reported for <see cref="M:Java.Util.ISpliterator.EstimateSize" /> before splitting,
+            must, after splitting, be greater than or equal to <see cref="M:Java.Util.ISpliterator.EstimateSize" />
             for this and the returned Spliterator; and</description>
             </item>
             <item>
-              <description>if this Spliterator is <c>SUBSIZED</c>, then <c>estimateSize()</c>
+              <description>if this Spliterator is <c>SUBSIZED</c>, then <see cref="M:Java.Util.ISpliterator.EstimateSize" />
             for this spliterator before splitting must be equal to the sum of
-            <c>estimateSize()</c> for this and the returned Spliterator after
+            <see cref="M:Java.Util.ISpliterator.EstimateSize" /> for this and the returned Spliterator after
             splitting.</description>
             </item>
           </list>

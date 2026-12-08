@@ -78,15 +78,15 @@
       </Parameters>
       <Docs>
         <param name="executor">The <c>Executor</c> that will be used to call the IMS registration state
-                            callback.</param>
+                            callback. This value cannot be null.</param>
         <param name="stateCallback">A callback called on the supplied <c>Executor</c> that will contain the
                                  registration state of the IMS service, which will be one of the
-                                 following: <c>#REGISTRATION_STATE_NOT_REGISTERED</c>,
-                                 <c>#REGISTRATION_STATE_REGISTERING</c>, or
-                                 <c>#REGISTRATION_STATE_REGISTERED</c>.</param>
+                                 following: <see cref="F:Android.Telephony.Ims.RegistrationState.NotRegistered" />,
+                                 <see cref="F:Android.Telephony.Ims.RegistrationState.Registering" />, or
+                                 <see cref="F:Android.Telephony.Ims.RegistrationState.Registered" />. This value cannot be null.</param>
         <summary>Gets the registration state of the IMS service.</summary>
         <remarks>
-          <para>Gets the registration state of the IMS service.</para>
+          <para>Gets the registration state of the IMS service. Requires android.Manifest.permission.READ_PRIVILEGED_PHONE_STATE.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telephony/ims/RegistrationManager#getRegistrationState(java.util.concurrent.Executor,%20java.util.function.Consumer%3Cjava.lang.Integer%3E)" title="Reference documentation">Java documentation for <code>android.telephony.ims.RegistrationManager.getRegistrationState(java.util.concurrent.Executor, java.util.function.Consumer&lt;java.lang.Integer&gt;)</code>.</a>
@@ -132,11 +132,11 @@
         <Parameter Name="transportTypeCallback" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="executor">The <c>Executor</c> that will be used to call the transportTypeCallback.</param>
-        <param name="transportTypeCallback">The callback that receives the transport type associated with the current IMS registration as a <see cref="T:Java.Lang.Integer" />.</param>
+        <param name="executor">The <c>Executor</c> that will be used to call the transportTypeCallback. This value cannot be null.</param>
+        <param name="transportTypeCallback">The callback that receives the transport type associated with the current IMS registration as a <see cref="T:Java.Lang.Integer" />. This value cannot be null.</param>
         <summary>Gets the Transport Type associated with the current IMS registration.</summary>
         <remarks>
-          <para>Gets the Transport Type associated with the current IMS registration.</para>
+          <para>Gets the Transport Type associated with the current IMS registration. Requires android.Manifest.permission.READ_PRIVILEGED_PHONE_STATE.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telephony/ims/RegistrationManager#getRegistrationTransportType(java.util.concurrent.Executor,%20java.util.function.Consumer%3Cjava.lang.Integer%3E)" title="Reference documentation">Java documentation for <code>android.telephony.ims.RegistrationManager.getRegistrationTransportType(java.util.concurrent.Executor, java.util.function.Consumer&lt;java.lang.Integer&gt;)</code>.</a>
@@ -182,11 +182,12 @@
         <Parameter Name="c" Type="Android.Telephony.Ims.RegistrationManagerRegistrationCallback" />
       </Parameters>
       <Docs>
-        <param name="executor">The Executor that will be used to call the IMS registration state callback. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use Context.getMainExecutor(). Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
-        <param name="c">The callback to register. It receives IMS registration state events on the supplied executor, including the current state when it is registered.</param>
-        <summary>Registers a RegistrationCallback with the system.</summary>
+        <param name="executor">The Executor that will be used to call the IMS registration state callback. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
+        <param name="c">The callback to register. It receives IMS registration state events on the supplied executor. When the callback is registered, it is called with the current registration state. This value cannot be null.</param>
+        <summary>Registers a <see cref="T:Android.Telephony.Ims.RegistrationManagerRegistrationCallback" /> with the system.</summary>
+        <exception cref="T:Android.Telephony.Ims.ImsException">The subscription associated with this callback is valid, but the IMS service associated with the subscription is unavailable. See <see cref="P:Android.Telephony.Ims.ImsException.Code" /> for a more detailed reason.</exception>
         <remarks>
-          <para>Registers a RegistrationCallback with the system. Requires android.Manifest.permission.READ_PRIVILEGED_PHONE_STATE</para>
+          <para>Registers a <see cref="T:Android.Telephony.Ims.RegistrationManagerRegistrationCallback" /> with the system. Requires android.Manifest.permission.READ_PRIVILEGED_PHONE_STATE.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/telephony/ims/RegistrationManager#registerImsRegistrationCallback(java.util.concurrent.Executor,%20android.telephony.ims.RegistrationManager.RegistrationCallback)" title="Reference documentation">Android reference for <code>android.telephony.ims.RegistrationManager.registerImsRegistrationCallback</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -223,12 +224,13 @@
         <Parameter Name="c" Type="Android.Telephony.Ims.RegistrationManagerRegistrationCallback" />
       </Parameters>
       <Docs>
-        <param name="c">The <c>RegistrationCallback</c> to be removed.</param>
-        <summary>Removes an existing <c>RegistrationCallback</c>.</summary>
+        <param name="c">The <see cref="T:Android.Telephony.Ims.RegistrationManagerRegistrationCallback" /> to be removed. This value cannot be null.</param>
+        <summary>Removes an existing <see cref="T:Android.Telephony.Ims.RegistrationManagerRegistrationCallback" />.</summary>
         <remarks>
+          <para>When the subscription associated with this callback is removed, the callback is automatically removed. If this method is called for an inactive subscription, it has no effect. Requires android.Manifest.permission.READ_PRIVILEGED_PHONE_STATE.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/telephony/ims/RegistrationManager#unregisterImsRegistrationCallback(android.telephony.ims.RegistrationCallback)" title="Reference documentation">Java documentation for <code>android.telephony.ims.RegistrationManager.unregisterImsRegistrationCallback(android.telephony.ims.RegistrationCallback)</code>.</a>
+              <a href="https://developer.android.com/reference/android/telephony/ims/RegistrationManager#unregisterImsRegistrationCallback(android.telephony.ims.RegistrationManager.RegistrationCallback)" title="Reference documentation">Java documentation for <code>android.telephony.ims.RegistrationManager.unregisterImsRegistrationCallback(android.telephony.ims.RegistrationManager.RegistrationCallback)</code>.</a>
             </format>
           </para>
           <para>
