@@ -45797,7 +45797,7 @@ static partial class ImporterProgram
             "<summary>Value is either 0 or CONTENTS_FILE_DESCRIPTOR. May be 0 or Parcelable.PARCELABLE_WRITE_RETURN_VALUE. " +
             "See <see cref=\"F:Android.OS.Parcelable.ParcelableWriteReturnValue\" />. " +
             "Needs <c>android.Manifest.permission#ACCESS_FINE_LOCATION</c>. Uses <c>#STATE_ON</c>, <c>Host#STATE_ON STATE_ON</c>, " +
-            "<c>#MODE_FAST</c>, <c>#DUP</c>, <c>#TWIN</c>, <c>#ONLY_OTHER</c>, <c>#FLAG</c>, <c>#LEGACY</c>, <c>#MISSING</c> and <c>Host#STATE_ON on</c>. " +
+            "<c>#MODE_FAST</c>, <c>#DUP</c>, <c>#TWIN</c>, <c>#ONLY_OTHER</c>, <c>#FLAG</c>, <c>#LEGACY</c>, <c>#DOUBLE</c>, <c>#MISSING</c> and <c>Host#STATE_ON on</c>. " +
             "<a href=\"https://example.com\">CONTENTS_FILE_DESCRIPTOR</a> <format type=\"text/html\">PARCELABLE_WRITE_RETURN_VALUE</format></summary>";
         var files = new Dictionary<string, string>
         {
@@ -45813,7 +45813,9 @@ static partial class ImporterProgram
             [Path.Combine("Fixture.Jcc", "Mode.xml")] = Type("Fixture.Jcc.Mode", "",
                 Member("F:Fixture.Jcc.Mode.Fast", "Field", Attribute("[Android.Runtime.IntDefinition(null, JniField=\"fixture/jcc/Host.MODE_FAST\")]"))),
             [Path.Combine("Fixture.Jcc", "Flags.xml")] = Type("Fixture.Jcc.Flags", "",
-                Member("F:Fixture.Jcc.Flags.On", "Field", Attribute("[Android.Runtime.IntDefinition(null, JniField=\"fixture/jcc/Host.FLAG\")]"))),
+                Member("F:Fixture.Jcc.Flags.On", "Field", Attribute("[Android.Runtime.IntDefinition(null, JniField=\"fixture/jcc/Host.FLAG\")]")),
+                Member("F:Fixture.Jcc.Flags.DoubleA", "Field", Attribute("[Android.Runtime.IntDefinition(null, JniField=\"fixture/jcc/Host.DOUBLE\")]")),
+                Member("F:Fixture.Jcc.Flags.DoubleB", "Field", Attribute("[Android.Runtime.IntDefinition(null, JniField=\"fixture/jcc/Host.DOUBLE\")]"))),
             [Path.Combine("Fixture.Jcc", "Other.xml")] = Type("Fixture.Jcc.Other", "fixture/jcc/Other",
                 Field("F:Fixture.Jcc.Other.Dup", "DUP"), Field("F:Fixture.Jcc.Other.OnlyOther", "ONLY_OTHER")),
             [Path.Combine("Fixture.Jcc", "Host.xml")] = Type("Fixture.Jcc.Host", "fixture/jcc/Host",
@@ -45824,6 +45826,7 @@ static partial class ImporterProgram
                 Field("F:Fixture.Jcc.Host.TwinCopy", "TWIN"),
                 Field("F:Fixture.Jcc.Host.Flag", "FLAG", Attribute(ReplacedBy("Fixture.Jcc.Flags"))),
                 Field("F:Fixture.Jcc.Host.Legacy", "LEGACY", Attribute(ReplacedBy("Fixture.Jcc.Flags"))),
+                Field("F:Fixture.Jcc.Host.Double", "DOUBLE", Attribute(ReplacedBy("Fixture.Jcc.Flags"))),
                 Member("M:Fixture.Jcc.Host.Describe", "Method", "", "", Summary),
                 Member("M:Fixture.Jcc.Host.OnKey(Android.Views.KeyEvent)", "Method", "", KeyEvent,
                     "<remarks>Check event.getKeyCode() and <c>event.getRepeatCount()</c>.</remarks>"),
@@ -45842,7 +45845,6 @@ static partial class ImporterProgram
             .Replace("<c>#MODE_FAST</c>", See("F:Fixture.Jcc.Mode.Fast"))
             .Replace("<c>#DUP</c>", See("F:Fixture.Jcc.Host.Dup"))
             .Replace("<c>#FLAG</c>", See("F:Fixture.Jcc.Flags.On"))
-            .Replace("<c>#LEGACY</c>", See("F:Fixture.Jcc.Host.Legacy"))
             .Replace("Check event.getKeyCode() and <c>event.getRepeatCount()</c>.",
                 $"Check {See("P:Android.Views.KeyEvent.KeyCode")} and {See("P:Android.Views.KeyEvent.RepeatCount")}.");
 
@@ -45888,7 +45890,8 @@ static partial class ImporterProgram
                 ("would_apply", "parcelable_constant", 2),
                 ("would_apply", "obsolete_cref", 1),
                 ("would_apply", "manifest_permission", 1),
-                ("would_apply", "hash_constant", 5),
+                ("would_apply", "hash_constant", 4),
+                ("skipped", "replacement_not_unique", 2),
                 ("would_apply", "type_constant", 1),
                 ("would_apply", "key_event_property", 2),
                 ("skipped", "unproven_receiver", 1),
@@ -45954,11 +45957,15 @@ static partial class ImporterProgram
         var liveEnums = live.Where(candidate => candidate.Enum).ToList();
         if (liveFields.Count == 1)
         {
-            // Link to the enum member that the field's obsolete message names, when exactly one is bound to this Java field.
-            var replacement = liveFields[0].ReplacementEnum is { } enumType
-                ? liveEnums.Where(candidate => candidate.DocId.StartsWith("F:" + enumType + ".", StringComparison.Ordinal)).ToList()
-                : [];
-            return (replacement.Count == 1 ? replacement[0] : liveFields[0], "", "");
+            // A field whose obsolete message names a replacement enum links only to the one member of that enum bound to
+            // this Java field. If that member is missing or not unique, report it; do not link to the obsolete field.
+            if (liveFields[0].ReplacementEnum is not { } enumType)
+                return (liveFields[0], "", "");
+            var replacement = liveEnums.Where(candidate => candidate.DocId.StartsWith("F:" + enumType + ".", StringComparison.Ordinal)).ToList();
+            return replacement.Count == 1
+                ? (replacement[0], "", "")
+                : (null, "replacement_not_unique",
+                    $"{liveFields[0].DocId} names {enumType} as its replacement, but {replacement.Count} members of {enumType} are bound to {fields[0]}.");
         }
         if (liveFields.Count == 0 && liveEnums.Count == 1)
             return (liveEnums[0], "", "");
