@@ -40483,10 +40483,25 @@ static partial class ImporterProgram
         @"(?<=[^\s*/>])(?<star>\s+\*)(?=\s*</(?:summary|remarks|param|returns|value|para|exception|typeparam)>)",
         RegexOptions.CultureInvariant);
     static readonly Regex TruncatedSummaryEndRegex = new(
-        @"(?<![A-Za-z.])(?:e\.g|i\.e|e|i|a\.k\.a|vs|etc|cf|viz)\.$", RegexOptions.CultureInvariant);
+        @"(?<![A-Za-z.])(?:e\.g|i\.e|e|E|i|a\.k\.a|vs|etc|cf|viz)\.$", RegexOptions.CultureInvariant);
+    // The inline markup that the first remarks paragraph walk treats as opaque text.
+    static readonly Regex InlineSummaryMarkupRegex = new(
+        @"\G(?:<c>[^<]*</c>|<(?:see|paramref|typeparamref)\s[^<>]*/>)", RegexOptions.CultureInvariant);
+
+    static bool OnlyInlineSummaryMarkup(string content)
+    {
+        for (var position = content.IndexOf('<'); position >= 0; position = content.IndexOf('<', position))
+        {
+            var match = InlineSummaryMarkupRegex.Match(content, position);
+            if (!match.Success)
+                return false;
+            position += match.Length;
+        }
+        return true;
+    }
     static readonly HashSet<string> NonTerminalAbbreviations = new(StringComparer.Ordinal)
     {
-        "e.g.", "i.e.", "e.", "i.", "a.k.a.", "vs.", "cf.", "viz.", "approx.", "incl.", "resp.",
+        "e.g.", "i.e.", "e.", "E.", "i.", "a.k.a.", "vs.", "cf.", "viz.", "approx.", "incl.", "resp.",
     };
     static readonly HashSet<string> IntegerTypes = new(StringComparer.Ordinal)
     {
@@ -41392,9 +41407,10 @@ static partial class ImporterProgram
             if (abbreviation)
                 skip(id, "summary", TruncatedSummariesPattern, reason, detail);
         }
-        if (summary.HasElements || content.Contains('<', StringComparison.Ordinal))
+        // Summaries with inline markup are restored only when they end at an abbreviation such as "e." or "E.".
+        if (content.Contains('<', StringComparison.Ordinal) && (!abbreviation || !OnlyInlineSummaryMarkup(content)))
         {
-            Report("summary_has_markup", "Only plain-text summaries are restored.");
+            Report("summary_has_markup", "Only summaries with plain text, or abbreviation-truncated summaries with <c>, <see/> and <paramref/>, are restored.");
             return;
         }
         var remarks = docs.Elements("remarks").ToList();
@@ -41564,10 +41580,11 @@ static partial class ImporterProgram
             Report("summary_complete", "No longer sentence was found.");
             return;
         }
-        if (!BracketsBalanced(restored) || restored.EndsWith(':'))
+        if (!BracketsBalanced(restored) || restored.EndsWith(':') ||
+            NonTerminalAbbreviations.Contains(TokenBefore(restored.Length - 1)))
         {
             Report("incomplete_sentence",
-                "The first remarks sentence has unbalanced brackets or ends with a colon, so the remarks text is incomplete.");
+                "The first remarks sentence has unbalanced brackets, or ends with a colon or an abbreviation, so the remarks text is incomplete.");
             return;
         }
         if (restored[rawSummary.Length..].Contains("&lt;", StringComparison.Ordinal))
@@ -43222,6 +43239,22 @@ static partial class ImporterProgram
                       <para>Uses an address ID (e.g. ike</para>
                     </remarks>
             """)}}
+            {{Member("Start", "public void Start ();",
+                "M:Fixture.RepairDocs.Sample.Start",
+                "[Android.Runtime.Register(\"start\", \"()V\", \"\")]", "System.Void", "", """
+                    <summary>Starts a <c>Sample</c> client (e.</summary>
+                    <remarks>
+                      <para>Starts a <c>Sample</c> client (e.g. <see cref="T:Fixture.RepairDocs.Sample" />). Other text.</para>
+                    </remarks>
+            """)}}
+            {{Member("Stop", "public void Stop ();",
+                "M:Fixture.RepairDocs.Sample.Stop",
+                "[Android.Runtime.Register(\"stop\", \"()V\", \"\")]", "System.Void", "", """
+                    <summary>Stops the <c>Sample</c> android.</summary>
+                    <remarks>
+                      <para>Stops the <c>Sample</c> android.media APIs.</para>
+                    </remarks>
+            """)}}
             {{Member("SetPair", "public void SetPair (Fixture.RepairDocs.SampleMode first, Fixture.RepairDocs.SampleMode second);",
                 "M:Fixture.RepairDocs.Sample.SetPair(Fixture.RepairDocs.SampleMode,Fixture.RepairDocs.SampleMode)",
                 "[Android.Runtime.Register(\"setPair\", \"(II)V\", \"\")]", "System.Void",
@@ -43250,6 +43283,8 @@ static partial class ImporterProgram
                 "<summary>Resets the mode to its default (e.g. no mode) values.</summary>")
             .Replace("cref=\"T:Fixture.RepairDocs.Sample+Inner\"", "cref=\"T:Fixture.RepairDocs.Sample.Inner\"")
             .Replace("<summary>Uses GSMA TS.</summary>", "<summary>Uses GSMA TS.43 standard.</summary>")
+            .Replace("<summary>Starts a <c>Sample</c> client (e.</summary>",
+                "<summary>Starts a <c>Sample</c> client (e.g. <see cref=\"T:Fixture.RepairDocs.Sample\" />).</summary>")
             .Replace("<summary>Gets the mode. *</summary>", "<summary>Gets the mode.</summary>")
             .Replace("following: Sample.MODE_A</value>",
                 "following: <see cref=\"F:Fixture.RepairDocs.SampleMode.ModeA\" /></value>")
@@ -43310,7 +43345,7 @@ static partial class ImporterProgram
                 File.WriteAllText(path, input, new UTF8Encoding(bom));
                 var bytes = File.ReadAllBytes(path);
                 var preview = Run().Report;
-                Assert(preview.GetProperty("wouldApplyCount").GetInt32() == 12 &&
+                Assert(preview.GetProperty("wouldApplyCount").GetInt32() == 13 &&
                     preview.GetProperty("errorCount").GetInt32() == 0 &&
                     File.ReadAllBytes(path).SequenceEqual(bytes),
                     "repair dry run finds every exact repair and is read-only");
@@ -43321,7 +43356,7 @@ static partial class ImporterProgram
                     ("skipped", "enum-value-lists:integer_type_preserved", 1),
                     ("skipped", "enum-value-lists:unmapped_constant", 1),
                     ("skipped", "enum-value-lists:ambiguous_constant", 1),
-                    ("would_apply", "truncated-summaries:first_remarks_sentence", 3),
+                    ("would_apply", "truncated-summaries:first_remarks_sentence", 4),
                     ("skipped", "truncated-summaries:incomplete_sentence", 2),
                     ("skipped", "truncated-summaries:ambiguous_sentence_end", 1),
                     ("skipped", "truncated-summaries:summary_complete", 1),
@@ -43343,12 +43378,12 @@ static partial class ImporterProgram
                     Count(bounded, "skipped", "truncated-summaries:max_changes_reached") +
                     Count(bounded, "skipped", "duplicate-reference-links:max_changes_reached") +
                     Count(bounded, "skipped", "nested-type-crefs:max_changes_reached") +
-                    Count(bounded, "skipped", "javadoc-stars:max_changes_reached") == 11,
+                    Count(bounded, "skipped", "javadoc-stars:max_changes_reached") == 12,
                     "repair apply honors --max-changes");
                 var rest = Run("--apply").Report;
                 var resultBytes = File.ReadAllBytes(path);
                 var resultText = File.ReadAllText(path);
-                Assert(rest.GetProperty("appliedCount").GetInt32() == 11 &&
+                Assert(rest.GetProperty("appliedCount").GetInt32() == 12 &&
                     resultBytes.AsSpan().StartsWith(Encoding.UTF8.Preamble) == bom &&
                     resultText == expected.ReplaceLineEndings(newline),
                     "repair apply writes only the exact expected spans and keeps encoding and newlines");
@@ -43375,7 +43410,7 @@ static partial class ImporterProgram
             var protect = Path.Combine(directory, "protect.txt");
             File.WriteAllText(protect, $"{Relative(repositoryRoot, path)}:{line}-{line}\n");
             var guarded = Run("--protect-lines", protect).Report;
-            Assert(guarded.GetProperty("wouldApplyCount").GetInt32() == 11 &&
+            Assert(guarded.GetProperty("wouldApplyCount").GetInt32() == 12 &&
                 Count(guarded, "skipped", "enum-value-lists:protected_span") == 1,
                 "repair --protect-lines skips protected spans");
             Assert(Run("--pattern", "unknown").Code == 2, "repair rejects unknown patterns");
