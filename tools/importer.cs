@@ -679,6 +679,7 @@ static partial class ImporterProgram
                 return RunDocumentationRepairs(repositoryRoot, options);
             TestDocumentationRepairs(repositoryRoot);
             TestJavaMemberCrefs(repositoryRoot);
+            TestLinkAdaptationRepairs(repositoryRoot);
             Console.WriteLine("Documentation repair self-tests passed.");
             return 0;
         }
@@ -24398,6 +24399,7 @@ static partial class ImporterProgram
         TestSslDNameConstructor(repositoryRoot, fixtureRoot);
         TestDocumentationRepairs(repositoryRoot);
         TestJavaMemberCrefs(repositoryRoot);
+        TestLinkAdaptationRepairs(repositoryRoot);
         var docsRoot = Path.Combine(repositoryRoot, "docs", "xml");
         var healthConnectDocs = Path.Combine(docsRoot, "Android.Health.Connect.DataTypes");
         Assert(
@@ -40440,6 +40442,8 @@ static partial class ImporterProgram
         ConstructorCrefsPattern,
         JavaMemberCrefsPattern,
         ManagedAttributionPattern,
+        AltmemberDocIdsPattern,
+        OrphanEventParamsPattern,
     ];
     // These patterns compare each file with a pre-AI copy of docs/xml (commit 86f7744a1).
     static readonly string[] BaselineRepairPatterns =
@@ -41067,6 +41071,11 @@ static partial class ImporterProgram
                     FindEscapedHtmlBlockRepairs(text, lineStarts, id, channel, target, span, edits, Skip);
                 if (patterns.Contains(ConstructorCrefsPattern))
                     FindConstructorCrefRepairs(text, id, target, span, index, edits, Skip);
+                if (patterns.Contains(AltmemberDocIdsPattern) && channel.Name == "altmember")
+                    FindAltmemberDocIdRepairs(id, target, span, text, index, edits, Skip);
+                if (patterns.Contains(OrphanEventParamsPattern) && channel.Name == "param" &&
+                    (string?)channel.Attribute("name") == "event")
+                    FindOrphanEventParamRepairs(text, owner, docs, id, target, span, edits, Skip);
                 if (patterns.Contains(JavaMemberCrefsPattern))
                     FindJavaMemberCrefRepairs(file.Root, owner, id, channel, target, span, content, index, edits, Skip);
                 if (patterns.Contains(ManagedAttributionPattern))
@@ -41812,11 +41821,15 @@ static partial class ImporterProgram
             channel.Name.LocalName + ":" + (string?)channel.Attribute("name");
         // restore-altmember may only append altmember channels to a Docs block that has none.
         var restoring = edits.Any(edit => edit.Pattern == RestoreAltmemberPattern);
+        var removingEvent = edits.Any(edit => edit.Pattern == OrphanEventParamsPattern);
         bool SameChannels(XElement before, XElement after)
         {
             var first = before.Elements().Select(ChannelKey).ToList();
             var second = after.Elements().Select(ChannelKey).ToList();
             if (first.SequenceEqual(second))
+                return true;
+            // orphan-event-params may only remove <param name="event"> channels.
+            if (removingEvent && first.Where(key => key != "param:event").SequenceEqual(second))
                 return true;
             return restoring && !first.Contains("altmember:") && second.Count > first.Count &&
                 second.Take(first.Count).SequenceEqual(first) &&
@@ -44212,7 +44225,8 @@ static partial class ImporterProgram
 {
     const string JavaMemberCrefsPattern = "java-member-crefs";
     // Patterns that run only when --pattern names them.
-    static readonly string[] OptInRepairPatterns = [JavaMemberCrefsPattern];
+    static readonly string[] OptInRepairPatterns =
+        [JavaMemberCrefsPattern, AltmemberDocIdsPattern, OrphanEventParamsPattern];
     static readonly HashSet<string> JavaMemberCrefChannels = new(StringComparer.Ordinal)
     {
         "summary", "remarks", "param", "returns", "value", "exception",
@@ -45352,5 +45366,392 @@ static partial class ImporterProgram
             RepairIndexOverride = null;
             Directory.Delete(directory, true);
         }
+    }
+}
+// Opt-in repairs for link and .NET-adaptation errors that an earlier conversion wrote in many files.
+static partial class ImporterProgram
+{
+    const string OrphanEventParamsPattern = "orphan-event-params";
+    const string AltmemberDocIdsPattern = "altmember-docids";
+
+    // Managed member facts that only the link-adaptation patterns read.
+    sealed record ManagedMember(string DocId, bool Obsolete, string? JniParameters);
+
+    sealed class ManagedMemberIndex
+    {
+        public Dictionary<string, ManagedMember> Members { get; } = new(StringComparer.Ordinal);
+        // "M:Type.Name" -> every method overload DocId with that name.
+        public Dictionary<string, List<string>> Overloads { get; } = new(StringComparer.Ordinal);
+
+        public static ManagedMemberIndex Load(string docsRoot)
+        {
+            var index = new ManagedMemberIndex();
+            var comparer = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            var root = Path.GetFullPath(docsRoot);
+            foreach (var path in Directory.EnumerateFiles(root, "*.xml", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+            {
+                if (IsNonApiDocumentationFile(Path.GetFullPath(path), root, comparer))
+                    continue;
+                XElement type;
+                try
+                {
+                    type = XElement.Load(path);
+                }
+                catch (XmlException)
+                {
+                    continue;
+                }
+                if (type.Name != "Type")
+                    continue;
+                var typeObsolete = CSharpAttributes(type).Any(IsObsoleteAttribute);
+                foreach (var member in type.Element("Members")?.Elements("Member") ?? [])
+                {
+                    var docId = SignatureValue(member, "MemberSignature", "DocId");
+                    if (docId is null)
+                        continue;
+                    var attributes = CSharpAttributes(member).ToList();
+                    string? jni = null;
+                    foreach (var attribute in attributes)
+                    {
+                        var register = MemberRegisterRegex.Match(attribute);
+                        if (register.Success && register.Groups["signature"].Success &&
+                            register.Groups["signature"].Value.IndexOf(')') is var close and > 0)
+                        {
+                            jni = register.Groups["signature"].Value[..(close + 1)];
+                            break;
+                        }
+                    }
+                    index.Members[docId] = new ManagedMember(docId, typeObsolete || attributes.Any(IsObsoleteAttribute), jni);
+                    if (docId.StartsWith("M:", StringComparison.Ordinal))
+                    {
+                        var key = docId.IndexOf('(') is var open and > 0 ? docId[..open] : docId;
+                        (System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(index.Overloads, key, out _) ??= []).Add(docId);
+                    }
+                }
+            }
+            return index;
+        }
+
+        // Only error-level [Obsolete(..., true)] members break a link; deprecated members mirror the Android @see links.
+        static bool IsObsoleteAttribute(string attribute) =>
+            attribute.StartsWith("[System.Obsolete", StringComparison.Ordinal) &&
+            attribute.EndsWith(", true)]", StringComparison.Ordinal);
+    }
+
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<DocumentationRepairIndex, ManagedMemberIndex> ManagedMemberIndexes = new();
+
+    static ManagedMemberIndex ManagedMembers(DocumentationRepairIndex index) =>
+        ManagedMemberIndexes.GetValue(index, value => ManagedMemberIndex.Load(value.Root));
+
+    // Splits a DocId parameter list at top-level commas.
+    static List<string> DocIdParameters(string list)
+    {
+        var parameters = new List<string>();
+        if (list.Length == 0)
+            return parameters;
+        var depth = 0;
+        var start = 0;
+        for (var i = 0; i < list.Length; i++)
+        {
+            if (list[i] is '{' or '[' or '<' or '(')
+                depth++;
+            else if (list[i] is '}' or ']' or '>' or ')')
+                depth--;
+            else if (list[i] == ',' && depth == 0)
+            {
+                parameters.Add(list[start..i]);
+                start = i + 1;
+            }
+        }
+        parameters.Add(list[start..]);
+        return parameters;
+    }
+
+    // Counts the parameters of a JNI method descriptor such as "(ILjava/lang/String;[J)".
+    static int JniParameterCount(string descriptor)
+    {
+        var count = 0;
+        for (var i = 1; i < descriptor.Length && descriptor[i] != ')'; i++)
+        {
+            while (descriptor[i] == '[')
+                i++;
+            if (descriptor[i] == 'L')
+                i = descriptor.IndexOf(';', i);
+            count++;
+        }
+        return count;
+    }
+
+    static readonly Regex AltmemberCrefRegex = new(
+        "\\bcref\\s*=\\s*\"(?<value>[^\"]*)\"", RegexOptions.CultureInvariant);
+
+    static void FindAltmemberDocIdRepairs(
+        string id,
+        string target,
+        RawElementSpan span,
+        string text,
+        DocumentationRepairIndex index,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        var whole = text[span.Start..span.End];
+        var match = AltmemberCrefRegex.Match(whole);
+        if (!match.Success)
+            return;
+        var value = DecodeXmlAttribute(match.Groups["value"].Value);
+        if (index.DocIds.Contains(value))
+            return;
+        var open = value.IndexOf('(');
+        if (!value.StartsWith("M:", StringComparison.Ordinal) || open < 0 || !value.EndsWith(')'))
+        {
+            skip(id, target, AltmemberDocIdsPattern, "unsupported_cref",
+                $"{value} is not a method DocId with a parameter list.");
+            return;
+        }
+        var managed = ManagedMembers(index);
+        var compact = value.Replace(", ", ",", StringComparison.Ordinal);
+        string? replacement = null;
+        var reason = "";
+        if (index.DocIds.Contains(compact))
+        {
+            replacement = compact;
+            reason = "comma_spaces";
+        }
+        else
+        {
+            var types = DocIdParameters(compact[(open + 1)..^1]);
+            var overloads = managed.Overloads.GetValueOrDefault(compact[..open]) ?? [];
+            var sameArity = overloads.Where(overload => overload.IndexOf('(') is var o and > 0 &&
+                DocIdParameters(overload[(o + 1)..^1]).Count == types.Count).ToList();
+            // The old conversion wrote truncated nested types (".ICallback") and repeated the previous type
+            // for later parameters ("Handler, Handler"); every other type must be equal.
+            bool Compatible(string overload)
+            {
+                var candidateTypes = DocIdParameters(overload[(overload.IndexOf('(') + 1)..^1]);
+                for (var i = 0; i < types.Count; i++)
+                {
+                    var type = types[i];
+                    if (type == candidateTypes[i] ||
+                        type.StartsWith('.') && candidateTypes[i].EndsWith(type, StringComparison.Ordinal) ||
+                        i > 0 && type == types[i - 1])
+                        continue;
+                    return false;
+                }
+                return true;
+            }
+            var compatible = sameArity.Where(Compatible).ToList();
+            if (compatible.Count != 1)
+            {
+                skip(id, target, AltmemberDocIdsPattern,
+                    sameArity.Count == 0 ? "no_overload" : compatible.Count == 0 ? "parameter_mismatch" : "ambiguous_overload",
+                    $"{value}: {compatible.Count} of {sameArity.Count} overloads of {compact[..open]} with {types.Count} parameters match the written types.");
+                return;
+            }
+            var candidate = compatible[0];
+            if (managed.Members.GetValueOrDefault(candidate)?.JniParameters is not { } jni ||
+                JniParameterCount(jni) != types.Count)
+            {
+                skip(id, target, AltmemberDocIdsPattern, "jni_signature_mismatch",
+                    $"{value}: {candidate} has no Register signature with {types.Count} parameters.");
+                return;
+            }
+            replacement = candidate;
+            reason = "unique_overload";
+        }
+        if (managed.Members.GetValueOrDefault(replacement) is not { Obsolete: false })
+        {
+            skip(id, target, AltmemberDocIdsPattern, "obsolete_target",
+                $"{value}: the target {replacement} is error-obsolete or has no member entry.");
+            return;
+        }
+        var group = match.Groups["value"];
+        edits.Add(new DocumentationRepairEdit(
+            span.Start + group.Index, span.Start + group.Index + group.Length,
+            SecurityElementEscape(replacement).Replace("\"", "&quot;", StringComparison.Ordinal),
+            AltmemberDocIdsPattern, id, target, reason, $"{value} -> {replacement}", [replacement]));
+    }
+
+    static void TestLinkAdaptationRepairs(string repositoryRoot)
+    {
+        static string Member(string name, string docId, string attributes, string parameters, string docs) => $$"""
+                <Member MemberName="{{name}}">
+                  <MemberSignature Language="DocId" Value="{{docId}}" />
+                  <MemberType>Method</MemberType>
+                  <Attributes>
+            {{attributes}}
+                  </Attributes>
+                  <Parameters>
+            {{parameters}}
+                  </Parameters>
+                  <Docs>
+            {{docs}}
+                  </Docs>
+                </Member>
+            """;
+        static string Attribute(string value) =>
+            $"        <Attribute><AttributeName Language=\"C#\">{value}</AttributeName></Attribute>";
+        static string Register(string name, string signature) =>
+            Attribute($"[Android.Runtime.Register(\"{name}\", \"{signature}\", \"\")]");
+        static string Parameter(string name, string type) => $"        <Parameter Name=\"{name}\" Type=\"{type}\" />";
+        const string M = "M:Fixture.LinkAdapt.Manager.";
+        const string Listener = "Fixture.LinkAdapt.Manager.IListener";
+        static string Alt(string cref) => $"        <altmember cref=\"{cref}\" />";
+        const string Event = "        <param name=\"event\">The key event.</param>\n";
+        var members = string.Join("\n",
+            Member("Add", $"{M}Add({Listener},Android.OS.Handler,System.Boolean)",
+                Register("add", "(Lfixture/la/Manager$Listener;Landroid/os/Handler;Z)V"), "", "        <summary>Fixture.</summary>"),
+            Member("Put", $"{M}Put(System.String,System.Int32)", Register("put", "(Ljava/lang/String;I)V"), "", "        <summary>Fixture.</summary>"),
+            Member("Put", $"{M}Put(System.String,System.Int64)", Register("put", "(Ljava/lang/String;J)V"), "", "        <summary>Fixture.</summary>"),
+            Member("Old", $"{M}Old(System.Int32,System.Boolean)",
+                Register("old", "(IZ)V") + "\n" + Attribute("[System.Obsolete(\"deprecated\")]"), "", "        <summary>Fixture.</summary>"),
+            Member("Removed", $"{M}Removed(System.Int32,System.Boolean)",
+                Register("removed", "(IZ)V") + "\n" + Attribute("[System.Obsolete(\"Use Old.\", true)]"), "", "        <summary>Fixture.</summary>"),
+            Member("Plain", $"{M}Plain(System.String,System.Int32)", "", "", "        <summary>Fixture.</summary>"),
+            Member("Host", $"{M}Host", Register("host", "()V"), "", string.Join("\n",
+                "        <summary>Fixture.</summary>",
+                Alt($"{M}Put(System.String, System.Int32)"),
+                Alt($"{M}Add({Listener}, Android.OS.Handler, Android.OS.Handler)"),
+                Alt($"{M}Add(.IListener, Android.OS.Handler, Android.OS.Handler)"),
+                Alt($"{M}Old(System.Int32, System.Int32)"),
+                Alt($"{M}Put(System.String, System.String)"),
+                Alt($"{M}Removed(System.Int32, System.Int32)"),
+                Alt($"{M}Plain(System.String, System.String)"),
+                Alt("T:Fixture.LinkAdapt._Color"))),
+            Member("OnKey", $"{M}OnKey(Android.Views.KeyEvent)", Register("onKey", "(Landroid/view/KeyEvent;)Z"),
+                Parameter("e", "Android.Views.KeyEvent"),
+                Event + "        <param name=\"e\">To be added.</param>\n        <summary>Fixture.</summary>"),
+            Member("OnKeyUp", $"{M}OnKeyUp(Android.Views.KeyEvent)", Register("onKeyUp", "(Landroid/view/KeyEvent;)Z"),
+                Parameter("e", "Android.Views.KeyEvent"),
+                Event + "        <param name=\"e\">The key event.</param>\n        <summary>Fixture.</summary>"),
+            Member("OnKeyDown", $"{M}OnKeyDown(Android.Views.KeyEvent)", Register("onKeyDown", "(Landroid/view/KeyEvent;)Z"),
+                Parameter("event", "Android.Views.KeyEvent"),
+                Event + "        <summary>Fixture.</summary>"));
+        var manager = $$"""
+            <Type Name="Manager" FullName="Fixture.LinkAdapt.Manager">
+              <TypeSignature Language="DocId" Value="T:Fixture.LinkAdapt.Manager" />
+              <Docs>
+                <summary>Fixture.</summary>
+              </Docs>
+              <Members>
+            {{members}}
+              </Members>
+            </Type>
+            """;
+        var onKeyUp = manager.IndexOf("MemberName=\"OnKeyUp\"", StringComparison.Ordinal);
+        var expected = manager[..onKeyUp] + manager[onKeyUp..].Remove(manager.IndexOf(Event, onKeyUp, StringComparison.Ordinal) - onKeyUp, Event.Length);
+        expected = expected
+            .Replace(Alt($"{M}Put(System.String, System.Int32)"), Alt($"{M}Put(System.String,System.Int32)"))
+            .Replace(Alt($"{M}Add({Listener}, Android.OS.Handler, Android.OS.Handler)"), Alt($"{M}Add({Listener},Android.OS.Handler,System.Boolean)"))
+            .Replace(Alt($"{M}Add(.IListener, Android.OS.Handler, Android.OS.Handler)"), Alt($"{M}Add({Listener},Android.OS.Handler,System.Boolean)"))
+            .Replace(Alt($"{M}Old(System.Int32, System.Int32)"), Alt($"{M}Old(System.Int32,System.Boolean)"));
+
+        var directory = Path.Combine(repositoryRoot, "docs", "xml", ".link-adaptation-self-test-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var path = Path.Combine(directory, "Manager.xml");
+            File.WriteAllText(path, manager);
+            var reportPath = Path.Combine(directory, "report", "repair.json");
+            RepairIndexOverride = DocumentationRepairIndex.Load(directory);
+            JsonElement Run(params string[] extra)
+            {
+                var output = Console.Out;
+                var errorOutput = Console.Error;
+                using var captured = new StringWriter();
+                try
+                {
+                    Console.SetOut(captured);
+                    Console.SetError(captured);
+                    RunAsync(["--repair-docs", "--path", directory, "--max-changes", "100",
+                        "--report", reportPath, .. extra]).GetAwaiter().GetResult();
+                }
+                finally
+                {
+                    Console.SetOut(output);
+                    Console.SetError(errorOutput);
+                }
+                using var report = JsonDocument.Parse(File.ReadAllText(reportPath));
+                return report.RootElement.Clone();
+            }
+            static int Count(JsonElement report, string status, string reason) =>
+                report.GetProperty("entries").EnumerateArray().Count(entry =>
+                    entry.GetProperty("status").GetString() == status &&
+                    entry.GetProperty("reason").GetString() == reason);
+
+            var defaults = Run();
+            Assert(Count(defaults, "would_apply", AltmemberDocIdsPattern + ":comma_spaces") == 0 &&
+                Count(defaults, "would_apply", OrphanEventParamsPattern + ":orphan_param") == 0,
+                "altmember-docids and orphan-event-params run only when --pattern names them");
+            var preview = Run("--pattern", AltmemberDocIdsPattern, "--pattern", OrphanEventParamsPattern);
+            foreach (var (status, reason, count) in new[]
+            {
+                ("would_apply", AltmemberDocIdsPattern + ":comma_spaces", 1),
+                ("would_apply", AltmemberDocIdsPattern + ":unique_overload", 3),
+                ("skipped", AltmemberDocIdsPattern + ":ambiguous_overload", 1),
+                ("skipped", AltmemberDocIdsPattern + ":obsolete_target", 1),
+                ("skipped", AltmemberDocIdsPattern + ":jni_signature_mismatch", 1),
+                ("skipped", AltmemberDocIdsPattern + ":unsupported_cref", 1),
+                ("would_apply", OrphanEventParamsPattern + ":orphan_param", 1),
+                ("skipped", OrphanEventParamsPattern + ":e_not_documented", 1),
+            })
+            {
+                Assert(Count(preview, status, reason) == count,
+                    $"link adaptation report records {status} {reason} ({Count(preview, status, reason)}; expected {count})");
+            }
+            Assert(preview.GetProperty("errorCount").GetInt32() == 0 && File.ReadAllText(path) == manager,
+                "link adaptation dry run does not write");
+            var applied = Run("--pattern", AltmemberDocIdsPattern, "--pattern", OrphanEventParamsPattern, "--apply");
+            Assert(applied.GetProperty("errorCount").GetInt32() == 0 && File.ReadAllText(path) == expected,
+                "altmember-docids rebuilds only unique DocIds and orphan-event-params removes only the orphan param");
+            Assert(Run("--pattern", AltmemberDocIdsPattern, "--pattern", OrphanEventParamsPattern, "--apply")
+                .GetProperty("appliedCount").GetInt32() == 0, "link adaptation repeat run makes no change");
+        }
+        finally
+        {
+            RepairIndexOverride = null;
+            Directory.Delete(directory, true);
+        }
+    }
+
+    static void FindOrphanEventParamRepairs(
+        string text,
+        XElement owner,
+        XElement docs,
+        string id,
+        string target,
+        RawElementSpan span,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        var names = owner.Element("Parameters")?.Elements("Parameter")
+            .Select(parameter => (string?)parameter.Attribute("Name")).ToList() ?? [];
+        if (names.Contains("event"))
+            return;
+        if (!names.Contains("e"))
+        {
+            skip(id, target, OrphanEventParamsPattern, "no_e_parameter",
+                "The managed signature has no 'e' parameter, so the 'event' text may belong to another parameter.");
+            return;
+        }
+        var documented = docs.Elements("param").Where(param => (string?)param.Attribute("name") == "e").ToList();
+        if (documented.Count != 1 || NormalizeWhitespace(documented[0].Value) is "" or "To be added.")
+        {
+            skip(id, target, OrphanEventParamsPattern, "e_not_documented",
+                "The managed 'e' parameter is not documented, so the 'event' text is the only description.");
+            return;
+        }
+        if (docs.Elements("param").Count(param => (string?)param.Attribute("name") == "event") != 1)
+        {
+            skip(id, target, OrphanEventParamsPattern, "duplicate_event_param", "The Docs block has more than one 'event' param.");
+            return;
+        }
+        if (WholeLines(text, span.Start, span.End) is not { } lines)
+        {
+            skip(id, target, OrphanEventParamsPattern, "layout_unsupported", "The 'event' param shares a line with other content.");
+            return;
+        }
+        edits.Add(new DocumentationRepairEdit(
+            lines.Start, lines.End, "", OrphanEventParamsPattern, id, target, "orphan_param",
+            "Removed a param for the Java name 'event'; the managed parameter 'e' is documented.", []));
     }
 }
