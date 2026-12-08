@@ -40445,6 +40445,7 @@ static partial class ImporterProgram
         AltmemberDocIdsPattern,
         OrphanEventParamsPattern,
         NestedConstructorAnchorsPattern,
+        JavaConstantCrefsPattern,
     ];
     // These patterns compare each file with a pre-AI copy of docs/xml (commit 86f7744a1).
     static readonly string[] BaselineRepairPatterns =
@@ -41083,6 +41084,8 @@ static partial class ImporterProgram
                 if (patterns.Contains(OrphanEventParamsPattern) && channel.Name == "param" &&
                     (string?)channel.Attribute("name") == "event")
                     FindOrphanEventParamRepairs(text, owner, docs, id, target, span, edits, Skip);
+                if (patterns.Contains(JavaConstantCrefsPattern))
+                    FindJavaConstantCrefRepairs(file.Root, owner, id, channel, target, span, text, index, edits, Skip);
                 if (patterns.Contains(JavaMemberCrefsPattern))
                     FindJavaMemberCrefRepairs(file.Root, owner, id, channel, target, span, content, index, edits, Skip);
                 if (patterns.Contains(ManagedAttributionPattern))
@@ -44233,7 +44236,7 @@ static partial class ImporterProgram
     const string JavaMemberCrefsPattern = "java-member-crefs";
     // Patterns that run only when --pattern names them.
     static readonly string[] OptInRepairPatterns =
-        [JavaMemberCrefsPattern, AltmemberDocIdsPattern, OrphanEventParamsPattern, NestedConstructorAnchorsPattern];
+        [JavaMemberCrefsPattern, AltmemberDocIdsPattern, OrphanEventParamsPattern, NestedConstructorAnchorsPattern, JavaConstantCrefsPattern];
     static readonly HashSet<string> JavaMemberCrefChannels = new(StringComparer.Ordinal)
     {
         "summary", "remarks", "param", "returns", "value", "exception",
@@ -45389,6 +45392,8 @@ static partial class ImporterProgram
         public Dictionary<string, ManagedMember> Members { get; } = new(StringComparer.Ordinal);
         // "M:Type.Name" -> every method overload DocId with that name.
         public Dictionary<string, List<string>> Overloads { get; } = new(StringComparer.Ordinal);
+        // Java field name -> bound constants (fields and enum members) with that name; InterfaceConsts copies are not included.
+        public Dictionary<string, List<ConstantCandidate>> Constants { get; } = new(StringComparer.Ordinal);
 
         public static ManagedMemberIndex Load(string docsRoot)
         {
@@ -45410,13 +45415,36 @@ static partial class ImporterProgram
                 }
                 if (type.Name != "Type")
                     continue;
-                var typeObsolete = CSharpAttributes(type).Any(IsObsoleteAttribute);
+                var typeAttributes = CSharpAttributes(type).ToList();
+                var typeObsolete = typeAttributes.Any(IsObsoleteAttribute);
+                var typeDeprecated = typeAttributes.Any(IsAnyObsoleteAttribute);
+                var typeJni = typeAttributes.Select(attribute => TypeRegisterRegex.Match(attribute))
+                    .FirstOrDefault(match => match.Success)?.Groups["jni"].Value;
+                var interfaceConsts = ((string?)type.Attribute("FullName"))?.EndsWith("+InterfaceConsts", StringComparison.Ordinal) == true;
+                var ns = Path.GetFileName(Path.GetDirectoryName(path)) ?? "";
                 foreach (var member in type.Element("Members")?.Elements("Member") ?? [])
                 {
                     var docId = SignatureValue(member, "MemberSignature", "DocId");
                     if (docId is null)
                         continue;
                     var attributes = CSharpAttributes(member).ToList();
+                    if (!interfaceConsts && member.Element("MemberType")?.Value == "Field")
+                    {
+                        var deprecated = typeDeprecated || attributes.Any(IsAnyObsoleteAttribute);
+                        foreach (var attribute in attributes)
+                        {
+                            var (name, jniField, isEnum) = FieldRegisterRegex.Match(attribute) is { Success: true } field && typeJni is not null
+                                ? (field.Groups["name"].Value, typeJni + "." + field.Groups["name"].Value, false)
+                                : JniFieldRegex.Match(attribute) is { Success: true } constant
+                                    ? (constant.Groups["name"].Value, constant.Groups["jni"].Value, true)
+                                    : (null, null, false);
+                            if (name is null || jniField is null)
+                                continue;
+                            (System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(index.Constants, name, out _) ??= [])
+                                .Add(new ConstantCandidate(docId, jniField, isEnum, deprecated, ns));
+                            break;
+                        }
+                    }
                     string? jni = null;
                     foreach (var attribute in attributes)
                     {
@@ -45443,7 +45471,20 @@ static partial class ImporterProgram
         static bool IsObsoleteAttribute(string attribute) =>
             attribute.StartsWith("[System.Obsolete", StringComparison.Ordinal) &&
             attribute.EndsWith(", true)]", StringComparison.Ordinal);
+
+        static bool IsAnyObsoleteAttribute(string attribute) =>
+            attribute.StartsWith("[System.Obsolete", StringComparison.Ordinal);
     }
+
+    // A bound Java constant: JniField is "pkg/Outer$Inner.NAME" for both fields and enum members.
+    sealed record ConstantCandidate(string DocId, string JniField, bool Enum, bool Deprecated, string Namespace);
+
+    static readonly Regex TypeRegisterRegex = new(
+        "^\\[Android\\.Runtime\\.Register\\(\"(?<jni>[^\"]+)\"", RegexOptions.CultureInvariant);
+    static readonly Regex FieldRegisterRegex = new(
+        "^\\[Android\\.Runtime\\.Register\\(\"(?<name>[A-Za-z_][A-Za-z0-9_]*)\"(?:,\\s*\\w+=[^,)]*)*\\)\\]$", RegexOptions.CultureInvariant);
+    static readonly Regex JniFieldRegex = new(
+        "^\\[Android\\.Runtime\\.IntDefinition\\(.*\\bJniField=\"(?<jni>[^\"]+\\.(?<name>[A-Za-z_][A-Za-z0-9_]*))\"", RegexOptions.CultureInvariant);
 
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<DocumentationRepairIndex, ManagedMemberIndex> ManagedMemberIndexes = new();
 
@@ -45719,6 +45760,309 @@ static partial class ImporterProgram
             Directory.Delete(directory, true);
         }
         TestNestedConstructorAnchorRepairs(repositoryRoot);
+        TestJavaConstantCrefRepairs(repositoryRoot);
+    }
+
+    static void TestJavaConstantCrefRepairs(string repositoryRoot)
+    {
+        static string Attribute(string value) =>
+            $"<Attribute><AttributeName Language=\"C#\">{value}</AttributeName></Attribute>";
+        static string Member(string docId, string kind, string attributes, string parameters = "", string docs = "<summary>Fixture.</summary>") =>
+            $"<Member MemberName=\"{docId[(docId.LastIndexOf('.') + 1)..]}\"><MemberSignature Language=\"DocId\" Value=\"{docId}\" />" +
+            $"<MemberType>{kind}</MemberType><Attributes>{attributes}</Attributes><Parameters>{parameters}</Parameters><Docs>{docs}</Docs></Member>";
+        static string Type(string fullName, string register, params string[] members) =>
+            $"<Type Name=\"{fullName[(fullName.LastIndexOf('.') + 1)..]}\" FullName=\"{fullName}\">" +
+            $"<TypeSignature Language=\"DocId\" Value=\"T:{fullName.Replace('+', '.')}\" />" +
+            $"<Attributes>{(register.Length > 0 ? Attribute($"[Android.Runtime.Register(\"{register}\", DoNotGenerateAcw=true)]") : "")}</Attributes>" +
+            $"<Docs><summary>Fixture.</summary></Docs><Members>{string.Concat(members)}</Members></Type>";
+        static string Field(string docId, string name, string extra = "") =>
+            Member(docId, "Field", Attribute($"[Android.Runtime.Register(\"{name}\", ApiSince=21)]") + extra);
+        const string KeyEvent = "<Parameter Name=\"e\" Type=\"Android.Views.KeyEvent\" />";
+        const string Summary =
+            "<summary>Value is either 0 or CONTENTS_FILE_DESCRIPTOR. May be 0 or Parcelable.PARCELABLE_WRITE_RETURN_VALUE. " +
+            "See <see cref=\"F:Android.OS.Parcelable.ParcelableWriteReturnValue\" />. " +
+            "Needs <c>android.Manifest.permission#ACCESS_FINE_LOCATION</c>. Uses <c>#STATE_ON</c>, <c>Host#STATE_ON STATE_ON</c>, " +
+            "<c>#MODE_FAST</c>, <c>#DUP</c>, <c>#MISSING</c> and <c>Host#STATE_ON on</c>. " +
+            "<a href=\"https://example.com\">CONTENTS_FILE_DESCRIPTOR</a> <format type=\"text/html\">PARCELABLE_WRITE_RETURN_VALUE</format></summary>";
+        var files = new Dictionary<string, string>
+        {
+            [Path.Combine("Android.OS", "IParcelable.xml")] = Type("Android.OS.IParcelable", "android/os/Parcelable",
+                Field("F:Android.OS.IParcelable.ContentsFileDescriptor", "CONTENTS_FILE_DESCRIPTOR")),
+            [Path.Combine("Android.OS", "ParcelableWriteFlags.xml")] = Type("Android.OS.ParcelableWriteFlags", "",
+                Member("F:Android.OS.ParcelableWriteFlags.ReturnValue", "Field",
+                    Attribute("[Android.Runtime.IntDefinition(null, JniField=\"android/os/Parcelable.PARCELABLE_WRITE_RETURN_VALUE\")]"))),
+            [Path.Combine("Android.Views", "KeyEvent.xml")] = Type("Android.Views.KeyEvent", "android/view/KeyEvent",
+                Member("P:Android.Views.KeyEvent.KeyCode", "Property", ""), Member("P:Android.Views.KeyEvent.RepeatCount", "Property", "")),
+            [Path.Combine("Android", "Manifest+Permission.xml")] = Type("Android.Manifest+Permission", "android/Manifest$permission",
+                Field("F:Android.Manifest.Permission.AccessFineLocation", "ACCESS_FINE_LOCATION")),
+            [Path.Combine("Fixture.Jcc", "Mode.xml")] = Type("Fixture.Jcc.Mode", "",
+                Member("F:Fixture.Jcc.Mode.Fast", "Field", Attribute("[Android.Runtime.IntDefinition(null, JniField=\"fixture/jcc/Host.MODE_FAST\")]"))),
+            [Path.Combine("Fixture.Jcc", "Other.xml")] = Type("Fixture.Jcc.Other", "fixture/jcc/Other", Field("F:Fixture.Jcc.Other.Dup", "DUP")),
+            [Path.Combine("Fixture.Jcc", "Host.xml")] = Type("Fixture.Jcc.Host", "fixture/jcc/Host",
+                Field("F:Fixture.Jcc.Host.StateOn", "STATE_ON"),
+                Field("F:Fixture.Jcc.Host.ModeFast", "MODE_FAST", Attribute("[System.Obsolete(\"Use Mode.\")]")),
+                Field("F:Fixture.Jcc.Host.Dup", "DUP"),
+                Member("M:Fixture.Jcc.Host.Describe", "Method", "", "", Summary),
+                Member("M:Fixture.Jcc.Host.OnKey(Android.Views.KeyEvent)", "Method", "", KeyEvent,
+                    "<remarks>Check event.getKeyCode() and <c>event.getRepeatCount()</c>.</remarks>"),
+                Member("M:Fixture.Jcc.Host.OnKeys(Android.Views.KeyEvent,Android.Views.KeyEvent)", "Method", "", KeyEvent + KeyEvent,
+                    "<remarks>Check event.getKeyCode().</remarks>")),
+        };
+        static string See(string cref) => $"<see cref=\"{cref}\" />";
+        var host = files[Path.Combine("Fixture.Jcc", "Host.xml")];
+        var expected = host
+            .Replace("or CONTENTS_FILE_DESCRIPTOR.", "or " + See("F:Android.OS.IParcelable.ContentsFileDescriptor") + ".")
+            .Replace("or Parcelable.PARCELABLE_WRITE_RETURN_VALUE.", "or " + See("F:Android.OS.ParcelableWriteFlags.ReturnValue") + ".")
+            .Replace("F:Android.OS.Parcelable.ParcelableWriteReturnValue", "F:Android.OS.ParcelableWriteFlags.ReturnValue")
+            .Replace("<c>android.Manifest.permission#ACCESS_FINE_LOCATION</c>", See("F:Android.Manifest.Permission.AccessFineLocation"))
+            .Replace("<c>#STATE_ON</c>", See("F:Fixture.Jcc.Host.StateOn"))
+            .Replace("<c>Host#STATE_ON STATE_ON</c>", See("F:Fixture.Jcc.Host.StateOn"))
+            .Replace("<c>#MODE_FAST</c>", See("F:Fixture.Jcc.Mode.Fast"))
+            .Replace("Check event.getKeyCode() and <c>event.getRepeatCount()</c>.",
+                $"Check {See("P:Android.Views.KeyEvent.KeyCode")} and {See("P:Android.Views.KeyEvent.RepeatCount")}.");
+
+        var directory = Path.Combine(repositoryRoot, "docs", "xml", ".java-constant-self-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            foreach (var (relative, content) in files)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(directory, relative))!);
+                File.WriteAllText(Path.Combine(directory, relative), content);
+            }
+            var path = Path.Combine(directory, "Fixture.Jcc", "Host.xml");
+            var reportPath = Path.Combine(directory, "report", "repair.json");
+            RepairIndexOverride = DocumentationRepairIndex.Load(directory);
+            JsonElement Run(params string[] extra)
+            {
+                var output = Console.Out;
+                var errorOutput = Console.Error;
+                using var captured = new StringWriter();
+                try
+                {
+                    Console.SetOut(captured);
+                    Console.SetError(captured);
+                    RunAsync(["--repair-docs", "--pattern", JavaConstantCrefsPattern, "--path", path, "--max-changes", "100",
+                        "--report", reportPath, .. extra]).GetAwaiter().GetResult();
+                }
+                finally
+                {
+                    Console.SetOut(output);
+                    Console.SetError(errorOutput);
+                }
+                using var report = JsonDocument.Parse(File.ReadAllText(reportPath));
+                return report.RootElement.Clone();
+            }
+            static int Count(JsonElement report, string status, string reason) =>
+                report.GetProperty("entries").EnumerateArray().Count(entry =>
+                    entry.GetProperty("status").GetString() == status &&
+                    entry.GetProperty("reason").GetString() == JavaConstantCrefsPattern + ":" + reason);
+
+            var preview = Run();
+            foreach (var (status, reason, count) in new[]
+            {
+                ("would_apply", "parcelable_constant", 2),
+                ("would_apply", "obsolete_cref", 1),
+                ("would_apply", "manifest_permission", 1),
+                ("would_apply", "hash_constant", 2),
+                ("would_apply", "type_constant", 1),
+                ("would_apply", "key_event_property", 2),
+                ("skipped", "unproven_receiver", 1),
+                ("skipped", "ambiguous_constant", 1),
+                ("skipped", "no_member_name", 1),
+                ("skipped", "custom_label", 1),
+            })
+            {
+                Assert(Count(preview, status, reason) == count,
+                    $"java-constant-crefs report records {status} {reason} ({Count(preview, status, reason)}; expected {count})");
+            }
+            Assert(preview.GetProperty("errorCount").GetInt32() == 0 && File.ReadAllText(path) == host,
+                "java-constant-crefs dry run does not write");
+            var applied = Run("--apply");
+            Assert(applied.GetProperty("errorCount").GetInt32() == 0 && File.ReadAllText(path) == expected,
+                "java-constant-crefs links only unique managed constants and keeps <a> and <format> text: " + File.ReadAllText(path));
+            Assert(Run("--apply").GetProperty("appliedCount").GetInt32() == 0, "java-constant-crefs repeat run makes no change");
+        }
+        finally
+        {
+            RepairIndexOverride = null;
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, true);
+        }
+    }
+
+    const string JavaConstantCrefsPattern = "java-constant-crefs";
+
+    static readonly HashSet<string> JavaConstantChannels = new(StringComparer.Ordinal)
+        { "summary", "remarks", "param", "returns", "value", "exception", "typeparam" };
+
+    // Text in these elements stays literal: comments, links, HTML format blocks, code samples and existing references.
+    static readonly Regex ConstantProtectedRegex = new(
+        "<!--.*?-->|<(?<tag>a|format|code|pre|example|see|seealso)\\b[^>]*?(?:/>|>.*?</\\k<tag>>)",
+        RegexOptions.CultureInvariant | RegexOptions.Singleline);
+    static readonly Regex InlineCodeRegex = new("<c>.*?</c>", RegexOptions.CultureInvariant | RegexOptions.Singleline);
+    static readonly Regex AnyTagRegex = new("<[^>]*>", RegexOptions.CultureInvariant);
+    // A whole <c>[qualified.Type]#NAME[ label]</c> element.
+    static readonly Regex HashConstantCodeRegex = new(
+        "(?<open><c>)(?<type>(?:[a-z]\\w*\\.)*[A-Z]\\w*(?:\\.[A-Za-z]\\w*)*)?#(?<name>[A-Z][A-Z0-9_]*)(?: (?<label>[A-Za-z0-9_.]+))?</c>",
+        RegexOptions.CultureInvariant);
+    static readonly Regex ParcelableConstantRegex = new(
+        "(?<open><c>)?(?<![\\w.#/\"$])(?:(?:android\\.os\\.)?Parcelable\\.)?(?<name>CONTENTS_FILE_DESCRIPTOR|PARCELABLE_WRITE_RETURN_VALUE)(?![\\w(\"])(?(open)</c>)",
+        RegexOptions.CultureInvariant);
+    static readonly Regex KeyEventCallRegex = new(
+        "(?<open><c>)?(?<![\\w.#])event\\.(?<method>getKeyCode|getRepeatCount)\\(\\)(?(open)</c>)",
+        RegexOptions.CultureInvariant);
+    const string ObsoleteWriteReturnValueCref = "F:Android.OS.Parcelable.ParcelableWriteReturnValue";
+    const string WriteReturnValueCref = "F:Android.OS.ParcelableWriteFlags.ReturnValue";
+
+    // One Java field may be bound more than once (an interface and its obsolete class copy, or a field and its enum
+    // replacement). Use the only non-deprecated field; if there is none, the only non-deprecated enum member.
+    static (ConstantCandidate? Target, string Reason, string Detail) ResolveConstant(List<ConstantCandidate> candidates, string name)
+    {
+        var fields = candidates.Select(candidate => candidate.JniField).Distinct(StringComparer.Ordinal).ToList();
+        if (fields.Count == 0)
+            return (null, "no_member_name", $"No bound Java field is named {name}.");
+        if (fields.Count > 1)
+            return (null, "ambiguous_constant", $"{name} names {fields.Count} Java fields: {string.Join(", ", fields.Take(4))}.");
+        var live = candidates.Where(candidate => !candidate.Deprecated).ToList();
+        var liveFields = live.Where(candidate => !candidate.Enum).ToList();
+        var liveEnums = live.Where(candidate => candidate.Enum).ToList();
+        if (liveFields.Count == 1)
+            return (liveFields[0], "", "");
+        if (liveFields.Count == 0 && liveEnums.Count == 1)
+            return (liveEnums[0], "", "");
+        return live.Count == 0
+            ? (null, "obsolete_target", $"Every member bound to {fields[0]} is obsolete.")
+            : (null, "ambiguous_constant", $"{fields[0]} has {live.Count} non-obsolete managed members.");
+    }
+
+    static string JavaFieldClass(string jniField) =>
+        jniField[..jniField.LastIndexOf('.')].Replace('/', '.').Replace('$', '.');
+
+    static void FindJavaConstantCrefRepairs(
+        XElement type,
+        XElement owner,
+        string id,
+        XElement channel,
+        string target,
+        RawElementSpan span,
+        string text,
+        DocumentationRepairIndex index,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        if (!JavaConstantChannels.Contains(channel.Name.LocalName))
+            return;
+        var content = text[span.ContentStart..span.ContentEnd];
+        var members = ManagedMembers(index);
+        var fullName = (string?)type.Attribute("FullName") ?? "";
+        var typeName = (string?)type.Attribute("Name") ?? "";
+        var ns = fullName.Length > typeName.Length ? fullName[..(fullName.Length - typeName.Length - 1)] : "";
+        static List<(int Start, int End)> Ranges(Regex regex, string value) =>
+            regex.Matches(value).Select(match => (match.Index, match.Index + match.Length)).ToList();
+        var protectedRanges = Ranges(ConstantProtectedRegex, content);
+        var codeRanges = Ranges(InlineCodeRegex, content);
+        var tagRanges = Ranges(AnyTagRegex, content);
+        var used = new List<(int Start, int End)>();
+        static bool Overlaps(List<(int Start, int End)> ranges, int start, int end) =>
+            ranges.Any(range => start < range.End && range.Start < end);
+        void Skip(string reason, string detail) => skip(id, target, JavaConstantCrefsPattern, reason, detail);
+        bool Free(Match match)
+        {
+            var (start, end) = (match.Index, match.Index + match.Length);
+            if (Overlaps(protectedRanges, start, end) || Overlaps(used, start, end))
+                return false;
+            return match.Groups["open"].Success || !(Overlaps(codeRanges, start, end) || Overlaps(tagRanges, start, end));
+        }
+        void Add(int start, int end, string replacement, string docId, string reason, string detail)
+        {
+            if (docId == id)
+            {
+                Skip("self_reference", $"{detail}: the reference names the documented member.");
+                return;
+            }
+            if (!index.DocIds.Contains(docId) || (members.Members.TryGetValue(docId, out var member) && member.Obsolete))
+            {
+                Skip("unresolved_target", $"{detail}: {docId} is not a usable DocId.");
+                return;
+            }
+            used.Add((start, end));
+            edits.Add(new DocumentationRepairEdit(span.ContentStart + start, span.ContentStart + end, replacement,
+                JavaConstantCrefsPattern, id, target, reason, $"{detail} -> {docId}", [docId]));
+        }
+
+        var oldCref = $"cref=\"{ObsoleteWriteReturnValueCref}\"";
+        for (var at = content.IndexOf(oldCref, StringComparison.Ordinal); at >= 0;
+            at = content.IndexOf(oldCref, at + oldCref.Length, StringComparison.Ordinal))
+        {
+            Add(at, at + oldCref.Length, $"cref=\"{WriteReturnValueCref}\"", WriteReturnValueCref, "obsolete_cref",
+                ObsoleteWriteReturnValueCref);
+        }
+
+        foreach (Match match in ParcelableConstantRegex.Matches(content))
+        {
+            if (!Free(match))
+                continue;
+            var docId = match.Groups["name"].Value == "CONTENTS_FILE_DESCRIPTOR"
+                ? "F:Android.OS.IParcelable.ContentsFileDescriptor"
+                : WriteReturnValueCref;
+            Add(match.Index, match.Index + match.Length, $"<see cref=\"{docId}\" />", docId, "parcelable_constant", match.Value);
+        }
+
+        foreach (Match match in KeyEventCallRegex.Matches(content))
+        {
+            if (!Free(match))
+                continue;
+            var keyEvents = owner.Element("Parameters")?.Elements("Parameter")
+                .Count(parameter => (string?)parameter.Attribute("Type") == "Android.Views.KeyEvent") ?? 0;
+            if (keyEvents != 1)
+            {
+                Skip("unproven_receiver", $"{match.Value}: the member does not have exactly one KeyEvent parameter.");
+                continue;
+            }
+            var docId = match.Groups["method"].Value == "getKeyCode"
+                ? "P:Android.Views.KeyEvent.KeyCode"
+                : "P:Android.Views.KeyEvent.RepeatCount";
+            Add(match.Index, match.Index + match.Length, $"<see cref=\"{docId}\" />", docId, "key_event_property", match.Value);
+        }
+
+        foreach (Match match in HashConstantCodeRegex.Matches(content))
+        {
+            if (!Free(match))
+                continue;
+            var name = match.Groups["name"].Value;
+            var typeText = match.Groups["type"].Value;
+            if (match.Groups["label"].Success)
+            {
+                var label = match.Groups["label"].Value;
+                var full = (typeText.Length > 0 ? typeText + "." : "") + name;
+                if (label != full && !full.EndsWith("." + label, StringComparison.Ordinal))
+                {
+                    Skip("custom_label", $"{match.Value}: the label {label} is not the field name.");
+                    continue;
+                }
+            }
+            var candidates = members.Constants.TryGetValue(name, out var all) ? all : [];
+            if (typeText.Length > 0)
+            {
+                candidates = candidates.Where(candidate => JavaFieldClass(candidate.JniField) is var cls &&
+                    (cls == typeText || cls.EndsWith("." + typeText, StringComparison.Ordinal))).ToList();
+            }
+            var (resolved, reason, detail) = ResolveConstant(candidates, name);
+            if (resolved is null)
+            {
+                Skip(reason, $"{match.Value}: {detail}");
+                continue;
+            }
+            if (typeText.Length == 0 && resolved.Namespace != ns)
+            {
+                Skip("other_namespace", $"{match.Value}: the only {name} field is {resolved.DocId}, outside {ns}.");
+                continue;
+            }
+            Add(match.Index, match.Index + match.Length, $"<see cref=\"{resolved.DocId}\" />", resolved.DocId,
+                typeText.EndsWith("Manifest.permission", StringComparison.Ordinal) ? "manifest_permission"
+                    : typeText.Length > 0 ? "type_constant" : "hash_constant",
+                match.Value);
+        }
     }
 
     static void TestNestedConstructorAnchorRepairs(string repositoryRoot)
