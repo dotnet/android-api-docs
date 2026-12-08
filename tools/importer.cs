@@ -45671,6 +45671,9 @@ static partial class ImporterProgram
             Member("OnKeyUp", $"{M}OnKeyUp(Android.Views.KeyEvent)", Register("onKeyUp", "(Landroid/view/KeyEvent;)Z"),
                 Parameter("e", "Android.Views.KeyEvent"),
                 Event + "        <param name=\"e\">The key event.</param>\n        <summary>Fixture.</summary>"),
+            Member("OnKeyPress", $"{M}OnKeyPress(Android.Views.KeyEvent)", Register("onKeyPress", "(Landroid/view/KeyEvent;)Z"),
+                Parameter("e", "Android.Views.KeyEvent"),
+                Event + "        <param name=\"e\">A key.</param>\n        <summary>Fixture.</summary>"),
             Member("OnKeyDown", $"{M}OnKeyDown(Android.Views.KeyEvent)", Register("onKeyDown", "(Landroid/view/KeyEvent;)Z"),
                 Parameter("event", "Android.Views.KeyEvent"),
                 Event + "        <summary>Fixture.</summary>"));
@@ -45741,6 +45744,7 @@ static partial class ImporterProgram
                 ("skipped", AltmemberDocIdsPattern + ":unsupported_cref", 1),
                 ("would_apply", OrphanEventParamsPattern + ":orphan_param", 1),
                 ("skipped", OrphanEventParamsPattern + ":e_not_documented", 1),
+                ("skipped", OrphanEventParamsPattern + ":different_text", 1),
             })
             {
                 Assert(Count(preview, status, reason) == count,
@@ -45782,7 +45786,7 @@ static partial class ImporterProgram
             "<summary>Value is either 0 or CONTENTS_FILE_DESCRIPTOR. May be 0 or Parcelable.PARCELABLE_WRITE_RETURN_VALUE. " +
             "See <see cref=\"F:Android.OS.Parcelable.ParcelableWriteReturnValue\" />. " +
             "Needs <c>android.Manifest.permission#ACCESS_FINE_LOCATION</c>. Uses <c>#STATE_ON</c>, <c>Host#STATE_ON STATE_ON</c>, " +
-            "<c>#MODE_FAST</c>, <c>#DUP</c>, <c>#MISSING</c> and <c>Host#STATE_ON on</c>. " +
+            "<c>#MODE_FAST</c>, <c>#DUP</c>, <c>#TWIN</c>, <c>#ONLY_OTHER</c>, <c>#MISSING</c> and <c>Host#STATE_ON on</c>. " +
             "<a href=\"https://example.com\">CONTENTS_FILE_DESCRIPTOR</a> <format type=\"text/html\">PARCELABLE_WRITE_RETURN_VALUE</format></summary>";
         var files = new Dictionary<string, string>
         {
@@ -45797,11 +45801,14 @@ static partial class ImporterProgram
                 Field("F:Android.Manifest.Permission.AccessFineLocation", "ACCESS_FINE_LOCATION")),
             [Path.Combine("Fixture.Jcc", "Mode.xml")] = Type("Fixture.Jcc.Mode", "",
                 Member("F:Fixture.Jcc.Mode.Fast", "Field", Attribute("[Android.Runtime.IntDefinition(null, JniField=\"fixture/jcc/Host.MODE_FAST\")]"))),
-            [Path.Combine("Fixture.Jcc", "Other.xml")] = Type("Fixture.Jcc.Other", "fixture/jcc/Other", Field("F:Fixture.Jcc.Other.Dup", "DUP")),
+            [Path.Combine("Fixture.Jcc", "Other.xml")] = Type("Fixture.Jcc.Other", "fixture/jcc/Other",
+                Field("F:Fixture.Jcc.Other.Dup", "DUP"), Field("F:Fixture.Jcc.Other.OnlyOther", "ONLY_OTHER")),
             [Path.Combine("Fixture.Jcc", "Host.xml")] = Type("Fixture.Jcc.Host", "fixture/jcc/Host",
                 Field("F:Fixture.Jcc.Host.StateOn", "STATE_ON"),
                 Field("F:Fixture.Jcc.Host.ModeFast", "MODE_FAST", Attribute("[System.Obsolete(\"Use Mode.\")]")),
                 Field("F:Fixture.Jcc.Host.Dup", "DUP"),
+                Field("F:Fixture.Jcc.Host.Twin", "TWIN"),
+                Field("F:Fixture.Jcc.Host.TwinCopy", "TWIN"),
                 Member("M:Fixture.Jcc.Host.Describe", "Method", "", "", Summary),
                 Member("M:Fixture.Jcc.Host.OnKey(Android.Views.KeyEvent)", "Method", "", KeyEvent,
                     "<remarks>Check event.getKeyCode() and <c>event.getRepeatCount()</c>.</remarks>"),
@@ -45818,6 +45825,7 @@ static partial class ImporterProgram
             .Replace("<c>#STATE_ON</c>", See("F:Fixture.Jcc.Host.StateOn"))
             .Replace("<c>Host#STATE_ON STATE_ON</c>", See("F:Fixture.Jcc.Host.StateOn"))
             .Replace("<c>#MODE_FAST</c>", See("F:Fixture.Jcc.Mode.Fast"))
+            .Replace("<c>#DUP</c>", See("F:Fixture.Jcc.Host.Dup"))
             .Replace("Check event.getKeyCode() and <c>event.getRepeatCount()</c>.",
                 $"Check {See("P:Android.Views.KeyEvent.KeyCode")} and {See("P:Android.Views.KeyEvent.RepeatCount")}.");
 
@@ -45863,12 +45871,13 @@ static partial class ImporterProgram
                 ("would_apply", "parcelable_constant", 2),
                 ("would_apply", "obsolete_cref", 1),
                 ("would_apply", "manifest_permission", 1),
-                ("would_apply", "hash_constant", 2),
+                ("would_apply", "hash_constant", 3),
                 ("would_apply", "type_constant", 1),
                 ("would_apply", "key_event_property", 2),
                 ("skipped", "unproven_receiver", 1),
                 ("skipped", "ambiguous_constant", 1),
                 ("skipped", "no_member_name", 1),
+                ("skipped", "other_class", 1),
                 ("skipped", "custom_label", 1),
             })
             {
@@ -45957,6 +45966,8 @@ static partial class ImporterProgram
         var fullName = (string?)type.Attribute("FullName") ?? "";
         var typeName = (string?)type.Attribute("Name") ?? "";
         var ns = fullName.Length > typeName.Length ? fullName[..(fullName.Length - typeName.Length - 1)] : "";
+        var typeJni = CSharpAttributes(type).Select(attribute => TypeRegisterRegex.Match(attribute))
+            .FirstOrDefault(match => match.Success)?.Groups["jni"].Value;
         static List<(int Start, int End)> Ranges(Regex regex, string value) =>
             regex.Matches(value).Select(match => (match.Index, match.Index + match.Length)).ToList();
         var protectedRanges = Ranges(ConstantProtectedRegex, content);
@@ -46046,6 +46057,18 @@ static partial class ImporterProgram
             {
                 candidates = candidates.Where(candidate => JavaFieldClass(candidate.JniField) is var cls &&
                     (cls == typeText || cls.EndsWith("." + typeText, StringComparison.Ordinal))).ToList();
+            }
+            else
+            {
+                // Java resolves a bare #NAME in the documented class; a same-named field elsewhere is a different constant.
+                var own = candidates.Where(candidate => typeJni is not null &&
+                    candidate.JniField[..candidate.JniField.LastIndexOf('.')] == typeJni).ToList();
+                if (own.Count == 0 && candidates.Count > 0)
+                {
+                    Skip("other_class", $"{match.Value}: no {name} field is bound from {typeJni ?? fullName}.");
+                    continue;
+                }
+                candidates = own;
             }
             var (resolved, reason, detail) = ResolveConstant(candidates, name);
             if (resolved is null)
@@ -46283,6 +46306,15 @@ static partial class ImporterProgram
         if (docs.Elements("param").Count(param => (string?)param.Attribute("name") == "event") != 1)
         {
             skip(id, target, OrphanEventParamsPattern, "duplicate_event_param", "The Docs block has more than one 'event' param.");
+            return;
+        }
+        // Remove only a duplicate: different 'event' text is often the official Android text and must be merged by hand.
+        static string Content(XElement param) =>
+            NormalizeWhitespace(string.Concat(param.Nodes())).TrimEnd('.').ToLowerInvariant();
+        if (Content(docs.Elements("param").Single(param => (string?)param.Attribute("name") == "event")) != Content(documented[0]))
+        {
+            skip(id, target, OrphanEventParamsPattern, "different_text",
+                "The 'event' text is not the same as the 'e' text; merge the two descriptions by hand.");
             return;
         }
         if (WholeLines(text, span.Start, span.End) is not { } lines)
