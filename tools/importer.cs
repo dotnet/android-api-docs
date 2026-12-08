@@ -40444,6 +40444,7 @@ static partial class ImporterProgram
         ManagedAttributionPattern,
         AltmemberDocIdsPattern,
         OrphanEventParamsPattern,
+        NestedConstructorAnchorsPattern,
     ];
     // These patterns compare each file with a pre-AI copy of docs/xml (commit 86f7744a1).
     static readonly string[] BaselineRepairPatterns =
@@ -40761,6 +40762,10 @@ static partial class ImporterProgram
                 throw new ArgumentException($"--baseline directory does not exist: {options.BaselinePath}");
             var protectedSpans = LoadProtectedSpans(repositoryRoot, options.ProtectLinesPath);
             var index = RepairIndexOverride ?? DocumentationRepairIndex.Load(docsRoot);
+            RepairCacheDirectory = options.CacheDirectory is null
+                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "dotnet-android-api-doc-importer", "cache")
+                : ResolvePath(repositoryRoot, options.CacheDirectory);
             var remaining = options.MaxChanges;
             var changedFiles = new List<(LoadedFile File, string Text)>();
             foreach (var path in files)
@@ -41071,6 +41076,8 @@ static partial class ImporterProgram
                     FindEscapedHtmlBlockRepairs(text, lineStarts, id, channel, target, span, edits, Skip);
                 if (patterns.Contains(ConstructorCrefsPattern))
                     FindConstructorCrefRepairs(text, id, target, span, index, edits, Skip);
+                if (patterns.Contains(NestedConstructorAnchorsPattern))
+                    FindNestedConstructorAnchorRepairs(id, target, span, text, edits, Skip);
                 if (patterns.Contains(AltmemberDocIdsPattern) && channel.Name == "altmember")
                     FindAltmemberDocIdRepairs(id, target, span, text, index, edits, Skip);
                 if (patterns.Contains(OrphanEventParamsPattern) && channel.Name == "param" &&
@@ -44226,7 +44233,7 @@ static partial class ImporterProgram
     const string JavaMemberCrefsPattern = "java-member-crefs";
     // Patterns that run only when --pattern names them.
     static readonly string[] OptInRepairPatterns =
-        [JavaMemberCrefsPattern, AltmemberDocIdsPattern, OrphanEventParamsPattern];
+        [JavaMemberCrefsPattern, AltmemberDocIdsPattern, OrphanEventParamsPattern, NestedConstructorAnchorsPattern];
     static readonly HashSet<string> JavaMemberCrefChannels = new(StringComparer.Ordinal)
     {
         "summary", "remarks", "param", "returns", "value", "exception",
@@ -45711,10 +45718,199 @@ static partial class ImporterProgram
             RepairIndexOverride = null;
             Directory.Delete(directory, true);
         }
+        TestNestedConstructorAnchorRepairs(repositoryRoot);
     }
 
-    static void FindOrphanEventParamRepairs(
+    static void TestNestedConstructorAnchorRepairs(string repositoryRoot)
+    {
+        const string Page = "https://developer.android.com/reference/fixture/nca/Outer.Builder";
+        static string Link(string page, string anchor, string label) =>
+            $"<a href=\"{page}#{anchor}\" title=\"Reference documentation\">Java documentation for <code>{label}</code>.</a>";
+        static string Member(string name, string link) => $$"""
+                <Member MemberName="{{name}}">
+                  <MemberSignature Language="DocId" Value="M:Fixture.Nca.Outer.Builder.{{name}}" />
+                  <MemberType>Method</MemberType>
+                  <Docs>
+                    <summary>Fixture.</summary>
+                    <remarks>
+                      <para>{{link}}</para>
+                    </remarks>
+                  </Docs>
+                </Member>
+            """;
+        var good = Link(Page, "Outer$Builder(java.util.List%3Cjava.lang.String%3E)",
+            "fixture.nca.Outer.Builder.Outer$Builder(java.util.List&lt;java.lang.String&gt;)");
+        var type = $$"""
+            <Type Name="Outer+Builder" FullName="Fixture.Nca.Outer+Builder">
+              <TypeSignature Language="DocId" Value="T:Fixture.Nca.Outer.Builder" />
+              <Docs>
+                <summary>Fixture.</summary>
+              </Docs>
+              <Members>
+            {{Member("Good", good)}}
+            {{Member("Missing", Link(Page, "Outer$Builder(int)", "fixture.nca.Outer.Builder.Outer$Builder(int)"))}}
+            {{Member("Uncached", Link(Page.Replace("Outer.", "Other."), "Other$Builder()", "fixture.nca.Other.Builder.Other$Builder()"))}}
+            {{Member("Foreign", Link(Page, "Foo$Builder()", "fixture.nca.Foo.Builder.Foo$Builder()"))}}
+              </Members>
+            </Type>
+            """;
+        var expected = type.Replace(good, Link(Page, "Builder(java.util.List%3Cjava.lang.String%3E)",
+            "fixture.nca.Outer.Builder.Builder(java.util.List&lt;java.lang.String&gt;)"));
+
+        var directory = Path.Combine(repositoryRoot, "docs", "xml", ".nested-constructor-self-test-" + Guid.NewGuid().ToString("N"));
+        var cache = Path.Combine(directory, "cache");
+        Directory.CreateDirectory(cache);
+        try
+        {
+            File.WriteAllText(Path.Combine(cache, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Page))).ToLowerInvariant() + ".html"),
+                "<h3 class=\"api-name\" id=\"Builder(java.util.List&lt;java.lang.String&gt;)\">Builder</h3>");
+            var path = Path.Combine(directory, "Outer+Builder.xml");
+            File.WriteAllText(path, type);
+            var reportPath = Path.Combine(directory, "report", "repair.json");
+            RepairIndexOverride = DocumentationRepairIndex.Load(directory);
+            JsonElement Run(params string[] extra)
+            {
+                var output = Console.Out;
+                var errorOutput = Console.Error;
+                using var captured = new StringWriter();
+                try
+                {
+                    Console.SetOut(captured);
+                    Console.SetError(captured);
+                    RunAsync(["--repair-docs", "--path", directory, "--max-changes", "100", "--cache", cache,
+                        "--pattern", NestedConstructorAnchorsPattern, "--report", reportPath, .. extra]).GetAwaiter().GetResult();
+                }
+                finally
+                {
+                    Console.SetOut(output);
+                    Console.SetError(errorOutput);
+                }
+                using var report = JsonDocument.Parse(File.ReadAllText(reportPath));
+                return report.RootElement.Clone();
+            }
+            static int Count(JsonElement report, string status, string reason) =>
+                report.GetProperty("entries").EnumerateArray().Count(entry =>
+                    entry.GetProperty("status").GetString() == status &&
+                    entry.GetProperty("reason").GetString() == NestedConstructorAnchorsPattern + ":" + reason);
+
+            var preview = Run();
+            foreach (var (status, reason) in new[]
+            {
+                ("would_apply", "constructor_anchor"),
+                ("skipped", "anchor_missing"),
+                ("skipped", "page_not_cached"),
+                ("skipped", "other_type"),
+            })
+            {
+                Assert(Count(preview, status, reason) == 1,
+                    $"nested-constructor-anchors report records one {status} {reason} ({Count(preview, status, reason)})");
+            }
+            Assert(File.ReadAllText(path) == type, "nested-constructor-anchors dry run does not write");
+            var applied = Run("--apply");
+            Assert(applied.GetProperty("errorCount").GetInt32() == 0 && File.ReadAllText(path) == expected,
+                "nested-constructor-anchors rewrites only the verified anchor and its link text");
+            Assert(Run("--apply").GetProperty("appliedCount").GetInt32() == 0,
+                "nested-constructor-anchors repeat run makes no change");
+        }
+        finally
+        {
+            RepairIndexOverride = null;
+            Directory.Delete(directory, true);
+        }
+    }
+
+    const string NestedConstructorAnchorsPattern = "nested-constructor-anchors";
+
+    // Set by RunDocumentationRepairs; developer.android.com pages are read from this cache only.
+    static string? RepairCacheDirectory;
+
+    static readonly Regex NestedConstructorLinkRegex = new(
+        "<a\\s+href=\"(?<page>https://developer\\.android\\.com/reference/(?:[a-z0-9_]+/)+(?<segment>[A-Z]\\w*(?:\\.[A-Z]\\w*)+))" +
+        "#(?<anchor>(?<chain>[A-Z]\\w*(?:\\$[A-Z]\\w*)+)\\((?<args>[^)\"#]*)\\))\"(?<attributes>[^>]*)>(?<body>[^<]*(?:<(?!/a>)[^<]*)*)</a>",
+        RegexOptions.CultureInvariant);
+
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string?> CachedReferencePages = new(StringComparer.Ordinal);
+
+    static string? CachedReferencePage(string url)
+    {
+        if (RepairCacheDirectory is null)
+            return null;
+        return CachedReferencePages.GetOrAdd(RepairCacheDirectory + "|" + url, _ =>
+        {
+            var path = Path.Combine(RepairCacheDirectory, Convert.ToHexString(
+                SHA256.HashData(Encoding.UTF8.GetBytes(url))).ToLowerInvariant() + ".html");
+            return File.Exists(path) ? File.ReadAllText(path) : null;
+        });
+    }
+
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, HashSet<string>> ReferencePageAnchorSets = new(StringComparer.Ordinal);
+
+    // A browser resolves "&lt;" in the page id and "%3C" in the href to the same "<", so compare decoded forms.
+    static string DecodeAnchor(string anchor) =>
+        Uri.UnescapeDataString(WebUtility.HtmlDecode(WebUtility.HtmlDecode(anchor)));
+
+    static HashSet<string> ReferencePageAnchors(string page, string html) =>
+        ReferencePageAnchorSets.GetOrAdd(RepairCacheDirectory + "|" + page, _ =>
+            Regex.Matches(html, "\\bid=\"(?<id>[^\"]*)\"").Select(match => DecodeAnchor(match.Groups["id"].Value))
+                .ToHashSet(StringComparer.Ordinal));
+
+    static void FindNestedConstructorAnchorRepairs(
+        string id,
+        string target,
+        RawElementSpan span,
         string text,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        var whole = text[span.Start..span.End];
+        foreach (Match match in NestedConstructorLinkRegex.Matches(whole))
+        {
+            var segment = match.Groups["segment"].Value;
+            var chain = match.Groups["chain"].Value;
+            var inner = segment[(segment.LastIndexOf('.') + 1)..];
+            // The broken anchor names the nested class with '$'; the page anchor is the simple constructor name.
+            if (chain != segment.Replace('.', '$'))
+            {
+                skip(id, target, NestedConstructorAnchorsPattern, "other_type",
+                    $"The anchor {match.Groups["anchor"].Value} does not name the constructor of {segment}.");
+                continue;
+            }
+            var args = match.Groups["args"].Value;
+            var anchor = $"{inner}({args})";
+            var page = match.Groups["page"].Value;
+            if (CachedReferencePage(page) is not { } html)
+            {
+                skip(id, target, NestedConstructorAnchorsPattern, "page_not_cached",
+                    $"{page} is not in the cache; fetch it before this repair.");
+                continue;
+            }
+            if (!ReferencePageAnchors(page, html).Contains(DecodeAnchor(anchor)))
+            {
+                skip(id, target, NestedConstructorAnchorsPattern, "anchor_missing",
+                    $"{page} has no id=\"{anchor}\" anchor.");
+                continue;
+            }
+            var body = match.Groups["body"];
+            var label = chain + "(";
+            var first = body.Value.IndexOf(label, StringComparison.Ordinal);
+            if (first >= 0 && body.Value.IndexOf(label, first + 1, StringComparison.Ordinal) >= 0)
+            {
+                skip(id, target, NestedConstructorAnchorsPattern, "repeated_label",
+                    $"The link text names {chain} more than once.");
+                continue;
+            }
+            var anchorGroup = match.Groups["anchor"];
+            var start = span.Start + anchorGroup.Index;
+            var end = span.Start + body.Index + body.Length;
+            var replacement = anchor + text[(start + anchorGroup.Length)..(span.Start + body.Index)] +
+                (first < 0 ? body.Value : body.Value[..first] + inner + "(" + body.Value[(first + label.Length)..]);
+            edits.Add(new DocumentationRepairEdit(
+                start, end, replacement, NestedConstructorAnchorsPattern, id, target, "constructor_anchor",
+                $"#{anchorGroup.Value} -> #{anchor}", []));
+        }
+    }
+
+    static void FindOrphanEventParamRepairs(        string text,
         XElement owner,
         XElement docs,
         string id,
