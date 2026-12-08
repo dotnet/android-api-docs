@@ -306,13 +306,14 @@
       </Parameters>
       <Docs>
         <param name="executor">The <c>Executor</c> that will be used to call the IMS registration state
-            callback.</param>
+            callback. This value cannot be null.</param>
         <param name="stateCallback">A callback called on the supplied <c>Executor</c> that will contain the
             registration state of the IMS service, which will be one of the
             following: <see cref="F:Android.Telephony.Ims.RegistrationState.NotRegistered" />,
             <see cref="F:Android.Telephony.Ims.RegistrationState.Registering" />, or
-            <see cref="F:Android.Telephony.Ims.RegistrationState.Registered" />.</param>
+            <see cref="F:Android.Telephony.Ims.RegistrationState.Registered" />. This value cannot be null.</param>
         <summary>Gets the registration state of the IMS service.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">The device does not have <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonyIms" />.</exception>
         <remarks>
           <para>Gets the registration state of the IMS service.
             
@@ -364,9 +365,10 @@
         <Parameter Name="transportTypeCallback" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="executor">The <c>Executor</c> that will be used to call the transportTypeCallback.</param>
-        <param name="transportTypeCallback">The callback that receives the transport type associated with the current IMS registration as a <see cref="T:Java.Lang.Integer" />. It can receive -1 if the type is unavailable.</param>
+        <param name="executor">The <c>Executor</c> that will be used to call the transportTypeCallback. This value cannot be null.</param>
+        <param name="transportTypeCallback">The callback that receives the transport type associated with the current IMS registration as a <see cref="T:Java.Lang.Integer" />. This value cannot be null. The value is one of <see cref="F:Android.Telephony.Ims.AccessNetworkConstantsTransportType.Wwan" /> or <see cref="F:Android.Telephony.Ims.AccessNetworkConstantsTransportType.Wlan" />.</param>
         <summary>Gets the Transport Type associated with the current IMS registration.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">The device does not have <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonyIms" />.</exception>
         <remarks>
           <para>Gets the Transport Type associated with the current IMS registration.
             
@@ -449,13 +451,17 @@
         <Parameter Name="c" Type="Android.Telephony.Ims.RegistrationManagerRegistrationCallback" />
       </Parameters>
       <Docs>
-        <param name="executor">The executor the callback events should be run on.</param>
-        <param name="c">The <c>RegistrationManager.RegistrationCallback</c> to be added.</param>
-        <summary>Registers a <c>RegistrationManager.RegistrationCallback</c> with the system.</summary>
+        <param name="executor">The executor the callback events should be run on. This value cannot be null.</param>
+        <param name="c">The <see cref="T:Android.Telephony.Ims.RegistrationManagerRegistrationCallback" /> to be added. This value cannot be null.</param>
+        <summary>Registers a <see cref="T:Android.Telephony.Ims.RegistrationManagerRegistrationCallback" /> with the system.</summary>
+        <exception cref="T:Android.Telephony.Ims.ImsException">The subscription associated with this callback is valid, but the IMS service associated with the subscription is unavailable. See <see cref="P:Android.Telephony.Ims.ImsException.Code" /> for a more detailed reason.</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">The device does not have <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonyIms" />.</exception>
         <remarks>
+          <para>When the callback is registered, it is called with the current registration state.</para>
+          <para>Requires READ_PRECISE_PHONE_STATE or carrier privileges (see <see cref="P:Android.Telephony.TelephonyManager.HasCarrierPrivileges" />).</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/telephony/ims/ImsRcsManager#registerImsRegistrationCallback(java.util.concurrent.Executor,%20android.telephony.ims.RegistrationCallback)" title="Reference documentation">Java documentation for <code>android.telephony.ims.ImsRcsManager.registerImsRegistrationCallback(java.util.concurrent.Executor, android.telephony.ims.RegistrationCallback)</code>.</a>
+              <a href="https://developer.android.com/reference/android/telephony/ims/ImsRcsManager#registerImsRegistrationCallback(java.util.concurrent.Executor,%20android.telephony.ims.RegistrationManager.RegistrationCallback)" title="Reference documentation">Java documentation for <code>android.telephony.ims.ImsRcsManager.registerImsRegistrationCallback(java.util.concurrent.Executor, android.telephony.ims.RegistrationManager.RegistrationCallback)</code>.</a>
             </format>
           </para>
           <para>
@@ -494,17 +500,18 @@
         <Parameter Name="callback" Type="Android.Telephony.Ims.ImsStateCallback" />
       </Parameters>
       <Docs>
-        <param name="executor">the Executor that will be used to call the <c>ImsStateCallback</c>.</param>
-        <param name="callback">The callback instance being registered.</param>
+        <param name="executor">The executor that will be used to call the <see cref="T:Android.Telephony.Ims.ImsStateCallback" />. This value cannot be null.</param>
+        <param name="callback">The callback instance being registered. This value cannot be null.</param>
         <summary>Register a new callback, which is used to notify the registrant of changes to
             the state of the underlying IMS service that is attached to telephony to
             implement IMS functionality.</summary>
+        <exception cref="T:Android.Telephony.Ims.ImsException">The callback cannot be registered. See <see cref="P:Android.Telephony.Ims.ImsException.Code" /> for more information.</exception>
         <remarks>
           <para>Register a new callback, which is used to notify the registrant of changes to
             the state of the underlying IMS service that is attached to telephony to
             implement IMS functionality. If the manager is created for
             the <c>android.telephony.SubscriptionManager#DEFAULT_SUBSCRIPTION_ID</c>,
-            this throws an <c>ImsException</c>.</para>
+            this throws an <see cref="T:Android.Telephony.Ims.ImsException" />.</para>
           <para>Requires Permission:
             <c>android.Manifest.permission#READ_PRECISE_PHONE_STATE READ_PRECISE_PHONE_STATE</c>
             or that the calling app has carrier privileges
@@ -656,12 +663,16 @@
         <Parameter Name="c" Type="Android.Telephony.Ims.RegistrationManagerRegistrationCallback" />
       </Parameters>
       <Docs>
-        <param name="c">The <c>RegistrationManager.RegistrationCallback</c> to be removed.</param>
-        <summary>Removes an existing <c>RegistrationManager.RegistrationCallback</c>.</summary>
+        <param name="c">The <see cref="T:Android.Telephony.Ims.RegistrationManagerRegistrationCallback" /> to be removed. This value cannot be null.</param>
+        <summary>Removes an existing <see cref="T:Android.Telephony.Ims.RegistrationManagerRegistrationCallback" />.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">The device does not have <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonyIms" />.</exception>
         <remarks>
+          <para>When the subscription associated with this callback is removed, such as when a SIM is removed or an eSIM is swapped, the callback is removed automatically. Calling this method for an inactive subscription has no effect.</para>
+          <para>The caller must have <see cref="F:Android.Manifest.Permission.ReadPrecisePhoneState" /> or carrier privileges. See <see cref="P:Android.Telephony.TelephonyManager.HasCarrierPrivileges" />.</para>
+          <para>See also <see cref="T:Android.Telephony.SubscriptionManager.OnSubscriptionsChangedListener" /> and <see cref="M:Android.Telephony.Ims.ImsRcsManager.RegisterImsRegistrationCallback(Java.Util.Concurrent.IExecutor,Android.Telephony.Ims.RegistrationManagerRegistrationCallback)" />.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/telephony/ims/ImsRcsManager#unregisterImsRegistrationCallback(android.telephony.ims.RegistrationCallback)" title="Reference documentation">Java documentation for <code>android.telephony.ims.ImsRcsManager.unregisterImsRegistrationCallback(android.telephony.ims.RegistrationCallback)</code>.</a>
+              <a href="https://developer.android.com/reference/android/telephony/ims/ImsRcsManager#unregisterImsRegistrationCallback(android.telephony.ims.RegistrationManager.RegistrationCallback)" title="Reference documentation">Java documentation for <code>android.telephony.ims.ImsRcsManager.unregisterImsRegistrationCallback(android.telephony.ims.RegistrationManager.RegistrationCallback)</code>.</a>
             </format>
           </para>
           <para>
@@ -699,7 +710,7 @@
         <Parameter Name="callback" Type="Android.Telephony.Ims.ImsStateCallback" />
       </Parameters>
       <Docs>
-        <param name="callback">The callback instance to be unregistered.</param>
+        <param name="callback">The callback instance to be unregistered. This value cannot be null.</param>
         <summary>Unregisters a previously registered callback.</summary>
         <remarks>
           <para>Unregisters a previously registered callback.</para>
