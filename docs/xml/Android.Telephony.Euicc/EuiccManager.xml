@@ -342,6 +342,7 @@
         <param name="subscriptionId">the ID of the subscription to delete.</param>
         <param name="callbackIntent">a PendingIntent to launch when the operation completes.</param>
         <summary>Deletes the given subscription.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">The device does not have <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonyEuicc" />.</exception>
         <remarks>
           <para>Deletes the given subscription.</para>
           <para>If this subscription is currently active, the device will first switch away from it onto
@@ -404,9 +405,10 @@
         <param name="subscription">the subscription to download.</param>
         <param name="switchAfterDownload">if true, the profile will be activated upon successful download.</param>
         <param name="callbackIntent">a PendingIntent to launch when the operation completes.</param>
-        <summary>Attempt to download the given <c>DownloadableSubscription</c>.</summary>
+        <summary>Attempt to download the given <see cref="T:Android.Telephony.Euicc.DownloadableSubscription" />.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">The device does not have <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonyEuicc" />.</exception>
         <remarks>
-          <para>Attempt to download the given <c>DownloadableSubscription</c>.</para>
+          <para>Attempt to download the given <see cref="T:Android.Telephony.Euicc.DownloadableSubscription" />.</para>
           <para>Requires the <c>android.Manifest.permission#WRITE_EMBEDDED_SUBSCRIPTIONS</c>
             or the calling app must be authorized to manage both the currently-active
             subscription on the
@@ -1943,11 +1945,12 @@
         <summary>Returns whether the passing portIndex is available.</summary>
         <returns>
           <c>true</c> if port is available</returns>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">The device does not have <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonyEuicc" />.</exception>
         <remarks>
           <para>Returns whether the passing portIndex is available.
             A port is available if it is active without enabled profile on it or
             calling app has carrier privilege over the profile installed on the selected port.</para>
-          <para>From Android U, a port is available if it is active without an enabled profile on it or
+          <para>From Android <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" />, a port is available if it is active without an enabled profile on it or
             calling app can activate a new profile on the selected port without any user interaction.
             
             Always returns false if the cardId is a physical card.</para>
@@ -2593,7 +2596,7 @@
       <Docs>
         <param name="activity">the calling activity (which should be in the foreground).</param>
         <param name="requestCode">an application-specific request code which will be provided to
-                <c>Activity#onActivityResult</c> upon completion. Note that the operation may still be
+                <see cref="M:Android.App.Activity.OnActivityResult(System.Int32,Android.App.Result,Android.Content.Intent)" /> upon completion. Note that the operation may still be
                 in progress when the resolution activity completes; it is not fully finished until the
                 callback intent is triggered.</param>
         <param name="resultIntent">the Intent provided to the initial callback intent which failed with
@@ -2601,6 +2604,7 @@
         <param name="callbackIntent">a PendingIntent to launch when the operation completes. This is
                 trigered upon completion of the original operation that required user resolution.</param>
         <summary>Start an activity to resolve a user-resolvable error.</summary>
+        <exception cref="T:Android.Content.IntentSender.SendIntentException">The method is called more than once for the same error.</exception>
         <remarks>
           <para>Start an activity to resolve a user-resolvable error.</para>
           <para>If an operation returns <see cref="F:Android.Telephony.Euicc.EuiccManager.EmbeddedSubscriptionResultResolvableError" />, this
@@ -2658,13 +2662,14 @@
         <param name="subscriptionId">the ID of the subscription to enable. May be
                 <see cref="F:Android.Telephony.SubscriptionManager.InvalidSubscriptionId" /> to deactivate the
                 current profile without activating another profile to replace it. Calling apps targeting
-                on android T must use <see cref="M:Android.Telephony.Euicc.EuiccManager.SwitchToSubscription(System.Int32,System.Int32,Android.App.PendingIntent)" /> API for
+                on Android <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" /> must use <see cref="M:Android.Telephony.Euicc.EuiccManager.SwitchToSubscription(System.Int32,System.Int32,Android.App.PendingIntent)" /> API for
                 disable profile, port index can be found from <see cref="P:Android.Telephony.SubscriptionInfo.PortIndex" />.
                 If it's a disable operation, requires the
                 <c>android.Manifest.permission#WRITE_EMBEDDED_SUBSCRIPTIONS</c> permission, or the
                 calling app must be authorized to manage the active subscription on the target eUICC.</param>
         <param name="callbackIntent">a PendingIntent to launch when the operation completes.</param>
         <summary>Switch to (enable) the given subscription.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">The device does not have <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonyEuicc" />.</exception>
         <remarks>
           <para>Switch to (enable) the given subscription.</para>
           <para>Requires the <c>android.Manifest.permission#WRITE_EMBEDDED_SUBSCRIPTIONS</c> permission,
@@ -2680,7 +2685,7 @@
             <see cref="F:Android.Telephony.Euicc.EuiccManager.EmbeddedSubscriptionResultResolvableError" /> will be returned in the callback
             intent to prompt the user to accept the download. The caller should also be authorized to
             manage the subscription to be enabled.</para>
-          <para>From Android T, devices might support <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonyEuiccMep" />,
+          <para>From Android <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />, devices might support <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonyEuiccMep" />,
             the subscription can be installed on different port from the eUICC. Calling apps with
             carrier privilege (see <see cref="P:Android.Telephony.TelephonyManager.HasCarrierPrivileges" />) over the currently
             active subscriptions can use <see cref="M:Android.Telephony.Euicc.EuiccManager.SwitchToSubscription(System.Int32,System.Int32,Android.App.PendingIntent)" /> to
@@ -2690,7 +2695,7 @@
           <list type="bullet">
             <item>
               <description>always use the default port 0 is eUICC does not support MEP or the apps are
-               not targeting on Android T.</description>
+               not targeting on Android <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />.</description>
             </item>
             <item>
               <description>In SS(Single SIM) mode, if the embedded slot already has an active port, then enable
@@ -2759,20 +2764,21 @@
                 current profile without activating another profile to replace it. If it's a disable
                 operation, requires the <c>android.Manifest.permission#WRITE_EMBEDDED_SUBSCRIPTIONS</c>
                 permission, or the calling app must be authorized to manage the active subscription on
-                the target eUICC. From Android T, multiple enabled profiles is supported. Calling apps
-                targeting on android T must use <c>#switchToSubscription(int, int, PendingIntent)</c>
-                API for disable profile, port index can be found from
+                the target eUICC. From Android <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />, multiple enabled profiles is supported. Calling apps
+                targeting on Android <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" /> must use this overload
+                to disable a profile; the port index can be found from
                 <see cref="P:Android.Telephony.SubscriptionInfo.PortIndex" />.</param>
         <param name="portIndex">the index of the port to target for the enabled subscription</param>
-        <param name="callbackIntent">a PendingIntent to launch when the operation completes.</param>
+        <param name="callbackIntent">a PendingIntent to launch when the operation completes. This value cannot be null.</param>
         <summary>Switch to (enable) the given subscription.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">The device does not have <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonyEuicc" />.</exception>
         <remarks>
           <para>Switch to (enable) the given subscription.</para>
           <para>Requires the <c>android.Manifest.permission#WRITE_EMBEDDED_SUBSCRIPTIONS</c> permission,
             or the caller must be having both the carrier privileges
             (see <see cref="P:Android.Telephony.TelephonyManager.HasCarrierPrivileges" />) over any currently active subscriptions
             and the subscription to be enabled according to the subscription metadata.
-            Without the former permissions, an SecurityException is thrown.</para>
+            Without the former permissions, a <see cref="T:Java.Lang.SecurityException" /> is thrown.</para>
           <para>If the caller is passing invalid port index,
             an <see cref="F:Android.Telephony.Euicc.EuiccManager.EmbeddedSubscriptionResultError" /> with detailed error code
             <see cref="F:Android.Telephony.Euicc.Error.InvalidPort" /> will be returned. The port index is invalid if one of the
@@ -2909,9 +2915,10 @@
       </Parameters>
       <Docs>
         <param name="subscriptionId">the ID of the subscription to update.</param>
-        <param name="nickname">the new nickname to apply.</param>
-        <param name="callbackIntent">a PendingIntent to launch when the operation completes.</param>
+        <param name="nickname">the new nickname to apply. This value may be null.</param>
+        <param name="callbackIntent">a PendingIntent to launch when the operation completes. This value cannot be null.</param>
         <summary>Update the nickname for the given subscription.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">The device does not have <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonyEuicc" />.</exception>
         <remarks>
           <para>Update the nickname for the given subscription.</para>
           <para>Requires that the calling app has carrier privileges according to the metadata of the

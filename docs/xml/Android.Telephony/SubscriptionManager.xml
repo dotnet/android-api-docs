@@ -534,8 +534,8 @@
       </Parameters>
       <Docs>
         <param name="executor">This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
-        <param name="listener">an instance of <c>OnOpportunisticSubscriptionsChangedListener</c> with
-                            onOpportunisticSubscriptionsChanged overridden.</param>
+        <param name="listener">An instance of <see cref="T:Android.Telephony.SubscriptionManager.OnOpportunisticSubscriptionsChangedListener" /> with
+                            <see cref="M:Android.Telephony.SubscriptionManager.OnOpportunisticSubscriptionsChangedListener.OnOpportunisticSubscriptionsChanged" /> overridden. This value cannot be null.</param>
         <summary>Register for changes to the list of opportunistic subscription records or to the
             individual records themselves.</summary>
         <remarks>
@@ -583,8 +583,8 @@
         <Parameter Name="listener" Type="Android.Telephony.SubscriptionManager+OnSubscriptionsChangedListener" />
       </Parameters>
       <Docs>
-        <param name="listener">an instance of <c>OnSubscriptionsChangedListener</c> with
-                            onSubscriptionsChanged overridden.</param>
+        <param name="listener">An instance of <see cref="T:Android.Telephony.SubscriptionManager.OnSubscriptionsChangedListener" /> with
+                            <see cref="M:Android.Telephony.SubscriptionManager.OnSubscriptionsChangedListener.OnSubscriptionsChanged" /> overridden.</param>
         <summary>Register for changes to the list of active <c>SubscriptionInfo</c> records or to the
             individual records themselves.</summary>
         <remarks>
@@ -630,10 +630,10 @@
       </Parameters>
       <Docs>
         <param name="executor">the executor that will execute callbacks. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
-        <param name="listener">an instance of <c>OnSubscriptionsChangedListener</c> with
-                            onSubscriptionsChanged overridden.</param>
-        <summary>Register for changes to the list of active <c>SubscriptionInfo</c> records or to the
-            individual records themselves.</summary>
+        <param name="listener">An instance of <see cref="T:Android.Telephony.SubscriptionManager.OnSubscriptionsChangedListener" /> with
+                            <see cref="M:Android.Telephony.SubscriptionManager.OnSubscriptionsChangedListener.OnSubscriptionsChanged" /> overridden. This value cannot be null.</param>
+        <summary>Register for changes to the list of <see cref="T:Android.Telephony.SubscriptionInfo" /> records or to the
+            individual records, whether active or inactive.</summary>
         <remarks>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/telephony/SubscriptionManager#addOnSubscriptionsChangedListener(java.util.concurrent.Executor,%20android.telephony.SubscriptionManager.OnSubscriptionsChangedListener)" title="Reference documentation">Android reference for <code>android.telephony.SubscriptionManager.addOnSubscriptionsChangedListener</code>.</a></format></para>
           <para>
@@ -1728,7 +1728,7 @@
         <Parameter Name="subscriptionId" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="subscriptionId">the subscription ID, or <c>#DEFAULT_SUBSCRIPTION_ID</c>
+        <param name="subscriptionId">the subscription ID, or <c>int.MaxValue</c> (the Java DEFAULT_SUBSCRIPTION_ID constant)
                                   for the default one.</param>
         <summary>Returns the phone number for the given <c>subId</c>, or an empty string if
             not available.</summary>
@@ -1741,7 +1741,8 @@
             <see cref="M:Android.Telephony.SubscriptionManager.GetPhoneNumber(System.Int32,System.Int32)" /> may be suitable.</para>
           <para>This API is built up on <see cref="M:Android.Telephony.SubscriptionManager.GetPhoneNumber(System.Int32,System.Int32)" />, but picks
             from available sources in the following order: <see cref="F:Android.Telephony.PhoneNumberSource.Carrier" />
-            &gt; <see cref="F:Android.Telephony.PhoneNumberSource.Uicc" /> &gt; <see cref="F:Android.Telephony.PhoneNumberSource.Ims" />.</para>
+            &gt; <see cref="F:Android.Telephony.PhoneNumberSource.Uicc" /> &gt; <see cref="F:Android.Telephony.PhoneNumberSource.Ts43" />
+            &gt; <see cref="F:Android.Telephony.PhoneNumberSource.Ims" />. The TS43 source was added in API level 37.</para>
           <para>The API provides no guarantees of what format the number is in: the format can vary
             depending on the underlying source and the network etc. Programmatic parsing should be done
             cautiously, for example, after formatting the number to a consistent format with
@@ -1749,6 +1750,7 @@
           <para>The availability and correctness of the phone number depends on the underlying source
             and the network etc. Additional verification is needed to use this number for
             security-related or other sensitive scenarios.</para>
+          <para>Access to <see cref="F:Android.Telephony.PhoneNumberSource.Ts43" /> is restricted to privileged system components or carrier-privileged apps.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telephony/SubscriptionManager#getPhoneNumber(int)" title="Reference documentation">Java documentation for <code>android.telephony.SubscriptionManager.getPhoneNumber(int)</code>.</a>
@@ -1797,7 +1799,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="subscriptionId">the subscription ID, or <c>#DEFAULT_SUBSCRIPTION_ID</c>
+        <param name="subscriptionId">the subscription ID, or <c>int.MaxValue</c> (the Java DEFAULT_SUBSCRIPTION_ID constant)
             for the default one.</param>
         <param name="source">the source of the phone number, one of the PHONE_NUMBER_SOURCE_* constants.</param>
         <summary>Returns the phone number for the given <c>subscriptionId</c> and <c>source</c>,
@@ -1819,11 +1821,12 @@
             only one phone number. The multiple sources backup each other so hopefully at least one
             is available. For example, for a carrier that doesn't typically set phone numbers
             on <c>#PHONE_NUMBER_SOURCE_UICC UICC</c>, the source <c>#PHONE_NUMBER_SOURCE_IMS IMS</c>
-            may provide one. Or, a carrier may decide to provide the phone number via source
-            <c>#PHONE_NUMBER_SOURCE_CARRIER carrier</c> if neither source UICC nor IMS is available.</para>
+            or <see cref="F:Android.Telephony.PhoneNumberSource.Ts43" /> may provide one. Or, a carrier may decide to provide the phone number via source
+            <c>#PHONE_NUMBER_SOURCE_CARRIER carrier</c> if none of the other sources are available.</para>
           <para>The availability and correctness of the phone number depends on the underlying source
             and the network etc. Additional verification is needed to use this number for
             security-related or other sensitive scenarios.</para>
+          <para>Access to <see cref="F:Android.Telephony.PhoneNumberSource.Ts43" />, added in API level 37, is restricted to privileged system components or carrier-privileged apps.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telephony/SubscriptionManager#getPhoneNumber(int,%20int)" title="Reference documentation">Java documentation for <code>android.telephony.SubscriptionManager.getPhoneNumber(int, int)</code>.</a>
@@ -2233,7 +2236,7 @@
         <returns>
           <c>true</c> if the supplied subscription ID corresponds to an active subscription;
             <c>false</c> if it does not correspond to an active subscription; or throw a
-            SecurityException if the caller hasn't got the right permission.
+            <see cref="T:Java.Lang.SecurityException" /> if the caller hasn't got the right permission.
             i</returns>
         <remarks>
           <para>Checks if the supplied subscription ID corresponds to a subscription which is actively in
@@ -2700,9 +2703,10 @@
       </Parameters>
       <Docs>
         <param name="listener">that is to be unregistered.</param>
-        <summary>Unregister the <c>OnOpportunisticSubscriptionsChangedListener</c> that is currently
+        <summary>Unregister the <see cref="T:Android.Telephony.SubscriptionManager.OnOpportunisticSubscriptionsChangedListener" /> that is currently
             listening opportunistic subscriptions change.</summary>
         <remarks>
+          <para>Unregistering is not strictly necessary because the listener is automatically unregistered if an attempt to invoke it fails.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telephony/SubscriptionManager#removeOnOpportunisticSubscriptionsChangedListener(android.telephony.OnOpportunisticSubscriptionsChangedListener)" title="Reference documentation">Java documentation for <code>android.telephony.SubscriptionManager.removeOnOpportunisticSubscriptionsChangedListener(android.telephony.OnOpportunisticSubscriptionsChangedListener)</code>.</a>
@@ -2748,8 +2752,9 @@
       </Parameters>
       <Docs>
         <param name="listener">that is to be unregistered.</param>
-        <summary>Unregister the <c>OnSubscriptionsChangedListener</c>.</summary>
+        <summary>Unregister the <see cref="T:Android.Telephony.SubscriptionManager.OnSubscriptionsChangedListener" />.</summary>
         <remarks>
+          <para>Unregistering is not strictly necessary because the listener is automatically unregistered if an attempt to invoke it fails.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telephony/SubscriptionManager#removeOnSubscriptionsChangedListener(android.telephony.OnSubscriptionsChangedListener)" title="Reference documentation">Java documentation for <code>android.telephony.SubscriptionManager.removeOnSubscriptionsChangedListener(android.telephony.OnSubscriptionsChangedListener)</code>.</a>
@@ -3000,7 +3005,7 @@
         <Parameter Name="number" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="subscriptionId">the subscription ID, or <c>#DEFAULT_SUBSCRIPTION_ID</c>
+        <param name="subscriptionId">the subscription ID, or <c>int.MaxValue</c> (the Java DEFAULT_SUBSCRIPTION_ID constant)
                                   for the default one.</param>
         <param name="number">the phone number, or an empty string to remove the previously set number.</param>
         <summary>Sets the phone number for the given <c>subId</c> for source
@@ -3012,7 +3017,7 @@
           <para>The API is suitable for carrier apps to provide a phone number, for example when
             it's not possible to update <c>#PHONE_NUMBER_SOURCE_UICC UICC</c> directly.</para>
           <para>It's recommended that the phone number is formatted to well-known formats,
-            for example, by <c>PhoneNumberUtils</c><c>formatNumber*</c> methods.</para>
+            for example, by <c>FormatNumber*</c> methods on <see cref="T:Android.Telephony.PhoneNumberUtils" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telephony/SubscriptionManager#setCarrierPhoneNumber(int,%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.telephony.SubscriptionManager.setCarrierPhoneNumber(int, java.lang.String)</code>.</a>
@@ -3639,7 +3644,7 @@
         <Parameter Name="number" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="subscriptionId">the subscription ID, or <c>int.MaxValue</c>
+        <param name="subscriptionId">the subscription ID, or <c>int.MaxValue</c> (the Java DEFAULT_SUBSCRIPTION_ID constant)
                                   for the default one.</param>
         <param name="number">the phone number, or an empty string to remove the previously set number.</param>
         <summary>Sets the phone number for the given <paramref name="subscriptionId" /> for source
@@ -3798,8 +3803,7 @@
         <summary>Switch to a certain subscription</summary>
         <remarks>
           <para>Switch to a certain subscription</para>
-          <para>This member is deprecated. this API is a duplicate of <c>EuiccManager#switchToSubscription(int,
-             PendingIntent)</c> and does not support Multiple Enabled Profile(MEP). Apps should use
+          <para>This member is deprecated. this API is a duplicate of <see cref="M:Android.Telephony.Euicc.EuiccManager.SwitchToSubscription(System.Int32,Android.App.PendingIntent)" /> and does not support Multiple Enabled Profile(MEP). Apps should use
              <see cref="M:Android.Telephony.Euicc.EuiccManager.SwitchToSubscription(System.Int32,Android.App.PendingIntent)" /> or
              <see cref="M:Android.Telephony.Euicc.EuiccManager.SwitchToSubscription(System.Int32,System.Int32,Android.App.PendingIntent)" /> instead.</para>
           <para>

@@ -130,7 +130,8 @@
         <param name="stateCallback">The callback that receives the IMS registration state as a <see cref="T:Java.Lang.Integer" />. The callback cannot be null. The integer corresponds to <see cref="F:Android.Telephony.Ims.RegistrationState.NotRegistered" />, <see cref="F:Android.Telephony.Ims.RegistrationState.Registering" />, or <see cref="F:Android.Telephony.Ims.RegistrationState.Registered" />.</param>
         <summary>Gets the registration state of the IMS service.</summary>
         <remarks>
-          <para>Gets the registration state of the IMS service. Requires android.Manifest.permission.READ_PRIVILEGED_PHONE_STATE</para>
+          <para>Gets the registration state of the IMS service. Requires android.Manifest.permission.READ_PRIVILEGED_PHONE_STATE.</para>
+          <para>Apps whose package has been granted segmented carrier privileges with <c>CarrierPrivilegeAccessRule#SEGMENT_READ_IMS_STATE</c> may also call this method; full carrier privileges alone are not sufficient. Segmented carrier privileges are only honored for instances obtained from <see cref="M:Android.Telephony.Ims.ImsManager.GetImsMmTelManager(System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telephony/ims/ImsMmTelManager#getRegistrationState(java.util.concurrent.Executor,%20java.util.function.Consumer%3Cjava.lang.Integer%3E)" title="Reference documentation">Java documentation for <code>android.telephony.ims.ImsMmTelManager.getRegistrationState(java.util.concurrent.Executor, java.util.function.Consumer&lt;java.lang.Integer&gt;)</code>.</a>
@@ -183,7 +184,7 @@
         <remarks>
           <para>Requires Permission: <c>android.Manifest.permission#READ_PRECISE_PHONE_STATE
             READ_PRECISE_PHONE_STATE</c> or that the calling app has carrier privileges
-            (see <see cref="P:Android.Telephony.TelephonyManager.HasCarrierPrivileges" />).
+            (see <see cref="P:Android.Telephony.TelephonyManager.HasCarrierPrivileges" />), including segmented carrier privileges with <c>CarrierPrivilegeAccessRule#SEGMENT_READ_IMS_STATE</c>.
             Access by profile owners is deprecated and will be removed in a future release.
             
             Gets the access network transport type associated with the current IMS registration.</para>
@@ -663,11 +664,12 @@
       </Parameters>
       <Docs>
         <param name="executor">This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
-        <param name="c">The callback to register. It receives IMS registration state events on the supplied executor, including the current state when it is registered.</param>
+        <param name="c">The callback to register. It receives IMS registration state events on the supplied executor. When the callback is registered, it is called with the current registration state. This value cannot be null.</param>
         <summary>Registers an IMS registration callback.</summary>
+        <exception cref="T:Android.Telephony.Ims.ImsException">The subscription associated with this callback is valid, but the IMS service associated with the subscription is unavailable. See <see cref="P:Android.Telephony.Ims.ImsException.Code" /> for a more detailed reason.</exception>
         <remarks>
-          <para>Registers a RegistrationCallback with the system.</para>
-          <para>Requires READ_PRECISE_PHONE_STATE or carrier privileges (see <see cref="P:Android.Telephony.TelephonyManager.HasCarrierPrivileges" />).</para>
+          <para>Registers a <see cref="T:Android.Telephony.Ims.RegistrationManagerRegistrationCallback" /> with the system.</para>
+          <para>Requires READ_PRECISE_PHONE_STATE or carrier privileges (see <see cref="P:Android.Telephony.TelephonyManager.HasCarrierPrivileges" />), including segmented carrier privileges with <c>CarrierPrivilegeAccessRule#SEGMENT_READ_IMS_STATE</c>.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/telephony/ims/ImsMmTelManager#registerImsRegistrationCallback(java.util.concurrent.Executor,%20android.telephony.ims.RegistrationManager.RegistrationCallback)" title="Reference documentation">Android reference for <code>android.telephony.ims.ImsMmTelManager.registerImsRegistrationCallback</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -701,17 +703,18 @@
         <Parameter Name="callback" Type="Android.Telephony.Ims.ImsStateCallback" />
       </Parameters>
       <Docs>
-        <param name="executor">the Executor that will be used to call the <c>ImsStateCallback</c>.</param>
-        <param name="callback">The callback instance being registered.</param>
+        <param name="executor">The executor that will be used to call the <see cref="T:Android.Telephony.Ims.ImsStateCallback" />. This value cannot be null.</param>
+        <param name="callback">The callback instance being registered. This value cannot be null.</param>
         <summary>Register a new callback, which is used to notify the registrant of changes to
             the state of the underlying IMS service that is attached to telephony to
             implement IMS functionality.</summary>
+        <exception cref="T:Android.Telephony.Ims.ImsException">The callback cannot be registered. See <see cref="P:Android.Telephony.Ims.ImsException.Code" /> for more information.</exception>
         <remarks>
           <para>Register a new callback, which is used to notify the registrant of changes to
             the state of the underlying IMS service that is attached to telephony to
             implement IMS functionality. If the manager is created for
             the <c>SubscriptionManager#DEFAULT_SUBSCRIPTION_ID</c>,
-            this throws an <c>ImsException</c>.</para>
+            this throws an <see cref="T:Android.Telephony.Ims.ImsException" />.</para>
           <para>Requires Permission:
             <c>android.Manifest.permission#READ_PRECISE_PHONE_STATE READ_PRECISE_PHONE_STATE</c>
             or that the calling app has carrier privileges
@@ -757,15 +760,19 @@
         <Parameter Name="c" Type="Android.Telephony.Ims.ImsMmTelManager+CapabilityCallback" />
       </Parameters>
       <Docs>
-        <param name="executor">The executor the callback events should be run on.</param>
-        <param name="c">The MmTel <c>CapabilityCallback</c> to be registered.</param>
-        <summary>Registers a <c>CapabilityCallback</c> with the system, which will provide MmTel service
+        <param name="executor">The executor the callback events should be run on. This value cannot be null.</param>
+        <param name="c">The MmTel <see cref="T:Android.Telephony.Ims.ImsMmTelManager.CapabilityCallback" /> to be registered. This value cannot be null.</param>
+        <summary>Registers a <see cref="T:Android.Telephony.Ims.ImsMmTelManager.CapabilityCallback" /> with the system, which will provide MmTel service
             availability updates for the subscription specified in
             <see cref="M:Android.Telephony.Ims.ImsManager.GetImsMmTelManager(System.Int32)" />.</summary>
+        <exception cref="T:Android.Telephony.Ims.ImsException">The subscription associated with this callback is valid, but the IMS service associated with the subscription is unavailable. See <see cref="P:Android.Telephony.Ims.ImsException.Code" /> for a more detailed reason.</exception>
         <remarks>
+          <para>Use <see cref="T:Android.Telephony.SubscriptionManager.OnSubscriptionsChangedListener" /> to listen to subscription changes and call <see cref="M:Android.Telephony.Ims.ImsMmTelManager.UnregisterMmTelCapabilityCallback(Android.Telephony.Ims.ImsMmTelManager.CapabilityCallback)" /> to clean up.</para>
+          <para>This API requires one of the following: the caller holds READ_PRECISE_PHONE_STATE; the caller is the device or profile owner and holds READ_PRECISE_PHONE_STATE; or the caller has carrier privileges (see <see cref="P:Android.Telephony.TelephonyManager.HasCarrierPrivileges" />) on any active subscription. The profile owner is an app that owns a managed profile on the device; see <format type="text/html"><a href="https://developer.android.com/work/managed-profiles">Work profiles</a></format>. Access by profile owners is deprecated and will be removed in a future release.</para>
+          <para>When the callback is registered, it is called with the current capabilities.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/telephony/ims/ImsMmTelManager#registerMmTelCapabilityCallback(java.util.concurrent.Executor,%20android.telephony.ims.CapabilityCallback)" title="Reference documentation">Java documentation for <code>android.telephony.ims.ImsMmTelManager.registerMmTelCapabilityCallback(java.util.concurrent.Executor, android.telephony.ims.CapabilityCallback)</code>.</a>
+              <a href="https://developer.android.com/reference/android/telephony/ims/ImsMmTelManager#registerMmTelCapabilityCallback(java.util.concurrent.Executor,%20android.telephony.ims.ImsMmTelManager.CapabilityCallback)" title="Reference documentation">Java documentation for <code>android.telephony.ims.ImsMmTelManager.registerMmTelCapabilityCallback(java.util.concurrent.Executor, android.telephony.ims.ImsMmTelManager.CapabilityCallback)</code>.</a>
             </format>
           </para>
           <para>
@@ -868,11 +875,11 @@
         <Parameter Name="c" Type="Android.Telephony.Ims.RegistrationManagerRegistrationCallback" />
       </Parameters>
       <Docs>
-        <param name="c">The previously registered IMS registration callback to remove.</param>
+        <param name="c">The previously registered IMS registration callback to remove. This value cannot be null.</param>
         <summary>Unregisters an IMS registration callback.</summary>
         <remarks>
           <para>Access by profile owners is deprecated and will be removed in a future release. Removes an existing RegistrationCallback. When the subscription associated with this callback is removed (SIM removed, ESIM swap, etc...), this callback will automatically be removed. If this method is called for an inactive subscription, it will result in a no-op.</para>
-          <para>Requires READ_PRECISE_PHONE_STATE or carrier privileges (see <see cref="P:Android.Telephony.TelephonyManager.HasCarrierPrivileges" />).</para>
+          <para>Requires READ_PRECISE_PHONE_STATE or carrier privileges (see <see cref="P:Android.Telephony.TelephonyManager.HasCarrierPrivileges" />), including segmented carrier privileges with <c>CarrierPrivilegeAccessRule#SEGMENT_READ_IMS_STATE</c>.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/telephony/ims/ImsMmTelManager#unregisterImsRegistrationCallback(android.telephony.ims.RegistrationManager.RegistrationCallback)" title="Reference documentation">Android reference for <code>android.telephony.ims.ImsMmTelManager.unregisterImsRegistrationCallback</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -905,7 +912,7 @@
         <Parameter Name="callback" Type="Android.Telephony.Ims.ImsStateCallback" />
       </Parameters>
       <Docs>
-        <param name="callback">The callback instance to be unregistered.</param>
+        <param name="callback">The callback instance to be unregistered. This value cannot be null.</param>
         <summary>Unregisters a previously registered callback.</summary>
         <remarks>
           <para>Unregisters a previously registered callback.</para>
@@ -949,12 +956,16 @@
         <Parameter Name="c" Type="Android.Telephony.Ims.ImsMmTelManager+CapabilityCallback" />
       </Parameters>
       <Docs>
-        <param name="c">The MmTel <c>CapabilityCallback</c> to be removed.</param>
-        <summary>Removes an existing MmTel <c>CapabilityCallback</c>.</summary>
+        <param name="c">The MmTel <see cref="T:Android.Telephony.Ims.ImsMmTelManager.CapabilityCallback" /> to be removed. This value cannot be null.</param>
+        <summary>Removes an existing MmTel <see cref="T:Android.Telephony.Ims.ImsMmTelManager.CapabilityCallback" />.</summary>
         <remarks>
+          <para>When the subscription associated with this callback is removed, such as when a SIM is removed or an eSIM is swapped, the callback is removed automatically. Calling this method for an inactive subscription has no effect.</para>
+          <para>This API requires one of the following: the caller holds <see cref="F:Android.Manifest.Permission.ReadPrecisePhoneState" />; the caller is a device or profile owner and holds that permission; or the caller has carrier privileges on any active subscription. A profile owner is an app that owns a managed profile. Access by profile owners is deprecated and will be removed in a future release. For details, see <format type="text/html"><a href="https://developer.android.com/work/managed-profiles">Work profiles</a></format>.</para>
+          <para>Android also lists <c>android.permission.READ_PRIVILEGED_PHONE_STATE</c> or <see cref="F:Android.Manifest.Permission.ReadPrecisePhoneState" /> as required permissions.</para>
+          <para>See also <see cref="M:Android.Telephony.Ims.ImsMmTelManager.RegisterMmTelCapabilityCallback(Java.Util.Concurrent.IExecutor,Android.Telephony.Ims.ImsMmTelManager.CapabilityCallback)" />.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/telephony/ims/ImsMmTelManager#unregisterMmTelCapabilityCallback(android.telephony.ims.CapabilityCallback)" title="Reference documentation">Java documentation for <code>android.telephony.ims.ImsMmTelManager.unregisterMmTelCapabilityCallback(android.telephony.ims.CapabilityCallback)</code>.</a>
+              <a href="https://developer.android.com/reference/android/telephony/ims/ImsMmTelManager#unregisterMmTelCapabilityCallback(android.telephony.ims.ImsMmTelManager.CapabilityCallback)" title="Reference documentation">Java documentation for <code>android.telephony.ims.ImsMmTelManager.unregisterMmTelCapabilityCallback(android.telephony.ims.ImsMmTelManager.CapabilityCallback)</code>.</a>
             </format>
           </para>
           <para>
