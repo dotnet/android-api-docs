@@ -101,10 +101,13 @@
       <Docs>
         <param name="operation">the <c>operation</c> to apply.</param>
         <summary>Applies the <c>VolumeShaper.Operation</c> to the <c>VolumeShaper</c>.</summary>
+        <exception cref="T:Java.Lang.IllegalStateException">If the player is uninitialized or if there is a critical failure. In that case, the <c>VolumeShaper</c> should be recreated.</exception>
         <remarks>
+          <para>Applying <see cref="P:Android.Media.VolumeShaper.Operation.Play" /> after <c>Play</c> or <see cref="P:Android.Media.VolumeShaper.Operation.Reverse" /> after <c>Reverse</c> has no effect.</para>
+          <para>Applying <see cref="P:Android.Media.VolumeShaper.Operation.Play" /> when the player hasn't started will synchronously start the <c>VolumeShaper</c> when playback begins.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/VolumeShaper#apply(android.media.Operation)" title="Reference documentation">Java documentation for <code>android.media.VolumeShaper.apply(android.media.Operation)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/VolumeShaper#apply(android.media.VolumeShaper.Operation)" title="Reference documentation">Java documentation for <code>android.media.VolumeShaper.apply(android.media.VolumeShaper.Operation)</code>.</a>
             </format>
           </para>
           <para>
@@ -152,9 +155,8 @@
             If the volume does not reach 1.f when the <c>VolumeShaper</c> is closed
             (or finalized), there may be an abrupt change of volume.
             
-            <c>close()</c> may be safely called after a prior <c>close()</c>.
-            This class implements the Java <c>AutoClosable</c> interface and
-            may be used with try-with-resources.</para>
+            <c>Close</c> may be safely called after a prior <c>Close</c>.
+            This class implements <see cref="T:Java.Lang.IAutoCloseable" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/VolumeShaper#close()" title="Reference documentation">Java documentation for <code>android.media.VolumeShaper.close()</code>.</a>
@@ -260,10 +262,13 @@
                         new <c>configuration</c> to the current volume of the existing
                         <c>VolumeShaper</c>, to avoid discontinuity.</param>
         <summary>Replaces the current <c>VolumeShaper</c><c>configuration</c> with a new <c>configuration</c>.</summary>
+        <exception cref="T:Java.Lang.IllegalStateException">If the player is uninitialized or if there is a critical failure. In that case, the <c>VolumeShaper</c> should be recreated.</exception>
         <remarks>
+          <para>This allows the user to change the volume shape while the existing <c>VolumeShaper</c> is in effect. The effect is similar to an atomic close of the existing <c>VolumeShaper</c> and creation of a new one.</para>
+          <para>If the operation is <see cref="P:Android.Media.VolumeShaper.Operation.Play" />, the new curve starts immediately. If the operation is <see cref="P:Android.Media.VolumeShaper.Operation.Reverse" />, the new curve is delayed until <c>Play</c> is applied.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/VolumeShaper#replace(android.media.Configuration,%20android.media.Operation,%20boolean)" title="Reference documentation">Java documentation for <code>android.media.VolumeShaper.replace(android.media.Configuration, android.media.Operation, boolean)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/VolumeShaper#replace(android.media.VolumeShaper.Configuration,%20android.media.VolumeShaper.Operation,%20boolean)" title="Reference documentation">Java documentation for <code>android.media.VolumeShaper.replace(android.media.VolumeShaper.Configuration, android.media.VolumeShaper.Operation, boolean)</code>.</a>
             </format>
           </para>
           <para>

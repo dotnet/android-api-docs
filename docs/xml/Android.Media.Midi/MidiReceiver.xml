@@ -345,12 +345,8 @@
           <para>Called whenever the receiver is passed new MIDI data.
             Subclasses override this method to receive MIDI data.
             May fail if count exceeds <see cref="P:Android.Media.Midi.MidiReceiver.MaxMessageSize" />.
-            
-            NOTE: the msg array parameter is only valid within the context of this call.
-            The msg bytes should be copied by the receiver rather than retaining a reference
-            to this parameter.
-            Also, modifying the contents of the msg array parameter may result in other receivers
-            in the same application receiving incorrect values in their {link #onSend} method.</para>
+          </para>
+          <para>The Android documentation says the Java <paramref name="msg" /> array is valid only during the call and recommends copying its bytes instead of retaining the array. When Java calls a managed override, the .NET binding passes a managed copy of the Java array. Changes to the managed array are copied back to Java after the callback returns and may cause other receivers to receive incorrect values in their <see cref="M:Android.Media.Midi.MidiReceiver.OnSend(System.Byte[],System.Int32,System.Int32,System.Int64)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/midi/MidiReceiver#onSend(byte[],%20int,%20int,%20long)" title="Reference documentation">Java documentation for <code>android.media.midi.MidiReceiver.onSend(byte[], int, int, long)</code>.</a>
@@ -401,6 +397,7 @@
         <param name="offset">the offset of the first byte of the data in the array to be sent</param>
         <param name="count">the number of bytes of MIDI data in the array to be sent</param>
         <summary>Called to send MIDI data to the receiver without a timestamp.</summary>
+        <exception cref="T:Java.IO.IOException">If the data could not be sent in full.</exception>
         <remarks>
           <para>Called to send MIDI data to the receiver without a timestamp.
             Data will be processed by receiver in the order sent.
@@ -461,6 +458,7 @@
         <param name="count">the number of bytes of MIDI data in the array to be sent</param>
         <param name="timestamp">the timestamp of the message, based on <see cref="M:Java.Lang.JavaSystem.NanoTime" /></param>
         <summary>Called to send MIDI data to the receiver with a specified timestamp.</summary>
+        <exception cref="T:Java.IO.IOException">If the data could not be sent in full.</exception>
         <remarks>
           <para>Called to send MIDI data to the receiver with a specified timestamp.
             Data will be processed by receiver in order first by timestamp, then in the order sent.

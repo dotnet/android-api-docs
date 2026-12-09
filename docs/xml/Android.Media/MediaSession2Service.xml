@@ -228,6 +228,7 @@
         <returns>The service binder for the session-service interface action, or <see langword="null" /> for other actions.</returns>
         <remarks>
           <para>Return the communication channel to the service. May return null if clients can not bind to the service. The returned IBinder is usually for a complex interface that has been described using aidl. Note that unlike other application components, calls on to the IBinder interface returned here may not happen on the main thread of the process. More information about the main thread can be found in Processes and Threads.</para>
+          <para>If you override this method you must call through to the superclass implementation.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/MediaSession2Service#onBind(android.content.Intent)" title="Reference documentation">Android reference for <code>android.media.MediaSession2Service.onBind</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -276,9 +277,11 @@
         <returns>a <c>MediaSession2</c> instance for the controller to connect to, or <c>null</c>
                     to reject connection</returns>
         <remarks>
+          <para>The session returned here will be added to this service automatically. You do not need to call <c>AddSession</c> for that.</para>
+          <para>This method is always called on the main thread.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaSession2Service#onGetSession(android.media.ControllerInfo)" title="Reference documentation">Java documentation for <code>android.media.MediaSession2Service.onGetSession(android.media.ControllerInfo)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaSession2Service#onGetSession(android.media.MediaSession2.ControllerInfo)" title="Reference documentation">Java documentation for <code>android.media.MediaSession2Service.onGetSession(android.media.MediaSession2.ControllerInfo)</code>.</a>
             </format>
           </para>
           <para>
@@ -327,9 +330,11 @@
       </Parameters>
       <Docs>
         <param name="session">a session that needs notification update.</param>
-        <summary>Called when notification UI needs update.</summary>
+        <summary>Called to update the media notification when the playback state changes.</summary>
         <returns>a <c>MediaNotification</c>. Can be <c>null</c>.</returns>
         <remarks>
+          <para>If playback is active and a notification is returned, the service uses it to become a foreground service. If playback is not active, the notification is still posted, but the service does not become a foreground service.</para>
+          <para>Apps must request the <see cref="F:Android.Manifest.Permission.ForegroundService" /> permission to use this API. For apps targeting <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" /> or later, notifications will only be posted if the app has also been granted the <see cref="F:Android.Manifest.Permission.PostNotifications" /> permission.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/MediaSession2Service#onUpdateNotification(android.media.MediaSession2)" title="Reference documentation">Java documentation for <code>android.media.MediaSession2Service.onUpdateNotification(android.media.MediaSession2)</code>.</a>

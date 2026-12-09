@@ -161,6 +161,7 @@
         <summary>Builds an <c>AudioTrack</c> instance initialized with all the parameters set
             on this <c>Builder</c>.</summary>
         <returns>a new successfully initialized <c>AudioTrack</c> instance.</returns>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">If the parameters set on the builder are incompatible, they are not supported by the device, or the device is unavailable.</exception>
         <remarks>
           <para>Builds an <c>AudioTrack</c> instance initialized with all the parameters set
             on this <c>Builder</c>.</para>
@@ -237,6 +238,7 @@
         <param name="attributes">a non-null AudioAttributes instance that describes the audio data to be played.</param>
         <summary>Sets the AudioAttributes.</summary>
         <returns>the same Builder instance. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException" />
         <remarks>
           <para>Sets the AudioAttributes.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/AudioTrack.Builder#setAudioAttributes(android.media.AudioAttributes)" title="Reference documentation">Android reference for <code>android.media.AudioTrack.Builder.setAudioAttributes</code>.</a></format></para>
@@ -274,6 +276,7 @@
         <param name="format">a non-null AudioFormat instance.</param>
         <summary>Sets the format of the audio data to be played by the AudioTrack.</summary>
         <returns>the same Builder instance. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException" />
         <remarks>
           <para>Sets the format of the audio data to be played by the AudioTrack. See <see cref="T:Android.Media.AudioFormat.Builder" /> for configuring the audio format parameters such as encoding, channel mask and sample rate.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/AudioTrack.Builder#setAudioFormat(android.media.AudioFormat)" title="Reference documentation">Android reference for <code>android.media.AudioTrack.Builder.setAudioFormat</code>.</a></format></para>
@@ -308,9 +311,10 @@
         <Parameter Name="bufferSizeInBytes" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="bufferSizeInBytes">The buffer size in bytes; must be greater than zero.</param>
+        <param name="bufferSizeInBytes">The buffer size in bytes. Value is 0 or greater.</param>
         <summary>Sets the total size (in bytes) of the buffer where audio data is read from for playback.</summary>
         <returns>the same Builder instance. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException" />
         <remarks>
           <para>Sets the total size (in bytes) of the buffer where audio data is read from for playback. In <see cref="F:Android.Media.AudioTrackMode.Stream" /> mode, you can write data into this buffer in smaller chunks than this size. See <see cref="M:Android.Media.AudioTrack.GetMinBufferSize(System.Int32,Android.Media.ChannelOut,Android.Media.Encoding)" /> to determine the estimated minimum buffer size for a streaming AudioTrack. In <see cref="F:Android.Media.AudioTrackMode.Static" /> mode, this is the maximum size of the sound that will be played by this instance.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/AudioTrack.Builder#setBufferSizeInBytes(int)" title="Reference documentation">Android reference for <code>android.media.AudioTrack.Builder.setBufferSizeInBytes</code>.</a></format></para>
@@ -348,6 +352,7 @@
         <param name="codecMediaType">a non-null string indicating codec type using media string</param>
         <summary>Sets the source codec of the audio data using a media type.</summary>
         <returns>the same Builder instance. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="codecMediaType" /> is null or is not a valid media type string.</exception>
         <remarks>
           <para>Sets the source codec of the audio data using a media type. This information may be used by the audio framework and the audio HAL for selecting the best spatial renderer. Used when the format of the audio data used for the AudioTrack is different from the original codec. The values for codec media types should be provided using corresponding constants from the MediaFormat class. For example, <see cref="F:Android.Media.MediaFormat.MimetypeAudioEac3Joc" /> may be used for audio content originating from Dolby Atmos media.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/AudioTrack.Builder#setCodecProvenance(java.lang.String)" title="Reference documentation">Android reference for <code>android.media.AudioTrack.Builder.setCodecProvenance</code>.</a></format></para>
@@ -419,7 +424,7 @@
         <Parameter Name="encapsulationMode" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="encapsulationMode">The encapsulation mode. Public values include <see cref="F:Android.Media.AudioTrackEncapsulationMode.None" /> and <see cref="F:Android.Media.AudioTrackEncapsulationMode.ElementaryStream" />, cast to <c>int</c>.</param>
+        <param name="encapsulationMode">One of <see cref="F:Android.Media.AudioTrackEncapsulationMode.None" /> or <see cref="F:Android.Media.AudioTrackEncapsulationMode.ElementaryStream" />, cast to <c>int</c>.</param>
         <summary>Sets the encapsulation mode.</summary>
         <returns>the same Builder instance. This value cannot be null.</returns>
         <remarks>
@@ -503,6 +508,7 @@
         <param name="performanceMode">One of <see cref="F:Android.Media.AudioTrackPerformanceMode.None" />, <see cref="F:Android.Media.AudioTrackPerformanceMode.LowLatency" />, or <see cref="F:Android.Media.AudioTrackPerformanceMode.PowerSaving" />.</param>
         <summary>Sets the AudioTrack performance mode.</summary>
         <returns>the same Builder instance. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="performanceMode" /> is not valid.</exception>
         <remarks>
           <para>Sets the AudioTrack performance mode. This is an advisory request which may not be supported by the particular device, and the framework is free to ignore such request if it is incompatible with other requests or hardware.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/AudioTrack.Builder#setPerformanceMode(int)" title="Reference documentation">Android reference for <code>android.media.AudioTrack.Builder.setPerformanceMode</code>.</a></format></para>
@@ -540,6 +546,7 @@
         <param name="sessionId">A strictly positive ID retrieved from another AudioTrack via <see cref="P:Android.Media.AudioTrack.AudioSessionId" /> or allocated via <see cref="M:Android.Media.AudioManager.GenerateAudioSessionId" />, or <see cref="F:Android.Media.AudioManager.AudioSessionIdGenerate" />.</param>
         <summary>Sets the session ID the AudioTrack will be attached to.</summary>
         <returns>the same Builder instance. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException" />
         <remarks>
           <para>Sets the session ID the AudioTrack will be attached to. If a device-specific session ID is associated with the context, explicitly setting a session ID using this method overrides it. See <see cref="M:Android.Media.AudioTrack.Builder.SetContext(Android.Content.Context)" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/AudioTrack.Builder#setSessionId(int)" title="Reference documentation">Android reference for <code>android.media.AudioTrack.Builder.setSessionId</code>.</a></format></para>
@@ -584,6 +591,7 @@
         <param name="mode">One of <see cref="F:Android.Media.AudioTrackMode.Stream" /> or <see cref="F:Android.Media.AudioTrackMode.Static" />.</param>
         <summary>Sets the mode under which buffers of audio data are transferred from the AudioTrack to the framework.</summary>
         <returns>the same Builder instance. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException" />
         <remarks>
           <para>Sets the mode under which buffers of audio data are transferred from the AudioTrack to the framework.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/AudioTrack.Builder#setTransferMode(int)" title="Reference documentation">Android reference for <code>android.media.AudioTrack.Builder.setTransferMode</code>.</a></format></para>

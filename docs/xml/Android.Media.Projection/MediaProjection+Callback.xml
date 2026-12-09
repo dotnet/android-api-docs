@@ -156,22 +156,22 @@
             (black bars) around the recorded content. The application can avoid the letterboxing
             around the recorded content by updating the size of both the <c>VirtualDisplay</c> and
             output <c>Surface</c>:</para>
-          <code lang="text/java">&#x40;Override
-            public void onCapturedContentResize(int width, int height) {
-                // VirtualDisplay instance from MediaProjection#createVirtualDisplay
-                virtualDisplay.resize(width, height, dpi);
-            
-                // Create a new Surface with the updated size (depending on the application's use
-                // case, this may be through different APIs - see Surface documentation for
-                // options).
-                int texName; // the OpenGL texture object name
-                SurfaceTexture surfaceTexture = new SurfaceTexture(texName);
-                surfaceTexture.setDefaultBufferSize(width, height);
-                Surface surface = new Surface(surfaceTexture);
-            
-                // Ensure the VirtualDisplay has the updated Surface to send the capture to.
-                virtualDisplay.setSurface(surface);
-            }</code>
+          <para>The following example uses an existing <see cref="T:Android.Graphics.SurfaceTexture" />.
+            Call it with the dimensions from this callback after the virtual display is available.
+            If the callback arrives earlier, retain the dimensions and update the display when it is
+            available. Keep the texture alive, and release the returned surface and any previous
+            surface when they are no longer needed.</para>
+          <code lang="csharp">static Android.Views.Surface ResizeCapture(
+    Android.Hardware.Display.VirtualDisplay virtualDisplay,
+    Android.Graphics.SurfaceTexture surfaceTexture,
+    int width, int height, int dpi)
+{
+    virtualDisplay.Resize(width, height, dpi);
+    surfaceTexture.SetDefaultBufferSize(width, height);
+    var surface = new Android.Views.Surface(surfaceTexture);
+    virtualDisplay.Surface = surface;
+    return surface;
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/projection/MediaProjection.Callback#onCapturedContentResize(int,%20int)" title="Reference documentation">Java documentation for <code>android.media.projection.MediaProjection.Callback.onCapturedContentResize(int, int)</code>.</a>

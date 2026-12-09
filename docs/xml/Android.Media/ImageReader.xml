@@ -118,26 +118,26 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Acquire the latest <c>Image</c> from the ImageReader's queue, dropping older
-            <c>Image images</c>.</summary>
+        <summary>Acquire the latest <see cref="T:Android.Media.Image" /> from the ImageReader's queue, dropping older
+            images.</summary>
         <returns>latest frame of image data, or <c>null</c> if no image data is available.</returns>
         <remarks>
-          <para>Acquire the latest <c>Image</c> from the ImageReader's queue, dropping older
-            <c>Image images</c>. Returns <c>null</c> if no new image is available.</para>
+          <para>Acquire the latest <see cref="T:Android.Media.Image" /> from the ImageReader's queue, dropping older
+            images. Returns <c>null</c> if no new image is available.</para>
           <para>This operation will acquire all the images possible from the ImageReader,
-            but <c>#close</c> all images that aren't the latest. This function is
+            but <see cref="M:Android.Media.Image.Close" /> all images that aren't the latest. This function is
             recommended to use over <see cref="M:Android.Media.ImageReader.AcquireNextImage" /> for most use-cases, as it's
             more suited for real-time processing.</para>
-          <para>Note that <c>#getMaxImages maxImages</c> should be at least 2 for
-            <c>#acquireLatestImage</c> to be any different than <see cref="M:Android.Media.ImageReader.AcquireNextImage" /> -
+          <para>Note that <see cref="P:Android.Media.ImageReader.MaxImages" /> should be at least 2 for
+            this method to be any different than <see cref="M:Android.Media.ImageReader.AcquireNextImage" /> -
             discarding all-but-the-newest <c>Image</c> requires temporarily acquiring two
-            <c>Image Images</c> at once. Or more generally, calling <c>#acquireLatestImage</c>
+            images at once. Or more generally, calling this method
             with less than two images of margin, that is
             <c>(maxImages - currentAcquiredImages &lt; 2)</c> will not discard as expected.</para>
-          <para>This operation will fail by throwing an <c>IllegalStateException</c> if
-            <c>maxImages</c> have been acquired with <c>#acquireLatestImage</c> or
-            <see cref="M:Android.Media.ImageReader.AcquireNextImage" />. In particular a sequence of <c>#acquireLatestImage</c>
-            calls greater than <see cref="P:Android.Media.ImageReader.MaxImages" /> without calling <see cref="M:Android.Media.Image.Close" /> in-between
+          <para>This operation will fail by throwing an <see cref="T:Java.Lang.IllegalStateException" /> if
+            <c>maxImages</c> have been acquired with this method or
+            <see cref="M:Android.Media.ImageReader.AcquireNextImage" />. In particular a sequence of calls to this method
+            greater than <see cref="P:Android.Media.ImageReader.MaxImages" /> without calling <see cref="M:Android.Media.Image.Close" /> in-between
             will exhaust the underlying queue. At such a time, <c>IllegalStateException</c>
             will be thrown until more images are
             released with <see cref="M:Android.Media.Image.Close" />.</para>
@@ -154,6 +154,7 @@
         </remarks>
         <exception cref="T:Java.Lang.IllegalStateException">if too many images are currently acquired
 </exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">Until API level 36, if the acquired image format differs from the ImageReader format. If the format is <see cref="F:Android.Graphics.ImageFormatType.Private" /> or the API level is 37 or later, the exception is not thrown and an image is acquired.</exception>
       </Docs>
     </Member>
     <Member MemberName="AcquireNextImage">
@@ -189,14 +190,14 @@
           <para>
             <i>Warning:</i> Consider using <see cref="M:Android.Media.ImageReader.AcquireLatestImage" /> instead, as it will
             automatically release older images, and allow slower-running processing routines to catch
-            up to the newest frame. Usage of <c>#acquireNextImage</c> is recommended for
+            up to the newest frame. Usage of this method is recommended for
             batch/background processing. Incorrectly using this function can cause images to appear
             with an ever-increasing delay, followed by a complete stall where no new images seem to
             appear.</para>
           <para>This operation will fail by throwing an <c>IllegalStateException</c> if
-            <c>maxImages</c> have been acquired with <c>#acquireNextImage</c> or
-            <see cref="M:Android.Media.ImageReader.AcquireLatestImage" />. In particular a sequence of <c>#acquireNextImage</c> or
-            <see cref="M:Android.Media.ImageReader.AcquireLatestImage" /> calls greater than <c>#getMaxImages maxImages</c> without
+            <c>maxImages</c> have been acquired with this method or
+            <see cref="M:Android.Media.ImageReader.AcquireLatestImage" />. In particular a sequence of calls to this method or
+            <see cref="M:Android.Media.ImageReader.AcquireLatestImage" /> greater than <see cref="P:Android.Media.ImageReader.MaxImages" /> without
             calling <see cref="M:Android.Media.Image.Close" /> in-between will exhaust the underlying queue. At such a time,
             <c>IllegalStateException</c> will be thrown until more images are released with
             <see cref="M:Android.Media.Image.Close" />.</para>
@@ -212,6 +213,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.IllegalStateException">if <c>maxImages</c> images are currently acquired</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">Until API level 36, if the acquired image format differs from the ImageReader format. If the format is <see cref="F:Android.Graphics.ImageFormatType.Private" /> or the API level is 37 or later, the exception is not thrown and an image is acquired.</exception>
         <altmember cref="M:Android.Media.ImageReader.AcquireLatestImage" />
       </Docs>
     </Member>
@@ -246,8 +248,8 @@
             any methods on this ImageReader and Images previously provided by
             <see cref="M:Android.Media.ImageReader.AcquireNextImage" /> or <see cref="M:Android.Media.ImageReader.AcquireLatestImage" />
             will result in an <c>IllegalStateException</c>, and attempting to read from
-            <c>ByteBuffer ByteBuffers</c> returned by an earlier
-            <c>Image.Plane#getBuffer Plane#getBuffer</c> call will
+            <see cref="T:Java.Nio.ByteBuffer" /> objects returned by an earlier
+            <see cref="P:Android.Media.Image.Plane.Buffer" /> call will
             have undefined behavior.</para>
           <para>
             <format type="text/html">
@@ -630,7 +632,7 @@
         <param name="format">The format of the Image that this reader will produce. This
                        must be one of the <c>android.graphics.ImageFormat</c> or
                        <c>android.graphics.PixelFormat</c> constants. Note that not
-                       all formats are supported, like ImageFormat.NV21.</param>
+                       all formats are supported, like ImageFormat.NV21. Cast an <see cref="T:Android.Graphics.Format" /> value to <see cref="T:Android.Graphics.ImageFormatType" /> when passing a pixel format.</param>
         <param name="maxImages">The maximum number of images the user will want to
                        access simultaneously. This should be as small as possible to
                        limit memory use. Once maxImages Images are obtained by the
@@ -653,8 +655,8 @@
             by the application. The application can still acquire images from this
             <c>ImageReader</c>, and send them to the
             <c>android.hardware.camera2.CameraDevice camera</c> for reprocessing via
-            <c>ImageWriter</c> interface. However, the <c>Image#getPlanes()
-            getPlanes()</c> will return an empty array for <c>ImageFormat#PRIVATE
+            <c>ImageWriter</c> interface. However, <see cref="M:Android.Media.Image.GetPlanes" />
+            will return an empty array for <c>ImageFormat#PRIVATE
             PRIVATE</c> format images. The application can check if an existing reader's
             format by calling <see cref="P:Android.Media.ImageReader.ImageFormat" />.</para>
           <para>
@@ -718,7 +720,7 @@
         <param name="height">The default height in pixels of the Images that this reader will produce.</param>
         <param name="format">The format of the Image that this reader will produce. This must be one of the
                        <c>android.graphics.ImageFormat</c> or <c>android.graphics.PixelFormat</c>
-                       constants. Note that not all formats are supported, like ImageFormat.NV21.</param>
+                       constants. Note that not all formats are supported, like ImageFormat.NV21. Cast an <see cref="T:Android.Graphics.Format" /> value to <see cref="T:Android.Graphics.ImageFormatType" /> when passing a pixel format.</param>
         <param name="maxImages">The maximum number of images the user will want to access simultaneously.
                        This should be as small as possible to limit memory use. Once maxImages Images are
                        obtained by the user, one of them has to be released before a new Image will
@@ -752,8 +754,8 @@
             still acquire images from this <c>ImageReader</c>, and send them to the
             <c>android.hardware.camera2.CameraDevice camera</c> for reprocessing, or to the
             <c>android.media.MediaCodec</c> / <c>android.media.MediaRecorder</c> for hardware video
-            encoding via <c>ImageWriter</c> interface. However, the <c>Image#getPlanes()
-            getPlanes()</c> will return an empty array for <see cref="F:Android.Graphics.ImageFormatType.Private" /> format
+            encoding via <c>ImageWriter</c> interface. However, <see cref="M:Android.Media.Image.GetPlanes" />
+            will return an empty array for <see cref="F:Android.Graphics.ImageFormatType.Private" /> format
             images. The application can check if an existing reader's format by calling
             <see cref="P:Android.Media.ImageReader.ImageFormat" />.</para>
           <para>
