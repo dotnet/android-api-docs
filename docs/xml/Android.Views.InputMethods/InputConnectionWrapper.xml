@@ -943,15 +943,14 @@
       <Docs>
         <param name="request">Description of how the text should be returned.
  <see cref="T:Android.Views.InputMethods.ExtractedTextRequest" /></param>
-        <param name="flags">Additional options to control the client, either 0 or
- <see cref="F:Android.Views.InputMethods.InputConnection.GetExtractedTextMonitor" />.</param>
+        <param name="flags">Additional options to control the client, either <c>0</c> or <see cref="F:Android.Views.InputMethods.TextExtractFlags.Monitor" /> cast to <see cref="T:Android.Views.InputMethods.GetTextFlags" />.</param>
         <summary>Gets the editor's extracted text and can request updates when it changes.</summary>
         <returns>An <see cref="T:Android.Views.InputMethods.ExtractedText" /> describing the text view state and containing the extracted text, or <see langword="null" /> if the input connection is no longer valid or the editor cannot comply.</returns>
         <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
           <para>This returns the current text and can request updates to the input method when the text changes.</para>
           <para>The method may fail if the input connection becomes invalid, such as when its process crashes, or if the client takes too long to respond. In either case, <see langword="null" /> is returned.</para>
-          <para>Editor authors should generally follow the fields in <paramref name="request" /> for how much text to return, but may choose what is appropriate for performance or convenience. If <see cref="F:Android.Views.InputMethods.InputConnection.GetExtractedTextMonitor" /> is set, call <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateExtractedText(Android.Views.View,System.Int32,Android.Views.InputMethods.ExtractedText)" /> whenever calling <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateSelection(Android.Views.View,System.Int32,System.Int32,System.Int32,System.Int32)" />.</para>
+          <para>Editor authors should generally follow the fields in <paramref name="request" /> for how much text to return, but may choose what is appropriate for performance or convenience. If <see cref="F:Android.Views.InputMethods.TextExtractFlags.Monitor" /> is set, call <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateExtractedText(Android.Views.View,System.Int32,Android.Views.InputMethods.ExtractedText)" /> whenever calling <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateSelection(Android.Views.View,System.Int32,System.Int32,System.Int32,System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#getExtractedText(android.view.inputmethod.ExtractedTextRequest,%20int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.getExtractedText(android.view.inputmethod.ExtractedTextRequest, int)</code>.</a>
@@ -997,6 +996,8 @@
         <remarks>
           <para>This overload converts the target's character sequence result to a string without its span objects. To access spans, use <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.GetSelectedTextFormatted(Android.Views.InputMethods.GetTextFlags)" />.</para>
           <para>This method does not change the editor's state.</para>
+          <para><b>IME authors:</b> This call requires an IPC round trip and may take time. To get initial text around the cursor without this cost, consider <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialTextBeforeCursorFormatted(System.Int32,System.Int32)" />, <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialSelectedTextFormatted(System.Int32)" />, and <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialTextAfterCursorFormatted(System.Int32,System.Int32)" />.</para>
+          <para><b>Editor authors:</b> Handle races with text or selection changes so the returned value reflects the latest edits.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#getSelectedText(int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.getSelectedText(int)</code>.</a>
