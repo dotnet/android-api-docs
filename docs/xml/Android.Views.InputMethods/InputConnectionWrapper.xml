@@ -1748,7 +1748,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="gesture">The gesture to preview. Preview support can be determined from its type; supported previewable gesture types include <see cref="T:Android.Views.InputMethods.SelectGesture" />, <see cref="T:Android.Views.InputMethods.SelectRangeGesture" />, <see cref="T:Android.Views.InputMethods.DeleteGesture" />, and <see cref="T:Android.Views.InputMethods.DeleteRangeGesture" />. This value cannot be <see langword="null" />.</param>
+        <param name="gesture">The gesture to preview. Preview support for a gesture, regardless of whether the editor implements it, can be determined by whether it subclasses <see cref="T:Android.Views.InputMethods.PreviewableHandwritingGesture" />. Supported previewable gestures include <see cref="T:Android.Views.InputMethods.SelectGesture" />, <see cref="T:Android.Views.InputMethods.SelectRangeGesture" />, <see cref="T:Android.Views.InputMethods.DeleteGesture" />, and <see cref="T:Android.Views.InputMethods.DeleteRangeGesture" />. This value cannot be <see langword="null" />.</param>
         <param name="cancellationSignal">The signal used to cancel the preview. This value may be <see langword="null" />.</param>
         <summary>Preview a handwriting gesture on text.</summary>
         <returns><see langword="true" /> if the command was sent successfully; <see langword="false" /> if the editor does not implement this method, the input connection is no longer valid, or the preview was cancelled.</returns>
@@ -1886,6 +1886,7 @@
         <param name="textAttribute">Additional information about the text. This value may be <see langword="null" />.</param>
         <summary>Replaces a specific range in the editor with suggested text.</summary>
         <returns>The result of the <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.ReplaceText(System.Int32,System.Int32,Java.Lang.ICharSequence,System.Int32,Android.Views.InputMethods.TextAttribute)" /> overload: <see langword="true" /> if the replace command was sent to the associated editor, whether or not the replacement succeeded; otherwise, <see langword="false" />.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
           <para>This finishes any active composing text and leaves it as-is, replaces the specified range with <paramref name="text" />, and moves the cursor according to <paramref name="newCursorPosition" />. This behaves like calling <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.FinishComposingText" />, <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.SetSelection(System.Int32,System.Int32)" />, and then the <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.CommitText(Java.Lang.ICharSequence,System.Int32,Android.Views.InputMethods.TextAttribute)" /> overload.</para>
           <para>The order of <paramref name="start" /> and <paramref name="end" /> does not matter. Editors should accept a <paramref name="start" /> value greater than <paramref name="end" />.</para>
@@ -2046,6 +2047,7 @@
         <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
           <para>The input method calls this to ask the editor to call <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateCursorAnchorInfo(Android.Views.View,Android.Views.InputMethods.CursorAnchorInfo)" /> with cursor and anchor updates.</para>
+          <para>Pass <c>0</c> to disable updates and filters. If an unknown flag is provided, the request is rejected and this method returns <see langword="false" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#requestCursorUpdates(int,%20int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.requestCursorUpdates(int, int)</code>.</a>
@@ -2149,7 +2151,7 @@
         <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
           <para>Send a key event to the process that is currently attached through this input connection. The event will be dispatched like a normal key event, to the currently focused view; this generally is the view that is providing this InputConnection, but due to the asynchronous nature of this protocol that can not be guaranteed and the focus may have changed by the time the event is received.</para>
-          <para>An input method can use this method to simulate a hardware keyboard. The keyboard type is determined by the key event's <see cref="P:Android.Views.KeyEvent.DeviceId" /> and may be <see cref="F:Android.Views.KeyboardType.Numeric" />, <see cref="F:Android.Views.KeyboardType.Predictive" />, or <see cref="F:Android.Views.KeyboardType.Alpha" />. Set the <see cref="F:Android.Views.KeyEventFlags.SoftKeyboard" /> flag on key events sent through this method; it is not set automatically.</para>
+          <para>An input method can use this method to simulate a hardware keyboard. The keyboard type is determined by the key event's <see cref="P:Android.Views.KeyEvent.DeviceId" /> and may be <see cref="F:Android.Views.KeyboardType.Numeric" />, <see cref="F:Android.Views.KeyboardType.Predictive" />, or <see cref="F:Android.Views.KeyboardType.Alpha" />. You will usually want to set the <see cref="F:Android.Views.KeyEventFlags.SoftKeyboard" /> flag on key events sent through this method; it is not set automatically.</para>
           <para>Sending key events during normal operation is discouraged. This method is mainly for fields with <see cref="F:Android.Text.InputTypes.Null" />. Use the <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.CommitText(Java.Lang.ICharSequence,System.Int32)" /> methods to send text instead.</para>
           <para>
             <format type="text/html">
