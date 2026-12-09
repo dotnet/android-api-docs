@@ -340,9 +340,9 @@
         <Parameter Name="listener" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="request">The Android.Views.PixelCopy+PixelCopyRequest value used for request.</param>
-        <param name="callbackExecutor">The Java.Util.Concurrent.IExecutor value used for callback executor.</param>
-        <param name="listener">The Java.Util.Functions.IConsumer value used for listener.</param>
+        <param name="request">The request to execute.</param>
+        <param name="callbackExecutor">The executor on which to run the callback.</param>
+        <param name="listener">The callback for when the copy request is completed.</param>
         <summary>Requests a pixel copy using the supplied request, executor, and result callback.</summary>
         <remarks>
           <para>For details, see the Android reference documentation for android.view.PixelCopy.request.</para>
@@ -394,6 +394,10 @@
         <summary>Requests a copy of the pixels from a <c>Surface</c> to be copied into
             a provided <c>Bitmap</c>.</summary>
         <remarks>
+          <para>The contents of the source will be scaled to fit exactly inside the bitmap.
+            The pixel format of the source buffer will be converted, as part of the copy,
+            to fit the bitmap's configuration. The most recently queued buffer in the
+            surface will be used as the source of the copy.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/PixelCopy#request(android.view.Surface,%20android.graphics.Bitmap,%20android.view.PixelCopy.OnPixelCopyFinishedListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.view.PixelCopy.request(android.view.Surface, android.graphics.Bitmap, android.view.PixelCopy.OnPixelCopyFinishedListener, android.os.Handler)</code>.</a>
@@ -443,9 +447,12 @@
         <param name="listener">Callback for when the pixel copy request completes</param>
         <param name="listenerThread">The callback will be invoked on this Handler when
             the copy is finished.</param>
-        <summary>Requests a copy of the pixels from a <c>Surface</c> to be copied into
-            a provided <c>Bitmap</c>.</summary>
+        <summary>Requests a copy of the display content of a <see cref="T:Android.Views.SurfaceView" />
+            into a provided bitmap.</summary>
         <remarks>
+          <para>The source will be scaled to fit exactly inside the bitmap, and its pixel format
+            will be converted to fit the bitmap's configuration. The most recently queued buffer
+            in the surface view's surface will be used as the source.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/PixelCopy#request(android.view.SurfaceView,%20android.graphics.Bitmap,%20android.view.PixelCopy.OnPixelCopyFinishedListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.view.PixelCopy.request(android.view.SurfaceView, android.graphics.Bitmap, android.view.PixelCopy.OnPixelCopyFinishedListener, android.os.Handler)</code>.</a>
@@ -495,9 +502,15 @@
         <param name="listener">Callback for when the pixel copy request completes</param>
         <param name="listenerThread">The callback will be invoked on this Handler when
             the copy is finished.</param>
-        <summary>Requests a copy of the pixels from a <c>Surface</c> to be copied into
-            a provided <c>Bitmap</c>.</summary>
+        <summary>Requests a copy of the pixels from a window into a provided bitmap.</summary>
         <remarks>
+          <para>The source will be scaled to fit exactly inside the bitmap, and its pixel format
+            will be converted to fit the bitmap's configuration. The most recently queued buffer
+            in the window's surface will be used as the source.</para>
+          <para>The window must have a non-null decor view and a backing surface. Use
+            <see cref="T:Android.Views.ViewTreeObserver.IOnDrawListener" /> to ensure at least one
+            draw has happened before requesting a copy; otherwise an exception can be thrown or
+            an error returned to the listener.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/PixelCopy#request(android.view.Window,%20android.graphics.Bitmap,%20android.view.PixelCopy.OnPixelCopyFinishedListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.view.PixelCopy.request(android.view.Window, android.graphics.Bitmap, android.view.PixelCopy.OnPixelCopyFinishedListener, android.os.Handler)</code>.</a>
@@ -509,6 +522,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><see cref="M:Android.Views.Window.PeekDecorView" /> returns <c>null</c>, or the decor view has not acquired a backing surface.</exception>
       </Docs>
     </Member>
     <Member MemberName="Request">
@@ -550,15 +564,17 @@
       </Parameters>
       <Docs>
         <param name="source">The source from which to copy</param>
-        <param name="srcRect">The Android.Graphics.Rect value used for src rect.</param>
+        <param name="srcRect">The area of the source to copy from. If <c>null</c>, the entire surface is copied. The rectangle is clamped to the surface bounds.</param>
         <param name="dest">The destination of the copy. The source will be scaled to
             match the width, height, and format of this bitmap.</param>
         <param name="listener">Callback for when the pixel copy request completes</param>
         <param name="listenerThread">The callback will be invoked on this Handler when
             the copy is finished.</param>
-        <summary>Requests a copy of the pixels from a <c>Surface</c> to be copied into
-            a provided <c>Bitmap</c>.</summary>
+        <summary>Requests a copy of the pixels in a rectangle of a surface into a provided bitmap.</summary>
         <remarks>
+          <para>The source rectangle will be scaled to fit exactly inside the bitmap, and its
+            pixel format will be converted to fit the bitmap's configuration. The most recently
+            queued buffer in the surface will be used as the source.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/PixelCopy#request(android.view.Surface,%20android.graphics.Rect,%20android.graphics.Bitmap,%20android.view.PixelCopy.OnPixelCopyFinishedListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.view.PixelCopy.request(android.view.Surface, android.graphics.Rect, android.graphics.Bitmap, android.view.PixelCopy.OnPixelCopyFinishedListener, android.os.Handler)</code>.</a>
@@ -611,15 +627,18 @@
       </Parameters>
       <Docs>
         <param name="source">The source from which to copy</param>
-        <param name="srcRect">The Android.Graphics.Rect value used for src rect.</param>
+        <param name="srcRect">The area of the source to copy from. If <c>null</c>, the entire surface is copied. The rectangle is clamped to the surface bounds.</param>
         <param name="dest">The destination of the copy. The source will be scaled to
             match the width, height, and format of this bitmap.</param>
         <param name="listener">Callback for when the pixel copy request completes</param>
         <param name="listenerThread">The callback will be invoked on this Handler when
             the copy is finished.</param>
-        <summary>Requests a copy of the pixels from a <c>Surface</c> to be copied into
-            a provided <c>Bitmap</c>.</summary>
+        <summary>Requests a copy of the display content of a <see cref="T:Android.Views.SurfaceView" />
+            into a provided bitmap.</summary>
         <remarks>
+          <para>The source will be scaled to fit exactly inside the bitmap, and its pixel format
+            will be converted to fit the bitmap's configuration. The most recently queued buffer
+            in the surface view's surface will be used as the source.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/PixelCopy#request(android.view.SurfaceView,%20android.graphics.Rect,%20android.graphics.Bitmap,%20android.view.PixelCopy.OnPixelCopyFinishedListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.view.PixelCopy.request(android.view.SurfaceView, android.graphics.Rect, android.graphics.Bitmap, android.view.PixelCopy.OnPixelCopyFinishedListener, android.os.Handler)</code>.</a>
@@ -672,15 +691,21 @@
       </Parameters>
       <Docs>
         <param name="source">The source from which to copy</param>
-        <param name="srcRect">The Android.Graphics.Rect value used for src rect.</param>
+        <param name="srcRect">The area of the source to copy from. If <c>null</c>, the entire surface is copied. The rectangle is clamped to the surface bounds.</param>
         <param name="dest">The destination of the copy. The source will be scaled to
             match the width, height, and format of this bitmap.</param>
         <param name="listener">Callback for when the pixel copy request completes</param>
         <param name="listenerThread">The callback will be invoked on this Handler when
             the copy is finished.</param>
-        <summary>Requests a copy of the pixels from a <c>Surface</c> to be copied into
-            a provided <c>Bitmap</c>.</summary>
+        <summary>Requests a copy of the pixels in a rectangle of a window into a provided bitmap.</summary>
         <remarks>
+          <para>The source rectangle will be scaled to fit exactly inside the bitmap, and its
+            pixel format will be converted to fit the bitmap's configuration. The most recently
+            queued buffer in the window's surface will be used as the source.</para>
+          <para>The window must have a non-null decor view and a backing surface. Use
+            <see cref="T:Android.Views.ViewTreeObserver.IOnDrawListener" /> to ensure at least one
+            draw has happened before requesting a copy; otherwise an exception can be thrown or
+            an error returned to the listener.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/PixelCopy#request(android.view.Window,%20android.graphics.Rect,%20android.graphics.Bitmap,%20android.view.PixelCopy.OnPixelCopyFinishedListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.view.PixelCopy.request(android.view.Window, android.graphics.Rect, android.graphics.Bitmap, android.view.PixelCopy.OnPixelCopyFinishedListener, android.os.Handler)</code>.</a>
@@ -692,6 +717,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><see cref="M:Android.Views.Window.PeekDecorView" /> returns <c>null</c>, or the decor view has not acquired a backing surface.</exception>
       </Docs>
     </Member>
     <Member MemberName="Success">

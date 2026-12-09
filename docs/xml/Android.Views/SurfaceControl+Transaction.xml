@@ -150,12 +150,14 @@
         <Parameter Name="listener" Type="Android.Views.SurfaceControl+ITransactionCommittedListener" />
       </Parameters>
       <Docs>
-        <param name="executor">The Java.Util.Concurrent.IExecutor value used for executor.</param>
-        <param name="listener">The Android.Views.SurfaceControl+ITransactionCommittedListener value used for listener.</param>
+        <param name="executor">The executor on which to invoke the callback. Use <see cref="P:Android.Content.Context.MainExecutor" /> to dispatch it on the application's main thread, or provide an executor for an appropriate thread.</param>
+        <param name="listener">The callback invoked when the transaction is committed.</param>
         <summary>Registers a listener invoked after this transaction is committed.</summary>
         <returns>The result of the add transaction committed listener operation.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.addTransactionCommittedListener.</para>
+          <para>The callback is invoked when the transaction is applied and the updates are ready to be presented. It does not mean that buffers have been released. New transactions applied after the callback will not overwrite this transaction; they will be included in the next frame.</para>
+          <para>If timestamps cannot be used to avoid dropping frames, this method can pace transaction application. Timestamps are a more efficient solution.</para>
+          <para>The listener is invoked once and never again. Multiple listeners can be added to the same transaction, but their order is not guaranteed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#addTransactionCommittedListener(java.util.concurrent.Executor,%20android.view.SurfaceControl.TransactionCommittedListener)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.addTransactionCommittedListener.</a>
@@ -193,12 +195,12 @@
         <Parameter Name="listener" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="executor">The Java.Util.Concurrent.IExecutor value used for executor.</param>
-        <param name="listener">The Java.Util.Functions.IConsumer value used for listener.</param>
+        <param name="executor">The executor on which to invoke the callback. Use <see cref="P:Android.Content.Context.MainExecutor" /> to dispatch it on the application's main thread, or provide an executor for an appropriate thread.</param>
+        <param name="listener">The callback invoked when the transaction is completed.</param>
         <summary>Registers a consumer notified after this transaction completes.</summary>
         <returns>The result of the add transaction completed listener operation.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.addTransactionCompletedListener.</para>
+          <para>The listener is invoked when the transaction is presented, and never again. Multiple listeners can be added to the same transaction, but their order is not guaranteed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#addTransactionCompletedListener(java.util.concurrent.Executor,%20java.util.function.Consumer%3Candroid.view.SurfaceControl.TransactionStats%3E)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.addTransactionCompletedListener.</a>
@@ -279,9 +281,9 @@
         <Parameter Name="sc" Type="Android.Views.SurfaceControl" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
+        <param name="sc">The surface control whose frame rate is cleared.</param>
         <summary>Clears the frame rate which was set for the surface SurfaceControl . This is equivalent to calling <see cref="M:Android.Views.SurfaceControl.Transaction.SetFrameRate(Android.Views.SurfaceControl,System.Single,System.Int32,System.Int32)" /> using 0 for frameRate . Note that this only has an effect for surfaces presented on the display. If this surface is consumed by something other than the system compositor, e.g. a media codec, this call has no effect.</summary>
-        <returns>The result of the clear frame rate operation.</returns>
+        <returns>This transaction object.</returns>
         <remarks>
           <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.clearFrameRate.</para>
           <para>
@@ -324,11 +326,11 @@
         <Parameter Name="sc" Type="Android.Views.SurfaceControl" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
+        <param name="sc">The surface control whose callback is cleared.</param>
         <summary>Clears the trusted-presentation callback associated with the surface.</summary>
-        <returns>The result of the clear trusted presentation callback operation.</returns>
+        <returns>This transaction.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.clearTrustedPresentationCallback.</para>
+          <para>This method was deprecated in API level 35. Use <see cref="M:Android.Views.IWindowManager.UnregisterTrustedPresentationListener(Java.Util.Functions.IConsumer)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#clearTrustedPresentationCallback(android.view.SurfaceControl)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.clearTrustedPresentationCallback.</a>
@@ -448,7 +450,7 @@
       <Parameters />
       <Docs>
         <summary>Describe the kinds of special objects contained in this Parcelable instance's marshaled representation. For example, if the object will include a file descriptor in the output of <see cref="M:Android.Views.SurfaceControl.Transaction.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" /> , the return value of this method must include the <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor" /> bit.</summary>
-        <returns>The result of the describe contents operation.</returns>
+        <returns>A bitmask indicating the set of special object types marshaled by this Parcelable instance.</returns>
         <remarks>
           <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.describeContents.</para>
           <para>
@@ -545,9 +547,9 @@
         <Parameter Name="other" Type="Android.Views.SurfaceControl+Transaction" />
       </Parameters>
       <Docs>
-        <param name="other">The Android.Views.SurfaceControl+Transaction value used for other.</param>
+        <param name="other">The transaction to merge into this one.</param>
         <summary>Merge the other transaction into this transaction, clearing the other transaction as if it had been applied.</summary>
-        <returns>The result of the merge operation.</returns>
+        <returns>This transaction.</returns>
         <remarks>
           <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.merge.</para>
           <para>
@@ -594,10 +596,10 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="newParent">The Android.Views.SurfaceControl value used for new parent.</param>
+        <param name="sc">The surface control to reparent.</param>
+        <param name="newParent">The new parent for the control, or <c>null</c>.</param>
         <summary>Re-parents a given layer to a new parent. Children inherit transform (position, scaling) crop, visibility, and Z-ordering from their parents, as if the children were pixels within the parent Surface.</summary>
-        <returns>The result of the reparent operation.</returns>
+        <returns>This transaction.</returns>
         <remarks>
           <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.reparent.</para>
           <para>
@@ -637,12 +639,12 @@
         <Parameter Name="alpha" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="alpha">The System.Single value used for alpha.</param>
+        <param name="sc">The surface control to update.</param>
+        <param name="alpha">The alpha value to set, from 0.0 through 1.0 inclusive.</param>
         <summary>Sets the alpha applied to the specified surface in this transaction.</summary>
         <returns>The result of the set alpha operation.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setAlpha.</para>
+          <para>If the alpha is nonzero, the surface control is blended with the surfaces under it according to the specified ratio.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setAlpha(android.view.SurfaceControl,%20float)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setAlpha.</a>
@@ -687,12 +689,12 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="buffer">The Android.Hardware.HardwareBuffer value used for buffer.</param>
+        <param name="sc">The surface control to update.</param>
+        <param name="buffer">The buffer to display, or <c>null</c>.</param>
         <summary>Associates a hardware buffer with the specified surface in this transaction.</summary>
-        <returns>The result of the set buffer operation.</returns>
+        <returns>This transaction.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setBuffer.</para>
+          <para>The buffer must be allocated with both <see cref="F:Android.Hardware.HardwareBuffer.UsageComposerOverlay" /> and <see cref="F:Android.Hardware.HardwareBuffer.UsageGpuSampledImage" />, because the surface control might be composited using either an overlay or the GPU.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setBuffer(android.view.SurfaceControl,%20android.hardware.HardwareBuffer)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setBuffer.</a>
@@ -745,13 +747,14 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="buffer">The Android.Hardware.HardwareBuffer value used for buffer.</param>
-        <param name="fence">The Android.Hardware.SyncFence value used for fence.</param>
+        <param name="sc">The surface control to update.</param>
+        <param name="buffer">The buffer to display. Pass <c>null</c> to release the last displayed buffer.</param>
+        <param name="fence">The presentation fence. If it is <c>null</c> or invalid, this is equivalent to <see cref="M:Android.Views.SurfaceControl.Transaction.SetBuffer(Android.Views.SurfaceControl,Android.Hardware.HardwareBuffer)" />.</param>
         <summary>Associates a hardware buffer with the specified surface in this transaction.</summary>
-        <returns>The result of the set buffer operation.</returns>
+        <returns>This transaction.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setBuffer.</para>
+          <para>The buffer must be allocated with both <see cref="F:Android.Hardware.HardwareBuffer.UsageComposerOverlay" /> and <see cref="F:Android.Hardware.HardwareBuffer.UsageGpuSampledImage" />, because the surface control might be composited using either an overlay or the GPU.</para>
+          <para>A presentation fence allows the buffer to finish rendering while it waits for the transaction to be applied. For OpenGL ES rendering, a fence from <see cref="M:Android.Opengl.EGLExt.EglDupNativeFenceFDANDROID(Android.Opengl.EGLDisplay,Android.Opengl.EGLSync)" /> can allow GPU rendering to run concurrently with the transaction. The compositor waits for the fence before displaying the buffer. If the transaction sets multiple buffers, all their presentation fences must signal before any buffer is displayed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setBuffer(android.view.SurfaceControl,%20android.hardware.HardwareBuffer,%20android.hardware.SyncFence)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setBuffer.</a>
@@ -808,14 +811,16 @@
         <Parameter Name="releaseCallback" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="buffer">The Android.Hardware.HardwareBuffer value used for buffer.</param>
-        <param name="fence">The Android.Hardware.SyncFence value used for fence.</param>
-        <param name="releaseCallback">The Java.Util.Functions.IConsumer value used for release callback.</param>
+        <param name="sc">The surface control to update.</param>
+        <param name="buffer">The buffer to display, or <c>null</c>.</param>
+        <param name="fence">The presentation fence, which may be <c>null</c> or invalid.</param>
+        <param name="releaseCallback">The callback invoked when a later transaction releases this buffer, or <c>null</c>. A valid fence supplied to the callback must be waited on before the buffer is reused.</param>
         <summary>Associates a hardware buffer with the specified surface in this transaction.</summary>
-        <returns>The result of the set buffer operation.</returns>
+        <returns>This transaction.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setBuffer.</para>
+          <para>The buffer must be allocated with both <see cref="F:Android.Hardware.HardwareBuffer.UsageComposerOverlay" /> and <see cref="F:Android.Hardware.HardwareBuffer.UsageGpuSampledImage" />, because the surface control might be composited using either an overlay or the GPU.</para>
+          <para>A presentation fence allows the buffer to finish rendering while it waits for the transaction to be applied. For OpenGL ES rendering, a fence from <see cref="M:Android.Opengl.EGLExt.EglDupNativeFenceFDANDROID(Android.Opengl.EGLDisplay,Android.Opengl.EGLSync)" /> can allow GPU rendering to run concurrently with the transaction. The compositor waits for the fence before displaying the buffer. If the transaction sets multiple buffers, all their presentation fences must signal before any buffer is displayed.</para>
+          <para>A release callback is recommended for continuous rendering with surface-control transactions instead of a <see cref="T:Android.Views.Surface" />, because it indicates when the buffer can be reused. If the callback receives a valid <see cref="T:Android.Hardware.SyncFence" />, wait for it before reusing the buffer. You can wait with <see cref="M:Android.Hardware.SyncFence.AwaitForever" />, or pass the fence to <see cref="P:Android.Media.Image.Fence" /> when using <see cref="T:Android.Media.ImageReader" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setBuffer(android.view.SurfaceControl,%20android.hardware.HardwareBuffer,%20android.hardware.SyncFence,%20java.util.function.Consumer%3Candroid.hardware.SyncFence%3E)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setBuffer.</a>
@@ -854,13 +859,13 @@
         <Parameter Name="h" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="w">The System.Int32 value used for w.</param>
-        <param name="h">The System.Int32 value used for h.</param>
-        <summary>Sets the buffer width and height for the specified surface in this transaction.</summary>
-        <returns>The result of the set buffer size operation.</returns>
+        <param name="sc">The surface control whose buffer size is set.</param>
+        <param name="w">The default width, which must be 0 or greater.</param>
+        <param name="h">The default height, which must be 0 or greater.</param>
+        <summary>Sets the default buffer size for the specified surface control.</summary>
+        <returns>This transaction.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setBufferSize.</para>
+          <para>If a surface is associated with the control, this is the default size for buffers dequeued from it.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setBufferSize(android.view.SurfaceControl,%20int,%20int)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setBufferSize.</a>
@@ -898,12 +903,12 @@
         <Parameter Name="transform" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="transform">The System.Int32 value used for transform.</param>
+        <param name="sc">The surface control to update.</param>
+        <param name="transform">The transform to apply to the buffer.</param>
         <summary>Sets the transform applied to the buffer of the specified surface.</summary>
-        <returns>The result of the set buffer transform operation.</returns>
+        <returns>This transaction.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setBufferTransform.</para>
+          <para>This can be used with <see cref="M:Android.Views.IAttachedSurfaceControl.AddOnBufferTransformHintChangedListener(Android.Views.IAttachedSurfaceControl.IOnBufferTransformHintChangedListener)" /> to pre-rotate the buffer for the current display orientation. This can improve the performance of displaying the buffer.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setBufferTransform(android.view.SurfaceControl,%20int)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setBufferTransform.</a>
@@ -941,12 +946,12 @@
         <Parameter Name="priority" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="priority">The System.Int32 value used for priority.</param>
+        <param name="sc">The surface control of the layer to update.</param>
+        <param name="priority">The priority of this layer relative to other layers in the app. The default is 0.</param>
         <summary>Sets the compositor content priority for the specified surface.</summary>
         <returns>The result of the set content priority operation.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setContentPriority.</para>
+          <para>When two layers in the same app compete for a limited rendering resource, the layer with the highest priority gets access to the resource. This priority applies to picture processing.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setContentPriority(android.view.SurfaceControl,%20int)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setContentPriority.</a>
@@ -991,12 +996,12 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="crop">The Android.Graphics.Rect value used for crop.</param>
-        <summary>Sets the crop rectangle applied to the specified surface.</summary>
-        <returns>The result of the set crop operation.</returns>
+        <param name="sc">The surface control whose crop is set.</param>
+        <param name="crop">The crop bounds to apply, or <c>null</c> to unset the crop.</param>
+        <summary>Bounds the surface and its children to the specified crop.</summary>
+        <returns>This transaction for chaining.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setCrop.</para>
+          <para>The surface size is ignored; the crop and buffer size determine the surface bounds. If no crop is specified and the surface has no buffer, the surface bounds are constrained only by the parent bounds.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setCrop(android.view.SurfaceControl,%20android.graphics.Rect)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setCrop.</a>
@@ -1041,12 +1046,12 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="region">The Android.Graphics.Region value used for region.</param>
+        <param name="sc">The surface control whose damage region is set.</param>
+        <param name="region">The region to set. If <c>null</c>, the entire buffer is assumed dirty, as if no damage region were set.</param>
         <summary>Sets the damaged region of the specified surface's buffer.</summary>
         <returns>The result of the set damage region operation.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setDamageRegion.</para>
+          <para>The damage region is the area of the buffer that changed since the previously sent buffer. It can reduce recomposition when only a small region changes, such as a blinking cursor or a loading indicator.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setDamageRegion(android.view.SurfaceControl,%20android.graphics.Region)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setDamageRegion.</a>
@@ -1084,12 +1089,12 @@
         <Parameter Name="dataspace" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="dataspace">The System.Int32 value used for dataspace.</param>
+        <param name="sc">The surface control to update.</param>
+        <param name="dataspace">The dataspace to set.</param>
         <summary>Sets the dataspace describing content presented by the specified surface.</summary>
-        <returns>The result of the set data space operation.</returns>
+        <returns>This transaction.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setDataSpace.</para>
+          <para>The dataspace controls how the buffer set with <see cref="M:Android.Views.SurfaceControl.Transaction.SetBuffer(Android.Views.SurfaceControl,Android.Hardware.HardwareBuffer)" /> is displayed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setDataSpace(android.view.SurfaceControl,%20int)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setDataSpace.</a>
@@ -1127,12 +1132,13 @@
         <Parameter Name="desiredRatio" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="desiredRatio">The System.Single value used for desired ratio.</param>
+        <param name="sc">The layer whose desired HDR headroom is set.</param>
+        <param name="desiredRatio">The desired HDR/SDR ratio, which communicates the maximum desired brightness range. The system may not deliver the requested range. The value must be finite and at least 1.0, or 0.0. The default, 0.0, lets the system choose the best headroom for the content.</param>
         <summary>Sets the desired HDR headroom for the specified surface.</summary>
-        <returns>The result of the set desired hdr headroom operation.</returns>
+        <returns>This transaction.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setDesiredHdrHeadroom.</para>
+          <para>Prefer this method over <see cref="M:Android.Views.SurfaceControl.Transaction.SetExtendedRangeBrightness(Android.Views.SurfaceControl,System.Single,System.Single)" /> for HDR video formats such as HLG or HDR10 that do not communicate an HDR/SDR ratio when generating the buffer.</para>
+          <para>When called after <see cref="M:Android.Views.SurfaceControl.Transaction.SetExtendedRangeBrightness(Android.Views.SurfaceControl,System.Single,System.Single)" />, the desired headroom overrides that method's desired ratio. When called before it, that method's desired ratio overrides the desired headroom.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setDesiredHdrHeadroom(android.view.SurfaceControl,%20float)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setDesiredHdrHeadroom.</a>
@@ -1169,9 +1175,9 @@
         <Parameter Name="desiredPresentTimeNanos" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="desiredPresentTimeNanos">The System.Int64 value used for desired present time nanos.</param>
+        <param name="desiredPresentTimeNanos">The desired time for the transaction, in nanoseconds using <c>CLOCK_MONOTONIC</c>.</param>
         <summary>Specifies a desiredPresentTimeNanos for the transaction. The framework will try to present the transaction at or after the time specified. Transactions will not be presented until all of their acquire fences have signaled even if the app requests an earlier present time. If an earlier transaction has a desired present time of x, and a later transaction has a desired present time that is before x, the later transaction will not preempt the earlier transaction.</summary>
-        <returns>The result of the set desired present time nanos operation.</returns>
+        <returns>This transaction.</returns>
         <remarks>
           <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setDesiredPresentTimeNanos.</para>
           <para>
@@ -1212,13 +1218,13 @@
         <Parameter Name="desiredRatio" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="currentBufferRatio">The System.Single value used for current buffer ratio.</param>
-        <param name="desiredRatio">The System.Single value used for desired ratio.</param>
-        <summary>Sets the current and desired extended-range brightness for the specified surface.</summary>
-        <returns>The result of the set extended range brightness operation.</returns>
+        <param name="sc">The layer whose extended-range brightness is set.</param>
+        <param name="currentBufferRatio">The current buffer's HDR/SDR ratio. The value must be finite and at least 1.0; the default is 1.0. For transfer functions such as HLG or PQ that encode their own brightness ranges, use 1.0 and communicate extended content brightness through metadata.</param>
+        <param name="desiredRatio">The desired HDR/SDR ratio, which communicates the maximum desired brightness range. The system may not deliver the requested range. The value must be finite and at least 1.0; the default is 1.0, which leaves SDR or HDR behavior to the dataspace.</param>
+        <summary>Sets the desired extended-range brightness for the specified surface.</summary>
+        <returns>This transaction.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setExtendedRangeBrightness.</para>
+          <para>This applies only to layers whose dataspace has <see cref="F:Android.Hardware.DataSpaceRange.Extended" />. Reducing the requested range can improve battery life and quality by allocating greater bit depth to the luminance range in use.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setExtendedRangeBrightness(android.view.SurfaceControl,%20float,%20float)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setExtendedRangeBrightness.</a>
@@ -1257,13 +1263,13 @@
         <Parameter Name="compatibility" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="frameRate">The System.Single value used for frame rate.</param>
-        <param name="compatibility">The System.Int32 value used for compatibility.</param>
-        <summary>Sets preferred frame-rate parameters for the specified surface.</summary>
+        <param name="sc">The surface control whose frame rate is set.</param>
+        <param name="frameRate">The intended frame rate in frames per second. The value must be 0 or greater.</param>
+        <param name="compatibility">The frame-rate compatibility of the surface.</param>
+        <summary>Sets the intended frame rate for the specified surface.</summary>
         <returns>The result of the set frame rate operation.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setFrameRate.</para>
+          <para>Refresh-rate switches are most probably seamless. See <see cref="M:Android.Views.SurfaceControl.Transaction.SetFrameRate(Android.Views.SurfaceControl,System.Single,System.Int32,System.Int32)" /> for more information.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setFrameRate(android.view.SurfaceControl,%20float,%20int)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setFrameRate.</a>
@@ -1303,14 +1309,15 @@
         <Parameter Name="changeFrameRateStrategy" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="frameRate">The System.Single value used for frame rate.</param>
-        <param name="compatibility">The System.Int32 value used for compatibility.</param>
-        <param name="changeFrameRateStrategy">The System.Int32 value used for change frame rate strategy.</param>
-        <summary>Sets preferred frame-rate parameters for the specified surface.</summary>
-        <returns>The result of the set frame rate operation.</returns>
+        <param name="sc">The surface control whose frame rate is set.</param>
+        <param name="frameRate">The intended frame rate in frames per second, which must be 0 or greater. A value of 0 accepts the system's choice of display frame rate, which is the default when this method is not called. The value need not be a valid refresh rate for the display; for example, 30 fps is valid for a display that runs only at 60 fps.</param>
+        <param name="compatibility">The surface's frame-rate compatibility, which may influence the system's display frame-rate choice. This parameter is ignored when <paramref name="frameRate" /> is 0.</param>
+        <param name="changeFrameRateStrategy">Whether display refresh-rate transitions caused by the surface should be seamless. A seamless transition has no visual interruptions, such as a black screen for a second or two. This parameter is ignored when <paramref name="frameRate" /> is 0.</param>
+        <summary>Sets the intended frame rate for the specified surface.</summary>
+        <returns>This transaction object.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setFrameRate.</para>
+          <para>On devices with multiple display refresh rates, the system may choose a rate that better matches the surface's frame rate. This method does not directly affect the app's frame-production pipeline, but a display refresh-rate change may affect Choreographer callback timing and the interval at which buffers are released to the app.</para>
+          <para>This has an effect only for surfaces presented on the display. If the surface is consumed by something other than the system compositor, such as a media codec, the call has no effect.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setFrameRate(android.view.SurfaceControl,%20float,%20int,%20int)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setFrameRate.</a>
@@ -1347,7 +1354,7 @@
         <Parameter Name="vsyncId" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="vsyncId">The System.Int64 value used for vsync id.</param>
+        <param name="vsyncId">The vsync ID received from Choreographer. It sets the frame's presentation target and deadline. A stale or invalid value is ignored.</param>
         <summary>Sets the frame timeline to use in SurfaceFlinger. A frame timeline should be chosen based on the frame deadline the application can meet when rendering the frame and the application's desired presentation time. By setting a frame timeline, SurfaceFlinger tries to present the frame at the corresponding expected presentation time. To receive frame timelines, a callback must be posted to Choreographer using Choreographer.postVsyncCallback The vsyncId can then be extracted from the Choreographer.FrameTimeline.getVsyncId .</summary>
         <returns>The result of the set frame timeline operation.</returns>
         <remarks>
@@ -1416,14 +1423,15 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="sourceCrop">The Android.Graphics.Rect value used for source crop.</param>
-        <param name="destFrame">The Android.Graphics.Rect value used for dest frame.</param>
-        <param name="orientation">The Android.Views.SurfaceOrientation value used for orientation.</param>
+        <param name="sc">The surface control whose geometry is set.</param>
+        <param name="sourceCrop">The source rectangle in buffer space, or <c>null</c> for the entire buffer.</param>
+        <param name="destFrame">The destination rectangle in parent space, or <c>null</c> for the source frame.</param>
+        <param name="orientation">The buffer rotation: <see cref="F:Android.Views.SurfaceOrientation.Rotation0" />, <see cref="F:Android.Views.SurfaceOrientation.Rotation90" />, <see cref="F:Android.Views.SurfaceOrientation.Rotation180" />, or <see cref="F:Android.Views.SurfaceOrientation.Rotation270" />.</param>
         <summary>Sets the source crop, destination frame, and buffer transform for the specified surface.</summary>
-        <returns>The result of the set geometry operation.</returns>
+        <returns>This transaction object.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setGeometry.</para>
+          <para>The source frame is rotated by <paramref name="orientation" /> and scaled to fit the destination frame in the parent's coordinate space.</para>
+          <para>This method was deprecated in API level 33. Use <see cref="M:Android.Views.SurfaceControl.Transaction.SetCrop(Android.Views.SurfaceControl,Android.Graphics.Rect)" />, <see cref="M:Android.Views.SurfaceControl.Transaction.SetBufferTransform(Android.Views.SurfaceControl,System.Int32)" />, <see cref="M:Android.Views.SurfaceControl.Transaction.SetPosition(Android.Views.SurfaceControl,System.Single,System.Single)" />, and <see cref="M:Android.Views.SurfaceControl.Transaction.SetScale(Android.Views.SurfaceControl,System.Single,System.Single)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setGeometry(android.view.SurfaceControl,%20android.graphics.Rect,%20android.graphics.Rect,%20int)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setGeometry.</a>
@@ -1461,12 +1469,13 @@
         <Parameter Name="z" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="z">The System.Int32 value used for z.</param>
+        <param name="sc">The surface control whose Z-order is set.</param>
+        <param name="z">The Z-order.</param>
         <summary>Sets the Z-order layer of the specified surface.</summary>
-        <returns>The result of the set layer operation.</returns>
+        <returns>This transaction.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setLayer.</para>
+          <para>The Z-order is relative to sibling surfaces. If two siblings have the same Z-order, their order is undefined. A surface with a negative Z-order is placed below its parent.</para>
+          <para>Calling this method after Java's <c>setRelativeLayer</c> resets the relative layer in the same transaction.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setLayer(android.view.SurfaceControl,%20int)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setLayer.</a>
@@ -1511,12 +1520,12 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="displayLuts">The Android.Hardware.DisplayLuts value used for display luts.</param>
+        <param name="sc">The surface control to update.</param>
+        <param name="displayLuts">The selected lookup tables, or <c>null</c> to clear the previously applied tables.</param>
         <summary>Sets the display lookup tables used to present content from the specified surface.</summary>
-        <returns>The result of the set luts operation.</returns>
+        <returns>This transaction.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setLuts.</para>
+          <para>To clear previously applied lookup tables, pass <c>null</c> or an empty <see cref="T:Android.Hardware.DisplayLuts" /> instance.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setLuts(android.view.SurfaceControl,%20android.hardware.DisplayLuts)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setLuts.</a>
@@ -1554,12 +1563,13 @@
         <Parameter Name="isOpaque" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="isOpaque">The System.Boolean value used for is opaque.</param>
+        <param name="sc">The surface control to update.</param>
+        <param name="isOpaque"><c>true</c> to ignore the buffer's alpha channel; otherwise, <c>false</c>.</param>
         <summary>Sets whether the compositor treats the specified surface as opaque.</summary>
-        <returns>The result of the set opaque operation.</returns>
+        <returns>This transaction.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setOpaque.</para>
+          <para>This setting determines whether opacity is sampled from the buffer's alpha channel. The plane alpha set by <see cref="M:Android.Views.SurfaceControl.Transaction.SetAlpha(Android.Views.SurfaceControl,System.Single)" /> can still result in blended composition.</para>
+          <para>For a buffer with an alpha channel, a plane alpha of 0 produces no composition; a value between 0 and 1 produces blended composition; and a value of 1 produces opaque composition only when the surface is opaque. A buffer without an alpha channel is treated as opaque.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setOpaque(android.view.SurfaceControl,%20boolean)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setOpaque.</a>
@@ -1598,11 +1608,11 @@
         <Parameter Name="y" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="x">The System.Single value used for x.</param>
-        <param name="y">The System.Single value used for y.</param>
+        <param name="sc">The surface control whose position is set.</param>
+        <param name="x">The X position.</param>
+        <param name="y">The Y position.</param>
         <summary>Sets the position of the specified surface in its parent coordinate space.</summary>
-        <returns>The result of the set position operation.</returns>
+        <returns>This transaction.</returns>
         <remarks>
           <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setPosition.</para>
           <para>
@@ -1643,13 +1653,13 @@
         <Parameter Name="scaleY" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="scaleX">The System.Single value used for scale x.</param>
-        <param name="scaleY">The System.Single value used for scale y.</param>
+        <param name="sc">The surface control whose scale is set.</param>
+        <param name="scaleX">The X scale.</param>
+        <param name="scaleY">The Y scale.</param>
         <summary>Sets the horizontal and vertical scale applied to the specified surface.</summary>
-        <returns>The result of the set scale operation.</returns>
+        <returns>This transaction.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setScale.</para>
+          <para>The scale is centered at (0, 0). Before API level 38, negative values for <paramref name="scaleX" /> and <paramref name="scaleY" /> were not allowed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setScale(android.view.SurfaceControl,%20float,%20float)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setScale.</a>
@@ -1693,14 +1703,16 @@
         <Parameter Name="listener" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="thresholds">The Android.Views.SurfaceControl+TrustedPresentationThresholds value used for thresholds.</param>
-        <param name="executor">The Java.Util.Concurrent.IExecutor value used for executor.</param>
-        <param name="listener">The Java.Util.Functions.IConsumer value used for listener.</param>
+        <param name="sc">The surface control whose callback is set.</param>
+        <param name="thresholds">The thresholds that determine when the callback is invoked.</param>
+        <param name="executor">The executor on which the callback is invoked.</param>
+        <param name="listener">The consumer notified when the surface enters or leaves the threshold state.</param>
         <summary>Configures a callback that reports the trusted-presentation state of the specified surface.</summary>
-        <returns>The result of the set trusted presentation callback operation.</returns>
+        <returns>This transaction.</returns>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setTrustedPresentationCallback.</para>
+          <para>The callback receives <c>true</c> when the surface is presented within the supplied thresholds. The thresholds specify a minimum computed alpha, a minimum fraction of pixels rendered, and the time those values must remain within bounds before entering the state.</para>
+          <para>The rendered fraction is a conservative lower-bound calculation based on scale, crop, and occlusion. A region that is both cropped and occluded can be counted twice.</para>
+          <para>This method was deprecated in API level 35. Use <see cref="M:Android.Views.IWindowManager.RegisterTrustedPresentationListener(Android.OS.IBinder,Android.Window.TrustedPresentationThresholds,Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControl.Transaction#setTrustedPresentationCallback(android.view.SurfaceControl,%20android.view.SurfaceControl.TrustedPresentationThresholds,%20java.util.concurrent.Executor,%20java.util.function.Consumer%3Cjava.lang.Boolean%3E)" title="Reference documentation">Java documentation for android.view.SurfaceControl.Transaction.setTrustedPresentationCallback.</a>
@@ -1738,10 +1750,10 @@
         <Parameter Name="visible" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="sc">The Android.Views.SurfaceControl value used for sc.</param>
-        <param name="visible">The System.Boolean value used for visible.</param>
-        <summary>Sets whether the specified surface is visible.</summary>
-        <returns>The result of the set visibility operation.</returns>
+        <param name="sc">The surface control whose visibility is set.</param>
+        <param name="visible">The new visibility.</param>
+        <summary>Sets whether the specified surface and its subtree are visible.</summary>
+        <returns>This transaction object.</returns>
         <remarks>
           <para>For details, see the Android reference documentation for android.view.SurfaceControl.Transaction.setVisibility.</para>
           <para>

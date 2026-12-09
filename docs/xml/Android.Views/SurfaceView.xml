@@ -499,6 +499,7 @@
  the view hierarchy contains one or several SurfaceView.</summary>
         <returns>Returns true if the effective visibility of the view at this point is opaque, regardless of the transparent region; returns false if it is possible for underlying windows to be seen behind the view.</returns>
         <remarks>
+          <para>Surface views are considered transparent, but their children are not. View objects remove themselves from the global transparent region supplied to this method.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -669,6 +670,7 @@
         <remarks>
           <para>Registers a SurfaceControl.OnJankDataListener to receive jank classification data about rendered frames.</para>
           <para>Use <see cref="M:Android.Views.SurfaceControl.OnJankDataListenerRegistration.RemoveAfter(System.Int64)" /> to unregister the listener.</para>
+          <para>This is not equivalent to calling <see cref="M:Android.Views.SurfaceControl.RegisterOnJankDataListener(Java.Util.Concurrent.IExecutor,Android.Views.SurfaceControl.IOnJankDataListener)" /> on the control returned by <see cref="P:Android.Views.SurfaceView.SurfaceControl" />, which is intended only for reparenting child surface controls.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/view/SurfaceView#registerOnJankDataListener(java.util.concurrent.Executor,%20android.view.SurfaceControl.OnJankDataListener)" title="Reference documentation">Android reference for <code>android.view.SurfaceView.registerOnJankDataListener</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -810,9 +812,7 @@
             of factors such as ambient conditions, display capabilities, or bit-depth limitations.
             See <see cref="P:Android.Views.Display.HdrSdrRatio" /> for more information as well as how to query the
             current value.</para>
-          <para>Note: This API operates independently of both the
-            <c>Window#setColorMode Widow color mode</c> and the
-            <c>Window#setDesiredHdrHeadroom Window desiredHdrHeadroom</c></para>
+          <para>This API operates independently of the window's <see cref="P:Android.Views.Window.ColorMode" /> and <see cref="P:Android.Views.Window.DesiredHdrHeadroom" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceView#setDesiredHdrHeadroom(float)" title="Reference documentation">Java documentation for <code>android.view.SurfaceView.setDesiredHdrHeadroom(float)</code>.</a>
@@ -908,8 +908,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="lifecycleStrategy">The strategy for the lifecycle of the Surface owned by this
-            SurfaceView.</param>
+        <param name="lifecycleStrategy">The strategy for the lifecycle of the surface owned by this SurfaceView: <see cref="F:Android.Views.SurfaceViewLifecycle.Default" />, <see cref="F:Android.Views.SurfaceViewLifecycle.FollowsVisibility" />, or <see cref="F:Android.Views.SurfaceViewLifecycle.FollowsAttachment" />.</param>
         <summary>Controls the lifecycle of the Surface owned by this SurfaceView.</summary>
         <remarks>
           <para>Controls the lifecycle of the Surface owned by this SurfaceView.</para>
@@ -951,7 +950,7 @@
         <Parameter Name="isMediaOverlay" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="isMediaOverlay">The System.Boolean value used for is media overlay.</param>
+        <param name="isMediaOverlay"><c>true</c> to place the surface above another regular surface view in the window; otherwise, <c>false</c>.</param>
         <summary>Control whether the surface view's surface is placed on top of another
             regular surface view in the window (but still behind the window itself).</summary>
         <remarks>

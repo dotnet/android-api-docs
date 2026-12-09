@@ -79,6 +79,7 @@
         <param name="callback">The new Callback interface.</param>
         <summary>Add a Callback interface for this holder.</summary>
         <remarks>
+          <para>Several callback interfaces can be associated with a holder.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceHolder#addCallback(android.view.SurfaceHolder.Callback)" title="Reference documentation">Java documentation for <code>android.view.SurfaceHolder.addCallback(android.view.SurfaceHolder.Callback)</code>.</a>
@@ -149,7 +150,7 @@
           <para>Start editing the pixels in the surface.  The returned Canvas can be used
             to draw into the surface's bitmap.  A null is returned if the surface has
             not been created or otherwise cannot be edited.  You will usually need
-            to implement <c>Callback#surfaceCreated Callback.surfaceCreated</c>
+            to implement <see cref="M:Android.Views.ISurfaceHolderCallback.SurfaceCreated(Android.Views.ISurfaceHolder)" />
             to find out when the Surface is available for use.</para>
           <para>The content of the Surface is never preserved between unlockCanvas() and
             lockCanvas(), for this reason, every pixel within the Surface area
@@ -157,16 +158,15 @@
             rectangle is specified, in which case, non-dirty pixels will be
             preserved.</para>
           <para>If you call this repeatedly when the Surface is not ready (before
-            <c>Callback#surfaceCreated Callback.surfaceCreated</c> or after
-            <c>Callback#surfaceDestroyed Callback.surfaceDestroyed</c>), your calls
+            <see cref="M:Android.Views.ISurfaceHolderCallback.SurfaceCreated(Android.Views.ISurfaceHolder)" /> or after
+            <see cref="M:Android.Views.ISurfaceHolderCallback.SurfaceDestroyed(Android.Views.ISurfaceHolder)" />), your calls
             will be throttled to a slow rate in order to avoid consuming CPU.</para>
           <para>If null is not returned, this function internally holds a lock until
             the corresponding <see cref="M:Android.Views.ISurfaceHolder.UnlockCanvasAndPost(Android.Graphics.Canvas)" /> call, preventing
             <c>SurfaceView</c> from creating, destroying, or modifying the surface
             while it is being drawn.  This can be more convenient than accessing
             the Surface directly, as you do not need to do special synchronization
-            with a drawing thread in <c>Callback#surfaceDestroyed
-            Callback.surfaceDestroyed</c>.</para>
+            with a drawing thread in <see cref="M:Android.Views.ISurfaceHolderCallback.SurfaceDestroyed(Android.Views.ISurfaceHolder)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceHolder#lockCanvas()" title="Reference documentation">Java documentation for <code>android.view.SurfaceHolder.lockCanvas()</code>.</a>
@@ -254,6 +254,7 @@
       <Docs>
         <summary>Just like <see cref="M:Android.Views.ISurfaceHolder.LockCanvas" /> but the returned canvas is hardware-accelerated.</summary>
         <returns>Canvas Use to draw into the surface.</returns>
+        <exception cref="T:Java.Lang.IllegalStateException">If the canvas cannot be locked.</exception>
         <remarks>
           <para>Just like <see cref="M:Android.Views.ISurfaceHolder.LockCanvas" /> but the returned canvas is hardware-accelerated.</para>
           <para>See the <see href="https://developer.android.com/guide/topics/graphics/hardware-accel.html#unsupported">
