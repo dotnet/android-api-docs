@@ -78,7 +78,7 @@
       </Parameters>
       <Docs>
         <param name="target">the <c>InputConnection</c> to be proxied.</param>
-        <param name="mutable">set <c>false</c> to protect this object from being reconfigured to target
+        <param name="mutable">set <c>true</c> to protect this object from being reconfigured to target
             another <c>InputConnection</c>.  Note that this is ignored while the target is <c>null</c>.</param>
         <summary>Initializes a wrapper.</summary>
         <remarks>
@@ -147,9 +147,12 @@
       <Parameters />
       <Docs>
         <summary>Tell the editor that you are starting a batch of editor operations.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns><c>true</c> if a batch edit is now in progress, <c>false</c> otherwise. Since this method starts a batch edit, it will always return <c>true</c> unless the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
-          <para>The editor tries to defer state updates until all nested batches end.</para>
+          <para>The editor will try to avoid sending updates about its state until <see cref="M:Android.Views.InputMethods.IInputConnection.EndBatchEdit" /> is called. Batch edits nest.</para>
+          <para><b>IME authors:</b> Use this method to avoid receiving calls to <see cref="M:Android.InputMethodServices.InputMethodService.OnUpdateSelection(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" /> that correspond to intermediate state, and to avoid flickers from displaying intermediate state. Call <see cref="M:Android.Views.InputMethods.IInputConnection.EndBatchEdit" /> for each call to this method, or you may block updates in the editor.</para>
+          <para><b>Editor authors:</b> While a batch edit is in progress, do not send updates to the input method or update the display. Batch edits need to nest correctly.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#beginBatchEdit()" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.beginBatchEdit()</code>.</a>
@@ -200,9 +203,11 @@
         <param name="states">The states to be cleared, may be one or more bits as
  per <see cref="P:Android.Views.KeyEvent.MetaState" />.</param>
         <summary>Clear the given meta key pressed states in the given input connection.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns><c>true</c> on success, <c>false</c> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
           <para>Clear the given meta key pressed states in the given input connection.</para>
+          <para>This can be used by the input method to clear meta key states set by a hardware keyboard with latched meta keys, if the editor keeps track of these.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#clearMetaKeyStates(int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.clearMetaKeyStates(int)</code>.</a>
@@ -246,8 +251,11 @@
       <Parameters />
       <Docs>
         <summary>Called by the system up to only once to notify that the system is about to invalidate connection between the input method and the application.</summary>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
           <para>Called by the system up to only once to notify that the system is about to invalidate connection between the input method and the application.</para>
+          <para><b>Editor authors:</b> You can clear all nested batch edits and no longer need to handle subsequent callbacks on this connection, including <see cref="M:Android.Views.InputMethods.IInputConnection.BeginBatchEdit" />. Although the system tries to call this method whenever possible, it may not be called in some exceptional situations.</para>
+          <para>Note: This does nothing when called from input methods.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#closeConnection()" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.closeConnection()</code>.</a>
@@ -289,9 +297,13 @@
       <Docs>
         <param name="text">The committed completion.</param>
         <summary>Commit a completion the user has selected from the possible ones previously reported to <see cref="M:Android.Views.InputMethods.IInputMethodSession.DisplayCompletions(Android.Views.InputMethods.CompletionInfo[])" /> or <see cref="M:Android.Views.InputMethods.InputMethodManager.DisplayCompletions(Android.Views.View,Android.Views.InputMethods.CompletionInfo[])" />.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns><c>true</c> on success, <c>false</c> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
           <para>Commit a completion the user has selected from the possible ones previously reported to <see cref="M:Android.Views.InputMethods.IInputMethodSession.DisplayCompletions(Android.Views.InputMethods.CompletionInfo[])" /> or <see cref="M:Android.Views.InputMethods.InputMethodManager.DisplayCompletions(Android.Views.View,Android.Views.InputMethods.CompletionInfo[])" />. This will result in the same behavior as if the user had selected the completion from the actual UI. In all other respects, this behaves like <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.CommitText(Java.Lang.ICharSequence,System.Int32)" />.</para>
+          <para><b>IME authors:</b> Send the same object that you received through <see cref="M:Android.InputMethodServices.InputMethodService.OnDisplayCompletions(Android.Views.InputMethods.CompletionInfo[])" />.</para>
+          <para><b>Editor authors:</b> If you never call <see cref="M:Android.Views.InputMethods.IInputMethodSession.DisplayCompletions(Android.Views.InputMethods.CompletionInfo[])" /> or <see cref="M:Android.Views.InputMethods.InputMethodManager.DisplayCompletions(Android.Views.View,Android.Views.InputMethods.CompletionInfo[])" />, a well-behaved input method should never call this method on your input connection. Be ready to handle misbehaving input methods without crashing.</para>
+          <para>Calling this method with a valid <c>CompletionInfo</c> causes the editor to call <see cref="M:Android.InputMethodServices.InputMethodService.OnUpdateSelection(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" /> on the current input method after the batch input is over. Editor authors must report the changes by calling <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateSelection(Android.Views.View,System.Int32,System.Int32,System.Int32,System.Int32)" /> and wait until the batch edit is over if one is in progress.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#commitCompletion(android.view.inputmethod.CompletionInfo)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.commitCompletion(android.view.inputmethod.CompletionInfo)</code>.</a>
@@ -349,9 +361,20 @@
         <param name="flags"><see cref="F:Android.Views.InputMethods.InputContentFlags.GrantReadUriPermission" /> if the content provider permits URI grants, or <see cref="F:Android.Views.InputMethods.InputContentFlags.None" /> if the application does not need to call <see cref="M:Android.Views.InputMethods.InputContentInfo.RequestPermission" />.</param>
         <param name="opts">optional bundle data. This can be null.</param>
         <summary>Called by the input method to commit content such as a PNG image to the editor.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns><c>true</c> if this request is accepted by the application, whether the request is already handled or still being handled in background, <c>false</c> otherwise.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
           <para>Called by the input method to commit content such as a PNG image to the editor.</para>
+          <para>To avoid compatibility issues, editors and input methods are expected to work cooperatively as follows:</para>
+          <list type="bullet">
+            <item><description>The editor must keep <see cref="P:Android.Views.InputMethods.EditorInfo.ContentMimeTypes" /> equal to <c>null</c> if it does not support this method.</description></item>
+            <item><description>The editor can ignore the request when the MIME type specified in <paramref name="inputContentInfo" /> does not match any of <see cref="P:Android.Views.InputMethods.EditorInfo.ContentMimeTypes" />.</description></item>
+            <item><description>The editor can ignore the cursor position when inserting the provided content.</description></item>
+            <item><description>The editor can return <c>true</c> asynchronously, even before it starts loading the content.</description></item>
+            <item><description>The editor should provide a way to delete the content inserted by this method or to revert its effect.</description></item>
+            <item><description>The input method should not call this method while there is composing text, in case calling it causes a focus change.</description></item>
+            <item><description>The input method should grant the editor permission to read the content. See <see cref="P:Android.Views.InputMethods.EditorInfo.PackageName" /> for how to obtain the editor's package name.</description></item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#commitContent(android.view.inputmethod.InputContentInfo,%20int,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.commitContent(android.view.inputmethod.InputContentInfo, int, android.os.Bundle)</code>.</a>
@@ -393,9 +416,11 @@
       <Docs>
         <param name="correctionInfo">Detailed information about the correction.</param>
         <summary>Commit a correction automatically performed on the raw user's input.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns><c>true</c> on success, <c>false</c> if the input connection is no longer valid. Since <see cref="F:Android.OS.BuildVersionCodes.N" /> until <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />, this API returned <c>false</c> when the target application did not implement this method.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
           <para>Commit a correction automatically performed on the raw user's input. A typical example would be to correct typos using a dictionary.</para>
+          <para>Calling this method causes the editor to call <see cref="M:Android.InputMethodServices.InputMethodService.OnUpdateSelection(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" /> on the current input method after the batch input is over. For this to happen, editor authors need to make the changes known to the input method by calling <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateSelection(Android.Views.View,System.Int32,System.Int32,System.Int32,System.Int32)" />, and should wait until the batch edit is over if one is in progress.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#commitCorrection(android.view.inputmethod.CorrectionInfo)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.commitCorrection(android.view.inputmethod.CorrectionInfo)</code>.</a>
@@ -448,9 +473,12 @@
         you are providing so it is not possible to correctly specify
         locations there.</param>
         <summary>Commit text to the text box and set the new cursor position.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns><c>true</c> on success, <c>false</c> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
           <para>Commit text to the text box and set the new cursor position.</para>
+          <para>This method removes the contents of the currently composing text and replaces it with the passed <see cref="T:Java.Lang.ICharSequence" />, then moves the cursor according to <paramref name="newCursorPosition" />. If there is no composing text, the new text is inserted at the cursor position, removing text inside the selection if any. This behaves like calling <see cref="M:Android.Views.InputMethods.IInputConnection.SetComposingText(Java.Lang.ICharSequence,System.Int32)" /> with <paramref name="text" /> and <paramref name="newCursorPosition" />, then calling <see cref="M:Android.Views.InputMethods.IInputConnection.FinishComposingText" />.</para>
+          <para>Calling this method causes the editor to call <see cref="M:Android.InputMethodServices.InputMethodService.OnUpdateSelection(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" /> on the current input method after the batch input is over. Editor authors must report the changes by calling <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateSelection(Android.Views.View,System.Int32,System.Int32,System.Int32,System.Int32)" /> and wait until the batch edit is over if one is in progress.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#commitText(java.lang.CharSequence,%20int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.commitText(java.lang.CharSequence, int)</code>.</a>
@@ -486,9 +514,12 @@
         <param name="text">The text to commit.</param>
         <param name="newCursorPosition">The new cursor position around the text, in Java characters. If &gt; 0, this is relative to the end of the text - 1; if &lt;= 0, this is relative to the start of the text. So a value of 1 will always advance the cursor to the position after the full text being inserted. Note that this means you can't position the cursor within the text, because the editor can make modifications to the text you are providing so it is not possible to correctly specify locations there.</param>
         <summary>Commit text to the text box and set the new cursor position.</summary>
-        <returns>The result of the character sequence overload. Its default implementation returns the value returned by the target connection.</returns>
+        <returns>The result of the character sequence overload: <c>true</c> on success, <c>false</c> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
           <para>Commit text to the text box and set the new cursor position.</para>
+          <para>This method removes the contents of the currently composing text and replaces it with the passed <paramref name="text" />, then moves the cursor according to <paramref name="newCursorPosition" />. If there is no composing text, the new text is inserted at the cursor position, removing text inside the selection if any. This behaves like calling <see cref="M:Android.Views.InputMethods.IInputConnection.SetComposingText(Java.Lang.ICharSequence,System.Int32)" /> with <paramref name="text" /> and <paramref name="newCursorPosition" />, then calling <see cref="M:Android.Views.InputMethods.IInputConnection.FinishComposingText" />.</para>
+          <para>Calling this method causes the editor to call <see cref="M:Android.InputMethodServices.InputMethodService.OnUpdateSelection(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" /> on the current input method after the batch input is over. Editor authors must report the changes by calling <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateSelection(Android.Views.View,System.Int32,System.Int32,System.Int32,System.Int32)" /> and wait until the batch edit is over if one is in progress.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#commitText(java.lang.CharSequence,%20int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.commitText(java.lang.CharSequence, int)</code>.</a>
@@ -545,13 +576,14 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="text">The text to commit through the target connection.</param>
+        <param name="text">The text to commit. This may include styles.</param>
         <param name="newCursorPosition">The new cursor position around the text, in Java characters. If &gt; 0, this is relative to the end of the text - 1; if &lt;= 0, this is relative to the start of the text. So a value of 1 will always advance the cursor to the position after the full text being inserted. Note that this means you can't position the cursor within the text, because the editor can make modifications to the text you are providing so it is not possible to correctly specify locations there.</param>
         <param name="textAttribute">Optional text metadata passed to the target connection.</param>
         <summary>Commits text with optional metadata.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns><c>true</c> on success, <c>false</c> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
-          <para>This overload lets the input method provide extra information about the text.</para>
+          <para>The variant of <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.CommitText(Java.Lang.ICharSequence,System.Int32)" />. This method is used to allow the IME to provide extra information while setting up text.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#commitText(java.lang.CharSequence,%20int,%20android.view.inputmethod.TextAttribute)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.commitText(java.lang.CharSequence, int, android.view.inputmethod.TextAttribute)</code>.</a>
@@ -608,9 +640,10 @@
         <param name="newCursorPosition">The new cursor position around the text, in Java characters. If &gt; 0, this is relative to the end of the text - 1; if &lt;= 0, this is relative to the start of the text. So a value of 1 will always advance the cursor to the position after the full text being inserted. Note that this means you can't position the cursor within the text, because the editor can make modifications to the text you are providing so it is not possible to correctly specify locations there.</param>
         <param name="textAttribute">Optional text metadata passed to the character sequence overload.</param>
         <summary>Commits text with optional metadata.</summary>
-        <returns>The result of the character sequence overload. Its default implementation returns the value returned by the target connection.</returns>
+        <returns>The result of the character sequence overload: <c>true</c> on success, <c>false</c> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
-          <para>This overload lets the input method provide extra information about the text.</para>
+          <para>The variant of <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.CommitText(Java.Lang.ICharSequence,System.Int32)" />. This method is used to allow the IME to provide extra information while setting up text.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#commitText(java.lang.CharSequence,%20int,%20android.view.inputmethod.TextAttribute)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.commitText(java.lang.CharSequence, int, android.view.inputmethod.TextAttribute)</code>.</a>
@@ -651,14 +684,17 @@
         <Parameter Name="afterLength" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="beforeLength">The number of characters to be deleted before the
-        current cursor position.</param>
-        <param name="afterLength">The number of characters to be deleted after the
-        current cursor position.</param>
+        <param name="beforeLength">The number of characters before the cursor to be deleted, in code unit. If this is greater than the number of existing characters between the beginning of the text and the cursor, then this method does not fail but deletes all the characters in that range.</param>
+        <param name="afterLength">The number of characters after the cursor to be deleted, in code unit. If this is greater than the number of existing characters between the cursor and the end of the text, then this method does not fail but deletes all the characters in that range.</param>
         <summary>Delete beforeLength characters of text before the current cursor position, and delete afterLength characters of text after the current cursor position, excluding the selection.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns><c>true</c> on success, <c>false</c> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
           <para>Delete beforeLength characters of text before the current cursor position, and delete afterLength characters of text after the current cursor position, excluding the selection. Before and after refer to the order of the characters in the string, not to their visual representation: this means you don't have to figure out the direction of the text and can just use the indices as-is.</para>
+          <para>The lengths are supplied in Java chars, not in code points or glyphs.</para>
+          <para>This method only operates on text before and after the selection, so it cannot affect the selection. It may affect the composing span if that span includes characters being deleted; otherwise, the composing span is unchanged. If characters in the composing span are deleted, the span persists but is shortened.</para>
+          <para><b>IME authors:</b> Do not delete only half of a surrogate pair or more characters than are in the editor. Calling this method causes the editor to call <see cref="M:Android.InputMethodServices.InputMethodService.OnUpdateSelection(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" /> on your service after the batch input is over.</para>
+          <para><b>Editor authors:</b> Handle races with text or selection changes, check lengths for overflow, and trim indices to the content size. Report changes with <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateSelection(Android.Views.View,System.Int32,System.Int32,System.Int32,System.Int32)" /> after any batch edit is over.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#deleteSurroundingText(int,%20int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.deleteSurroundingText(int, int)</code>.</a>
@@ -704,12 +740,14 @@
         <Parameter Name="afterLength" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="beforeLength">The number of code points to delete before the cursor. If greater than the available text, the request covers the available text before the cursor.</param>
-        <param name="afterLength">The number of code points to delete after the cursor. If greater than the available text, the request covers the available text after the cursor.</param>
+        <param name="beforeLength">The number of characters before the cursor to be deleted, in code points. If this is greater than the number of existing characters between the beginning of the text and the cursor, then this method does not fail but deletes all the characters in that range.</param>
+        <param name="afterLength">The number of characters after the cursor to be deleted, in code points. If this is greater than the number of existing characters between the cursor and the end of the text, then this method does not fail but deletes all the characters in that range.</param>
         <summary>Requests deletion around the selection using code-point lengths.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns><c>true</c> on success, <c>false</c> if the input connection is no longer valid. Before <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />, this API returned <c>false</c> when the target application did not implement this method.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
           <para>Unlike <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.DeleteSurroundingText(System.Int32,System.Int32)" />, the lengths are code points, not UTF-16 code units or glyphs. The method does nothing if the requested range contains an invalid surrogate pair.</para>
+          <para><b>Editor authors:</b> In addition to the requirements for <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.DeleteSurroundingText(System.Int32,System.Int32)" />, do nothing when the requested range contains one or more invalid surrogate pairs.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#deleteSurroundingTextInCodePoints(int,%20int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.deleteSurroundingTextInCodePoints(int, int)</code>.</a>
@@ -748,9 +786,12 @@
       <Parameters />
       <Docs>
         <summary>Ends a batch of editor operations started by <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.BeginBatchEdit" />.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns>For editor authors, return <c>true</c> if a batch edit is still in progress after closing the latest one (the nesting count is positive); return <c>false</c> otherwise. For input method authors, this returns <c>true</c> if the request was sent to the editor, and <c>false</c> only if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
-          <para>Only the most recent batch ends.</para>
+          <para>This ends the latest batch only.</para>
+          <para><b>IME authors:</b> Call this method exactly once for each call to <see cref="M:Android.Views.InputMethods.IInputConnection.BeginBatchEdit" />.</para>
+          <para><b>Editor authors:</b> Updates must remain held until the last batch edit ends. When delegating to the input connection returned by <see cref="T:Android.Widget.EditText" /> through <see cref="M:Android.Views.View.OnCreateInputConnection(Android.Views.InputMethods.EditorInfo)" />, an off-by-one bug returned <c>true</c> when the nested batch count became <c>0</c>; this was fixed in <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#endBatchEdit()" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.endBatchEdit()</code>.</a>
@@ -790,9 +831,12 @@
       <Parameters />
       <Docs>
         <summary>Have the text editor finish whatever composing text is currently active.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns><c>true</c> on success, <c>false</c> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
-          <para>The target should leave the text and cursor unchanged while removing composing state. A <see cref="T:Android.Views.InputMethods.BaseInputConnection" /> in fallback mode may send the buffered text as key events and clear the buffer.</para>
+          <para>This leaves the text as-is, removing any special composing styling or other state around it. The cursor position remains unchanged.</para>
+          <para><b>IME authors:</b> This call may be expensive with some editors.</para>
+          <para><b>Editor authors:</b> The cursor may be anywhere in the contents, including in the middle of the composing span or elsewhere. It must not move.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#finishComposingText()" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.finishComposingText()</code>.</a>
@@ -840,15 +884,15 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="reqModes">The desired modes to retrieve, as defined by
- <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='M:Android Text TextUtils GetCapsMode(Java Lang ICharSequence,System Int32,System Int32)';scope=Xamarin" title="M:Android.Text.TextUtils.GetCapsMode(Java.Lang.ICharSequence,System.Int32,System.Int32)">M:Android.Text.TextUtils.GetCapsMode(Java.Lang.ICharSequence,System.Int32,System.Int32)</a></format>. These
- constants are defined so that you can simply pass the current
- <see cref="P:Android.Views.InputMethods.EditorInfo.InputType" /> value
- directly in to here.</param>
+        <param name="reqModes">The desired modes to retrieve, as defined by <see cref="M:Android.Text.TextUtils.GetCapsMode(Java.Lang.ICharSequence,System.Int32,Android.Text.CapitalizationMode)" />. These constants are defined so that you can pass the current <see cref="P:Android.Views.InputMethods.EditorInfo.InputType" /> value to this method after casting it to <see cref="T:Android.Text.CapitalizationMode" />.</param>
         <summary>Retrieve the current capitalization mode in effect at the current cursor position in the text.</summary>
-        <returns>The <see cref="T:Android.Text.CapitalizationMode" /> flags in effect at the current cursor position.</returns>
+        <returns>The caps mode flags in effect at the current cursor position. See the <c>TYPE_TEXT_FLAG_CAPS_*</c> constants represented by <see cref="T:Android.Text.InputTypes" />.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
-          <para>Retrieve the current capitalization mode in effect at the current cursor position in the text. See TextUtils.getCapsMode for more information.</para>
+          <para>See <see cref="M:Android.Text.TextUtils.GetCapsMode(Java.Lang.ICharSequence,System.Int32,Android.Text.CapitalizationMode)" /> for more information.</para>
+          <para>This method may fail if the input connection has become invalid, such as when its process crashes, or if the client takes too long to respond. It is given a couple of seconds to return. In either case, <c>0</c> is returned.</para>
+          <para>This method does not affect the editor text, selection, or composing spans.</para>
+          <para><b>Editor authors:</b> Handle races with cursor changes. An input method can change the cursor and call this method immediately; ensure the result reflects the latest edits and cursor position.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#getCursorCapsMode(int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.getCursorCapsMode(int)</code>.</a>
@@ -899,13 +943,14 @@
       <Docs>
         <param name="request">Description of how the text should be returned.
  <see cref="T:Android.Views.InputMethods.ExtractedTextRequest" /></param>
-        <param name="flags">Additional options to control the client, either 0 or
- <see cref="F:Android.Views.InputMethods.InputConnection.GetExtractedTextMonitor" />.</param>
+        <param name="flags">Additional options to control the client, either <c>0</c> or <see cref="F:Android.Views.InputMethods.TextExtractFlags.Monitor" /> cast to <see cref="T:Android.Views.InputMethods.GetTextFlags" />.</param>
         <summary>Gets the editor's extracted text and can request updates when it changes.</summary>
-        <returns>The extraction result returned by the target connection, or <see langword="null" />.</returns>
+        <returns>An <see cref="T:Android.Views.InputMethods.ExtractedText" /> describing the text view state and containing the extracted text, or <see langword="null" /> if the input connection is no longer valid or the editor cannot comply.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
-          <para>The target connection can send updates to the input method when its text changes.</para>
-          <para>To request updates, cast <see cref="F:Android.Views.InputMethods.TextExtractFlags.Monitor" /> to <see cref="T:Android.Views.InputMethods.GetTextFlags" /> for the <paramref name="flags" /> parameter.</para>
+          <para>This returns the current text and can request updates to the input method when the text changes.</para>
+          <para>The method may fail if the input connection becomes invalid, such as when its process crashes, or if the client takes too long to respond. In either case, <see langword="null" /> is returned.</para>
+          <para>Editor authors should generally follow the fields in <paramref name="request" /> for how much text to return, but may choose what is appropriate for performance or convenience. If <see cref="F:Android.Views.InputMethods.TextExtractFlags.Monitor" /> is set, call <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateExtractedText(Android.Views.View,System.Int32,Android.Views.InputMethods.ExtractedText)" /> whenever calling <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateSelection(Android.Views.View,System.Int32,System.Int32,System.Int32,System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#getExtractedText(android.view.inputmethod.ExtractedTextRequest,%20int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.getExtractedText(android.view.inputmethod.ExtractedTextRequest, int)</code>.</a>
@@ -944,11 +989,15 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="flags">The options passed to the target's character sequence retrieval method.</param>
+        <param name="flags">Additional options controlling how the text is returned: <c>0</c> or <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" />.</param>
         <summary>Gets the selected text from the target connection as a string.</summary>
-        <returns>The target's selected text as a string, or <see langword="null" />.</returns>
+        <returns>The selected text returned by the target connection as a string, or <see langword="null" /> if no text is selected, the input connection is no longer valid, or the client takes too long to respond.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
-          <para>This overload converts the target's character sequence result to a string without its span objects.</para>
+          <para>This overload converts the target's character sequence result to a string without its span objects. To access spans, use <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.GetSelectedTextFormatted(Android.Views.InputMethods.GetTextFlags)" />.</para>
+          <para>This method does not change the editor's state.</para>
+          <para><b>IME authors:</b> This call requires an IPC round trip and may take time. To get initial text around the cursor without this cost, consider <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialTextBeforeCursorFormatted(System.Int32,System.Int32)" />, <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialSelectedTextFormatted(System.Int32)" />, and <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialTextAfterCursorFormatted(System.Int32,System.Int32)" />.</para>
+          <para><b>Editor authors:</b> Handle races with text or selection changes so the returned value reflects the latest edits.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#getSelectedText(int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.getSelectedText(int)</code>.</a>
@@ -995,12 +1044,16 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="flags">Supplies additional options controlling how the text is
- returned. May be either 0 or <see cref="F:Android.Views.InputMethods.InputConnection.GetTextWithStyles" />.</param>
+        <param name="flags">Additional options controlling how the text is returned: <c>0</c> or <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" />.</param>
         <summary>Gets the selected text, if any.</summary>
-        <returns>The selected character sequence returned by the target connection, or <see langword="null" />.</returns>
+        <returns>The text that is currently selected, or <see langword="null" /> if no text is selected or the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
           <para>Gets the selected text, if any.</para>
+          <para>This method may return <see langword="null" /> if the input connection has become invalid or the client takes too long to respond. It does not change the editor's state.</para>
+          <para>If <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" /> is supplied, the editor should return a <see cref="T:Android.Text.SpannableString" /> with all spans set on the text.</para>
+          <para><b>IME authors:</b> This call requires an IPC round trip and may take time. To get initial text around the cursor without this cost, consider <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialTextBeforeCursorFormatted(System.Int32,System.Int32)" />, <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialSelectedTextFormatted(System.Int32)" />, and <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialTextAfterCursorFormatted(System.Int32,System.Int32)" />.</para>
+          <para><b>Editor authors:</b> Handle races with text or selection changes so the returned value reflects the latest edits.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#getSelectedText(int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.getSelectedText(int)</code>.</a>
@@ -1050,10 +1103,15 @@
         <param name="beforeLength">The expected length of the text before the cursor. Value is 0 or greater</param>
         <param name="afterLength">The expected length of the text after the cursor. Value is 0 or greater</param>
         <param name="flags">Options for the returned text: 0 or the integer value of <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" />.</param>
-        <summary>Gets text around the selection from the target connection.</summary>
-        <returns>The surrounding text result returned by the target connection, or <see langword="null" />.</returns>
+        <summary>Gets text before and after the current cursor, plus all selected text.</summary>
+        <returns>A <see cref="T:Android.Views.InputMethods.SurroundingText" /> describing the surrounding text and selection, or <see langword="null" /> if the input connection is no longer valid, the editor cannot comply, or the application does not implement this method. The returned text may be shorter than the sum of <paramref name="beforeLength" /> and <paramref name="afterLength" />.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="beforeLength" /> or <paramref name="afterLength" /> is negative.</exception>
         <remarks>
-          <para>Requests up to <paramref name="beforeLength" /> characters before the selection, up to <paramref name="afterLength" /> characters after it, and the selected text. The lengths are UTF-16 code units, not glyphs.</para>
+          <para>Gets up to <paramref name="beforeLength" /> characters before the cursor (the start of the selection), up to <paramref name="afterLength" /> characters after the cursor (the end of the selection), and all selected text. The lengths are Java characters (UTF-16 code units), not glyphs.</para>
+          <para>This method may return <see langword="null" /> if the input connection has become invalid, the client takes too long to respond, or the protocol is not supported. It does not affect the editor text, selection, or composing spans.</para>
+          <para>If <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" /> is supplied, the editor should return a <see cref="T:Android.Text.ISpanned" /> with all spans set on the text.</para>
+          <para><b>IME authors:</b> This call requires an IPC round trip and may take time. To get initial surrounding text without this cost, consider <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialTextBeforeCursorFormatted(System.Int32,System.Int32)" />, <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialSelectedTextFormatted(System.Int32)" />, and <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialTextAfterCursorFormatted(System.Int32,System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#getSurroundingText(int,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.getSurroundingText(int, int, int)</code>.</a>
@@ -1092,12 +1150,17 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="n">The non-negative maximum number of characters to retrieve.</param>
-        <param name="flags">The options passed to the target's character sequence retrieval method.</param>
-        <summary>Gets text after the selection from the target connection as a string.</summary>
-        <returns>The target's retrieved text as a string, or <see langword="null" />.</returns>
+        <param name="n">The expected number of characters to retrieve. This must be non-negative.</param>
+        <param name="flags">Additional options controlling how the text is returned: <c>0</c> or <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" />.</param>
+        <summary>Gets text after the current cursor position from the target connection as a string.</summary>
+        <returns>The text after the cursor as a string. The returned text may be shorter than <paramref name="n" />, or <see langword="null" /> if the input connection is no longer valid or the client takes too long to respond.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="n" /> is negative.</exception>
         <remarks>
-          <para>This overload converts the target's character sequence result to a string without its span objects.</para>
+          <para>This overload converts the target's character sequence result to a string without its span objects. To access spans, use <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.GetTextAfterCursorFormatted(System.Int32,Android.Views.InputMethods.GetTextFlags)" />.</para>
+          <para>This method does not affect the editor text, selection, or composing spans.</para>
+          <para><b>IME authors:</b> This call requires an IPC round trip and may take time. To get initial text around the cursor without this cost, consider <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialTextBeforeCursorFormatted(System.Int32,System.Int32)" />, <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialSelectedTextFormatted(System.Int32)" />, and <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialTextAfterCursorFormatted(System.Int32,System.Int32)" />.</para>
+          <para><b>Editor authors:</b> Handle races with text changes so the returned value reflects the latest edits. The editor may return fewer than <paramref name="n" /> characters for performance, but should not limit the result to the current line or return no characters unless the cursor is at the end of the text.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#getTextAfterCursor(int,%20int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.getTextAfterCursor(int, int)</code>.</a>
@@ -1145,13 +1208,17 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="n">The expected length of the text.</param>
-        <param name="flags">Supplies additional options controlling how the text is
- returned. May be either 0 or <see cref="F:Android.Views.InputMethods.InputConnection.GetTextWithStyles" />.</param>
-        <summary>Gets text after the selection from the target connection.</summary>
-        <returns>The character sequence after the selection returned by the target connection, or <see langword="null" />.</returns>
+        <param name="n">The expected length of the text. This must be non-negative.</param>
+        <param name="flags">Additional options controlling how the text is returned: <c>0</c> or <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" />.</param>
+        <summary>Gets <paramref name="n" /> characters of text after the current cursor position.</summary>
+        <returns>The text after the cursor position. The returned text may be shorter than <paramref name="n" />.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="n" /> is negative.</exception>
         <remarks>
-          <para>The returned sequence can contain fewer than <paramref name="n" /> characters.</para>
+          <para>This method may return <see langword="null" /> if the input connection has become invalid or the client takes too long to respond. It does not affect the editor text, selection, or composing spans.</para>
+          <para>If <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" /> is supplied, the editor should return a <see cref="T:Android.Text.SpannableString" /> with all spans set on the text.</para>
+          <para><b>IME authors:</b> This call requires an IPC round trip and may take time. To get initial text around the cursor without this cost, consider <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialTextBeforeCursorFormatted(System.Int32,System.Int32)" />, <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialSelectedTextFormatted(System.Int32)" />, and <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialTextAfterCursorFormatted(System.Int32,System.Int32)" />.</para>
+          <para><b>Editor authors:</b> Handle races with text changes so the returned value reflects the latest edits. The editor may return fewer than <paramref name="n" /> characters for performance, but should not limit the result to the current line or return no characters unless the cursor is at the end of the text.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#getTextAfterCursor(int,%20int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.getTextAfterCursor(int, int)</code>.</a>
@@ -1191,12 +1258,17 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="n">The non-negative maximum number of characters to retrieve.</param>
-        <param name="flags">The options passed to the target's character sequence retrieval method.</param>
-        <summary>Gets text before the selection from the target connection as a string.</summary>
-        <returns>The target's retrieved text as a string, or <see langword="null" />.</returns>
+        <param name="n">The expected number of characters to retrieve. This must be non-negative.</param>
+        <param name="flags">Additional options controlling how the text is returned: <c>0</c> or <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" />.</param>
+        <summary>Gets text before the current cursor position from the target connection as a string.</summary>
+        <returns>The text before the cursor as a string. The returned text may be shorter than <paramref name="n" />, or <see langword="null" /> if the input connection is no longer valid or the editor takes too long to respond.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="n" /> is negative.</exception>
         <remarks>
-          <para>This overload converts the target's character sequence result to a string without its span objects.</para>
+          <para>This overload converts the target's character sequence result to a string without its span objects. To access spans, use <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.GetTextBeforeCursorFormatted(System.Int32,Android.Views.InputMethods.GetTextFlags)" />.</para>
+          <para>This method does not affect the editor text, selection, or composing spans.</para>
+          <para><b>IME authors:</b> This call requires an IPC round trip and may take time. The editor may return fewer characters than requested for performance. To get initial text around the cursor without this cost, consider <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialTextBeforeCursorFormatted(System.Int32,System.Int32)" />, <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialSelectedTextFormatted(System.Int32)" />, and <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialTextAfterCursorFormatted(System.Int32,System.Int32)" />.</para>
+          <para><b>Editor authors:</b> Handle races with text changes so the returned value reflects the latest edits. The editor may return fewer than <paramref name="n" /> characters for performance, but should not limit the result to the current line or return no characters unless the cursor is at the start of the text.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#getTextBeforeCursor(int,%20int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.getTextBeforeCursor(int, int)</code>.</a>
@@ -1244,13 +1316,17 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="n">The expected length of the text.</param>
-        <param name="flags">Supplies additional options controlling how the text is
- returned. May be either 0 or <see cref="F:Android.Views.InputMethods.InputConnection.GetTextWithStyles" />.</param>
-        <summary>Gets text before the selection from the target connection.</summary>
-        <returns>The character sequence before the selection returned by the target connection, or <see langword="null" />.</returns>
+        <param name="n">The expected length of the text. This must be non-negative.</param>
+        <param name="flags">Additional options controlling how the text is returned: <c>0</c> or <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" />.</param>
+        <summary>Gets <paramref name="n" /> characters of text before the current cursor position.</summary>
+        <returns>The text before the cursor position. The returned text may be shorter than <paramref name="n" />.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="n" /> is negative.</exception>
         <remarks>
-          <para>The returned sequence can contain fewer than <paramref name="n" /> characters.</para>
+          <para>This method may return <see langword="null" /> if the input connection has become invalid or the client takes too long to respond. It does not affect the editor text, selection, or composing spans.</para>
+          <para>If <see cref="F:Android.Views.InputMethods.GetTextFlags.WithStyles" /> is supplied, the editor should return a <see cref="T:Android.Text.SpannableString" /> with all spans set on the text.</para>
+          <para><b>IME authors:</b> This call requires an IPC round trip and may take time. The editor may return fewer characters than requested for performance. To get initial text around the cursor without this cost, consider <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialTextBeforeCursorFormatted(System.Int32,System.Int32)" />, <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialSelectedTextFormatted(System.Int32)" />, and <see cref="M:Android.Views.InputMethods.EditorInfo.GetInitialTextAfterCursorFormatted(System.Int32,System.Int32)" />.</para>
+          <para><b>Editor authors:</b> Handle races with text changes so the returned value reflects the latest edits. The editor may return fewer than <paramref name="n" /> characters for performance, but should not limit the result to the current line or return no characters unless the cursor is at the start of the text.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#getTextBeforeCursor(int,%20int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.getTextBeforeCursor(int, int)</code>.</a>
@@ -1402,6 +1478,7 @@
       <Docs>
         <param name="id">The resource identifier of the context menu action to request.</param>
         <summary>Perform a context menu action on the field.</summary>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <returns>The result reported by the target connection. A <see langword="true" /> result does not guarantee that the text changed.</returns>
         <remarks>
           <para>The identifier can be <see cref="F:Android.Resource.Id.SelectAll" />, <see cref="F:Android.Resource.Id.StartSelectingText" />, <see cref="F:Android.Resource.Id.StopSelectingText" />, <see cref="F:Android.Resource.Id.Cut" />, <see cref="F:Android.Resource.Id.Copy" />, <see cref="F:Android.Resource.Id.Paste" />, <see cref="F:Android.Resource.Id.CopyUrl" />, or <see cref="F:Android.Resource.Id.SwitchInputMethod" />.</para>
@@ -1452,13 +1529,13 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="editorAction">This must be one of the action constants for
- <see cref="P:Android.Views.InputMethods.EditorInfo.ImeOptions" />, such as
- <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='Android Views InputMethods EditorInfo IME_ACTION_GO';scope=Xamarin" title="Android.Views.InputMethods.EditorInfo.IME_ACTION_GO">Android.Views.InputMethods.EditorInfo.IME_ACTION_GO</a></format>.</param>
+        <param name="editorAction">This must be an action value for <see cref="T:Android.Views.InputMethods.ImeAction" />, such as <see cref="F:Android.Views.InputMethods.ImeAction.Go" />, or the value of <see cref="P:Android.Views.InputMethods.EditorInfo.ActionId" /> cast to <see cref="T:Android.Views.InputMethods.ImeAction" /> when a custom action is available.</param>
         <summary>Have the editor perform an action it has said it can do.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns><see langword="true" /> on success, <see langword="false" /> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
           <para>Have the editor perform an action it has said it can do.</para>
+          <para>This is typically used by input methods when the user presses the key associated with the action.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#performEditorAction(int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.performEditorAction(int)</code>.</a>
@@ -1512,12 +1589,14 @@
         <Parameter Name="consumer" Type="Java.Util.Functions.IIntConsumer" />
       </Parameters>
       <Docs>
-        <param name="gesture">The handwriting gesture to send to the target connection.</param>
-        <param name="executor">The optional executor for the result callback. To use the application's main thread, use <see cref="P:Android.Content.Context.MainExecutor" />.</param>
-        <param name="consumer">The optional consumer of the gesture result code. Provide an executor to receive a callback from the default implementation.</param>
+        <param name="gesture">The gesture to perform. This value cannot be <see langword="null" />.</param>
+        <param name="executor">The executor for the callback. This value may be <see langword="null" />. If supplied, it controls the thread used for the callback. To use the application's main thread, use <see cref="P:Android.Content.Context.MainExecutor" />.</param>
+        <param name="consumer">If not <see langword="null" />, the editor must call this with the integer value of one of <see cref="F:Android.Views.InputMethods.HandwritingGestureResult.Unknown" />, <see cref="F:Android.Views.InputMethods.HandwritingGestureResult.Success" />, <see cref="F:Android.Views.InputMethods.HandwritingGestureResult.Failed" />, <see cref="F:Android.Views.InputMethods.HandwritingGestureResult.Cancelled" />, <see cref="F:Android.Views.InputMethods.HandwritingGestureResult.Fallback" />, or <see cref="F:Android.Views.InputMethods.HandwritingGestureResult.Unsupported" /> after applying the gesture. The callback runs on <paramref name="executor" />. The default implementation reports <see cref="F:Android.Views.InputMethods.HandwritingGestureResult.Unsupported" />.</param>
         <summary>Perform a handwriting gesture on text.</summary>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
           <para>Perform a handwriting gesture on text.</para>
+          <para>A supported gesture in <see cref="P:Android.Views.InputMethods.EditorInfo.SupportedHandwritingGestures" /> may not support preview through <see cref="P:Android.Views.InputMethods.EditorInfo.SupportedHandwritingGesturePreviews" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#performHandwritingGesture(android.view.inputmethod.HandwritingGesture,%20java.util.concurrent.Executor,%20java.util.function.IntConsumer)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.performHandwritingGesture(android.view.inputmethod.HandwritingGesture, java.util.concurrent.Executor, java.util.function.IntConsumer)</code>.</a>
@@ -1563,9 +1642,10 @@
  different developers will not create conflicting commands.</param>
         <param name="data">Any data to include with the command.</param>
         <summary>API to send private commands from an input method to its connected editor.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns><see langword="true" /> if the command was sent, whether or not the editor understood it; <see langword="false" /> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
-          <para>API to send private commands from an input method to its connected editor. This can be used to provide domain-specific features that are only known between certain input methods and their clients. When the target is a remote input connection, the request can be asynchronous and the return value does not indicate whether the client understood the command. You can use the information in EditorInfo to determine if a client supports a particular command.</para>
+          <para>This can be used to provide domain-specific features that are only known between certain input methods and their clients. Because the <see cref="T:Android.Views.InputMethods.IInputConnection" /> protocol is asynchronous, there is no way to get a result back or know whether the client understood the command. Use the information in <see cref="T:Android.Views.InputMethods.EditorInfo" /> to determine whether a client supports a particular command.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#performPrivateCommand(java.lang.String,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.performPrivateCommand(java.lang.String, android.os.Bundle)</code>.</a>
@@ -1609,9 +1689,11 @@
       <Parameters />
       <Docs>
         <summary>Have the editor perform spell checking for the full content.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns>For editor authors, this return value is ignored. For input method authors, <see langword="true" /> means the request was sent, whether or not the editor supports spell checking; <see langword="false" /> means the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
           <para>Have the editor perform spell checking for the full content.</para>
+          <para>The editor can ignore this call if it does not support spell checking.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#performSpellCheck()" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.performSpellCheck()</code>.</a>
@@ -1667,12 +1749,14 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="gesture">The gesture whose preview is requested from the target connection.</param>
-        <param name="cancellationSignal">The optional signal used to cancel the preview.</param>
+        <param name="gesture">The gesture to preview. Preview support for a gesture, regardless of whether the editor implements it, can be determined by whether it subclasses <see cref="T:Android.Views.InputMethods.PreviewableHandwritingGesture" />. Supported previewable gestures include <see cref="T:Android.Views.InputMethods.SelectGesture" />, <see cref="T:Android.Views.InputMethods.SelectRangeGesture" />, <see cref="T:Android.Views.InputMethods.DeleteGesture" />, and <see cref="T:Android.Views.InputMethods.DeleteRangeGesture" />. This value cannot be <see langword="null" />.</param>
+        <param name="cancellationSignal">The signal used to cancel the preview. This value may be <see langword="null" />.</param>
         <summary>Preview a handwriting gesture on text.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns><see langword="true" /> if the command was sent successfully; <see langword="false" /> if the editor does not implement this method, the input connection is no longer valid, or the preview was cancelled.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
-          <para>Preview a handwriting gesture on text. Provides a real-time preview for a gesture to user for an ongoing gesture. e.g. as user begins to draw a circle around text, resulting selection SelectGesture is previewed while stylus is moving over applicable text.</para>
+          <para>This provides a real-time preview of an ongoing gesture. For example, as the user begins to draw a circle around text, the resulting selection gesture is previewed while the stylus moves over applicable text.</para>
+          <para>A supported gesture in <see cref="P:Android.Views.InputMethods.EditorInfo.SupportedHandwritingGestures" /> may not support preview through <see cref="P:Android.Views.InputMethods.EditorInfo.SupportedHandwritingGesturePreviews" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#previewHandwritingGesture(android.view.inputmethod.PreviewableHandwritingGesture,%20android.os.CancellationSignal)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.previewHandwritingGesture(android.view.inputmethod.PreviewableHandwritingGesture, android.os.CancellationSignal)</code>.</a>
@@ -1731,15 +1815,17 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="start">Value is 0 or greater</param>
-        <param name="end">Value is 0 or greater</param>
-        <param name="text">The replacement text for the specified range.</param>
-        <param name="newCursorPosition">the new cursor position around the text. If &gt; 0, this is relative to the end of the text - 1; if &lt;= 0, this is relative to the start of the text. So a value of 1 will always advance you to the position after the full text being inserted. Note that this means you can't position the cursor within the text.</param>
-        <param name="textAttribute">Optional text metadata passed to the target connection.</param>
-        <summary>Replace the specific range in the editor with suggested text.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <param name="start">The character index where the replacement should start. This must be non-negative.</param>
+        <param name="end">The character index where the replacement should end. This must be non-negative.</param>
+        <param name="text">The replacement text. It may include styles and cannot be <see langword="null" />.</param>
+        <param name="newCursorPosition">The new cursor position around the text. If greater than zero, it is relative to the end of the text minus one; if zero or less, it is relative to the start. A value of one places the cursor after the inserted text. The cursor cannot be positioned within the inserted text.</param>
+        <param name="textAttribute">Additional information about the text. This value may be <see langword="null" />.</param>
+        <summary>Replaces a specific range in the editor with suggested text.</summary>
+        <returns><see langword="true" /> if the replace command was sent to the associated editor, whether or not the replacement succeeded; otherwise, <see langword="false" />.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
-          <para>Replace the specific range in the editor with suggested text.</para>
+          <para>This finishes any active composing text and leaves it as-is, replaces the specified range with <paramref name="text" />, and moves the cursor according to <paramref name="newCursorPosition" />. This behaves like calling <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.FinishComposingText" />, <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.SetSelection(System.Int32,System.Int32)" />, and then <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.CommitText(Java.Lang.ICharSequence,System.Int32,Android.Views.InputMethods.TextAttribute)" />.</para>
+          <para>The order of <paramref name="start" /> and <paramref name="end" /> does not matter. Editors should accept a <paramref name="start" /> value greater than <paramref name="end" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#replaceText(int,%20int,%20java.lang.CharSequence,%20int,%20android.view.inputmethod.TextAttribute)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.replaceText(int, int, java.lang.CharSequence, int, android.view.inputmethod.TextAttribute)</code>.</a>
@@ -1794,15 +1880,17 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="start">Value is 0 or greater</param>
-        <param name="end">Value is 0 or greater</param>
-        <param name="text">The replacement string for the specified range.</param>
-        <param name="newCursorPosition">the new cursor position around the text. If &gt; 0, this is relative to the end of the text - 1; if &lt;= 0, this is relative to the start of the text. So a value of 1 will always advance you to the position after the full text being inserted. Note that this means you can't position the cursor within the text.</param>
-        <param name="textAttribute">Optional text metadata passed to the character sequence overload.</param>
-        <summary>Replace the specific range in the editor with suggested text.</summary>
-        <returns>The result of the character sequence overload. Its default implementation returns the value returned by the target connection.</returns>
+        <param name="start">The character index where the replacement should start. This must be non-negative.</param>
+        <param name="end">The character index where the replacement should end. This must be non-negative.</param>
+        <param name="text">The replacement string. This overload cannot carry Android text spans. Use the <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.ReplaceText(System.Int32,System.Int32,Java.Lang.ICharSequence,System.Int32,Android.Views.InputMethods.TextAttribute)" /> overload to provide styled text.</param>
+        <param name="newCursorPosition">The new cursor position around the text. If greater than zero, it is relative to the end of the text minus one; if zero or less, it is relative to the start. A value of one places the cursor after the inserted text. The cursor cannot be positioned within the inserted text.</param>
+        <param name="textAttribute">Additional information about the text. This value may be <see langword="null" />.</param>
+        <summary>Replaces a specific range in the editor with suggested text.</summary>
+        <returns>The result of the <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.ReplaceText(System.Int32,System.Int32,Java.Lang.ICharSequence,System.Int32,Android.Views.InputMethods.TextAttribute)" /> overload: <see langword="true" /> if the replace command was sent to the associated editor, whether or not the replacement succeeded; otherwise, <see langword="false" />.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
-          <para>Replace the specific range in the editor with suggested text.</para>
+          <para>This finishes any active composing text and leaves it as-is, replaces the specified range with <paramref name="text" />, and moves the cursor according to <paramref name="newCursorPosition" />. This behaves like calling <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.FinishComposingText" />, <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.SetSelection(System.Int32,System.Int32)" />, and then the <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.CommitText(Java.Lang.ICharSequence,System.Int32,Android.Views.InputMethods.TextAttribute)" /> overload.</para>
+          <para>The order of <paramref name="start" /> and <paramref name="end" /> does not matter. Editors should accept a <paramref name="start" /> value greater than <paramref name="end" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#replaceText(int,%20int,%20java.lang.CharSequence,%20int,%20android.view.inputmethod.TextAttribute)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.replaceText(int, int, java.lang.CharSequence, int, android.view.inputmethod.TextAttribute)</code>.</a>
@@ -1844,9 +1932,11 @@
       <Docs>
         <param name="enabled">Whether the connected input method is in fullscreen mode.</param>
         <summary>Called back when the connected IME switches between fullscreen and normal modes.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns>For editors, the return value is ignored. For IMEs, <see langword="true" /> is returned on <see cref="F:Android.OS.BuildVersionCodes.NMr1" /> and earlier, and <see langword="false" /> is returned on <see cref="F:Android.OS.BuildVersionCodes.O" /> and later.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
-          <para>Called back when the connected IME switches between fullscreen and normal modes.</para>
+          <para><b>Editor authors:</b> On <see cref="F:Android.OS.BuildVersionCodes.O" /> and later, this method is called on the main thread even when <see cref="P:Android.Views.InputMethods.InputConnectionWrapper.Handler" /> is overridden. This bug is fixed in <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />.</para>
+          <para><b>IME authors:</b> On <see cref="F:Android.OS.BuildVersionCodes.O" /> and later, input methods must not call this method directly. Call <see cref="M:Android.InputMethodServices.InputMethodService.UpdateFullscreenMode" /> instead. This approach also works on <see cref="F:Android.OS.BuildVersionCodes.NMr1" /> and earlier.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#reportFullscreenMode(boolean)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.reportFullscreenMode(boolean)</code>.</a>
@@ -1887,17 +1977,12 @@
         <Parameter Name="cursorUpdateMode" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="cursorUpdateMode">
-          <format type="text/html">
-            <a href="https://docs.microsoft.com/en-us/search/index?search='Android Views InputMethods InputConnection CURSOR_UPDATE_IMMEDIATE';scope=Xamarin" title="Android.Views.InputMethods.InputConnection.CURSOR_UPDATE_IMMEDIATE">Android.Views.InputMethods.InputConnection.CURSOR_UPDATE_IMMEDIATE</a>
-          </format> and/or
- <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='Android Views InputMethods InputConnection CURSOR_UPDATE_MONITOR';scope=Xamarin" title="Android.Views.InputMethods.InputConnection.CURSOR_UPDATE_MONITOR">Android.Views.InputMethods.InputConnection.CURSOR_UPDATE_MONITOR</a></format>. Pass <c>0</c> to disable the effect of
- <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='Android Views InputMethods InputConnection CURSOR_UPDATE_MONITOR';scope=Xamarin" title="Android.Views.InputMethods.InputConnection.CURSOR_UPDATE_MONITOR">Android.Views.InputMethods.InputConnection.CURSOR_UPDATE_MONITOR</a></format>.</param>
-        <summary>Requests cursor and anchor updates from the target connection.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <param name="cursorUpdateMode">Zero or a combination of <see cref="F:Android.Views.InputMethods.CursorUpdate.Immediate" />, <see cref="F:Android.Views.InputMethods.CursorUpdate.Monitor" />, and the data filters <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.CharacterBounds" />, <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.EditorBounds" />, <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.InsertionMarker" />, <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.VisibleLineBounds" />, and <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.TextAppearance" />. Cast enum values to <c>int</c> for this method. Pass <c>0</c> to disable updates and filters. An unknown flag causes the request to be rejected and returns <see langword="false" />.</param>
+        <summary>Requests the editor to send cursor and anchor updates.</summary>
+        <returns><see langword="true" /> if the request is scheduled; <see langword="false" /> if the application will not call <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateCursorAnchorInfo(Android.Views.View,Android.Views.InputMethods.CursorAnchorInfo)" />. From <see cref="F:Android.OS.BuildVersionCodes.N" /> until <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />, this method returned <see langword="false" /> when the target application did not implement it.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
-          <para>The editor can call <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateCursorAnchorInfo(Android.Views.View,Android.Views.InputMethods.CursorAnchorInfo)" /> to send the updates.</para>
-          <para>Pass zero or a combination of the integer values of <see cref="T:Android.Views.InputMethods.CursorUpdate" /> and <see cref="T:Android.Views.InputMethods.CursorUpdateFilter" />.</para>
+          <para>The input method calls this to ask the editor to call <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateCursorAnchorInfo(Android.Views.View,Android.Views.InputMethods.CursorAnchorInfo)" /> with cursor and anchor updates. Pass zero or a combination of the integer values represented by <see cref="T:Android.Views.InputMethods.CursorUpdate" /> and <see cref="T:Android.Views.InputMethods.CursorUpdateFilter" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#requestCursorUpdates(int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.requestCursorUpdates(int)</code>.</a>
@@ -1957,11 +2042,13 @@
       </Parameters>
       <Docs>
         <param name="cursorUpdateMode">Zero or a combination of <see cref="F:Android.Views.InputMethods.CursorUpdate.Immediate" /> and <see cref="F:Android.Views.InputMethods.CursorUpdate.Monitor" />, cast to <c>int</c>.</param>
-        <param name="cursorUpdateFilter">Zero or a combination of <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.EditorBounds" />, <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.CharacterBounds" />, <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.InsertionMarker" />, <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.VisibleLineBounds" />, and <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.TextAppearance" />, cast to <c>int</c>.</param>
-        <summary>Requests cursor and anchor updates from the target connection.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <param name="cursorUpdateFilter">Zero or a combination of <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.EditorBounds" />, <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.CharacterBounds" />, <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.InsertionMarker" />, <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.VisibleLineBounds" />, and <see cref="F:Android.Views.InputMethods.CursorUpdateFilter.TextAppearance" />, cast to <c>int</c>. An unknown flag causes the request to be rejected and returns <see langword="false" />.</param>
+        <summary>Requests the editor to send cursor and anchor updates.</summary>
+        <returns><see langword="true" /> if the request is scheduled; <see langword="false" /> if the application will not call <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateCursorAnchorInfo(Android.Views.View,Android.Views.InputMethods.CursorAnchorInfo)" />. From <see cref="F:Android.OS.BuildVersionCodes.N" /> until <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />, this method returned <see langword="false" /> when the target application did not implement it.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
-          <para>The editor can call <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateCursorAnchorInfo(Android.Views.View,Android.Views.InputMethods.CursorAnchorInfo)" /> to send the updates.</para>
+          <para>The input method calls this to ask the editor to call <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateCursorAnchorInfo(Android.Views.View,Android.Views.InputMethods.CursorAnchorInfo)" /> with cursor and anchor updates.</para>
+          <para>Pass <c>0</c> to disable updates and filters. If an unknown flag is provided, the request is rejected and this method returns <see langword="false" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#requestCursorUpdates(int,%20int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.requestCursorUpdates(int, int)</code>.</a>
@@ -2011,12 +2098,15 @@
         <Parameter Name="consumer" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="bounds">The screen rectangle for which text bounds are requested.</param>
-        <param name="executor">The executor for the result callback. To use the application's main thread, use <see cref="P:Android.Content.Context.MainExecutor" />.</param>
-        <param name="consumer">The consumer that receives the target's <c>TextBoundsInfoResult</c> through the supplied executor.</param>
-        <summary>Requests text bounds for text in or near the specified screen rectangle.</summary>
+        <param name="bounds">The non-null screen rectangle that covers or is near the text whose bounds are requested.</param>
+        <param name="executor">The non-null executor for the callback. To dispatch the callback on the application's main thread, use <see cref="P:Android.Content.Context.MainExecutor" />.</param>
+        <param name="consumer">The non-null callback that receives the <see cref="T:Android.Views.InputMethods.TextBoundsInfoResult" /> from the editor.</param>
+        <summary>Requests text bounds for text covered by or near a screen rectangle.</summary>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
           <para>This information can supplement <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.PerformHandwritingGesture(Android.Views.InputMethods.HandwritingGesture,Java.Util.Concurrent.IExecutor,Java.Util.Functions.IIntConsumer)" />.</para>
+          <para><b>Editor authors:</b> Prefer returning a <see cref="T:Android.Views.InputMethods.TextBoundsInfo" /> containing all text lines whose bounds intersect <paramref name="bounds" />.</para>
+          <para><b>IME authors:</b> This method can be expensive for long text because calculating the bounds and sending them over IPC take time. Request bounds for smaller areas when possible.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#requestTextBoundsInfo(android.graphics.RectF,%20java.util.concurrent.Executor,%20java.util.function.Consumer%3Candroid.view.inputmethod.TextBoundsInfoResult%3E)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.requestTextBoundsInfo(android.graphics.RectF, java.util.concurrent.Executor, java.util.function.Consumer&lt;android.view.inputmethod.TextBoundsInfoResult&gt;)</code>.</a>
@@ -2058,9 +2148,12 @@
       <Docs>
         <param name="e">The key event.</param>
         <summary>Send a key event to the process that is currently attached through this input connection.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns><see langword="true" /> on success; <see langword="false" /> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
           <para>Send a key event to the process that is currently attached through this input connection. The event will be dispatched like a normal key event, to the currently focused view; this generally is the view that is providing this InputConnection, but due to the asynchronous nature of this protocol that can not be guaranteed and the focus may have changed by the time the event is received.</para>
+          <para>An input method can use this method to simulate a hardware keyboard. The keyboard type is determined by the key event's <see cref="P:Android.Views.KeyEvent.DeviceId" /> and may be <see cref="F:Android.Views.KeyboardType.Numeric" />, <see cref="F:Android.Views.KeyboardType.Predictive" />, or <see cref="F:Android.Views.KeyboardType.Alpha" />. You will usually want to set the <see cref="F:Android.Views.KeyEventFlags.SoftKeyboard" /> flag on key events sent through this method; it is not set automatically.</para>
+          <para>Sending key events during normal operation is discouraged. This method is mainly for fields with <see cref="F:Android.Text.InputTypes.Null" />. Use the <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.CommitText(Java.Lang.ICharSequence,System.Int32)" /> methods to send text instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#sendKeyEvent(android.view.KeyEvent)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.sendKeyEvent(android.view.KeyEvent)</code>.</a>
@@ -2105,9 +2198,13 @@
         <param name="start">the position in the text at which the composing region begins</param>
         <param name="end">the position in the text at which the composing region ends</param>
         <summary>Mark a certain region of text as composing text.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns><see langword="true" /> on success; <see langword="false" /> if the input connection is no longer valid. From <see cref="F:Android.OS.BuildVersionCodes.N" /> until <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />, this method returned <see langword="false" /> when the target application did not implement it.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
-          <para>The editor should remove any previous composing span without changing its characters and use the default style for the new region. A <see cref="T:Android.Views.InputMethods.BaseInputConnection" /> in fallback mode may send the buffered text as key events and clear the buffer.</para>
+          <para>If a composing region already exists, its characters are left unchanged and its composing span is removed, as if <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.FinishComposingText" /> had been called. The default composing style is used for the new region.</para>
+          <para>The indices are clipped to the text bounds. If the resulting region has zero length, no composing region is marked and the effect is the same as calling <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.FinishComposingText" />. The order of <paramref name="start" /> and <paramref name="end" /> does not matter; editors must accept <paramref name="start" /> greater than <paramref name="end" />.</para>
+          <para>Because this does not change the text, editors should not call <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateSelection(Android.Views.View,System.Int32,System.Int32,System.Int32,System.Int32)" />, and IMEs should not receive <see cref="M:Android.InputMethodServices.InputMethodService.OnUpdateSelection(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" />.</para>
+          <para>This does not affect the cursor or selection position. The cursor may be inside or outside the composing region, and the composing region may overlap the selection partially or entirely.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#setComposingRegion(int,%20int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.setComposingRegion(int, int)</code>.</a>
@@ -2156,11 +2253,11 @@
       <Docs>
         <param name="start">the position in the text at which the composing region begins</param>
         <param name="end">the position in the text at which the composing region ends</param>
-        <param name="textAttribute">Optional text metadata passed to the target connection.</param>
-        <summary>Marks a region as composing text and supplies optional text metadata.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <param name="textAttribute">Additional information about the text. This value may be <see langword="null" />.</param>
+        <summary>A variant of <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.SetComposingRegion(System.Int32,System.Int32)" /> that lets the input method provide extra information while setting up text.</summary>
+        <returns><see langword="true" /> on success; <see langword="false" /> if the input connection is no longer valid. From <see cref="F:Android.OS.BuildVersionCodes.N" /> until <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />, this method returned <see langword="false" /> when the target application did not implement it.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
-          <para>The target may ignore the metadata. The default Android interface implementation calls the two-argument overload.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#setComposingRegion(int,%20int,%20android.view.inputmethod.TextAttribute)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.setComposingRegion(int, int, android.view.inputmethod.TextAttribute)</code>.</a>
@@ -2215,10 +2312,13 @@
         within the text, because the editor can make modifications to
         the text you are providing so it is not possible to correctly
         specify locations there.</param>
-        <summary>Replace the currently composing text with the given text, and set the new cursor position.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <summary>Replaces the currently composing text with the given text and sets the new cursor position.</summary>
+        <returns><see langword="true" /> on success; <see langword="false" /> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
-          <para>Replace the currently composing text with the given text, and set the new cursor position. Any composing text set previously will be removed automatically.</para>
+          <para>This replaces any existing composing text with <paramref name="text" />, adds a composing span to the new text, and moves the cursor according to <paramref name="newCursorPosition" />. If there is no composing span, the text is inserted at the cursor after removing any selected text. Any composing span set previously is removed.</para>
+          <para>Input methods usually call this to add, remove, or change characters in the composing span. The text may be empty; treat it normally by replacing the current composing text with an empty string. The cursor may be at either edge of or outside the composing text, and a later call may move it inside. The composing text and selection are independent.</para>
+          <para>Calling this method causes the editor to call <see cref="M:Android.InputMethodServices.InputMethodService.OnUpdateSelection(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" /> on the current input method after the batch edit ends. Because this changes the editor text, editors must call <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateSelection(Android.Views.View,System.Int32,System.Int32,System.Int32,System.Int32)" /> and wait until any batch edit ends.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#setComposingText(java.lang.CharSequence,%20int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.setComposingText(java.lang.CharSequence, int)</code>.</a>
@@ -2254,9 +2354,10 @@
         <param name="text">The composing text. The default style for composing text is used.</param>
         <param name="newCursorPosition">The new cursor position around the text. If &gt; 0, this is relative to the end of the text - 1; if &lt;= 0, this is relative to the start of the text. So a value of 1 will always advance you to the position after the full text being inserted. Note that this means you can't position the cursor within the text, because the editor can make modifications to the text you are providing so it is not possible to correctly specify locations there.</param>
         <summary>Replace the currently composing text with the given text, and set the new cursor position.</summary>
-        <returns>The result of the character sequence overload. Its default implementation returns the value returned by the target connection.</returns>
+        <returns>The result of the <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.SetComposingText(Java.Lang.ICharSequence,System.Int32)" /> overload: <see langword="true" /> on success; <see langword="false" /> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
-          <para>Replace the currently composing text with the given text, and set the new cursor position. Any composing text set previously will be removed automatically.</para>
+          <para>This overload uses the default composing style. For the full behavior and cursor-position contract, see <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.SetComposingText(Java.Lang.ICharSequence,System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#setComposingText(java.lang.CharSequence,%20int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.setComposingText(java.lang.CharSequence, int)</code>.</a>
@@ -2313,13 +2414,14 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="text">The composing text to send to the target connection.</param>
+        <param name="text">The composing text with styles, if needed. If no style object is attached, the default composing-text style is used. See <see cref="T:Android.Text.ISpanned" /> for how to attach styles; <see cref="T:Android.Text.SpannableString" /> and <see cref="T:Android.Text.SpannableStringBuilder" /> implement this interface.</param>
         <param name="newCursorPosition">The new cursor position around the text. If &gt; 0, this is relative to the end of the text - 1; if &lt;= 0, this is relative to the start of the text. So a value of 1 will always advance you to the position after the full text being inserted. Note that this means you can't position the cursor within the text, because the editor can make modifications to the text you are providing so it is not possible to correctly specify locations there.</param>
         <param name="textAttribute">Optional text metadata passed to the target connection.</param>
         <summary>Sets the composing text and cursor position, with optional text metadata.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns><c>true</c> on success, <c>false</c> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
-          <para>The target may ignore the metadata. The default Android interface implementation calls the two-argument overload.</para>
+          <para>This is a variant of <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.SetComposingText(Java.Lang.ICharSequence,System.Int32)" /> that lets the input method provide extra information while setting up composing text.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#setComposingText(java.lang.CharSequence,%20int,%20android.view.inputmethod.TextAttribute)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.setComposingText(java.lang.CharSequence, int, android.view.inputmethod.TextAttribute)</code>.</a>
@@ -2376,9 +2478,10 @@
         <param name="newCursorPosition">The new cursor position around the text. If &gt; 0, this is relative to the end of the text - 1; if &lt;= 0, this is relative to the start of the text. So a value of 1 will always advance you to the position after the full text being inserted. Note that this means you can't position the cursor within the text, because the editor can make modifications to the text you are providing so it is not possible to correctly specify locations there.</param>
         <param name="textAttribute">Optional text metadata passed to the character sequence overload.</param>
         <summary>Sets the composing text and cursor position, with optional text metadata.</summary>
-        <returns>The result of the character sequence overload. Its default implementation returns the value returned by the target connection.</returns>
+        <returns>The result of the character sequence overload: <c>true</c> on success, <c>false</c> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
-          <para>The target may ignore the metadata. The default Android interface implementation calls the two-argument overload.</para>
+          <para>For the Android behavior of this string overload, see <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.SetComposingText(Java.Lang.ICharSequence,System.Int32,Android.Views.InputMethods.TextAttribute)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#setComposingText(java.lang.CharSequence,%20int,%20android.view.inputmethod.TextAttribute)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.setComposingText(java.lang.CharSequence, int, android.view.inputmethod.TextAttribute)</code>.</a>
@@ -2424,9 +2527,11 @@
       <Docs>
         <param name="imeConsumesInput">true when the IME is consuming input and the cursor should be hidden, false when input to the editor resumes and the cursor should be shown again.</param>
         <summary>Called by the input method to indicate that it consumes all input for itself, or no longer does so.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns>For editors, the return value is ignored. For input methods, <see langword="true" /> means the request was sent, whether or not the editor acts on it; <see langword="false" /> means the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
           <para>Called by the input method to indicate that it consumes all input for itself, or no longer does so.</para>
+          <para><b>Editor authors:</b> Hide the cursor when <paramref name="imeConsumesInput" /> is <see langword="true" />, and show it again when the value is <see langword="false" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#setImeConsumesInput(boolean)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.setImeConsumesInput(boolean)</code>.</a>
@@ -2470,9 +2575,12 @@
         <param name="start">the character index where the selection should start.</param>
         <param name="end">the character index where the selection should end.</param>
         <summary>Set the selection of the text editor.</summary>
-        <returns>The value returned by the target connection.</returns>
+        <returns><see langword="true" /> on success, <see langword="false" /> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
-          <para>Set the selection of the text editor. To set the cursor position, start and end should have the same value.</para>
+          <para>To set the cursor position, <paramref name="start" /> and <paramref name="end" /> should have the same value.</para>
+          <para>Since this moves the cursor, the editor calls <see cref="M:Android.InputMethodServices.InputMethodService.OnUpdateSelection(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" /> on the current input method after the batch edit ends. Editor authors must report the change with <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateSelection(Android.Views.View,System.Int32,System.Int32,System.Int32,System.Int32)" /> and wait until any batch edit ends.</para>
+          <para>This does not affect the composing region. The order of <paramref name="start" /> and <paramref name="end" /> does not matter; editors must accept <paramref name="start" /> greater than <paramref name="end" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#setSelection(int,%20int)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.setSelection(int, int)</code>.</a>
@@ -2510,13 +2618,12 @@
         <Parameter Name="target" Type="Android.Views.InputMethods.IInputConnection" />
       </Parameters>
       <Docs>
-        <param name="target">the <c>InputConnection</c> to be proxied.</param>
+        <param name="target">The <see cref="T:Android.Views.InputMethods.IInputConnection" /> to be proxied.</param>
         <summary>Change the target of the input connection.</summary>
+        <exception cref="T:Java.Lang.SecurityException">When this wrapper has a non-null target and is immutable.</exception>
         <remarks>
           <para>Change the target of the input connection.</para>
-          <para><b>Caveat:</b> Although the system can accept <c>(InputConnection) null</c> in some
-            places, you cannot emulate such a behavior by non-null <c>InputConnectionWrapper</c> that
-            has <c>null</c> in <c>target</c>.</para>
+          <para><b>Caveat:</b> Although the system can accept a <see langword="null" /> <see cref="T:Android.Views.InputMethods.IInputConnection" /> in some places, you cannot emulate such a behavior with a non-null <see cref="T:Android.Views.InputMethods.InputConnectionWrapper" /> that has a <see langword="null" /> <paramref name="target" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#setTarget(android.view.inputmethod.InputConnection)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.setTarget(android.view.inputmethod.InputConnection)</code>.</a>
@@ -2564,6 +2671,7 @@
         <returns>
           <c>null</c> if <c>TextSnapshot</c> is unavailable and/or this API is called from
                     IMEs. Beware the bug in older devices mentioned above.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
           <para>Called by the system when it needs to take a snapshot of multiple text-related data in an
             atomic manner.</para>
