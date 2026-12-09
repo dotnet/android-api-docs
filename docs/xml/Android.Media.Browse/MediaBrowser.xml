@@ -345,6 +345,7 @@
         <param name="cb">The callback to receive the result on.</param>
         <summary>Retrieves a specific <c>MediaItem</c> from the connected service.</summary>
         <remarks>
+          <para>Not all services may support this method. When it is unavailable, use <see cref="M:Android.Media.Browse.MediaBrowser.Subscribe(System.String,Android.Media.Browse.MediaBrowser.SubscriptionCallback)" /> to subscribe to the parent id.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/browse/MediaBrowser#getItem(java.lang.String,%20android.media.browse.ItemCallback)" title="Reference documentation">Java documentation for <code>android.media.browse.MediaBrowser.getItem(java.lang.String, android.media.browse.ItemCallback)</code>.</a>
@@ -571,6 +572,8 @@
         <summary>Queries for information about the media items that are contained within
             the specified id and subscribes to receive updates when they change.</summary>
         <remarks>
+          <para>The list of subscriptions is maintained even when not connected and is restored after reconnection. You can subscribe while disconnected, but results are not returned until the connection completes.</para>
+          <para>If the id is already subscribed with a different callback, the new callback replaces the previous one and the child data is reloaded.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/browse/MediaBrowser#subscribe(java.lang.String,%20android.media.browse.SubscriptionCallback)" title="Reference documentation">Java documentation for <code>android.media.browse.MediaBrowser.subscribe(java.lang.String, android.media.browse.SubscriptionCallback)</code>.</a>
@@ -617,11 +620,12 @@
                        will be subscribed.</param>
         <param name="options">The bundle of service-specific arguments to send to the media browser service. The contents of this bundle may affect the information returned when browsing. This value cannot be null.</param>
         <param name="callback">The callback to receive the list of children.</param>
-        <summary>Queries for information about the media items that are contained within
+        <summary>Queries with service-specific arguments for information about the media items that are contained within
             the specified id and subscribes to receive updates when they change.</summary>
         <remarks>
           <para>Queries with service-specific arguments for information about the media items that are contained within the specified id and subscribes to receive updates when they change.</para>
           <para>The list of subscriptions is maintained even when not connected and is restored after the reconnection. It is ok to subscribe while not connected but the results will not be returned until the connection completes.</para>
+          <para>If the id is already subscribed with a different callback, the new callback replaces the previous one and the child data is reloaded.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/browse/MediaBrowser#subscribe(java.lang.String,%20android.os.Bundle,%20android.media.browse.MediaBrowser.SubscriptionCallback)" title="Reference documentation">Android reference for <code>android.media.browse.MediaBrowser.subscribe</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -765,9 +769,10 @@
         <param name="parentId">The id of the parent media item whose list of children
                        will be unsubscribed.</param>
         <param name="callback">The callback associated with the subscription to remove. This value cannot be null.</param>
-        <summary>Unsubscribes for changes to the children of the specified media id.</summary>
+        <summary>Unsubscribes for changes to the children of the specified media id through a callback.</summary>
         <remarks>
           <para>Unsubscribes for changes to the children of the specified media id through a callback.</para>
+          <para>The query callback will no longer be invoked for results associated with this id once this method returns.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/browse/MediaBrowser#unsubscribe(java.lang.String,%20android.media.browse.MediaBrowser.SubscriptionCallback)" title="Reference documentation">Android reference for <code>android.media.browse.MediaBrowser.unsubscribe</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 

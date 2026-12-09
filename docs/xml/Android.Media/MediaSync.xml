@@ -181,7 +181,7 @@
         <remarks>
           <para>Requests a Surface to use as the input. This may only be called after
             <see cref="M:Android.Media.MediaSync.SetSurface(Android.Views.Surface)" />.</para>
-          <para>The application is responsible for calling release() on the Surface when
+          <para>The application is responsible for calling <see cref="M:Android.Views.Surface.Release" /> on the Surface when
             done.</para>
           <para>
             <format type="text/html">
@@ -194,6 +194,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if an output surface has not been set, or another input surface has already been created.</exception>
       </Docs>
     </Member>
     <Member MemberName="Flush">
@@ -240,6 +241,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if the internal player engine has not been initialized.</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
@@ -390,6 +392,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if the audio track is not set or the internal configuration has not been done correctly.</exception>
       </Docs>
     </Member>
     <Member MemberName="Release">
@@ -484,6 +487,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="audioTrack" /> has been released or is invalid.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if setting the audio track is not supported, for example if not in the Initialized state or another audio track has already been set.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetCallback">
@@ -523,9 +528,11 @@
                 internal handler if it exists.</param>
         <summary>Sets an asynchronous callback for actionable MediaSync events.</summary>
         <remarks>
+          <para>This method can be called multiple times to update a previously set callback. If the handler is changed, undelivered notifications scheduled for the old handler may be dropped.</para>
+          <para>Do not call this inside a callback.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaSync#setCallback(android.media.Callback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.media.MediaSync.setCallback(android.media.Callback, android.os.Handler)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaSync#setCallback(android.media.MediaSync.Callback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.media.MediaSync.setCallback(android.media.MediaSync.Callback, android.os.Handler)</code>.</a>
             </format>
           </para>
           <para>
@@ -573,9 +580,11 @@
                 internal handler if it exists.</param>
         <summary>Sets an asynchronous callback for error events.</summary>
         <remarks>
+          <para>This method can be called multiple times to update a previously set listener. If the handler is changed, undelivered notifications scheduled for the old handler may be dropped.</para>
+          <para>Do not call this inside a callback.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaSync#setOnErrorListener(android.media.OnErrorListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.media.MediaSync.setOnErrorListener(android.media.OnErrorListener, android.os.Handler)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaSync#setOnErrorListener(android.media.MediaSync.OnErrorListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.media.MediaSync.setOnErrorListener(android.media.MediaSync.OnErrorListener, android.os.Handler)</code>.</a>
             </format>
           </para>
           <para>
@@ -633,6 +642,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="surface" /> has been released, is invalid, or cannot be connected.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if setting the surface is not supported, for example if not in the Initialized state or another surface has already been set.</exception>
       </Docs>
     </Member>
     <Member MemberName="SyncParams">

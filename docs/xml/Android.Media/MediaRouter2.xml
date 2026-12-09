@@ -84,6 +84,7 @@
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/MediaRouter2#cancelScanRequest(android.media.MediaRouter2.ScanToken)" title="Reference documentation">Android reference for <code>android.media.MediaRouter2.cancelScanRequest</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the token does not match any active scan request.</exception>
       </Docs>
     </Member>
     <Member MemberName="ClearDeviceSuggestions">
@@ -231,7 +232,7 @@
       </Parameters>
       <Docs>
         <param name="id">The identifier compared with each currently reported controller's identifier.</param>
-        <summary>Gets a <c>RoutingController</c> whose ID is equal to the given ID.</summary>
+        <summary>Gets a <see cref="T:Android.Media.MediaRouter2.RoutingController" /> whose ID is equal to the given ID.</summary>
         <returns>The matching controller, or <see langword="null" /> when no reported controller has that identifier.</returns>
         <remarks>
           <para>
@@ -356,7 +357,7 @@
       </Parameters>
       <Docs>
         <param name="context">The <c>Context</c> of the caller.</param>
-        <param name="clientPackageName">The package name of the app you want to control the routing of.</param>
+        <param name="clientPackageName">The package name of the app you want to control the routing of, or <c>"android"</c> to control routing for the whole system.</param>
         <param name="executor">The <c>Executor</c> on which to invoke <c>onInstanceInvalidatedListener</c>.</param>
         <param name="onInstanceInvalidatedListener">Callback for when the <c>MediaRouter2</c> instance is
                 invalidated due to lost permissions.</param>
@@ -384,13 +385,14 @@
             </item>
           </list>
           <para>Use this method when you only hold a revocable version of <see cref="F:Android.Manifest.Permission.MediaRoutingControl" /> (e.g. acquired via the <c>AppOpsManager</c>).
-            Otherwise, use <c>#getInstance(Context, String)</c>.</para>
+            Otherwise, Android recommends the two-argument Java <c>getInstance(Context, String)</c> overload, which is not exposed by this .NET binding.</para>
           <para>
             <c>onInstanceInvalidatedListener</c> is called when the instance is invalidated because
             the calling app has lost <see cref="F:Android.Manifest.Permission.MediaRoutingControl" /> and does not hold
             <see cref="F:Android.Manifest.Permission.MediaContentControl" />. Do not use the invalidated instance after
-            receiving this callback, as the system will ignore all operations. Call <c>#getInstance(Context, String, Executor, Runnable)</c> again after reacquiring the relevant
+            receiving this callback, as the system will ignore all operations. Call <see cref="M:Android.Media.MediaRouter2.GetInstance(Android.Content.Context,System.String,Java.Util.Concurrent.IExecutor,Java.Lang.IRunnable)" /> again after reacquiring the relevant
             permissions.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.MediaContentControl" /> or <see cref="F:Android.Manifest.Permission.MediaRoutingControl" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/MediaRouter2#getInstance(android.content.Context,%20java.lang.String,%20java.util.concurrent.Executor,%20java.lang.Runnable)" title="Reference documentation">Java documentation for <code>android.media.MediaRouter2.getInstance(android.content.Context, java.lang.String, java.util.concurrent.Executor, java.lang.Runnable)</code>.</a>
@@ -402,6 +404,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="clientPackageName" /> does not exist in the calling user.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetRouteListingPreference">
@@ -433,11 +436,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns the current <c>RouteListingPreference</c> of the target router.</summary>
+        <summary>Returns the current <see cref="T:Android.Media.RouteListingPreference" /> of the target router.</summary>
         <returns>The stored route-listing preference for the target router, or <see langword="null" /> when none is set.</returns>
         <remarks>
           <para>Returns the current <c>RouteListingPreference</c> of the target router.</para>
-          <para>If this instance was created using <c>#getInstance(Context, String)</c>, then it returns
+          <para>If this instance was created using Android's two-argument Java <c>getInstance(Context, String)</c> overload, which is not exposed by this .NET binding, then it returns
             the last <c>RouteListingPreference</c> set by the process this router was created for.</para>
           <para>
             <format type="text/html">
@@ -513,11 +516,12 @@
       <Docs>
         <param name="executor">This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
         <param name="callback">The callback to register for routing-controller updates.</param>
-        <summary>Registers a <c>ControllerCallback</c>.</summary>
+        <summary>Registers a <see cref="T:Android.Media.MediaRouter2.ControllerCallback" />.</summary>
         <remarks>
+          <para>If the same callback is registered twice or more, the additional registrations are ignored.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaRouter2#registerControllerCallback(java.util.concurrent.Executor,%20android.media.ControllerCallback)" title="Reference documentation">Java documentation for <code>android.media.MediaRouter2.registerControllerCallback(java.util.concurrent.Executor, android.media.ControllerCallback)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaRouter2#registerControllerCallback(java.util.concurrent.Executor,%20android.media.MediaRouter2.ControllerCallback)" title="Reference documentation">Java documentation for <code>android.media.MediaRouter2.registerControllerCallback(java.util.concurrent.Executor, android.media.MediaRouter2.ControllerCallback)</code>.</a>
             </format>
           </para>
           <para>
@@ -600,9 +604,13 @@
         <param name="preference">The local router's discovery preference; a proxy router follows its target app's preference instead.</param>
         <summary>Registers a callback to discover routes and to receive events when they change.</summary>
         <remarks>
+          <para>Clients can register multiple callbacks if the callback instances are different. Each callback can provide a unique discovery preference and receives only updates related to that preference.</para>
+          <para>If the callback is already registered, its registration is updated with the specified executor and discovery preference.</para>
+          <para>Local routers must register a route callback to register in the system and start receiving updates. Otherwise, all operations are no-ops.</para>
+          <para>A proxy router ignores the supplied discovery preference and receives route updates based on the preference of its matching local router.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaRouter2#registerRouteCallback(java.util.concurrent.Executor,%20android.media.RouteCallback,%20android.media.RouteDiscoveryPreference)" title="Reference documentation">Java documentation for <code>android.media.MediaRouter2.registerRouteCallback(java.util.concurrent.Executor, android.media.RouteCallback, android.media.RouteDiscoveryPreference)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaRouter2#registerRouteCallback(java.util.concurrent.Executor,%20android.media.MediaRouter2.RouteCallback,%20android.media.RouteDiscoveryPreference)" title="Reference documentation">Java documentation for <code>android.media.MediaRouter2.registerRouteCallback(java.util.concurrent.Executor, android.media.MediaRouter2.RouteCallback, android.media.RouteDiscoveryPreference)</code>.</a>
             </format>
           </para>
           <para>
@@ -694,9 +702,10 @@
         <param name="callback">the callback to register</param>
         <summary>Registers a callback to get the result of <see cref="M:Android.Media.MediaRouter2.TransferTo(Android.Media.MediaRoute2Info)" />.</summary>
         <remarks>
+          <para>If the same callback is registered twice or more, the additional registrations are ignored.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaRouter2#registerTransferCallback(java.util.concurrent.Executor,%20android.media.TransferCallback)" title="Reference documentation">Java documentation for <code>android.media.MediaRouter2.registerTransferCallback(java.util.concurrent.Executor, android.media.TransferCallback)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaRouter2#registerTransferCallback(java.util.concurrent.Executor,%20android.media.MediaRouter2.TransferCallback)" title="Reference documentation">Java documentation for <code>android.media.MediaRouter2.registerTransferCallback(java.util.concurrent.Executor, android.media.MediaRouter2.TransferCallback)</code>.</a>
             </format>
           </para>
           <para>
@@ -742,6 +751,7 @@
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/MediaRouter2#requestScan(android.media.MediaRouter2.ScanRequest)" title="Reference documentation">Android reference for <code>android.media.MediaRouter2.requestScan</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">if the request enables screen-off scanning and the app holds neither <see cref="F:Android.Manifest.Permission.MediaRoutingControl" /> nor <see cref="F:Android.Manifest.Permission.MediaContentControl" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="Routes">
@@ -861,9 +871,10 @@
         <summary>Sets an <c>OnGetControllerHintsListener</c> to send hints when creating a
             <c>RoutingController</c>.</summary>
         <remarks>
+          <para>To send the hints, set the listener before calling <see cref="M:Android.Media.MediaRouter2.TransferTo(Android.Media.MediaRoute2Info)" />.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaRouter2#setOnGetControllerHintsListener(android.media.OnGetControllerHintsListener)" title="Reference documentation">Java documentation for <code>android.media.MediaRouter2.setOnGetControllerHintsListener(android.media.OnGetControllerHintsListener)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaRouter2#setOnGetControllerHintsListener(android.media.MediaRouter2.OnGetControllerHintsListener)" title="Reference documentation">Java documentation for <code>android.media.MediaRouter2.setOnGetControllerHintsListener(android.media.MediaRouter2.OnGetControllerHintsListener)</code>.</a>
             </format>
           </para>
           <para>
@@ -912,15 +923,15 @@
           <para>Sets the <c>RouteListingPreference</c> of the app associated to this media router.</para>
           <para>Use this method to inform the system UI of the routes that you would like to list for
             media routing, via the Output Switcher.</para>
-          <para>You should call this method before <c>#registerRouteCallback registering any route
-            callbacks</c> and immediately after receiving any <c>RouteCallback#onRoutesUpdated route
-            updates</c> in order to keep the system UI in a consistent state. You can also call this method
+          <para>You should call this method before <see cref="M:Android.Media.MediaRouter2.RegisterRouteCallback(Java.Util.Concurrent.IExecutor,Android.Media.MediaRouter2.RouteCallback,Android.Media.RouteDiscoveryPreference)" />
+            and immediately after receiving any <see cref="M:Android.Media.MediaRouter2.RouteCallback.OnRoutesUpdated(System.Collections.Generic.IList{Android.Media.MediaRoute2Info})" />
+            callbacks in order to keep the system UI in a consistent state. You can also call this method
             at any other point to update the listing preference dynamically.</para>
           <para>Calling this method on a proxy router instance will throw an <c>UnsupportedOperationException</c>.</para>
           <para>Notes:</para>
           <list type="number">
             <item>
-              <description>You should not include the ids of two or more routes with a match in their <c>MediaRoute2Info#getDeduplicationIds() deduplication ids</c>. If you do, the system will
+              <description>You should not include the ids of two or more routes with a match in their <see cref="P:Android.Media.MediaRoute2Info.DeduplicationIds" />. If you do, the system will
                   deduplicate them using its own criteria.</description>
             </item>
             <item>
@@ -979,9 +990,10 @@
         <remarks>
           <para>Sets the volume for a specific route.</para>
           <para>The call may have no effect if the route is currently not selected.</para>
-          <para>This method is only supported by <c>#getInstance(Context, String) proxy MediaRouter2
-            instances</c>. Use <c>RoutingController#setVolume(int) RoutingController#setVolume(int)</c>
-            instead for <c>#getInstance(Context) local MediaRouter2 instances</c>.</para>
+          <para>This method is only supported by proxy MediaRouter2 instances, such as those created with <see cref="M:Android.Media.MediaRouter2.GetInstance(Android.Content.Context,System.String,Java.Util.Concurrent.IExecutor,Java.Lang.IRunnable)" />.
+            Use <see cref="P:Android.Media.MediaRouter2.RoutingController.Volume" />
+            instead for local MediaRouter2 instances created with <see cref="M:Android.Media.MediaRouter2.GetInstance(Android.Content.Context)" />.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.MediaContentControl" /> or <see cref="F:Android.Manifest.Permission.MediaRoutingControl" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/MediaRouter2#setRouteVolume(android.media.MediaRoute2Info,%20int)" title="Reference documentation">Java documentation for <code>android.media.MediaRouter2.setRouteVolume(android.media.MediaRoute2Info, int)</code>.</a>
@@ -993,6 +1005,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if called on a local router instance.</exception>
       </Docs>
     </Member>
     <Member MemberName="ShowSystemOutputSwitcher">
@@ -1076,10 +1089,11 @@
         <summary>Shows the system output switcher dialog for a specific MediaSession.</summary>
         <returns>true if the output switcher dialog is being shown, or false if the call is ignored because the app is in the background.</returns>
         <remarks>
-          <para>Shows the system output switcher dialog for a specific MediaSession. The MediaSession.Token argument allows the system to identify which routing session to display as active. This is done via MediaSession.setPlaybackToRemote and VolumeProvider.getVolumeControlId when playing remotely, and MediaSession.setPlaybackToLocal when playing on this device. This method is preferred over <see cref="M:Android.Media.MediaRouter2.ShowSystemOutputSwitcher" /> to prevent the system from making wrong inferences about where playback is happening.</para>
+          <para>Shows the system output switcher dialog for a specific MediaSession. The MediaSession.Token argument allows the system to identify which routing session to display as active. This is done via <see cref="M:Android.Media.Session.MediaSession.SetPlaybackToRemote(Android.Media.VolumeProvider)" /> and <see cref="P:Android.Media.VolumeProvider.VolumeControlId" /> when playing remotely, and <see cref="M:Android.Media.Session.MediaSession.SetPlaybackToLocal(Android.Media.AudioAttributes)" /> when playing on this device. This method is preferred over <see cref="M:Android.Media.MediaRouter2.ShowSystemOutputSwitcher" /> to prevent the system from making wrong inferences about where playback is happening.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/MediaRouter2#showSystemOutputSwitcher(android.media.session.MediaSession.Token)" title="Reference documentation">Android reference for <code>android.media.MediaRouter2.showSystemOutputSwitcher</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the provided <paramref name="sessionToken" /> is invalid.</exception>
       </Docs>
     </Member>
     <Member MemberName="Stop">
@@ -1109,7 +1123,7 @@
       <Docs>
         <summary>Stops the current media routing.</summary>
         <remarks>
-          <para>Stops the current media routing. If the <c>#getSystemController() system controller</c>
+          <para>Stops the current media routing. If the <see cref="P:Android.Media.MediaRouter2.SystemController" />
             controls the media routing, this method is a no-op.</para>
           <para>
             <format type="text/html">
@@ -1253,8 +1267,7 @@
         <Parameter Name="route" Type="Android.Media.MediaRoute2Info" />
       </Parameters>
       <Docs>
-        <param name="route">the route you want to transfer the current media to. Pass <c>null</c> to
-                         stop routing of the current media.</param>
+        <param name="route">the route you want to transfer the current media to. This value cannot be <see langword="null" />.</param>
         <summary>Transfers the current media to the given route.</summary>
         <remarks>
           <para>Transfers the current media to the given route. If it's necessary a new
@@ -1302,9 +1315,10 @@
         <param name="callback">The previously registered controller callback to remove.</param>
         <summary>Unregisters a <c>ControllerCallback</c>.</summary>
         <remarks>
+          <para>The callback will no longer receive events. If it has not been added or has already been removed, it is ignored.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaRouter2#unregisterControllerCallback(android.media.ControllerCallback)" title="Reference documentation">Java documentation for <code>android.media.MediaRouter2.unregisterControllerCallback(android.media.ControllerCallback)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaRouter2#unregisterControllerCallback(android.media.MediaRouter2.ControllerCallback)" title="Reference documentation">Java documentation for <code>android.media.MediaRouter2.unregisterControllerCallback(android.media.MediaRouter2.ControllerCallback)</code>.</a>
             </format>
           </para>
           <para>
@@ -1381,9 +1395,10 @@
         <param name="routeCallback">the callback to unregister</param>
         <summary>Unregisters the given callback.</summary>
         <remarks>
+          <para>The callback will no longer receive events. If it has not been added or has already been removed, it is ignored.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaRouter2#unregisterRouteCallback(android.media.RouteCallback)" title="Reference documentation">Java documentation for <code>android.media.MediaRouter2.unregisterRouteCallback(android.media.RouteCallback)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaRouter2#unregisterRouteCallback(android.media.MediaRouter2.RouteCallback)" title="Reference documentation">Java documentation for <code>android.media.MediaRouter2.unregisterRouteCallback(android.media.MediaRouter2.RouteCallback)</code>.</a>
             </format>
           </para>
           <para>
@@ -1468,9 +1483,10 @@
         <param name="callback">the callback to unregister</param>
         <summary>Unregisters the given callback.</summary>
         <remarks>
+          <para>The callback will no longer receive events. If it has not been added or has already been removed, it is ignored.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaRouter2#unregisterTransferCallback(android.media.TransferCallback)" title="Reference documentation">Java documentation for <code>android.media.MediaRouter2.unregisterTransferCallback(android.media.TransferCallback)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaRouter2#unregisterTransferCallback(android.media.MediaRouter2.TransferCallback)" title="Reference documentation">Java documentation for <code>android.media.MediaRouter2.unregisterTransferCallback(android.media.MediaRouter2.TransferCallback)</code>.</a>
             </format>
           </para>
           <para>

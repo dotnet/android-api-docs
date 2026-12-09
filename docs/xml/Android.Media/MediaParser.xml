@@ -187,9 +187,10 @@
         <returns>Whether there is any data left to extract. Returns false if the end of input has been
                 reached.</returns>
         <remarks>
+          <para>This method blocks until some progress has been made. If this instance was created using <see cref="M:Android.Media.MediaParser.Create(Android.Media.MediaParser.IOutputConsumer,System.String[])" />, the first call will sniff the content using the selected parser implementations.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaParser#advance(android.media.SeekableInputReader)" title="Reference documentation">Java documentation for <code>android.media.MediaParser.advance(android.media.SeekableInputReader)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaParser#advance(android.media.MediaParser.SeekableInputReader)" title="Reference documentation">Java documentation for <code>android.media.MediaParser.advance(android.media.MediaParser.SeekableInputReader)</code>.</a>
             </format>
           </para>
           <para>
@@ -198,6 +199,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the seekable input reader.</exception>
+        <exception cref="T:Android.Media.MediaParser.UnrecognizedInputFormatException">if the format cannot be recognized by any of the underlying parser implementations.</exception>
       </Docs>
     </Member>
     <Member MemberName="Create">
@@ -246,6 +249,7 @@
             first <see cref="M:Android.Media.MediaParser.Advance(Android.Media.MediaParser.ISeekableInputReader)" /> call.</summary>
         <returns>A new instance.</returns>
         <remarks>
+          <para>Parser implementations sniff the content in the order they appear in <c>parserNames</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/media/MediaParser#create(android.media.MediaParser.OutputConsumer,%20java.lang.String[])" title="Reference documentation">Java documentation for <code>android.media.MediaParser.create(android.media.MediaParser.OutputConsumer, java.lang.String[])</code>.</a>
@@ -299,9 +303,10 @@
         <summary>Creates an instance backed by the parser with the given <c>name</c>.</summary>
         <returns>A new instance.</returns>
         <remarks>
+          <para>The returned instance attempts parsing without sniffing the content.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaParser#createByName(java.lang.String,%20android.media.OutputConsumer)" title="Reference documentation">Java documentation for <code>android.media.MediaParser.createByName(java.lang.String, android.media.OutputConsumer)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaParser#createByName(java.lang.String,%20android.media.MediaParser.OutputConsumer)" title="Reference documentation">Java documentation for <code>android.media.MediaParser.createByName(java.lang.String, android.media.MediaParser.OutputConsumer)</code>.</a>
             </format>
           </para>
           <para>
@@ -310,6 +315,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if an invalid name is provided.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetParserNames">
@@ -2136,9 +2142,10 @@
         <param name="seekPoint">The <c>SeekPoint</c> to seek to.</param>
         <summary>Seeks within the media container being extracted.</summary>
         <remarks>
+          <para>Seek points can be obtained from the <see cref="T:Android.Media.MediaParser.SeekMap" /> passed to <see cref="M:Android.Media.MediaParser.IOutputConsumer.OnSeekMapFound(Android.Media.MediaParser.SeekMap)" />. After this method is called, the input reader passed to the next <see cref="M:Android.Media.MediaParser.Advance(Android.Media.MediaParser.ISeekableInputReader)" /> call must provide data starting from <see cref="P:Android.Media.MediaParser.SeekPoint.Position" /> in the stream.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaParser#seek(android.media.SeekPoint)" title="Reference documentation">Java documentation for <code>android.media.MediaParser.seek(android.media.SeekPoint)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaParser#seek(android.media.MediaParser.SeekPoint)" title="Reference documentation">Java documentation for <code>android.media.MediaParser.seek(android.media.MediaParser.SeekPoint)</code>.</a>
             </format>
           </para>
           <para>
@@ -2204,6 +2211,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if called after <see cref="M:Android.Media.MediaParser.Advance(Android.Media.MediaParser.ISeekableInputReader)" /> on the same instance.</exception>
       </Docs>
     </Member>
     <Member MemberName="SupportsParameter">
