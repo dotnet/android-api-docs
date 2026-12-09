@@ -2354,6 +2354,7 @@
         <param name="newCursorPosition">The new cursor position around the text. If &gt; 0, this is relative to the end of the text - 1; if &lt;= 0, this is relative to the start of the text. So a value of 1 will always advance you to the position after the full text being inserted. Note that this means you can't position the cursor within the text, because the editor can make modifications to the text you are providing so it is not possible to correctly specify locations there.</param>
         <summary>Replace the currently composing text with the given text, and set the new cursor position.</summary>
         <returns>The result of the <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.SetComposingText(Java.Lang.ICharSequence,System.Int32)" /> overload: <see langword="true" /> on success; <see langword="false" /> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
           <para>This overload uses the default composing style. For the full behavior and cursor-position contract, see <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.SetComposingText(Java.Lang.ICharSequence,System.Int32)" />.</para>
           <para>
@@ -2417,6 +2418,7 @@
         <param name="textAttribute">Optional text metadata passed to the target connection.</param>
         <summary>Sets the composing text and cursor position, with optional text metadata.</summary>
         <returns><c>true</c> on success, <c>false</c> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
           <para>This is a variant of <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.SetComposingText(Java.Lang.ICharSequence,System.Int32)" /> that lets the input method provide extra information while setting up composing text.</para>
           <para>
@@ -2476,6 +2478,7 @@
         <param name="textAttribute">Optional text metadata passed to the character sequence overload.</param>
         <summary>Sets the composing text and cursor position, with optional text metadata.</summary>
         <returns>The result of the character sequence overload: <c>true</c> on success, <c>false</c> if the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
           <para>For the Android behavior of this string overload, see <see cref="M:Android.Views.InputMethods.InputConnectionWrapper.SetComposingText(Java.Lang.ICharSequence,System.Int32,Android.Views.InputMethods.TextAttribute)" />.</para>
           <para>
@@ -2524,6 +2527,7 @@
         <param name="imeConsumesInput">true when the IME is consuming input and the cursor should be hidden, false when input to the editor resumes and the cursor should be shown again.</param>
         <summary>Called by the input method to indicate that it consumes all input for itself, or no longer does so.</summary>
         <returns>For editors, the return value is ignored. For input methods, <see langword="true" /> means the request was sent, whether or not the editor acts on it; <see langword="false" /> means the input connection is no longer valid.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">If the target is <see langword="null" />.</exception>
         <remarks>
           <para>Called by the input method to indicate that it consumes all input for itself, or no longer does so.</para>
           <para><b>Editor authors:</b> Hide the cursor when <paramref name="imeConsumesInput" /> is <see langword="true" />, and show it again when the value is <see langword="false" />.</para>
@@ -2573,6 +2577,7 @@
         <returns><see langword="true" /> on success, <see langword="false" /> if the input connection is no longer valid.</returns>
         <exception cref="T:Java.Lang.NullPointerException">If the target is <c>null</c>.</exception>
         <remarks>
+          <para>To set the cursor position, <paramref name="start" /> and <paramref name="end" /> should have the same value.</para>
           <para>Since this moves the cursor, the editor calls <see cref="M:Android.InputMethodServices.InputMethodService.OnUpdateSelection(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" /> on the current input method after the batch edit ends. Editor authors must report the change with <see cref="M:Android.Views.InputMethods.InputMethodManager.UpdateSelection(Android.Views.View,System.Int32,System.Int32,System.Int32,System.Int32)" /> and wait until any batch edit ends.</para>
           <para>This does not affect the composing region. The order of <paramref name="start" /> and <paramref name="end" /> does not matter; editors must accept <paramref name="start" /> greater than <paramref name="end" />.</para>
           <para>
@@ -2612,14 +2617,12 @@
         <Parameter Name="target" Type="Android.Views.InputMethods.IInputConnection" />
       </Parameters>
       <Docs>
-        <param name="target">the <c>InputConnection</c> to be proxied.</param>
+        <param name="target">The <see cref="T:Android.Views.InputMethods.IInputConnection" /> to be proxied.</param>
         <summary>Change the target of the input connection.</summary>
         <exception cref="T:Java.Lang.SecurityException">When this wrapper has a non-null target and is immutable.</exception>
         <remarks>
           <para>Change the target of the input connection.</para>
-          <para><b>Caveat:</b> Although the system can accept <c>(InputConnection) null</c> in some
-            places, you cannot emulate such a behavior by non-null <c>InputConnectionWrapper</c> that
-            has <c>null</c> in <c>target</c>.</para>
+          <para><b>Caveat:</b> Although the system can accept a <see langword="null" /> <see cref="T:Android.Views.InputMethods.IInputConnection" /> in some places, you cannot emulate such a behavior with a non-null <see cref="T:Android.Views.InputMethods.InputConnectionWrapper" /> that has a <see langword="null" /> <paramref name="target" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/inputmethod/InputConnectionWrapper#setTarget(android.view.inputmethod.InputConnection)" title="Reference documentation">Java documentation for <code>android.view.inputmethod.InputConnectionWrapper.setTarget(android.view.inputmethod.InputConnection)</code>.</a>
