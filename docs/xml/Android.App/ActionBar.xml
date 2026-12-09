@@ -822,103 +822,113 @@
         <remarks>
           <para>This method was deprecated in API level 21. Action bar navigation modes are deprecated and not supported by inline toolbar action bars. Consider using other common navigation patterns instead.</para>
           <para>Create and return a new Tab. This tab will not be included in the action bar until it is added. Very often tabs will be used to switch between Fragment objects. Here is a typical implementation of such tabs:</para>
-          <code lang="text/java">import android.app.ActionBar;
-import android.app.ActionBar.Tab;
-import android.app.Activity;
-import android.app.Fragment;
-import android.app.FragmentTransaction;
-import android.os.Bundle;
-import android.widget.Toast;
+          <para>This C# example uses a simple fragment with different arguments for each tab. Replace that fragment with the content for your app.</para>
+          <code lang="csharp">using System;
+using Android.App;
+using Android.OS;
+using Android.Views;
+using Android.Widget;
 
-/**
- * This demonstrates the use of action bar tabs and how they interact
- * with other action bar features.
- */
-public class FragmentTabs extends Activity {
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+#pragma warning disable CS0618, CA1422
 
-        final ActionBar bar = getActionBar();
-        bar.setNavigationMode(ActionBar.NAVIGATION_MODE_TABS);
-        bar.setDisplayOptions(0, ActionBar.DISPLAY_SHOW_TITLE);
+[Activity(Theme = "@android:style/Theme.Holo.Light")]
+public class FragmentTabs : Activity
+{
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        base.OnCreate(savedInstanceState);
 
-        bar.addTab(bar.newTab()
-                .setText("Simple")
-                .setTabListener(new TabListener&lt;FragmentStack.CountingFragment&gt;(
-                        this, "simple", FragmentStack.CountingFragment.class)));
-        bar.addTab(bar.newTab()
-                .setText("Contacts")
-                .setTabListener(new TabListener&lt;LoaderCursor.CursorLoaderListFragment&gt;(
-                        this, "contacts", LoaderCursor.CursorLoaderListFragment.class)));
-        bar.addTab(bar.newTab()
-                .setText("Apps")
-                .setTabListener(new TabListener&lt;LoaderCustom.AppListFragment&gt;(
-                        this, "apps", LoaderCustom.AppListFragment.class)));
-        bar.addTab(bar.newTab()
-                .setText("Throttle")
-                .setTabListener(new TabListener&lt;LoaderThrottle.ThrottledLoaderListFragment&gt;(
-                        this, "throttle", LoaderThrottle.ThrottledLoaderListFragment.class)));
+        var bar = ActionBar ?? throw new InvalidOperationException("An action bar is required.");
+        bar.NavigationMode = ActionBarNavigationMode.Tabs;
+        bar.SetDisplayOptions(0, ActionBarDisplayOptions.ShowTitle);
 
-        if (savedInstanceState != null) {
-            bar.setSelectedNavigationItem(savedInstanceState.getInt("tab", 0));
+        foreach (var title in new[] { "Simple", "Contacts", "Apps", "Throttle" })
+        {
+            var args = new Bundle();
+            args.PutString("title", title);
+            var tab = bar.NewTab() ?? throw new InvalidOperationException("A tab is required.");
+            tab.SetText(title);
+            tab.SetTabListener(new TabListener(this, title,
+                () =&gt; new TabFragment { Arguments = args }));
+            bar.AddTab(tab);
+        }
+
+        if (savedInstanceState != null)
+            bar.SetSelectedNavigationItem(savedInstanceState.GetInt("tab", 0));
+    }
+
+    protected override void OnSaveInstanceState(Bundle outState)
+    {
+        base.OnSaveInstanceState(outState);
+        var bar = ActionBar ?? throw new InvalidOperationException("An action bar is required.");
+        outState.PutInt("tab", bar.SelectedNavigationIndex);
+    }
+
+    public class TabFragment : Fragment
+    {
+        public override View OnCreateView(LayoutInflater? inflater, ViewGroup? container,
+            Bundle? savedInstanceState)
+        {
+            var context = Activity ?? throw new InvalidOperationException("An activity is required.");
+            return new TextView(context) { Text = Arguments?.GetString("title") };
         }
     }
 
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putInt("tab", getActionBar().getSelectedNavigationIndex());
+    public sealed class TabListener : Java.Lang.Object, ActionBar.ITabListener
+    {
+        readonly Activity activity;
+        readonly string tag;
+        readonly Func&lt;Fragment&gt; createFragment;
+        Fragment? fragment;
+
+        public TabListener(Activity activity, string tag, Func&lt;Fragment&gt; createFragment)
+        {
+            this.activity = activity;
+            this.tag = tag;
+            this.createFragment = createFragment;
+
+            var manager = activity.FragmentManager ??
+                throw new InvalidOperationException("A fragment manager is required.");
+            fragment = manager.FindFragmentByTag(tag);
+            if (fragment != null &amp;&amp; !fragment.IsDetached)
+            {
+                var ft = manager.BeginTransaction() ??
+                    throw new InvalidOperationException("A fragment transaction is required.");
+                ft.Detach(fragment);
+                ft.Commit();
+            }
+        }
+
+        public void OnTabSelected(ActionBar.Tab? tab, FragmentTransaction? ft)
+        {
+            if (ft == null)
+                return;
+
+            if (fragment == null)
+            {
+                fragment = createFragment();
+                ft.Add(Android.Resource.Id.Content, fragment, tag);
+            }
+            else
+            {
+                ft.Attach(fragment);
+            }
+        }
+
+        public void OnTabUnselected(ActionBar.Tab? tab, FragmentTransaction? ft)
+        {
+            if (fragment != null)
+                ft?.Detach(fragment);
+        }
+
+        public void OnTabReselected(ActionBar.Tab? tab, FragmentTransaction? ft)
+        {
+            Toast.MakeText(activity, "Reselected!", ToastLength.Short)?.Show();
+        }
     }
+}
 
-    public static class TabListener&lt;T extends Fragment&gt; implements ActionBar.TabListener {
-        private final Activity mActivity;
-        private final String mTag;
-        private final Class&lt;T&gt; mClass;
-        private final Bundle mArgs;
-        private Fragment mFragment;
-
-        public TabListener(Activity activity, String tag, Class&lt;T&gt; clz) {
-            this(activity, tag, clz, null);
-        }
-
-        public TabListener(Activity activity, String tag, Class&lt;T&gt; clz, Bundle args) {
-            mActivity = activity;
-            mTag = tag;
-            mClass = clz;
-            mArgs = args;
-
-            // Check to see if we already have a fragment for this tab, probably
-            // from a previously saved state.  If so, deactivate it, because our
-            // initial state is that a tab isn't shown.
-            mFragment = mActivity.getFragmentManager().findFragmentByTag(mTag);
-            if (mFragment != null &amp;&amp; !mFragment.isDetached()) {
-                FragmentTransaction ft = mActivity.getFragmentManager().beginTransaction();
-                ft.detach(mFragment);
-                ft.commit();
-            }
-        }
-
-        public void onTabSelected(Tab tab, FragmentTransaction ft) {
-            if (mFragment == null) {
-                mFragment = Fragment.instantiate(mActivity, mClass.getName(), mArgs);
-                ft.add(android.R.id.content, mFragment, mTag);
-            } else {
-                ft.attach(mFragment);
-            }
-        }
-
-        public void onTabUnselected(Tab tab, FragmentTransaction ft) {
-            if (mFragment != null) {
-                ft.detach(mFragment);
-            }
-        }
-
-        public void onTabReselected(Tab tab, FragmentTransaction ft) {
-            Toast.makeText(mActivity, "Reselected!", Toast.LENGTH_SHORT).show();
-        }
-    }
-}</code>
+#pragma warning restore CS0618, CA1422</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/ActionBar#newTab()" title="Reference documentation">Android reference for <code>android.app.ActionBar.newTab</code>.</a>
@@ -1190,7 +1200,8 @@ public class FragmentTabs extends Activity {
         <summary>This method was deprecated in API level 21.</summary>
         <remarks>
           <para>This method was deprecated in API level 21. Action bar navigation modes are deprecated and not supported by inline toolbar action bars. Consider using other common navigation patterns instead.</para>
-          <para>Select the specified tab. Add the tab to the action bar before selecting it; the platform action bar does not add it automatically. To select by index, use setSelectedNavigationItem(int).</para>
+          <para>Select the specified tab. If it is not a child of this action bar it will be added.</para>
+          <para>Note: If you want to select by index, use setSelectedNavigationItem(int).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/ActionBar#selectTab(android.app.ActionBar.Tab)" title="Reference documentation">Android reference for <code>android.app.ActionBar.selectTab</code>.</a>
@@ -1401,7 +1412,7 @@ public class FragmentTabs extends Activity {
         <param name="mask">A bit mask declaring which display options should be changed.</param>
         <summary>Set selected display options.</summary>
         <remarks>
-          <para>Set selected display options. Only the options specified by mask will be changed. To change all display option bits at once, see <see cref="P:Android.App.ActionBar.DisplayOptions" />. Example: setDisplayOptions(0, DISPLAY_SHOW_HOME) will disable the DISPLAY_SHOW_HOME option. setDisplayOptions(DISPLAY_SHOW_HOME, DISPLAY_SHOW_HOME | DISPLAY_USE_LOGO) will enable DISPLAY_SHOW_HOME and disable DISPLAY_USE_LOGO.</para>
+          <para>Set selected display options. Only the options specified by mask will be changed. To change all display option bits at once, see <see cref="P:Android.App.ActionBar.DisplayOptions" />. Example: <c>actionBar.SetDisplayOptions(0, ActionBarDisplayOptions.ShowHome)</c> will disable the DISPLAY_SHOW_HOME option. <c>actionBar.SetDisplayOptions(ActionBarDisplayOptions.ShowHome, ActionBarDisplayOptions.ShowHome | ActionBarDisplayOptions.UseLogo)</c> will enable DISPLAY_SHOW_HOME and disable DISPLAY_USE_LOGO.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/ActionBar#setDisplayOptions(int,%20int)" title="Reference documentation">Android reference for <code>android.app.ActionBar.setDisplayOptions</code>.</a>
@@ -1740,7 +1751,7 @@ public class FragmentTabs extends Activity {
         <Parameter Name="resId" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="resId">Resource ID of a drawable to use for the up indicator, or null
+        <param name="resId">Resource ID of a drawable to use for the up indicator, or 0
                          to use the theme's default</param>
         <summary>Set an alternate drawable to display next to the icon/logo/title
             when <see cref="F:Android.App.ActionBarDisplayOptions.HomeAsUp" /> is enabled.</summary>
