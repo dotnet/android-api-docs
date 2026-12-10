@@ -39,14 +39,11 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>A Drawable that clips another Drawable based on this Drawable's current
-            level value.</summary>
+    <summary>Clips a wrapped <see cref="T:Android.Graphics.Drawables.Drawable" /> based on the current level.</summary>
     <remarks>
-      <para>A Drawable that clips another Drawable based on this Drawable's current
-            level value.  You can control how much the child Drawable gets clipped in width
-            and height based on the level, as well as a gravity to control where it is
-            placed in its overall container.  Most often used to implement things like
-            progress bars, by increasing the drawable's level with <c>android.graphics.drawable.Drawable#setLevel(int) setLevel()</c>.</para>
+      <para>The clipping orientation controls which dimensions are clipped. Gravity positions
+        the visible region within the bounds. For example, to update a progress bar, increase
+        the level with <see cref="M:Android.Graphics.Drawables.Drawable.SetLevel(System.Int32)" />.</para>
       <para><b>Note:</b> The drawable is clipped completely and not visible when
             the level is 0 and fully revealed when the level is 10,000.</para>
       <para>It can be defined in an XML file with the <c>&lt;clip&gt;</c> element.  For more
@@ -80,8 +77,8 @@
         <Parameter Name="transfer" Type="Android.Runtime.JniHandleOwnership" />
       </Parameters>
       <Docs>
-        <param name="javaReference">A <see cref="T:System.IntPtr" />containing a Java Native Interface (JNI) object reference.</param>
-        <param name="transfer">A <see cref="T:Android.Runtime.JniHandleOwnership" />indicating how to handle <paramref name="javaReference" /></param>
+        <param name="javaReference">A <see cref="T:System.IntPtr" /> containing a Java Native Interface (JNI) object reference.</param>
+        <param name="transfer">A <see cref="T:Android.Runtime.JniHandleOwnership" /> indicating how to handle <paramref name="javaReference" />.</param>
         <summary>A constructor used when creating managed representations of JNI objects; called by the runtime.</summary>
         <remarks>
         </remarks>
@@ -128,8 +125,7 @@
       </Parameters>
       <Docs>
         <param name="drawable">the drawable to clip</param>
-        <param name="gravity">gravity constant (see <c>Gravity</c> used to position
-                           the clipped drawable within the parent container</param>
+        <param name="gravity">The <see cref="T:Android.Views.GravityFlags" /> value that positions the visible region within the bounds.</param>
         <param name="orientation">bitwise-or of <see cref="F:Android.Graphics.Drawables.ClipDrawableOrientation.Horizontal" /> and/or
                               <see cref="F:Android.Graphics.Drawables.ClipDrawableOrientation.Vertical" /></param>
         <summary>Creates a new clip drawable with the specified gravity and orientation.</summary>
@@ -178,8 +174,7 @@
       <Docs>
         <param name="canvas">The canvas to draw into
 </param>
-        <summary>Draw in its bounds (set via setBounds) respecting optional effects such
- as alpha (set via setAlpha) and color filter (set via setColorFilter).</summary>
+        <summary>Draws the portion of the wrapped drawable visible at the current level.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -250,7 +245,7 @@
       <Docs>
         <param name="who">The drawable that is requesting the update.
 </param>
-        <summary>Called when the drawable needs to be redrawn.</summary>
+        <summary>Forwards the child's redraw request to the wrapper's callback, if set.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -384,8 +379,7 @@
         <param name="what">The action to execute.</param>
         <param name="when">The time (in milliseconds) to run.  The timebase is
              <see cref="M:Android.OS.SystemClock.UptimeMillis" /></param>
-        <summary>A Drawable can call this to schedule the next frame of its
- animation.</summary>
+        <summary>Forwards the child's scheduling request to the wrapper's callback, if set.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -443,9 +437,10 @@
         <Parameter Name="alpha" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="alpha">The alpha value to pass to the wrapped drawable. On Android 5.0 and 5.1, the method throws an exception if no drawable is set.</param>
-        <summary tool="true">Specify an alpha value for the drawable.</summary>
+        <param name="alpha">The alpha value to pass to the wrapped drawable.</param>
+        <summary tool="true">Sets the alpha value on the wrapped drawable.</summary>
         <remarks>
+          <para>On Android 5.0 and 5.1, this method throws an exception if no drawable is set.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -481,8 +476,9 @@
         <param name="cf">the color filter to apply, or <c>null</c> to remove the
             existing color filter
 </param>
-        <summary>Specify an optional color filter for the drawable.</summary>
+        <summary>Sets or clears the color filter on the wrapped drawable.</summary>
         <remarks>
+          <para>On Android 5.0 and 5.1, this method throws an exception if no drawable is set.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -582,8 +578,7 @@
         <param name="who">The drawable being unscheduled.</param>
         <param name="what">The action being unscheduled.
 </param>
-        <summary>A Drawable can call this to unschedule an action previously
- scheduled with <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='T:Android Graphics Drawables Drawable+ICallback';scope=Xamarin" title="T:Android.Graphics.Drawables.Drawable+ICallback">T:Android.Graphics.Drawables.Drawable+ICallback</a></format>.</summary>
+        <summary>Forwards the child's request to cancel a scheduled action to the wrapper's callback, if set.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
