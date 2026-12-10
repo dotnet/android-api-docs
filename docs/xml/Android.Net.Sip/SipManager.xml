@@ -180,9 +180,10 @@
       <Docs>
         <param name="localProfile">the SIP profile the session is associated with</param>
         <param name="listener">to listen to SIP session events</param>
-        <summary>Creates a <c>SipSession</c> with the specified profile.</summary>
+        <summary>Creates a <see cref="T:Android.Net.Sip.SipSession" /> with the specified profile.</summary>
         <returns>A new SIP session associated with the specified local profile and listener.</returns>
         <remarks>
+          <para>When an operation has a higher-level method on the manager, use that method instead of interacting with the session directly.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/sip/SipManager#createSipSession(android.net.sip.SipProfile,%20android.net.sip.Listener)" title="Reference documentation">Java documentation for <code>android.net.sip.SipManager.createSipSession(android.net.sip.SipProfile, android.net.sip.Listener)</code>.</a>
@@ -195,7 +196,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
-        <exception cref="T:Android.Net.Sip.SipException" />
+        <exception cref="T:Android.Net.Sip.SipException">The SIP service cannot create the session.</exception>
       </Docs>
     </Member>
     <Member MemberName="ExtraCallId">
@@ -415,14 +416,13 @@
       </Parameters>
       <Docs>
         <param name="incomingCallIntent">the incoming call broadcast intent</param>
-        <summary>Gets the <c>SipSession</c> that handles the incoming call.</summary>
-        <returns>the session object that handles the incoming call</returns>
+        <summary>Gets the <see cref="T:Android.Net.Sip.SipSession" /> that handles the incoming call.</summary>
+        <returns>The session for the incoming call, or <see langword="null" /> if no session is available.</returns>
         <remarks>
-          <para>Gets the <c>SipSession</c> that handles the incoming call. For audio
+          <para>For audio
             calls, consider to use <c>SipAudioCall</c> to handle the incoming call.
             See <see cref="M:Android.Net.Sip.SipManager.TakeAudioCall(Android.Content.Intent,Android.Net.Sip.SipAudioCall.Listener)" />. Note that the method may be called only once
-            for the same intent. For subsequent calls on the same intent, the method
-            returns null.</para>
+            for the same intent.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/sip/SipManager#getSessionFor(android.content.Intent)" title="Reference documentation">Java documentation for <code>android.net.sip.SipManager.getSessionFor(android.content.Intent)</code>.</a>
@@ -435,7 +435,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
-        <exception cref="T:Android.Net.Sip.SipException" />
+        <exception cref="T:Android.Net.Sip.SipException">An error occurs when contacting the SIP service.</exception>
       </Docs>
     </Member>
     <Member MemberName="IncomingCallResultCode">
@@ -605,7 +605,7 @@
         <param name="localProfileUri">the URI of the profile in question</param>
         <summary>Checks if the specified profile is opened in the SIP service for
             making and/or receiving calls.</summary>
-        <returns>true if the profile is enabled to receive calls</returns>
+        <returns><see langword="true" /> if the profile is open for outgoing or incoming calls; otherwise, <see langword="false" />.</returns>
         <remarks>
           <para>Checks if the specified profile is opened in the SIP service for
             making and/or receiving calls.</para>
@@ -849,6 +849,7 @@
         <summary>Creates a <c>SipAudioCall</c> to make a call.</summary>
         <returns>a <c>SipAudioCall</c> object</returns>
         <remarks>
+          <para>If the call is not established within <paramref name="timeout" /> seconds, the attempt times out. If a listener was supplied, its <see cref="M:Android.Net.Sip.SipAudioCall.Listener.OnError(Android.Net.Sip.SipAudioCall,Android.Net.Sip.SipErrorCodes,System.String)" /> method is called with <see cref="F:Android.Net.Sip.SipErrorCodes.TimeOut" />. A nonpositive timeout uses the SIP protocol default.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/sip/SipManager#makeAudioCall(android.net.sip.SipProfile,%20android.net.sip.SipProfile,%20android.net.sip.Listener,%20int)" title="Reference documentation">Java documentation for <code>android.net.sip.SipManager.makeAudioCall(android.net.sip.SipProfile, android.net.sip.SipProfile, android.net.sip.Listener, int)</code>.</a>
@@ -905,6 +906,7 @@
         <summary>Creates a <c>SipAudioCall</c> to make a call.</summary>
         <returns>a <c>SipAudioCall</c> object</returns>
         <remarks>
+          <para>If the call is not established within <paramref name="timeout" /> seconds, the attempt times out. If a listener was supplied, its <see cref="M:Android.Net.Sip.SipAudioCall.Listener.OnError(Android.Net.Sip.SipAudioCall,Android.Net.Sip.SipErrorCodes,System.String)" /> method is called with <see cref="F:Android.Net.Sip.SipErrorCodes.TimeOut" />. A nonpositive timeout uses the SIP protocol default.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/sip/SipManager#makeAudioCall(java.lang.String,%20java.lang.String,%20android.net.sip.SipAudioCall.Listener,%20int)" title="Reference documentation">Java documentation for <code>android.net.sip.SipManager.makeAudioCall(java.lang.String, java.lang.String, android.net.sip.SipAudioCall.Listener, int)</code>.</a>
@@ -999,7 +1001,7 @@
         <summary>Opens the profile for making generic SIP calls.</summary>
         <remarks>
           <para>Opens the profile for making generic SIP calls. The caller may make subsequent calls
-            through <c>#makeAudioCall</c>. If one also wants to receive calls on the
+            through <see cref="M:Android.Net.Sip.SipManager.MakeAudioCall(Android.Net.Sip.SipProfile,Android.Net.Sip.SipProfile,Android.Net.Sip.SipAudioCall.Listener,System.Int32)" />. To receive calls on the
             profile, use
             <see cref="M:Android.Net.Sip.SipManager.Open(Android.Net.Sip.SipProfile,Android.App.PendingIntent,Android.Net.Sip.ISipRegistrationListener)" />
             instead.</para>
@@ -1060,7 +1062,7 @@
         <summary>Opens the profile for making calls and/or receiving generic SIP calls.</summary>
         <remarks>
           <para>Opens the profile for making calls and/or receiving generic SIP calls. The caller may
-            make subsequent calls through <c>#makeAudioCall</c>. If the
+            make subsequent calls through <see cref="M:Android.Net.Sip.SipManager.MakeAudioCall(Android.Net.Sip.SipProfile,Android.Net.Sip.SipProfile,Android.Net.Sip.SipAudioCall.Listener,System.Int32)" />. If the
             auto-registration option is enabled in the profile, the SIP service
             will register the profile to the corresponding SIP provider periodically
             in order to receive calls from the provider. When the SIP service
@@ -1343,10 +1345,9 @@
         <Parameter Name="listener" Type="Android.Net.Sip.ISipRegistrationListener" />
       </Parameters>
       <Docs>
-        <param name="localProfile">the SIP profile to register with</param>
+        <param name="localProfile">The SIP profile to unregister.</param>
         <param name="listener">to listen to the registration events</param>
-        <summary>Manually unregisters the profile from the corresponding SIP provider for
-            stop receiving further calls.</summary>
+        <summary>Manually unregisters the profile from its SIP provider to stop receiving calls.</summary>
         <remarks>
           <para>Manually unregisters the profile from the corresponding SIP provider for
             stop receiving further calls. This may interference with the auto
