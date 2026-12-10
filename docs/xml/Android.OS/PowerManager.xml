@@ -1624,6 +1624,48 @@
         <summary>Creates a new wake lock with the specified level and flags.</summary>
         <returns>The requested value.</returns>
         <remarks>
+          <para>The <c>levelAndFlags</c> value combines exactly one wake-lock level with
+            optional flags using the logical OR operator. Wake-lock levels include
+            <c>WakeLockFlags.Partial</c>, <c>WakeLockFlags.Full</c>,
+            <c>WakeLockFlags.ScreenDim</c>, and <c>WakeLockFlags.ScreenBright</c>.
+            Optional flags include <c>WakeLockFlags.AcquireCausesWakeup</c> and
+            <c>WakeLockFlags.OnAfterRelease</c>.</para>
+          <para>Call <see cref="M:Android.OS.PowerManager.WakeLock.Acquire" /> on the returned
+            object to acquire the wake lock, and call
+            <see cref="M:Android.OS.PowerManager.WakeLock.Release" /> when finished.</para>
+          <code lang="csharp">var powerManager = context.GetSystemService(Android.Content.Context.PowerService)
+    as Android.OS.PowerManager
+    ?? throw new System.InvalidOperationException("The power service is unavailable.");
+var wakeLock = powerManager.NewWakeLock(
+    Android.OS.WakeLockFlags.ScreenDim | Android.OS.WakeLockFlags.OnAfterRelease,
+    "MyApp:work")
+    ?? throw new System.InvalidOperationException("The wake lock could not be created.");
+wakeLock.Acquire();
+try {
+    // Perform the work.
+} finally {
+    wakeLock.Release();
+}</code>
+          <para>Creating a wake lock does not require special permissions, but acquiring
+            or releasing it requires <see cref="F:Android.Manifest.Permission.WakeLock" />.
+            Wake locks can significantly affect battery life. Acquire them only when needed,
+            use the minimum level, and release them as soon as possible.</para>
+          <para>To keep a screen on, prefer <see cref="F:Android.Views.WindowManagerFlags.KeepScreenOn" />.
+            The platform manages this window flag as the user moves between applications,
+            and it does not require a special permission. It keeps only the appropriate
+            screen on in a multi-display configuration, while a screen wake lock keeps
+            every screen powered on.</para>
+          <para>For a tag that is easy to identify and group during debugging:</para>
+          <list type="bullet">
+            <item><description>Use a unique app or library prefix separated by a colon,
+              such as <c>MyApp:work</c>, to avoid collisions between libraries.</description></item>
+            <item><description>Use constant tags, without timestamps. The platform tracks
+              a finite number of tags, and constants help tools group related wake locks.</description></item>
+            <item><description>Avoid class names that an optimizer or obfuscator can change.</description></item>
+            <item><description>Do not wrap the tag or prefix in a way that can collide with
+              platform tags such as <c>*alarm*</c>.</description></item>
+            <item><description>Never include personally identifiable information.</description></item>
+          </list>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
