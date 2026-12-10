@@ -111,8 +111,8 @@
       </Parameters>
       <Docs>
         <param name="fetchAndJoinCustomAudienceRequest">The non-null request containing the audience download URI and any caller-supplied audience fields.</param>
-        <param name="executor">This value cannot be null. Service callbacks are dispatched through this executor. Some errors when accessing the service can be delivered directly to the receiver. To dispatch service callbacks through the main thread, use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an executor that dispatches to an appropriate thread.</param>
-        <param name="receiver">The non-null callback for the operation. In the Android 16 AOSP source, it can receive a result with no audience data or an exception. In the Android 17 AOSP source, both service callbacks report an exception.</param>
+        <param name="executor">This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
+        <param name="receiver">This value cannot be null. On Android 17, the receiver gets an <see cref="T:Java.Lang.IllegalStateException" /> instead of a result.</param>
         <summary>Adds the user to the <c>CustomAudience</c> fetched from a <c>fetchUri</c>.</summary>
         <remarks>
           <para>Adds the user to the <c>CustomAudience</c> fetched from a <c>fetchUri</c>.</para>
@@ -273,8 +273,8 @@
       </Parameters>
       <Docs>
         <param name="joinCustomAudienceRequest">The non-null request containing the custom audience to register for the calling application.</param>
-        <param name="executor">This value cannot be null. Service callbacks are dispatched through this executor. Some errors when accessing the service can be delivered directly to the receiver. To dispatch service callbacks through the main thread, use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an executor that dispatches to an appropriate thread.</param>
-        <param name="receiver">The non-null callback for the operation. In the Android 16 AOSP source, it can receive a result with no audience data or an exception. In the Android 17 AOSP source, both service callbacks report an exception.</param>
+        <param name="executor">This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
+        <param name="receiver">This value cannot be null. On Android 17, the receiver gets an <see cref="T:Java.Lang.IllegalStateException" /> instead of a result.</param>
         <summary>Adds the user to the given <c>CustomAudience</c>.</summary>
         <remarks>
           <para>Adds the user to the given <c>CustomAudience</c>.</para>
@@ -355,8 +355,8 @@
       </Parameters>
       <Docs>
         <param name="leaveCustomAudienceRequest">The non-null request containing the buyer and audience name to remove for the calling application.</param>
-        <param name="executor">This value cannot be null. Service callbacks are dispatched through this executor. Some errors when accessing the service can be delivered directly to the receiver. To dispatch service callbacks through the main thread, use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an executor that dispatches to an appropriate thread.</param>
-        <param name="receiver">The non-null callback for the operation. In the Android 16 AOSP source, it can receive a result or an exception; a result does not indicate whether the audience previously existed. In the Android 17 AOSP source, both service callbacks report an exception.</param>
+        <param name="executor">This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
+        <param name="receiver">This value cannot be null. On Android 17, the receiver gets an <see cref="T:Java.Lang.IllegalStateException" /> instead of a result.</param>
         <summary>Attempts to remove a user from a custom audience by deleting any existing <c>CustomAudience</c> data, identified by <c>ownerPackageName</c>, <c>buyer</c>, and <c>name</c>.</summary>
         <remarks>
           <para>Attempts to remove a user from a custom audience by deleting any existing <c>CustomAudience</c> data, identified by <c>ownerPackageName</c>, <c>buyer</c>, and <c>name</c>.</para>
@@ -425,12 +425,13 @@
       </Parameters>
       <Docs>
         <param name="request">The non-null request containing the update URI, minimum delay, partial audience fields, and pending-update replacement setting.</param>
-        <param name="executor">This value cannot be null. Service callbacks are dispatched through this executor. Some errors when accessing the service can be delivered directly to the receiver. To dispatch service callbacks through the main thread, use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an executor that dispatches to an appropriate thread.</param>
-        <param name="receiver">The non-null callback for the operation. In the Android 16 AOSP source, it can receive a result or an exception; scheduling success does not mean that the deferred update has already run. In the Android 17 AOSP source, both service callbacks report an exception.</param>
+        <param name="executor">This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
+        <param name="receiver">This value cannot be null.</param>
         <summary>Allows the API caller to schedule a deferred Custom Audience update.</summary>
         <remarks>
           <para>Allows the API caller to schedule a deferred Custom Audience update. For each update the user
             will be able to join or leave a set of CustomAudiences.</para>
+          <para>On Android 17, the service disables this operation and the API reports an <see cref="T:Java.Lang.IllegalStateException" /> instead of scheduling the update.</para>
           <para>This API only guarantees minimum delay to make the update, and does not guarantee a
             maximum deadline within which the update request would be made. Scheduled updates could be
             batched and queued together to preserve system resources, thus exact delay time is not
@@ -584,7 +585,7 @@
           </list>
           <para>This call fails with <c>LimitExceededException</c> if the calling package exceeds the
             allowed rate limits and is throttled.</para>
-          <para>This call fails with <c>IllegalStateException</c> if the provided <c>shouldReplacePendingUpdates</c> is false, and there exists a pending update in the queue.</para>
+          <para>This call fails with <see cref="T:Java.Lang.IllegalStateException" /> if the provided <c>shouldReplacePendingUpdates</c> is false, and there exists a pending update in the queue.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/adservices/customaudience/CustomAudienceManager#scheduleCustomAudienceUpdate(android.adservices.customaudience.ScheduleCustomAudienceUpdateRequest,%20java.util.concurrent.Executor,%20android.adservices.common.AdServicesOutcomeReceiver%3Cjava.lang.Object,%20java.lang.Exception%3E)" title="Reference documentation">Java documentation for <code>android.adservices.customaudience.CustomAudienceManager.scheduleCustomAudienceUpdate(android.adservices.customaudience.ScheduleCustomAudienceUpdateRequest, java.util.concurrent.Executor, android.adservices.common.AdServicesOutcomeReceiver&lt;java.lang.Object, java.lang.Exception&gt;)</code>.</a>
