@@ -325,8 +325,7 @@ renderNode.SetTranslationX(100);</code>
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Same as <see cref="M:Android.Graphics.RenderNode.BeginRecording(System.Int32,System.Int32)" /> with the width &amp; height set
-            to the RenderNode's own width &amp; height.</summary>
+        <summary>Begins recording with a viewport the same size as the RenderNode.</summary>
         <returns>A canvas to record drawing operations.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.Graphics.RenderNode.BeginRecording(System.Int32,System.Int32)" /> with the width &amp; height set
@@ -719,12 +718,10 @@ renderNode.SetTranslationX(100);</code>
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>`
-            Ends the recording for this display list.</summary>
+        <summary>Ends recording and makes the display list available for drawing.</summary>
         <remarks>
-          <para>`
-            Ends the recording for this display list. Calling this method marks
-            the display list valid and <see cref="P:Android.Graphics.RenderNode.HasDisplayList" /> will return true.</para>
+          <para>After this method completes, <see cref="P:Android.Graphics.RenderNode.HasDisplayList" />
+            returns <see langword="true" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/RenderNode#endRecording()" title="Reference documentation">Java documentation for <code>android.graphics.RenderNode.endRecording()</code>.</a>
@@ -765,11 +762,12 @@ renderNode.SetTranslationX(100);</code>
         <Parameter Name="outMatrix" Type="Android.Graphics.Matrix" />
       </Parameters>
       <Docs>
-        <param name="outMatrix">The matrix to store the inverse transform of the RenderNode</param>
+        <param name="outMatrix">The matrix that receives the inverse transform.</param>
         <summary>Gets the current transform inverted.</summary>
         <remarks>
-          <para>Gets the current transform inverted. This is a faster way to do the otherwise
-            equivalent <see cref="M:Android.Graphics.RenderNode.GetMatrix(Android.Graphics.Matrix)" /> followed by <see cref="M:Android.Graphics.Matrix.Invert(Android.Graphics.Matrix)" /></para>
+          <para>This is faster than copying the transform with
+            <see cref="M:Android.Graphics.RenderNode.GetMatrix(Android.Graphics.Matrix)" /> and
+            then inverting it with <see cref="M:Android.Graphics.Matrix.Invert(Android.Graphics.Matrix)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/RenderNode#getInverseMatrix(android.graphics.Matrix)" title="Reference documentation">Java documentation for <code>android.graphics.RenderNode.getInverseMatrix(android.graphics.Matrix)</code>.</a>
@@ -1274,11 +1272,11 @@ renderNode.SetTranslationX(100);</code>
         <Parameter Name="offset" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="offset">The amount that the left and right positions are offset in pixels</param>
-        <summary>Offsets the top and bottom values for the RenderNode</summary>
+        <param name="offset">The amount, in pixels, to add to the top and bottom positions.</param>
+        <summary>Offsets the top and bottom positions of the RenderNode.</summary>
         <returns>True if the value changed, false if the new value was the same as the previous value.</returns>
         <remarks>
-          <para>Offsets the top and bottom values for the RenderNode</para>
+          <para>Offsets the top and bottom positions of the RenderNode.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/RenderNode#offsetTopAndBottom(int)" title="Reference documentation">Java documentation for <code>android.graphics.RenderNode.offsetTopAndBottom(int)</code>.</a>
@@ -1405,7 +1403,7 @@ renderNode.SetTranslationX(100);</code>
         <remarks>
           <para>Clears any pivot previously set by a call to  <see cref="M:Android.Graphics.RenderNode.SetPivotX(System.Single)" /> or
             <see cref="M:Android.Graphics.RenderNode.SetPivotY(System.Single)" />. After calling this <see cref="P:Android.Graphics.RenderNode.IsPivotExplicitlySet" /> will be false
-            and the pivot used for rotation will return to default of being centered on the view.</para>
+            and the pivot for rotation returns to the center of the RenderNode.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/RenderNode#resetPivot()" title="Reference documentation">Java documentation for <code>android.graphics.RenderNode.resetPivot()</code>.</a>
@@ -1794,8 +1792,7 @@ renderNode.SetTranslationX(100);</code>
       </Parameters>
       <Docs>
         <param name="renderEffect">The effect to apply to the backdrop contents of this RenderNode. Passing <see langword="null" /> clears the backdrop effect.</param>
-        <summary>Configure the <c>android.graphics.RenderEffect</c> to apply to the backdrop contents of
-            this RenderNode.</summary>
+        <summary>Sets the effect applied to the content behind this RenderNode.</summary>
         <returns>True if the value changed, false if the new value was the same as the previous value.</returns>
         <remarks>
           <para>Configure the RenderEffect to apply to the backdrop contents of this RenderNode. This will apply a visual effect to the result of the backdrop contents of this RenderNode before the RenderNode is drawn into the destination. For example if <see cref="M:Android.Graphics.RenderEffect.CreateBlurEffect(System.Single,System.Single,Android.Graphics.RenderEffect,Android.Graphics.Shader.TileMode)" /> is provided, the previous content behind this RenderNode will be blurred before the RenderNode is drawn in to the destination.</para>
@@ -1831,15 +1828,15 @@ renderNode.SetTranslationX(100);</code>
         <Parameter Name="distance" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="distance">The distance in pixels, must always be positive</param>
-        <summary>Sets the distance along the Z axis (orthogonal to the X/Y plane on which
-            RenderNodes are drawn) from the camera to this RenderNode.</summary>
+        <param name="distance">The finite, nonnegative distance in pixels.</param>
+        <summary>Sets the distance from the camera to this RenderNode along the Z axis.</summary>
         <returns>True if the value changed, false if the new value was the same as the previous value.</returns>
         <remarks>
           <para>Sets the distance along the Z axis (orthogonal to the X/Y plane on which
             RenderNodes are drawn) from the camera to this RenderNode. The camera's distance
             affects 3D transformations, for instance rotations around the X and Y
-            axis. If the rotationX or rotationY properties are changed and this view is
+            axis. If you change the rotation with <see cref="M:Android.Graphics.RenderNode.SetRotationX(System.Single)" />
+            or <see cref="M:Android.Graphics.RenderNode.SetRotationY(System.Single)" /> and this view is
             large (more than half the size of the screen), it is recommended to always
             use a camera distance that's greater than the height (X axis rotation) or
             the width (Y axis rotation) of this view.</para>
@@ -1851,7 +1848,6 @@ renderNode.SetTranslationX(100);</code>
             also result in some drawing artifacts if the rotated view ends up partially
             behind the camera (which is why the recommendation is to use a distance at
             least as far as the size of the view, if the view is to be rotated.)</para>
-          <para>The distance is expressed in pixels and must always be positive</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/RenderNode#setCameraDistance(float)" title="Reference documentation">Java documentation for <code>android.graphics.RenderNode.setCameraDistance(float)</code>.</a>
@@ -1954,12 +1950,10 @@ renderNode.SetTranslationX(100);</code>
         <summary>Set whether the Render node should clip itself to its bounds.</summary>
         <returns>True if the value changed, false if the new value was the same as the previous value.</returns>
         <remarks>
-          <para>Set whether the Render node should clip itself to its bounds. This defaults to true,
-            and is useful to the renderer in enable quick-rejection of chunks of the tree as well as
-            better partial invalidation support. Clipping can be further restricted or controlled
-            through the combination of this property as well as <see cref="M:Android.Graphics.RenderNode.SetClipRect(Android.Graphics.Rect)" />, which
-            allows for a different clipping rectangle to be used in addition to or instead of the
-            <see cref="M:Android.Graphics.RenderNode.SetPosition(System.Int32,System.Int32,System.Int32,System.Int32)" /> or the RenderNode.</para>
+          <para>Clipping to the node's bounds is enabled by default. It helps the renderer skip
+            parts of the tree outside the clip and limit what it needs to redraw.
+            Use <see cref="M:Android.Graphics.RenderNode.SetClipRect(Android.Graphics.Rect)" />
+            to clip to another rectangle in addition to, or instead of, the node's bounds.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/RenderNode#setClipToBounds(boolean)" title="Reference documentation">Java documentation for <code>android.graphics.RenderNode.setClipToBounds(boolean)</code>.</a>
@@ -2194,16 +2188,13 @@ renderNode.SetTranslationX(100);</code>
       </Parameters>
       <Docs>
         <param name="outline">The outline to use for this RenderNode.</param>
-        <summary>Sets the outline, defining the shape that casts a shadow, and the path to
-            be clipped if setClipToOutline is set.</summary>
+        <summary>Sets the outline that defines the shadow shape and, when enabled, the clipping shape.</summary>
         <returns>True if the value changed, false if the new value was the same as the previous value.</returns>
         <remarks>
-          <para>Sets the outline, defining the shape that casts a shadow, and the path to
-            be clipped if setClipToOutline is set.
-            
-            This will make a copy of the provided <c>Outline</c>, so any future modifications
-            to the outline will need to call <c>#setOutline(Outline)</c> with the modified
-            outline for those changes to be applied.</para>
+          <para>The outline is used for clipping when
+            <see cref="M:Android.Graphics.RenderNode.SetClipToOutline(System.Boolean)" /> enables it.
+            The node copies the outline. If you change the outline later, call this method
+            again to apply the changes.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/RenderNode#setOutline(android.graphics.Outline)" title="Reference documentation">Java documentation for <code>android.graphics.RenderNode.setOutline(android.graphics.Outline)</code>.</a>
@@ -2441,7 +2432,7 @@ renderNode.SetTranslationX(100);</code>
           <para>The default is false, and the rendering of this node happens in the typical draw order.</para>
           <para>If true, then at rendering time this rendernode will not be drawn in order with the
             <see cref="M:Android.Graphics.Canvas.DrawRenderNode(Android.Graphics.RenderNode)" /> command that drew this RenderNode, but instead
-            it will be re-positioned in the RenderNode tree to be drawn on the closet ancestor with a
+            it will be drawn on the closest ancestor with a
             child rendernode that has <see cref="M:Android.Graphics.RenderNode.SetProjectionReceiver(System.Boolean)" /> as true.</para>
           <para>The typical usage of this is to allow a child RenderNode to draw on a parent's background,
             such as the platform's usage with <c>android.graphics.drawable.RippleDrawable</c>. Consider
@@ -2557,9 +2548,9 @@ renderNode.SetTranslationX(100);</code>
         <Parameter Name="renderEffect" Type="Android.Graphics.RenderEffect" />
       </Parameters>
       <Docs>
-        <param name="renderEffect">to be applied to the RenderNode. Passing null clears all previously
-                     configured RenderEffects</param>
-        <summary>Configure the <c>android.graphics.RenderEffect</c> to apply to this RenderNode.</summary>
+        <param name="renderEffect">The effect to apply to this RenderNode's drawing content.
+          Pass <see langword="null" /> to clear the effect.</param>
+        <summary>Sets the effect applied to this RenderNode's drawing content.</summary>
         <returns>True if the value changed, false if the new value was the same as the previous value.</returns>
         <remarks>
           <para>Configure the <c>android.graphics.RenderEffect</c> to apply to this RenderNode. This
