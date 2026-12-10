@@ -112,10 +112,10 @@
         <remarks>
           <para>Completely abandon this session, destroying all staged data and
             rendering it invalid. Abandoned sessions will be reported to
-            <c>SessionCallback</c> listeners as failures. This is equivalent to
+            <see cref="T:Android.Content.PM.PackageInstaller.SessionCallback" /> listeners as failures. This is equivalent to
             <see cref="M:Android.Content.PM.PackageInstaller.AbandonSession(System.Int32)" />.</para>
           <para>If the parent is abandoned, all children will also be abandoned. Any written data
-            would be destroyed and the created <c>Session</c> information will be discarded.</para>
+            would be destroyed and the created <see cref="T:Android.Content.PM.PackageInstaller.Session" /> information will be discarded.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/pm/PackageInstaller.Session#abandon()" title="Reference documentation">Java documentation for <code>android.content.pm.PackageInstaller.Session.abandon()</code>.</a>
@@ -213,7 +213,7 @@
         <param name="data">a PersistableBundle containing the app metadata.</param>
         <summary>Optionally set the app metadata.</summary>
         <value>A PersistableBundle containing the app metadata set with
-            <c>Session#setAppMetadata(PersistableBundle)</c>. In the case where this data does not
+            <see cref="P:Android.Content.PM.PackageInstaller.Session.AppMetadata" />. In the case where this data does not
             exist, an empty PersistableBundle is returned.</value>
         <remarks>
           <para>Property getter documentation:</para>
@@ -328,6 +328,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">Thrown if streams opened through <see cref="M:Android.Content.PM.PackageInstaller.Session.OpenWrite(System.String,System.Int64,System.Int64)" /> are still open.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">Thrown if <paramref name="statusReceiver" /> comes from an immutable <see cref="T:Android.App.PendingIntent" /> and the caller targets API level 35 or higher.</exception>
       </Docs>
     </Member>
     <Member MemberName="Fsync">
@@ -353,7 +355,7 @@
         <Parameter Name="out" Type="System.IO.Stream" />
       </Parameters>
       <Docs>
-        <param name="out">A write stream returned by this session's <c>OpenWrite</c> method.</param>
+        <param name="out">A write stream returned by this session's <see cref="M:Android.Content.PM.PackageInstaller.Session.OpenWrite(System.String,System.Int64,System.Int64)" /> method.</param>
         <summary>Ensure that any outstanding data for given stream has been committed
             to disk.</summary>
         <remarks>
@@ -400,7 +402,7 @@
       <Docs>
         <summary>Gets the IDs of this session's child installation sessions.</summary>
         <returns>the set of session IDs that will be committed atomically when this session is
-            committed if this is a multi-package session or null if none exist.</returns>
+            committed if this is a multi-package session, or an empty array if none exist.</returns>
         <remarks>
           <para>
             <format type="text/html">
@@ -453,6 +455,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">Thrown if called after the session has been abandoned.</exception>
       </Docs>
     </Member>
     <Member MemberName="IsApplicationEnabledSettingPersistent">
@@ -481,7 +484,7 @@
       <Docs>
         <summary>Gets whether the session is marked to preserve the application's existing enabled setting.</summary>
         <value>
-          <c>true</c> if this session will keep the existing application enabled setting
+          <see langword="true" /> if this session will keep the existing application enabled setting
             after installation.</value>
         <remarks>
           <para>
@@ -523,7 +526,7 @@
       <Docs>
         <summary>Gets whether this session is a multi-package container.</summary>
         <value>
-          <c>true</c> if this session will commit more than one package when it is
+          <see langword="true" /> if this session will commit more than one package when it is
             committed.</value>
         <remarks>
           <para>
@@ -565,7 +568,7 @@
       <Docs>
         <summary>Gets whether the installer requested update-ownership enforcement for this session.</summary>
         <value>
-          <c>true</c> if the installer requested the update ownership enforcement
+          <see langword="true" /> if the installer requested the update ownership enforcement
             for the packages in this session.</value>
         <remarks>
           <para>
@@ -607,7 +610,7 @@
       <Docs>
         <summary>Gets whether the session is marked for staged installation.</summary>
         <value>
-          <c>true</c> if this session will be staged and applied at next reboot.</value>
+          <see langword="true" /> if this session will be staged and applied at next reboot.</value>
         <remarks>
           <para>
             <format type="text/html">
@@ -702,7 +705,7 @@
         <Parameter Name="name" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="name">The session-local name of an APK previously written through <c>OpenWrite</c>.</param>
+        <param name="name">The session-local name of an APK previously written through <see cref="M:Android.Content.PM.PackageInstaller.Session.OpenWrite(System.String,System.Int64,System.Int64)" />.</param>
         <summary>Open a stream to read an APK file from the session.</summary>
         <returns>A stream for reading the named APK's staged contents.</returns>
         <remarks>
@@ -710,7 +713,7 @@
           <para>This is only valid for names which have been previously written
             through <see cref="M:Android.Content.PM.PackageInstaller.Session.OpenWrite(System.String,System.Int64,System.Int64)" /> as part of this
             session. For example, this stream may be used to calculate a
-            <c>MessageDigest</c> of a written APK before committing.</para>
+            <see cref="T:Java.Security.MessageDigest" /> of a written APK before committing.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/pm/PackageInstaller.Session#openRead(java.lang.String)" title="Reference documentation">Java documentation for <code>android.content.pm.PackageInstaller.Session.openRead(java.lang.String)</code>.</a>
@@ -722,6 +725,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">Thrown if called after the session has been committed or abandoned.</exception>
       </Docs>
     </Member>
     <Member MemberName="OpenWrite">
@@ -784,6 +788,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">Thrown if there is trouble opening the file for writing, such as lack of disk space or unavailable media.</exception>
+        <exception cref="T:Java.Lang.SecurityException">Thrown if called after the session has been sealed or abandoned.</exception>
       </Docs>
     </Member>
     <Member MemberName="ParentSessionId">
@@ -953,17 +959,20 @@
         <Parameter Name="onChecksumsReadyListener" Type="Android.Content.PM.PackageManager+IOnChecksumsReadyListener" />
       </Parameters>
       <Docs>
-        <param name="name">The name of an APK previously written to this session using OpenWrite. This value cannot be null.</param>
-        <param name="required">The checksum types to request explicitly. This can incur significant CPU, memory, and disk usage. Value is either 0 or a combination of the following: Checksum.TYPE_WHOLE_MERKLE_ROOT_4K_SHA256; Checksum.TYPE_WHOLE_MD5; Checksum.TYPE_WHOLE_SHA1; Checksum.TYPE_WHOLE_SHA256; Checksum.TYPE_WHOLE_SHA512; Checksum.TYPE_PARTIAL_MERKLE_ROOT_1M_SHA256; Checksum.TYPE_PARTIAL_MERKLE_ROOT_1M_SHA512</param>
+        <param name="name">The name of an APK previously written to this session using <see cref="M:Android.Content.PM.PackageInstaller.Session.OpenWrite(System.String,System.Int64,System.Int64)" />. This value cannot be null.</param>
+        <param name="required">The checksum types to request explicitly. This can incur significant CPU, memory, and disk usage. Value is either 0 or a combination of the following: <see cref="F:Android.Content.PM.ChecksumType.WholeMerkleRoot4kSha256" />; <see cref="F:Android.Content.PM.ChecksumType.WholeMd5" />; <see cref="F:Android.Content.PM.ChecksumType.WholeSha1" />; <see cref="F:Android.Content.PM.ChecksumType.WholeSha256" />; <see cref="F:Android.Content.PM.ChecksumType.WholeSha512" />; <see cref="F:Android.Content.PM.ChecksumType.PartialMerkleRoot1mSha256" />; <see cref="F:Android.Content.PM.ChecksumType.PartialMerkleRoot1mSha512" /></param>
         <param name="trustedInstallers">The installers to trust for installer-enforced checksums. Android's trust-all marker accepts checksums from any installer, and its trust-none marker disables installer-enforced checksums. Otherwise, supply a non-empty list of certificates. This value cannot be null. The <see cref="P:Android.Content.PM.PackageManager.TrustAll" /> and <see cref="P:Android.Content.PM.PackageManager.TrustNone" /> properties expose non-generic lists and cannot be passed directly to this parameter. Copying either marker into a new list does not preserve its identity.</param>
         <param name="executor">the Executor on which to invoke the callback. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
         <param name="onChecksumsReadyListener">called once when the results are available. This value cannot be null.</param>
         <summary>Requests checksums for the APK file in session.</summary>
         <remarks>
-          <para>Requests checksums for the APK file in session. A possible use case is replying to Intent.ACTION_PACKAGE_NEEDS_VERIFICATION broadcast. The checksums will be returned asynchronously via onChecksumsReadyListener.</para>
+          <para>Requests checksums for the APK file in session. A possible use case is replying to <see cref="F:Android.Content.Intent.ActionPackageNeedsVerification" /> broadcast. The checksums will be returned asynchronously via onChecksumsReadyListener.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/content/pm/PackageInstaller.Session#requestChecksums(java.lang.String,%20int,%20java.util.List&lt;java.security.cert.Certificate&gt;,%20java.util.concurrent.Executor,%20android.content.pm.PackageManager.OnChecksumsReadyListener)" title="Reference documentation">Android reference for <code>android.content.pm.PackageInstaller.Session.requestChecksums</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Security.Cert.CertificateEncodingException">Thrown if an encoding error occurs for <paramref name="trustedInstallers" />.</exception>
+        <exception cref="T:Java.IO.FileNotFoundException">Thrown if the file does not exist.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">Thrown if the list of trusted installer certificates is empty.</exception>
       </Docs>
     </Member>
     <Member MemberName="RequestUserPreapproval">
@@ -995,13 +1004,16 @@
       </Parameters>
       <Docs>
         <param name="details">the adequate context to this session for requesting the approval from users prior to commit. This value cannot be null.</param>
-        <param name="statusReceiver">called when the state of the session changes. Intents sent to this receiver contain PackageInstaller.EXTRA_STATUS and the PackageInstaller.EXTRA_PRE_APPROVAL would be true. Refer to the individual status codes on how to handle them. This value cannot be null.</param>
+        <param name="statusReceiver">called when the state of the session changes. Intents sent to this receiver contain <see cref="F:Android.Content.PM.PackageInstaller.ExtraStatus" /> and the <see cref="F:Android.Content.PM.PackageInstaller.ExtraPreApproval" /> would be true. Refer to the individual status codes on how to handle them. This value cannot be null.</param>
         <summary>Attempt to request the approval before committing this session.</summary>
         <remarks>
-          <para>Attempt to request the approval before committing this session. For installers that have been granted the REQUEST_INSTALL_PACKAGES permission, they can request the approval from users before <see cref="M:Android.Content.PM.PackageInstaller.Session.Commit(Android.Content.IntentSender)" /> is called. This may require user intervention as well. When user intervention is required, installers will receive a PackageInstaller.STATUS_PENDING_USER_ACTION callback, and PackageInstaller.STATUS_SUCCESS otherwise. In case that requesting user pre-approval is not available, installers will receive PackageInstaller.STATUS_FAILURE_BLOCKED instead. Note that if the users decline the request, this session will be abandoned. If user intervention is required but never resolved, or requesting user pre-approval is not available, you may still call <see cref="M:Android.Content.PM.PackageInstaller.Session.Commit(Android.Content.IntentSender)" /> as the typical installation.</para>
+          <para>Attempt to request the approval before committing this session. For installers that have been granted the <see cref="F:Android.Manifest.Permission.RequestInstallPackages" /> permission, they can request the approval from users before <see cref="M:Android.Content.PM.PackageInstaller.Session.Commit(Android.Content.IntentSender)" /> is called. This may require user intervention as well. When user intervention is required, installers will receive a <see cref="F:Android.Content.PM.PackageInstallStatus.PendingUserAction" /> callback, and <see cref="F:Android.Content.PM.PackageInstallStatus.Success" /> otherwise. In case that requesting user pre-approval is not available, installers will receive <see cref="F:Android.Content.PM.PackageInstallStatus.FailureBlocked" /> instead. Note that if the users decline the request, this session will be abandoned. If user intervention is required but never resolved, or requesting user pre-approval is not available, you may still call <see cref="M:Android.Content.PM.PackageInstaller.Session.Commit(Android.Content.IntentSender)" /> as the typical installation.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/content/pm/PackageInstaller.Session#requestUserPreapproval(android.content.pm.PackageInstaller.PreapprovalDetails,%20android.content.IntentSender)" title="Reference documentation">Android reference for <code>android.content.pm.PackageInstaller.Session.requestUserPreapproval</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">Thrown if <paramref name="details" /> or <paramref name="statusReceiver" /> is <see langword="null" />.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">Thrown if called on a multi-package session (no matter the parent session or any of the children sessions), or if called again after this method has been called on this session.</exception>
+        <exception cref="T:Java.Lang.SecurityException">Thrown if the caller does not own this session, or if called after the session has been committed or abandoned.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetChecksums">
@@ -1044,20 +1056,17 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="name">previously written as part of this session.
-                             <see cref="M:Android.Content.PM.PackageInstaller.Session.OpenWrite(System.String,System.Int64,System.Int64)" /></param>
-        <param name="checksums">installer intends to make available via
+        <param name="name">The name of an APK previously written as part of this session with <see cref="M:Android.Content.PM.PackageInstaller.Session.OpenWrite(System.String,System.Int64,System.Int64)" />.</param>
+        <param name="checksums">The checksums that the installer intends to make available through
                              <see cref="M:Android.Content.PM.PackageManager.RequestChecksums(System.String,System.Boolean,System.Int32,System.Collections.Generic.IList{Java.Security.Cert.Certificate},Android.Content.PM.PackageManager.IOnChecksumsReadyListener)" /> or <see cref="M:Android.Content.PM.PackageInstaller.Session.RequestChecksums(System.String,System.Int32,System.Collections.Generic.IList{Java.Security.Cert.Certificate},Java.Util.Concurrent.IExecutor,Android.Content.PM.PackageManager.IOnChecksumsReadyListener)" />.</param>
         <param name="signature">DER PKCS#7 detached signature bytes over binary serialized checksums
-                             to enable integrity checking for the checksums or null for no integrity
+                             to enable integrity checking for the checksums or <see langword="null" /> for no integrity
                              checking. <see cref="M:Android.Content.PM.PackageManager.RequestChecksums(System.String,System.Boolean,System.Int32,System.Collections.Generic.IList{Java.Security.Cert.Certificate},Android.Content.PM.PackageManager.IOnChecksumsReadyListener)" /> will return
                              the certificate used to create signature.
-                             Binary format for checksums:
-                             &lt;pre&gt;<c>DataOutputStream dos;
-                             dos.writeInt(checksum.getType());
-                             dos.writeInt(checksum.getValue().length);
-                             dos.write(checksum.getValue());</c>&lt;/pre&gt;
-                             If using <b>openssl cms</b>, make sure to specify -binary -nosmimecap.</param>
+                             Binary format for checksums: for each checksum, a <see cref="T:Java.IO.DataOutputStream" /> writes
+                             <c>writeInt(checksum.getType())</c>, <c>writeInt(checksum.getValue().length)</c>, and
+                             <c>write(checksum.getValue())</c>.
+                             If using <b>openssl cms</b>, make sure to specify <c>-binary -nosmimecap</c>.</param>
         <summary>Sets installer-provided checksums for the APK file in session.</summary>
         <remarks>
           <para>Sets installer-provided checksums for the APK file in session.</para>
@@ -1076,6 +1085,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">Thrown if called after the session has been committed or abandoned.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">Thrown if checksums for this file have already been added.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetStagingProgress">
@@ -1210,14 +1221,14 @@
         <Parameter Name="packageName" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="packageName">The package of the new owner. Needs to hold the INSTALL_PACKAGES
+        <param name="packageName">The package of the new owner. Needs to hold the <see cref="F:Android.Manifest.Permission.InstallPackages" />
                                permission.</param>
         <summary>Transfer the session to a new owner.</summary>
         <remarks>
           <para>Transfer the session to a new owner.</para>
           <para>Only sessions that update the installing app can be transferred.</para>
           <para>After the transfer to a package with a different uid all method calls on the session
-            will cause <c>SecurityException</c>s.</para>
+            will cause <see cref="T:Java.Lang.SecurityException" /> exceptions.</para>
           <para>Once this method is called, the session is sealed and no additional mutations beside
             committing it may be performed on the session.</para>
           <para>
@@ -1231,6 +1242,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.PM.PackageManager.NameNotFoundException">Thrown if the new owner could not be found.</exception>
+        <exception cref="T:Java.Lang.SecurityException">Thrown if called after the session has been committed or abandoned.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">Thrown if streams opened through <see cref="M:Android.Content.PM.PackageInstaller.Session.OpenWrite(System.String,System.Int64,System.Int64)" /> are still open.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">Thrown if <paramref name="packageName" /> is invalid.</exception>
       </Docs>
     </Member>
   </Members>
