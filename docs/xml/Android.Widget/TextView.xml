@@ -2655,7 +2655,7 @@ public class MainActivity : Activity
       <Parameters />
       <Docs>
         <summary>Returns the current auto-size sizes array, in pixels.</summary>
-        <returns>the current auto-size <c>int</c> sizes array (in pixels).</returns>
+        <returns>An array of available auto-size text sizes, in pixels.</returns>
         <remarks>
           <para>
             <format type="text/html">
@@ -2696,7 +2696,7 @@ public class MainActivity : Activity
       <Parameters />
       <Docs>
         <summary>Returns drawables for the left, top, right, and bottom borders.</summary>
-        <returns>This value cannot be null .</returns>
+        <returns>A non-null array of drawables in left, top, right, and bottom order.</returns>
         <remarks>
           <para>Returns drawables for the left, top, right, and bottom borders.</para>
           <para>
@@ -2739,7 +2739,7 @@ public class MainActivity : Activity
       <Parameters />
       <Docs>
         <summary>Returns drawables for the start, top, end, and bottom borders.</summary>
-        <returns>This value cannot be null .</returns>
+        <returns>A non-null array of drawables in start, top, end, and bottom order.</returns>
         <remarks>
           <para>Returns drawables for the start, top, end, and bottom borders.</para>
           <para>
@@ -2784,7 +2784,7 @@ public class MainActivity : Activity
       <Parameters />
       <Docs>
         <summary>Returns the current list of input filters.</summary>
-        <returns>The result of the get filters operation.</returns>
+        <returns>An array of the current input filters.</returns>
         <remarks>
           <para>Returns the current list of input filters.</para>
           <para>
@@ -2828,7 +2828,8 @@ public class MainActivity : Activity
             exist.  Otherwise, null will be returned if none have been created.</param>
         <summary>Retrieve the input extras currently associated with the text view, which
             can be viewed as well as modified.</summary>
-        <returns>The result of the get input extras operation.</returns>
+        <returns>The editable input extras, or <see langword="null" /> if none exist and
+          <paramref name="create" /> is <see langword="false" />.</returns>
         <remarks>
           <para>Retrieve the input extras currently associated with the text view, which
             can be viewed as well as modified.</para>
@@ -2872,15 +2873,14 @@ public class MainActivity : Activity
         <Parameter Name="bounds" Type="Android.Graphics.Rect" />
       </Parameters>
       <Docs>
-        <param name="line">which line to examine (0..getLineCount() - 1)</param>
-        <param name="bounds">Optional. If not null, it returns the extent of the line</param>
-        <summary>Return the baseline for the specified line (0.</summary>
+        <param name="line">A zero-based line index less than <see cref="P:Android.Widget.TextView.LineCount" />.</param>
+        <param name="bounds">An optional rectangle to receive the bounds of the line.</param>
+        <summary>Returns the baseline of the specified line.</summary>
         <returns>the Y-coordinate of the baseline</returns>
         <remarks>
-          <para>Return the baseline for the specified line (0...getLineCount() - 1)
-            If bounds is not null, return the top, left, right, bottom extents
-            of the specified line in it. If the internal Layout has not been built,
-            return 0 and set bounds to (0, 0, 0, 0)</para>
+          <para>If you provide <paramref name="bounds" />, the method fills in the edges of the line.
+            If the text layout has not been built, the method returns 0 and sets all four edges
+            of the supplied rectangle to 0.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/TextView#getLineBounds(int,%20android.graphics.Rect)" title="Reference documentation">Java documentation for <code>android.widget.TextView.getLineBounds(int, android.graphics.Rect)</code>.</a>
@@ -2967,7 +2967,8 @@ public class MainActivity : Activity
       <Parameters />
       <Docs>
         <summary>Gets the current search result ranges.</summary>
-        <returns>a flatten search result ranges. null if not available.</returns>
+        <returns>An array of consecutive start and end offsets for the current search result ranges,
+          or <see langword="null" /> if no ranges are available.</returns>
         <remarks>
           <para>Gets the current search result ranges.</para>
           <para>
@@ -3014,22 +3015,12 @@ public class MainActivity : Activity
       <Docs>
         <param name="context">The context used to access application resources and services.</param>
         <param name="attrs">The typed array of attributes.</param>
-        <param name="def">The def value.</param>
-        <summary>Returns the default color from the TextView_textColor attribute from the
-            AttributeSet, if set, or the default color from the
-            TextAppearance_textColor from the TextView_textAppearance attribute, if
-            TextView_textColor was not set directly.</summary>
-        <returns>The result of the get text color operation.</returns>
+        <param name="def">The fallback color if no text color is defined.</param>
+        <summary>Returns the default text color for the supplied attributes.</summary>
+        <returns>The default text color, or <paramref name="def" /> if no color is defined.</returns>
         <remarks>
-          <para>Returns the default color from the TextView_textColor attribute from the
-            AttributeSet, if set, or the default color from the
-            TextAppearance_textColor from the TextView_textAppearance attribute, if
-            TextView_textColor was not set directly.</para>
-          <para>
-            <format type="text/html">
-              <a href="https://developer.android.com/reference/android/widget/TextView#getTextColor(android.content.Context,%20android.content.res.TypedArray,%20int)" title="Reference documentation">Java documentation for <code>android.widget.TextView.getTextColor(android.content.Context, android.content.res.TypedArray, int)</code>.</a>
-            </format>
-          </para>
+          <para>If <c>android:textColor</c> is set directly, it supplies the color.
+            Otherwise, the method checks the text style named by <c>android:textAppearance</c>.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -3065,19 +3056,11 @@ public class MainActivity : Activity
       <Docs>
         <param name="context">The context used to access application resources and services.</param>
         <param name="attrs">The typed array of attributes.</param>
-        <summary>Returns the TextView_textColor attribute from the TypedArray, if set, or
-            the TextAppearance_textColor from the TextView_textAppearance attribute,
-            if TextView_textColor was not set directly.</summary>
-        <returns>The result of the get text colors operation.</returns>
+        <summary>Returns the text colors for the supplied attributes.</summary>
+        <returns>The text color state list, or <see langword="null" /> if no color is defined.</returns>
         <remarks>
-          <para>Returns the TextView_textColor attribute from the TypedArray, if set, or
-            the TextAppearance_textColor from the TextView_textAppearance attribute,
-            if TextView_textColor was not set directly.</para>
-          <para>
-            <format type="text/html">
-              <a href="https://developer.android.com/reference/android/widget/TextView#getTextColors(android.content.Context,%20android.content.res.TypedArray)" title="Reference documentation">Java documentation for <code>android.widget.TextView.getTextColors(android.content.Context, android.content.res.TypedArray)</code>.</a>
-            </format>
-          </para>
+          <para>If <c>android:textColor</c> is set directly, it supplies the colors.
+            Otherwise, the method checks the text style named by <c>android:textAppearance</c>.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -3114,15 +3097,13 @@ public class MainActivity : Activity
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns the list of <c>android.text.style.URLSpan URLSpans</c> attached to the text
-            (by <c>Linkify</c> or otherwise) if any.</summary>
-        <returns>The result of the get urls operation.</returns>
+        <summary>Gets the <see cref="T:Android.Text.Style.URLSpan" /> objects attached to the text.</summary>
+        <returns>An array of the URL spans attached to the text, if any.</returns>
         <remarks>
-          <para>Returns the list of <c>android.text.style.URLSpan URLSpans</c> attached to the text
-            (by <c>Linkify</c> or otherwise) if any.  You can call
-            <see cref="P:Android.Text.Style.URLSpan.URL" /> on them to find where they link to
-            or use <see cref="M:Android.Text.ISpanned.GetSpanStart(Java.Lang.Object)" /> and <see cref="M:Android.Text.ISpanned.GetSpanEnd(Java.Lang.Object)" />
-            to find the region of the text they are attached to.</para>
+          <para>The spans can come from <see cref="T:Android.Text.Util.Linkify" /> or another source.
+            Read each span's <see cref="P:Android.Text.Style.URLSpan.URL" /> property for its link target.
+            Use <see cref="M:Android.Text.ISpanned.GetSpanStart(Java.Lang.Object)" /> and
+            <see cref="M:Android.Text.ISpanned.GetSpanEnd(Java.Lang.Object)" /> to find its range in the text.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/TextView#getUrls()" title="Reference documentation">Java documentation for <code>android.widget.TextView.getUrls()</code>.</a>
@@ -5514,10 +5495,8 @@ public class MainActivity : Activity
             to the user.</summary>
         <returns>True if the cursor was actually moved, false otherwise.</returns>
         <remarks>
-          <para>Move the cursor, if needed, so that it is at an offset that is visible
-            to the user.  This will not move the cursor if it represents more than
-            one character (a selection range).  This will only work if the
-            TextView contains spannable text; otherwise it will do nothing.</para>
+          <para>This method does not move the cursor when text is selected.
+            It works only if the text implements <see cref="T:Android.Text.ISpannable" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/TextView#moveCursorToVisibleOffset()" title="Reference documentation">Java documentation for <code>android.widget.TextView.moveCursorToVisibleOffset()</code>.</a>
@@ -5614,11 +5593,8 @@ public class MainActivity : Activity
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Called by the framework in response to a request to begin a batch
-            of edit operations through a call to link <see cref="M:Android.Widget.TextView.BeginBatchEdit" />.</summary>
+        <summary>Called when <see cref="M:Android.Widget.TextView.BeginBatchEdit" /> requests the start of a batch of edits.</summary>
         <remarks>
-          <para>Called by the framework in response to a request to begin a batch
-            of edit operations through a call to link <see cref="M:Android.Widget.TextView.BeginBatchEdit" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/TextView#onBeginBatchEdit()" title="Reference documentation">Java documentation for <code>android.widget.TextView.onBeginBatchEdit()</code>.</a>
@@ -5657,17 +5633,11 @@ public class MainActivity : Activity
       </Parameters>
       <Docs>
         <param name="text">The auto complete text the user has selected.</param>
-        <summary>Called by the framework in response to a text completion from
-            the current input method, provided by it calling
-            <c>InputConnection#commitCompletion
-            InputConnection.commitCompletion()</c>.</summary>
+        <summary>Called when the current input method sends a text completion through
+          <see cref="M:Android.Views.InputMethods.IInputConnection.CommitCompletion(Android.Views.InputMethods.CompletionInfo)" />.</summary>
         <remarks>
-          <para>Called by the framework in response to a text completion from
-            the current input method, provided by it calling
-            <c>InputConnection#commitCompletion
-            InputConnection.commitCompletion()</c>.  The default implementation does
-            nothing; text views that are supporting auto-completion should override
-            this to do their desired behavior.</para>
+          <para>The default implementation does nothing. Override this method in a text view
+            that supports auto-completion.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/TextView#onCommitCompletion(android.view.inputmethod.CompletionInfo)" title="Reference documentation">Java documentation for <code>android.widget.TextView.onCommitCompletion(android.view.inputmethod.CompletionInfo)</code>.</a>
@@ -5706,15 +5676,11 @@ public class MainActivity : Activity
       </Parameters>
       <Docs>
         <param name="info">The auto correct info about the text that was corrected.</param>
-        <summary>Called by the framework in response to a text auto-correction (such as fixing a typo using a
-            dictionary) from the current input method, provided by it calling
-            <c>InputConnection#commitCorrection(CorrectionInfo) InputConnection.commitCorrection()</c>.</summary>
+        <summary>Called when the current input method sends a text correction through
+          <see cref="M:Android.Views.InputMethods.IInputConnection.CommitCorrection(Android.Views.InputMethods.CorrectionInfo)" />.</summary>
         <remarks>
-          <para>Called by the framework in response to a text auto-correction (such as fixing a typo using a
-            dictionary) from the current input method, provided by it calling
-            <c>InputConnection#commitCorrection(CorrectionInfo) InputConnection.commitCorrection()</c>.
-            The default implementation flashes the background of the corrected word to provide
-            feedback to the user.</para>
+          <para>The input method can send a correction, for example, when it fixes a typo using a dictionary.
+            By default, this method flashes the background of the corrected word.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/TextView#onCommitCorrection(android.view.inputmethod.CorrectionInfo)" title="Reference documentation">Java documentation for <code>android.widget.TextView.onCommitCorrection(android.view.inputmethod.CorrectionInfo)</code>.</a>
@@ -5759,25 +5725,19 @@ public class MainActivity : Activity
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="actionCode">The code of the action being performed.</param>
-        <summary>Called when an attached input method calls
-            <c>InputConnection#performEditorAction(int)
-            InputConnection.performEditorAction()</c>
-            for this text view.</summary>
+        <param name="actionCode">The <see cref="T:Android.Views.InputMethods.ImeAction" /> that identifies the action.</param>
+        <summary>Called when the attached input method requests an editor action for this view through
+          <see cref="M:Android.Views.InputMethods.IInputConnection.PerformEditorAction(Android.Views.InputMethods.ImeAction)" />.</summary>
         <remarks>
-          <para>Called when an attached input method calls
-            <c>InputConnection#performEditorAction(int)
-            InputConnection.performEditorAction()</c>
-            for this text view.  The default implementation will call your action
-            listener supplied to <see cref="M:Android.Widget.TextView.SetOnEditorActionListener(Android.Widget.TextView.IOnEditorActionListener)" />, or perform
-            a standard operation for <c>EditorInfo#IME_ACTION_NEXT
-            EditorInfo.IME_ACTION_NEXT</c>, <c>EditorInfo#IME_ACTION_PREVIOUS
-            EditorInfo.IME_ACTION_PREVIOUS</c>, or <c>EditorInfo#IME_ACTION_DONE
-            EditorInfo.IME_ACTION_DONE</c>.</para>
-          <para>For backwards compatibility, if no IME options have been set and the
-            text view would not normally advance focus on enter, then
-            the NEXT and DONE actions received here will be turned into an enter
-            key down/up pair to go through the normal key handling.</para>
+          <para>The default implementation calls the listener you register with
+            <see cref="M:Android.Widget.TextView.SetOnEditorActionListener(Android.Widget.TextView.IOnEditorActionListener)" />,
+            or performs a standard action for <see cref="F:Android.Views.InputMethods.ImeAction.Next" />,
+            <see cref="F:Android.Views.InputMethods.ImeAction.Previous" />, or
+            <see cref="F:Android.Views.InputMethods.ImeAction.Done" />.</para>
+          <para>For compatibility, if no input method options are set and Enter does not normally
+            move focus, this method converts <see cref="F:Android.Views.InputMethods.ImeAction.Next" />
+            and <see cref="F:Android.Views.InputMethods.ImeAction.Done" /> to a pair of Enter key
+            down and up events for normal key handling.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/TextView#onEditorAction(int)" title="Reference documentation">Java documentation for <code>android.widget.TextView.onEditorAction(int)</code>.</a>
@@ -5814,11 +5774,8 @@ public class MainActivity : Activity
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Called by the framework in response to a request to end a batch
-            of edit operations through a call to link <see cref="M:Android.Widget.TextView.EndBatchEdit" />.</summary>
+        <summary>Called when <see cref="M:Android.Widget.TextView.EndBatchEdit" /> requests the end of a batch of edits.</summary>
         <remarks>
-          <para>Called by the framework in response to a request to end a batch
-            of edit operations through a call to link <see cref="M:Android.Widget.TextView.EndBatchEdit" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/TextView#onEndBatchEdit()" title="Reference documentation">Java documentation for <code>android.widget.TextView.onEndBatchEdit()</code>.</a>
@@ -5860,7 +5817,8 @@ public class MainActivity : Activity
         <summary>Callback method to be invoked when the view tree is about to be drawn. At this point, all views in the tree have been measured and given a frame. Clients can use this to adjust their scroll bounds or even to request a new layout before drawing occurs.</summary>
         <returns>Return true to proceed with the current drawing pass, or false to cancel.</returns>
         <remarks>
-          <para>See the Android reference documentation for this member.</para>
+          <para>See <see cref="M:Android.Views.ViewTreeObserver.IOnPreDrawListener.OnPreDraw" />
+            for the callback contract.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/TextView#onPreDraw()" title="Reference documentation">Java documentation for <code>android.widget.TextView.onPreDraw()</code>.</a>
@@ -5901,16 +5859,10 @@ public class MainActivity : Activity
       <Docs>
         <param name="action">The action name of the command.</param>
         <param name="data">Any additional data for the command.  This may be null.</param>
-        <summary>Called by the framework in response to a private command from the
-            current method, provided by it calling
-            <c>InputConnection#performPrivateCommand
-            InputConnection.performPrivateCommand()</c>.</summary>
+        <summary>Called when the current input method sends a private command through
+          <see cref="M:Android.Views.InputMethods.IInputConnection.PerformPrivateCommand(System.String,Android.OS.Bundle)" />.</summary>
         <returns>Return true if you handled the command, else false.</returns>
         <remarks>
-          <para>Called by the framework in response to a private command from the
-            current method, provided by it calling
-            <c>InputConnection#performPrivateCommand
-            InputConnection.performPrivateCommand()</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/TextView#onPrivateIMECommand(java.lang.String,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.widget.TextView.onPrivateIMECommand(java.lang.String, android.os.Bundle)</code>.</a>
