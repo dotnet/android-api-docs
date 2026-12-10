@@ -113,7 +113,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="errorCode">The failure code. Possible values include <see cref="F:Android.Net.Nsd.NsdFailure.AlreadyActive" />, <see cref="F:Android.Net.Nsd.NsdFailure.BadParameters" />, <see cref="F:Android.Net.Nsd.NsdFailure.PermissionDenied" />, <see cref="F:Android.Net.Nsd.NsdFailure.InternalError" />, and <see cref="F:Android.Net.Nsd.NsdFailure.MaxLimit" />.</param>
+        <param name="errorCode">The failure code: <see cref="F:Android.Net.Nsd.NsdFailure.AlreadyActive" />, <see cref="F:Android.Net.Nsd.NsdFailure.BadParameters" />, or <see cref="F:Android.Net.Nsd.NsdFailure.PermissionDenied" />.</param>
         <summary>Reports that registering the callback failed with an error.</summary>
         <remarks>
           <para>Reports that registering the callback failed with an error.
@@ -288,15 +288,11 @@
         <Parameter Name="serviceInfo" Type="Android.Net.Nsd.NsdServiceInfo" />
       </Parameters>
       <Docs>
-        <param name="serviceInfo">The updated resolved service information for the service being monitored.</param>
+        <param name="serviceInfo">The service information for the network on which the service was found or updated.</param>
         <summary>Reports updated service info.</summary>
         <remarks>
-          <para>Reports updated service info.
-            
-            Called on the executor passed to <c>NsdManager#registerServiceInfoCallback</c>. Any
-            service updates will be notified via this callback until
-            <see cref="M:Android.Net.Nsd.NsdManager.UnregisterServiceInfoCallback(Android.Net.Nsd.NsdManager.IServiceInfoCallback)" /> is called. This will only be called once
-            the service is found, so may never be called if the service is never present.</para>
+          <para>The executor passed to <c>RegisterServiceInfoCallback</c> invokes this method when the service is first found on a network and again when its information on that network changes. If the registration did not specify a network, the same service name can be reported on multiple networks.</para>
+          <para>If the service is never found, this method is not called. To stop updates, call <see cref="M:Android.Net.Nsd.NsdManager.UnregisterServiceInfoCallback(Android.Net.Nsd.NsdManager.IServiceInfoCallback)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/nsd/NsdManager.ServiceInfoCallback#onServiceUpdated(android.net.nsd.NsdServiceInfo)" title="Reference documentation">Java documentation for <code>android.net.nsd.NsdManager.ServiceInfoCallback.onServiceUpdated(android.net.nsd.NsdServiceInfo)</code>.</a>
