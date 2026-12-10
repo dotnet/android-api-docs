@@ -39,9 +39,9 @@
             technologies as an implementation detail of their public network.</para>
       <para>Each VCN virtualizes a carrier's network by building tunnels to a carrier's core network over
             carrier-managed physical links and supports a IP mobility layer to ensure seamless transitions
-            between the underlying networks. Each VCN is configured based on a Subscription Group (see <c>android.telephony.SubscriptionManager</c>) and aggregates all networks that are brought up based on
+            between the underlying networks. Each VCN is configured based on a subscription group (see <see cref="T:Android.Telephony.SubscriptionManager" />) and aggregates all networks that are brought up based on
             a profile or suggestion in the specified Subscription Group.</para>
-      <para>The VCN can be configured to expose one or more <c>android.net.Network</c>(s), each with
+      <para>The VCN can be configured to expose one or more <see cref="T:Android.Net.Network" /> objects, each with
             different capabilities, allowing for APN virtualization.</para>
       <para>If a tunnel fails to connect, or otherwise encounters a fatal error, the VCN will attempt to
             reestablish the connection. If the tunnel still has not reconnected after a system-determined
@@ -52,7 +52,7 @@
             Additionally, during Safe Mode, the VCN will continue to retry the connections, and will
             automatically exit Safe Mode if all active tunnels connect successfully.</para>
       <para>Apps targeting Android 15 or newer should check the existence of <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonySubscription" /> before querying the service. If the feature is
-            absent, <c>Context#getSystemService</c> may return null.</para>
+            absent, <c>GetSystemService</c> may return <see langword="null" />.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/net/vcn/VcnManager" title="Reference documentation">Java documentation for <code>android.net.vcn.VcnManager</code>.</a>
@@ -252,11 +252,14 @@
         <Parameter Name="callback" Type="Android.Net.Vcn.VcnManager+VcnStatusCallback" />
       </Parameters>
       <Docs>
-        <param name="subscriptionGroup">The subscription group to match for callbacks</param>
-        <param name="executor">The <c>Executor</c> to be used for invoking callbacks</param>
-        <param name="callback">The VcnStatusCallback to be registered</param>
-        <summary>Registers the given callback to receive status updates for the specified subscription.</summary>
+        <param name="subscriptionGroup">The non-null subscription group for the status updates.</param>
+        <param name="executor">The non-null <see cref="T:Java.Util.Concurrent.IExecutor" /> that invokes the callback.</param>
+        <param name="callback">The non-null <see cref="T:Android.Net.Vcn.VcnManager.VcnStatusCallback" /> to register.</param>
+        <summary>Registers a callback for VCN status updates for a subscription group.</summary>
         <remarks>
+          <para>You can register before setting a <see cref="T:Android.Net.Vcn.VcnConfig" />. A callback can be registered for only one subscription group at a time. You can reuse it after unregistering it.</para>
+          <para>After registration, a callback can receive updates when the subscription group has an active VCN. The registering package must have carrier privileges for the group at the time of each update.</para>
+          <para>Registration invokes <see cref="M:Android.Net.Vcn.VcnManager.VcnStatusCallback.OnStatusChanged(System.Int32)" /> with the group's current VCN status. If the registering package lacks privileges for that group, the initial status is <see cref="F:Android.Net.Vcn.VcnStatusCode.NotConfigured" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/vcn/VcnManager#registerVcnStatusCallback(android.os.ParcelUuid,%20java.util.concurrent.Executor,%20android.net.vcn.VcnStatusCallback)" title="Reference documentation">Java documentation for <code>android.net.vcn.VcnManager.registerVcnStatusCallback(android.os.ParcelUuid, java.util.concurrent.Executor, android.net.vcn.VcnStatusCallback)</code>.</a>
@@ -268,6 +271,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException"><paramref name="callback" /> is already registered with a <see cref="T:Android.Net.Vcn.VcnManager" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetVcnConfig">
@@ -415,9 +419,10 @@
         <Parameter Name="callback" Type="Android.Net.Vcn.VcnManager+VcnStatusCallback" />
       </Parameters>
       <Docs>
-        <param name="callback">The callback to be unregistered</param>
-        <summary>Unregisters the given callback.</summary>
+        <param name="callback">The non-null callback to unregister.</param>
+        <summary>Unregisters a VCN status callback.</summary>
         <remarks>
+          <para>After it is unregistered, the callback no longer receives status updates for the subscription group that it was registered for.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/vcn/VcnManager#unregisterVcnStatusCallback(android.net.vcn.VcnStatusCallback)" title="Reference documentation">Java documentation for <code>android.net.vcn.VcnManager.unregisterVcnStatusCallback(android.net.vcn.VcnStatusCallback)</code>.</a>
