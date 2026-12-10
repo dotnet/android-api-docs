@@ -28,15 +28,57 @@
   <Docs>
     <summary>Specifies how to composite a source image with a destination image.</summary>
     <remarks>
-      <para>The source is the object being drawn, and the destination is the existing content of the render target. Thomas Porter and Tom Duff described 12 alpha compositing operators in <i>Compositing Digital Images</i>, published in <i>Computer Graphics</i>, volume 18, number 3, July 1984. This type also provides blending modes that are not limited to the alpha channel.</para>
-      <para>To draw the diagrams in the Android reference, first draw the destination bitmap. Then set the compositing mode and draw the source bitmap. For example:</para>
+      <para>The name of the parent class is an homage to the work of Thomas Porter and Tom Duff, presented in their seminal 1984 paper titled
+        "Compositing Digital Images". In this paper, the authors describe 12 compositing operators that govern how to compute the color resulting
+        of the composition of a source (the graphics object to render) with a destination (the content of the render target).</para>
+      <para>"Compositing Digital Images" was published in <i>Computer Graphics</i> Volume 18, Number 3 dated July 1984.</para>
+      <para>Because the work of Porter and Duff focuses solely on the effects of the alpha channel of the source and destination,
+        the 12 operators described in the original paper are called alpha compositing modes here.</para>
+      <para>For convenience, this class also provides several blending modes, which similarly define the result of compositing a source
+        and a destination but without being constrained to the alpha channel. These blending modes are not defined by Porter and Duff but
+        have been included in this class for convenience purposes.</para>
+      <para><b>Diagrams</b></para>
+      <para>All the example diagrams presented below use the same source and destination images:</para>
+      <list type="bullet">
+        <item><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_SRC.png">Source image</a></format></description></item>
+        <item><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_DST.png">Destination image</a></format></description></item>
+      </list>
+      <para>The order of drawing operations used to generate each diagram is shown in the following code snippet:</para>
       <code lang="csharp">using var paint = new Paint();
 canvas.DrawBitmap(destinationImage, 0, 0, paint);
 
 using var xfermode = new PorterDuffXfermode(PorterDuff.Mode.SrcOver);
 paint.SetXfermode(xfermode);
 canvas.DrawBitmap(sourceImage, 0, 0, paint);</code>
-      <para>The documentation for each mode describes how to calculate the output alpha and color components from the source and destination.</para>
+      <para><b>Alpha compositing modes</b></para>
+      <list type="table">
+        <listheader><term>Mode</term><description>Diagram</description></listheader>
+        <item><term><see cref="P:Android.Graphics.PorterDuff.Mode.Src">Source</see></term><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_SRC.png">Source</a></format></description></item>
+        <item><term><see cref="P:Android.Graphics.PorterDuff.Mode.SrcOver">Source Over</see></term><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_SRC_OVER.png">Source Over</a></format></description></item>
+        <item><term><see cref="P:Android.Graphics.PorterDuff.Mode.SrcIn">Source In</see></term><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_SRC_IN.png">Source In</a></format></description></item>
+        <item><term><see cref="P:Android.Graphics.PorterDuff.Mode.SrcAtop">Source Atop</see></term><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_SRC_ATOP.png">Source Atop</a></format></description></item>
+        <item><term><see cref="P:Android.Graphics.PorterDuff.Mode.Dst">Destination</see></term><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_DST.png">Destination</a></format></description></item>
+        <item><term><see cref="P:Android.Graphics.PorterDuff.Mode.DstOver">Destination Over</see></term><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_DST_OVER.png">Destination Over</a></format></description></item>
+        <item><term><see cref="P:Android.Graphics.PorterDuff.Mode.DstIn">Destination In</see></term><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_DST_IN.png">Destination In</a></format></description></item>
+        <item><term><see cref="P:Android.Graphics.PorterDuff.Mode.DstAtop">Destination Atop</see></term><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_DST_ATOP.png">Destination Atop</a></format></description></item>
+        <item><term><see cref="P:Android.Graphics.PorterDuff.Mode.Clear" /></term><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_CLEAR.png">Clear</a></format></description></item>
+        <item><term><see cref="P:Android.Graphics.PorterDuff.Mode.SrcOut">Source Out</see></term><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_SRC_OUT.png">Source Out</a></format></description></item>
+        <item><term><see cref="P:Android.Graphics.PorterDuff.Mode.DstOut">Destination Out</see></term><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_DST_OUT.png">Destination Out</a></format></description></item>
+        <item><term><see cref="P:Android.Graphics.PorterDuff.Mode.Xor">Exclusive Or</see></term><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_XOR.png">Exclusive Or</a></format></description></item>
+      </list>
+      <para><b>Blending modes</b></para>
+      <list type="table">
+        <listheader><term>Mode</term><description>Diagram</description></listheader>
+        <item><term><see cref="P:Android.Graphics.PorterDuff.Mode.Darken" /></term><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_DARKEN.png">Darken</a></format></description></item>
+        <item><term><see cref="P:Android.Graphics.PorterDuff.Mode.Lighten" /></term><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_LIGHTEN.png">Lighten</a></format></description></item>
+        <item><term><see cref="P:Android.Graphics.PorterDuff.Mode.Multiply" /></term><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_MULTIPLY.png">Multiply</a></format></description></item>
+        <item><term><see cref="P:Android.Graphics.PorterDuff.Mode.Screen" /></term><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_SCREEN.png">Screen</a></format></description></item>
+        <item><term><see cref="P:Android.Graphics.PorterDuff.Mode.Overlay" /></term><description><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/composite_OVERLAY.png">Overlay</a></format></description></item>
+      </list>
+      <para><b>Compositing equations</b></para>
+      <para>The documentation of each individual alpha compositing or blending mode below provides the exact equation used to compute alpha
+        and color value of the result of the composition of a source and destination.</para>
+      <para>The result (or output) alpha value is noted \(\alpha_{out}\). The result (or output) color value is noted \(C_{out}\).</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/PorterDuff.Mode" title="Reference documentation">Java documentation for <code>android.graphics.PorterDuff.Mode</code>.</a>

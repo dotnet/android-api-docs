@@ -30,10 +30,22 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>Provides matrices for von Kries chromatic adaptation.</summary>
+    <summary>List of adaptation matrices that can be used for chromatic adaptation using the von Kries transform.</summary>
     <remarks>
-      <para>An adaptation matrix <c>A</c> maps CIE XYZ values to the LMS (long, medium, short) color space. Transform the source and destination white points into LMS and divide each destination component by its corresponding source component. The three ratios form the diagonal of the scaling matrix <c>D</c>.</para>
-      <para>The complete transform <c>A^-1 * D * A</c> maps XYZ into LMS, scales it, then maps the result back to XYZ. For example, apply that transform to the sRGB XYZ transform to adapt it from D65 to D50. See <see cref="M:Android.Graphics.ColorSpace.Adapt(Android.Graphics.ColorSpace,System.Single[],Android.Graphics.ColorSpace.Adaptation)" />.</para>
+      <para>List of adaptation matrices that can be used for chromatic adaptation using the von Kries transform.
+        These matrices are used to convert values in the CIE XYZ space to values in the LMS space (Long Medium Short).</para>
+      <para>Given an adaptation matrix \(A\), the conversion from XYZ to LMS is straightforward:</para>
+      <para>$$\begin{bmatrix}L\\M\\S\end{bmatrix} = A\begin{bmatrix}X\\Y\\Z\end{bmatrix}$$</para>
+      <para>The complete von Kries transform \(T\) uses a diagonal matrix noted \(D\) to perform the adaptation in LMS space.
+        In addition to \(A\) and \(D\), the source white point \(W1\) and the destination white point \(W2\) must be specified:</para>
+      <para>$$\begin{aligned}
+        \begin{bmatrix}L_1\\M_1\\S_1\end{bmatrix} &amp;= A\begin{bmatrix}W1_X\\W1_Y\\W1_Z\end{bmatrix}\\
+        \begin{bmatrix}L_2\\M_2\\S_2\end{bmatrix} &amp;= A\begin{bmatrix}W2_X\\W2_Y\\W2_Z\end{bmatrix}\\
+        D &amp;= \begin{bmatrix}\frac{L_2}{L_1} &amp; 0 &amp; 0\\0 &amp; \frac{M_2}{M_1} &amp; 0\\0 &amp; 0 &amp; \frac{S_2}{S_1}\end{bmatrix}\\
+        T &amp;= A^{-1}\cdot D\cdot A
+        \end{aligned}$$</para>
+      <para>As an example, the resulting matrix \(T\) can then be used to perform the chromatic adaptation of sRGB XYZ transform from D65 to D50:</para>
+      <para>$$sRGB_{D50} = T\cdot sRGB_{D65}$$</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/ColorSpace.Adaptation" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.Adaptation</code>.</a>

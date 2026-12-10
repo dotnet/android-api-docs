@@ -26,14 +26,66 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>Represents an additive color space with red, green, and blue components.</summary>
+    <summary>An RGB color space is an additive color space using the <see cref="P:Android.Graphics.ColorSpace.Model.Rgb">RGB</see> color model (a color is therefore represented by a tuple of 3 numbers).</summary>
     <remarks>
-      <para>The three primary chromaticities define the gamut, and the white point specifies the stimulus to which the color values are normalized. The color space also specifies an opto-electronic transfer function (OETF), an electro-optical transfer function (EOTF), and a valid range of RGB values. sRGB is the most common RGB color space.</para>
-      <para>In CIE xyY, the x and y components represent chromaticity, and Y represents luminance. For the primaries and white point, Y is assumed to be 1. CIE XYZ values can also specify the primaries and white point, and are converted to xyY.</para>
-      <para>The OETF encodes linear tristimulus values as a nonlinear electronic signal. The EOTF decodes the signal to linear values at the display. They operate on each color component. Typical power-function exponents are 0.38 to 0.55 for the OETF and 1.8 to 2.6 for the EOTF. Transfer functions reduce the precision needed for encoding; for example, sRGB can encode in 8 bits the values that need 11 to 12 bits in linear form.</para>
-      <para>Decode nonlinear RGB with <see cref="M:Android.Graphics.ColorSpace.Rgb.ToLinear(System.Single[])" /> before applying linear operations such as interpolation or blur, then encode the result with <see cref="M:Android.Graphics.ColorSpace.Rgb.FromLinear(System.Single[])" />. If the transfer function can be expressed as an ICC parametric curve, use <see cref="M:Android.Graphics.ColorSpace.Rgb.GetTransferParameters" /> to obtain its parameters. Linear spaces such as ACES and scRGB use identity transfer functions.</para>
-      <para>Most RGB spaces accept values from 0 to 1. Some support a wider range, such as -0.5 to 7.5 for scRGB and -65504 to 65504 for ACES.</para>
-      <para>To convert between RGB spaces, decode the source components, transform them from RGB to CIE XYZ and then from CIE XYZ to destination RGB, and encode the destination components. When the white points differ, use <see cref="M:Android.Graphics.ColorSpace.Adapt(Android.Graphics.ColorSpace,System.Single[])" /> to adapt to a common white point, or use <see cref="M:Android.Graphics.ColorSpace.Connect(Android.Graphics.ColorSpace,Android.Graphics.ColorSpace)" /> to adapt automatically. The connector also handles non-RGB spaces.</para>
+      <para>An RGB color space is an additive color space using the <see cref="P:Android.Graphics.ColorSpace.Model.Rgb">RGB</see> color model (a color is therefore represented by a tuple of 3 numbers).</para>
+      <para>A specific RGB color space is defined by the following properties:</para>
+      <list type="bullet">
+        <item><description>Three chromaticities of the red, green and blue primaries, which define the gamut of the color space.</description></item>
+        <item><description>A white point chromaticity that defines the stimulus to which color space values are normalized (also just called "white").</description></item>
+        <item><description>An opto-electronic transfer function, also called opto-electronic conversion function or often, and approximately, gamma function.</description></item>
+        <item><description>An electro-optical transfer function, also called electo-optical conversion function or often, and approximately, gamma function.</description></item>
+        <item><description>A range of valid RGB values (most commonly \([0..1]\)).</description></item>
+      </list>
+      <para>The most commonly used RGB color space is <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see>.</para>
+      <para><b>Primaries and white point chromaticities</b></para>
+      <para>In this implementation, the chromaticity of the primaries and the white point of an RGB color space is defined in the CIE xyY color space.
+        This color space separates the chromaticity of a color, the x and y components, and its luminance, the Y component.
+        Since the primaries and the white point have full brightness, the Y component is assumed to be 1 and only the x and y components are needed to encode them.</para>
+      <para>For convenience, this implementation also allows to define the primaries and white point in the CIE XYZ space.
+        The tristimulus XYZ values are internally converted to xyY.</para>
+      <para><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/colorspace_srgb.png">sRGB primaries and white point</a></format></para>
+      <para><b>Transfer functions</b></para>
+      <para>A transfer function is a color component conversion function, defined as a single variable, monotonic mathematical function.
+        It is applied to each individual component of a color. They are used to perform the mapping between linear tristimulus values and non-linear electronic signal value.</para>
+      <para>The <i>opto-electronic transfer function</i> (OETF or OECF) encodes tristimulus values in a scene to a non-linear electronic signal value.
+        An OETF is often expressed as a power function with an exponent between 0.38 and 0.55 (the reciprocal of 1.8 to 2.6).</para>
+      <para>The <i>electro-optical transfer function</i> (EOTF or EOCF) decodes a non-linear electronic signal value to a tristimulus value at the display.
+        An EOTF is often expressed as a power function with an exponent between 1.8 and 2.6.</para>
+      <para>Transfer functions are used as a compression scheme. For instance, linear sRGB values would normally require 11 to 12 bits of precision to store all values that can be perceived by the human eye.
+        When encoding sRGB values using the appropriate OETF (see <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> for an exact mathematical description of that OETF),
+        the values can be compressed to only 8 bits precision.</para>
+      <para>When manipulating RGB values, particularly sRGB values, it is safe to assume that these values have been encoded with the appropriate OETF (unless noted otherwise).
+        Encoded values are often said to be in "gamma space". They are therefore defined in a non-linear space.
+        This in turns means that any linear operation applied to these values is going to yield mathematically incorrect results
+        (any linear interpolation such as gradient generation for instance, most image processing functions such as blurs, etc.).</para>
+      <para>To properly process encoded RGB values you must first apply the EOTF to decode the value into linear space.
+        After processing, the RGB value must be encoded back to non-linear ("gamma") space.
+        Here is a formal description of the process, where \(f\) is the processing function to apply:</para>
+      <para>$$RGB_{out} = OETF(f(EOTF(RGB_{in})))$$</para>
+      <para>If the transfer functions of the color space can be expressed as an ICC parametric curve as defined in ICC.1:2004-10,
+        the numeric parameters can be retrieved by calling <see cref="M:Android.Graphics.ColorSpace.Rgb.GetTransferParameters" />.
+        This can be useful to match color spaces for instance.</para>
+      <para>Some RGB color spaces, such as <see cref="P:Android.Graphics.ColorSpace.Named.Aces" /> and
+        <see cref="P:Android.Graphics.ColorSpace.Named.LinearExtendedSrgb">scRGB</see>,
+        are said to be linear because their transfer functions are the identity function: \(f(x) = x\).
+        If the source and/or destination are known to be linear, it is not necessary to invoke the transfer functions.</para>
+      <para><b>Range</b></para>
+      <para>Most RGB color spaces allow RGB values in the range \([0..1]\). There are however a few RGB color spaces that allow much larger ranges.
+        For instance, <see cref="P:Android.Graphics.ColorSpace.Named.ExtendedSrgb">scRGB</see> is used to manipulate the range \([-0.5..7.5]\)
+        while <see cref="P:Android.Graphics.ColorSpace.Named.Aces">ACES</see> can be used throughout the range \([-65504, 65504]\).</para>
+      <para><format type="text/html"><a href="https://developer.android.com/reference/android/images/graphics/colorspace_scrgb.png">Extended sRGB and its large range</a></format></para>
+      <para><b>Converting between RGB color spaces</b></para>
+      <para>Conversion between two color spaces is achieved by using an intermediate color space called the profile connection space (PCS).
+        The PCS used by this implementation is CIE XYZ. The conversion operation is defined as such:</para>
+      <para>$$RGB_{out} = OETF(T_{dst}^{-1} \cdot T_{src} \cdot EOTF(RGB_{in}))$$</para>
+      <para>Where \(T_{src}\) is the <see cref="M:Android.Graphics.ColorSpace.Rgb.GetTransform">RGB to XYZ transform</see> of the source color space and
+        \(T_{dst}^{-1}\) the <see cref="M:Android.Graphics.ColorSpace.Rgb.GetInverseTransform">XYZ to RGB transform</see> of the destination color space.</para>
+      <para>Many RGB color spaces commonly used with electronic devices use the standard illuminant <see cref="P:Android.Graphics.ColorSpace.IlluminantD65">D65</see>.
+        Care must be take however when converting between two RGB color spaces if their white points do not match.
+        This can be achieved by either calling <see cref="M:Android.Graphics.ColorSpace.Adapt(Android.Graphics.ColorSpace,System.Single[])" /> to adapt one or both color spaces to a single common white point.
+        This can be achieved automatically by calling <see cref="M:Android.Graphics.ColorSpace.Connect(Android.Graphics.ColorSpace,Android.Graphics.ColorSpace)" />, which also handles non-RGB color spaces.</para>
+      <para>To learn more about the white point adaptation process, refer to the documentation of <see cref="T:Android.Graphics.ColorSpace.Adaptation" />.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/ColorSpace.Rgb" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.Rgb</code>.</a>

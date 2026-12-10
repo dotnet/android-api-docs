@@ -26,15 +26,24 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>Transforms colors from a source color space to a destination color space.</summary>
+    <summary>A connector transforms colors from a source color space to a destination color space.</summary>
     <remarks>
-      <para>Create a connector with <see cref="M:Android.Graphics.ColorSpace.Connect(Android.Graphics.ColorSpace,Android.Graphics.ColorSpace)" />. If the two spaces use the same profile connection space, the connector applies the source-to-XYZ transform followed by the inverse of the destination-to-XYZ transform.</para>
-      <para>Color spaces use CIE XYZ as their profile connection space, but their white points can differ. In that case the connector uses von Kries <see cref="T:Android.Graphics.ColorSpace.Adaptation">chromatic adaptation</see> with the CIE standard illuminant D50 as the target white point.</para>
-      <para>For example, convert red from sRGB to DCI-P3:</para>
+      <para>A connector transforms colors from a source color space to a destination color space.</para>
+      <para>A source color space is connected to a destination color space using the color transform \(C\)
+        computed from their respective transforms noted \(T_{src}\) and \(T_{dst}\) in the following equation:</para>
+      <para>$$C = T^{-1}_{dst}\cdot T_{src}$$</para>
+      <para>The transform \(C\) shown above is only valid when the source and destination color spaces have the same profile connection space (PCS).
+        We know that instances of <see cref="T:Android.Graphics.ColorSpace" /> always use CIE XYZ as their PCS but their white points might differ.
+        When they do, we must perform a chromatic adaptation of the color spaces' transforms. To do so, we use the von Kries method described
+        in the documentation of <see cref="T:Android.Graphics.ColorSpace.Adaptation" />, using the CIE standard illuminant
+        <see cref="P:Android.Graphics.ColorSpace.IlluminantD50">D50</see> as the target white point.</para>
+      <para>Example of conversion from <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> to
+        <see cref="P:Android.Graphics.ColorSpace.Named.DciP3">DCI-P3</see>:</para>
       <code lang="csharp">ColorSpace.Connector connector = ColorSpace.Connect(
     ColorSpace.Get(ColorSpace.Named.Srgb!),
     ColorSpace.Get(ColorSpace.Named.DciP3!));
-float[] p3 = connector.Transform(1.0f, 0.0f, 0.0f);</code>
+float[] p3 = connector.Transform(1.0f, 0.0f, 0.0f);
+// p3 contains { 0.9473, 0.2740, 0.2076 }</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/ColorSpace.Connector" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.Connector</code>.</a>

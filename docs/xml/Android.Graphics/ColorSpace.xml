@@ -30,25 +30,57 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>Defines how colors are organized and represented in a specific color space.</summary>
+    <summary>A <c>ColorSpace</c> is used to identify a specific organization of colors.</summary>
     <remarks>
-      <para>The color model defines how to represent a color. For example, RGB represents each color as three values. The valid range of each component depends on the color space and is often 0 to 1. Use <see cref="M:Android.Graphics.ColorSpace.GetMinValue(System.Int32)" /> and <see cref="M:Android.Graphics.ColorSpace.GetMaxValue(System.Int32)" /> to find the limits. Color-space operations such as conversion clamp inputs and outputs to the valid ranges.</para>
-      <para>Use <see cref="M:Android.Graphics.ColorSpace.Get(Android.Graphics.ColorSpace.Named)" /> to obtain a predefined color space. The method returns the same instance for a given name. An RGB color space can be cast to <see cref="T:Android.Graphics.ColorSpace.Rgb" /> to access its primaries, transfer functions, and methods for converting to or from linear RGB.</para>
+      <para>A <c>ColorSpace</c> is used to identify a specific organization of colors. Each color space is characterized by a
+        <see cref="T:Android.Graphics.ColorSpace.Model">color model</see> that defines how a color value is represented
+        (for instance the <see cref="P:Android.Graphics.ColorSpace.Model.Rgb">RGB</see> color model defines a color value as a triplet of numbers).</para>
+      <para>Each component of a color must fall within a valid range, specific to each color space, defined by
+        <see cref="M:Android.Graphics.ColorSpace.GetMinValue(System.Int32)" /> and <see cref="M:Android.Graphics.ColorSpace.GetMaxValue(System.Int32)" />.
+        This range is commonly \([0..1]\). While it is recommended to use values in the valid range, a color space always clamps input and output values
+        when performing operations such as converting to a different color space.</para>
+      <para><b>Using color spaces</b></para>
+      <para>This implementation provides a pre-defined set of common color spaces described in <see cref="T:Android.Graphics.ColorSpace.Named" />.
+        To obtain an instance of one of the pre-defined color spaces, simply invoke <see cref="M:Android.Graphics.ColorSpace.Get(Android.Graphics.ColorSpace.Named)" />:</para>
       <code lang="csharp">ColorSpace sRgb = ColorSpace.Get(ColorSpace.Named.Srgb!);</code>
-      <para><b>Color space conversion</b></para>
-      <para>Color spaces use CIE XYZ as their profile connection space. <see cref="M:Android.Graphics.ColorSpace.ToXyz(System.Single[])" /> converts to it, and <see cref="M:Android.Graphics.ColorSpace.FromXyz(System.Single[])" /> converts from it. Non-RGB spaces use D50 as the white point. RGB spaces use their native white point, such as D65 for sRGB, so they can require chromatic adaptation.</para>
-      <para>Prefer a <see cref="T:Android.Graphics.ColorSpace.Connector" /> for conversions between spaces. To adapt a color space to a specific white point manually, use <see cref="M:Android.Graphics.ColorSpace.Adapt(Android.Graphics.ColorSpace,System.Single[])" />. The class provides common CIE illuminants, including <see cref="P:Android.Graphics.ColorSpace.IlluminantD65" /> and <see cref="P:Android.Graphics.ColorSpace.IlluminantD50" />.</para>
-      <para>Convert a DCI-P3 color to Rec. 2020 or to sRGB. When no destination is specified, the connector converts to sRGB.</para>
-      <code lang="csharp">ColorSpace p3 = ColorSpace.Get(ColorSpace.Named.DciP3!);
+      <para>The <see cref="M:Android.Graphics.ColorSpace.Get(Android.Graphics.ColorSpace.Named)" /> method always returns the same instance for a given name.
+        Color spaces with an <see cref="P:Android.Graphics.ColorSpace.Model.Rgb">RGB</see> color model can be safely cast to <see cref="T:Android.Graphics.ColorSpace.Rgb" />.
+        Doing so gives you access to more APIs to query various properties of RGB color models: color gamut primaries, transfer functions,
+        conversions to and from linear space, etc. Please refer to <see cref="T:Android.Graphics.ColorSpace.Rgb" /> for more information.</para>
+      <para>The documentation of <see cref="T:Android.Graphics.ColorSpace.Named" /> provides a detailed description of the various characteristics of each available color space.</para>
+      <para><b>Color space conversions</b></para>
+      <para>To allow conversion between color spaces, this implementation uses the CIE XYZ profile connection space (PCS). Color values can be converted
+        to and from this PCS using <see cref="M:Android.Graphics.ColorSpace.ToXyz(System.Single[])" /> and <see cref="M:Android.Graphics.ColorSpace.FromXyz(System.Single[])" />.</para>
+      <para>For color space with a non-RGB color model, the white point of the PCS <i>must be</i> the CIE standard illuminant D50.
+        RGB color spaces use their native white point (D65 for <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> for instance)
+        and must undergo <see cref="T:Android.Graphics.ColorSpace.Adaptation">chromatic adaptation</see> as necessary.</para>
+      <para>Since the white point of the PCS is not defined for RGB color space, it is highly recommended to use the variants of the
+        <see cref="M:Android.Graphics.ColorSpace.Connect(Android.Graphics.ColorSpace,Android.Graphics.ColorSpace)" /> method to perform conversions between color spaces.
+        A color space can be manually adapted to a specific white point using <see cref="M:Android.Graphics.ColorSpace.Adapt(Android.Graphics.ColorSpace,System.Single[])" />.
+        Please refer to the documentation of <see cref="T:Android.Graphics.ColorSpace.Rgb">RGB color spaces</see> for more information.
+        Several common CIE standard illuminants are provided in this class as reference (see
+        <see cref="P:Android.Graphics.ColorSpace.IlluminantD65" /> or <see cref="P:Android.Graphics.ColorSpace.IlluminantD50" /> for instance).</para>
+      <para>Here is an example of how to convert from a color space to another:</para>
+      <code lang="csharp">// Convert from DCI-P3 to Rec.2020
+ColorSpace p3 = ColorSpace.Get(ColorSpace.Named.DciP3!);
 float p3r = 1.0f, p3g = 0.0f, p3b = 0.0f;
-float[] bt2020 = ColorSpace.Connect(p3, ColorSpace.Get(ColorSpace.Named.Bt2020!))
-    .Transform(p3r, p3g, p3b);
-float[] sRgbValues = ColorSpace.Connect(p3).Transform(p3r, p3g, p3b);</code>
-      <para>A connector can also convert between different color models, such as CIE L*a*b* and Rec. 709 RGB.</para>
-      <code lang="csharp">ColorSpace.Connector labToRgb = ColorSpace.Connect(
+ColorSpace.Connector connector = ColorSpace.Connect(p3, ColorSpace.Get(ColorSpace.Named.Bt2020!));
+float[] bt2020 = connector.Transform(p3r, p3g, p3b);</code>
+      <para>You can easily convert to <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> by omitting the second parameter:</para>
+      <code lang="csharp">// Convert from DCI-P3 to sRGB
+float p3r = 1.0f, p3g = 0.0f, p3b = 0.0f;
+ColorSpace.Connector connector = ColorSpace.Connect(ColorSpace.Get(ColorSpace.Named.DciP3!));
+float[] sRgb = connector.Transform(p3r, p3g, p3b);</code>
+      <para>Conversions also work between color spaces with different color models:</para>
+      <code lang="csharp">// Convert from CIE L*a*b* (color model Lab) to Rec.709 (color model RGB)
+ColorSpace.Connector labToRgb = ColorSpace.Connect(
     ColorSpace.Get(ColorSpace.Named.CieLab!),
     ColorSpace.Get(ColorSpace.Named.Bt709!));</code>
-      <para>Color spaces and connectors are immutable and stateless. They can be used from multiple threads. Public static methods such as <see cref="M:Android.Graphics.ColorSpace.Get(Android.Graphics.ColorSpace.Named)" /> and <see cref="M:Android.Graphics.ColorSpace.Connect(Android.Graphics.ColorSpace,Android.Graphics.ColorSpace)" /> are also thread-safe.</para>
+      <para><b>Color spaces and multi-threading</b></para>
+      <para>Color spaces and other related classes (<see cref="T:Android.Graphics.ColorSpace.Connector" /> for instance) are immutable and stateless.
+        They can be safely used from multiple concurrent threads.</para>
+      <para>Public static methods provided by this class, such as <see cref="M:Android.Graphics.ColorSpace.Get(Android.Graphics.ColorSpace.Named)" /> and
+        <see cref="M:Android.Graphics.ColorSpace.Connect(Android.Graphics.ColorSpace,Android.Graphics.ColorSpace)" />, are also guaranteed to be thread-safe.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/ColorSpace" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace</code>.</a>
