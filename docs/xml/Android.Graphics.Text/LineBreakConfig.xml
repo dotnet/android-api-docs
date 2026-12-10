@@ -1105,24 +1105,19 @@
       </Parameters>
       <Docs>
         <param name="config">an overriding config.</param>
-        <summary>Generates a new <c>LineBreakConfig</c> instance merged with given <c>config</c>.</summary>
+        <summary>Creates a new line break configuration by applying <paramref name="config" /> to this instance.</summary>
         <returns>newly created instance that is current style merged with passed config.</returns>
         <remarks>
-          <para>Generates a new <c>LineBreakConfig</c> instance merged with given <c>config</c>.
-            
-            If values of passing <c>config</c> are unspecified, the original values are kept. For
-            example, the following code shows how line break config is merged.</para>
-          <code lang="text/java">val override = LineBreakConfig.Builder()
-                     .setLineBreakWordStyle(LineBreakConfig.LINE_BREAK_WORD_STYLE_PHRASE)
-                     .build();  // UNSPECIFIED if no setLineBreakStyle is called.
-                val config = LineBreakConfig.Builder()
-                     .setLineBreakStyle(LineBreakConfig.LINE_BREAK_STYLE_STRICT)
-                     .build();
-            
-                val newConfig = config.merge(override)
-                // newConfig has LINE_BREAK_STYLE_STRICT of line break style and
-                LINE_BREAK_WORD_STYLE_PHRASE of line break word style.
-            </code>
+          <para>Unspecified values in <paramref name="config" /> leave the original values unchanged.
+            In this example, the result has line break style <see cref="F:Android.Graphics.Text.LineBreakStyle.Strict" />
+            and word style <see cref="F:Android.Graphics.Text.LineBreakWordStyle.Phrase" />.</para>
+          <code lang="csharp">using var overrideBuilder = new LineBreakConfig.Builder();
+using var overrides = overrideBuilder.SetLineBreakWordStyle((int)LineBreakWordStyle.Phrase).Build();
+
+using var originalBuilder = new LineBreakConfig.Builder();
+using var original = originalBuilder.SetLineBreakStyle((int)LineBreakStyle.Strict).Build();
+
+using var merged = original.Merge(overrides);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/text/LineBreakConfig#merge(android.graphics.text.LineBreakConfig)" title="Reference documentation">Java documentation for <code>android.graphics.text.LineBreakConfig.merge(android.graphics.text.LineBreakConfig)</code>.</a>
