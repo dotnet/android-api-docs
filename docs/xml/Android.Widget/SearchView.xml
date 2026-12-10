@@ -42,18 +42,9 @@
     <summary>A widget that provides a user interface for the user to enter a search query and submit a request
             to a search provider.</summary>
     <remarks>
-      <para>A widget that provides a user interface for the user to enter a search query and submit a request
-            to a search provider. Shows a list of query suggestions or results, if available, and allows the
-            user to pick a suggestion or result to launch into.</para>
-      <para>When the SearchView is used in an ActionBar as an action view for a collapsible menu item, it
-            needs to be set to iconified by default using <c>#setIconifiedByDefault(boolean)
-            setIconifiedByDefault(true)</c>. This is the default, so nothing needs to be done.</para>
-      <para>If you want the search field to always be visible, then call setIconifiedByDefault(false).</para>
-      <para>&lt;div class="special reference"&gt;
-            &lt;h3&gt;Developer Guides&lt;/h3&gt;</para>
-      <para>For information about using <c>SearchView</c>, read the
-            <see href="https://developer.android.com/guide/topics/search/index.html">Search</see> developer guide.</para>
-      <para>&lt;/div&gt;</para>
+      <para>If suggestions or results are available, the search view displays them so the user can choose one to open.</para>
+      <para>Use the default iconified state when this view is the action view for a collapsible menu item in an <see cref="T:Android.App.ActionBar" />. If you have changed the default, call <see cref="M:Android.Widget.SearchView.SetIconifiedByDefault(System.Boolean)" /> with <see langword="true" /> to restore it. To keep the search field visible, pass <see langword="false" /> instead.</para>
+      <para>For more information, see the <see href="https://developer.android.com/guide/topics/search/index.html">search developer guide</see>.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/SearchView" title="Reference documentation">Java documentation for <code>android.widget.SearchView</code>.</a>
@@ -586,9 +577,9 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Performs the on action view collapsed operation.</summary>
+        <summary>Called when the search view collapses as an action view.</summary>
         <remarks>
-          <para>See the Android reference documentation for this member.</para>
+          <para>See <see cref="M:Android.Views.IMenuItem.CollapseActionView" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SearchView#onActionViewCollapsed()" title="Reference documentation">Java documentation for <code>android.widget.SearchView.onActionViewCollapsed()</code>.</a>
@@ -627,9 +618,9 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Performs the on action view expanded operation.</summary>
+        <summary>Called when the search view expands as an action view.</summary>
         <remarks>
-          <para>See the Android reference documentation for this member.</para>
+          <para>See <see cref="M:Android.Views.IMenuItem.ExpandActionView" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SearchView#onActionViewExpanded()" title="Reference documentation">Java documentation for <code>android.widget.SearchView.onActionViewExpanded()</code>.</a>
@@ -1123,7 +1114,7 @@
         <Parameter Name="maxpixels" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="maxpixels">int</param>
+        <param name="maxpixels">The maximum width in pixels.</param>
         <summary>Makes the view at most this many pixels wide</summary>
         <remarks>
           <para>Makes the view at most this many pixels wide</para>
@@ -1301,10 +1292,10 @@
         <Parameter Name="listener" Type="Android.Views.View+IOnClickListener" />
       </Parameters>
       <Docs>
-        <param name="listener">the listener to inform when the search button is clicked or
-            the text field is programmatically de-iconified.</param>
+        <param name="listener">The listener to notify when the user clicks the search button or code expands the text field.</param>
         <summary>Sets a listener to inform when the search button is pressed.</summary>
         <remarks>
+          <para>This listener is relevant only when the text field is not visible by default. Setting <see cref="P:Android.Widget.SearchView.Iconified" /> to <see langword="false" /> can also notify the listener.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SearchView#setOnSearchClickListener(android.view.OnClickListener)" title="Reference documentation">Java documentation for <code>android.widget.SearchView.setOnSearchClickListener(android.view.OnClickListener)</code>.</a>
@@ -1436,13 +1427,11 @@
         <Parameter Name="submit" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="query">the query string. This replaces any query text already present in the
-            text field.</param>
-        <param name="submit">whether to submit the query right now or only update the contents of
-            text field.</param>
-        <summary>Sets a query string in the text field and optionally submits the query as well.</summary>
+        <param name="query">The managed string that replaces any text already in the query field.</param>
+        <param name="submit"><see langword="true" /> to submit the query immediately; <see langword="false" /> to update the field without submitting.</param>
+        <summary>Sets the query text from a managed string and optionally submits it.</summary>
         <remarks>
-          <para>Sets a query string in the text field and optionally submits the query as well.</para>
+          <para>This overload converts the string to a Java character sequence and calls <see cref="M:Android.Widget.SearchView.SetQuery(Java.Lang.ICharSequence,System.Boolean)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SearchView#setQuery(java.lang.CharSequence,%20boolean)" title="Reference documentation">Java documentation for <code>android.widget.SearchView.setQuery(java.lang.CharSequence, boolean)</code>.</a>
@@ -1483,13 +1472,10 @@
         <Parameter Name="hint" Type="Java.Lang.ICharSequence" />
       </Parameters>
       <Docs>
-        <param name="hint">the hint text to display or <c>null</c> to clear</param>
+        <param name="hint">The hint text to display, or <see langword="null" /> to clear the override.</param>
         <summary>Sets the hint text to display in the query text field.</summary>
         <remarks>
-          <para>Sets the hint text to display in the query text field. This overrides
-            any hint specified in the <c>SearchableInfo</c>.</para>
-          <para>This value may be specified as an empty string to prevent any query hint
-            from being displayed.</para>
+          <para>This overrides any hint in the <see cref="T:Android.App.SearchableInfo" />. To prevent the view from displaying any hint, pass an empty character sequence.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SearchView#setQueryHint(java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.widget.SearchView.setQueryHint(java.lang.CharSequence)</code>.</a>
@@ -1527,13 +1513,10 @@
         <Parameter Name="hint" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="hint">the hint text to display or <c>null</c> to clear</param>
-        <summary>Sets the hint text to display in the query text field.</summary>
+        <param name="hint">The managed hint string, or <see langword="null" /> to clear the override.</param>
+        <summary>Sets the hint in the query field from a managed string.</summary>
         <remarks>
-          <para>Sets the hint text to display in the query text field. This overrides
-            any hint specified in the <c>SearchableInfo</c>.</para>
-          <para>This value may be specified as an empty string to prevent any query hint
-            from being displayed.</para>
+          <para>This overload converts the string to a Java character sequence and calls <see cref="M:Android.Widget.SearchView.SetQueryHint(Java.Lang.ICharSequence)" />. It overrides any hint in the <see cref="T:Android.App.SearchableInfo" />. To prevent the view from displaying any hint, pass an empty string.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SearchView#setQueryHint(java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.widget.SearchView.setQueryHint(java.lang.CharSequence)</code>.</a>
@@ -1574,13 +1557,10 @@
         <Parameter Name="searchable" Type="Android.App.SearchableInfo" />
       </Parameters>
       <Docs>
-        <param name="searchable">a SearchableInfo can be retrieved from the SearchManager, for a specific
-            activity or a global search provider.</param>
-        <summary>Sets the SearchableInfo for this SearchView.</summary>
+        <param name="searchable">The searchable configuration from <see cref="T:Android.App.SearchManager" /> for a specific activity or a global search provider.</param>
+        <summary>Sets the view's <see cref="T:Android.App.SearchableInfo" /> configuration.</summary>
         <remarks>
-          <para>Sets the SearchableInfo for this SearchView. Properties in the SearchableInfo are used
-            to display labels, hints, suggestions, create intents for launching search results screens
-            and controlling other affordances such as a voice button.</para>
+          <para>The configuration controls labels, hints, and suggestions. It also supplies information for intents that open search results, and for controls such as the voice search button.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SearchView#setSearchableInfo(android.app.SearchableInfo)" title="Reference documentation">Java documentation for <code>android.widget.SearchView.setSearchableInfo(android.app.SearchableInfo)</code>.</a>
