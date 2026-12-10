@@ -33,7 +33,7 @@
             <c>Looper</c>.  Messages are not added directly to a MessageQueue,
             but rather through <c>Handler</c> objects associated with the Looper.</para>
       <para>You can retrieve the MessageQueue for the current thread with
-            <c>Looper#myQueue() Looper.myQueue()</c>.</para>
+            <see cref="M:Android.OS.Looper.MyQueue" />.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/os/MessageQueue" title="Reference documentation">Java documentation for <code>android.os.MessageQueue</code>.</a>
@@ -96,6 +96,11 @@
         <param name="handler">The idle handler to add to this message queue.</param>
         <summary>Add a new <c>IdleHandler</c> to this message queue.</summary>
         <remarks>
+          <para>This may be removed automatically for you by returning <see langword="false" />
+            from <see cref="M:Android.OS.MessageQueue.IIdleHandler.QueueIdle" /> when it is invoked,
+            or explicitly removing it with
+            <see cref="M:Android.OS.MessageQueue.RemoveIdleHandler(Android.OS.MessageQueue.IIdleHandler)" />.</para>
+          <para>This method is safe to call from any thread.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/MessageQueue#addIdleHandler(android.os.MessageQueue.IdleHandler)" title="Reference documentation">Java documentation for <code>android.os.MessageQueue.addIdleHandler(android.os.IdleHandler)</code>.</a>
@@ -156,6 +161,11 @@
         <summary>Adds a file descriptor listener to receive notification when file descriptor
             related events occur.</summary>
         <remarks>
+          <para>If the file descriptor has already been registered, the specified events
+            and listener will replace any that were previously associated with it.
+            It is not possible to set more than one listener per file descriptor.</para>
+          <para>It is important to always unregister the listener when the file descriptor
+            is no longer of use.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/MessageQueue#addOnFileDescriptorEventListener(java.io.FileDescriptor,%20int,%20android.os.MessageQueue.OnFileDescriptorEventListener)" title="Reference documentation">Java documentation for <code>android.os.MessageQueue.addOnFileDescriptorEventListener(java.io.FileDescriptor, int, android.os.OnFileDescriptorEventListener)</code>.</a>
@@ -270,6 +280,8 @@
         <summary>Remove an <c>IdleHandler</c> from the queue that was previously added
             with <see cref="M:Android.OS.MessageQueue.AddIdleHandler(Android.OS.MessageQueue.IIdleHandler)" />.</summary>
         <remarks>
+          <para>If the given object is not currently in the idle list, nothing is done.</para>
+          <para>This method is safe to call from any thread.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/MessageQueue#removeIdleHandler(android.os.MessageQueue.IdleHandler)" title="Reference documentation">Java documentation for <code>android.os.MessageQueue.removeIdleHandler(android.os.IdleHandler)</code>.</a>

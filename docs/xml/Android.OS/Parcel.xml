@@ -110,15 +110,15 @@
             later reading.</para>
       <para>There are also some methods that provide a more efficient way to work
             with Parcelables: <see cref="M:Android.OS.Parcel.WriteTypedObject(Java.Lang.Object,Android.OS.ParcelableWriteFlags)" />, <see cref="M:Android.OS.Parcel.WriteTypedArray(Java.Lang.Object[],Android.OS.ParcelableWriteFlags)" />,
-            <c>#writeTypedList</c>, <see cref="M:Android.OS.Parcel.ReadTypedObject(Android.OS.IParcelableCreator)" />,
+            <see cref="M:Android.OS.Parcel.WriteTypedList(System.Collections.IList)" />, <see cref="M:Android.OS.Parcel.ReadTypedObject(Android.OS.IParcelableCreator)" />,
             <see cref="M:Android.OS.Parcel.CreateTypedArray(Android.OS.IParcelableCreator)" /> and <see cref="M:Android.OS.Parcel.CreateTypedArrayList(Android.OS.IParcelableCreator)" />.  These methods
             do not write the class information of the original object: instead, the
             caller of the read function must know what type to expect and pass in the
-            appropriate <c>Parcelable.Creator Parcelable.Creator</c> instead to
+            appropriate <see cref="T:Android.OS.IParcelableCreator" /> instead to
             properly construct the new object and read its data.  (To more efficient
             write and read a single Parcelable object that is not null, you can directly
-            call <c>Parcelable#writeToParcel Parcelable.writeToParcel</c> and
-            <c>Parcelable.Creator#createFromParcel Parcelable.Creator.createFromParcel</c>
+            call <see cref="M:Android.OS.IParcelable.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" /> and
+            <see cref="M:Android.OS.IParcelableCreator.CreateFromParcel(Android.OS.Parcel)" />
             yourself.)</para>
       <para><b>Bundles</b></para>
       <para>A special type-safe container, called <c>Bundle</c>, is available
@@ -146,7 +146,7 @@
             <see cref="M:Android.OS.Parcel.WriteStrongInterface(Android.OS.IInterface)" />, <see cref="M:Android.OS.Parcel.ReadStrongBinder" />,
             <see cref="M:Android.OS.Parcel.WriteBinderArray(Android.OS.IBinder[])" />, <see cref="M:Android.OS.Parcel.ReadBinderArray(Android.OS.IBinder[])" />,
             <see cref="M:Android.OS.Parcel.CreateBinderArray" />,
-            <c>#writeInterfaceArray(T[])</c>, <c>#readInterfaceArray(T[], Function)</c>,
+            <see cref="M:Android.OS.Parcel.WriteInterfaceArray(Java.Lang.Object[])" />, <see cref="M:Android.OS.Parcel.ReadInterfaceArray(Java.Lang.Object[],Java.Util.Functions.IFunction)" />,
             <see cref="M:Android.OS.Parcel.CreateInterfaceArray(Java.Util.Functions.IIntFunction,Java.Util.Functions.IFunction)" />,
             <see cref="M:Android.OS.Parcel.WriteBinderList(System.Collections.Generic.IList{Android.OS.IBinder})" />, <see cref="M:Android.OS.Parcel.ReadBinderList(System.Collections.Generic.IList{Android.OS.IBinder})" />,
             <see cref="M:Android.OS.Parcel.CreateBinderArrayList" />,
@@ -1036,8 +1036,12 @@
         <summary>Read and return a new array containing a particular object type from
             the parcel at the current <see cref="M:Android.OS.Parcel.DataPosition" />.</summary>
         <returns>A newly created array containing objects with the same data
-                    as those that were previously written.</returns>
+                    as those that were previously written, or <see langword="null" />
+                    if the previously written array was null.</returns>
         <remarks>
+          <para>The array must have previously been written via
+            <see cref="M:Android.OS.Parcel.WriteTypedArray(Java.Lang.Object[],Android.OS.ParcelableWriteFlags)" />
+            with the same object type.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#createTypedArray(android.os.Parcelable.Creator%3CT%3E)" title="Reference documentation">Java documentation for <code>android.os.Parcel.createTypedArray(android.os.Creator)</code>.</a>
@@ -1090,11 +1094,15 @@
       <Docs>
         <param name="c">The value cannot be null.</param>
         <summary>Read and return a new ArrayList containing a particular object type from
-            the parcel that was written with <c>#writeTypedList</c> at the
+            the parcel that was written with <see cref="M:Android.OS.Parcel.WriteTypedList(System.Collections.IList)" /> at the
             current <see cref="M:Android.OS.Parcel.DataPosition" />.</summary>
         <returns>A newly created ArrayList containing objects with the same data
-                    as those that were previously written.</returns>
+                    as those that were previously written, or <see langword="null" />
+                    if the previously written list was null.</returns>
         <remarks>
+          <para>The list must have previously been written via
+            <see cref="M:Android.OS.Parcel.WriteTypedList(System.Collections.IList)" />
+            with the same object type.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#createTypedArrayList(android.os.Parcelable.Creator%3CT%3E)" title="Reference documentation">Java documentation for <code>android.os.Parcel.createTypedArrayList(android.os.Creator)</code>.</a>
@@ -1156,6 +1164,9 @@
         <returns>A newly created <c>ArrayMap</c> containing objects with the same data
                     as those that were previously written.</returns>
         <remarks>
+          <para>The items must have previously been written via
+            <see cref="M:Android.OS.Parcel.WriteTypedArrayMap(Android.Util.ArrayMap,System.Int32)" />
+            with the same object type.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#createTypedArrayMap(android.os.Parcelable.Creator%3CT%3E)" title="Reference documentation">Java documentation for <code>android.os.Parcel.createTypedArrayMap(android.os.Creator)</code>.</a>
@@ -1217,6 +1228,9 @@
         <returns>A newly created <c>SparseArray</c> containing objects with the same data
                     as those that were previously written.</returns>
         <remarks>
+          <para>The items must have previously been written via
+            <see cref="M:Android.OS.Parcel.WriteTypedSparseArray(Android.Util.SparseArray,System.Int32)" />
+            with the same object type.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#createTypedSparseArray(android.os.Parcelable.Creator%3CT%3E)" title="Reference documentation">Java documentation for <code>android.os.Parcel.createTypedSparseArray(android.os.Creator)</code>.</a>
