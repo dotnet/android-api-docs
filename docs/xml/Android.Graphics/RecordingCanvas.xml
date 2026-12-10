@@ -33,9 +33,9 @@
     <summary>A Canvas implementation that records view system drawing operations for deferred rendering.</summary>
     <remarks>
       <para>A Canvas implementation that records view system drawing operations for deferred rendering.
-            This is used with <see cref="T:Android.Graphics.RenderNode" />. This class keeps a list of all the
-            <see cref="T:Android.Graphics.Paint" /> and <see cref="T:Android.Graphics.Bitmap" /> objects it draws,
-            preventing the backing memory of bitmaps from being released while
+            This is used in combination with <see cref="T:Android.Graphics.RenderNode" />. This class keeps a list of all the
+            <see cref="T:Android.Graphics.Paint" /> and <see cref="T:Android.Graphics.Bitmap" /> objects that it draws,
+            preventing the backing memory of Bitmaps from being released while
             the RecordingCanvas is still holding a native reference to the memory.
             
             This is obtained by calling <see cref="M:Android.Graphics.RenderNode.BeginRecording" /> and is valid until the matching
@@ -852,8 +852,10 @@
         <param name="paint">The paint supplying color and supported drawing attributes.</param>
         <summary>Draws a double rounded rectangle using the specified paint.</summary>
         <remarks>
-          <para><see cref="P:Android.Graphics.Paint.Style.Fill" /> fills the area between the outer and inner
-            rounded rectangles. <see cref="P:Android.Graphics.Paint.Style.Stroke" /> strokes each rounded rectangle.</para>
+          <para>Draws a double rounded rectangle using the specified paint. The resultant round rect will be filled
+            in the area defined between the outer and inner rectangular bounds if the Paint configured with
+            <see cref="P:Android.Graphics.Paint.Style.Fill" />. Otherwise if <see cref="P:Android.Graphics.Paint.Style.Stroke" />
+            is used, then 2 rounded rect strokes will be drawn at the outer and inner rounded rectangles</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawDoubleRoundRect(android.graphics.RectF,%20float[],%20android.graphics.RectF,%20float[],%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawDoubleRoundRect</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -901,8 +903,10 @@
         <param name="paint">The paint supplying color and supported drawing attributes.</param>
         <summary>Draws a double rounded rectangle using the specified paint.</summary>
         <remarks>
-          <para><see cref="P:Android.Graphics.Paint.Style.Fill" /> fills the area between the outer and inner
-            rounded rectangles. <see cref="P:Android.Graphics.Paint.Style.Stroke" /> strokes each rounded rectangle.</para>
+          <para>Draws a double rounded rectangle using the specified paint. The resultant round rect will be filled
+            in the area defined between the outer and inner rectangular bounds if the Paint configured with
+            <see cref="P:Android.Graphics.Paint.Style.Fill" />. Otherwise if <see cref="P:Android.Graphics.Paint.Style.Stroke" />
+            is used, then 2 rounded rect strokes will be drawn at the outer and inner rounded rectangles</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawDoubleRoundRect(android.graphics.RectF,%20float,%20float,%20android.graphics.RectF,%20float,%20float,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawDoubleRoundRect</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -946,8 +950,10 @@
         <param name="paint">The paint supplying line color, stroke width, and endpoint cap settings.</param>
         <summary>Draw a line segment with the specified start and stop x,y coordinates, using the specified paint.</summary>
         <remarks>
-          <para>A line segment is always stroked, so it ignores the paint's
-            <see cref="M:Android.Graphics.Paint.GetStyle" /> setting. A zero-length segment is not drawn.</para>
+          <para>Draw a line segment with the specified start and stop x,y coordinates, using the
+            specified paint. Note that since a line is always "framed", the <see cref="M:Android.Graphics.Paint.GetStyle" />
+            setting is ignored in the paint.</para>
+          <para>A zero-length segment is not drawn.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawLine(float,%20float,%20float,%20float,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawLine</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1025,10 +1031,10 @@
         <param name="paint">The paint supplying line color, stroke width, and endpoint cap settings.</param>
         <summary>Draw a series of lines.</summary>
         <remarks>
-          <para>Starting at <paramref name="offset" />, each group of four consecutive values in
-            <paramref name="pts" /> gives the start x, start y, end x, and end y of one line segment.
-            The segments are independent, as with separate calls to
-            <see cref="M:Android.Graphics.RecordingCanvas.DrawLine(System.Single,System.Single,System.Single,System.Single,Android.Graphics.Paint)" />.</para>
+          <para>Draw a series of lines. Each line is taken from 4 consecutive values in the <paramref name="pts" /> array. Thus
+            to draw 1 line, the array must contain at least 4 values. This is logically the same as
+            drawing the array as follows: <c>DrawLine(pts[offset], pts[offset + 1], pts[offset + 2], pts[offset + 3], paint)</c> followed by
+            <c>DrawLine(pts[offset + 4], pts[offset + 5], pts[offset + 6], pts[offset + 7], paint)</c> and so on.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawLines(float[],%20int,%20int,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawLines</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1075,7 +1081,8 @@
         <param name="paint">The paint supplying the shader, color, and other supported mesh-rendering attributes.</param>
         <summary>Draws a mesh object to the screen.</summary>
         <remarks>
-          <para>Mesh drawing does not support antialiasing and ignores <see cref="F:Android.Graphics.PaintFlags.AntiAlias" />.</para>
+          <para>Draws a mesh object to the screen. Note: antialiasing is not supported, therefore
+            <see cref="F:Android.Graphics.PaintFlags.AntiAlias" /> is ignored.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawMesh(android.graphics.Mesh,%20android.graphics.BlendMode,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawMesh</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1113,7 +1120,8 @@
         <param name="paint">The paint supplying the oval's color and fill or stroke settings.</param>
         <summary>Draw the specified oval using the specified paint.</summary>
         <remarks>
-          <para>The paint's <see cref="M:Android.Graphics.Paint.GetStyle" /> setting determines how the oval is filled or outlined.</para>
+          <para>Draw the specified oval using the specified paint. The oval will be filled or framed
+            based on the <see cref="M:Android.Graphics.Paint.GetStyle" /> setting in the paint.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawOval(android.graphics.RectF,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawOval</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1157,7 +1165,8 @@
         <param name="paint">The paint supplying the oval's color and fill or stroke settings.</param>
         <summary>Draw the specified oval using the specified paint.</summary>
         <remarks>
-          <para>The paint's <see cref="M:Android.Graphics.Paint.GetStyle" /> setting determines how the oval is filled or outlined.</para>
+          <para>Draw the specified oval using the specified paint. The oval will be filled or framed
+            based on the <see cref="M:Android.Graphics.Paint.GetStyle" /> setting in the paint.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawOval(float,%20float,%20float,%20float,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawOval</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1325,7 +1334,8 @@
         <param name="paint">The paint supplying the path's color and fill or stroke settings.</param>
         <summary>Draw the specified path using the specified paint.</summary>
         <remarks>
-          <para>The paint's <see cref="M:Android.Graphics.Paint.GetStyle" /> setting determines how the path is filled or outlined.</para>
+          <para>Draw the specified path using the specified paint. The path will be filled or framed
+            based on the <see cref="M:Android.Graphics.Paint.GetStyle" /> setting in the paint.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawPath(android.graphics.Path,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawPath</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1361,9 +1371,9 @@
         <param name="picture">The recording of drawing commands to render on this canvas.</param>
         <summary>Save the canvas state, draw the picture, and restore the canvas state.</summary>
         <remarks>
-          <para>Unlike <see cref="M:Android.Graphics.Picture.Draw(Android.Graphics.Canvas)" />, this method saves
-            and restores the canvas state. It calls <see cref="M:Android.Graphics.Picture.EndRecording" />
-            to prepare the picture for playback.</para>
+          <para>Save the canvas state, draw the picture, and restore the canvas state. This differs from
+            <see cref="M:Android.Graphics.Picture.Draw(Android.Graphics.Canvas)" />, which does not perform any save/restore.
+            Note: This forces the picture to internally call <see cref="M:Android.Graphics.Picture.EndRecording" /> in order to prepare for playback.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawPicture(android.graphics.Picture)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawPicture</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1568,11 +1578,12 @@
         <param name="paint">The paint supplying point color, stroke width, and cap settings.</param>
         <summary>Draw a series of points.</summary>
         <remarks>
-          <para>Each point is centered at a coordinate pair in <paramref name="pts" />. Its diameter is the
-            paint's <see cref="P:Android.Graphics.Paint.StrokeWidth" /> transformed by the canvas's current matrix.
-            A stroke width of zero draws one pixel, or at most four pixels if antialiasing is enabled.</para>
-          <para>Points are square unless <see cref="P:Android.Graphics.Paint.StrokeCap" /> is
-            <see cref="P:Android.Graphics.Paint.Cap.Round" />, in which case they are circular.</para>
+          <para>Draw a series of points. Each point is centered at the coordinate specified by <paramref name="pts" />, and its
+            diameter is specified by the paint's <see cref="P:Android.Graphics.Paint.StrokeWidth" /> (as transformed by the canvas' CTM),
+            with special treatment for a stroke width of 0, which always draws exactly 1 pixel (or at most 4 if antialiasing is enabled).
+            The shape of the point is controlled by the paint's <see cref="P:Android.Graphics.Paint.StrokeCap" /> type.
+            The shape is a square, unless the cap type is <see cref="P:Android.Graphics.Paint.Cap.Round" />, in which case the
+            shape is a circle.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawPoints(float[],%20int,%20int,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawPoints</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1702,7 +1713,8 @@
         <param name="paint">The paint supplying the rectangle's color and fill or stroke settings.</param>
         <summary>Draw the specified Rect using the specified Paint.</summary>
         <remarks>
-          <para>The paint's <see cref="M:Android.Graphics.Paint.GetStyle" /> setting determines how the rectangle is filled or outlined.</para>
+          <para>Draw the specified <see cref="T:Android.Graphics.Rect" /> using the specified <see cref="T:Android.Graphics.Paint" />.
+            The rectangle will be filled or framed based on the <see cref="M:Android.Graphics.Paint.GetStyle" /> setting in the paint.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawRect(android.graphics.Rect,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawRect</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1740,7 +1752,8 @@
         <param name="paint">The paint supplying the rectangle's color and fill or stroke settings.</param>
         <summary>Draw the specified Rect using the specified paint.</summary>
         <remarks>
-          <para>The paint's <see cref="M:Android.Graphics.Paint.GetStyle" /> setting determines how the rectangle is filled or outlined.</para>
+          <para>Draw the specified <see cref="T:Android.Graphics.RectF" /> using the specified paint.
+            The rectangle will be filled or framed based on the <see cref="M:Android.Graphics.Paint.GetStyle" /> setting in the paint.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawRect(android.graphics.RectF,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawRect</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1784,7 +1797,8 @@
         <param name="paint">The paint supplying the rectangle's color and fill or stroke settings.</param>
         <summary>Draw the specified Rect using the specified paint.</summary>
         <remarks>
-          <para>The paint's <see cref="M:Android.Graphics.Paint.GetStyle" /> setting determines how the rectangle is filled or outlined.</para>
+          <para>Draw the specified Rect using the specified paint. The rectangle will be filled or
+            framed based on the <see cref="M:Android.Graphics.Paint.GetStyle" /> setting in the paint.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawRect(float,%20float,%20float,%20float,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawRect</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1904,7 +1918,8 @@
         <param name="paint">The paint supplying the rounded rectangle's color and fill or stroke settings.</param>
         <summary>Draw the specified round-rect using the specified paint.</summary>
         <remarks>
-          <para>The paint's <see cref="M:Android.Graphics.Paint.GetStyle" /> setting determines how the rounded rectangle is filled or outlined.</para>
+          <para>Draw the specified round-rect using the specified paint. The roundrect will be filled
+            or framed based on the <see cref="M:Android.Graphics.Paint.GetStyle" /> setting in the paint.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawRoundRect(android.graphics.RectF,%20float,%20float,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawRoundRect</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1952,7 +1967,8 @@
         <param name="paint">The paint supplying the rounded rectangle's color and fill or stroke settings.</param>
         <summary>Draw the specified round-rect using the specified paint.</summary>
         <remarks>
-          <para>The paint's <see cref="M:Android.Graphics.Paint.GetStyle" /> setting determines how the rounded rectangle is filled or outlined.</para>
+          <para>Draw the specified round-rect using the specified paint. The roundrect will be filled
+            or framed based on the <see cref="M:Android.Graphics.Paint.GetStyle" /> setting in the paint.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawRoundRect(float,%20float,%20float,%20float,%20float,%20float,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawRoundRect</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -2174,10 +2190,10 @@
         <param name="hOffset">The distance along the path to add to the text's starting position</param>
         <param name="vOffset">The distance above(-) or below(+) the path to position the text</param>
         <param name="paint">The paint supplying text-rendering attributes.</param>
-        <summary>Draws a string along the specified path.</summary>
+        <summary>Draw the text, with origin at (x,y), using the specified paint, along the specified path.</summary>
         <remarks>
-          <para>The paint's <see cref="P:Android.Graphics.Paint.TextAlign" /> setting determines where the text starts along the path.
-            Use <paramref name="hOffset" /> to move the start along the path and <paramref name="vOffset" /> to move the text above or below it.</para>
+          <para>Draw the text, with origin at (x,y), using the specified paint, along the specified path. The
+            paint's <see cref="P:Android.Graphics.Paint.TextAlign" /> setting determines where along the path to start the text.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawTextOnPath(java.lang.String,%20android.graphics.Path,%20float,%20float,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawTextOnPath</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -2223,10 +2239,10 @@
         <param name="hOffset">The distance along the path to add to the text's starting position</param>
         <param name="vOffset">The distance above(-) or below(+) the path to position the text</param>
         <param name="paint">The paint supplying text-rendering attributes.</param>
-        <summary>Draws a range of characters along the specified path.</summary>
+        <summary>Draw the text, with origin at (x,y), using the specified paint, along the specified path.</summary>
         <remarks>
-          <para>The paint's <see cref="P:Android.Graphics.Paint.TextAlign" /> setting determines where the text starts along the path.
-            Use <paramref name="hOffset" /> to move the start along the path and <paramref name="vOffset" /> to move the text above or below it.</para>
+          <para>Draw the text, with origin at (x,y), using the specified paint, along the specified path. The
+            paint's <see cref="P:Android.Graphics.Paint.TextAlign" /> setting determines where along the path to start the text.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawTextOnPath(char[],%20int,%20int,%20android.graphics.Path,%20float,%20float,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawTextOnPath</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
