@@ -36,7 +36,7 @@
             receive events or otherwise interact with the user.</para>
       <para>Use these members to control how a drawable is drawn:</para>
       <list type="bullet">
-        <item><description>Set the <see cref="P:Android.Graphics.Drawables.Drawable.Bounds" /> before drawing to specify the position and size. Some drawables report a preferred size through <see cref="P:Android.Graphics.Drawables.Drawable.IntrinsicHeight" /> and <see cref="P:Android.Graphics.Drawables.Drawable.IntrinsicWidth" />.</description></item>
+        <item><description>You must set the <see cref="P:Android.Graphics.Drawables.Drawable.Bounds" /> before drawing to specify the position and size. A drawable should respect the requested size, for example by scaling its image. Some drawables report a preferred size through <see cref="P:Android.Graphics.Drawables.Drawable.IntrinsicHeight" /> and <see cref="P:Android.Graphics.Drawables.Drawable.IntrinsicWidth" />.</description></item>
         <item><description>Use <see cref="M:Android.Graphics.Drawables.Drawable.GetPadding(Android.Graphics.Rect)" /> to get the padding for content inside a drawable. For example, the frame of a button can supply padding for its label.</description></item>
         <item><description>Use <see cref="M:Android.Graphics.Drawables.Drawable.SetState(System.Int32[])" /> to specify states such as focused or selected. Some drawables change their appearance with the state.</description></item>
         <item><description>Use <see cref="M:Android.Graphics.Drawables.Drawable.SetLevel(System.Int32)" /> to supply a value such as a battery or progress level. Some drawables change their appearance with the level.</description></item>
@@ -1519,13 +1519,11 @@
       </Parameters>
       <Docs>
         <param name="outline">The outline object to update.</param>
-        <summary>Called to get the drawable to populate the Outline that defines its drawing area.</summary>
+        <summary>Fills the <see cref="T:Android.Graphics.Outline" /> that defines the drawable's drawing area.</summary>
         <remarks>
-          <para>Called to get the drawable to populate the Outline that defines its drawing area.</para>
-          <para>This method is called by the default <c>android.view.ViewOutlineProvider</c> to define
-            the outline of the View.</para>
-          <para>The default behavior defines the outline to be the bounding rectangle of 0 alpha.
-            Subclasses that wish to convey a different shape or alpha value must override this method.</para>
+          <para>The default <see cref="T:Android.Views.ViewOutlineProvider" /> calls this method to
+            define the view's outline. This method uses the drawable's bounding rectangle with an
+            alpha of zero. Override this method to specify a different shape or alpha.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/drawable/Drawable#getOutline(android.graphics.Outline)" title="Reference documentation">Java documentation for <code>android.graphics.drawable.Drawable.getOutline(android.graphics.Outline)</code>.</a>
@@ -1604,15 +1602,12 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Describes the current state, as a union of primitive states, such as
-            <c>android.R.attr#state_focused</c>,
-            <c>android.R.attr#state_selected</c>, etc.</summary>
-        <returns>An array of resource Ids describing the current state.</returns>
+        <summary>Gets the resource IDs that make up the drawable's current state.</summary>
+        <returns>An array of resource IDs for the current state.</returns>
         <remarks>
-          <para>Describes the current state, as a union of primitive states, such as
-            <c>android.R.attr#state_focused</c>,
-            <c>android.R.attr#state_selected</c>, etc.
-            Some drawables may modify their imagery based on the selected state.</para>
+          <para>A state can contain attributes such as <see cref="F:Android.Resource.Attribute.StateFocused" />
+            and <see cref="F:Android.Resource.Attribute.StateSelected" />. Some drawables change their
+            appearance based on the current state.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/drawable/Drawable#getState()" title="Reference documentation">Java documentation for <code>android.graphics.drawable.Drawable.getState()</code>.</a>
