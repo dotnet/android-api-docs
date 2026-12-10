@@ -127,6 +127,21 @@ they are not direct owner metadata. The registered repair self-tests exercise
 these lookups, source and binding negatives, one-change writes, raw-byte
 preservation and persisted zero-write repeats through the production path.
 
+After member lookup, the rule checks the final introduction against the exact
+registered containing class's positive numeric `since`. If an otherwise valid
+registered member has no own platform entry (`no_match`) and its existing
+introduction is below that class floor, only its introduction number is raised
+to the floor (`api-versions-since:type_floor`). Equal or higher values stay
+unchanged; no inheritance hierarchy or member introduction is inferred.
+Every member Register must validate and have zero exact own entries before a
+floor repair is eligible. For a getter/setter property, one missing accessor
+cannot bypass a matching, ambiguous, removed or unsupported other accessor.
+An ambiguous, removed, unregistered, unsupported or otherwise protected lookup
+cannot authorize a floor repair: a numerically readable final value below the
+floor is reported as `api-versions-since:below_type` with both values and
+preserved. Existing `reference_conflict` protection remains in force. A missing,
+ambiguous or removed owner class, or an invalid class `since`, supplies no floor.
+
 Eight exact covariant `clone()` descriptors have a retained `reference_conflict`
 exception. API 37.2 metadata (SHA256
 `3cd2413cc3d1b285b1dff6d568116f351ae80c6274f3496e830e5669a9dd0ed9`)

@@ -43180,6 +43180,58 @@ static partial class ImporterProgram
         string text, ApiVersionsIndex source, List<DocumentationRepairEdit> edits,
         Action<string, string, string, string, string> skip)
     {
+        var firstEdit = edits.Count;
+        var skipped = new List<(string Id, string Target, string Pattern, string Reason, string Detail)>();
+        FindApiVersionsSinceRepairCore(type, owner, id, channel, ordinal, span, text, source, edits,
+            (member, target, pattern, reason, detail) => skipped.Add((member, target, pattern, reason, detail)),
+            out var allRegistrationsMissing);
+
+        var version = (string?)channel.Attribute("version");
+        var current = version is null ? Match.Empty : SinceVersionValueRegex.Match(version);
+        var registrations = type.Elements("Attributes").Descendants("AttributeName")
+            .Where(attribute => (string?)attribute.Attribute("Language") == "C#" &&
+                Regex.IsMatch(attribute.Value, @"Android\.Runtime\.Register(?:Attribute)?\s*\(", RegexOptions.CultureInvariant))
+            .Select(attribute => ApiVersionRegisterRegex.Match(attribute.Value)).ToArray();
+        if (owner != type && current.Success &&
+            TryApiVersion(current.Groups["number"].Value, out var currentNumber) &&
+            registrations.Length == 1 && registrations[0].Success &&
+            registrations[0].Groups["signature"].Value.Length == 0 &&
+            !registrations[0].Groups["accessor"].Success &&
+            source.Classes.TryGetValue(registrations[0].Groups["name"].Value, out var classes) &&
+            classes.Length == 1 && classes[0].Attribute("removed") is null &&
+            (string?)classes[0].Attribute("since") is { } floorValue && TryApiVersion(floorValue, out var floor))
+        {
+            var finalNumber = currentNumber;
+            if (edits.Count > firstEdit)
+                TryApiVersion(edits[firstEdit].Replacement, out finalNumber);
+            if (finalNumber < floor)
+            {
+                if (edits.Count == firstEdit && skipped.Count == 1 && skipped[0].Reason == "no_match" &&
+                    allRegistrationsMissing)
+                {
+                    AddApiVersionsSinceEdit(id, channel, ordinal, span, text, source, edits,
+                        floorValue, "type_floor",
+                        $"{registrations[0].Groups["name"].Value}: member {currentNumber} -> type floor {floorValue}; " +
+                        "no exact own member entry.", skip);
+                    return;
+                }
+                // A floor is not authority to bypass an ambiguous, removed or protected lookup.
+                edits.RemoveRange(firstEdit, edits.Count - firstEdit);
+                skip(id, "since", ApiVersionsSincePattern, "below_type",
+                    $"Member final since {finalNumber} (current {currentNumber}) is below containing type since {floorValue}; " +
+                    $"preserved because the own lookup was {string.Join(", ", skipped.Select(entry => entry.Reason).DefaultIfEmpty("matched"))}.");
+            }
+        }
+        foreach (var entry in skipped)
+            skip(entry.Id, entry.Target, entry.Pattern, entry.Reason, entry.Detail);
+    }
+
+    static void FindApiVersionsSinceRepairCore(
+        XElement type, XElement owner, string id, XElement channel, int ordinal, RawElementSpan span,
+        string text, ApiVersionsIndex source, List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip, out bool allRegistrationsMissing)
+    {
+        allRegistrationsMissing = false;
         void Skip(string reason, string detail) => skip(id, "since", ApiVersionsSincePattern, reason, detail);
         if (owner.Element("Docs")!.Elements("since").Count() != 1)
         {
@@ -43266,6 +43318,7 @@ static partial class ImporterProgram
                 return;
             }
             var accessors = new HashSet<string>(StringComparer.Ordinal);
+            var missingKeys = new List<string>();
             foreach (var raw in registers)
             {
                 var register = ApiVersionRegisterRegex.Match(raw);
@@ -43293,13 +43346,24 @@ static partial class ImporterProgram
                 var key = isField ? jniName : (kind == "Constructor" ? "<init>" : jniName) + descriptor;
                 var matches = nativeClass.Elements(isField ? "field" : "method")
                     .Where(entry => (string?)entry.Attribute("name") == key).ToArray();
-                if (matches.Length != 1)
+                if (matches.Length > 1)
                 {
-                    Skip(matches.Length == 0 ? "no_match" : "ambiguous", $"Expected one exact {javaClass}#{key} entry.");
+                    Skip("ambiguous", $"Expected one exact {javaClass}#{key} entry.");
                     return;
+                }
+                if (matches.Length == 0)
+                {
+                    missingKeys.Add($"{javaClass}#{key}");
+                    continue;
                 }
                 entries.Add(matches[0]);
                 identities.Add($"{javaClass}#{key}");
+            }
+            if (missingKeys.Count > 0)
+            {
+                allRegistrationsMissing = missingKeys.Count == registers.Length;
+                Skip("no_match", $"No exact own entry for {string.Join(", ", missingKeys)}.");
+                return;
             }
         }
         if (entries.Any(entry => entry.Attribute("removed") is not null))
@@ -43336,6 +43400,18 @@ static partial class ImporterProgram
             return;
         }
 
+        AddApiVersionsSinceEdit(id, channel, ordinal, span, text, source, edits, versions[0]!, "platform_since",
+            $"{string.Join(", ", identities)}: {valueMatch.Groups["number"].Value} -> {versions[0]}; " +
+            "own since, otherwise class since.", skip);
+    }
+
+    static void AddApiVersionsSinceEdit(
+        string id, XElement channel, int ordinal, RawElementSpan span, string text, ApiVersionsIndex source,
+        List<DocumentationRepairEdit> edits, string replacement, string reason, string detail,
+        Action<string, string, string, string, string> skip)
+    {
+        var version = (string)channel.Attribute("version")!;
+        var valueMatch = SinceVersionValueRegex.Match(version);
         // Locate the actual attribute rather than matching version-like text in XML trivia.
         var tagEnd = FindTagEnd(text, span.Start + 1);
         var tag = text[span.Start..(tagEnd + 1)];
@@ -43343,14 +43419,13 @@ static partial class ImporterProgram
             .Where(match => match.Groups["name"].Value == "version").ToArray();
         if (attributes.Length != 1 || attributes[0].Groups["value"].Value != version)
         {
-            Skip("unsupported_layout", "The raw version attribute cannot be located without changing its lexical representation.");
+            skip(id, "since", ApiVersionsSincePattern, "unsupported_layout",
+                "The raw version attribute cannot be located without changing its lexical representation.");
             return;
         }
         var start = span.Start + attributes[0].Groups["value"].Index + valueMatch.Groups["number"].Index;
         edits.Add(new DocumentationRepairEdit(start, start + valueMatch.Groups["number"].Length,
-            versions[0]!, ApiVersionsSincePattern, id, "since", "platform_since",
-            $"{string.Join(", ", identities)}: {valueMatch.Groups["number"].Value} -> {versions[0]}; " +
-            $"own since, otherwise class since. {source.Detail}", [])
+            replacement, ApiVersionsSincePattern, id, "since", reason, $"{detail} {source.Detail}", [])
         {
             Channel = ordinal,
             SourceUrl = source.Source,
@@ -43423,7 +43498,7 @@ static partial class ImporterProgram
                 Member("Combined", "Method", Attribute(Register("run", "(I)V")), "Added in API level 1Deprecated since API level 3"),
                 Member("Unchanged", "Method", Attribute(Register("unchanged", "()V")), "1.0"),
                 Member("Missing", "Method", ""),
-                Member("NoMatch", "Method", Attribute(Register("run", "()V"))),
+                Member("NoMatch", "Method", Attribute(Register("run", "()V")), "Added in API level 8"),
                 Member("Removed", "Method", Attribute(Register("removed", "()V"))),
                 Member("Duplicate", "Method", Attribute(Register("duplicate", "()V"))),
                 Member("DuplicateRegister", "Method", Attribute(Register("run", "(I)V")) + Attribute(Register("run", "(I)V"))),
@@ -43525,6 +43600,103 @@ static partial class ImporterProgram
                 var repeat = Run("--apply");
                 Assert(repeat.Code == 0 && Count(repeat.Report, "appliedCount") == 0 &&
                     expectedBytes.SequenceEqual(File.ReadAllBytes(path)), "since repair persisted repeat is byte-identical");
+            }
+            var floorInput = Fixture(string.Join("\n", new[]
+            {
+                Member("Close", "Method", Attribute(Register("close", "()V")), "Added in API level 13"),
+                Member("Equal", "Method", Attribute(Register("equal", "()V")), "Added in API level 14"),
+                Member("Above", "Method", Attribute(Register("above", "()V")), "Added in API level 15"),
+                Member("Own", "Method", Attribute(Register("own", "()V")), "Added in API level 16"),
+                Member("Ambiguous", "Method", Attribute(Register("ambiguous", "()V")), "Added in API level 13"),
+                Member("Removed", "Method", Attribute(Register("removed", "()V")), "Added in API level 13"),
+            }), Attribute(Register("android/net/http/HttpResponseCache")))
+                .Replace("<summary>Keep this type.</summary><since version=\"Added in API level 1\"",
+                    "<summary>Keep this type.</summary><since version=\"Added in API level 14\"", StringComparison.Ordinal);
+            File.WriteAllText(sourcePath, """
+                <api version="4"><class name="android/net/http/HttpResponseCache" since="14">
+                  <method name="own()V" since="16" />
+                  <method name="ambiguous()V" since="16" />
+                  <method name="ambiguous()V" since="16" />
+                  <method name="removed()V" since="16" removed="20" />
+                </class></api>
+                """);
+            File.WriteAllText(path, floorInput);
+            var floorBytes = File.ReadAllBytes(path);
+            var floorPreview = Run();
+            Assert(floorPreview.Code == 0 && Count(floorPreview.Report, "wouldApplyCount") == 1 &&
+                Reason(floorPreview.Report, "type_floor") &&
+                floorBytes.SequenceEqual(File.ReadAllBytes(path)),
+                "since type floor previews only the inherited no-match method below its exact class introduction");
+            foreach (var memberName in new[] { "Ambiguous", "Removed" })
+                Assert(floorPreview.Report.GetProperty("entries").EnumerateArray().Any(entry =>
+                    entry.GetProperty("member").GetString() == $"M:Fixture.Since.Sample.{memberName}" &&
+                    entry.GetProperty("reason").GetString() == $"{ApiVersionsSincePattern}:below_type" &&
+                    entry.GetProperty("detail").GetString()!.Contains("13", StringComparison.Ordinal) &&
+                    entry.GetProperty("detail").GetString()!.Contains("14", StringComparison.Ordinal)),
+                    $"since type floor reports below_type without overriding the {memberName} lookup");
+            var floorApply = Run("--apply");
+            var expectedFloor = floorInput.Replace(
+                "<summary>Keep authored &amp; text.</summary><since version=\"Added in API level 13\"",
+                "<summary>Keep authored &amp; text.</summary><since version=\"Added in API level 14\"",
+                StringComparison.Ordinal);
+            // Ambiguous and removed members retain their original below-floor values.
+            foreach (var memberName in new[] { "Ambiguous", "Removed" })
+            {
+                var start = FindMemberStart(expectedFloor, memberName);
+                var end = expectedFloor.IndexOf("</Member>", start, StringComparison.Ordinal);
+                var memberText = expectedFloor[start..end];
+                expectedFloor = expectedFloor[..start] +
+                    memberText.Replace("Added in API level 14", "Added in API level 13", StringComparison.Ordinal) +
+                    expectedFloor[end..];
+            }
+            Assert(floorApply.Code == 0 && Count(floorApply.Report, "appliedCount") == 1 &&
+                File.ReadAllText(path) == expectedFloor,
+                "since type floor raises close()V only; equal/above, own-entry, ambiguous and removed members are untouched");
+            var repairedFloorBytes = File.ReadAllBytes(path);
+            var floorRepeat = Run("--apply");
+            Assert(floorRepeat.Code == 0 && Count(floorRepeat.Report, "appliedCount") == 0 &&
+                Reason(floorRepeat.Report, "below_type") &&
+                repairedFloorBytes.SequenceEqual(File.ReadAllBytes(path)),
+                "since type floor and below_type skips persist byte-identically on repeat");
+            foreach (var scenario in new[] { "both_missing", "setter_matched", "setter_ambiguous", "setter_removed", "setter_invalid" })
+            {
+                var propertyInput = Fixture(Member("Value", "Property",
+                    Attribute(Register("getValue", "()I", "get: ")) +
+                    Attribute(Register("setValue", scenario == "setter_invalid" ? "invalid" : "(I)V", "set: ")),
+                    "Added in API level 13"))
+                    .Replace("<summary>Keep this type.</summary><since version=\"Added in API level 1\"",
+                        "<summary>Keep this type.</summary><since version=\"Added in API level 14\"", StringComparison.Ordinal);
+                var setterEntry = scenario switch
+                {
+                    "setter_matched" => """<method name="setValue(I)V" since="16" />""",
+                    "setter_ambiguous" => """<method name="setValue(I)V" since="16" /><method name="setValue(I)V" since="16" />""",
+                    "setter_removed" => """<method name="setValue(I)V" since="16" removed="20" />""",
+                    _ => "",
+                };
+                File.WriteAllText(path, propertyInput);
+                File.WriteAllText(sourcePath,
+                    $"""<api version="4"><class name="fixture/Outer$Inner" since="14">{setterEntry}</class></api>""");
+                var propertyBytes = File.ReadAllBytes(path);
+                var eligible = scenario == "both_missing";
+                var propertyPreview = Run();
+                Assert(propertyPreview.Code == 0 &&
+                    Count(propertyPreview.Report, "wouldApplyCount") == (eligible ? 1 : 0) &&
+                    Reason(propertyPreview.Report, eligible ? "type_floor" : "below_type") &&
+                    !Reason(propertyPreview.Report, eligible ? "below_type" : "type_floor") &&
+                    propertyBytes.SequenceEqual(File.ReadAllBytes(path)),
+                    $"since property floor preview requires all valid accessor registrations to be missing: {scenario}");
+                var propertyApply = Run("--apply");
+                var expectedProperty = eligible
+                    ? Encoding.UTF8.GetBytes(propertyInput.Replace("Added in API level 13", "Added in API level 14", StringComparison.Ordinal))
+                    : propertyBytes;
+                Assert(propertyApply.Code == 0 && Count(propertyApply.Report, "appliedCount") == (eligible ? 1 : 0) &&
+                    expectedProperty.SequenceEqual(File.ReadAllBytes(path)),
+                    $"since property floor apply preserves mixed, ambiguous, removed and invalid lookups: {scenario}");
+                var propertyRepeat = Run("--apply");
+                Assert(propertyRepeat.Code == 0 && Count(propertyRepeat.Report, "appliedCount") == 0 &&
+                    (eligible || Reason(propertyRepeat.Report, "below_type")) &&
+                    expectedProperty.SequenceEqual(File.ReadAllBytes(path)),
+                    $"since property floor persisted repeat is byte-identical: {scenario}");
             }
             var interfaceInput = Fixture(
                 Member("GetInterpolation", "Method", Attribute(Register("getInterpolation", "(F)F"))),
