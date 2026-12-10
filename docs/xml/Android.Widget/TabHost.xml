@@ -759,15 +759,20 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Call setup() before adding tabs if loading TabHost using findViewById().</summary>
+        <summary>Call this method before adding tabs if you get the tab host with <see cref="M:Android.App.Activity.FindViewById``1(System.Int32)" />.</summary>
         <remarks>
-          <para>Call setup() before adding tabs if loading TabHost using findViewById().
-            <i>&lt;b&gt;However</i>&lt;/b&gt;: You do not need to call setup() after getTabHost()
-            in <c>android.app.TabActivity TabActivity</c>.
-            Example:</para>
-          <code lang="text/java">mTabHost = (TabHost)findViewById(R.id.tabhost);
-            mTabHost.setup();
-            mTabHost.addTab(TAB_TAG_1, "Hello, world!", "Tab 1");</code>
+          <para>You do not need to call this method if you get the tab host from the <c>TabActivity.TabHost</c> property.</para>
+          <para>This example assumes the activity layout has a tab host with the ID <c>tabhost</c>.
+            The tab host contains a <c>TabWidget</c> with the ID <c>@android:id/tabs</c> and a
+            <c>FrameLayout</c> with the ID <c>@android:id/tabcontent</c>. The frame contains the view with the ID <c>tab1</c>.</para>
+          <code lang="csharp">var tabHost = FindViewById&lt;TabHost&gt;(Resource.Id.tabhost)
+    ?? throw new System.InvalidOperationException("The tab host is missing from the layout.");
+tabHost.Setup();
+var tab = tabHost.NewTabSpec("tab1")
+    ?? throw new System.InvalidOperationException("The tab host did not create a tab spec.");
+tab.SetIndicator("Tab 1");
+tab.SetContent(Resource.Id.tab1);
+tabHost.AddTab(tab);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/TabHost#setup()" title="Reference documentation">Java documentation for <code>android.widget.TabHost.setup()</code>.</a>
