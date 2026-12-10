@@ -62,13 +62,14 @@
             surfaces to create interesting visual effects, such as parallax or pulsing.</description>
         </item>
       </list>
-      <para>Such motion effect is achieved by internally setting the bounds of the foreground and
-            background layer as following:</para>
-      <code lang="text/java">Rect(getBounds().left - getBounds().getWidth() * #getExtraInsetFraction(),
-                 getBounds().top - getBounds().getHeight() * #getExtraInsetFraction(),
-                 getBounds().right + getBounds().getWidth() * #getExtraInsetFraction(),
-                 getBounds().bottom + getBounds().getHeight() * #getExtraInsetFraction())
-            </code>
+      <para>To allow these effects, the drawable extends the foreground and background layer bounds on each side.
+            This example shows how <see cref="P:Android.Graphics.Drawables.AdaptiveIconDrawable.ExtraInsetFraction" />
+            affects the layer bounds:</para>
+      <code lang="csharp">var bounds = icon.Bounds;
+float fraction = AdaptiveIconDrawable.ExtraInsetFraction;
+float dx = bounds.Width() * fraction;
+float dy = bounds.Height() * fraction;
+using var layerBounds = new RectF(bounds.Left - dx, bounds.Top - dy, bounds.Right + dx, bounds.Bottom + dy);</code>
       <para>An alternate drawable can be specified using <c>&lt;monochrome&gt;</c> tag which can be
             drawn in place of the two (background and foreground) layers. This drawable is tinted
             according to the device or surface theme.</para>
