@@ -556,11 +556,19 @@
         <Parameter Name="networkSuggestions" Type="System.Collections.Generic.IList&lt;Android.Net.Wifi.WifiNetworkSuggestion&gt;" />
       </Parameters>
       <Docs>
-        <param name="networkSuggestions">List of network suggestions provided by the app.</param>
-        <summary>Provide a list of network suggestions to the device.</summary>
-        <returns>Status code for the operation. One of the STATUS_NETWORK_SUGGESTIONS_ values.</returns>
+        <param name="networkSuggestions">The list of network suggestions from the app. This value cannot be <see langword="null" />.</param>
+        <summary>Provides a list of network suggestions to the device.</summary>
+        <returns>The operation status: <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsSuccess" />,
+          <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsErrorInternal" />,
+          <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsErrorAppDisallowed" />,
+          <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsErrorAddDuplicate" />,
+          <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsErrorAddExceedsMaxPerApp" />,
+          <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsErrorRemoveInvalid" />,
+          <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsErrorAddNotAllowed" />,
+          <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsErrorAddInvalid" />, or
+          <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsErrorRestrictedByAdmin" />.</returns>
         <remarks>
-          <para>Provide a list of network suggestions to the device. See <c>WifiNetworkSuggestion</c>
+          <para>See <see cref="T:Android.Net.Wifi.WifiNetworkSuggestion" />
             for a detailed explanation of the parameters.
             When the device decides to connect to one of the provided network suggestions, platform sends
             a directed broadcast <see cref="F:Android.Net.Wifi.WifiManager.ActionWifiNetworkSuggestionPostConnection" /> to the app if
@@ -568,35 +576,20 @@
             <see cref="M:Android.Net.Wifi.WifiNetworkSuggestion.Builder.SetIsAppInteractionRequired(System.Boolean)" /> flag set and the
             app holds <see cref="F:Android.Manifest.Permission.AccessFineLocation" />
             permission.</para>
-          <para>NOTE:
-            &lt;ul&gt;
-            &lt;li&gt; These networks are just a suggestion to the platform. The platform will ultimately
-            decide on which network the device connects to. &lt;/li&gt;
-            &lt;li&gt; When an app is uninstalled or disabled, all its suggested networks are discarded.
-            If the device is currently connected to a suggested network which is being removed then the
-            device will disconnect from that network.&lt;/li&gt;
-            &lt;li&gt; If user reset network settings, all added suggestions will be discarded. Apps can use
-            <see cref="P:Android.Net.Wifi.WifiManager.NetworkSuggestions" /> to check if their suggestions are in the device.&lt;/li&gt;
-            &lt;li&gt; In-place modification of existing suggestions are allowed.&lt;/li&gt;
-            &lt;ul&gt;
-            &lt;li&gt; If the provided suggestions include any previously provided suggestions by the app,
-            previous suggestions will be updated.&lt;/li&gt;
-            &lt;li&gt;If one of the provided suggestions marks a previously unmetered suggestion as metered and
-            the device is currently connected to that suggested network, then the device will disconnect
-            from that network. The system will immediately re-evaluate all the network candidates
-            and possibly reconnect back to the same suggestion. This disconnect is to make sure that any
-            traffic flowing over unmetered networks isn't accidentally continued over a metered network.
-            &lt;/li&gt;
-            &lt;li&gt;
-            On <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" /> or above If one of the provided
-            suggestions marks a previously trusted suggestion as untrusted and the device is currently
-            connected to that suggested network, then the device will disconnect from that network. The
-            system will immediately re-evaluate all the network candidates. This disconnect is to make
-            sure device will not remain connected to an untrusted network without a related
-            <c>android.net.NetworkRequest</c>.
-            &lt;/li&gt;
-            &lt;/ul&gt;
-            &lt;/ul&gt;</para>
+          <para>The platform chooses which network the device connects to. If the app is uninstalled or
+            disabled, the platform discards all of its suggestions and disconnects from any removed
+            suggestion that the device is using. A network settings reset discards all suggestions.
+            Use <see cref="P:Android.Net.Wifi.WifiManager.NetworkSuggestions" /> to check which
+            suggestions remain on the device.</para>
+          <para>New suggestions that match the app's existing suggestions update them in place. If an
+            update marks a connected network as metered when it was previously unmetered, the device
+            disconnects to prevent traffic from continuing on a metered network. The system
+            immediately reevaluates all network candidates and may reconnect to the same suggestion.</para>
+          <para>On Android 13 (API level 33) and later, if an update changes a connected network from
+            trusted to untrusted, the device disconnects and the system immediately reevaluates all
+            network candidates. This prevents the device from staying connected to an untrusted
+            network without a corresponding <see cref="T:Android.Net.NetworkRequest" />.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.ChangeWifiState" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/WifiManager#addNetworkSuggestions(java.util.List%3Candroid.net.wifi.WifiNetworkSuggestion%3E)" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiManager.addNetworkSuggestions(java.util.List&lt;android.net.wifi.WifiNetworkSuggestion&gt;)</code>.</a>
@@ -608,6 +601,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">The caller lacks the required permissions.</exception>
       </Docs>
     </Member>
     <Member MemberName="AddOrUpdatePasspointConfiguration">
