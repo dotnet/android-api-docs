@@ -1685,11 +1685,13 @@
         <param name="quantity">The number used to get the correct string for the current language's
                       plural rules.</param>
         <param name="formatArgs">The arguments used to format the selected plural string.</param>
-        <summary>Returns the string necessary for grammatically correct pluralization
-            of the given resource ID for the given quantity.</summary>
-        <returns>String The string data associated with the resource,
-            stripped of styled text information.</returns>
+        <summary>Selects a plural string for the quantity and formats it with the supplied arguments.</summary>
+        <returns>The formatted string without styling.</returns>
         <remarks>
+          <para>The current language's plural rules select the string; the quantity does not replace a format
+            placeholder unless you also pass it in <paramref name="formatArgs" />. The arguments follow
+            <see cref="T:Java.Util.Formatter" /> rules. See
+            <see href="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals">String Resources</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getQuantityString(int,%20int,%20java.lang.Object[])" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getQuantityString(int, int, java.lang.Object[])</code>.</a>
@@ -1701,6 +1703,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.Res.Resources.NotFoundException">The specified plural resource does not exist.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetQuantityText">
@@ -1732,18 +1735,15 @@
                       entry. The value 0 is an invalid identifier.</param>
         <param name="quantity">The number used to get the correct string for the current language's
                       plural rules.</param>
-        <summary>Returns the character sequence necessary for grammatically correct pluralization
-            of the given resource ID for the given quantity.</summary>
-        <returns>CharSequence The string data associated with the resource, plus
-                    possibly styled text information.</returns>
+        <summary>Gets the plural text for the quantity as a string without styling.</summary>
+        <returns>The text selected by the current language's plural rules.</returns>
         <remarks>
-          <para>Returns the character sequence necessary for grammatically correct pluralization
-            of the given resource ID for the given quantity.
-            Note that the character sequence is selected based solely on grammatical necessity,
-            and that such rules differ between languages. Do not assume you know which string
-            will be returned for a given quantity. See
+          <para>Plural rules differ between languages. Do not assume a quantity selects the same form
+            in every language. See
             <see href="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals">String Resources</see>
             for more detail.</para>
+          <para>Use <see cref="M:Android.Content.Res.Resources.GetQuantityTextFormatted(System.Int32,System.Int32)" />
+            to preserve styling.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getQuantityText(int,%20int)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getQuantityText(int, int)</code>.</a>
@@ -1755,6 +1755,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.Res.Resources.NotFoundException">The specified plural resource does not exist.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetQuantityTextFormatted">
@@ -1792,8 +1793,7 @@
                       plural rules.</param>
         <summary>Returns the character sequence necessary for grammatically correct pluralization
             of the given resource ID for the given quantity.</summary>
-        <returns>CharSequence The string data associated with the resource, plus
-                    possibly styled text information.</returns>
+        <returns>A non-null <see cref="T:Java.Lang.ICharSequence" /> containing the selected text and its styling, if any.</returns>
         <remarks>
           <para>Returns the character sequence necessary for grammatically correct pluralization
             of the given resource ID for the given quantity.
@@ -2033,9 +2033,8 @@
         <returns>String The string data associated with the resource,
                     stripped of styled text information.</returns>
         <remarks>
-          <para>Return the string value associated with a particular resource ID.  It
-            will be stripped of any styled text information.
-            {</para>
+          <para>The returned string does not preserve styling. Use
+            <see cref="M:Android.Content.Res.Resources.GetTextFormatted(System.Int32)" /> to preserve it.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getString(int)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getString(int)</code>.</a>
@@ -2093,8 +2092,9 @@
         <param name="id">The identifier of the string resource to retrieve. The value 0 is invalid.</param>
         <param name="formatArgs">The arguments used to format the string resource.</param>
         <summary>Returns a string resource formatted with the supplied arguments.</summary>
-        <returns>The formatted string associated with <paramref name="id" />.</returns>
+        <returns>The formatted string without styling.</returns>
         <remarks>
+          <para>The arguments follow <see cref="T:Java.Util.Formatter" /> rules.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getString(int,%20java.lang.Object[])" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getString(int, java.lang.Object[])</code>.</a>
@@ -2102,6 +2102,7 @@
           </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.Res.Resources.NotFoundException">The specified string resource does not exist.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetStringArray">
@@ -2179,14 +2180,10 @@
         <param name="id">The desired resource identifier, as generated by the aapt
                       tool. This integer encodes the package, type, and resource
                       entry. The value 0 is an invalid identifier.</param>
-        <summary>Return the string value associated with a particular resource ID.</summary>
-        <returns>CharSequence The string data associated with the resource, plus
-                    possibly styled text information.</returns>
+        <summary>Gets the text resource as a string without styling.</summary>
+        <returns>The non-null string for the resource.</returns>
         <remarks>
-          <para>Return the string value associated with a particular resource ID.  The
-            returned object will be a String if this is a plain string; it will be
-            some other type of CharSequence if it is styled.
-            {</para>
+          <para>Use <see cref="M:Android.Content.Res.Resources.GetTextFormatted(System.Int32)" /> to preserve styling.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getText(int)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getText(int)</code>.</a>
@@ -2198,6 +2195,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.Res.Resources.NotFoundException">The specified text resource does not exist.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetText">
@@ -2221,14 +2219,12 @@
         <param name="id">The desired resource identifier, as generated by the aapt
                       tool. This integer encodes the package, type, and resource
                       entry. The value 0 is an invalid identifier.</param>
-        <param name="def">The default CharSequence to return.</param>
-        <summary>Return the string value associated with a particular resource ID.</summary>
-        <returns>CharSequence The string data associated with the resource, plus
-                    possibly styled text information, or def if id is 0 or not found.</returns>
+        <param name="def">The fallback string, which can be <c>null</c>.</param>
+        <summary>Gets the text resource as a string without styling, or returns a fallback.</summary>
+        <returns>The string for the resource, or <paramref name="def" /> if <paramref name="id" /> is zero or was not found.</returns>
         <remarks>
-          <para>Return the string value associated with a particular resource ID.  The
-            returned object will be a String if this is a plain string; it will be
-            some other type of CharSequence if it is styled.</para>
+          <para>Use <see cref="M:Android.Content.Res.Resources.GetTextFormatted(System.Int32,Java.Lang.ICharSequence)" />
+            to preserve styling.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getText(int,%20java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getText(int, java.lang.CharSequence)</code>.</a>
@@ -2268,10 +2264,10 @@
         <param name="id">The desired resource identifier, as generated by the aapt
                       tool. This integer encodes the package, type, and resource
                       entry. The value 0 is an invalid identifier.</param>
-        <summary>Return the styled text array associated with a particular resource ID.</summary>
-        <returns>The styled text array associated with the resource.</returns>
+        <summary>Gets the text array resource as strings without styling.</summary>
+        <returns>The non-null array of strings for the resource.</returns>
         <remarks>
-          <para>Return the styled text array associated with a particular resource ID.</para>
+          <para>Use <see cref="M:Android.Content.Res.Resources.GetTextArrayFormatted(System.Int32)" /> to preserve styling.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getTextArray(int)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getTextArray(int)</code>.</a>
@@ -2283,6 +2279,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.Res.Resources.NotFoundException">The specified text array resource does not exist.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetTextArrayFormatted">
@@ -2364,14 +2361,11 @@
         <param name="id">The desired resource identifier, as generated by the aapt
                       tool. This integer encodes the package, type, and resource
                       entry. The value 0 is an invalid identifier.</param>
-        <summary>Return the string value associated with a particular resource ID.</summary>
-        <returns>CharSequence The string data associated with the resource, plus
-                    possibly styled text information.</returns>
+        <summary>Gets the text resource and preserves its styling.</summary>
+        <returns>A non-null <see cref="T:Java.Lang.ICharSequence" /> containing the text and its styling, if any.</returns>
         <remarks>
-          <para>Return the string value associated with a particular resource ID.  The
-            returned object will be a String if this is a plain string; it will be
-            some other type of CharSequence if it is styled.
-            {</para>
+          <para>Plain text is a <see cref="T:Java.Lang.String" />. Styled text uses another
+            implementation of <see cref="T:Java.Lang.ICharSequence" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getText(int)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getText(int)</code>.</a>
@@ -2415,7 +2409,7 @@
                       tool. This integer encodes the package, type, and resource
                       entry. The value 0 is an invalid identifier.</param>
         <param name="def">The default CharSequence to return.</param>
-        <summary>Return the string value associated with a particular resource ID.</summary>
+        <summary>Gets the text resource and preserves its styling, or returns a fallback.</summary>
         <returns>CharSequence The string data associated with the resource, plus
                     possibly styled text information, or def if id is 0 or not found.</returns>
         <remarks>
