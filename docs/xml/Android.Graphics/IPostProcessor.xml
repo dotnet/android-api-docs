@@ -92,7 +92,7 @@
                  which case you should return
                  <see cref="F:Android.Graphics.Format.Translucent" />) or you
                  forced the image to be opaque (e.g. by drawing everywhere with an
-                 opaque color and <c>PorterDuff.Mode#DST_OVER PorterDuff.Mode.DST_OVER</c>,
+                 opaque color and <see cref="P:Android.Graphics.PorterDuff.Mode.DstOver" />,
                  in which case you should return <see cref="F:Android.Graphics.Format.Opaque" />).
                  <see cref="F:Android.Graphics.Format.Translucent" /> means that
                  the implementation added transparency. This is safe to return even
@@ -103,28 +103,30 @@
                  even if the image was already opaque.
                  <see cref="F:Android.Graphics.Format.Transparent" /> (or any other
                  integer) is not allowed, and will result in throwing an
-                 <c>java.lang.IllegalArgumentException</c>.</returns>
+                 <see cref="T:Java.Lang.IllegalArgumentException" />.</returns>
         <remarks>
           <para>Do any processing after (for example) decoding.</para>
           <para />
-          <para>Drawing to the <c>Canvas</c> will behave as if the initial processing
+          <para>Drawing to the <see cref="T:Android.Graphics.Canvas" /> will behave as if the initial processing
              (e.g. decoding) already exists in the Canvas. An implementation can draw
              effects on top of this, or it can even draw behind it using
-             <c>PorterDuff.Mode#DST_OVER PorterDuff.Mode.DST_OVER</c>. A common
+             <see cref="P:Android.Graphics.PorterDuff.Mode.DstOver" />. A common
              effect is to add transparency to the corners to achieve rounded corners.
              That can be done with the following code:</para>
-          <code lang="text/java">Path path = new Path();
-             path.setFillType(Path.FillType.INVERSE_EVEN_ODD);
-             int width = canvas.getWidth();
-             int height = canvas.getHeight();
-             path.addRoundRect(0, 0, width, height, 20, 20, Path.Direction.CW);
-             Paint paint = new Paint();
-             paint.setAntiAlias(true);
-             paint.setColor(Color.TRANSPARENT);
-             paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC));
-             canvas.drawPath(path, paint);
-             return PixelFormat.TRANSLUCENT;
-             </code>
+          <code lang="csharp">sealed class RoundCornerPostProcessor : Java.Lang.Object, IPostProcessor
+{
+    public int OnPostProcess(Canvas canvas)
+    {
+        using var path = new Path();
+        path.SetFillType(Path.FillType.InverseEvenOdd!);
+        path.AddRoundRect(0, 0, canvas.Width, canvas.Height, 20, 20, Path.Direction.Cw!);
+        using var mode = new PorterDuffXfermode(PorterDuff.Mode.Src!);
+        using var paint = new Paint { AntiAlias = true, Color = Color.Transparent };
+        paint.SetXfermode(mode);
+        canvas.DrawPath(path, paint);
+        return (int)Format.Translucent;
+    }
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/PostProcessor#onPostProcess(android.graphics.Canvas)" title="Reference documentation">Java documentation for <code>android.graphics.PostProcessor.onPostProcess(android.graphics.Canvas)</code>.</a>

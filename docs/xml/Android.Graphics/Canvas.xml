@@ -4443,22 +4443,20 @@
           <para>The base canvas implementation does nothing. Recording canvases override this method to enable Z support.</para>
           <para>Any draw reordering will not be moved before this call. A typical usage of this might
             look something like:</para>
-          <code lang="text/java">void draw(Canvas canvas) {
-                    // Draw any background content
-                    canvas.drawColor(backgroundColor);
+          <code lang="csharp">canvas.DrawColor(backgroundColor);
 
-                    // Begin drawing that may be reordered based off of Z
-                    canvas.enableZ();
-                    for (RenderNode child : children) {
-                        canvas.drawRenderNode(child);
-                    }
-                    // End drawing that may be reordered based off of Z
-                    canvas.disableZ();
+canvas.EnableZ();
+try
+{
+    foreach (var child in children)
+        canvas.DrawRenderNode(child);
+}
+finally
+{
+    canvas.DisableZ();
+}
 
-                    // Draw any overlays
-                    canvas.drawText("I'm on top of everything!", 0, 0, paint);
-                }
-            </code>
+canvas.DrawText("Overlay", 0, -paint.Ascent(), paint);</code>
           <para>Note: This is not impacted by any <see cref="M:Android.Graphics.Canvas.Save" /> or <see cref="M:Android.Graphics.Canvas.Restore" /> calls as it is not
             considered to be part of the current matrix or clip.
 
