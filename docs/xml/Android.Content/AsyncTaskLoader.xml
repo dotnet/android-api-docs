@@ -86,11 +86,9 @@
         <Parameter Name="context" Type="Android.Content.Context" />
       </Parameters>
       <Docs>
-        <param name="context">The non-null context from which the loader gets its application context.</param>
-        <summary>Creates a loader that runs tasks on <see cref="P:Android.OS.AsyncTask.ThreadPoolExecutor" />.</summary>
+        <param name="context">The context to use for the operation.</param>
+        <summary>Initializes a loader that uses the shared asynchronous task executor and the supplied context.</summary>
         <remarks>
-          <para>Use <see cref="P:Android.Content.Loader.Context" /> in the loader instead of retaining
-            the constructor argument. The loader stores the application context.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -148,15 +146,9 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Requests cancellation of the current load task.</summary>
-        <returns><c>true</c> if the loader accepts the cancellation request; otherwise, <c>false</c>.
-            Dropping a pending load that has not been submitted for execution does not count as cancellation.</returns>
+        <summary>Attempt to cancel the current load task. Must be called on the main thread of the process. Cancellation is not an immediate operation, since the load is performed in a background thread. If there is currently a load in progress, this method requests that the load be canceled, and notes this is the case; once the background thread has completed its work its remaining state will be cleared. If another load request comes in during this time, it will be held until the canceled load is complete.</summary>
+        <returns>Returns false if the task could not be canceled, typically because it has already completed normally, or because <see cref="M:Android.Content.Loader.StartLoading" /> hasn't been called. Also returns false if a load that is waiting to be started is dropped. Returns true otherwise. When true is returned, the task is running or queued to run, and the OnLoadCanceledListener will be called when the task completes.</returns>
         <remarks>
-          <para>Call this method on the main thread. Cancellation is asynchronous. The loader defers
-            new load requests until the canceled task finishes. When an accepted cancellation completes,
-            the loader notifies its registered <see cref="T:Android.Content.Loader.IOnLoadCanceledListener" />.</para>
-          <para>There might be no task to cancel if the last task already finished or the loader has not
-            been started with <see cref="M:Android.Content.Loader.StartLoading" />.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">

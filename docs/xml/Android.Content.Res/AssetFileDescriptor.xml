@@ -106,8 +106,7 @@
       </Parameters>
       <Docs>
         <param name="fd">The underlying file descriptor.</param>
-        <param name="startOffset">The offset at which the asset starts. This must be 0 if
-          <paramref name="length" /> is <see cref="F:Android.Content.Res.AssetFileDescriptor.UnknownLength" />.</param>
+        <param name="startOffset">The location within the file that the asset starts. This must be 0 if length is <see cref="F:Android.Content.Res.AssetFileDescriptor.UnknownLength" />.</param>
         <param name="length">The number of bytes of the asset, or
                        <see cref="F:Android.Content.Res.AssetFileDescriptor.UnknownLength" /> if it extends to the end of the file.</param>
         <summary>Create a new AssetFileDescriptor from the given values.</summary>
@@ -151,8 +150,7 @@
       </Parameters>
       <Docs>
         <param name="fd">The underlying file descriptor.</param>
-        <param name="startOffset">The offset at which the asset starts. This must be 0 if
-          <paramref name="length" /> is <see cref="F:Android.Content.Res.AssetFileDescriptor.UnknownLength" />.</param>
+        <param name="startOffset">The location within the file that the asset starts. This must be 0 if length is <see cref="F:Android.Content.Res.AssetFileDescriptor.UnknownLength" />.</param>
         <param name="length">The number of bytes of the asset, or
                        <see cref="F:Android.Content.Res.AssetFileDescriptor.UnknownLength" /> if it extends to the end of the file.</param>
         <param name="extras">additional details that can be used to interpret the
@@ -197,10 +195,9 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Closes the underlying parcel file descriptor.</summary>
+        <summary>Convenience for calling <c>getParcelFileDescriptor().close()</c>.</summary>
         <remarks>
-          <para>Calls <see cref="M:Android.OS.ParcelFileDescriptor.Close" /> on
-            <see cref="P:Android.Content.Res.AssetFileDescriptor.ParcelFileDescriptor" />.</para>
+          <para>Convenience for calling <see cref="P:Android.Content.Res.AssetFileDescriptor.ParcelFileDescriptor" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/AssetFileDescriptor#close()" title="Reference documentation">Java documentation for <code>android.content.res.AssetFileDescriptor.close()</code>.</a>
@@ -240,8 +237,12 @@
         <summary>Create and return a new auto-close input stream for this asset.</summary>
         <returns>A new input stream that reads this asset and closes its descriptor when the stream is closed.</returns>
         <remarks>
-          <para>The returned stream reads either the whole file or the portion that this descriptor
-            represents. Call this method only once for a given asset.</para>
+          <para>Create and return a new auto-close input stream for this asset.  This
+            will either return a full asset <c>AutoCloseInputStream</c>, or
+            an underlying <c>ParcelFileDescriptor.AutoCloseInputStream
+            ParcelFileDescriptor.AutoCloseInputStream</c> depending on whether the
+            the object represents a complete file or sub-section of a file.  You
+            should only call this once for a particular asset.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/AssetFileDescriptor#createInputStream()" title="Reference documentation">Java documentation for <code>android.content.res.AssetFileDescriptor.createInputStream()</code>.</a>
@@ -281,8 +282,12 @@
         <summary>Create and return a new auto-close output stream for this asset.</summary>
         <returns>A new output stream that writes this asset and closes its descriptor when the stream is closed.</returns>
         <remarks>
-          <para>The returned stream writes either the whole file or the portion that this descriptor
-            represents. Call this method only once for a given asset.</para>
+          <para>Create and return a new auto-close output stream for this asset.  This
+            will either return a full asset <c>AutoCloseOutputStream</c>, or
+            an underlying <c>ParcelFileDescriptor.AutoCloseOutputStream
+            ParcelFileDescriptor.AutoCloseOutputStream</c> depending on whether the
+            the object represents a complete file or sub-section of a file.  You
+            should only call this once for a particular asset.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/AssetFileDescriptor#createOutputStream()" title="Reference documentation">Java documentation for <code>android.content.res.AssetFileDescriptor.createOutputStream()</code>.</a>
@@ -395,11 +400,8 @@
       <Docs>
         <summary>Describe the kinds of special objects contained in this Parcelable's
  marshalled representation.</summary>
-        <returns>Zero or <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor" />.</returns>
+        <returns>A bitmask indicating the special object types marshalled by this Parcelable instance.</returns>
         <remarks>
-          <para>If this object writes a file descriptor to the parcel with
-            <see cref="M:Android.Content.Res.AssetFileDescriptor.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />,
-            the result must include <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor" />.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 3" />
@@ -818,7 +820,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="out">The non-null parcel that receives this object's data.</param>
+        <param name="out">The Parcel in which the object should be written.</param>
         <param name="flags">Additional flags about how the object should be written.
  May be 0 or <see cref="F:Android.OS.ParcelableWriteFlags.ReturnValue" />.
 </param>

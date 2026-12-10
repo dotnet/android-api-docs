@@ -318,7 +318,7 @@
                  specify an explicit component name.</param>
         <param name="conn">Receives information as the service is started and stopped.
                  This must be a valid ServiceConnection object; it must not be <see langword="null" />.</param>
-        <param name="flags">Operation options for the binding. Can be: 0, <see cref="F:Android.Content.Bind.AutoCreate" />, <see cref="F:Android.Content.Bind.DebugUnbind" />, <see cref="F:Android.Content.Bind.NotForeground" />, <see cref="F:Android.Content.Bind.AboveClient" />, <see cref="F:Android.Content.Bind.AllowOomManagement" />, <see cref="F:Android.Content.Bind.WaivePriority" />, <see cref="F:Android.Content.Bind.Important" />, <see cref="F:Android.Content.Bind.AdjustWithActivity" />, <see cref="F:Android.Content.Bind.NotPerceptible" />, or <see cref="F:Android.Content.Bind.IncludeCapabilities" />.</param>
+        <param name="flags">Operation options for the binding. Can be:<list type="bullet"><item><description>0</description></item><item><description><see cref="F:Android.Content.Bind.AutoCreate" /></description></item><item><description><see cref="F:Android.Content.Bind.DebugUnbind" /></description></item><item><description><see cref="F:Android.Content.Bind.NotForeground" /></description></item><item><description><see cref="F:Android.Content.Bind.AboveClient" /></description></item><item><description><see cref="F:Android.Content.Bind.AllowOomManagement" /></description></item><item><description><see cref="F:Android.Content.Bind.WaivePriority" /></description></item><item><description><see cref="F:Android.Content.Bind.Important" /></description></item><item><description><see cref="F:Android.Content.Bind.AdjustWithActivity" /></description></item><item><description><see cref="F:Android.Content.Bind.NotPerceptible" /></description></item><item><description><see cref="F:Android.Content.Bind.IncludeCapabilities" /></description></item></list></param>
         <summary>Connects to an application service, creating it if needed.</summary>
         <returns>
           <see langword="true" /> if the system is in the process of bringing up a
@@ -360,7 +360,7 @@
             </format>
           </para>
         </remarks>
-        <exception cref="T:Java.Lang.SecurityException">Thrown if the caller does not have permission to access the service or the service cannot be found. Call <see cref="M:Android.Content.Context.UnbindService(Android.Content.IServiceConnection)" /> to release the connection when this exception is thrown.</exception>
+        <exception cref="T:Java.Lang.SecurityException">Thrown if the caller does not have permission to access the service or the service can not be found.</exception>
         <since version="Added in API level 1" />
       </Docs>
     </Member>
@@ -2115,17 +2115,9 @@
             to the user as media.</para>
           <para>This is like <see cref="P:Android.Content.Context.FilesDir" /> in that these files will be deleted
             when the application is uninstalled, however there are some important
-            differences:</para>
-          <list type="bullet">
-            <item>
-              <description>Shared storage may not always be available, since removable media can
+            differences:</para><list type="bullet"><item><description>Shared storage may not always be available, since removable media can
             be ejected by the user. Media state can be checked using
-            <see cref="M:Android.OS.Environment.GetExternalStorageState(Java.IO.File)" />.</description>
-            </item>
-            <item>
-              <description>Access by other apps depends on the Android version, the apps' target API levels, and the applicable storage permissions and restrictions.</description>
-            </item>
-          </list>
+            <see cref="M:Android.OS.Environment.GetExternalStorageState(Java.IO.File)" />.</description></item><item><description>Access by other apps depends on the Android version, the apps' target API levels, and the applicable storage permissions and restrictions.</description></item></list>
           <para>If a shared storage device is emulated (as determined by
             <see cref="M:Android.OS.Environment.InvokeIsExternalStorageEmulated(Java.IO.File)" />), its contents are
             backed by a private user data partition, which means there is little
@@ -2181,16 +2173,19 @@ static bool HasExternalFile(Context context)
     return File.Exists(GetExternalPath(context, null, "DemoFile.jpg"));
 }
 ]]></code>
-          <para>If you supply a non-null <paramref name="type" />, the returned file is
-            the path to a subdirectory of that type. The media scanner does not scan
-            these files automatically. To add them to the media database, use
-            <see cref="M:Android.Media.MediaScannerConnection.ScanFile(Android.Content.Context,System.String[],System.String[],Android.Media.MediaScannerConnection.IOnScanCompletedListener)" />.
-            Unlike <see cref="M:Android.OS.Environment.GetExternalStoragePublicDirectory(System.String)" />,
-            which provides media directories shared by all apps, this method creates
-            the app's directory automatically and its contents are removed when the
-            app is uninstalled.</para>
-          <para>For example, use the same helpers to copy a picture to the app's
-            pictures directory and add it to the media database:</para>
+          <para>If you supply a non-null <paramref name="type" /> to this function, the returned
+            file will be a path to a sub-directory of the given type. Though these
+            files are not automatically scanned by the media scanner, you can
+            explicitly add them to the media database with
+            <see cref="M:Android.Media.MediaScannerConnection.ScanFile(Android.Content.Context,System.String[],System.String[],Android.Media.MediaScannerConnection.IOnScanCompletedListener)">MediaScannerConnection.scanFile</see>. Note that this is not the same as
+            <see cref="M:Android.OS.Environment.GetExternalStoragePublicDirectory(System.String)">Environment.getExternalStoragePublicDirectory()</see>, which provides
+            directories of media shared by all applications. The directories returned
+            here are owned by the application, and their contents will be removed
+            when the application is uninstalled. Unlike
+            <see cref="M:Android.OS.Environment.GetExternalStoragePublicDirectory(System.String)">Environment.getExternalStoragePublicDirectory()</see>, the directory returned
+            here will be automatically created for you.</para>
+          <para>Here is an example of typical code to manipulate a picture in an
+            application's shared storage and add it to the media database:</para>
           <code lang="csharp"><![CDATA[
 static void CreateExternalPicture(Context context, int resourceId)
 {
@@ -3288,7 +3283,7 @@ static bool HasExternalPicture(Context context)
             </format>
           </para>
         </remarks>
-        <exception cref="T:Android.Database.Sqlite.SQLiteException">Thrown if the database file could not be opened.</exception>
+        <exception cref="T:Android.Database.Sqlite.SQLiteException">if the database file could not be opened.</exception>
         <since version="Added in API level 1" />
       </Docs>
     </Member>
@@ -3342,7 +3337,7 @@ static bool HasExternalPicture(Context context)
             </format>
           </para>
         </remarks>
-        <exception cref="T:Android.Database.Sqlite.SQLiteException">Thrown if the database file could not be opened.</exception>
+        <exception cref="T:Android.Database.Sqlite.SQLiteException">if the database file could not be opened.</exception>
         <since version="Added in API level 11" />
       </Docs>
     </Member>
@@ -3504,7 +3499,7 @@ static bool HasExternalPicture(Context context)
       <Parameters />
       <Docs>
         <summary>This member is deprecated.</summary>
-        <returns>The current system wallpaper, as returned by <see cref="M:Android.App.WallpaperManager.PeekDrawable" />.</returns>
+        <returns>This method was deprecated in API level 15. Use WallpaperManager.PeekDrawable() instead.</returns>
         <remarks>
           <para>This member is deprecated. Use <see cref="M:Android.App.WallpaperManager.PeekDrawable" /> instead.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -3703,7 +3698,7 @@ static bool HasExternalPicture(Context context)
       <Docs>
         <param name="receiver">The BroadcastReceiver to handle the broadcast.</param>
         <param name="filter">Selects the Intent broadcasts to be received.</param>
-        <param name="broadcastPermission">String naming a permission that a
+        <param name="broadcastPermission">String naming a permissions that a
                  broadcaster must hold in order to send an Intent to you.  If <see langword="null" />,
                  no permission is required.</param>
         <param name="scheduler">Handler identifying the thread that will receive
@@ -3789,7 +3784,7 @@ static bool HasExternalPicture(Context context)
       <Docs>
         <param name="receiver">The BroadcastReceiver to handle the broadcast.</param>
         <param name="filter">Selects the Intent broadcasts to be received.</param>
-        <param name="broadcastPermission">String naming a permission that a
+        <param name="broadcastPermission">String naming a permissions that a
                  broadcaster must hold in order to send an Intent to you.  If <see langword="null" />,
                  no permission is required.</param>
         <param name="scheduler">Handler identifying the thread that will receive
@@ -4269,7 +4264,7 @@ static bool HasExternalPicture(Context context)
       <Docs>
         <param name="intent">The Intent to broadcast; all receivers matching this
                           Intent will receive the broadcast.</param>
-        <param name="receiverPermission">(optional) String naming a permission that
+        <param name="receiverPermission">(optional) String naming a permissions that
                           a receiver must hold in order to receive your broadcast.
                           If <see langword="null" />, no permission is required.</param>
         <summary>Broadcast the given intent to all interested BroadcastReceivers, delivering
@@ -4330,7 +4325,7 @@ static bool HasExternalPicture(Context context)
       <Docs>
         <param name="intent">The Intent to broadcast; all receivers matching this
                           Intent will receive the broadcast.</param>
-        <param name="receiverPermission">String naming a permission that
+        <param name="receiverPermission">String naming a permissions that
                           a receiver must hold in order to receive your broadcast.
                           If <see langword="null" />, no permission is required.</param>
         <param name="resultReceiver">Your own BroadcastReceiver to treat as the final
@@ -4408,16 +4403,16 @@ static bool HasExternalPicture(Context context)
       <Docs>
         <param name="intent">The Intent to broadcast; all receivers matching this Intent will receive the broadcast. This value cannot be null.</param>
         <param name="initialCode">An initial value for the result code. Often <see cref="F:Android.App.Result.Ok" />.</param>
-        <param name="receiverPermission">String naming a permission that a receiver must hold in order to receive your broadcast. If <see langword="null" />, no permission is required.</param>
-        <param name="receiverAppOp">The app op associated with the broadcast. If <see langword="null" />, no app op is required. If both <paramref name="receiverAppOp" /> and <paramref name="receiverPermission" /> are non-null, a receiver must have both of them to receive the broadcast.</param>
+        <param name="receiverPermission">String naming a permissions that a receiver must hold in order to receive your broadcast. If <see langword="null" />, no permission is required.</param>
+        <param name="receiverAppOp">The app op associated with the broadcast. If <see langword="null" />, no appOp is required. If both <paramref name="receiverAppOp" /> and <paramref name="receiverPermission" /> are non-null, a receiver must have both of them to receive the broadcast</param>
         <param name="resultReceiver">Your own BroadcastReceiver to treat as the final receiver of the broadcast. This value may be null.</param>
         <param name="scheduler">A custom Handler with which to schedule the <paramref name="resultReceiver" /> callback; if <see langword="null" /> it will be scheduled in the Context's main thread.</param>
         <param name="initialData">An initial value for the result data. Often <see langword="null" />.</param>
         <param name="initialExtras">An initial value for the result extras. Often <see langword="null" />.</param>
         <param name="options">(optional) Additional sending options, generated from a <see cref="T:Android.App.BroadcastOptions" />. This value may be null.</param>
-        <summary>Version of <see cref="M:Android.Content.Context.SendOrderedBroadcast(Android.Content.Intent,System.String,Android.Content.BroadcastReceiver,Android.OS.Handler,Android.App.Result,System.String,Android.OS.Bundle)" /> that allows you to specify the App Op to enforce restrictions on which receivers the broadcast will be sent to, as well as supply optional sending options.</summary>
+        <summary>Version of <see cref="M:Android.Content.Context.SendOrderedBroadcast(Android.Content.Intent,System.String,Android.Content.BroadcastReceiver,Android.OS.Handler,Android.App.Result,System.String,Android.OS.Bundle)" /> that allows you to specify the App Op to enforce restrictions on which receivers the broadcast will be sent to as well as supply an optional sending options</summary>
         <remarks>
-          <para>Version of <see cref="M:Android.Content.Context.SendOrderedBroadcast(Android.Content.Intent,System.String,Android.Content.BroadcastReceiver,Android.OS.Handler,Android.App.Result,System.String,Android.OS.Bundle)" /> that allows you to specify the App Op to enforce restrictions on which receivers the broadcast will be sent to, as well as supply optional sending options.</para>
+          <para>Version of <see cref="M:Android.Content.Context.SendOrderedBroadcast(Android.Content.Intent,System.String,Android.Content.BroadcastReceiver,Android.OS.Handler,Android.App.Result,System.String,Android.OS.Bundle)" /> that allows you to specify the App Op to enforce restrictions on which receivers the broadcast will be sent to as well as supply an optional sending options</para>
           <para>See <see cref="T:Android.Content.BroadcastReceiver" /> for more information on Intent broadcasts.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/content/ContextWrapper#sendOrderedBroadcast(android.content.Intent,%20int,%20java.lang.String,%20java.lang.String,%20android.content.BroadcastReceiver,%20android.os.Handler,%20java.lang.String,%20android.os.Bundle,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.content.ContextWrapper.sendOrderedBroadcast(android.content.Intent, int, java.lang.String, java.lang.String, android.content.BroadcastReceiver, android.os.Handler, java.lang.String, android.os.Bundle, android.os.Bundle)</code>.</a></format></para><para>
                           Portions of this page are modifications based on work created and shared by the
@@ -4466,7 +4461,7 @@ static bool HasExternalPicture(Context context)
         <param name="intent">The Intent to broadcast; all receivers matching this
                           Intent will receive the broadcast.</param>
         <param name="user">UserHandle to send the intent to.</param>
-        <param name="receiverPermission">String naming a permission that
+        <param name="receiverPermission">String naming a permissions that
                           a receiver must hold in order to receive your broadcast.
                           If <see langword="null" />, no permission is required.</param>
         <param name="resultReceiver">Your own BroadcastReceiver to treat as the final
@@ -5167,7 +5162,8 @@ static bool HasExternalPicture(Context context)
           <para>This function is not synchronous -- it returns as soon as the
             instrumentation has started and while it is running.</para>
           <para>Instrumentation is normally only allowed to run against a package
-            that is either unsigned or signed with a signature that the instrumentation package is also signed with (ensuring the target
+            that is either unsigned or signed with a signature that the
+            the instrumentation package is also signed with (ensuring the target
             trusts the instrumentation).</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -5298,10 +5294,10 @@ static bool HasExternalPicture(Context context)
             See <see cref="M:Android.Content.Context.StartActivity(Android.Content.Intent,Android.OS.Bundle)" /> for more details.  If options
             have also been supplied by the IntentSender, options given here will
             override any that conflict with those given by the IntentSender.</param>
-        <summary>Like <see cref="M:Android.Content.Context.StartActivity(Android.Content.Intent,Android.OS.Bundle)" />, but taking an IntentSender
+        <summary>Like <see cref="M:Android.Content.Context.StartActivity(Android.Content.Intent,Android.OS.Bundle)" />, but taking a IntentSender
             to start.</summary>
         <remarks>
-          <para>Like <see cref="M:Android.Content.Context.StartActivity(Android.Content.Intent,Android.OS.Bundle)" />, but taking an IntentSender
+          <para>Like <see cref="M:Android.Content.Context.StartActivity(Android.Content.Intent,Android.OS.Bundle)" />, but taking a IntentSender
             to start.  If the IntentSender is for an activity, that activity will be started
             as if you had called the regular <see cref="M:Android.Content.Context.StartActivity(Android.Content.Intent)" />
             here; otherwise, its associated action will be executed (such as

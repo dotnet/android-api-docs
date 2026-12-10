@@ -391,7 +391,7 @@
         <remarks>
           <para>Create a new component identifier where the class name may be specified
             as either absolute or relative to the containing package.</para>
-          <para>Relative class names begin with a <c>'.'</c> character. For a package
+          <para>Relative package names begin with a <c>'.'</c> character. For a package
             <c>"com.example"</c> and class name <c>".app.MyActivity"</c> this method
             will return a ComponentName with the package <c>"com.example"</c>and class name
             <c>"com.example.app.MyActivity"</c>. Fully qualified class names are also
@@ -446,7 +446,7 @@
         <remarks>
           <para>Create a new component identifier where the class name may be specified
             as either absolute or relative to the containing package.</para>
-          <para>Relative class names begin with a <c>'.'</c> character. For a package
+          <para>Relative package names begin with a <c>'.'</c> character. For a package
             <c>"com.example"</c> and class name <c>".app.MyActivity"</c> this method
             will return a ComponentName with the package <c>"com.example"</c>and class name
             <c>"com.example.app.MyActivity"</c>. Fully qualified class names are also
@@ -531,7 +531,7 @@
       <Docs>
         <summary>Describe the kinds of special objects contained in this Parcelable's
  marshalled representation.</summary>
-        <returns><c>0</c>. This implementation does not report any special object types.</returns>
+        <returns>a bitmask indicating the set of special object types marshaled by this Parcelable object instance. Value is either 0 or IParcelable.ContentsFileDescriptor</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -564,14 +564,15 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Formats the component name like <see cref="M:Android.Content.ComponentName.FlattenToString" />,
-          but shortens a class name that starts with the package name followed by a period.</summary>
-        <returns>The package name, a slash, and the full or shortened class name.</returns>
+        <summary>The same as <see cref="M:Android.Content.ComponentName.FlattenToString" />, but abbreviates the class
+            name if it is a suffix of the package.</summary>
+        <returns>Returns a new String holding the package and class names.  This
+            is represented as the package name, concatenated with a '/' and then the
+            class name.</returns>
         <remarks>
-          <para>For example, the shortened form of <c>com.example/com.example.MainActivity</c> is
-            <c>com.example/.MainActivity</c>. Use
-            <see cref="M:Android.Content.ComponentName.UnflattenFromString(System.String)" />
-            to recover the component name.</para>
+          <para>The same as <see cref="M:Android.Content.ComponentName.FlattenToString" />, but abbreviates the class
+            name if it is a suffix of the package.  The result can still be used
+            with <see cref="M:Android.Content.ComponentName.UnflattenFromString(System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ComponentName#flattenToShortString()" title="Reference documentation">Java documentation for <code>android.content.ComponentName.flattenToShortString()</code>.</a>
@@ -988,13 +989,11 @@
         <Parameter Name="str" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="str">A non-null string in the format returned by
-          <see cref="M:Android.Content.ComponentName.FlattenToString" /> or
-          <see cref="M:Android.Content.ComponentName.FlattenToShortString" />.</param>
+        <param name="str">The String that was returned by <see cref="M:Android.Content.ComponentName.FlattenToString" />.</param>
         <summary>Recover a ComponentName from a String that was previously created with
             <see cref="M:Android.Content.ComponentName.FlattenToString" />.</summary>
-        <returns>The decoded component name, or <c>null</c> if <paramref name="str" /> does
-          not have a slash followed by a class name.</returns>
+        <returns>Returns a new ComponentName containing the package and class
+            names that were encoded in <paramref name="str" /></returns>
         <remarks>
           <para>Recover a ComponentName from a String that was previously created with
             <see cref="M:Android.Content.ComponentName.FlattenToString" />.  It splits the string at the first '/',
@@ -1106,10 +1105,11 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="out">The non-null parcel to receive the component name.</param>
-        <param name="flags">Parcelable flags, such as <see cref="F:Android.OS.ParcelableWriteFlags.ReturnValue" />.
-          This implementation ignores them.</param>
-        <summary>Writes this component's package and class names to a parcel.</summary>
+        <param name="out">The Parcel in which the ComponentName will be placed.</param>
+        <param name="flags">Additional flags about how the object should be written.
+ May be 0 or <see cref="F:Android.OS.ParcelableWriteFlags.ReturnValue" />.
+</param>
+        <summary>Write a ComponentName to a Parcel, handling null pointers.</summary>
         <remarks>
           <para>
             <format type="text/html">

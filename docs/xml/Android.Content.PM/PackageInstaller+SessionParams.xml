@@ -175,9 +175,9 @@
       <Parameters />
       <Docs>
         <summary>Describe the kinds of special objects contained in this Parcelable instance's marshaled representation.</summary>
-        <returns><c>0</c>. This implementation does not report any special object types.</returns>
+        <returns>a bitmask indicating the set of special object types marshaled by this Parcelable object instance. Value is either 0 or <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor" /></returns>
         <remarks>
-          <para>This implementation does not set the <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor" /> bit for data that <see cref="M:Android.Content.PM.PackageInstaller.SessionParams.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" /> writes.</para>
+          <para>Describe the kinds of special objects contained in this Parcelable instance's marshaled representation. For example, if the object will include a file descriptor in the output of <see cref="M:Android.Content.PM.PackageInstaller.SessionParams.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />, the return value of this method must include the <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor" /> bit.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/content/pm/PackageInstaller.SessionParams#describeContents()" title="Reference documentation">Android reference for <code>android.content.pm.PackageInstaller.SessionParams.describeContents</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -749,10 +749,10 @@
       <Docs>
         <param name="shouldAutoRevoke">whether permissions should be auto-revoked.</param>
         <summary>Sets whether permissions should be auto-revoked if this package is unused for an
-            extended period of time.</summary>
+            extended periodd of time.</summary>
         <remarks>
           <para>Sets whether permissions should be auto-revoked if this package is unused for an
-            extended period of time.</para>
+            extended periodd of time.</para>
           <para>It's disabled by default but generally the installer should enable it for most packages,
             excluding only those where doing so might cause breakage that cannot be easily addressed
             by simply re-requesting the permission(s).</para>
@@ -1295,7 +1295,7 @@
       </Parameters>
       <Docs>
         <param name="permissionName">The permission to change state for. This value cannot be null.</param>
-        <param name="state">The state to set the permission to. Value is one of the following: <see cref="F:Android.Content.PM.PackageInstallerPermissionState.Default" />; <see cref="F:Android.Content.PM.PackageInstallerPermissionState.Granted" />; <see cref="F:Android.Content.PM.PackageInstallerPermissionState.Denied" /></param>
+        <param name="state">Either PERMISSION_STATE_DEFAULT, PERMISSION_STATE_GRANTED, or PERMISSION_STATE_DENIED to set the permission to. Value is one of the following: <see cref="F:Android.Content.PM.PackageInstallerPermissionState.Default" />; <see cref="F:Android.Content.PM.PackageInstallerPermissionState.Granted" />; <see cref="F:Android.Content.PM.PackageInstallerPermissionState.Denied" /></param>
         <summary>Sets the state of permissions for the package at installation.</summary>
         <returns>This object for easier chaining. This value cannot be null.</returns>
         <remarks>
@@ -1446,21 +1446,18 @@
           <para>For installers that have been granted the
             <see cref="F:Android.Manifest.Permission.RequestInstallPackages" />
             permission, user action will not be required when all of the following conditions are
-            met:</para>
-          <list type="bullet">
-            <item>
-              <description><paramref name="requireUserAction" /> is set to <see cref="F:Android.Content.PM.PackageInstallUserAction.NotRequired" />.</description>
-            </item>
-            <item>
-              <description>The app being installed targets <see cref="F:Android.OS.BuildVersionCodes.Q">API 29</see> or higher on Android S (<see cref="F:Android.OS.BuildVersionCodes.S">API 31</see>), <see cref="F:Android.OS.BuildVersionCodes.R">API 30</see> or higher on Android T (<see cref="F:Android.OS.BuildVersionCodes.Tiramisu">API 33</see>), <see cref="F:Android.OS.BuildVersionCodes.S">API 31</see> or higher on Android U (<see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake">API 34</see>), or <see cref="F:Android.OS.BuildVersionCodes.Tiramisu">API 33</see> or higher on Android V (<see cref="F:Android.OS.BuildVersionCodes.VanillaIceCream">API 35</see>).</description>
-            </item>
-            <item>
-              <description>The installer is the <see cref="P:Android.Content.PM.InstallSourceInfo.UpdateOwnerPackageName">update owner</see> of an existing version of the app (in other words, this install session is an app update) if the update ownership enforcement is enabled; the <see cref="P:Android.Content.PM.InstallSourceInfo.InstallingPackageName">installer of record</see> of an existing version of the app (in other words, this install session is an app update) if the update ownership enforcement isn't enabled; or the app that is updating itself.</description>
-            </item>
-            <item>
-              <description>The installer declares the <see cref="F:Android.Manifest.Permission.UpdatePackagesWithoutUserAction" /> permission.</description>
-            </item>
-          </list>
+            met:</para><list type="bullet"><item><description><paramref name="requireUserAction" /> is set to <see cref="F:Android.Content.PM.PackageInstallUserAction.NotRequired" />.</description></item><item><description>The app being installed targets:<list type="bullet"><item><description><see cref="F:Android.OS.BuildVersionCodes.Q">API 29</see> or higher on
+                         Android S  (<see cref="F:Android.OS.BuildVersionCodes.S">API 31</see>)</description></item><item><description><see cref="F:Android.OS.BuildVersionCodes.R">API 30</see> or higher on
+                         Android T (<see cref="F:Android.OS.BuildVersionCodes.Tiramisu">API 33</see>)</description></item><item><description><see cref="F:Android.OS.BuildVersionCodes.S">API 31</see> or higher on
+                         Android U (<see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake">API 34</see>)</description></item><item><description><see cref="F:Android.OS.BuildVersionCodes.Tiramisu">API 33</see> or higher on
+                         Android V (<see cref="F:Android.OS.BuildVersionCodes.VanillaIceCream">API 35</see>)</description></item></list></description></item><item><description>The installer is:<list type="bullet"><item><description>The <see cref="P:Android.Content.PM.InstallSourceInfo.UpdateOwnerPackageName">update owner</see>
+                        of an existing version of the app (in other words, this install session is
+                        an app update) if the update ownership enforcement is enabled.</description></item><item><description>The
+                        <see cref="P:Android.Content.PM.InstallSourceInfo.InstallingPackageName">installer of record</see>
+                        of an existing version of the app (in other words, this install
+                        session is an app update) if the update ownership enforcement isn't
+                        enabled.</description></item><item><description>Updating itself.</description></item></list></description></item><item><description>The installer declares the
+                <see cref="F:Android.Manifest.Permission.UpdatePackagesWithoutUserAction" /> permission.</description></item></list>
           <para>Note: The target API level requirement will advance in future Android versions.
             Session owners should always be prepared to handle <see cref="F:Android.Content.PM.PackageInstallStatus.PendingUserAction" />.</para>
           <para>

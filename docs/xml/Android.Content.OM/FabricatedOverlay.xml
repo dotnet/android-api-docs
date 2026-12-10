@@ -34,15 +34,16 @@
             used to overlay the app's resources.</summary>
     <remarks>
       <para>FabricatedOverlay describes the content of Fabricated Runtime Resource Overlay (FRRO) that is
-            used to overlay the app's resources. The app should register the overlay in an
+            used to overlay the app's resources. The app should register the <c>FabricatedOverlay</c>
+            instance in an
             <see cref="T:Android.Content.OM.OverlayManagerTransaction" /> by calling
             <see cref="M:Android.Content.OM.OverlayManagerTransaction.RegisterFabricatedOverlay(Android.Content.OM.FabricatedOverlay)" />. The FRRO is
             created once the transaction is committed successfully.</para>
-      <para>The app creates a FabricatedOverlay to specify how to overlay string, integer, and file
+      <para>The app creates a FabricatedOverlay to describe the how to overlay string, integer, and file
             type resources. Before creating any frro, please define a target overlayable in <c>res/values/overlayable.xml</c> that describes what kind of resources can be overlaid, what kind of
             roles or applications can overlay the resources. Here is an example.</para>
       <code lang="xml">&lt;overlayable name="SignatureOverlayable" actor="overlay://theme"&gt;
-    &lt;!-- Apps with the same signature can overlay these resources. --&gt;
+    &lt;!-- The app with the same signature can overlay the below resources --&gt;
     &lt;policy type="signature"&gt;
         &lt;item type="color" name="mycolor" /&gt;
         &lt;item type="string" name="mystring" /&gt;
@@ -133,8 +134,9 @@ fabricatedOverlay.SetResourceValue($"{packageName}:string/mystring", (int)Androi
         <Parameter Name="targetPackage" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="overlayName">A non-null name that uniquely identifies the fabricated overlay owned by the caller.</param>
-        <param name="targetPackage">The non-null name of the package to overlay.</param>
+        <param name="overlayName">a name used to uniquely identify the fabricated overlay owned by the
+                              caller itself.</param>
+        <param name="targetPackage">the name of the package to be overlaid</param>
         <summary>Create a fabricated overlay to overlay on the specified package.</summary>
         <remarks>
           <para>Create a fabricated overlay to overlay on the specified package.</para>
@@ -259,9 +261,10 @@ fabricatedOverlay.SetResourceValue($"{packageName}:string/mystring", (int)Androi
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="resourceName">The non-null target resource name, in the form <c>[package]:type/entry</c>.</param>
-        <param name="value">The non-null file descriptor for the nine-patch resource.</param>
-        <param name="configuration">The configuration for which the overlay is enabled, or <c>null</c>.</param>
+        <param name="resourceName">name of the target resource to overlay (in the form
+                [package]:type/entry)</param>
+        <param name="value">the file descriptor whose contents are the value of the frro</param>
+        <param name="configuration">The string representation of the config this overlay is enabled for</param>
         <summary>Sets the resource value in the fabricated overlay from a nine patch.</summary>
         <remarks>
           <para>Sets the resource value in the fabricated overlay from a nine patch.</para>
@@ -314,9 +317,10 @@ fabricatedOverlay.SetResourceValue($"{packageName}:string/mystring", (int)Androi
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="resourceName">The non-null target resource name, in the form <c>[package]:type/entry</c>.</param>
-        <param name="value">The non-null file descriptor containing the resource value.</param>
-        <param name="configuration">The configuration for which the overlay is enabled, or <c>null</c>.</param>
+        <param name="resourceName">name of the target resource to overlay (in the form
+                [package]:type/entry)</param>
+        <param name="value">the file descriptor whose contents are the value of the frro</param>
+        <param name="configuration">The string representation of the config this overlay is enabled for</param>
         <summary>Sets the resource value in the fabricated overlay for the file descriptor type with the
             configuration.</summary>
         <remarks>
@@ -371,9 +375,10 @@ fabricatedOverlay.SetResourceValue($"{packageName}:string/mystring", (int)Androi
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="resourceName">The non-null target resource name, in the form <c>[package]:type/entry</c>.</param>
-        <param name="value">The non-null file descriptor containing the resource value.</param>
-        <param name="configuration">The configuration for which the overlay is enabled, or <c>null</c>.</param>
+        <param name="resourceName">name of the target resource to overlay (in the form
+                [package]:type/entry)</param>
+        <param name="value">the file descriptor whose contents are the value of the frro</param>
+        <param name="configuration">The string representation of the config this overlay is enabled for</param>
         <summary>Sets the resource value in the fabricated overlay for the file descriptor type with the
             configuration.</summary>
         <remarks>
@@ -428,9 +433,10 @@ fabricatedOverlay.SetResourceValue($"{packageName}:string/mystring", (int)Androi
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="resourceName">The non-null target resource name, in the form <c>[package]:type/entry</c>.</param>
+        <param name="resourceName">name of the target resource to overlay (in the form
+                [package]:type/entry)</param>
         <param name="value">the float representing the new value</param>
-        <param name="configuration">The configuration for which the overlay is enabled, or <c>null</c>.</param>
+        <param name="configuration">The string representation of the config this overlay is enabled for</param>
         <summary>Sets the resource value in the fabricated overlay for the float type with the
             given configuration.</summary>
         <remarks>
@@ -492,11 +498,11 @@ fabricatedOverlay.SetResourceValue($"{packageName}:string/mystring", (int)Androi
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="resourceName">The non-null target resource name, in the form <c>[package]:type/entry</c>.</param>
-        <param name="dataType">The integer value of a <see cref="T:Android.Util.DataType" /> from
-          <see cref="F:Android.Util.DataType.FirstInt" /> through <see cref="F:Android.Util.DataType.LastInt" />, inclusive.</param>
+        <param name="resourceName">name of the target resource to overlay (in the form
+                [package]:type/entry)</param>
+        <param name="dataType">the data type of the new value</param>
         <param name="value">the integer representing the new value</param>
-        <param name="configuration">The configuration for which the overlay is enabled, or <c>null</c>.</param>
+        <param name="configuration">The string representation of the config this overlay is enabled for</param>
         <summary>Sets the resource value in the fabricated overlay for the integer-like types with the
             configuration.</summary>
         <remarks>
@@ -559,10 +565,11 @@ fabricatedOverlay.SetResourceValue($"{packageName}:string/mystring", (int)Androi
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="resourceName">The non-null target resource name, in the form <c>[package]:type/entry</c>.</param>
-        <param name="dataType">The integer value of <see cref="F:Android.Util.DataType.String" />.</param>
-        <param name="value">The non-null string representing the new value.</param>
-        <param name="configuration">The configuration for which the overlay is enabled, or <c>null</c>.</param>
+        <param name="resourceName">name of the target resource to overlay (in the form
+                [package]:type/entry)</param>
+        <param name="dataType">the data type of the new value</param>
+        <param name="value">the string representing the new value</param>
+        <param name="configuration">The string representation of the config this overlay is enabled for</param>
         <summary>Sets the resource value in the fabricated overlay for the string-like type with the
             configuration.</summary>
         <remarks>
@@ -625,10 +632,11 @@ fabricatedOverlay.SetResourceValue($"{packageName}:string/mystring", (int)Androi
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="resourceName">The non-null target resource name, in the form <c>[package]:type/entry</c>.</param>
+        <param name="resourceName">name of the target resource to overlay (in the form
+                [package]:type/entry)</param>
         <param name="dimensionValue">the float representing the dimension value</param>
-        <param name="dimensionUnit">The integer value of the dimension unit: px, dp, sp, pt, in, or mm.</param>
-        <param name="configuration">The configuration for which the overlay is enabled, or <c>null</c>.</param>
+        <param name="dimensionUnit">the integer representing the dimension unit</param>
+        <param name="configuration">The string representation of the config this overlay is enabled for</param>
         <summary>Sets the resource value in the fabricated overlay for the dimension type with the
             given configuration.</summary>
         <remarks>
@@ -688,11 +696,14 @@ fabricatedOverlay.SetResourceValue($"{packageName}:string/mystring", (int)Androi
         <Parameter Name="targetOverlayable" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="targetOverlayable">The overlayable name defined in the target package, or <c>null</c>.</param>
-        <summary>Sets the name of the overlayable to target.</summary>
+        <param name="targetOverlayable">the overlayable name defined in target package.</param>
+        <summary>Set the target overlayable name of the overlay
+
+            The target package defines may define several overlayables.</summary>
         <remarks>
-          <para>The target package can define several overlayables. Specify which overlayable the
-            fabricated overlay targets.</para>
+          <para>Set the target overlayable name of the overlay
+            The target package defines may define several overlayables. The <c>FabricatedOverlay</c>
+            should specify which overlayable to be overlaid.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/om/FabricatedOverlay#setTargetOverlayable(java.lang.String)" title="Reference documentation">Java documentation for <code>android.content.om.FabricatedOverlay.setTargetOverlayable(java.lang.String)</code>.</a>

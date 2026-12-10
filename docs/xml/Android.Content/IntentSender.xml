@@ -291,8 +291,7 @@
       <Docs>
         <summary>Describe the kinds of special objects contained in this Parcelable's
  marshalled representation.</summary>
-        <returns><c>0</c>. This implementation does not set the
-          <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor" /> bit.</returns>
+        <returns>a bitmask indicating the set of special object types marshaled by this Parcelable object instance. Value is either 0 or <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor" /></returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -392,11 +391,13 @@
         <Parameter Name="in" Type="Android.OS.Parcel" />
       </Parameters>
       <Docs>
-        <param name="in">The non-null parcel containing the sender.</param>
-        <summary>Reads a nullable intent sender from a parcel.</summary>
-        <returns>The sender read from the parcel, or <c>null</c> if a null sender was written.</returns>
+        <param name="in">The Parcel containing the written Messenger.</param>
+        <summary>Convenience function for reading either a Messenger or <c>null</c> pointer from
+            a Parcel.</summary>
+        <returns>Returns the Messenger read from the Parcel, or</returns>
         <remarks>
-          <para>The sender must have been written with
+          <para>Convenience function for reading either a Messenger or <c>null</c> pointer from
+            a Parcel.  You must have previously written the Messenger with
             <see cref="M:Android.Content.IntentSender.WriteIntentSenderOrNullToParcel(Android.Content.IntentSender,Android.OS.Parcel)" />.</para>
           <para>
             <format type="text/html">
@@ -449,9 +450,9 @@
         <param name="context">The Context of the caller.  This may be null if
             <i>intent</i> is also null.</param>
         <param name="code">Result code to supply back to the IntentSender's target.</param>
-        <param name="intent">Additional intent data to apply as described by
-          <see cref="M:Android.Content.Intent.FillIn(Android.Content.Intent,Android.Content.FillInFlags)" />.
-          Pass <c>null</c> to leave the original intent unchanged.</param>
+        <param name="intent">Additional Intent data.  See <c>Intent#fillIn
+            Intent.fillIn()</c> for information on how this is applied to the
+            original Intent.  Use null to not modify the original Intent.</param>
         <param name="onFinished">The object to call back on when the send has
             completed, or null for no callback.</param>
         <param name="handler">Handler identifying the thread on which the callback
@@ -473,7 +474,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 4" />
-        <exception cref="T:Android.Content.IntentSender.SendIntentException">The sender was canceled or could not complete the send.</exception>
+        <exception cref="T:Android.Content.IntentSender.SendIntentException">Throws CanceledIntentException if the IntentSender
+ is no longer allowing more intents to be sent through it.
+</exception>
       </Docs>
     </Member>
     <Member MemberName="SendIntent">
@@ -514,9 +517,9 @@
         <param name="context">The Context of the caller.  This may be null if
             <i>intent</i> is also null.</param>
         <param name="code">Result code to supply back to the IntentSender's target.</param>
-        <param name="intent">Additional intent data to apply as described by
-          <see cref="M:Android.Content.Intent.FillIn(Android.Content.Intent,Android.Content.FillInFlags)" />.
-          Pass <c>null</c> to leave the original intent unchanged.</param>
+        <param name="intent">Additional Intent data.  See <c>Intent#fillIn
+            Intent.fillIn()</c> for information on how this is applied to the
+            original Intent.  Use null to not modify the original Intent.</param>
         <param name="onFinished">The object to call back on when the send has
             completed, or null for no callback.</param>
         <param name="handler">Handler identifying the thread on which the callback
@@ -543,7 +546,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 14" />
-        <exception cref="T:Android.Content.IntentSender.SendIntentException">The sender was canceled or could not complete the send.</exception>
+        <exception cref="T:Android.Content.IntentSender.SendIntentException">Throws CanceledIntentException if the IntentSender
+ is no longer allowing more intents to be sent through it.
+</exception>
       </Docs>
     </Member>
     <Member MemberName="SendIntent">
@@ -588,14 +593,9 @@
       <Docs>
         <param name="context">The Context of the caller. This may be null if intent is also null .</param>
         <param name="code">Result code to supply back to the IntentSender's target.</param>
-        <param name="intent">Additional intent data to apply as described by
-          <see cref="M:Android.Content.Intent.FillIn(Android.Content.Intent,Android.Content.FillInFlags)" />.
-          Pass <c>null</c> to leave the original intent unchanged.</param>
-        <param name="requiredPermission">The permission a broadcast receiver must hold, as with
-          <see cref="M:Android.Content.Context.SendBroadcast(Android.Content.Intent,System.String)" />.
-          Pass <c>null</c> if no permission is required.</param>
-        <param name="options">Optional sending options. To start an activity, use a bundle from
-          <see cref="T:Android.App.ActivityOptions" />.</param>
+        <param name="intent">Additional Intent data. See Intent.fillIn() for information on how this is applied to the original Intent. Use null to not modify the original Intent.</param>
+        <param name="requiredPermission">Name of permission that a recipient of the PendingIntent is required to hold. This is only valid for broadcast intents, and corresponds to the permission argument in <see cref="M:Android.Content.Context.SendOrderedBroadcast(Android.Content.Intent,System.String)" /> . If null , no permission is required.</param>
+        <param name="options">Additional options the caller would like to provide to modify the sending behavior. Typically built from using ActivityOptions to apply to an activity start. This value may be null .</param>
         <param name="executor">Executor identifying the thread on which the callback should happen. If null , the callback will happen from the thread pool of the process.</param>
         <param name="onFinished">The object to call back on when the send has completed, or null for no callback.</param>
         <summary>Perform the operation associated with this IntentSender, allowing the caller to specify information about the Intent to use and be notified when the send has completed.</summary>
@@ -798,9 +798,10 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="out">The non-null parcel to receive the sender.</param>
-        <param name="flags">Parcelable flags, such as <see cref="F:Android.OS.ParcelableWriteFlags.ReturnValue" />.
-          This implementation ignores them.</param>
+        <param name="out">The Parcel in which the object should be written.</param>
+        <param name="flags">Additional flags about how the object should be written.
+ May be 0 or <see cref="F:Android.OS.ParcelableWriteFlags.ReturnValue" />.
+</param>
         <summary>Flatten this object in to a Parcel.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
