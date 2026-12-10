@@ -34,52 +34,52 @@
     <remarks>
       <para>Provides automatic line breaking for a <i>single</i> paragraph.</para>
       <para />
-      <code lang="text/java">&lt;code&gt;
-            Paint paint = new Paint();
-            Paint bigPaint = new Paint();
-            bigPaint.setTextSize(paint.getTextSize() * 2.0);
-            String text = "Hello, Android.";
-            
-            // Prepare the measured text
-            MeasuredText mt = new MeasuredText.Builder(text.toCharArray())
-                .appendStyleRun(paint, 7, false)  // Use paint for "Hello, "
-                .appednStyleRun(bigPaint, 8, false)  // Use bigPaint for "Hello, "
-                .build();
-            
-            LineBreaker lb = new LineBreaker.Builder()
-                // Use simple line breaker
-                .setBreakStrategy(LineBreaker.BREAK_STRATEGY_SIMPLE)
-                // Do not add hyphenation.
-                .setHyphenationFrequency(LineBreaker.HYPHENATION_FREQUENCY_NONE)
-                // Build the LineBreaker
-                .build();
-            
-            ParagraphConstraints c = new ParagraphConstraints();
-            c.setWidth(240);  // Set the line wieth as 1024px
-            
-            // Do the line breaking
-            Result r = lb.computeLineBreaks(mt, c, 0);
-            
-            // Compute the total height of the text.
-            float totalHeight = 0;
-            for (int i = 0; i &lt; r.getLineCount(); ++i) {  // iterate over the lines
-               totalHeight += r.getLineDescent(i) - r.getLineAscent(i);
-            }
-            
-            // Draw text to the canvas
-            Bitmap bmp = Bitmap.createBitmap(240, totalHeight, Bitmap.Config.ARGB_8888);
-            Canvas c = new Canvas(bmp);
-            float yOffset = 0f;
-            int prevOffset = 0;
-            for (int i = 0; i &lt; r.getLineCount(); ++i) {  // iterate over the lines
-                int nextOffset = r.getLineBreakOffset(i);
-                c.drawText(text, prevOffset, nextOffset, 0f, yOffset, paint);
-            
-                prevOffset = nextOffset;
-                yOffset += r.getLineDescent(i) - r.getLineAscent(i);
-            }
-            &lt;/code&gt;
-            </code>
+      <code lang="csharp">using var paint = new Paint();
+using var bigPaint = new Paint { TextSize = paint.TextSize * 2 };
+const string greeting = "Hello, ";
+const string name = "Android.";
+const string text = greeting + name;
+using var textBuilder = new MeasuredText.Builder(text.ToCharArray());
+using var measuredText = textBuilder
+    .AppendStyleRun(paint, greeting.Length, isRtl: false)
+    .AppendStyleRun(bigPaint, name.Length, isRtl: false)
+    .Build();
+
+using var breakerBuilder = new LineBreaker.Builder();
+using var breaker = breakerBuilder
+    .SetBreakStrategy(BreakStrategy.Simple)
+    .SetHyphenationFrequency(HyphenationFrequency.None)
+    .Build();
+
+const int width = 240;
+using var constraints = new LineBreaker.ParagraphConstraints { Width = width };
+using var lines = breaker.ComputeLineBreaks(measuredText, constraints, 0);
+
+float height = 0;
+for (int i = 0; i &lt; lines.LineCount; i++)
+    height += lines.GetLineDescent(i) - lines.GetLineAscent(i);
+
+using var bitmap = Bitmap.CreateBitmap(width, (int)System.Math.Ceiling(height), Bitmap.Config.Argb8888!);
+using var canvas = new Canvas(bitmap);
+float top = 0;
+int start = 0;
+for (int i = 0; i &lt; lines.LineCount; i++)
+{
+    int end = lines.GetLineBreakOffset(i);
+    int split = System.Math.Clamp(greeting.Length, start, end);
+    float baseline = top - lines.GetLineAscent(i);
+    float x = 0;
+    if (start &lt; split)
+    {
+        canvas.DrawText(text, start, split, 0, baseline, paint);
+        x = measuredText.GetWidth(start, split);
+    }
+    if (split &lt; end)
+        canvas.DrawText(text, split, end, x, baseline, bigPaint);
+
+    top = baseline + lines.GetLineDescent(i);
+    start = end;
+}</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/text/LineBreaker" title="Reference documentation">Java documentation for <code>android.graphics.text.LineBreaker</code>.</a>
