@@ -39,42 +39,33 @@
     </Attribute>
   </Attributes>
   <Docs since="11">
-    <summary>Representation of a clipped data on the clipboard.</summary>
+    <summary>Represents data on the clipboard or in a drag operation.</summary>
     <remarks>
-      <para>Representation of a clipped data on the clipboard.</para>
-      <para>ClipData is a complex type containing one or more Item instances,
-            each of which can hold one or more representations of an item of data.
-            For display to the user, it also has a label.</para>
-      <para>A ClipData contains a <c>ClipDescription</c>, which describes
-            important meta-data about the clip.  In particular, its
-            <c>ClipDescription#getMimeType(int) getDescription().getMimeType(int)</c>
+      <para>A clip contains one or more <see cref="T:Android.Content.ClipData.Item" /> objects.
+            Each item can carry more than one representation of its data. The clip also has a label for display.</para>
+      <para>A <see cref="T:Android.Content.ClipDescription" /> contains metadata about the clip.
+            <see cref="M:Android.Content.ClipDescription.GetMimeType(System.Int32)" />
             must return correct MIME type(s) describing the data in the clip.  For help
             in correctly constructing a clip with the correct MIME type, use
             <see cref="M:Android.Content.ClipData.NewPlainText(Java.Lang.ICharSequence,Java.Lang.ICharSequence)" />,
             <see cref="M:Android.Content.ClipData.NewUri(Android.Content.ContentResolver,Java.Lang.ICharSequence,Android.Net.Uri)" />, and
             <see cref="M:Android.Content.ClipData.NewIntent(Java.Lang.ICharSequence,Android.Content.Intent)" />.</para>
-      <para>Each Item instance can be one of three main classes of data: a simple
-            CharSequence of text, a single Intent object, or a Uri.  See <c>Item</c>
-            for more details.
-            
-            &lt;div class="special reference"&gt;
-            &lt;h3&gt;Developer Guides&lt;/h3&gt;</para>
+      <para>An item can carry text, an <see cref="T:Android.Content.Intent" />, or an
+            <see cref="T:Android.Net.Uri" />. See <see cref="T:Android.Content.ClipData.Item" /> for details.</para>
       <para>For more information about using the clipboard framework, read the
             <see href="https://developer.android.com/guide/topics/clipboard/copy-paste.html">Copy and Paste</see>
             developer guide.</para>
-      <para>&lt;/div&gt;
-            
-            "ImplementingPaste"&gt;&lt;h3&gt;Implementing Paste or Drop&lt;/h3&gt;</para>
-      <para>To implement a paste or drop of a ClipData object into an application,
+      <para><b>Paste or drop</b></para>
+      <para>To implement a paste or drop into an application,
             the application must correctly interpret the data for its use.  If the <c>Item</c>
             it contains is simple text or an Intent, there is little to be done: text
             can only be interpreted as text, and an Intent will typically be used for
             creating shortcuts (such as placing icons on the home screen) or other
             actions.</para>
       <para>If all you want is the textual representation of the clipped data, you
-            can use the convenience method <c>Item#coerceToText Item.coerceToText</c>.
+            can use <see cref="M:Android.Content.ClipData.Item.CoerceToText(Android.Content.Context)" />.
             In this case there is generally no need to worry about the MIME types
-            reported by <c>ClipDescription#getMimeType(int) getDescription().getMimeType(int)</c>,
+            reported by <see cref="M:Android.Content.ClipDescription.GetMimeType(System.Int32)" />,
             since any clip item can always be converted to a string.</para>
       <para>More complicated exchanges will be done through URIs, in particular
             "content:" URIs.  A content URI allows the recipient of a ClipData item
@@ -82,13 +73,21 @@
             negotiate the transfer of that data.  The clip must also be filled in with
             the available MIME types; <see cref="M:Android.Content.ClipData.NewUri(Android.Content.ContentResolver,Java.Lang.ICharSequence,Android.Net.Uri)" />
             will take care of correctly doing this.</para>
-      <para>For example, here is the paste function of a simple NotePad application.
-            When retrieving the data from the clipboard, it can do either two things:
-            if the clipboard contains a URI reference to an existing note, it copies
-            the entire structure of the note into a new note; otherwise, it simply
-            coerces the clip into text and uses that as the new note's contents.
-            
-            {</para>
+      <para>The Android reference's <see href="https://developer.android.com/reference/android/content/ClipData#ImplementingPaste">paste example</see>
+            copies a note from a recognized content URI. For other items it converts the item to text.</para>
+      <para>To paste data from a content URI as a stream, use
+            <see cref="M:Android.Content.ContentResolver.GetStreamTypes(Android.Net.Uri,System.String)" />
+            to find the available stream types. Use
+            <see cref="M:Android.Content.ContentResolver.OpenTypedAssetFileDescriptor(Android.Net.Uri,System.String,Android.OS.Bundle)" />
+            to read the selected representation.</para>
+      <para><b>Copy or drag</b></para>
+      <para>Create an item with the text, intent, or URI that recipients can use. For structured data,
+            a content URI can let a recipient read the original data directly. A content provider can
+            also expose other representations to recipients that do not know the original structure.
+            See <see cref="M:Android.Content.ContentProvider.GetStreamTypes(Android.Net.Uri,System.String)" /> and
+            <see cref="M:Android.Content.ContentProvider.OpenTypedAssetFile(Android.Net.Uri,System.String,Android.OS.Bundle)" />.
+            The Android reference's <see href="https://developer.android.com/reference/android/content/ClipData#ImplementingCopy">copy examples</see>
+            show how to offer a note as a plain-text stream and place its URI on the clipboard.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/content/ClipData" title="Reference documentation">Java documentation for <code>android.content.ClipData</code>.</a>
