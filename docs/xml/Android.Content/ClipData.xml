@@ -122,11 +122,11 @@
         <Parameter Name="other" Type="Android.Content.ClipData" />
       </Parameters>
       <Docs>
-        <param name="other">The existing ClipData that is to be copied.</param>
+        <param name="other">The non-null clip to copy.</param>
         <summary>Create a new clip that is a copy of another clip.</summary>
         <remarks>
-          <para>Create a new clip that is a copy of another clip.  This does a deep-copy
-            of all items in the clip.</para>
+          <para>The new clip has its own list of items. Do not rely on it making independent copies
+            of the items or their contents.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ClipData#ClipData(android.content.ClipData)" title="Reference documentation">Java documentation for <code>android.content.ClipData.ClipData(android.content.ClipData)</code>.</a>
@@ -162,9 +162,9 @@
         <Parameter Name="item" Type="Android.Content.ClipData+Item" />
       </Parameters>
       <Docs>
-        <param name="description">The ClipDescription describing the clip contents.</param>
-        <param name="item">The contents of the first item in the clip.</param>
-        <summary>Create a new clip that is a copy of another clip.</summary>
+        <param name="description">The non-null description of the clip contents.</param>
+        <param name="item">The non-null first item in the clip.</param>
+        <summary>Creates a clip with the supplied description and first item.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -234,7 +234,7 @@
         <param name="label">Label to show to the user describing this clip.</param>
         <param name="mimeTypes">An array of MIME types this data is available as.</param>
         <param name="item">The contents of the first item in the clip.</param>
-        <summary>Create a new clip that is a copy of another clip.</summary>
+        <summary>Creates a clip with the supplied label, MIME types, and first item.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -317,9 +317,12 @@
         <Parameter Name="item" Type="Android.Content.ClipData+Item" />
       </Parameters>
       <Docs>
-        <param name="item">The item to add to the clip.</param>
-        <summary>Add a new Item to the overall ClipData container.</summary>
+        <param name="item">The non-null item to append.</param>
+        <summary>Appends an item without updating the clip's MIME types.</summary>
         <remarks>
+          <para>Use this overload only if the description already lists the item's MIME types.
+            Otherwise, use <see cref="M:Android.Content.ClipData.AddItem(Android.Content.ContentResolver,Android.Content.ClipData.Item)" />
+            or provide the complete list when you create the clip.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ClipData#addItem(android.content.ClipData.Item)" title="Reference documentation">Java documentation for <code>android.content.ClipData.addItem(android.content.ClipData.Item)</code>.</a>
@@ -364,9 +367,11 @@
       <Docs>
         <param name="resolver">ContentResolver used to get information about the URI possibly contained in
             the item.</param>
-        <param name="item">The item to add to the clip.</param>
-        <summary>Add a new Item to the overall ClipData container.</summary>
+        <param name="item">The non-null item to append.</param>
+        <summary>Appends an item and updates the clip's MIME types.</summary>
         <remarks>
+          <para>The description gains any MIME types that the item adds. The resolver is
+            required if the item has a <c>content:</c> URI.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ClipData#addItem(android.content.ContentResolver,%20android.content.Item)" title="Reference documentation">Java documentation for <code>android.content.ClipData.addItem(android.content.ContentResolver, android.content.Item)</code>.</a>
@@ -439,7 +444,7 @@
       <Docs>
         <summary>Describe the kinds of special objects contained in this Parcelable's
  marshalled representation.</summary>
-        <returns>a bitmask indicating the set of special object types marshaled by this Parcelable object instance. Value is either 0 or IParcelable.ContentsFileDescriptor</returns>
+        <returns><c>0</c>. This implementation does not report any special object types.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -514,9 +519,10 @@
         <Parameter Name="index" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="index">The zero-based index of the requested item.</param>
+        <param name="index">The zero-based index of the requested item, less than
+          <see cref="P:Android.Content.ClipData.ItemCount" />.</param>
         <summary>Return a single item inside of the clip data.</summary>
-        <returns>The item at the specified index, which ranges from 0 to ClipData.ItemCount - 1.</returns>
+        <returns>The item at the specified index.</returns>
         <remarks>
           <para>
             <format type="text/html">
@@ -661,8 +667,8 @@
       </Parameters>
       <Docs>
         <param name="label">User-visible label for the clip data.</param>
-        <param name="text">The text of clip as plain text, for receivers that don't
-            handle HTML.  This is required.</param>
+        <param name="text">The plain-text fallback for receivers that do not handle HTML.
+            Required when <paramref name="htmlText" /> is not <c>null</c>.</param>
         <param name="htmlText">The actual HTML text in the clip.</param>
         <summary>Create a new ClipData holding data of the type
             <see cref="F:Android.Content.ClipDescription.MimetypeTextHtml" />.</summary>
@@ -704,8 +710,8 @@
       </Parameters>
       <Docs>
         <param name="label">User-visible label for the clip data.</param>
-        <param name="text">The text of clip as plain text, for receivers that don't
-            handle HTML.  This is required.</param>
+        <param name="text">The plain-text fallback for receivers that do not handle HTML.
+            Required when <paramref name="htmlText" /> is not <c>null</c>.</param>
         <param name="htmlText">The actual HTML text in the clip.</param>
         <summary>Create a new ClipData holding data of the type
             <see cref="F:Android.Content.ClipDescription.MimetypeTextHtml" />.</summary>
@@ -1018,9 +1024,9 @@
         <summary>Create a new ClipData holding a URI.</summary>
         <returns>Returns a new ClipData containing the specified data.</returns>
         <remarks>
-          <para>Create a new ClipData holding a URI.  If the URI is a content: URI,
-            this will query the content provider for the MIME type of its data and
-            use that as the MIME type.  Otherwise, it will use the MIME type
+          <para>For a <c>content:</c> URI, the resolver queries for the data's MIME type and
+            the available stream types. If the provider returns neither a MIME type nor a list of
+            stream types, or the URI uses another scheme, the clip uses
             <see cref="F:Android.Content.ClipDescription.MimetypeTextUrilist" />.</para>
           <para>
             <format type="text/html">
@@ -1061,9 +1067,9 @@
         <summary>Create a new ClipData holding a URI.</summary>
         <returns>Returns a new ClipData containing the specified data.</returns>
         <remarks>
-          <para>Create a new ClipData holding a URI.  If the URI is a content: URI,
-            this will query the content provider for the MIME type of its data and
-            use that as the MIME type.  Otherwise, it will use the MIME type
+          <para>For a <c>content:</c> URI, the resolver queries for the data's MIME type and
+            the available stream types. If the provider returns neither a MIME type nor a list of
+            stream types, or the URI uses another scheme, the clip uses
             <see cref="F:Android.Content.ClipDescription.MimetypeTextUrilist" />.</para>
           <para>
             <format type="text/html">
