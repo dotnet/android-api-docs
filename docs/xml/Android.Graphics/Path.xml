@@ -140,8 +140,8 @@
         <Parameter Name="transfer" Type="Android.Runtime.JniHandleOwnership" />
       </Parameters>
       <Docs>
-        <param name="javaReference">A <see cref="T:System.IntPtr" />containing a Java Native Interface (JNI) object reference.</param>
-        <param name="transfer">A <see cref="T:Android.Runtime.JniHandleOwnership" />indicating how to handle <paramref name="javaReference" /></param>
+        <param name="javaReference">A <see cref="T:System.IntPtr" /> containing a Java Native Interface (JNI) object reference.</param>
+        <param name="transfer">A <see cref="T:Android.Runtime.JniHandleOwnership" /> value that specifies how to handle <paramref name="javaReference" />.</param>
         <summary>A constructor used when creating managed representations of JNI objects; called by the runtime.</summary>
         <remarks>
         </remarks>
@@ -817,11 +817,10 @@
         <Parameter Name="acceptableError" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="acceptableError">The acceptable error for a line on the
-                                   Path. Typically this would be 0.5 so that
-                                   the error is less than half a pixel.</param>
+        <param name="acceptableError">The maximum acceptable error for a line segment.
+          Specify a nonnegative value. A typical value is 0.5 for an error of less than half a pixel.</param>
         <summary>Approximate the <c>Path</c> with a series of line segments.</summary>
-        <returns>An array of components for points approximating the Path.</returns>
+        <returns>An array with at least two points, represented by three values per point.</returns>
         <remarks>
           <para>Approximate the <c>Path</c> with a series of line segments.
             This returns float[] with the array containing point components.
@@ -1319,6 +1318,8 @@
         <summary>Return the path's fill type.</summary>
         <returns>the path's fill type</returns>
         <remarks>
+          <para>The fill type determines which areas are inside the path. The default is
+            <see cref="P:Android.Graphics.Path.FillType.Winding" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Path#getFillType()" title="Reference documentation">Java documentation for <code>android.graphics.Path.getFillType()</code>.</a>
@@ -1407,7 +1408,8 @@
       <Docs>
         <param name="otherPath">The other <c>Path</c> being interpolated to.</param>
         <param name="t">The weight assigned to this path's points. The weight assigned to
-                     <paramref name="otherPath" />'s points is 1 minus <paramref name="t" />.</param>
+          the points of <paramref name="otherPath" /> is 1 minus <paramref name="t" />.
+          A value of 1 gives this path, and a value of 0 gives <paramref name="otherPath" />.</param>
         <param name="interpolatedPath">The interpolated results.</param>
         <summary>This method will linearly interpolate from this path to <c>otherPath</c> given
             the interpolation parameter <c>t</c>, returning the result in
@@ -1645,14 +1647,13 @@
       </Parameters>
       <Docs>
         <param name="otherPath">The other <c>Path</c> being interpolated to from this one.</param>
-        <summary>Two paths can be interpolated, by calling <see cref="M:Android.Graphics.Path.Interpolate(Android.Graphics.Path,System.Single,Android.Graphics.Path)" />, if they
-            have exactly the same structure.</summary>
-        <returns>true if interpolation is possible, false otherwise</returns>
+        <summary>Checks whether this path and <paramref name="otherPath" /> have the same structure for interpolation.</summary>
+        <returns><see langword="true" /> if the paths have the same structure; otherwise, <see langword="false" />.</returns>
         <remarks>
-          <para>Two paths can be interpolated, by calling <see cref="M:Android.Graphics.Path.Interpolate(Android.Graphics.Path,System.Single,Android.Graphics.Path)" />, if they
-            have exactly the same structure. That is, both paths must have the same
-            operations, in the same order. If any of the operations are
-            of type <see cref="F:Android.Graphics.PathVerb.Conic" />, then the weights of those conics must also match.</para>
+          <para>Paths with the same structure can be interpolated with
+            <see cref="M:Android.Graphics.Path.Interpolate(Android.Graphics.Path,System.Single,Android.Graphics.Path)" />.
+            Both paths must have the same operations in the same order. The weights of corresponding
+            <see cref="F:Android.Graphics.PathVerb.Conic" /> operations must also match.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Path#isInterpolatable(android.graphics.Path)" title="Reference documentation">Java documentation for <code>android.graphics.Path.isInterpolatable(android.graphics.Path)</code>.</a>
@@ -2467,6 +2468,7 @@
         <param name="ft">The new fill type for this path</param>
         <summary>Set the path's fill type.</summary>
         <remarks>
+          <para>The fill type determines which areas are inside the path.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Path#setFillType(android.graphics.FillType)" title="Reference documentation">Java documentation for <code>android.graphics.Path.setFillType(android.graphics.FillType)</code>.</a>
