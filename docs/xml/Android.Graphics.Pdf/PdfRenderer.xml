@@ -155,10 +155,10 @@ finally
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.IO.IOException">If an error occurs while reading the file.</exception>
-        <exception cref="T:Java.Lang.SecurityException">If the file requires a password or
-         the security scheme is not supported.
-</exception>
+        <exception cref="T:Java.IO.IOException">An error occurs while reading the file.</exception>
+        <exception cref="T:Java.Lang.SecurityException">The file requires a password or uses a security scheme the renderer does not support.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="fileDescriptor" /> is not seekable.</exception>
+        <exception cref="T:Java.Lang.NullPointerException"><paramref name="fileDescriptor" /> is <see langword="null" />.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -187,15 +187,13 @@ finally
       </Parameters>
       <Docs>
         <param name="fileDescriptor">Seekable file descriptor to read from.</param>
-        <param name="params">Instance of <c>LoadParams</c> specifying params for loading PDF
-                                  document.</param>
+        <param name="params">The parameters for loading the PDF document.</param>
         <summary>Creates a new instance of PdfRenderer class.</summary>
         <remarks>
           <para>Creates a new instance of PdfRenderer class.</para>
           <para><b>Note:</b> The provided file descriptor must be <b>seekable</b>,
             i.e. its data being randomly accessed, e.g. pointing to a file. If the password passed in
-            <c>android.graphics.pdf.LoadParams</c> is incorrect, the
-            <c>android.graphics.pdf.PdfRenderer</c> will throw a <c>SecurityException</c>.</para>
+            <paramref name="params" /> is incorrect, the renderer throws a <see cref="T:Java.Lang.SecurityException" />.</para>
           <para><b>Note:</b> This class takes ownership of the passed in file descriptor
             and is responsible for closing it when the renderer is closed.</para>
           <para>If the file is from an untrusted source it is recommended to run the renderer in a separate,
@@ -213,6 +211,10 @@ finally
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">An error occurs while reading the file.</exception>
+        <exception cref="T:Java.Lang.SecurityException">The file requires a password or uses a security scheme the renderer does not support.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="fileDescriptor" /> is not seekable.</exception>
+        <exception cref="T:Java.Lang.NullPointerException"><paramref name="fileDescriptor" /> or <paramref name="params" /> is <see langword="null" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="Close">
@@ -254,6 +256,7 @@ finally
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">The renderer is already closed, or a page is still open.</exception>
       </Docs>
     </Member>
     <Member MemberName="DocumentLinearizationType">
@@ -482,6 +485,8 @@ finally
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">The renderer is already closed.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="index" /> is negative or is at least <see cref="P:Android.Graphics.Pdf.PdfRenderer.PageCount" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="PageCount">
