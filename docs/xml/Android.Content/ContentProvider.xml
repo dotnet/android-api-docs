@@ -356,12 +356,12 @@
                This must not be <see langword="null" />.</param>
         <summary>Override this to handle requests to insert a set of new rows, or the
             default implementation will iterate over the values and call
-            <see cref="M:Android.Content.ContentProvider.Insert(Android.Net.Uri,Android.Content.ContentValues)" /> on each of them.</summary>
+            <c>#insert</c> on each of them.</summary>
         <returns>The number of values that were inserted.</returns>
         <remarks>
           <para>Override this to handle requests to insert a set of new rows, or the
             default implementation will iterate over the values and call
-            <see cref="M:Android.Content.ContentProvider.Insert(Android.Net.Uri,Android.Content.ContentValues)" /> on each of them.
+            <c>#insert</c> on each of them.
             As a courtesy, call <see cref="M:Android.Content.ContentResolver.NotifyChange(Android.Net.Uri,Android.Database.ContentObserver)" />
             after inserting.
             This method can be called from multiple threads, as described in
@@ -1695,7 +1695,7 @@
             lengthy operations, or application startup will be delayed.</para>
           <para>You should defer nontrivial initialization (such as opening,
             upgrading, and scanning databases) until the content provider is used
-            (via <see cref="M:Android.Content.ContentProvider.Query(Android.Net.Uri,System.String[],Android.OS.Bundle,Android.OS.CancellationSignal)" />, <see cref="M:Android.Content.ContentProvider.Insert(Android.Net.Uri,Android.Content.ContentValues)" />, etc).  Deferred initialization
+            (via <c>#query</c>, <c>#insert</c>, etc).  Deferred initialization
             keeps application startup fast, avoids unnecessary work if the provider
             turns out not to be needed, and stops database errors (such as a full
             disk) from halting application launch.</para>
@@ -1842,12 +1842,12 @@
         <param name="mode">The string representation of the file mode. Can be "r", "w", "wt", "wa", "rw"
                         or "rwt". Please note the exact implementation of these may differ for each
                         Provider implementation - for example, "w" may or may not truncate.</param>
-        <summary>This is like <see cref="M:Android.Content.ContentProvider.OpenFile(Android.Net.Uri,System.String)" />, but can be implemented by providers
+        <summary>This is like <c>#openFile</c>, but can be implemented by providers
             that need to be able to return sub-sections of files, often assets inside of their .apk.</summary>
         <returns>Returns a new AssetFileDescriptor which you can use to access
             the file.</returns>
         <remarks>
-          <para>This is like <see cref="M:Android.Content.ContentProvider.OpenFile(Android.Net.Uri,System.String)" />, but can be implemented by providers
+          <para>This is like <c>#openFile</c>, but can be implemented by providers
             that need to be able to return sub-sections of files, often assets
             inside of their .apk.
             This method can be called from multiple threads, as described in
@@ -1855,9 +1855,9 @@
             and Threads</see>.</para>
           <para>If you implement this, your clients must be able to deal with such
             file slices, either directly with
-            <see cref="M:Android.Content.ContentResolver.OpenAssetFileDescriptor(Android.Net.Uri,System.String)" />, or by using the higher-level
+            <c>ContentResolver#openAssetFileDescriptor</c>, or by using the higher-level
             <see cref="M:Android.Content.ContentResolver.OpenInputStream(Android.Net.Uri)" />
-            or <see cref="M:Android.Content.ContentResolver.OpenOutputStream(Android.Net.Uri)" />
+            or <c>ContentResolver#openOutputStream ContentResolver.openOutputStream</c>
             methods.</para>
           <para>The returned AssetFileDescriptor can be a pipe or socket pair to enable
             streaming of data.</para>
@@ -1945,12 +1945,12 @@
                        should periodically call
                        <see cref="M:Android.OS.CancellationSignal.ThrowIfCanceled" /> to check whether
                        the client has canceled the request and abort the download.</param>
-        <summary>This is like <see cref="M:Android.Content.ContentProvider.OpenFile(Android.Net.Uri,System.String)" />, but can be implemented by providers
+        <summary>This is like <c>#openFile</c>, but can be implemented by providers
             that need to be able to return sub-sections of files, often assets inside of their .apk.</summary>
         <returns>Returns a new AssetFileDescriptor which you can use to access
             the file.</returns>
         <remarks>
-          <para>This is like <see cref="M:Android.Content.ContentProvider.OpenFile(Android.Net.Uri,System.String)" />, but can be implemented by providers
+          <para>This is like <c>#openFile</c>, but can be implemented by providers
             that need to be able to return sub-sections of files, often assets
             inside of their .apk.
             This method can be called from multiple threads, as described in
@@ -1958,9 +1958,9 @@
             and Threads</see>.</para>
           <para>If you implement this, your clients must be able to deal with such
             file slices, either directly with
-            <see cref="M:Android.Content.ContentResolver.OpenAssetFileDescriptor(Android.Net.Uri,System.String)" />, or by using the higher-level
+            <c>ContentResolver#openAssetFileDescriptor</c>, or by using the higher-level
             <see cref="M:Android.Content.ContentResolver.OpenInputStream(Android.Net.Uri)" />
-            or <see cref="M:Android.Content.ContentResolver.OpenOutputStream(Android.Net.Uri)" />
+            or <c>ContentResolver#openOutputStream ContentResolver.openOutputStream</c>
             methods.</para>
           <para>The returned AssetFileDescriptor can be a pipe or socket pair to enable
             streaming of data.</para>
@@ -2233,12 +2233,12 @@
         <param name="mode">The string representation of the file mode. Can be "r", "w", "wt", "wa", "rw"
                         or "rwt". Please note the exact implementation of these may differ for each
                         Provider implementation - for example, "w" may or may not truncate.</param>
-        <summary>Convenience for subclasses that wish to implement <see cref="M:Android.Content.ContentProvider.OpenFile(Android.Net.Uri,System.String)" />
+        <summary>Convenience for subclasses that wish to implement <c>#openFile</c>
             by looking up a column named "_data" at the given URI.</summary>
         <returns>Returns a new ParcelFileDescriptor that can be used by the
             client to access the file.</returns>
         <remarks>
-          <para>Convenience for subclasses that wish to implement <see cref="M:Android.Content.ContentProvider.OpenFile(Android.Net.Uri,System.String)" />
+          <para>Convenience for subclasses that wish to implement <c>#openFile</c>
             by looking up a column named "_data" at the given URI.</para>
           <para>
             <format type="text/html">
@@ -2310,7 +2310,7 @@
         <param name="args">Your own custom arguments.</param>
         <param name="func">Interface implementing the function that will actually
             stream the data.</param>
-        <summary>A helper function for implementing <see cref="M:Android.Content.ContentProvider.OpenTypedAssetFile(Android.Net.Uri,System.String,Android.OS.Bundle)" />, for
+        <summary>A helper function for implementing <c>#openTypedAssetFile</c>, for
             creating a data pipe and background thread allowing you to stream
             generated data back to the client.</summary>
         <returns>Returns a new ParcelFileDescriptor holding the read side of
