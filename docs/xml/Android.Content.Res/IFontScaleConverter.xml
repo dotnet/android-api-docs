@@ -168,15 +168,16 @@
       </Parameters>
       <Docs>
         <param name="fontScale">the scale factor, usually from <see cref="P:Android.Content.Res.Configuration.FontScale" />.</param>
-        <summary>Finds a matching FontScaleConverter for the given fontScale factor.</summary>
-        <returns>a converter for the given scale, or null if non-linear scaling should not be used.</returns>
+        <summary>Finds a font scale converter for <paramref name="fontScale" />.</summary>
+        <returns>A converter for the given scale, or <see langword="null" /> if non-linear scaling should not be used.</returns>
         <remarks>
-          <para>Finds a matching FontScaleConverter for the given fontScale factor.
+          <para>Finds a font scale converter for <paramref name="fontScale" />.
             
             Generally you shouldn't need this; you can use <see cref="M:Android.Util.TypedValue.ApplyDimension(Android.Util.ComplexUnitType,System.Single,Android.Util.DisplayMetrics)" /> directly and it will do
             the scaling conversion for you. Dimens and resources loaded from XML will also be
             automatically converted. But for UI frameworks or other situations where you need to do the
-            conversion without an Android Context, you can use this method.</para>
+            conversion without an Android <see cref="T:Android.Content.Context" />, you can use this method.</para>
+          <para>This method is safe to call from any thread.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/FontScaleConverter#forScale(float)" title="Reference documentation">Java documentation for <code>android.content.res.FontScaleConverter.forScale(float)</code>.</a>
@@ -225,7 +226,11 @@
         <remarks>
           <para>Returns true if non-linear font scaling curves would be in effect for the given scale, false
             if the scaling would follow a linear curve or for no scaling.</para>
-          <para>Example usage: <c>isNonLinearFontScalingActive(getResources().getConfiguration().fontScale)</c></para>
+          <para>This method is safe to call from any thread. The following example checks the current font scale:</para>
+          <code lang="csharp">if (context.Resources?.Configuration is Configuration configuration)
+{
+    bool usesNonLinearScaling = IFontScaleConverter.IsNonLinearFontScalingActive(configuration.FontScale);
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/FontScaleConverter#isNonLinearFontScalingActive(float)" title="Reference documentation">Java documentation for <code>android.content.res.FontScaleConverter.isNonLinearFontScalingActive(float)</code>.</a>
