@@ -50,31 +50,27 @@
   <Docs since="1">
     <summary>An easy adapter to map static data to views defined in an XML file.</summary>
     <remarks>
-      <para>An easy adapter to map static data to views defined in an XML file. You can specify the data
-            backing the list as an ArrayList of Maps. Each entry in the ArrayList corresponds to one row
-            in the list. The Maps contain the data for each row. You also specify an XML file that
-            defines the views used to display the row, and a mapping from keys in the Map to specific
-            views.
-            
-            Binding data to views occurs in two phases. First, if a
-            <c>android.widget.SimpleAdapter.ViewBinder</c> is available,
+      <para>Supply the data as a list of dictionaries. Each dictionary contains the data for one row.
+            Supply an XML layout for the row and a mapping from dictionary keys to view IDs in that layout.</para>
+      <para>If an <see cref="T:Android.Widget.SimpleAdapter.IViewBinder" /> is set, the adapter first calls its
             <see cref="M:Android.Widget.SimpleAdapter.IViewBinder.SetViewValue(Android.Views.View,Java.Lang.Object,System.String)" />
-            is invoked. If the returned value is true, binding has occurred.
-            If the returned value is false, the following views are then tried in order:</para>
+            method. A return value of <see langword="true" /> means that the binder handled the value.
+            If no binder is set or it returns <see langword="false" />, the adapter tries these view types in order:</para>
       <list type="bullet">
         <item>
-          <description>A view that implements Checkable (e.g. CheckBox).  The expected bind value is a boolean.</description>
+          <description>A view that implements <see cref="T:Android.Widget.ICheckable" />, such as
+            <see cref="T:Android.Widget.CheckBox" />. The expected value is a Boolean.</description>
         </item>
         <item>
-          <description>TextView.  The expected bind value is a string and <see cref="M:Android.Widget.SimpleAdapter.SetViewText(Android.Widget.TextView,System.String)" />
+          <description><see cref="T:Android.Widget.TextView" />. The expected value is a string and <see cref="M:Android.Widget.SimpleAdapter.SetViewText(Android.Widget.TextView,System.String)" />
             is invoked.</description>
         </item>
         <item>
-          <description>ImageView. The expected bind value is a resource id or a string and
+          <description><see cref="T:Android.Widget.ImageView" />. The expected value is a resource ID or a string and
             <see cref="M:Android.Widget.SimpleAdapter.SetViewImage(Android.Widget.ImageView,System.Int32)" /> or <see cref="M:Android.Widget.SimpleAdapter.SetViewImage(Android.Widget.ImageView,System.String)" /> is invoked.</description>
         </item>
       </list>
-      <para>If no appropriate binding can be found, an <c>IllegalStateException</c> is thrown.</para>
+      <para>If the adapter cannot bind a value to the view, it throws <see cref="T:Java.Lang.IllegalStateException" />.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/SimpleAdapter" title="Reference documentation">Java documentation for <code>android.widget.SimpleAdapter</code>.</a>
@@ -149,23 +145,19 @@
         <Parameter Name="to" Type="System.Int32[]" />
       </Parameters>
       <Docs>
-        <param name="context">The context where the View associated with this SimpleAdapter is running</param>
-        <param name="data">A List of Maps. Each entry in the List corresponds to one row in the list. The
-                   Maps contain the data for each row, and should include all the entries specified in
-                   "from"</param>
-        <param name="resource">Resource identifier of a view layout that defines the views for this list
-                   item. The layout file should include at least those named views defined in "to"</param>
-        <param name="from">A list of column names that will be added to the Map associated with each
-                   item.</param>
-        <param name="to">The views that should display column in the "from" parameter. These should all be
-                   TextViews. The first N views in this list are given the values of the first N columns
-                   in the from parameter.</param>
-        <summary>Constructor</summary>
+        <param name="context">The context of the view that uses the adapter.</param>
+        <param name="data">The list of dictionaries, one for each row. Each dictionary should contain
+          the keys in <paramref name="from" />.</param>
+        <param name="resource">The layout resource ID for a row. The layout should include the
+          views identified by <paramref name="to" />.</param>
+        <param name="from">The keys of the columns to read from each row's dictionary.</param>
+        <param name="to">The IDs of the <see cref="T:Android.Widget.TextView" /> controls that display
+          the column values. Each ID uses the key at the same index in <paramref name="from" />.</param>
+        <summary>Creates an adapter for the given data, row layout, and column mapping.</summary>
         <remarks>
-          <para>Constructor</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/widget/SimpleAdapter#SimpleAdapter(android.content.Context,%20java.util.List%3C?%20extends%20java.util.Map%3Cjava.lang.String,%20?%3E%3E,%20int,%20java.lang.String[],%20int[])" title="Reference documentation">Java documentation for <code>android.widget.SimpleAdapter.SimpleAdapter(android.content.Context, java.util.List&lt;? extends java.util.Map&lt;java.lang.String, ?&gt;&gt;, int, java.lang.String[], int[])</code>.</a>
+              <a href="https://developer.android.com/reference/android/widget/SimpleAdapter#SimpleAdapter(android.content.Context,%20java.util.List%3C?%20extends%20java.util.Map%3Cjava.lang.String,?%3E%3E,%20int,%20java.lang.String[],%20int[])" title="Reference documentation">Java documentation for <code>android.widget.SimpleAdapter.SimpleAdapter(android.content.Context, java.util.List&lt;? extends java.util.Map&lt;java.lang.String, ?&gt;&gt;, int, java.lang.String[], int[])</code>.</a>
             </format>
           </para>
           <para>
@@ -427,12 +419,17 @@
         is non-null and of an appropriate type before using. If it is not possible to convert
         this view to display the correct data, this method can create a new view.
         Heterogeneous lists can specify their number of view types, so that this View is
-        always of the right type (see <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='Android Widget BaseAdapter`1 getViewTypeCount()';scope=Xamarin" title="Android.Widget.BaseAdapter`1.getViewTypeCount()">Android.Widget.BaseAdapter`1.getViewTypeCount()</a></format> and
-        <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='Android Widget BaseAdapter`1 getItemViewType(int)';scope=Xamarin" title="Android.Widget.BaseAdapter`1.getItemViewType(int)">Android.Widget.BaseAdapter`1.getItemViewType(int)</a></format>).</param>
+        always of the right type. See <see cref="P:Android.Widget.BaseAdapter.ViewTypeCount" /> and
+        <see cref="M:Android.Widget.BaseAdapter.GetItemViewType(System.Int32)" />.</param>
         <param name="parent">The parent that this view will eventually be attached to</param>
         <summary>Get a View that displays the data at the specified position in the data set.</summary>
         <returns>A View corresponding to the data at the specified position.</returns>
         <remarks>
+          <para>When you override this method, you can create the view in code or inflate it from
+            an XML layout. To use the parent's layout parameters without attaching the new view,
+            pass <paramref name="parent" /> and <see langword="false" /> to
+            <see cref="M:Android.Views.LayoutInflater.Inflate(System.Int32,Android.Views.ViewGroup,System.Boolean)" />.
+            If you do not specify a parent, the parent applies its default layout parameters when it adds the view.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SimpleAdapter#getView(int,%20android.view.View,%20android.view.ViewGroup)" title="Reference documentation">Java documentation for <code>android.widget.SimpleAdapter.getView(int, android.view.View, android.view.ViewGroup)</code>.</a>
@@ -579,16 +576,12 @@
       <Docs>
         <param name="v">ImageView to receive an image</param>
         <param name="value">the value retrieved from the data set</param>
-        <summary>Called by bindView() to set the image for an ImageView but only if
-            there is no existing ViewBinder or if the existing ViewBinder cannot
-            handle binding to an ImageView.</summary>
+        <summary>Sets the image from a resource ID when the adapter handles the binding.</summary>
         <remarks>
-          <para>Called by bindView() to set the image for an ImageView but only if
-            there is no existing ViewBinder or if the existing ViewBinder cannot
-            handle binding to an ImageView.
-            
-            This method is called instead of <see cref="M:Android.Widget.SimpleAdapter.SetViewImage(Android.Widget.ImageView,System.String)" />
-            if the supplied data is an int or Integer.</para>
+          <para>The adapter calls this method when no <see cref="T:Android.Widget.SimpleAdapter.IViewBinder" />
+            is set or the binder does not handle the value. For an <c>int</c> value, represented as
+            <see cref="T:Java.Lang.Integer" /> in Java, the adapter uses this overload rather than
+            <see cref="M:Android.Widget.SimpleAdapter.SetViewImage(Android.Widget.ImageView,System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SimpleAdapter#setViewImage(android.widget.ImageView,%20int)" title="Reference documentation">Java documentation for <code>android.widget.SimpleAdapter.setViewImage(android.widget.ImageView, int)</code>.</a>
@@ -630,20 +623,13 @@
       <Docs>
         <param name="v">ImageView to receive an image</param>
         <param name="value">the value retrieved from the data set</param>
-        <summary>Called by bindView() to set the image for an ImageView but only if
-            there is no existing ViewBinder or if the existing ViewBinder cannot
-            handle binding to an ImageView.</summary>
+        <summary>Sets the image from a string when the adapter handles the binding.</summary>
         <remarks>
-          <para>Called by bindView() to set the image for an ImageView but only if
-            there is no existing ViewBinder or if the existing ViewBinder cannot
-            handle binding to an ImageView.
-            
-            By default, the value will be treated as an image resource. If the
-            value cannot be used as an image resource, the value is used as an
-            image Uri.
-            
-            This method is called instead of <see cref="M:Android.Widget.SimpleAdapter.SetViewImage(Android.Widget.ImageView,System.Int32)" />
-            if the supplied data is not an int or Integer.</para>
+          <para>The adapter calls this method when no <see cref="T:Android.Widget.SimpleAdapter.IViewBinder" />
+            is set or the binder does not handle the value. The method treats the string as an image
+            resource ID if possible, and otherwise as an image URI. For an <c>int</c> value,
+            represented as <see cref="T:Java.Lang.Integer" /> in Java, the adapter calls
+            <see cref="M:Android.Widget.SimpleAdapter.SetViewImage(Android.Widget.ImageView,System.Int32)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SimpleAdapter#setViewImage(android.widget.ImageView,%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.widget.SimpleAdapter.setViewImage(android.widget.ImageView, java.lang.String)</code>.</a>
@@ -685,13 +671,10 @@
       <Docs>
         <param name="v">TextView to receive text</param>
         <param name="text">the text to be set for the TextView</param>
-        <summary>Called by bindView() to set the text for a TextView but only if
-            there is no existing ViewBinder or if the existing ViewBinder cannot
-            handle binding to a TextView.</summary>
+        <summary>Sets the text when the adapter handles the binding to a text view.</summary>
         <remarks>
-          <para>Called by bindView() to set the text for a TextView but only if
-            there is no existing ViewBinder or if the existing ViewBinder cannot
-            handle binding to a TextView.</para>
+          <para>The adapter calls this method when no <see cref="T:Android.Widget.SimpleAdapter.IViewBinder" />
+            is set or the binder does not handle the value.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SimpleAdapter#setViewText(android.widget.TextView,%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.widget.SimpleAdapter.setViewText(android.widget.TextView, java.lang.String)</code>.</a>
