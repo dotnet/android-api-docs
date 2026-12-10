@@ -180,7 +180,7 @@
         <summary>Add the non-802.11mc and non-802.11az capable device specified by the ScanResult to the list of devices with which to measure range.</summary>
         <returns>The builder to facilitate chaining builder.setXXX(..).setXXX(..). This value cannot be null.</returns>
         <remarks>
-          <para>Add the non-802.11mc and non-802.11az capable device specified by the ScanResult to the list of devices with which to measure range. The total number of peers added to a request cannot exceed the limit specified by <see cref="P:Android.Net.Wifi.Rtt.RangingRequest.MaxPeers" />.</para>
+          <para>Use <see cref="M:Android.Net.Wifi.ScanResult.Is80211mcResponder" /> and <see cref="M:Android.Net.Wifi.ScanResult.Is80211azNtbResponder" /> to verify that the access point supports neither form of two-sided ranging. The total number of peers cannot exceed <see cref="P:Android.Net.Wifi.Rtt.RangingRequest.MaxPeers" />.</para>
           <para>One-sided RTT does not subtract the RTT turnaround time at the Access Point, which can add hundreds of meters to the estimate. With experimentation, it is possible to use this information to make a statistical estimate of the range by taking multiple measurements to several Access Points and normalizing the result. For some applications this can be used to improve range estimates based on Receive Signal Strength Indication (RSSI), but will not be as accurate as IEEE 802.11mc (two-sided RTT).</para>
           <para>Note: one-sided RTT should only be used if you are very familiar with statistical estimation techniques.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/rtt/RangingRequest.Builder#addNon80211mcCapableAccessPoint(android.net.wifi.ScanResult)" title="Reference documentation">Android reference for <code>android.net.wifi.rtt.RangingRequest.Builder.addNon80211mcCapableAccessPoint</code>.</a></format></para>
@@ -219,7 +219,7 @@
         <summary>Add the non-802.11mc and non-802.11az capable devices specified by the ScanResult to the list of devices with which to measure range.</summary>
         <returns>The builder to facilitate chaining builder.setXXX(..).setXXX(..). This value cannot be null.</returns>
         <remarks>
-          <para>Add the non-802.11mc and non-802.11az capable devices specified by the ScanResult to the list of devices with which to measure range. The total number of peers added to a request cannot exceed the limit specified by <see cref="P:Android.Net.Wifi.Rtt.RangingRequest.MaxPeers" />.</para>
+          <para>Use <see cref="M:Android.Net.Wifi.ScanResult.Is80211mcResponder" /> and <see cref="M:Android.Net.Wifi.ScanResult.Is80211azNtbResponder" /> to verify that each access point supports neither form of two-sided ranging. The total number of peers cannot exceed <see cref="P:Android.Net.Wifi.Rtt.RangingRequest.MaxPeers" />.</para>
           <para>One-sided RTT does not subtract the RTT turnaround time at the Access Point, which can add hundreds of meters to the estimate. With experimentation, it is possible to use this information to make a statistical estimate of the range by taking multiple measurements to several Access Points and normalizing the result. For some applications this can be used to improve range estimates based on Receive Signal Strength Indication (RSSI), but will not be as accurate as IEEE 802.11mc (two-sided RTT).</para>
           <para>Note: one-sided RTT should only be used if you are very familiar with statistical estimation techniques.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/rtt/RangingRequest.Builder#addNon80211mcCapableAccessPoints(java.util.List&lt;android.net.wifi.ScanResult&gt;)" title="Reference documentation">Android reference for <code>android.net.wifi.rtt.RangingRequest.Builder.addNon80211mcCapableAccessPoints</code>.</a></format></para>
@@ -424,7 +424,7 @@
       <Docs>
         <summary>Build <c>RangingRequest</c> given the current configurations made on the
             builder.</summary>
-        <returns>A ranging request created from the responder list and options set on this builder.</returns>
+        <returns>A non-null ranging request created from the responder list and options set on this builder.</returns>
         <remarks>
           <para>Build <c>RangingRequest</c> given the current configurations made on the
             builder.</para>
@@ -502,9 +502,10 @@
         <param name="rttBurstSize">The number of FTM packets, or NTB repetitions, used to estimate a range.</param>
         <summary>Set the RTT Burst size for the ranging request.</summary>
         <returns>The builder to facilitate chaining builder.setXXX(..).setXXX(..). This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="rttBurstSize" /> is outside the inclusive range from <see cref="P:Android.Net.Wifi.Rtt.RangingRequest.MinRttBurstSize" /> to <see cref="P:Android.Net.Wifi.Rtt.RangingRequest.MaxRttBurstSize" />.</exception>
         <remarks>
           <para>Set the RTT Burst size for the ranging request.</para>
-          <para>If not set, the default RTT burst size given by <see cref="P:Android.Net.Wifi.Rtt.RangingRequest.DefaultRttBurstSize" /> is used to determine the default value. If set, the value must be in the range <see cref="P:Android.Net.Wifi.Rtt.RangingRequest.MinRttBurstSize" /> and <see cref="P:Android.Net.Wifi.Rtt.RangingRequest.MaxRttBurstSize" /> inclusively, or a IllegalArgumentException will be thrown. Note: RTT burst size is primarily applicable to IEEE 802.11mc, but it can also be used with IEEE 802.11az to generate multiple NTB ranging requests per measurement. This is used when multiple very rapid range measurements are needed to improve accuracy during motion, without the overhead of a new application level ranging request.</para>
+          <para>If no size is set, Android uses <see cref="P:Android.Net.Wifi.Rtt.RangingRequest.DefaultRttBurstSize" />. The burst size mainly applies to IEEE 802.11mc. With IEEE 802.11az, it can also request multiple non-trigger-based (NTB) measurements in one ranging request to improve accuracy during motion.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/rtt/RangingRequest.Builder#setRttBurstSize(int)" title="Reference documentation">Android reference for <code>android.net.wifi.rtt.RangingRequest.Builder.setRttBurstSize</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -537,12 +538,11 @@
         <Parameter Name="securityMode" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="securityMode">security mode for ranging. Value is one of the following: RangingRequest.SECURITY_MODE_OPEN; RangingRequest.SECURITY_MODE_OPPORTUNISTIC; RangingRequest.SECURITY_MODE_SECURE_AUTH</param>
+        <param name="securityMode">The <see cref="F:Android.Net.Wifi.Rtt.RangingRequestSecurityMode.Open" />, <see cref="F:Android.Net.Wifi.Rtt.RangingRequestSecurityMode.Opportunistic" />, or <see cref="F:Android.Net.Wifi.Rtt.RangingRequestSecurityMode.SecureAuth" /> value converted to <see langword="int" />.</param>
         <summary>Sets the overall security mode for ranging, determining if secure ranging is attempted with each responder and if fallback to unauthenticated secure ranging is permitted.</summary>
         <returns>The builder, to facilitate chaining builder.setXXX(..).setXXX(..). This value cannot be null.</returns>
         <remarks>
-          <para>Sets the overall security mode for ranging, determining if secure ranging is attempted with each responder and if fallback to unauthenticated secure ranging is permitted. Opportunistic mode can use open ranging when secure ranging is not possible. If not set, default mode will be RangingRequest.SECURITY_MODE_OPPORTUNISTIC.</para>
-          <para>See SECURITY_MODE_* for different modes of operation.</para>
+          <para>The mode determines whether to attempt secure ranging and whether to allow unauthenticated secure ranging or open ranging as a fallback. The default is <see cref="F:Android.Net.Wifi.Rtt.RangingRequestSecurityMode.Opportunistic" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/rtt/RangingRequest.Builder#setSecurityMode(int)" title="Reference documentation">Android reference for <code>android.net.wifi.rtt.RangingRequest.Builder.setSecurityMode</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
