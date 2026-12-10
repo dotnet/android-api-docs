@@ -39,11 +39,11 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>A Drawable that can rotate another Drawable based on the current level value.</summary>
+    <summary>Rotates a wrapped <see cref="T:Android.Graphics.Drawables.Drawable" /> based on the current level.</summary>
     <remarks>
-      <para>A Drawable that can rotate another Drawable based on the current level value.
-            The start and end angles of rotation can be controlled to map any circular
-            arc to the level values range.</para>
+      <para><see cref="P:Android.Graphics.Drawables.RotateDrawable.FromDegrees" /> is the angle at level 0
+        and <see cref="P:Android.Graphics.Drawables.RotateDrawable.ToDegrees" /> is the angle at level 10,000.
+        Intermediate levels give intermediate angles.</para>
       <para>It can be defined in an XML file with the <c>&lt;rotate&gt;</c> element.
             For more information, see the guide to
             <see href="https://developer.android.com/guide/topics/resources/animation-resource.html">Animation Resources</see>.</para>
@@ -110,8 +110,8 @@
         <Parameter Name="transfer" Type="Android.Runtime.JniHandleOwnership" />
       </Parameters>
       <Docs>
-        <param name="javaReference">A <see cref="T:System.IntPtr" />containing a Java Native Interface (JNI) object reference.</param>
-        <param name="transfer">A <see cref="T:Android.Runtime.JniHandleOwnership" />indicating how to handle <paramref name="javaReference" /></param>
+        <param name="javaReference">A <see cref="T:System.IntPtr" /> containing a Java Native Interface (JNI) object reference.</param>
+        <param name="transfer">A <see cref="T:Android.Runtime.JniHandleOwnership" /> indicating how to handle <paramref name="javaReference" />.</param>
         <summary>A constructor used when creating managed representations of JNI objects; called by the runtime.</summary>
         <remarks>
         </remarks>
@@ -142,9 +142,9 @@
       <Docs>
         <param name="canvas">The canvas to draw into
 </param>
-        <summary>Draw in its bounds (set via setBounds) respecting optional effects such
- as alpha (set via setAlpha) and color filter (set via setColorFilter).</summary>
+       <summary>Draws the wrapped drawable at the rotation angle for the current level.</summary>
         <remarks>
+         <para>Set a wrapped drawable before calling this method.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -261,7 +261,7 @@
       <Docs>
         <param name="who">The drawable that is requesting the update.
 </param>
-        <summary>Called when the drawable needs to be redrawn.</summary>
+        <summary>Forwards the child's redraw request to the wrapper's callback, if set.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -610,8 +610,7 @@
         <param name="what">The action to execute.</param>
         <param name="when">The time (in milliseconds) to run.  The timebase is
              <see cref="M:Android.OS.SystemClock.UptimeMillis" /></param>
-        <summary>A Drawable can call this to schedule the next frame of its
- animation.</summary>
+       <summary>Forwards the child's scheduling request to the wrapper's callback, if set.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -675,9 +674,10 @@
         <Parameter Name="alpha" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="alpha">The alpha value to pass to the wrapped drawable. On Android 5.0 and 5.1, the method throws an exception if no drawable is set.</param>
-        <summary tool="true">Specify an alpha value for the drawable.</summary>
+        <param name="alpha">The alpha value to pass to the wrapped drawable.</param>
+        <summary tool="true">Sets the alpha value on the wrapped drawable.</summary>
         <remarks>
+          <para>On Android 5.0 and 5.1, this method throws an exception if no drawable is set.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -709,8 +709,9 @@
         <param name="cf">the color filter to apply, or <c>null</c> to remove the
             existing color filter
 </param>
-        <summary>Specify an optional color filter for the drawable.</summary>
+        <summary>Sets or clears the color filter on the wrapped drawable.</summary>
         <remarks>
+          <para>On Android 5.0 and 5.1, this method throws an exception if no drawable is set.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -864,8 +865,7 @@
         <param name="who">The drawable being unscheduled.</param>
         <param name="what">The action being unscheduled.
 </param>
-        <summary>A Drawable can call this to unschedule an action previously
- scheduled with <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='T:Android Graphics Drawables Drawable+ICallback';scope=Xamarin" title="T:Android.Graphics.Drawables.Drawable+ICallback">T:Android.Graphics.Drawables.Drawable+ICallback</a></format>.</summary>
+       <summary>Forwards the child's request to cancel a scheduled action to the wrapper's callback, if set.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
