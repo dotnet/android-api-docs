@@ -3605,14 +3605,12 @@
         <Parameter Name="response" Type="Android.Widget.RemoteViews+RemoteResponse" />
       </Parameters>
       <Docs>
-        <param name="viewId">The id of the view that will trigger the <c>PendingIntent</c> when checked
-                          state changes.</param>
-        <param name="response">The <c>RemoteResponse</c> to send when the checked state changes.</param>
-        <summary>Equivalent to calling
-            <c>android.widget.CompoundButton#setOnCheckedChangeListener(
-            android.widget.CompoundButton.OnCheckedChangeListener)</c>
-            to launch the provided <c>RemoteResponse</c>.</summary>
+        <param name="viewId">The ID of the view that triggers the pending intent when its checked state changes.</param>
+        <param name="response">The non-null <see cref="T:Android.Widget.RemoteViews.RemoteResponse" /> to launch.</param>
+        <summary>Launches a remote response when the checked state changes, as if by <see cref="M:Android.Widget.CompoundButton.SetOnCheckedChangeListener(Android.Widget.CompoundButton.IOnCheckedChangeListener)" />.</summary>
         <remarks>
+          <para>The intent contains the view's current checked state under <see cref="F:Android.Widget.RemoteViews.ExtraChecked" />. Changes made by <see cref="M:Android.Widget.RemoteViews.SetCompoundButtonChecked(System.Int32,System.Boolean)" /> or <see cref="M:Android.Widget.RemoteViews.SetRadioGroupChecked(System.Int32,System.Int32)" /> do not launch the response.</para>
+          <para>For items in a collection such as a <see cref="T:Android.Widget.ListView" /> or <see cref="T:Android.Widget.StackView" />, create the response with <see cref="M:Android.Widget.RemoteViews.RemoteResponse.FromFillInIntent(Android.Content.Intent)" /> and set the collection's template with <see cref="M:Android.Widget.RemoteViews.SetPendingIntentTemplate(System.Int32,Android.App.PendingIntent)" />. Otherwise, create the response with <see cref="M:Android.Widget.RemoteViews.RemoteResponse.FromPendingIntent(Android.App.PendingIntent)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setOnCheckedChangeResponse(int,%20android.widget.RemoteResponse)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setOnCheckedChangeResponse(int, android.widget.RemoteResponse)</code>.</a>
@@ -3650,11 +3648,12 @@
         <Parameter Name="fillInIntent" Type="Android.Content.Intent" />
       </Parameters>
       <Docs>
-        <param name="viewId">The id of the view on which to set the fillInIntent</param>
-        <param name="fillInIntent">The intent which will be combined with the parent's PendingIntent
-                   in order to determine the on-click behavior of the view specified by viewId</param>
-        <summary>When using collections (eg.</summary>
+        <param name="viewId">The ID of the view that receives the fill-in intent.</param>
+        <param name="fillInIntent">The intent to combine with the collection's pending intent template when the view is clicked.</param>
+        <summary>Sets a fill-in intent that supplies the click action for an item in a widget collection.</summary>
         <remarks>
+          <para>Setting a separate pending intent for every item in a collection such as a <see cref="T:Android.Widget.ListView" /> or <see cref="T:Android.Widget.StackView" /> is costly. Instead, set one template on the collection with <see cref="M:Android.Widget.RemoteViews.SetPendingIntentTemplate(System.Int32,Android.App.PendingIntent)" /> and use a fill-in intent to distinguish each item's click action.</para>
+          <para>When the user clicks the item, Android combines the fill-in intent with the template and sends the result. The fill-in intent supplies fields left empty by the template. See <see cref="M:Android.Content.Intent.FillIn(Android.Content.Intent,Android.Content.FillInFlags)" /> for how the fields are combined.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setOnClickFillInIntent(int,%20android.content.Intent)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setOnClickFillInIntent(int, android.content.Intent)</code>.</a>
@@ -3693,12 +3692,12 @@
         <Parameter Name="pendingIntent" Type="Android.App.PendingIntent" />
       </Parameters>
       <Docs>
-        <param name="viewId">The id of the view that will trigger the <c>PendingIntent</c> when clicked</param>
-        <param name="pendingIntent">The <c>PendingIntent</c> to send when user clicks</param>
-        <summary>Equivalent to calling
-            <see cref="M:Android.Views.View.SetOnClickListener(Android.Views.View.IOnClickListener)" />
-            to launch the provided <c>PendingIntent</c>.</summary>
+        <param name="viewId">The ID of the view that triggers the pending intent when clicked.</param>
+        <param name="pendingIntent">The <see cref="T:Android.App.PendingIntent" /> to send when the view is clicked.</param>
+        <summary>Sends a pending intent when the view is clicked, as if by <see cref="M:Android.Views.View.SetOnClickListener(Android.Views.View.IOnClickListener)" />.</summary>
         <remarks>
+          <para>Android sets the intent's <see cref="P:Android.Content.Intent.SourceBounds" /> to the bounds of the clicked view in screen coordinates. Android may override activity options associated with the pending intent before starting it.</para>
+          <para>This method does not work for items in a collection such as a <see cref="T:Android.Widget.ListView" /> or <see cref="T:Android.Widget.StackView" />. For those items, use <see cref="M:Android.Widget.RemoteViews.SetPendingIntentTemplate(System.Int32,Android.App.PendingIntent)" /> with <see cref="M:Android.Widget.RemoteViews.SetOnClickFillInIntent(System.Int32,Android.Content.Intent)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setOnClickPendingIntent(int,%20android.app.PendingIntent)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setOnClickPendingIntent(int, android.app.PendingIntent)</code>.</a>
@@ -3745,11 +3744,9 @@
         <Parameter Name="response" Type="Android.Widget.RemoteViews+RemoteResponse" />
       </Parameters>
       <Docs>
-        <param name="viewId">The id of the view that will trigger the <c>RemoteResponse</c> when clicked</param>
-        <param name="response">The <c>RemoteResponse</c> to send when user clicks</param>
-        <summary>Equivalent of calling
-            <see cref="M:Android.Views.View.SetOnClickListener(Android.Views.View.IOnClickListener)" />
-            to launch the provided <c>RemoteResponse</c>.</summary>
+        <param name="viewId">The ID of the view that launches the response when clicked.</param>
+        <param name="response">The non-null <see cref="T:Android.Widget.RemoteViews.RemoteResponse" /> to launch.</param>
+        <summary>Launches a remote response when the view is clicked, as if by <see cref="M:Android.Views.View.SetOnClickListener(Android.Views.View.IOnClickListener)" />.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -3792,13 +3789,15 @@
         <Parameter Name="pendingIntent" Type="Android.App.PendingIntent" />
       </Parameters>
       <Docs>
-        <param name="viewId">identifier of the view that will trigger the PendingIntent when a stylus MotionEvent occurs within the view's bounds</param>
-        <param name="pendingIntent">the PendingIntent to send, or null to clear the handwriting delegation</param>
-        <summary>Equivalent to calling View.setHandwritingDelegatorCallback(Runnable) to send the provided PendingIntent .</summary>
+        <param name="viewId">The ID of the view that triggers the pending intent when a stylus <see cref="T:Android.Views.MotionEvent" /> occurs within its bounds.</param>
+        <param name="pendingIntent">The <see cref="T:Android.App.PendingIntent" /> to send, or <see langword="null" /> to clear handwriting delegation.</param>
+        <summary>Sets the equivalent of <see cref="P:Android.Views.View.HandwritingDelegatorCallback" /> to send a pending intent.</summary>
         <remarks>
+          <para>Use this method when a remote view looks like a text editor, but clicking it opens an activity with an <see cref="T:Android.Widget.EditText" />. The remote view delegates handwriting: stylus movement triggers the pending intent and starts handwriting mode in the delegate. This is typically the same pending intent that <see cref="M:Android.Widget.RemoteViews.SetOnClickPendingIntent(System.Int32,Android.App.PendingIntent)" /> uses to launch the activity.</para>
+          <para>Set <see cref="P:Android.Views.View.IsHandwritingDelegate" /> on the <see cref="T:Android.Widget.EditText" />. If needed, call <see cref="M:Android.Views.View.SetAllowedHandwritingDelegatorPackage(System.String)" /> or set the <see cref="F:Android.Views.InputMethods.HandwritingDelegateFlag.HomeDelegatorAllowed" /> flag in <see cref="P:Android.Views.View.HandwritingDelegateFlags" /> to allow a delegator from the package that displays the remote view.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/widget/RemoteViews#setOnStylusHandwritingPendingIntent(int,%20android.app.PendingIntent)" title="Reference documentation">Java documentation for <code>RemoteViews</code>.</a>
+              <a href="https://developer.android.com/reference/android/widget/RemoteViews#setOnStylusHandwritingPendingIntent(int,%20android.app.PendingIntent)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setOnStylusHandwritingPendingIntent(int, android.app.PendingIntent)</code>.</a>
             </format>
           </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -3829,12 +3828,11 @@
         <Parameter Name="pendingIntentTemplate" Type="Android.App.PendingIntent" />
       </Parameters>
       <Docs>
-        <param name="viewId">The id of the collection who's children will use this PendingIntent template
-                     when clicked</param>
-        <param name="pendingIntentTemplate">The <c>PendingIntent</c> to be combined with extras specified
-                     by a child of viewId and executed when that child is clicked</param>
-        <summary>When using collections (eg.</summary>
+        <param name="viewId">The ID of the collection whose items use this template when clicked.</param>
+        <param name="pendingIntentTemplate">The <see cref="T:Android.App.PendingIntent" /> to combine with the extras from the clicked item before sending it.</param>
+        <summary>Sets one pending intent template for click actions in a widget collection.</summary>
         <remarks>
+          <para>Setting a separate pending intent on each item in a collection such as a <see cref="T:Android.Widget.ListView" /> or <see cref="T:Android.Widget.StackView" /> is costly. Use a single template on the collection and <see cref="M:Android.Widget.RemoteViews.SetOnClickFillInIntent(System.Int32,Android.Content.Intent)" /> for individual items that need different click behavior.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setPendingIntentTemplate(int,%20android.app.PendingIntent)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setPendingIntentTemplate(int, android.app.PendingIntent)</code>.</a>
@@ -3875,16 +3873,12 @@
         <Parameter Name="indeterminate" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="viewId">The id of the <c>ProgressBar</c> to change</param>
+        <param name="viewId">The ID of the <see cref="T:Android.Widget.ProgressBar" /> to change.</param>
         <param name="max">The 100% value for the progress bar</param>
         <param name="progress">The current value of the progress bar.</param>
         <param name="indeterminate">True if the progress bar is indeterminate,
                            false if not.</param>
-        <summary>Equivalent to calling <c>ProgressBar#setMax ProgressBar.setMax</c>,
-            <c>ProgressBar#setProgress ProgressBar.setProgress</c>, and
-            <c>ProgressBar#setIndeterminate ProgressBar.setIndeterminate</c>
-            
-            If indeterminate is true, then the values for max and progress are ignored.</summary>
+        <summary>Sets the <see cref="P:Android.Widget.ProgressBar.Max" />, <see cref="P:Android.Widget.ProgressBar.Progress" />, and <see cref="P:Android.Widget.ProgressBar.Indeterminate" /> properties. If <paramref name="indeterminate" /> is <see langword="true" />, Android ignores <paramref name="max" /> and <paramref name="progress" />.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -4015,11 +4009,11 @@
         <Parameter Name="intent" Type="Android.Content.Intent" />
       </Parameters>
       <Docs>
-        <param name="viewId">The id of the <c>AdapterView</c></param>
-        <param name="intent">The intent of the service which will be
-                       providing data to the RemoteViewsAdapter</param>
+        <param name="viewId">The ID of the <see cref="T:Android.Widget.AdapterView" />.</param>
+        <param name="intent">The intent for the service that supplies the adapter's data.</param>
         <summary>Equivalent to calling <see cref="M:Android.Widget.AbsListView.SetRemoteViewsAdapter(Android.Content.Intent)" />.</summary>
         <remarks>
+          <para>This method works only for app widgets. Android deprecated it in API level 35. Use <see cref="M:Android.Widget.RemoteViews.SetRemoteAdapter(System.Int32,Android.Widget.RemoteViews.RemoteCollectionItems)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setRemoteAdapter(int,%20android.content.Intent)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setRemoteAdapter(int, android.content.Intent)</code>.</a>
@@ -4066,10 +4060,13 @@
         <Parameter Name="items" Type="Android.Widget.RemoteViews+RemoteCollectionItems" />
       </Parameters>
       <Docs>
-        <param name="viewId">The id of the <c>AdapterView</c></param>
-        <param name="items">The items to display in the AdapterView . This value cannot be null .</param>
-        <summary>Equivalent to calling <see cref="M:Android.Widget.AbsListView.SetRemoteViewsAdapter(Android.Content.Intent)" />.</summary>
+        <param name="viewId">The ID of the target <see cref="T:Android.Widget.AdapterView" />.</param>
+        <param name="items">The non-null items to display in the target view.</param>
+        <summary>Creates a simple adapter to display the supplied items in the target view.</summary>
         <remarks>
+          <para>The target must be an <see cref="T:Android.Widget.AdapterView" />, such as a <see cref="T:Android.Widget.ListView" />, <see cref="T:Android.Widget.GridView" />, <see cref="T:Android.Widget.StackView" />, or <see cref="T:Android.Widget.AdapterViewAnimator" />.</para>
+          <para>This is a simpler but less flexible way to populate a widget collection. Use it for most collections with a small memory footprint. Avoid large or numerous bitmaps set with <see cref="M:Android.Widget.RemoteViews.SetImageViewBitmap(System.Int32,Android.Graphics.Bitmap)" />. For many images, set their URIs with <see cref="M:Android.Widget.RemoteViews.SetImageViewUri(System.Int32,Android.Net.Uri)" /> instead.</para>
+          <para>The AndroidX compatibility library provides <c>RemoteViewsCompat</c> for earlier Android versions.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setRemoteAdapter(int,%20android.widget.RemoteViews.RemoteCollectionItems)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setRemoteAdapter(int, android.widget.RemoteViews.RemoteCollectionItems)</code>.</a>
@@ -4114,11 +4111,11 @@
       <Docs>
         <param name="appWidgetId">The id of the app widget which contains the specified view. (This
                  parameter is ignored in this deprecated method)</param>
-        <param name="viewId">The id of the <c>AdapterView</c></param>
-        <param name="intent">The intent of the service which will be
-                       providing data to the RemoteViewsAdapter</param>
+        <param name="viewId">The ID of the <see cref="T:Android.Widget.AdapterView" />.</param>
+        <param name="intent">The intent for the service that supplies the adapter's data.</param>
         <summary>Equivalent to calling <see cref="M:Android.Widget.AbsListView.SetRemoteViewsAdapter(Android.Content.Intent)" />.</summary>
         <remarks>
+          <para>Android deprecated this overload in API level 14 in favor of the two-parameter overload that takes the view ID and service intent.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setRemoteAdapter(int,%20int,%20android.content.Intent)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setRemoteAdapter(int, int, android.content.Intent)</code>.</a>
