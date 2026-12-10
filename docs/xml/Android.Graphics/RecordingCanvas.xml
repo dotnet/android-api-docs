@@ -477,7 +477,7 @@
         <param name="height">The number of rows read from the color array.</param>
         <param name="hasAlpha">True if the alpha channel of the colors contains valid values. If false, the alpha byte is ignored (assumed to be 0xFF for every pixel).</param>
         <param name="paint">The optional paint supplying bitmap-rendering attributes, or <see langword="null" /> for default rendering.</param>
-        <summary>Legacy version of drawBitmap(int[] colors,...) that took ints for x,y</summary>
+        <summary>Draws a bitmap from a packed color array at integer coordinates.</summary>
         <remarks>
           <para>This method is deprecated. On a hardware-accelerated canvas, each call requires an internal copy of the color buffer. Use a bitmap to avoid that copy and control the lifetime of the pixel data.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawBitmap(int[],%20int,%20int,%20int,%20int,%20int,%20int,%20boolean,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawBitmap</code>.</a></format></para>
@@ -599,14 +599,21 @@
         <param name="bitmap">The bitmap sampled across the mesh.</param>
         <param name="meshWidth">The number of columns in the mesh. Nothing is drawn if this is 0</param>
         <param name="meshHeight">The number of rows in the mesh. Nothing is drawn if this is 0</param>
-        <param name="verts">The x/y pairs for the <c>(meshWidth + 1) * (meshHeight + 1)</c> vertices of a nonempty mesh.</param>
+        <param name="verts">The x/y coordinate pairs for the vertices. A nonempty mesh requires at least
+          <c>2 * (meshWidth + 1) * (meshHeight + 1) + vertOffset</c> values.</param>
         <param name="vertOffset">Number of verts elements to skip before drawing</param>
-        <param name="colors">Optional packed ARGB colors for the mesh vertices, or <see langword="null" /> to use no per-vertex colors.</param>
+        <param name="colors">Optional packed ARGB colors, one per vertex. Colors are interpolated across
+          each mesh cell and multiplied by the corresponding bitmap colors. If not <see langword="null" />,
+          a nonempty mesh requires at least <c>(meshWidth + 1) * (meshHeight + 1) + colorOffset</c> values.</param>
         <param name="colorOffset">Number of color elements to skip before drawing</param>
         <param name="paint">The optional paint supplying bitmap-rendering attributes, or <see langword="null" /> for default rendering.</param>
         <summary>Draw the bitmap through the mesh, where mesh vertices are evenly distributed across the bitmap.</summary>
         <remarks>
-          <para>Draw the bitmap through the mesh, where mesh vertices are evenly distributed across the bitmap. There are meshWidth+1 vertices across, and meshHeight+1 vertices down. The verts array is accessed in row-major order, so that the first meshWidth+1 vertices are distributed across the top of the bitmap from left to right. A more general version of this method is drawVertices(). Prior to API level Build.VERSION_CODES.P vertOffset and colorOffset were ignored, effectively treating them as zeros. In API level Build.VERSION_CODES.P and above these parameters will be respected. Note: antialiasing is not supported, therefore Paint.ANTI_ALIAS_FLAG is ignored.</para>
+          <para>The mesh has <c>meshWidth + 1</c> vertices across and <c>meshHeight + 1</c> vertices down.
+            Supply coordinates in row order, starting at the top and reading each row from left to right.</para>
+          <para><see cref="M:Android.Graphics.RecordingCanvas.DrawVertices(Android.Graphics.Canvas.VertexMode,System.Int32,System.Single[],System.Int32,System.Single[],System.Int32,System.Int32[],System.Int32,System.Int16[],System.Int32,System.Int32,Android.Graphics.Paint)" />
+            is a more general drawing method. Android versions before API 28 treated both offsets as zero.
+            API 28 and later respect the offsets. This method ignores <see cref="F:Android.Graphics.PaintFlags.AntiAlias" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawBitmapMesh(android.graphics.Bitmap,%20int,%20int,%20float[],%20int,%20int[],%20int,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawBitmapMesh</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
