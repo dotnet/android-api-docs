@@ -3695,7 +3695,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="type">Window type in <c>WindowManager.LayoutParams</c></param>
+        <param name="type">The <see cref="P:Android.Views.WindowManagerLayoutParams.Type" /> value, converted to <c>int</c>.</param>
         <param name="options">A bundle used to pass window-related options</param>
         <summary>Creates a Context for a non-activity window.</summary>
         <returns>A <c>Context</c> that can be used to create
@@ -3713,21 +3713,30 @@
             proper <c>Resources</c>.
 
             Below is a sample code to <b>add an application overlay window on the primary display:</b></para>
-          <code lang="text/java">...
-            final DisplayManager dm = anyContext.getSystemService(DisplayManager.class);
-            final Display primaryDisplay = dm.getDisplay(DEFAULT_DISPLAY);
-            final Context windowContext = anyContext.createDisplayContext(primaryDisplay)
-                    .createWindowContext(TYPE_APPLICATION_OVERLAY, null);
-            final View overlayView = Inflater.from(windowContext).inflate(someLayoutXml, null);
+          <code lang="csharp"><![CDATA[
+using Android.Content;
+using Android.Hardware.Display;
+using Android.Runtime;
+using Android.Views;
 
-            // WindowManager.LayoutParams initialization
-            ...
-            // The types used in addView and createWindowContext must match.
-            mParams.type = TYPE_APPLICATION_OVERLAY;
-            ...
+static void AddOverlay(Context anyContext, int layoutResource)
+{
+    var displayManager = anyContext.GetSystemService(Context.DisplayService) as DisplayManager;
+    var display = displayManager?.GetDisplay(Display.DefaultDisplay);
+    if (display is null)
+        return;
 
-            windowContext.getSystemService(WindowManager.class).addView(overlayView, mParams);
-            </code>
+    var type = WindowManagerTypes.ApplicationOverlay;
+    var windowContext = anyContext.CreateDisplayContext(display)?.CreateWindowContext((int)type, null);
+    if (windowContext is null)
+        return;
+
+    var view = LayoutInflater.FromContext(windowContext)?.Inflate(layoutResource, null);
+    var manager = windowContext.GetSystemService(Context.WindowService)?.JavaCast<IWindowManager>();
+    if (view is not null && manager is not null)
+        manager.AddView(view, new WindowManagerLayoutParams(type));
+}
+]]></code>
           <para>This context's configuration and resources are adjusted to an area of the display where
             the windows with provided type will be added. <b>Note that all windows associated with the
             same context will have an affinity and can only be moved together between different displays
@@ -3739,30 +3748,30 @@
             use it everywhere it's needed.</para>
           <para>After <see cref="F:Android.OS.BuildVersionCodes.S" />, window context provides the capability to receive
             configuration changes for existing token by overriding the
-            <c>android.view.WindowManager.LayoutParams#token token</c> of the
-            <c>android.view.WindowManager.LayoutParams</c> passed in
+            <see cref="P:Android.Views.WindowManagerLayoutParams.Token" /> of the
+            <see cref="T:Android.Views.WindowManagerLayoutParams" /> passed in
             <see cref="M:Android.Views.IViewManager.AddView(Android.Views.View,Android.Views.ViewGroup.LayoutParams)" />. This is useful when an application needs
             to attach its window to an existing activity for window token sharing use-case.</para>
           <para>Note that the window context in <see cref="F:Android.OS.BuildVersionCodes.R" /> didn't have this
             capability. This is a no-op for the window context in <see cref="F:Android.OS.BuildVersionCodes.R" />.</para>
           <para>Below is sample code to <b>attach an existing token to a window context:</b></para>
-          <code lang="text/java">final DisplayManager dm = anyContext.getSystemService(DisplayManager.class);
-            final Display primaryDisplay = dm.getDisplay(DEFAULT_DISPLAY);
-            final Context windowContext = anyContext.createWindowContext(primaryDisplay,
-                    TYPE_APPLICATION, null);
+          <code lang="csharp"><![CDATA[
+static void AddWindow(Android.App.Activity activity, int layoutResource)
+{
+    var displayManager = activity.GetSystemService(Context.DisplayService) as DisplayManager;
+    var display = displayManager?.GetDisplay(Display.DefaultDisplay);
+    var token = activity.Window?.Attributes?.Token;
+    if (display is null || token is null)
+        return;
 
-            // Get an existing token.
-            final IBinder existingToken = activity.getWindow().getAttributes().token;
-
-            // The types used in addView() and createWindowContext() must match.
-            final WindowManager.LayoutParams params = new WindowManager.LayoutParams(TYPE_APPLICATION);
-            params.token = existingToken;
-
-            // After WindowManager#addView(), the server side will extract the provided token from
-            // LayoutParams#token (existingToken in the sample code), and switch to propagate
-            // configuration changes from the node associated with the provided token.
-            windowContext.getSystemService(WindowManager.class).addView(overlayView, mParams);
-            </code>
+    var type = WindowManagerTypes.Application;
+    var windowContext = activity.CreateWindowContext(display, (int)type, null);
+    var view = LayoutInflater.FromContext(windowContext)?.Inflate(layoutResource, null);
+    var manager = windowContext.GetSystemService(Context.WindowService)?.JavaCast<IWindowManager>();
+    if (view is not null && manager is not null)
+        manager.AddView(view, new WindowManagerLayoutParams(type) { Token = token });
+}
+]]></code>
           <para>After <see cref="F:Android.OS.BuildVersionCodes.S" />, window context provides the capability to listen to its
             <c>Configuration</c> changes by calling
             <see cref="M:Android.Content.Context.RegisterComponentCallbacks(Android.Content.IComponentCallbacks)" />, while other kinds of <c>Context</c>
