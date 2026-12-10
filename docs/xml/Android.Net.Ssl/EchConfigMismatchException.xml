@@ -33,8 +33,16 @@
     <summary>Exception thrown when the provided ECH (Encrypted Client Hello) config does not match the server.</summary>
     <remarks>
       <para>Exception thrown when the provided ECH (Encrypted Client Hello) config does not match the server.</para>
-      <para>Before using the retry configuration, clients must verify that the server certificate is valid for <see cref="P:Android.Net.Ssl.EchConfigMismatchException.PublicHostname" />. If that hostname is null, any provided retry configuration must be ignored.</para>
-      <para>Clients can then attempt to establish a new connection, using the provided retry EchConfigList, if available. A retry EchConfigList may not be available if the server has not provided any.</para>
+      <para>Before accessing <see cref="P:Android.Net.Ssl.EchConfigMismatchException.RetryConfigList" />, verify that the server certificate is valid for <see cref="P:Android.Net.Ssl.EchConfigMismatchException.PublicHostname" />. If the hostname is <see langword="null" />, ignore any retry configuration.</para>
+      <list type="bullet">
+        <item>
+          <description>If <see cref="P:Javax.Net.Ssl.SSLParameters.EndpointIdentificationAlgorithm" /> is set to <c>HTTPS</c> and the platform's default <see cref="T:Javax.Net.Ssl.ITrustManager" /> is in use, the handshake already verifies the certificate for the public hostname. No further hostname check is necessary. An invalid certificate for that hostname causes an <see cref="T:Javax.Net.Ssl.SSLHandshakeException" /> with a <see cref="T:Java.Security.Cert.CertificateException" /> cause instead of this exception.</description>
+        </item>
+        <item>
+          <description>Otherwise, verify the hostname yourself. For example, pass <see cref="P:Android.Net.Ssl.EchConfigMismatchException.PublicHostname" /> and the connection's <see cref="T:Javax.Net.Ssl.ISSLSession" /> to an <see cref="T:Javax.Net.Ssl.IHostnameVerifier" />.</description>
+        </item>
+      </list>
+      <para>After verification, use the retry configuration to attempt a new connection if the server provided one.</para>
       <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/ssl/EchConfigMismatchException" title="Reference documentation">Android reference for <code>android.net.ssl.EchConfigMismatchException</code>.</a></format></para>
       <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
     </remarks>
@@ -56,7 +64,7 @@
       </Parameters>
       <Docs>
         <param name="javaReference">A JNI reference to the Java object.</param>
-        <param name="transfer">Specifies how the runtime handles the JNI reference, including its release and peer registration.</param>
+        <param name="transfer">Specifies whether the runtime releases the supplied JNI reference.</param>
         <summary>Creates a managed instance that represents an existing Java object.</summary>
         <remarks>
           <para>The runtime calls this constructor to create a managed representation of an existing Java object.</para>
@@ -93,7 +101,7 @@
         <Parameter Name="echRetryConfigList" Type="Android.Net.Ssl.EchConfigList" />
       </Parameters>
       <Docs>
-        <param name="message">the detail message.</param>
+        <param name="message">The detail message, or <see langword="null" />.</param>
         <param name="publicName">the hostname that must be used for verification, or <c>null</c> if the
                    server did not provide a valid public name.</param>
         <param name="echRetryConfigList">the <c>EchConfigList</c> provided by the server for retrying the
