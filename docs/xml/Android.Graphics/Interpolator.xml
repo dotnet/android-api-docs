@@ -204,7 +204,7 @@
         <remarks>
           <para>Reset the Interpolator to have the specified number of values and an
             implicit keyFrame count of 2 (just a start and end). After this call the
-            values for each keyFrame must be assigned using setKeyFrame().</para>
+            values for each key frame must be assigned using <c>SetKeyFrame</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Interpolator#reset(int)" title="Reference documentation">Java documentation for <code>android.graphics.Interpolator.reset(int)</code>.</a>
@@ -250,7 +250,7 @@
         <remarks>
           <para>Reset the Interpolator to have the specified number of values and
             keyFrames. After this call the values for each keyFrame must be assigned
-            using setKeyFrame().</para>
+            using <c>SetKeyFrame</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Interpolator#reset(int,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Interpolator.reset(int, int)</code>.</a>
@@ -295,9 +295,9 @@
       </Parameters>
       <Docs>
         <param name="index">The index of the key frame to assign</param>
-        <param name="msec">The time (in mililiseconds) for this key frame. Based on the
-                   <see cref="M:Android.OS.SystemClock.UptimeMillis" /> clock</param>
-        <param name="values">Array of values associated with theis key frame</param>
+        <param name="msec">The key-frame time in milliseconds on the
+          <see cref="M:Android.OS.SystemClock.UptimeMillis" /> clock.</param>
+        <param name="values">The values for this key frame.</param>
         <summary>Assign the keyFrame (specified by index) a time value and an array of key
             values (with an implicitly blend array of [0, 0, 1, 1] giving linear
             transition to the next set of key values).</summary>
@@ -350,10 +350,10 @@
       </Parameters>
       <Docs>
         <param name="index">The index of the key frame to assign</param>
-        <param name="msec">The time (in mililiseconds) for this key frame. Based on the
-                   <see cref="M:Android.OS.SystemClock.UptimeMillis" /> clock</param>
-        <param name="values">Array of values associated with theis key frame</param>
-        <param name="blend">(may be null) Optional array of 4 blend values</param>
+        <param name="msec">The key-frame time in milliseconds on the
+          <see cref="M:Android.OS.SystemClock.UptimeMillis" /> clock.</param>
+        <param name="values">The values for this key frame.</param>
+        <param name="blend">Four blend values, or <see langword="null" /> for the default linear transition.</param>
         <summary>Assign the keyFrame (specified by index) a time value and an array of key
             values and blend array.</summary>
         <remarks>
@@ -506,13 +506,13 @@
         <Parameter Name="values" Type="System.Single[]" />
       </Parameters>
       <Docs>
-        <param name="values">Where to write the computed values (may be NULL).</param>
-        <summary>Given a millisecond time value (msec), return the interpolated values and
-            return whether the specified time was within the range of key times
-            (NORMAL), was before the first key time (FREEZE_START) or after the last
-            key time (FREEZE_END).</summary>
-        <returns>how the values were computed (even if values == null)</returns>
+        <param name="values">The array that receives the interpolated values, or <see langword="null" />
+          to get only the result status.</param>
+        <summary>Samples the interpolator at the current uptime.</summary>
+        <returns>The interpolation status, even if <paramref name="values" /> is <see langword="null" />.</returns>
         <remarks>
+          <para>This overload calls <see cref="M:Android.Graphics.Interpolator.TimeToValues(System.Int32,System.Single[])" />
+            with the current <see cref="M:Android.OS.SystemClock.UptimeMillis" /> value converted to an integer.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Interpolator#timeToValues(float[])" title="Reference documentation">Java documentation for <code>android.graphics.Interpolator.timeToValues(float[])</code>.</a>
@@ -557,12 +557,12 @@
       <Docs>
         <param name="msec">The time (in milliseconds) used to sample into the
                    Interpolator. Based on the <see cref="M:Android.OS.SystemClock.UptimeMillis" /> clock</param>
-        <param name="values">Where to write the computed values (may be NULL).</param>
-        <summary>Given a millisecond time value (msec), return the interpolated values and
-            return whether the specified time was within the range of key times
-            (NORMAL), was before the first key time (FREEZE_START) or after the last
-            key time (FREEZE_END).</summary>
-        <returns>how the values were computed (even if values == null)</returns>
+        <param name="values">The array that receives the interpolated values, or <see langword="null" />
+          to get only the result status.</param>
+        <summary>Samples the interpolator at the specified time.</summary>
+        <returns><see cref="P:Android.Graphics.Interpolator.Result.Normal" /> within the key-frame time range,
+          <see cref="P:Android.Graphics.Interpolator.Result.FreezeStart" /> before the first key time, or
+          <see cref="P:Android.Graphics.Interpolator.Result.FreezeEnd" /> after the last key time.</returns>
         <remarks>
           <para>
             <format type="text/html">
