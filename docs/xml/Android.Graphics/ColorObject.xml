@@ -420,8 +420,9 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
           <para>Returns the value of the blue component in the range defined by this
             color's color space (see <see cref="M:Android.Graphics.ColorSpace.GetMinValue(System.Int32)" /> and
             <see cref="M:Android.Graphics.ColorSpace.GetMaxValue(System.Int32)" />).</para>
-          <para>If this color's color model is not <c>ColorSpace.Model#RGB RGB</c>,
-            calling this method is equivalent to <c>getComponent(2)</c>.</para>
+          <para>For a color outside the <see cref="P:Android.Graphics.ColorSpace.Model.Rgb" /> model,
+            this method returns the component at index 2, as does
+            <see cref="M:Android.Graphics.ColorObject.GetComponent(System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Color#blue()" title="Reference documentation">Java documentation for <code>android.graphics.Color.blue()</code>.</a>
@@ -596,7 +597,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
       </Parameters>
       <Docs>
         <param name="color">the argb color to convert. The alpha component is ignored.</param>
-        <param name="hsv">3 element array which holds the resulting HSV components.</param>
+        <param name="hsv">An array with at least three elements that receives hue, saturation, and value, in that order.</param>
         <summary>Convert the ARGB color to its HSV components.</summary>
         <remarks>
           <para>Convert the ARGB color to its HSV components.</para>
@@ -746,11 +747,10 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
       <Docs>
         <param name="color">The sRGB color int to convert</param>
         <param name="colorSpace">The destination color space</param>
-        <summary>Converts the specified ARGB color int from the <c>ColorSpace.Named#SRGB sRGB</c>
-            color space into the specified destination color space.</summary>
+        <summary>Converts a packed sRGB ARGB color to another color space.</summary>
         <returns>A color long in the destination color space</returns>
         <remarks>
-          <para>Converts the specified ARGB color int from the <c>ColorSpace.Named#SRGB sRGB</c>
+          <para>Converts the specified ARGB color from the <see cref="P:Android.Graphics.ColorSpace.Named.Srgb" />
             color space into the specified destination color space. The resulting color is
             returned as a color long. See the documentation of this class for a description
             of the color long format.</para>
@@ -800,6 +800,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <summary>Converts the specified color long from its color space into the specified
             destination color space.</summary>
         <returns>A color long in the destination color space</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">The encoded color space is invalid or unknown.</exception>
         <remarks>
           <para>Converts the specified color long from its color space into the specified
             destination color space. The resulting color is returned as a color long. See
@@ -848,11 +849,10 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <Parameter Name="connector" Type="Android.Graphics.ColorSpace+Connector" />
       </Parameters>
       <Docs>
-        <param name="color">The color long to convert</param>
-        <param name="connector">A color space connector, cannot be null</param>
-        <summary>Converts the specified 3 component color from the source color space to the
-            destination color space.</summary>
-        <returns>A color long in the destination color space</returns>
+        <param name="color">The packed 64-bit color to convert.</param>
+        <param name="connector">The non-null connector that specifies the source and destination color spaces.</param>
+        <summary>Converts a packed 64-bit color with the supplied connector.</summary>
+        <returns>A packed 64-bit color in the connector's destination color space.</returns>
         <remarks>
           <para>Converts the specified color long from a color space to another using the specified color space connector. The resulting color is returned as a color long. See the documentation of this class for a description of the color long format.</para>
           <para>When converting several colors in a row, this method is preferable to <see cref="M:Android.Graphics.ColorObject.Convert(System.Int64,Android.Graphics.ColorSpace)" /> as it prevents a new connector from being created on every invocation.</para>
@@ -897,18 +897,19 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <Parameter Name="connector" Type="Android.Graphics.ColorSpace+Connector" />
       </Parameters>
       <Docs>
-        <param name="r">The red component of the color to convert</param>
-        <param name="g">The green component of the color to convert</param>
-        <param name="b">The blue component of the color to convert</param>
-        <param name="a">The alpha component of the color to convert, in \([0..1]\)</param>
-        <param name="connector">A color space connector, cannot be null</param>
-        <summary>Converts the specified 3 component color from the source color space to the
-            destination color space.</summary>
-        <returns>A color long in the destination color space</returns>
+        <param name="r">The first component in the source color space, or red for RGB.</param>
+        <param name="g">The second component in the source color space, or green for RGB.</param>
+        <param name="b">The third component in the source color space, or blue for RGB.</param>
+        <param name="a">The alpha component, from 0 to 1.</param>
+        <param name="connector">The non-null connector that specifies the source and destination color spaces.</param>
+        <summary>Converts three color components and alpha with the supplied connector.</summary>
+        <returns>A packed 64-bit color in the connector's destination color space.</returns>
         <remarks>
           <para>Converts the specified 3 component color from a color space to another using the specified color space connector. The resulting color is returned as a color long. See the documentation of this class for a description of the color long format.</para>
           <para>When converting several colors in a row, this method is preferable to <see cref="M:Android.Graphics.ColorObject.Convert(System.Single,System.Single,System.Single,System.Single,Android.Graphics.ColorSpace,Android.Graphics.ColorSpace)" /> as it prevents a new connector from being created on every invocation.</para>
-          <para>The red, green and blue components must be in the range defined by the source color space of the connector. See <see cref="M:Android.Graphics.ColorSpace.GetMinValue(System.Int32)" /> and <see cref="M:Android.Graphics.ColorSpace.GetMaxValue(System.Int32)" />.</para>
+          <para>The three color components must be in the ranges defined by the connector's source color space.
+            See <see cref="M:Android.Graphics.ColorSpace.GetMinValue(System.Int32)" /> and
+            <see cref="M:Android.Graphics.ColorSpace.GetMaxValue(System.Int32)" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/Color#convert(float,%20float,%20float,%20float,%20android.graphics.ColorSpace.Connector)" title="Reference documentation">Android reference for <code>android.graphics.Color.convert</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -1068,6 +1069,8 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
             this color's color space (see <see cref="M:Android.Graphics.ColorSpace.GetMinValue(System.Int32)" /> and
             <see cref="M:Android.Graphics.ColorSpace.GetMaxValue(System.Int32)" />).</summary>
         <returns>The selected stored component, including alpha when its index is selected.</returns>
+        <exception cref="T:Java.Lang.ArrayIndexOutOfBoundsException"><paramref name="component" />
+          is negative or is at least <see cref="P:Android.Graphics.ColorObject.ComponentCount" />.</exception>
         <remarks>
           <para>Returns the value of the specified component in the range defined by
             this color's color space (see <see cref="M:Android.Graphics.ColorSpace.GetMinValue(System.Int32)" /> and
@@ -1165,14 +1168,15 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="components">An array of floats whose size must be at least
-                             <see cref="P:Android.Graphics.ColorObject.ComponentCount" />, can be null</param>
-        <summary>Copies this color's components in the supplied array.</summary>
+        <param name="components">An array with at least <see cref="P:Android.Graphics.ColorObject.ComponentCount" />
+          elements, or <see langword="null" /> to get a new array without supplying a destination.</param>
+        <summary>Copies this color's components to the supplied array and returns a separate array.</summary>
         <returns>A new array containing the same values as <paramref name="components" /> after the copy,
                     or an array of length <see cref="P:Android.Graphics.ColorObject.ComponentCount" /> if <paramref name="components" /> is null.</returns>
         <remarks>
-          <para>Copies this color's components in the supplied array. The last element of the
-            array is always the alpha component.</para>
+          <para>Alpha is the last component copied, at index
+            <see cref="P:Android.Graphics.ColorObject.ComponentCount" /> minus one. Any array
+            entries beyond that index are unchanged.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Color#getComponents(float[])" title="Reference documentation">Java documentation for <code>android.graphics.Color.getComponents(float[])</code>.</a>
@@ -1184,6 +1188,8 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="components" /> is non-null
+          and has fewer than <see cref="P:Android.Graphics.ColorObject.ComponentCount" /> elements.</exception>
       </Docs>
     </Member>
     <Member MemberName="Gray">
@@ -1246,8 +1252,9 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
           <para>Returns the value of the green component in the range defined by this
             color's color space (see <see cref="M:Android.Graphics.ColorSpace.GetMinValue(System.Int32)" /> and
             <see cref="M:Android.Graphics.ColorSpace.GetMaxValue(System.Int32)" />).</para>
-          <para>If this color's color model is not <c>ColorSpace.Model#RGB RGB</c>,
-            calling this method is equivalent to <c>getComponent(1)</c>.</para>
+          <para>For a color outside the <see cref="P:Android.Graphics.ColorSpace.Model.Rgb" /> model,
+            this method returns the component at index 1, as does
+            <see cref="M:Android.Graphics.ColorObject.GetComponent(System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Color#green()" title="Reference documentation">Java documentation for <code>android.graphics.Color.green()</code>.</a>
@@ -1379,7 +1386,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <Parameter Name="hsv" Type="System.Single[]" />
       </Parameters>
       <Docs>
-        <param name="hsv">3 element array which holds the input HSV components.</param>
+        <param name="hsv">An array with at least three elements containing hue, saturation, and value, in that order.</param>
         <summary>Convert HSV components to an ARGB color.</summary>
         <returns>the resulting argb color</returns>
         <remarks>
@@ -1395,7 +1402,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
               <description><c>hsv[2]</c> is Value \([0...1]\)</description>
             </item>
           </list>
-          <para>If hsv values are out of range, they are pinned.</para>
+          <para>A finite hue outside its range is treated as 0. Saturation and value are limited to the range from 0 to 1.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Color#HSVToColor(float[])" title="Reference documentation">Java documentation for <code>android.graphics.Color.HSVToColor(float[])</code>.</a>
@@ -1438,7 +1445,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
       </Parameters>
       <Docs>
         <param name="alpha">the alpha component of the returned argb color.</param>
-        <param name="hsv">3 element array which holds the input HSV components.</param>
+        <param name="hsv">An array with at least three elements containing hue, saturation, and value, in that order.</param>
         <summary>Convert HSV components to an ARGB color.</summary>
         <returns>the resulting argb color</returns>
         <remarks>
@@ -1455,7 +1462,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
               <description><c>hsv[2]</c> is Value \([0...1]\)</description>
             </item>
           </list>
-          <para>If hsv values are out of range, they are pinned.</para>
+          <para>A finite hue outside its range is treated as 0. Saturation and value are limited to the range from 0 to 1.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Color#HSVToColor(int,%20float[])" title="Reference documentation">Java documentation for <code>android.graphics.Color.HSVToColor(int, float[])</code>.</a>
@@ -1499,6 +1506,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <param name="color">The color long whose color space to extract</param>
         <summary>Returns the color space encoded in the specified color long.</summary>
         <returns>A non-null color space instance</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">The encoded color space is invalid or unknown.</exception>
         <remarks>
           <para>Returns the color space encoded in the specified color long.</para>
           <para>
@@ -1542,12 +1550,11 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
       </Parameters>
       <Docs>
         <param name="color">The color to test</param>
-        <summary>Indicates whether the specified color is in the
-            <c>ColorSpace.Named#SRGB sRGB</c> color space.</summary>
+        <summary>Indicates whether the specified packed color is in the sRGB color space.</summary>
         <returns>True if the color is in the sRGB color space, false otherwise</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">The encoded color space is invalid or unknown.</exception>
         <remarks>
-          <para>Indicates whether the specified color is in the
-            <c>ColorSpace.Named#SRGB sRGB</c> color space.</para>
+          <para>The sRGB color space is identified by <see cref="P:Android.Graphics.ColorSpace.Named.Srgb" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Color#isSrgb(long)" title="Reference documentation">Java documentation for <code>android.graphics.Color.isSrgb(long)</code>.</a>
@@ -1591,6 +1598,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <param name="color">The color to test</param>
         <summary>Indicates whether the specified color is in a wide-gamut color space.</summary>
         <returns>True if the color is in a wide-gamut color space, false otherwise</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">The encoded color space is invalid or unknown.</exception>
         <remarks>
           <para>Indicates whether the specified color is in a wide-gamut color space.
             See <see cref="P:Android.Graphics.ColorSpace.IsWideGamut" /> for a definition of a wide-gamut
@@ -1919,6 +1927,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <param name="color">The packed color-long value whose luminance is evaluated.</param>
         <summary>Returns the relative luminance of a color.</summary>
         <returns>A value between 0 (darkest black) and 1 (lightest white)</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">The color's color space does not use the RGB model.</exception>
         <remarks>
           <para>Returns the relative luminance of a color.</para>
           <para>Based on the formula for relative luminance defined in WCAG 2.0,
@@ -2241,18 +2250,17 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
       </Parameters>
       <Docs>
         <param name="colorSpace">The color space used to encode the components.</param>
-        <param name="red">The red component of the color to create</param>
-        <param name="green">The green component of the color to create</param>
-        <param name="blue">The blue component of the color to create</param>
+        <param name="red">The first component in the color space, or red for RGB.</param>
+        <param name="green">The second component in the color space, or green for RGB.</param>
+        <param name="blue">The third component in the color space, or blue for RGB.</param>
         <param name="alpha">The alpha component of the color to create, in \([0..1]\)</param>
-        <summary>Packs the 3 component color defined by the specified red, green, blue and
-            alpha component values into a color long in the specified color space.</summary>
+        <summary>Packs three color components and alpha into a 64-bit color in the specified color space.</summary>
         <returns>A color long</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">The color space is not sRGB and
+          either has no predefined ID or uses a color model with more than three components.</exception>
         <remarks>
-          <para>Packs the 3 component color defined by the specified red, green, blue and
-            alpha component values into a color long in the specified color space. See the
-            documentation of this class for a description of the color long format.</para>
-          <para>The red, green and blue components must be in the range defined by the
+          <para>See the documentation of this class for the packed 64-bit color format.</para>
+          <para>The three color components must be in the ranges defined by the
             specified color space. See <see cref="M:Android.Graphics.ColorSpace.GetMinValue(System.Int32)" /> and
             <see cref="M:Android.Graphics.ColorSpace.GetMaxValue(System.Int32)" />.</para>
           <para>
@@ -2362,8 +2370,9 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
           <para>Returns the value of the red component in the range defined by this
             color's color space (see <see cref="M:Android.Graphics.ColorSpace.GetMinValue(System.Int32)" /> and
             <see cref="M:Android.Graphics.ColorSpace.GetMaxValue(System.Int32)" />).</para>
-          <para>If this color's color model is not <c>ColorSpace.Model#RGB RGB</c>,
-            calling this method is equivalent to <c>getComponent(0)</c>.</para>
+          <para>For a color outside the <see cref="P:Android.Graphics.ColorSpace.Model.Rgb" /> model,
+            this method returns the component at index 0, as does
+            <see cref="M:Android.Graphics.ColorObject.GetComponent(System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Color#red()" title="Reference documentation">Java documentation for <code>android.graphics.Color.red()</code>.</a>
@@ -2602,7 +2611,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <param name="red">red component value \([0..255]\)</param>
         <param name="green">green component value \([0..255]\)</param>
         <param name="blue">blue component value \([0..255]\)</param>
-        <param name="hsv">3 element array which holds the resulting HSV components.</param>
+        <param name="hsv">An array with at least three elements that receives hue, saturation, and value, in that order.</param>
         <summary>Convert RGB components to HSV.</summary>
         <remarks>
           <para>Convert RGB components to HSV.</para>
@@ -2719,7 +2728,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <returns>An ARGB color in the sRGB color space</returns>
         <remarks>
           <para>Converts this color to an ARGB color int. A color int is always in
-            the <c>ColorSpace.Named#SRGB sRGB</c> color space. This implies
+            the <see cref="P:Android.Graphics.ColorSpace.Named.Srgb" /> color space. This implies
             a color space conversion is applied if needed.</para>
           <para>
             <format type="text/html">
@@ -2764,9 +2773,10 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <param name="color">The packed color-long value to convert to an ARGB sRGB integer.</param>
         <summary>Converts the specified color long to an ARGB color int.</summary>
         <returns>An ARGB color in the sRGB color space</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">The encoded color space is invalid or unknown.</exception>
         <remarks>
           <para>Converts the specified color long to an ARGB color int. A color int is
-            always in the <c>ColorSpace.Named#SRGB sRGB</c> color space. This implies
+            always in the <see cref="P:Android.Graphics.ColorSpace.Named.Srgb" /> color space. This implies
             a color space conversion is applied if needed.</para>
           <para>
             <format type="text/html">
