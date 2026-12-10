@@ -31,24 +31,20 @@
       <para>A Switch is a two-state toggle widget. Users can drag the switch "thumb" back
             and forth to select either of two options or simply tap the switch to toggle
             between options.</para>
-      <para>The <c>#setText(CharSequence) text</c> property controls
-            the text of the switch label. The <c>#setTextOn(CharSequence) textOn</c> and
-            <c>#setTextOff(CharSequence) textOff</c> properties control the text of the
-            thumb. The <c>#setTextAppearance(int) textAppearance</c> property and the
-            related <c>#setTypeface(android.graphics.Typeface) setTypeface()</c> methods
-            control the typeface and style of the switch label. The
-            <c>#setSwitchTextAppearance(android.content.Context, int)
-            switchTextAppearance</c> property and the related
-            <c>#setSwitchTypeface(android.graphics.Typeface) setSwitchTypeface()</c>
-            methods control the typeface and style of the thumb text.</para>
-      <para><b>Note:</b> The thumb text is displayed only if the
-            <see href="https://developer.android.com/reference/android/widget/Switch#attr_android:showText"><c>showText</c></see> attribute is set to <c>true</c>. See also
-            <c>#setShowText(boolean)</c> and <see cref="P:Android.Widget.Switch.ShowText" />.</para>
-      <para>
-        <c>androidx.appcompat.widget.SwitchCompat</c> provides backward
-            compatibility down to Android 4.0 (API level 14).</para>
+      <para><see cref="P:Android.Widget.TextView.TextFormatted" /> sets the label next to the switch.
+        <see cref="P:Android.Widget.Switch.TextOnFormatted" /> and
+        <see cref="P:Android.Widget.Switch.TextOffFormatted" /> set the text on the thumb.
+        Use <see cref="M:Android.Widget.TextView.SetTextAppearance(System.Int32)" /> and
+        <see cref="P:Android.Widget.TextView.Typeface" /> to style the label.
+        Use <see cref="M:Android.Widget.Switch.SetSwitchTextAppearance(Android.Content.Context,System.Int32)" />
+        and <see cref="M:Android.Widget.Switch.SetSwitchTypeface(Android.Graphics.Typeface)" /> to style the thumb text.</para>
+      <para>The thumb text appears only when <see cref="P:Android.Widget.Switch.ShowText" /> is
+        <see langword="true" />. In XML, use the
+        <see href="https://developer.android.com/reference/android/widget/Switch#attr_android:showText">android:showText</see> attribute.</para>
+      <para><see href="https://developer.android.com/reference/androidx/appcompat/widget/SwitchCompat.html">SwitchCompat</see>
+        provides backward compatibility down to Android 4.0 (API level 14).</para>
       <para>For more information, see the
-            <see href="https://developer.android.com/guide/topics/ui/controls/togglebutton.html">
+            <see href="https://developer.android.com/develop/ui/views/components/togglebutton">
             Toggle Buttons</see> guide.</para>
       <para>
         <format type="text/html">
@@ -327,14 +323,25 @@
         <Parameter Name="heightMeasureSpec" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="widthMeasureSpec">horizontal space requirements as imposed by the parent.
-                         The requirements are encoded with
-                         <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search=View MeasureSpec ;scope=Xamarin" title="View MeasureSpec ">View MeasureSpec </a></format>.</param>
-        <param name="heightMeasureSpec">vertical space requirements as imposed by the parent.
-                         The requirements are encoded with
-                         <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search=View MeasureSpec ;scope=Xamarin" title="View MeasureSpec ">View MeasureSpec </a></format>.</param>
-        <summary tool="true">Provides the managed binding for <c>public virtual void OnMeasure (int widthMeasureSpec, int heightMeasureSpec);</c>.</summary>
+        <param name="widthMeasureSpec">The parent's width constraints, encoded as a <see cref="T:Android.Views.View.MeasureSpec" />.</param>
+        <param name="heightMeasureSpec">The parent's height constraints, encoded as a <see cref="T:Android.Views.View.MeasureSpec" />.</param>
+        <summary>Measures the switch and its content to determine its width and height.</summary>
         <remarks>
+          <para><see cref="M:Android.Views.View.Measure(System.Int32,System.Int32)" /> calls this method.
+            A subclass can override it to measure its content accurately and efficiently.</para>
+          <para>An override must call <see cref="M:Android.Views.View.SetMeasuredDimension(System.Int32,System.Int32)" />
+            to store the measured width and height. Otherwise, <see cref="M:Android.Views.View.Measure(System.Int32,System.Int32)" />
+            throws <see cref="T:Java.Lang.IllegalStateException" />. Calling the base implementation of <c>OnMeasure</c> also satisfies this requirement.</para>
+          <para>The default <see cref="M:Android.Views.View.OnMeasure(System.Int32,System.Int32)" /> implementation
+            uses the background size unless the measure specification allows a larger size.
+            An override must ensure that the measured size is at least
+            <see cref="P:Android.Views.View.SuggestedMinimumWidth" /> and
+            <see cref="P:Android.Views.View.SuggestedMinimumHeight" />.</para>
+          <para>
+            <format type="text/html">
+              <a href="https://developer.android.com/reference/android/widget/Switch#onMeasure(int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.Switch.onMeasure(int, int)</code>.</a>
+            </format>
+          </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 14" />
@@ -365,12 +372,11 @@
       </Parameters>
       <Docs>
         <param name="context">The context used to access application resources and services.</param>
-        <param name="resid">int</param>
+        <param name="resid">The resource ID of the text appearance for the switch thumb.</param>
         <summary>Sets the switch text color, size, style, hint color, and highlight color
             from the specified TextAppearance resource.</summary>
         <remarks>
-          <para>Sets the switch text color, size, style, hint color, and highlight color
-            from the specified TextAppearance resource.</para>
+          <para>In XML, use the <see href="https://developer.android.com/reference/android/widget/Switch#attr_android:switchTextAppearance">android:switchTextAppearance</see> attribute.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/Switch#setSwitchTextAppearance(android.content.Context,%20int)" title="Reference documentation">Java documentation for <code>android.widget.Switch.setSwitchTextAppearance(android.content.Context, int)</code>.</a>
@@ -408,7 +414,7 @@
         <Parameter Name="tf" Type="Android.Graphics.Typeface" />
       </Parameters>
       <Docs>
-        <param name="tf">Typeface</param>
+        <param name="tf">The typeface for the thumb text.</param>
         <summary>Sets the typeface in which the text should be displayed on the switch.</summary>
         <remarks>
           <para>Sets the typeface in which the text should be displayed on the switch.
@@ -416,6 +422,9 @@
             variants, so you may need to use
             <see cref="M:Android.Widget.Switch.SetSwitchTypeface(Android.Graphics.Typeface,Android.Graphics.TypefaceStyle)" /> to get the appearance
             that you actually want.</para>
+          <para>Related XML attributes are
+            <see href="https://developer.android.com/reference/android/widget/Switch#attr_android:typeface">android:typeface</see>
+            and <see href="https://developer.android.com/reference/android/widget/Switch#attr_android:textStyle">android:textStyle</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/Switch#setSwitchTypeface(android.graphics.Typeface)" title="Reference documentation">Java documentation for <code>android.widget.Switch.setSwitchTypeface(android.graphics.Typeface)</code>.</a>
@@ -461,17 +470,12 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="tf">Typeface</param>
-        <param name="style">int</param>
-        <summary>Sets the typeface and style in which the text should be displayed on the
-            switch, and turns on the fake bold and italic bits in the Paint if the
-            Typeface that you provided does not have all the bits in the
-            style that you specified.</summary>
+        <param name="tf">The typeface for the thumb text.</param>
+        <param name="style">The requested <see cref="T:Android.Graphics.TypefaceStyle" />.</param>
+        <summary>Sets the typeface and style of the thumb text.</summary>
         <remarks>
-          <para>Sets the typeface and style in which the text should be displayed on the
-            switch, and turns on the fake bold and italic bits in the Paint if the
-            Typeface that you provided does not have all the bits in the
-            style that you specified.</para>
+          <para>If the typeface does not provide the requested bold or italic style,
+            the switch simulates the missing style when it draws the text.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/Switch#setSwitchTypeface(android.graphics.Typeface,%20int)" title="Reference documentation">Java documentation for <code>android.widget.Switch.setSwitchTypeface(android.graphics.Typeface, int)</code>.</a>
@@ -513,13 +517,9 @@
         <Parameter Name="icon" Type="Android.Graphics.Drawables.Icon" />
       </Parameters>
       <Docs>
-        <param name="icon">an Icon holding the desired thumb, or <c>null</c> to clear
-                        the thumb</param>
-        <summary>Set the drawable used for the switch "thumb" - the piece that the user
-            can physically touch and drag along the track - to the specified Icon.</summary>
+        <param name="icon">The <see cref="T:Android.Graphics.Drawables.Icon" /> for the thumb, or <see langword="null" /> to clear it.</param>
+        <summary>Sets the drawable for the thumb that the user drags along the track.</summary>
         <remarks>
-          <para>Set the drawable used for the switch "thumb" - the piece that the user
-            can physically touch and drag along the track - to the specified Icon.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/Switch#setThumbIcon(android.graphics.drawable.Icon)" title="Reference documentation">Java documentation for <code>android.widget.Switch.setThumbIcon(android.graphics.drawable.Icon)</code>.</a>
@@ -603,11 +603,9 @@
         <Parameter Name="icon" Type="Android.Graphics.Drawables.Icon" />
       </Parameters>
       <Docs>
-        <param name="icon">an Icon holding the desired track, or <c>null</c> to clear
-                        the track</param>
-        <summary>Set the drawable used for the track that the switch slides within to the specified Icon.</summary>
+        <param name="icon">The <see cref="T:Android.Graphics.Drawables.Icon" /> for the track, or <see langword="null" /> to clear it.</param>
+        <summary>Sets the drawable for the track that the thumb slides along.</summary>
         <remarks>
-          <para>Set the drawable used for the track that the switch slides within to the specified Icon.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/Switch#setTrackIcon(android.graphics.drawable.Icon)" title="Reference documentation">Java documentation for <code>android.widget.Switch.setTrackIcon(android.graphics.drawable.Icon)</code>.</a>
