@@ -282,12 +282,15 @@
       </Parameters>
       <Docs>
         <param name="format">The format of the compressed image</param>
-        <param name="quality">Hint to the compressor, 0-100. The value is interpreted
-                            differently depending on the <c>CompressFormat</c>.</param>
-        <param name="stream">The outputstream to write the compressed data.</param>
-        <summary>Write a compressed version of the bitmap to the specified outputstream.</summary>
+        <param name="quality">A compression hint from 0 to 100. Its meaning depends on <paramref name="format" />.</param>
+        <param name="stream">The output stream for the compressed data.</param>
+        <summary>Writes a compressed version of the bitmap to the specified stream.</summary>
         <returns>true if successfully compressed to the specified stream.</returns>
         <remarks>
+          <para>If compression succeeds, use <see cref="M:Android.Graphics.BitmapFactory.DecodeStream(System.IO.Stream)" />
+            with a stream that reads the compressed data. The decoded bitmap can have a different bit depth
+            or lose per-pixel alpha if the format cannot store it. For example,
+            <see cref="P:Android.Graphics.Bitmap.CompressFormat.Jpeg" /> only stores opaque pixels.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#compress(android.graphics.CompressFormat,%20int,%20java.io.OutputStream)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.compress(android.graphics.CompressFormat, int, java.io.OutputStream)</code>.</a>
@@ -369,6 +372,11 @@
             this bitmap's pixels into the new bitmap.</summary>
         <returns>the new bitmap, or null if the copy could not be made.</returns>
         <remarks>
+          <para>This method returns <see langword="null" /> if the conversion is unsupported
+            or allocation fails. The copy keeps the original density and color space, except that
+            <see cref="P:Android.Graphics.Bitmap.Config.Alpha8" /> drops the color space.
+            Copying to or from <see cref="P:Android.Graphics.Bitmap.Config.RgbaF16" /> can change the
+            color space between its extended and non-extended variants.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#copy(android.graphics.Config,%20boolean)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.copy(android.graphics.Config, boolean)</code>.</a>
@@ -380,6 +388,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="config" /> is
+          <see cref="P:Android.Graphics.Bitmap.Config.Hardware" /> and <paramref name="isMutable" /> is <see langword="true" />.</exception>
         <since version="Added in API level 1" />
       </Docs>
     </Member>
@@ -489,10 +499,10 @@
             hold all of the pixels (taking into account the number of bytes per
             pixel) or if the Buffer subclass is not one of the support types
             (ByteBuffer, ShortBuffer, IntBuffer).</para>
-          <para>The content of the bitmap is copied into the buffer as-is. This means
-            that if this bitmap stores its pixels pre-multiplied
-            (see <see cref="P:Android.Graphics.Bitmap.IsPremultiplied" />, the values in the buffer will also be
-            pre-multiplied. The pixels remain in the color space of the bitmap.</para>
+          <para>The copy uses the pixel packing of the bitmap's <see cref="T:Android.Graphics.Bitmap.Config" />.
+            It preserves the bitmap's color space and premultiplication: if
+            <see cref="P:Android.Graphics.Bitmap.IsPremultiplied" /> is <see langword="true" />,
+            the copied values are also premultiplied.</para>
           <para>After this method returns, the current position of the buffer is
             updated: the position is incremented by the number of elements written
             in the buffer.</para>
@@ -507,6 +517,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">The bitmap uses <see cref="P:Android.Graphics.Bitmap.Config.Hardware" />.</exception>
         <since version="Added in API level 1" />
       </Docs>
     </Member>
