@@ -26,14 +26,14 @@
     </Attribute>
   </Attributes>
   <Docs since="10">
-    <summary>BitmapRegionDecoder can be used to decode a rectangle region from an image.</summary>
+    <summary>Decodes rectangular regions of an image.</summary>
     <remarks>
       <para>BitmapRegionDecoder can be used to decode a rectangle region from an image.
             BitmapRegionDecoder is particularly useful when an original image is large and
             you only need parts of the image.</para>
-      <para>To create a BitmapRegionDecoder, call newInstance(...).
-            Given a BitmapRegionDecoder, users can call decodeRegion() repeatedly
-            to get a decoded Bitmap of the specified region.</para>
+      <para>To create a decoder, call <c>NewInstance</c>. Call
+        <see cref="M:Android.Graphics.BitmapRegionDecoder.DecodeRegion(Android.Graphics.Rect,Android.Graphics.BitmapFactory.Options)" />
+        on the same decoder to get a bitmap for each region you need.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/BitmapRegionDecoder" title="Reference documentation">Java documentation for <code>android.graphics.BitmapRegionDecoder</code>.</a>
@@ -76,12 +76,11 @@
         <Parameter Name="options" Type="Android.Graphics.BitmapFactory+Options" />
       </Parameters>
       <Docs>
-        <param name="rect">The rectangle that specified the region to be decode.</param>
-        <param name="options">null-ok; Options that control downsampling.
-                        inPurgeable is not supported.</param>
-        <summary>Decodes a rectangle region in the image specified by rect.</summary>
-        <returns>The decoded bitmap, or null if the image data could not be
-                    decoded.</returns>
+        <param name="rect">The rectangle that specifies the region to decode.</param>
+        <param name="options">Options that control downsampling, or <see langword="null" /> for the defaults.
+          <c>InPurgeable</c> is not supported.</param>
+        <summary>Decodes the rectangular region specified by <paramref name="rect" />.</summary>
+        <returns>The decoded bitmap, or <see langword="null" /> if the image data could not be decoded.</returns>
         <remarks>
           <para>
             <format type="text/html">
@@ -94,6 +93,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">The options request both
+          <see cref="P:Android.Graphics.Bitmap.Config.Hardware" /> and a mutable bitmap, or the
+          preferred color space has a non-RGB model or an unsupported transfer function. See
+          <see cref="P:Android.Graphics.BitmapFactory.Options.InPreferredColorSpace" />.</exception>
         <since version="Added in API level 10" />
       </Docs>
     </Member>
@@ -238,7 +241,7 @@
           <para>Create a BitmapRegionDecoder from the file descriptor.
             The position within the descriptor will not be changed when
             this returns, so the descriptor can be used again as is.
-            Currently only the JPEG, PNG, WebP and HEIF formats are supported.</para>
+            Supported formats include JPEG, PNG, WebP, and HEIF. Android 17 also supports AVIF.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/BitmapRegionDecoder#newInstance(android.os.ParcelFileDescriptor)" title="Reference documentation">Java documentation for <code>android.graphics.BitmapRegionDecoder.newInstance(android.os.ParcelFileDescriptor)</code>.</a>
@@ -294,7 +297,7 @@
           <para>Create a BitmapRegionDecoder from an input stream.
             The stream's position will be where ever it was after the encoded data
             was read.
-            Currently only the JPEG, PNG, WebP and HEIF formats are supported.</para>
+            Supported formats include JPEG, PNG, WebP, and HEIF. Android 17 also supports AVIF.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/BitmapRegionDecoder#newInstance(java.io.InputStream)" title="Reference documentation">Java documentation for <code>android.graphics.BitmapRegionDecoder.newInstance(java.io.InputStream)</code>.</a>
@@ -341,7 +344,7 @@
         <returns>A decoder for repeated subregion decoding of the file's encoded image.</returns>
         <remarks>
           <para>Create a BitmapRegionDecoder from a file path.
-            Currently only the JPEG, PNG, WebP and HEIF formats are supported.</para>
+            Supported formats include JPEG, PNG, WebP, and HEIF. Android 17 also supports AVIF.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/BitmapRegionDecoder#newInstance(java.lang.String)" title="Reference documentation">Java documentation for <code>android.graphics.BitmapRegionDecoder.newInstance(java.lang.String)</code>.</a>
@@ -393,7 +396,7 @@
           <para>Create a BitmapRegionDecoder from the file descriptor.
             The position within the descriptor will not be changed when
             this returns, so the descriptor can be used again as is.
-            Currently only the JPEG, PNG, WebP and HEIF formats are supported.</para>
+            Supported formats include JPEG, PNG, WebP, and HEIF. Android 17 also supports AVIF.</para>
           <para>This member is deprecated. In favor of <see cref="M:Android.Graphics.BitmapRegionDecoder.NewInstance(Android.OS.ParcelFileDescriptor)" /></para>
           <para>
             <format type="text/html">
@@ -454,11 +457,12 @@
           <para>Create a BitmapRegionDecoder from an input stream.
             The stream's position will be where ever it was after the encoded data
             was read.
-            Currently only the JPEG, PNG, WebP and HEIF formats are supported.</para>
-          <para>This member is deprecated. In favor of <see cref="M:Android.Graphics.BitmapRegionDecoder.NewInstance(System.IO.Stream)" />&lt;p class="note"&gt;Prior to <see cref="F:Android.OS.BuildVersionCodes.Kitkat" />,
-            if <c>InputStream#markSupported is.markSupported()</c> returns true,
-            <c>is.mark(1024)</c> would be called. As of
-            <see cref="F:Android.OS.BuildVersionCodes.Kitkat" />, this is no longer the case.&lt;/p&gt;</para>
+            Supported formats include JPEG, PNG, WebP, and HEIF. Android 17 also supports AVIF.</para>
+          <para>Use <see cref="M:Android.Graphics.BitmapRegionDecoder.NewInstance(System.IO.Stream)" /> instead.</para>
+          <para>Before Android 4.4, Android called <see cref="M:Java.IO.InputStream.Mark(System.Int32)" />
+            with a read limit of 1024 on an underlying Java input stream if it reported
+            <see cref="M:Java.IO.InputStream.MarkSupported" /> as <see langword="true" />.
+            This does not apply to ordinary managed streams.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/BitmapRegionDecoder#newInstance(java.io.InputStream,%20boolean)" title="Reference documentation">Java documentation for <code>android.graphics.BitmapRegionDecoder.newInstance(java.io.InputStream, boolean)</code>.</a>
@@ -471,12 +475,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 10" />
-        <exception cref="T:Java.IO.IOException">if the image format is not supported or can not be decoded.
-
- <para tool="javadoc-to-mdoc">Prior to <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='F:Android OS Build+VERSION_CODES KitKat';scope=Xamarin" title="F:Android.OS.Build+VERSION_CODES.KitKat">F:Android.OS.Build+VERSION_CODES.KitKat</a></format>,
- if <see cref="M:Java.IO.InputStream.MarkSupported" /> returns true,
- <c>is.mark(1024)</c> would be called. As of
- <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='F:Android OS Build+VERSION_CODES KitKat';scope=Xamarin" title="F:Android.OS.Build+VERSION_CODES.KitKat">F:Android.OS.Build+VERSION_CODES.KitKat</a></format>, this is no longer the case.</para></exception>
+        <exception cref="T:Java.IO.IOException">The image format is not supported or the image cannot be decoded.</exception>
       </Docs>
     </Member>
     <Member MemberName="NewInstance">
@@ -513,7 +512,7 @@
         <returns>A decoder for repeated subregion decoding of the file's encoded image.</returns>
         <remarks>
           <para>Create a BitmapRegionDecoder from a file path.
-            Currently only the JPEG, PNG, WebP and HEIF formats are supported.</para>
+            Supported formats include JPEG, PNG, WebP, and HEIF. Android 17 also supports AVIF.</para>
           <para>This member is deprecated. In favor of <see cref="M:Android.Graphics.BitmapRegionDecoder.NewInstance(System.String)" /></para>
           <para>
             <format type="text/html">
@@ -568,7 +567,7 @@
         <returns>A decoder for repeated subregion decoding of the selected byte-array image data.</returns>
         <remarks>
           <para>Create a BitmapRegionDecoder from the specified byte array.
-            Currently only the JPEG, PNG, WebP and HEIF formats are supported.</para>
+            Supported formats include JPEG, PNG, WebP, and HEIF. Android 17 also supports AVIF.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/BitmapRegionDecoder#newInstance(byte[],%20int,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.BitmapRegionDecoder.newInstance(byte[], int, int)</code>.</a>
@@ -623,7 +622,7 @@
         <returns>A decoder for repeated subregion decoding of the selected byte-array image data.</returns>
         <remarks>
           <para>Create a BitmapRegionDecoder from the specified byte array.
-            Currently only the JPEG, PNG, WebP and HEIF formats are supported.</para>
+            Supported formats include JPEG, PNG, WebP, and HEIF. Android 17 also supports AVIF.</para>
           <para>This member is deprecated. In favor of <see cref="M:Android.Graphics.BitmapRegionDecoder.NewInstance(System.Byte[],System.Int32,System.Int32)" /></para>
           <para>
             <format type="text/html">
@@ -662,13 +661,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Frees up the memory associated with this region decoder, and mark the
-            region decoder as "dead", meaning it will throw an exception if decodeRegion(),
-            <see cref="P:Android.Graphics.BitmapRegionDecoder.Width" /> or <see cref="P:Android.Graphics.BitmapRegionDecoder.Height" /> is called.</summary>
+        <summary>Frees the decoder's memory and prevents further decoding.</summary>
         <remarks>
-          <para>Frees up the memory associated with this region decoder, and mark the
-            region decoder as "dead", meaning it will throw an exception if decodeRegion(),
-            <see cref="P:Android.Graphics.BitmapRegionDecoder.Width" /> or <see cref="P:Android.Graphics.BitmapRegionDecoder.Height" /> is called.</para>
+          <para>After this call, <see cref="M:Android.Graphics.BitmapRegionDecoder.DecodeRegion(Android.Graphics.Rect,Android.Graphics.BitmapFactory.Options)" />
+            and the <see cref="P:Android.Graphics.BitmapRegionDecoder.Width" /> and
+            <see cref="P:Android.Graphics.BitmapRegionDecoder.Height" /> properties throw an exception.</para>
           <para>This operation cannot be reversed, so it should only be called if you are
             sure there are no further uses for the region decoder. This is an advanced call,
             and normally need not be called, since the normal GC process will free up this
