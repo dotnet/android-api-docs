@@ -81,8 +81,7 @@
         <Parameter Name="layers" Type="Android.Graphics.Drawables.Drawable[]" />
       </Parameters>
       <Docs>
-        <param name="layers">a list of drawables to use as layers in this new drawable,
-                          must be non-null</param>
+        <param name="layers">A non-null array of drawables to use as layers, in drawing order.</param>
         <summary>Creates a new layer drawable with the list of specified layers.</summary>
         <remarks>
           <para>Creates a new layer drawable with the list of specified layers.</para>
@@ -115,8 +114,8 @@
         <Parameter Name="transfer" Type="Android.Runtime.JniHandleOwnership" />
       </Parameters>
       <Docs>
-        <param name="javaReference">A <see cref="T:System.IntPtr" />containing a Java Native Interface (JNI) object reference.</param>
-        <param name="transfer">A <see cref="T:Android.Runtime.JniHandleOwnership" />indicating how to handle <paramref name="javaReference" /></param>
+        <param name="javaReference">A <see cref="T:System.IntPtr" /> containing a Java Native Interface (JNI) object reference.</param>
+        <param name="transfer">A <see cref="T:Android.Runtime.JniHandleOwnership" /> indicating how to handle <paramref name="javaReference" />.</param>
         <summary>A constructor used when creating managed representations of JNI objects; called by the runtime.</summary>
         <remarks>
         </remarks>
@@ -245,10 +244,8 @@
         <Parameter Name="canvas" Type="Android.Graphics.Canvas" />
       </Parameters>
       <Docs>
-        <param name="canvas">The canvas to draw into
-</param>
-        <summary>Draw in its bounds (set via setBounds) respecting optional effects such
- as alpha (set via setAlpha) and color filter (set via setColorFilter).</summary>
+        <param name="canvas">The canvas to draw on.</param>
+        <summary>Draws the child drawables in layer order, with the highest-indexed layer on top.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -329,8 +326,8 @@
       <Docs>
         <param name="id">The layer ID to search for.</param>
         <summary>Looks for a layer with the given ID and returns its <c>Drawable</c>.</summary>
-        <returns>The <c>Drawable</c> for the highest-indexed layer that has the
-                    given ID, or null if not found.</returns>
+        <returns>The drawable for the highest-indexed layer with the given ID, or <see langword="null" />
+            if no layer matches or the highest matching layer is empty.</returns>
         <remarks>
           <para>Looks for a layer with the given ID and returns its <c>Drawable</c>.</para>
           <para>If multiple layers are found for the given ID, returns the
@@ -377,12 +374,10 @@
       </Parameters>
       <Docs>
         <param name="id">The ID of the layer to return.</param>
-        <summary>Returns the layer with the specified <c>id</c>.</summary>
-        <returns>The index of the layer with the specified ID.</returns>
+        <summary>Finds the index of the first layer with the specified ID.</summary>
+        <returns>The index of the first matching layer, or <c>-1</c> if no layer has that ID.</returns>
         <remarks>
-          <para>Returns the layer with the specified <c>id</c>.</para>
-          <para>If multiple layers have the same ID, returns the layer with the lowest
-            index.</para>
+          <para>If multiple layers have the same ID, returns the lowest matching index.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/drawable/LayerDrawable#findIndexByLayerId(int)" title="Reference documentation">Java documentation for <code>android.graphics.drawable.LayerDrawable.findIndexByLayerId(int)</code>.</a>
@@ -423,10 +418,9 @@
         <Parameter Name="index" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="index">The index of the layer, must be in the range
-                         <c>0...getNumberOfLayers()-1</c>.</param>
+        <param name="index">The zero-based index of the layer, less than <see cref="P:Android.Graphics.Drawables.LayerDrawable.NumberOfLayers" />.</param>
         <summary>Returns the drawable for the layer at the specified index.</summary>
-        <returns>The <c>Drawable</c> at the specified layer index.</returns>
+        <returns>The drawable at the specified layer index, or <see langword="null" /> if the layer is empty.</returns>
         <remarks>
           <para>Returns the drawable for the layer at the specified index.</para>
           <para>
@@ -467,8 +461,7 @@
         <Parameter Name="index" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="index">The index of the layer, must be in the range
-                         <c>0...getNumberOfLayers()-1</c>.</param>
+        <param name="index">The zero-based index of the layer, less than <see cref="P:Android.Graphics.Drawables.LayerDrawable.NumberOfLayers" />.</param>
         <summary>Returns the ID of the specified layer.</summary>
         <returns>The id of the layer or <see cref="F:Android.Views.View.NoId" /> if the
                     layer has no id.</returns>
@@ -960,9 +953,8 @@
         <Parameter Name="who" Type="Android.Graphics.Drawables.Drawable" />
       </Parameters>
       <Docs>
-        <param name="who">The drawable that is requesting the update.
-</param>
-        <summary>Called when the drawable needs to be redrawn.</summary>
+        <param name="who">The drawable requesting a redraw.</param>
+        <summary>Handles a child's request to redraw the layered drawable.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1361,12 +1353,10 @@
         <Parameter Name="when" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="who">The drawable being scheduled.</param>
+        <param name="who">The drawable requesting the action.</param>
         <param name="what">The action to execute.</param>
-        <param name="when">The time (in milliseconds) to run.  The timebase is
-             <see cref="M:Android.OS.SystemClock.UptimeMillis" /></param>
-        <summary>A Drawable can call this to schedule the next frame of its
- animation.</summary>
+        <param name="when">The time to run the action, in milliseconds measured by <see cref="M:Android.OS.SystemClock.UptimeMillis" />.</param>
+        <summary>Asks the layered drawable's callback to schedule the action.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1503,9 +1493,8 @@
         <Parameter Name="drawable" Type="Android.Graphics.Drawables.Drawable" />
       </Parameters>
       <Docs>
-        <param name="index">The index of the layer to modify, must be in the range
-                         <c>0...getNumberOfLayers()-1</c>.</param>
-        <param name="drawable">The drawable to set for the layer.</param>
+        <param name="index">The zero-based index of the layer, less than <see cref="P:Android.Graphics.Drawables.LayerDrawable.NumberOfLayers" />.</param>
+        <param name="drawable">The drawable to set, or <see langword="null" /> to leave the layer empty.</param>
         <summary>Sets the drawable for the layer at the specified index.</summary>
         <remarks>
           <para>Sets the drawable for the layer at the specified index.</para>
@@ -1551,12 +1540,11 @@
       </Parameters>
       <Docs>
         <param name="id">The layer ID to search for.</param>
-        <param name="drawable">The replacement <c>Drawable</c>.</param>
-        <summary>Replaces the <c>Drawable</c> for the layer with the given id.</summary>
-        <returns>Whether the <c>Drawable</c> was replaced (could return false if
-                    the id was not found).</returns>
+        <param name="drawable">The replacement drawable, or <see langword="null" /> to leave the layer empty.</param>
+        <summary>Replaces the drawable for the first layer with the specified ID.</summary>
+        <returns><see langword="true" /> if a layer matched the ID and was updated; otherwise, <see langword="false" />.</returns>
         <remarks>
-          <para>Replaces the <c>Drawable</c> for the layer with the given id.</para>
+          <para>If multiple layers have the same ID, this method updates the layer with the lowest matching index.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/drawable/LayerDrawable#setDrawableByLayerId(int,%20android.graphics.drawable.Drawable)" title="Reference documentation">Java documentation for <code>android.graphics.drawable.LayerDrawable.setDrawableByLayerId(int, android.graphics.drawable.Drawable)</code>.</a>
@@ -1595,8 +1583,7 @@
         <Parameter Name="id" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="index">The index of the layer to modify, must be in the range
-                         <c>0...getNumberOfLayers()-1</c>.</param>
+        <param name="index">The zero-based index of the layer, less than <see cref="P:Android.Graphics.Drawables.LayerDrawable.NumberOfLayers" />.</param>
         <param name="id">The id to assign to the layer.</param>
         <summary>Sets the ID of a layer.</summary>
         <remarks>
@@ -2217,8 +2204,8 @@
         <Parameter Name="opacity" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="opacity">The opacity to use, or <c>PixelFormat#UNKNOWN
-                       PixelFormat.UNKNOWN</c> for the default behavior</param>
+        <param name="opacity">The opacity to use, or the integer value of <see cref="F:Android.Graphics.Format.Unknown" />
+            to compute the opacity from the layers.</param>
         <summary>Sets the opacity of this drawable directly instead of collecting the
             states from the layers.</summary>
         <remarks>
@@ -2527,11 +2514,10 @@
         <Parameter Name="what" Type="Java.Lang.IRunnable" />
       </Parameters>
       <Docs>
-        <param name="who">The drawable being unscheduled.</param>
+        <param name="who">The drawable requesting cancellation.</param>
         <param name="what">The action being unscheduled.
 </param>
-        <summary>A Drawable can call this to unschedule an action previously
- scheduled with <see cref="T:Android.Graphics.Drawables.Drawable.ICallback" tool="ReplaceLinkValue" />.</summary>
+        <summary>Asks the layered drawable's callback to unschedule the action.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
