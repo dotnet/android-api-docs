@@ -32,23 +32,15 @@
       <para>This class represents a popup window that can be used to display an
             arbitrary view. The popup window is a floating container that appears on top
             of the current activity.</para>
-      <para>"Animation"&gt;&lt;h3&gt;Animation&lt;/h3&gt;</para>
-      <para>On all versions of Android, popup window enter and exit animations may be
-            specified by calling <c>#setAnimationStyle(int)</c> and passing the
-            resource ID for an animation style that defines <c>windowEnterAnimation</c>
-            and <c>windowExitAnimation</c>. For example, passing
-            <c>android.R.style#Animation_Dialog</c> will give a scale and alpha
-            animation.</para>
-      <para>A window animation style may also be specified in the popup window's style
-            XML via the <c>android.R.styleable#PopupWindow_popupAnimationStyle popupAnimationStyle</c>
-            attribute.</para>
-      <para>Starting with API 23, more complex popup window enter and exit transitions
-            may be specified by calling either <see cref="M:Android.Widget.PopupWindow.SetEnterTransition(Android.Transitions.Transition)" />
-            or <see cref="M:Android.Widget.PopupWindow.SetExitTransition(Android.Transitions.Transition)" /> and passing a  <c>Transition</c>.</para>
-      <para>Popup enter and exit transitions may also be specified in the popup window's
-            style XML via the <c>android.R.styleable#PopupWindow_popupEnterTransition popupEnterTransition</c>
-            and <c>android.R.styleable#PopupWindow_popupExitTransition popupExitTransition</c>
-            attributes, respectively.</para>
+      <para><b>Animation</b></para>
+      <para>Set <see cref="P:Android.Widget.PopupWindow.AnimationStyle" /> to the resource ID of a style that defines
+            <see cref="F:Android.Resource.Attribute.WindowEnterAnimation" /> and <see cref="F:Android.Resource.Attribute.WindowExitAnimation" />.
+            For example, <see cref="F:Android.Resource.Style.AnimationDialog" /> changes the scale and opacity of the popup.
+            You can also set <c>android:popupAnimationStyle</c> in the popup window's XML style.</para>
+      <para>On Android API 23 and later, use a <see cref="T:Android.Transitions.Transition" /> with
+            <see cref="M:Android.Widget.PopupWindow.SetEnterTransition(Android.Transitions.Transition)" />
+            or <see cref="M:Android.Widget.PopupWindow.SetExitTransition(Android.Transitions.Transition)" /> for more complex transitions.
+            In a popup window's XML style, use <c>android:popupEnterTransition</c> and <c>android:popupExitTransition</c>.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/PopupWindow" title="Reference documentation">Java documentation for <code>android.widget.PopupWindow</code>.</a>
@@ -763,11 +755,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Disposes of the popup window.</summary>
+        <summary>Dismisses the popup window.</summary>
         <remarks>
-          <para>Disposes of the popup window. This method can be invoked only after
-            <see cref="M:Android.Widget.PopupWindow.ShowAsDropDown(Android.Views.View)" /> has been executed. Failing
-            that, calling this method will have no effect.</para>
+          <para>Call this after showing the window, for example with
+            <see cref="M:Android.Widget.PopupWindow.ShowAsDropDown(Android.Views.View)" />.
+            This method has no effect if the window is not showing.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/PopupWindow#dismiss()" title="Reference documentation">Java documentation for <code>android.widget.PopupWindow.dismiss()</code>.</a>
@@ -1985,7 +1977,7 @@
         <Parameter Name="l" Type="Android.Views.View+IOnTouchListener" />
       </Parameters>
       <Docs>
-        <param name="l">View.OnTouchListener</param>
+        <param name="l">The <see cref="T:Android.Views.View.IOnTouchListener" /> that receives touch events dispatched to the popup.</param>
         <summary>Set a callback for all touch events being dispatched to the popup
             window.</summary>
         <remarks>
@@ -2052,7 +2044,7 @@
             has been set in the popup.</para>
           <para>If the popup is showing, calling this method will take effect only
             the next time the popup is shown.</para>
-          <para>This member is deprecated. Use <c>#setWidth(int)</c> and <c>#setHeight(int)</c>.</para>
+          <para>This member is deprecated. Set <see cref="P:Android.Widget.PopupWindow.Width" /> and <see cref="P:Android.Widget.PopupWindow.Height" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/PopupWindow#setWindowLayoutMode(int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.PopupWindow.setWindowLayoutMode(int, int)</code>.</a>
@@ -2265,17 +2257,17 @@
         <Parameter Name="y" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="parent">a parent view to get the <see cref="P:Android.Views.View.WindowToken" /> token from</param>
-        <param name="gravity">the gravity which controls the placement of the popup window</param>
+        <param name="parent">The view that supplies the <see cref="P:Android.Views.View.WindowToken" /> for the popup window.</param>
+        <param name="gravity">The <see cref="T:Android.Views.GravityFlags" /> that control the position of the popup.</param>
         <param name="x">the popup's x location offset</param>
         <param name="y">the popup's y location offset</param>
         <summary>Display the content view in a popup window at the specified location.</summary>
         <remarks>
           <para>Display the content view in a popup window at the specified location. If the popup window
-            cannot fit on screen, it will be clipped. See <c>android.view.WindowManager.LayoutParams</c>
-            for more information on how gravity and the x and y parameters are related. Specifying
+            cannot fit on screen, it will be clipped. See <see cref="T:Android.Views.WindowManagerLayoutParams" />
+            for how gravity affects <paramref name="x" /> and <paramref name="y" />. Specifying
             a gravity of <see cref="F:Android.Views.GravityFlags.NoGravity" /> is similar to specifying
-            <c>Gravity.LEFT | Gravity.TOP</c>.</para>
+            <see cref="F:Android.Views.GravityFlags.Left" /> and <see cref="F:Android.Views.GravityFlags.Top" /> together.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/PopupWindow#showAtLocation(android.view.View,%20int,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.PopupWindow.showAtLocation(android.view.View, int, int, int)</code>.</a>
@@ -2681,7 +2673,7 @@
               <description><see cref="P:Android.Widget.PopupWindow.AnimationStyle" /></description>
             </item>
             <item>
-              <description><c>#setTouchModal(boolean)</c> (boolean)}</description>
+              <description><see cref="P:Android.Widget.PopupWindow.TouchModal" /></description>
             </item>
             <item>
               <description><see cref="P:Android.Widget.PopupWindow.IsClippedToScreen" /></description>
@@ -2928,10 +2920,8 @@
         <param name="y">the new y location</param>
         <param name="width">the new width in pixels, must be &gt;= 0 or -1 to ignore</param>
         <param name="height">the new height in pixels, must be &gt;= 0 or -1 to ignore</param>
-        <param name="force">
-          <c>true</c> to reposition the window even if the specified
-                         position already seems to correspond to the LayoutParams,
-                         <c>false</c> to only reposition if needed</param>
+        <param name="force"><see langword="true" /> to reposition the window even if the requested position matches its current
+          <see cref="T:Android.Views.WindowManagerLayoutParams" />; <see langword="false" /> to reposition only if needed.</param>
         <summary>Updates the position and the dimension of the popup window.</summary>
         <remarks>
           <para>Updates the position and the dimension of the popup window.</para>
