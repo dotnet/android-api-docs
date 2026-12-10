@@ -41,10 +41,10 @@
         <item>
           <description>Keeps track of a set of registered <c>IInterface</c> objects,
             taking care to identify them through their underlying unique <c>IBinder</c>
-            (by calling <c>IInterface#asBinder IInterface.asBinder()</c>.</description>
+            (by calling <see cref="M:Android.OS.IInterface.AsBinder" />).</description>
         </item>
         <item>
-          <description>Attaches a <c>IBinder.DeathRecipient IBinder.DeathRecipient</c> to
+          <description>Attaches an <see cref="T:Android.OS.IBinderDeathRecipient" /> to
             each registered interface, so that it can be cleaned out of the list if its
             process goes away.</description>
         </item>
@@ -55,7 +55,7 @@
         </item>
       </list>
       <para>To use this class, simply create a single instance along with your
-            service, and call its <c>#register</c> and <see cref="M:Android.OS.RemoteCallbackList.Unregister(Java.Lang.Object)" /> methods
+            service, and call its <see cref="M:Android.OS.RemoteCallbackList.Register(Java.Lang.Object)" /> and <see cref="M:Android.OS.RemoteCallbackList.Unregister(Java.Lang.Object)" /> methods
             as client register and unregister with your service.  To call back on to
             the registered clients, use <see cref="M:Android.OS.RemoteCallbackList.BeginBroadcast" />,
             <see cref="M:Android.OS.RemoteCallbackList.GetBroadcastItem(System.Int32)" />, and <see cref="M:Android.OS.RemoteCallbackList.FinishBroadcast" />.</para>
@@ -251,7 +251,9 @@
           <para>Performs <c>callback</c> on each registered interface.
             
             This is equivalent to <see cref="M:Android.OS.RemoteCallbackList.BeginBroadcast" />, followed by iterating over the items using
-            <see cref="M:Android.OS.RemoteCallbackList.GetBroadcastItem(System.Int32)" /> and then</para>
+            <see cref="M:Android.OS.RemoteCallbackList.GetBroadcastItem(System.Int32)" /> and then
+            <see cref="M:Android.OS.RemoteCallbackList.FinishBroadcast" />, except that this method
+            supports frozen-callee policies.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/RemoteCallbackList#broadcast(java.util.function.Consumer%3CE%3E)" title="Reference documentation">Java documentation for <code>android.os.RemoteCallbackList.broadcast(java.util.function.Consumer&lt;E&gt;)</code>.</a>
@@ -724,7 +726,7 @@
             <i>not</i> the same as <see cref="M:Android.OS.RemoteCallbackList.GetBroadcastCookie(System.Int32)" /> and should not be used
             interchangeably with it.  This method returns the current cookie registered at the given
             index, not the current broadcast state.  This means that it is not itself thread-safe:
-            any call to <c>#register</c> or <see cref="M:Android.OS.RemoteCallbackList.Unregister(Java.Lang.Object)" /> will change these indices, so you
+            any call to <see cref="M:Android.OS.RemoteCallbackList.Register(Java.Lang.Object)" /> or <see cref="M:Android.OS.RemoteCallbackList.Unregister(Java.Lang.Object)" /> will change these indices, so you
             must do your own thread safety between these to protect from such changes.</para>
           <para>
             <format type="text/html">
@@ -776,7 +778,7 @@
             <i>not</i> the same as <see cref="M:Android.OS.RemoteCallbackList.GetBroadcastItem(System.Int32)" /> and should not be used
             interchangeably with it.  This method returns the registered interface at the given
             index, not the current broadcast state.  This means that it is not itself thread-safe:
-            any call to <c>#register</c> or <see cref="M:Android.OS.RemoteCallbackList.Unregister(Java.Lang.Object)" /> will change these indices, so you
+            any call to <see cref="M:Android.OS.RemoteCallbackList.Register(Java.Lang.Object)" /> or <see cref="M:Android.OS.RemoteCallbackList.Unregister(Java.Lang.Object)" /> will change these indices, so you
             must do your own thread safety between these to protect from such changes.</para>
           <para>
             <format type="text/html">
@@ -853,7 +855,7 @@
         <summary>Disable this interface list.</summary>
         <remarks>
           <para>Disable this interface list.  All registered interfaces are unregistered,
-            and the list is disabled so that future calls to <c>#register</c> will
+            and the list is disabled so that future calls to <see cref="M:Android.OS.RemoteCallbackList.Register(Java.Lang.Object)" /> will
             fail.  This should be used when a Service is stopping, to prevent clients
             from registering interfaces after it is stopped.</para>
           <para>
@@ -935,10 +937,10 @@
       </Parameters>
       <Docs>
         <param name="callbackInterface">The callback interface whose process has died.</param>
-        <summary>Old version of <c>#onCallbackDied(E, Object)</c> that
+        <summary>Old version of <see cref="M:Android.OS.RemoteCallbackList.OnCallbackDied(Java.Lang.Object,Java.Lang.Object)" /> that
             does not provide a cookie.</summary>
         <remarks>
-          <para>Old version of <c>#onCallbackDied(E, Object)</c> that
+          <para>Old version of <see cref="M:Android.OS.RemoteCallbackList.OnCallbackDied(Java.Lang.Object,Java.Lang.Object)" /> that
             does not provide a cookie.</para>
           <para>
             <format type="text/html">
@@ -981,12 +983,12 @@
             its process has died, you can not make any calls on to this interface.
             You can, however, retrieve its IBinder and compare it with another
             IBinder to see if it is the same object.</param>
-        <param name="cookie">The cookie object original provided to
-            <c>#register(E, Object)</c>.</param>
+        <param name="cookie">The cookie object originally provided to
+            <see cref="M:Android.OS.RemoteCallbackList.Register(Java.Lang.Object,Java.Lang.Object)" />.</param>
         <summary>Called when the process hosting an interface in the list has gone away.</summary>
         <remarks>
           <para>Called when the process hosting an interface in the list has gone away.
-            The default implementation calls <c>#onCallbackDied(E)</c>
+            The default implementation calls <see cref="M:Android.OS.RemoteCallbackList.OnCallbackDied(Java.Lang.Object)" />
             for backwards compatibility.</para>
           <para>
             <format type="text/html">
@@ -1025,12 +1027,12 @@
       </Parameters>
       <Docs>
         <param name="callbackInterface">The callback interface to register.</param>
-        <summary>Simple version of <c>RemoteCallbackList#register(E, Object)</c>
+        <summary>Simple version of <see cref="M:Android.OS.RemoteCallbackList.Register(Java.Lang.Object,Java.Lang.Object)" />
             that does not take a cookie object.</summary>
         <returns>
           <see langword="true" /> if the callback was registered; otherwise, <see langword="false" />.</returns>
         <remarks>
-          <para>Simple version of <c>RemoteCallbackList#register(E, Object)</c>
+          <para>Simple version of <see cref="M:Android.OS.RemoteCallbackList.Register(Java.Lang.Object,Java.Lang.Object)" />
             that does not take a cookie object.</para>
           <para>
             <format type="text/html">
@@ -1084,8 +1086,8 @@
           <para>Add a new interface to the list.  This interface will remain in the list
             until a corresponding call to <see cref="M:Android.OS.RemoteCallbackList.Unregister(Java.Lang.Object)" /> or its hosting process
             goes away.  If the interface was already registered (determined by
-            checking to see if the <c>IInterface#asBinder callbackInterface.asBinder()</c>
-            object is already in the list), then it will be replaced with the new interface.
+            checking whether the binder returned by <see cref="M:Android.OS.IInterface.AsBinder" />
+            is already in the list), then it will be replaced with the new interface.
             Registrations are not counted; a single call to <see cref="M:Android.OS.RemoteCallbackList.Unregister(Java.Lang.Object)" />
             will remove an interface after any number calls to register it.</para>
           <para>
@@ -1239,16 +1241,16 @@
             null here will cause a NullPointerException, so you will generally want
             to check for null before calling.</param>
         <summary>Remove from the list an interface that was previously added with
-            <c>#register</c>.</summary>
+            <see cref="M:Android.OS.RemoteCallbackList.Register(Java.Lang.Object)" />.</summary>
         <returns>Returns true if the interface was found and unregistered.  Returns
             false if the given interface was not found on the list.</returns>
         <remarks>
           <para>Remove from the list an interface that was previously added with
-            <c>#register</c>.  This uses the
-            <c>IInterface#asBinder callbackInterface.asBinder()</c> object to correctly
+            <see cref="M:Android.OS.RemoteCallbackList.Register(Java.Lang.Object)" />. This uses the
+            binder returned by <see cref="M:Android.OS.IInterface.AsBinder" /> to correctly
             find the previous registration.
             Registrations are not counted; a single unregister call will remove
-            an interface after any number calls to <c>#register</c> for it.</para>
+            an interface after any number calls to <see cref="M:Android.OS.RemoteCallbackList.Register(Java.Lang.Object)" /> for it.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/RemoteCallbackList#unregister(E)" title="Reference documentation">Java documentation for <code>android.os.RemoteCallbackList.unregister(E)</code>.</a>
