@@ -43123,6 +43123,19 @@ static partial class ImporterProgram
     static readonly Regex ApiVersionDescriptorRegex = new(
         @"^\((?:\[*[BCDFIJSZ]|\[*L[^;()[\s]+;)*\)(?:V|\[*[BCDFIJSZ]|\[*L[^;()[\s]+;)$",
         RegexOptions.CultureInvariant);
+    // The API 37.2 metadata tracks these covariant return descriptors later than the
+    // official reference's clone() introduction. Do not overwrite that reference value.
+    static readonly Dictionary<string, (decimal Platform, decimal Reference)> ApiVersionCloneConflicts = new(StringComparer.Ordinal)
+    {
+        ["android/app/Notification"] = (9, 1),
+        ["android/appwidget/AppWidgetProviderInfo"] = (17, 3),
+        ["android/content/ComponentName"] = (8, 1),
+        ["android/graphics/drawable/shapes/Shape"] = (3, 1),
+        ["android/util/SparseArray"] = (14, 1),
+        ["android/util/SparseBooleanArray"] = (14, 1),
+        ["android/util/SparseIntArray"] = (14, 1),
+        ["android/widget/RemoteViews"] = (9, 1),
+    };
 
     static bool TryApiVersion(string value, out decimal number) =>
         decimal.TryParse(value, System.Globalization.NumberStyles.AllowDecimalPoint,
@@ -43312,6 +43325,16 @@ static partial class ImporterProgram
         }
         if (numbers[0] == oldNumber)
             return;
+        if ((string?)owner.Element("MemberType") == "Method" && identities.Count == 1 &&
+            identities[0] == $"{javaClass}#clone()L{javaClass};" &&
+            ApiVersionCloneConflicts.TryGetValue(javaClass, out var conflict) && numbers[0] == conflict.Platform)
+        {
+            Skip("reference_conflict",
+                $"{identities[0]}: the official reference marks clone() API {conflict.Reference}, " +
+                $"but platform metadata marks this covariant return descriptor API {conflict.Platform}. " +
+                "The existing value is preserved until the sources agree.");
+            return;
+        }
 
         // Locate the actual attribute rather than matching version-like text in XML trivia.
         var tagEnd = FindTagEnd(text, span.Start + 1);
@@ -43525,6 +43548,55 @@ static partial class ImporterProgram
             Assert(interfaceRepeat.Code == 0 && Count(interfaceRepeat.Report, "appliedCount") == 0 &&
                 interfaceBytes.SequenceEqual(File.ReadAllBytes(path)),
                 "since repair interface-owner persisted repeat is byte-identical");
+            foreach (var (javaClass, platform, reference) in new[]
+            {
+                ("android/app/Notification", "9", "1"),
+                ("android/appwidget/AppWidgetProviderInfo", "17", "3"),
+                ("android/content/ComponentName", "8", "1"),
+                ("android/graphics/drawable/shapes/Shape", "3", "1"),
+                ("android/util/SparseArray", "14", "1"),
+                ("android/util/SparseBooleanArray", "14", "1"),
+                ("android/util/SparseIntArray", "14", "1"),
+                ("android/widget/RemoteViews", "9", "1"),
+            })
+            {
+                var descriptor = $"()L{javaClass};";
+                var cloneInput = Fixture(Member("Clone", "Method", Attribute(Register("clone", descriptor)),
+                    $"Added in API level {reference}"), Attribute(Register(javaClass)));
+                var cloneSource = $"<api><class name=\"{javaClass}\" since=\"{reference}\">" +
+                    $"<method name=\"clone{descriptor}\" since=\"{platform}\" /></class></api>";
+                File.WriteAllText(path, cloneInput);
+                File.WriteAllText(sourcePath, cloneSource);
+                var cloneBytes = File.ReadAllBytes(path);
+                var clonePreview = Run("--member", "Clone");
+                var cloneApply = Run("--apply", "--member", "Clone");
+                var cloneRepeat = Run("--apply", "--member", "Clone");
+                Assert(clonePreview.Code == 0 && cloneApply.Code == 0 && cloneRepeat.Code == 0 &&
+                    Count(clonePreview.Report, "wouldApplyCount") == 0 &&
+                    Count(cloneApply.Report, "appliedCount") == 0 && Count(cloneRepeat.Report, "appliedCount") == 0 &&
+                    Reason(clonePreview.Report, "reference_conflict") && Reason(cloneApply.Report, "reference_conflict") &&
+                    Reason(cloneRepeat.Report, "reference_conflict") && cloneBytes.SequenceEqual(File.ReadAllBytes(path)),
+                    $"since repair preserves the {javaClass} reference without external protection, including persisted repeats");
+                File.WriteAllText(sourcePath, cloneSource.Replace($"since=\"{platform}\"", $"since=\"{reference}\"",
+                    StringComparison.Ordinal));
+                var corrected = Run("--apply", "--member", "Clone");
+                Assert(corrected.Code == 0 && Count(corrected.Report, "appliedCount") == 0 &&
+                    !Reason(corrected.Report, "reference_conflict") && cloneBytes.SequenceEqual(File.ReadAllBytes(path)),
+                    "since repair accepts agreement with future corrected source");
+                File.WriteAllText(sourcePath, cloneSource.Replace($"since=\"{platform}\"", "since=\"37.2\"",
+                    StringComparison.Ordinal));
+                var differentVersion = Run("--apply", "--member", "Clone");
+                Assert(differentVersion.Code == 0 && Count(differentVersion.Report, "appliedCount") == 1 &&
+                    !Reason(differentVersion.Report, "reference_conflict"),
+                    "since repair conflict exception requires the exact observed platform version");
+                var otherDescriptor = "()Ljava/lang/Object;";
+                File.WriteAllText(path, cloneInput.Replace(descriptor, otherDescriptor, StringComparison.Ordinal));
+                File.WriteAllText(sourcePath, cloneSource.Replace(descriptor, otherDescriptor, StringComparison.Ordinal));
+                var otherReturn = Run("--apply", "--member", "Clone");
+                Assert(otherReturn.Code == 0 && Count(otherReturn.Report, "appliedCount") == 1 &&
+                    !Reason(otherReturn.Report, "reference_conflict"),
+                    "since repair conflict exception requires the exact covariant JNI return descriptor");
+            }
             var single = Fixture(Member("Run", "Method", Attribute(Register("run", "(I)V"))));
             foreach (var (fixture, native, reason) in new[]
             {

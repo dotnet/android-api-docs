@@ -127,6 +127,27 @@ they are not direct owner metadata. The registered repair self-tests exercise
 these lookups, source and binding negatives, one-change writes, raw-byte
 preservation and persisted zero-write repeats through the production path.
 
+Eight exact covariant `clone()` descriptors have a retained `reference_conflict`
+exception. API 37.2 metadata (SHA256
+`3cd2413cc3d1b285b1dff6d568116f351ae80c6274f3496e830e5669a9dd0ed9`)
+tracks their return-type introduction later than the official reference's method
+introduction. The rule skips these exact JNI identities and observed platform
+versions without needing an external protection file; it does not invent a
+replacement value. Other members, return descriptors and platform versions
+remain eligible. Production tests cover all eight exceptions, persisted repeats,
+and changed-version/return controls.
+
+| Official reference (`clone()`) | Reference API | Conflicting platform API |
+|---|---:|---:|
+| [Notification](https://developer.android.com/reference/android/app/Notification#clone()) | 1 | 9 |
+| [AppWidgetProviderInfo](https://developer.android.com/reference/android/appwidget/AppWidgetProviderInfo#clone()) | 3 | 17 |
+| [ComponentName](https://developer.android.com/reference/android/content/ComponentName#clone()) | 1 | 8 |
+| [Shape](https://developer.android.com/reference/android/graphics/drawable/shapes/Shape#clone()) | 1 | 3 |
+| [SparseArray](https://developer.android.com/reference/android/util/SparseArray#clone()) | 1 | 14 |
+| [SparseBooleanArray](https://developer.android.com/reference/android/util/SparseBooleanArray#clone()) | 1 | 14 |
+| [SparseIntArray](https://developer.android.com/reference/android/util/SparseIntArray#clone()) | 1 | 14 |
+| [RemoteViews](https://developer.android.com/reference/android/widget/RemoteViews#clone()) | 1 | 9 |
+
 `ai-source-links`, `getter-setter-hrefs` and `restore-altmember` compare each
 file with the same file in `--baseline <directory>`, a copy of `docs\xml` from
 before AI-assisted authoring (commit `86f7744a1`). The default pattern set
