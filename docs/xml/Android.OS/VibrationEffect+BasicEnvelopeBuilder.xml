@@ -148,13 +148,19 @@
         <Parameter Name="durationMillis" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="intensity">The control-point intensity.</param>
-        <param name="sharpness">The control-point sharpness.</param>
-        <param name="durationMillis">The control-point duration, in milliseconds.</param>
+        <param name="intensity">The target vibration intensity, from 0 (off) to 1 (maximum strength).</param>
+        <param name="sharpness">The target sharpness, from 0 (smoothest) to 1 (sharpest).</param>
+        <param name="durationMillis">The transition time in milliseconds. Must be greater than zero.</param>
         <summary>Adds a new control point to the end of this waveform envelope. Intensity defines the overall strength of the vibration, ranging from 0 (off) to 1 (maximum achievable strength).</summary>
         <returns>The returned value is non-null.</returns>
         <remarks>
           <para>Adds a new control point to the end of this waveform envelope. Intensity defines the overall strength of the vibration, ranging from 0 (off) to 1 (maximum achievable strength).</para>
+          <para>Higher intensity produces a stronger vibration. Sharpness ranges from 0 to 1:
+            lower values produce smoother vibrations and higher values produce a sharper sensation.
+            Sharpness is mapped to the device's supported frequency range.</para>
+          <para>The duration is the time to transition smoothly from the previous control point
+            to this one. For the fastest transition, use
+            <see cref="P:Android.OS.Vibrators.VibratorEnvelopeEffectInfo.MinControlPointDurationMillis" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/VibrationEffect.BasicEnvelopeBuilder#addControlPoint(float,%20float,%20long)" title="Reference documentation">Java documentation for <code>android.os.VibrationEffect.BasicEnvelopeBuilder.addControlPoint(float, float, long)</code>.</a>
@@ -260,11 +266,14 @@
         <Parameter Name="initialSharpness" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="initialSharpness">The initial sharpness.</param>
+        <param name="initialSharpness">The starting sharpness, from 0 to 1.</param>
         <summary>Sets the initial sharpness for the basic envelope effect. The effect will start vibrating at this sharpness when it transitions to the intensity and sharpness defined by the first control point.</summary>
         <returns>The returned value is non-null.</returns>
         <remarks>
           <para>Sets the initial sharpness for the basic envelope effect. The effect will start vibrating at this sharpness when it transitions to the intensity and sharpness defined by the first control point.</para>
+          <para>Sharpness ranges from 0 to 1. Lower values produce smoother vibrations, while
+            higher values produce a sharper sensation. This value is mapped to the device's
+            supported frequency range.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/VibrationEffect.BasicEnvelopeBuilder#setInitialSharpness(float)" title="Reference documentation">Java documentation for <code>android.os.VibrationEffect.BasicEnvelopeBuilder.setInitialSharpness(float)</code>.</a>
