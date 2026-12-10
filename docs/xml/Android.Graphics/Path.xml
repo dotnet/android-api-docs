@@ -31,8 +31,9 @@
     <remarks>
       <para>The Path class encapsulates compound (multiple contour) geometric paths
             consisting of straight line segments, quadratic curves, and cubic curves.
-            It can be drawn with canvas.drawPath(path, paint), either filled or stroked
-            (based on the paint's Style), or it can be used for clipping or to draw
+            Use <see cref="M:Android.Graphics.Canvas.DrawPath(Android.Graphics.Path,Android.Graphics.Paint)" />
+            to fill or stroke a path according to the <see cref="T:Android.Graphics.Paint.Style" />.
+            A path can also be used for clipping or to draw
             text on a path.</para>
       <para>
         <format type="text/html">
@@ -875,13 +876,10 @@
         <param name="oval">The bounds of oval defining shape and size of the arc</param>
         <param name="startAngle">Starting angle (in degrees) where the arc begins</param>
         <param name="sweepAngle">Sweep angle (in degrees) measured clockwise</param>
-        <summary>Append the specified arc to the path as a new contour.</summary>
+        <summary>Adds the arc to the current contour, or starts a contour if the path is empty.</summary>
         <remarks>
-          <para>Append the specified arc to the path as a new contour. If the start of
-            the path is different from the path's current last point, then an
-            automatic lineTo() is added to connect the current contour to the
-            start of the arc. However, if the path is empty, then we call moveTo()
-            with the first point of the arc.</para>
+          <para>For a nonempty path, the method connects the last point to the start of the arc with
+            a line if needed. For an empty path, it starts the contour at the arc's first point.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Path#arcTo(android.graphics.RectF,%20float,%20float)" title="Reference documentation">Java documentation for <code>android.graphics.Path.arcTo(android.graphics.RectF, float, float)</code>.</a>
@@ -926,14 +924,12 @@
         <param name="startAngle">Starting angle (in degrees) where the arc begins</param>
         <param name="sweepAngle">Sweep angle (in degrees) measured clockwise, treated
                                mod 360.</param>
-        <param name="forceMoveTo">If true, always begin a new contour with the arc</param>
-        <summary>Append the specified arc to the path as a new contour.</summary>
+        <param name="forceMoveTo"><see langword="true" /> to start a new contour with the arc.</param>
+        <summary>Adds an arc to the path.</summary>
         <remarks>
-          <para>Append the specified arc to the path as a new contour. If the start of
-            the path is different from the path's current last point, then an
-            automatic lineTo() is added to connect the current contour to the
-            start of the arc. However, if the path is empty, then we call moveTo()
-            with the first point of the arc.</para>
+          <para>If the path is empty or <paramref name="forceMoveTo" /> is <see langword="true" />,
+            the arc starts a new contour. Otherwise, the method connects the last point to the start
+            of the arc with a line if needed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Path#arcTo(android.graphics.RectF,%20float,%20float,%20boolean)" title="Reference documentation">Java documentation for <code>android.graphics.Path.arcTo(android.graphics.RectF, float, float, boolean)</code>.</a>
@@ -984,14 +980,12 @@
         <param name="startAngle">Starting angle (in degrees) where the arc begins</param>
         <param name="sweepAngle">Sweep angle (in degrees) measured clockwise, treated
                                mod 360.</param>
-        <param name="forceMoveTo">If true, always begin a new contour with the arc</param>
-        <summary>Append the specified arc to the path as a new contour.</summary>
+        <param name="forceMoveTo"><see langword="true" /> to start a new contour with the arc.</param>
+        <summary>Adds an arc to the path.</summary>
         <remarks>
-          <para>Append the specified arc to the path as a new contour. If the start of
-            the path is different from the path's current last point, then an
-            automatic lineTo() is added to connect the current contour to the
-            start of the arc. However, if the path is empty, then we call moveTo()
-            with the first point of the arc.</para>
+          <para>If the path is empty or <paramref name="forceMoveTo" /> is <see langword="true" />,
+            the arc starts a new contour. Otherwise, the method connects the last point to the start
+            of the arc with a line if needed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Path#arcTo(float,%20float,%20float,%20float,%20float,%20float,%20boolean)" title="Reference documentation">Java documentation for <code>android.graphics.Path.arcTo(float, float, float, float, float, float, boolean)</code>.</a>
@@ -1180,7 +1174,7 @@
         <remarks>
           <para>Add a quadratic bezier from the last point, approaching control point
             (x1,y1), and ending at (x2,y2), weighted by <c>weight</c>. If no
-            moveTo() call has been made for this contour, the first point is
+            <see cref="M:Android.Graphics.Path.MoveTo(System.Single,System.Single)" /> call has been made for this contour, the first point is
             automatically set to (0,0).
             
             A weight of 1 is equivalent to calling <see cref="M:Android.Graphics.Path.QuadTo(System.Single,System.Single,System.Single,System.Single)" />.
@@ -1237,7 +1231,8 @@
             (x1,y1) and (x2,y2), and ending at (x3,y3).</summary>
         <remarks>
           <para>Add a cubic bezier from the last point, approaching control points
-            (x1,y1) and (x2,y2), and ending at (x3,y3). If no moveTo() call has been
+            (x1,y1) and (x2,y2), and ending at (x3,y3). If no
+            <see cref="M:Android.Graphics.Path.MoveTo(System.Single,System.Single)" /> call has been
             made for this contour, the first point is automatically set to (0,0).</para>
           <para>
             <format type="text/html">
@@ -1805,7 +1800,7 @@
         <summary>Add a line from the last point to the specified point (x,y).</summary>
         <remarks>
           <para>Add a line from the last point to the specified point (x,y).
-            If no moveTo() call has been made for this contour, the first point is
+            If no <see cref="M:Android.Graphics.Path.MoveTo(System.Single,System.Single)" /> call has been made for this contour, the first point is
             automatically set to (0,0).</para>
           <para>
             <format type="text/html">
@@ -2032,7 +2027,8 @@
             (x1,y1), and ending at (x2,y2).</summary>
         <remarks>
           <para>Add a quadratic bezier from the last point, approaching control point
-            (x1,y1), and ending at (x2,y2). If no moveTo() call has been made for
+            (x1,y1), and ending at (x2,y2). If no
+            <see cref="M:Android.Graphics.Path.MoveTo(System.Single,System.Single)" /> call has been made for
             this contour, the first point is automatically set to (0,0).</para>
           <para>
             <format type="text/html">
@@ -2323,7 +2319,7 @@
         <remarks>
           <para>Set the beginning of the next contour relative to the last point on the
             previous contour. If there is no previous contour, this is treated the
-            same as moveTo().</para>
+            same as <see cref="M:Android.Graphics.Path.MoveTo(System.Single,System.Single)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Path#rMoveTo(float,%20float)" title="Reference documentation">Java documentation for <code>android.graphics.Path.rMoveTo(float, float)</code>.</a>
@@ -2687,13 +2683,11 @@
       </Parameters>
       <Docs>
         <param name="matrix">The matrix to apply to the path</param>
-        <param name="dst">The transformed path is written here. If dst is null,
-                          then the the original path is modified</param>
-        <summary>Transform the points in this path by matrix, and write the answer
-            into dst.</summary>
+        <param name="dst">The path that receives the result, or <see langword="null" />
+          to transform this path in place.</param>
+        <summary>Applies a matrix to the points in this path.</summary>
         <remarks>
-          <para>Transform the points in this path by matrix, and write the answer
-            into dst. If dst is null, then the the original path is modified.</para>
+          <para>If <paramref name="dst" /> is <see langword="null" />, the result replaces this path.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Path#transform(android.graphics.Matrix,%20android.graphics.Path)" title="Reference documentation">Java documentation for <code>android.graphics.Path.transform(android.graphics.Matrix, android.graphics.Path)</code>.</a>
