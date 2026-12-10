@@ -410,11 +410,10 @@
         <summary>Copy the pixels from the buffer, beginning at the current position,
             overwriting the bitmap's pixels.</summary>
         <remarks>
-          <para>Copy the pixels from the buffer, beginning at the current position,
-            overwriting the bitmap's pixels. The data in the buffer is not changed
-            in any way (unlike setPixels(), which converts from unpremultipled 32bit
-            to whatever the bitmap's native format is. The pixels in the source
-            buffer are assumed to be in the bitmap's color space.</para>
+          <para>Copies pixels from the buffer's current position into the bitmap without conversion.
+            The input must already use the bitmap's pixel format and color space.
+            In contrast, <see cref="M:Android.Graphics.Bitmap.SetPixels(System.Int32[],System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" />
+            converts from non-premultiplied 32-bit colors to the bitmap's format.</para>
           <para>After this method returns, the current position of the buffer is
             updated: the position is incremented by the number of elements read from
             the buffer. If you need to read the bitmap from the buffer again you must
@@ -1954,12 +1953,11 @@
       <Docs>
         <param name="x">The x coordinate (0...width-1) of the pixel to return</param>
         <param name="y">The y coordinate (0...height-1) of the pixel to return</param>
-        <summary>Returns the <c>Color</c> at the specified location.</summary>
-        <returns>The <c>Color</c> at the specified coordinate</returns>
+        <summary>Gets the <see cref="T:Android.Graphics.ColorObject" /> at the specified location.</summary>
+        <returns>The pixel color as a <see cref="T:Android.Graphics.ColorObject" />.</returns>
         <remarks>
-          <para>Returns the <c>Color</c> at the specified location. Throws an exception
-            if x or y are out of bounds (negative or &gt;= to the width or height
-            respectively).</para>
+          <para>Unlike <see cref="M:Android.Graphics.Bitmap.GetPixel(System.Int32,System.Int32)" />,
+            which returns a packed sRGB color, this method returns a color object with color-space information.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#getColor(int,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.getColor(int, int)</code>.</a>
@@ -1971,6 +1969,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="x" /> or <paramref name="y" /> is outside the bitmap bounds.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">The bitmap uses the <see cref="P:Android.Graphics.Bitmap.Config.Hardware" /> configuration.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetConfig">
@@ -3119,10 +3119,9 @@
         <summary>Return the number of bytes between rows in the bitmap's pixels.</summary>
         <value>number of bytes between rows of the native bitmap pixels.</value>
         <remarks>
-          <para>Return the number of bytes between rows in the bitmap's pixels. Note that
-            this refers to the pixels as stored natively by the bitmap. If you call
-            getPixels() or setPixels(), then the pixels are uniformly treated as
-            32bit values, packed according to the Color class.</para>
+          <para>This stride describes the bitmap's storage. It does not describe the 32-bit packed ARGB
+            values read by <see cref="M:Android.Graphics.Bitmap.GetPixels(System.Int32[],System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" />
+            or written by <see cref="M:Android.Graphics.Bitmap.SetPixels(System.Int32[],System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" />.</para>
           <para>As of <see cref="F:Android.OS.BuildVersionCodes.Kitkat" />, this method
             should not be used to calculate the memory usage of the bitmap. Instead,
             see <see cref="P:Android.Graphics.Bitmap.AllocationByteCount" />.</para>
@@ -3644,12 +3643,12 @@
         <param name="p">Parcel object to write the bitmap data into</param>
         <summary>Write the bitmap and its pixels to the parcel.</summary>
         <remarks>
-          <para>Write the bitmap and its pixels to the parcel. The bitmap can be
-            rebuilt from the parcel by calling CREATOR.createFromParcel().
-            
-            If this bitmap is <see cref="P:Android.Graphics.Bitmap.Config.Hardware" />, it may be unparceled with a different pixel
-            format (e.g. 565, 8888), but the content will be preserved to the best quality permitted
-            by the final pixel format</para>
+          <para>To reconstruct the bitmap, call
+            <see cref="M:Android.OS.IParcelableCreator.CreateFromParcel(Android.OS.Parcel)" />
+            on <see cref="P:Android.Graphics.Bitmap.Creator" />.</para>
+          <para>If this bitmap uses the <see cref="P:Android.Graphics.Bitmap.Config.Hardware" /> configuration,
+            the reconstructed bitmap may use a different pixel format, such as RGB 565 or ARGB 8888.
+            It preserves the contents at the best quality the new format permits.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#writeToParcel(android.os.Parcel,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.writeToParcel(android.os.Parcel, int)</code>.</a>
