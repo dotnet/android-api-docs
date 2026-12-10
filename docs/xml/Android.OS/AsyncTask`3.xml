@@ -73,6 +73,8 @@
     <typeparam name="TResult">The type of the result of the background computation.</typeparam>
     <summary tool="true">Provides an <see cref="T:Android.OS.AsyncTask" /> with typed parameter, progress, and result values.</summary>
     <remarks>
+      <para>This type is deprecated. Use the standard <c>Java.Util.Concurrent</c> utilities or
+        <see href="https://developer.android.com/topic/libraries/architecture/coroutines">Kotlin concurrency utilities</see> instead.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/os/AsyncTask" title="Reference documentation">Android platform documentation</a>
@@ -170,7 +172,7 @@
       <Docs>
         <param name="native_parms">The task parameters for the background computation.</param>
         <summary>Performs the task's computation, normally on a background thread.</summary>
-        <returns>The requested value.</returns>
+        <returns>The result of the background computation.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -214,9 +216,10 @@
       <Docs>
         <param name="params">The task parameters.</param>
         <summary>Executes this task with the specified parameters.</summary>
-        <returns>The requested value.</returns>
+        <returns>This task instance.</returns>
         <exception cref="T:Java.Lang.IllegalStateException">The task is already running or has finished.</exception>
         <remarks>
+          <para>Call this method on the main thread.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -484,6 +487,9 @@
         <summary>Override this method to perform the task's computation. It normally runs on a background thread. The parameters are those passed to the task for execution.</summary>
         <returns>A result, defined by the subclass of this task.</returns>
         <remarks>
+          <para>To support testing frameworks, implementations should also tolerate direct execution
+            on the foreground thread as part of the task's execution call. This method can call
+            <c>PublishProgress</c> to publish updates on the UI thread.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
