@@ -30,7 +30,7 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>Class responsible for holding specifications for <c>Mesh</c> creations.</summary>
+    <summary>Defines the vertex layout and shaders for a <see cref="T:Android.Graphics.Mesh" />.</summary>
     <remarks>
       <para>Class responsible for holding specifications for <c>Mesh</c> creations. This class generates a
             <c>MeshSpecification</c> via the
@@ -52,8 +52,8 @@
                         return varyings.position;
                  }
             </code>
-      <para>The color returned from this fragment shader is blended with the other parameters that are
-            configured on the Paint object (ex. <see cref="P:Android.Graphics.Paint.BlendMode" /> used to draw the mesh.
+      <para>The fragment shader's color is blended using the settings on the paint that draws the mesh,
+            such as <see cref="P:Android.Graphics.Paint.BlendMode" />.
             
             The position returned in the fragment shader can be consumed by any following fragment shaders in
             the shader chain.
@@ -64,8 +64,8 @@
             Note that there are several limitations on various mesh specifications:
             1. The max amount of attributes allowed is 8.
             2. The offset alignment length is 4 bytes.
-            2. The max stride length is 1024.
-            3. The max amount of varyings is 6.
+            3. The maximum stride is 1024 bytes.
+            4. The maximum number of varyings is six, including <c>position</c>.
             
             These should be kept in mind when generating a mesh specification, as exceeding them will
             lead to errors.</para>
@@ -352,13 +352,14 @@
         <param name="varyings">The varying declarations. The limit is six, including <c>position</c>. If <c>position</c> is omitted, the implementation adds it, so at most five other varyings can be supplied. This value cannot be null.</param>
         <param name="vertexShader">vertex shader to be supplied to the mesh. Ensure that the position varying is set within the shader to get proper results. See MeshSpecification for an example vertex shader implementation. This value cannot be null.</param>
         <param name="fragmentShader">fragment shader to be supplied to the mesh. See MeshSpecification for an example fragment shader implementation. This value cannot be null.</param>
-        <summary>Creates a MeshSpecification object for use within Mesh.</summary>
-        <returns>MeshSpecification object for use when creating Mesh This value cannot be null.</returns>
+        <summary>Creates a mesh specification with sRGB and premultiplied alpha.</summary>
+        <returns>A non-null specification for creating a mesh.</returns>
         <remarks>
-          <para>Creates a MeshSpecification object for use within Mesh. This uses a default color space of ColorSpace.Named.SRGB and alphaType of ALPHA_TYPE_PREMULTIPLIED.</para>
+          <para>The default color space is <see cref="P:Android.Graphics.ColorSpace.Named.Srgb" /> and the default alpha type is <see cref="F:Android.Graphics.MeshAlphaType.Premultiplied" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/MeshSpecification#make(android.graphics.MeshSpecification.Attribute[],%20int,%20android.graphics.MeshSpecification.Varying[],%20java.lang.String,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.graphics.MeshSpecification.make</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">The mesh specification could not be created.</exception>
       </Docs>
     </Member>
     <Member MemberName="Make">
@@ -399,13 +400,14 @@
         <param name="vertexShader">vertex shader to be supplied to the mesh. Ensure that the position varying is set within the shader to get proper results. See MeshSpecification for an example vertex shader implementation. This value cannot be null.</param>
         <param name="fragmentShader">fragment shader to be supplied to the mesh. See MeshSpecification for an example fragment shader implementation. This value cannot be null.</param>
         <param name="colorSpace">ColorSpace to tell what color space to work in. This value cannot be null.</param>
-        <summary>Creates a MeshSpecification object.</summary>
-        <returns>MeshSpecification object for use when creating Mesh This value cannot be null.</returns>
+        <summary>Creates a mesh specification with the supplied color space and premultiplied alpha.</summary>
+        <returns>A non-null specification for creating a mesh.</returns>
         <remarks>
-          <para>Creates a MeshSpecification object. This uses a default alphaType of ALPHA_TYPE_PREMULTIPLIED.</para>
+          <para>The default alpha type is <see cref="F:Android.Graphics.MeshAlphaType.Premultiplied" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/MeshSpecification#make(android.graphics.MeshSpecification.Attribute[],%20int,%20android.graphics.MeshSpecification.Varying[],%20java.lang.String,%20java.lang.String,%20android.graphics.ColorSpace)" title="Reference documentation">Android reference for <code>android.graphics.MeshSpecification.make</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">The mesh specification could not be created.</exception>
       </Docs>
     </Member>
     <Member MemberName="Make">
@@ -454,14 +456,17 @@
         <param name="vertexShader">vertex shader to be supplied to the mesh. Ensure that the position varying is set within the shader to get proper results. See MeshSpecification for an example vertex shader implementation. This value cannot be null.</param>
         <param name="fragmentShader">fragment shader to be supplied to the mesh. See MeshSpecification for an example fragment shader implementation. This value cannot be null.</param>
         <param name="colorSpace">ColorSpace to tell what color space to work in. This value cannot be null.</param>
-        <param name="alphaType">Describes how to interpret the alpha component for a pixel. Must be one of MeshSpecification.ALPHA_TYPE_UNKNOWN, MeshSpecification.ALPHA_TYPE_OPAQUE, MeshSpecification.ALPHA_TYPE_PREMULTIPLIED, or MeshSpecification.ALPHA_TYPE_UNPREMULTIPLIED Value is one of the following: <see cref="F:Android.Graphics.MeshAlphaType.Unknown" /> <see cref="F:Android.Graphics.MeshAlphaType.Opaque" /> <see cref="F:Android.Graphics.MeshAlphaType.Premultiplied" /> <see cref="F:Android.Graphics.MeshAlphaType.Unpremultiplied" /></param>
-        <summary>Creates a MeshSpecification object.</summary>
-        <returns>MeshSpecification object for use when creating Mesh This value cannot be null.</returns>
+        <param name="alphaType">How to interpret the alpha component. The defined values are
+          <see cref="F:Android.Graphics.MeshAlphaType.Unknown" />, <see cref="F:Android.Graphics.MeshAlphaType.Opaque" />,
+          <see cref="F:Android.Graphics.MeshAlphaType.Premultiplied" />, and <see cref="F:Android.Graphics.MeshAlphaType.Unpremultiplied" />.</param>
+        <summary>Creates a mesh specification with the supplied color space and alpha type.</summary>
+        <returns>A non-null specification for creating a mesh.</returns>
         <remarks>
           <para>Creates a MeshSpecification object.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/MeshSpecification#make(android.graphics.MeshSpecification.Attribute[],%20int,%20android.graphics.MeshSpecification.Varying[],%20java.lang.String,%20java.lang.String,%20android.graphics.ColorSpace,%20int)" title="Reference documentation">Android reference for <code>android.graphics.MeshSpecification.make</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">The mesh specification could not be created.</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">
