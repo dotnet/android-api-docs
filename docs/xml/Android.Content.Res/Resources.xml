@@ -33,23 +33,17 @@
             provides a high-level API for getting typed data from the assets.</para>
       <para>The Android resource system keeps track of all non-code assets associated with an
             application. You can use this class to access your application's resources. You can generally
-            acquire the <c>android.content.res.Resources</c> instance associated with your application
-            with <c>android.content.Context#getResources getResources()</c>.</para>
-      <para>The Android SDK tools compile your application's resources into the application binary
-            at build time.  To use a resource, you must install it correctly in the source tree (inside
-            your project's <c>res/</c> directory) and build your application.  As part of the build
-            process, the SDK tools generate symbols for each resource, which you can use in your application
-            code to access the resources.</para>
-      <para>Using application resources makes it easy to update various characteristics of your
-            application without modifying code, and&amp;mdash;by providing sets of alternative
-            resources&amp;mdash;enables you to optimize your application for a variety of device configurations
-            (such as for different languages and screen sizes). This is an important aspect of developing
-            Android applications that are compatible on different types of devices.</para>
+            get the instance associated with your application from <see cref="P:Android.Content.Context.Resources" />.</para>
+      <para>At build time, the Android tools compile the application resources. In a .NET for Android
+            project, put them in the appropriate subdirectories of <c>Resources</c>. The build
+            generates resource IDs you can use to access the resources from code.</para>
+      <para>Alternative resources let the same code work with different device configurations,
+            such as different languages or screen sizes.</para>
       <para>After <see cref="F:Android.OS.BuildVersionCodes.R" />, <c>Resources</c> must be obtained by
-            <c>android.app.Activity</c> or <c>android.content.Context</c> created with
+            an <see cref="T:Android.App.Activity" /> or a <see cref="T:Android.Content.Context" /> created with
             <see cref="M:Android.Content.Context.CreateWindowContext(System.Int32,Android.OS.Bundle)" />.
-            <see cref="P:Android.Content.ContextWrapper.Resources" /> may report wrong values in multi-window or on secondary
-            displays.</para>
+            Resources obtained from the <see cref="T:Android.App.Application" /> may report incorrect
+            values in multi-window mode or on a secondary display.</para>
       <para>For more information about using resources, see the documentation about <see href="https://developer.android.com/guide/topics/resources/index.html">Application Resources</see>.</para>
       <para>
         <format type="text/html">
@@ -977,7 +971,7 @@
             <c>true</c> for <c>resolveRefs</c>. The resulting
             <see cref="P:Android.Util.TypedValue.ResourceId" /> value may be passed to this method.</para>
           <para><b>Note:</b> To obtain a themed drawable, use
-            <c>android.content.Context#getDrawable(int) Context.getDrawable(int)</c>
+            <see cref="M:Android.Content.Context.GetDrawable(System.Int32)" />
             or <see cref="M:Android.Content.Res.Resources.GetDrawable(System.Int32,Android.Content.Res.Resources.Theme)" /> passing the desired theme.</para>
           <para>This member is deprecated. Use <see cref="M:Android.Content.Res.Resources.GetDrawable(System.Int32,Android.Content.Res.Resources.Theme)" /> instead.</para>
           <para>
@@ -1025,9 +1019,11 @@
                       tool. This integer encodes the package, type, and resource
                       entry. The value 0 is an invalid identifier.</param>
         <param name="theme">The theme used to style the drawable attributes, may be <c>null</c>.</param>
-        <summary>Return a drawable object associated with a particular resource ID.</summary>
+        <summary>Gets the drawable for the resource ID and applies the supplied theme, if any.</summary>
         <returns>Drawable An object that can be used to draw this resource.</returns>
         <remarks>
+          <para>The result depends on the resource. For example, it can represent a solid color,
+            a bitmap, or a scalable image.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getDrawable(int,%20android.content.res.Resources.Theme)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getDrawable(int, android.content.res.Resources.Theme)</code>.</a>
@@ -1078,7 +1074,8 @@
         <param name="density">the desired screen density indicated by the resource as
                        found in <c>DisplayMetrics</c>. A value of 0 means to use the
                        density returned from <see cref="P:Android.Content.Res.Resources.Configuration" />.
-                       This is equivalent to calling <c>#getDrawable(int)</c>.</param>
+                       With a density of 0, this is equivalent to calling
+                       <see cref="M:Android.Content.Res.Resources.GetDrawable(System.Int32)" />.</param>
         <summary>Return a drawable object associated with a particular resource ID for the
             given screen density in DPI.</summary>
         <returns>Drawable An object that can be used to draw this resource.</returns>
@@ -1092,7 +1089,7 @@
             image, scalable image, etc. The Drawable API hides these implementation
             details.</para>
           <para><b>Note:</b> To obtain a themed drawable, use
-            <c>android.content.Context#getDrawable(int) Context.getDrawable(int)</c>
+            <see cref="M:Android.Content.Context.GetDrawable(System.Int32)" />
             or <see cref="M:Android.Content.Res.Resources.GetDrawableForDensity(System.Int32,System.Int32,Android.Content.Res.Resources.Theme)" /> passing the desired
             theme.</para>
           <para>This member is deprecated. Use <see cref="M:Android.Content.Res.Resources.GetDrawableForDensity(System.Int32,System.Int32,Android.Content.Res.Resources.Theme)" /> instead.</para>
@@ -1144,10 +1141,11 @@
         <param name="density">the desired screen density indicated by the resource as
                        found in <c>DisplayMetrics</c>. A value of 0 means to use the
                        density returned from <see cref="P:Android.Content.Res.Resources.Configuration" />.
-                       This is equivalent to calling <c>#getDrawable(int)</c>.</param>
+                       With a density of 0, this is equivalent to calling
+                       <see cref="M:Android.Content.Res.Resources.GetDrawable(System.Int32,Android.Content.Res.Resources.Theme)" />
+                       with the same theme.</param>
         <param name="theme">The theme used to style the drawable attributes, may be <c>null</c>.</param>
-        <summary>Return a drawable object associated with a particular resource ID for the
-            given screen density in DPI.</summary>
+        <summary>Gets the drawable for the resource ID at the requested density and applies the supplied theme, if any.</summary>
         <returns>Drawable An object that can be used to draw this resource.</returns>
         <remarks>
           <para>
@@ -1560,7 +1558,7 @@
         <returns>The movie resource associated with <paramref name="id" />, or <see langword="null" /> when it cannot be decoded.</returns>
         <remarks>
           <para>Return a movie object associated with the particular resource ID.</para>
-          <para>This member is deprecated. Prefer <c>android.graphics.drawable.AnimatedImageDrawable</c>.</para>
+          <para>This member is deprecated. Prefer <see cref="T:Android.Graphics.Drawables.AnimatedImageDrawable" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getMovie(int)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getMovie(int)</code>.</a>
@@ -2804,7 +2802,7 @@
         <summary>Retrieve a set of basic attribute values from an AttributeSet, not
             performing styling of them using a theme and/or style resources.</summary>
         <returns>Returns a TypedArray holding an array of the attribute values.
-            Be sure to call <c>TypedArray#recycle() TypedArray.recycle()</c>
+            Be sure to call <see cref="M:Android.Content.Res.TypedArray.Recycle" />
             when done with it.</returns>
         <remarks>
           <para>Retrieve a set of basic attribute values from an AttributeSet, not
@@ -2854,8 +2852,8 @@
                       tool. This integer encodes the package, type, and resource
                       entry. The value 0 is an invalid identifier.</param>
         <summary>Return an array of heterogeneous values.</summary>
-        <returns>Returns a TypedArray holding an array of the array values.
-            Be sure to call <c>TypedArray#recycle() TypedArray.recycle()</c>
+        <returns>A non-null <see cref="T:Android.Content.Res.TypedArray" /> containing the resource array values.
+            Be sure to call <see cref="M:Android.Content.Res.TypedArray.Recycle" />
             when done with it.</returns>
         <remarks>
           <para>Return an array of heterogeneous values.</para>
@@ -3069,17 +3067,16 @@
             only used for reporting error messages.</param>
         <param name="attrs">The attributes from which to retrieve the name/value pair.</param>
         <param name="outBundle">The Bundle in which to place the parsed value.</param>
-        <summary>Parse a name/value pair out of an XML tag holding that data.</summary>
+        <summary>Reads one Android XML extra into a bundle.</summary>
         <remarks>
-          <para>Parse a name/value pair out of an XML tag holding that data.  The
-            AttributeSet must be holding the data defined by
-            <c>android.R.styleable#Extra</c>.  The following value types are supported:
-            &lt;ul&gt;
-            &lt;li&gt; <see cref="F:Android.Util.DataType.String" />:
-            <c>Bundle#putCharSequence Bundle.putCharSequence()</c>&lt;li&gt; <see cref="F:Android.Util.DataType.IntBoolean" />:
-            <c>Bundle#putCharSequence Bundle.putBoolean()</c>&lt;li&gt; <see cref="F:Android.Util.DataType.FirstInt" />-<see cref="F:Android.Util.DataType.LastInt" />:
-            <c>Bundle#putCharSequence Bundle.putBoolean()</c>&lt;li&gt; <see cref="F:Android.Util.DataType.Float" />:
-            <c>Bundle#putCharSequence Bundle.putFloat()</c>&lt;/ul&gt;</para>
+          <para>The attribute set must contain <c>android:name</c> and <c>android:value</c>.
+            The bundle stores the resolved value as follows:</para>
+          <list type="bullet">
+            <item><description>Text: <see cref="M:Android.OS.Bundle.PutCharSequence(System.String,Java.Lang.ICharSequence)" />.</description></item>
+            <item><description>Boolean: <see cref="M:Android.OS.BaseBundle.PutBoolean(System.String,System.Boolean)" />.</description></item>
+            <item><description>Integer or color: <see cref="M:Android.OS.BaseBundle.PutInt(System.String,System.Int32)" />.</description></item>
+            <item><description>Floating-point number: <see cref="M:Android.OS.Bundle.PutFloat(System.String,System.Single)" />.</description></item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#parseBundleExtra(java.lang.String,%20android.util.AttributeSet,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.parseBundleExtra(java.lang.String, android.util.AttributeSet, android.os.Bundle)</code>.</a>
@@ -3122,13 +3119,11 @@
       <Docs>
         <param name="parser">The parser from which to retrieve the extras.</param>
         <param name="outBundle">A Bundle in which to place all parsed extras.</param>
-        <summary>Parse a series of <c>android.R.styleable#Extra &lt;extra&gt;</c> tags from
-            an XML file.</summary>
+        <summary>Reads the child <c>&lt;extra&gt;</c> tags from an Android XML resource into a bundle.</summary>
         <remarks>
-          <para>Parse a series of <c>android.R.styleable#Extra &lt;extra&gt;</c> tags from
-            an XML file.  You call this when you are at the parent tag of the
-            extra tags, and it will return once all of the child tags have been parsed.
-            This will call <see cref="M:Android.Content.Res.Resources.ParseBundleExtra(System.String,Android.Util.IAttributeSet,Android.OS.Bundle)" /> for each extra tag encountered.</para>
+          <para>Position the parser at the parent tag before calling this method. It calls
+            <see cref="M:Android.Content.Res.Resources.ParseBundleExtra(System.String,Android.Util.IAttributeSet,Android.OS.Bundle)" />
+            for each child <c>&lt;extra&gt;</c> tag and skips other child tags.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#parseBundleExtras(android.content.res.XmlResourceParser,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.parseBundleExtras(android.content.res.XmlResourceParser, android.os.Bundle)</code>.</a>
