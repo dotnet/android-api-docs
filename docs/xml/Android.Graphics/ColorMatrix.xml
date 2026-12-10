@@ -26,30 +26,27 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>4x5 matrix for transforming the color and alpha components of a Bitmap.</summary>
+    <summary>A 4-by-5 matrix that transforms the color and alpha components of a <see cref="T:Android.Graphics.Bitmap" />.</summary>
     <remarks>
-      <para>4x5 matrix for transforming the color and alpha components of a Bitmap.
-            The matrix can be passed as single array, and is treated as follows:</para>
-      <code lang="text/java">[ a, b, c, d, e,
+      <para>Supply the coefficients in one array, with the rows in this order:</para>
+      <code lang="text">[ a, b, c, d, e,
                f, g, h, i, j,
                k, l, m, n, o,
                p, q, r, s, t ]</code>
       <para>When applied to a color <c>[R, G, B, A]</c>, the resulting color
             is computed as:</para>
-      <code lang="text/java">R&amp;rsquo; = a*R + b*G + c*B + d*A + e;
-              G&amp;rsquo; = f*R + g*G + h*B + i*A + j;
-              B&amp;rsquo; = k*R + l*G + m*B + n*A + o;
-              A&amp;rsquo; = p*R + q*G + r*B + s*A + t;</code>
-      <para>That resulting color <c>[R&amp;rsquo;, G&amp;rsquo;, B&amp;rsquo;, A&amp;rsquo;]</c>
-            then has each channel clamped to the <c>0</c> to <c>255</c>
-            range.</para>
-      <para>The sample ColorMatrix below inverts incoming colors by scaling each
-            channel by <c>-1</c>, and then shifting the result up by
-            <c>255</c> to remain in the standard color space.</para>
-      <code lang="text/java">[ -1, 0, 0, 0, 255,
-                0, -1, 0, 0, 255,
-                0, 0, -1, 0, 255,
-                0, 0, 0, 1, 0 ]</code>
+      <code lang="text">R' = a*R + b*G + c*B + d*A + e;
+G' = f*R + g*G + h*B + i*A + j;
+B' = k*R + l*G + m*B + n*A + o;
+A' = p*R + q*G + r*B + s*A + t;</code>
+      <para>Each resulting component is limited to the range 0 to 255.</para>
+      <para>This example inverts the red, green, and blue components while preserving alpha.</para>
+      <code lang="csharp">var invert = new ColorMatrix(new float[] {
+    -1, 0, 0, 0, 255,
+    0, -1, 0, 0, 255,
+    0, 0, -1, 0, 255,
+    0, 0, 0, 1, 0
+});</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/ColorMatrix" title="Reference documentation">Java documentation for <code>android.graphics.ColorMatrix</code>.</a>
@@ -219,10 +216,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Return the array of floats representing this colormatrix.</summary>
+        <summary>Returns a copy of the matrix coefficients.</summary>
         <returns>A new managed array containing the 20 floating-point coefficients in row-major four-by-five order. Changes to the array do not change this matrix.</returns>
         <remarks>
-          <para>Return the array of floats representing this colormatrix.</para>
+          <para>Change the coefficients with <see cref="M:Android.Graphics.ColorMatrix.Set(System.Single[])" />,
+            not by editing the returned array.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/ColorMatrix#getArray()" title="Reference documentation">Java documentation for <code>android.graphics.ColorMatrix.getArray()</code>.</a>
@@ -381,7 +379,7 @@
         <summary>Set this colormatrix to identity:</summary>
         <remarks>
           <para>Set this colormatrix to identity:</para>
-          <code lang="text/java">[ 1 0 0 0 0   - red vector
+          <code lang="text">[ 1 0 0 0 0   - red vector
               0 1 0 0 0   - green vector
               0 0 1 0 0   - blue vector
               0 0 0 1 0 ] - alpha vector
