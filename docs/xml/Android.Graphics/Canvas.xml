@@ -1595,10 +1595,10 @@
           <para>Draw the specified bitmap, scaling/translating automatically to fill the destination
             rectangle. If the source rectangle is not null, it specifies the subset of the bitmap to
             draw.</para>
-          <para>If the paint's <see cref="P:Android.Graphics.Paint.MaskFilter" /> (for example,
-            a <see cref="T:Android.Graphics.BlurMaskFilter" />) extends the mask
-            beyond the bitmap bounds, the bitmap is drawn as if it used
-            <see cref="P:Android.Graphics.Shader.TileMode.Clamp" />: edge colors are repeated outside the bounds.</para>
+          <para>Note: if the paint contains a <see cref="P:Android.Graphics.Paint.MaskFilter" /> that generates a mask which extends beyond the
+            bitmap's original width/height (e.g. <see cref="T:Android.Graphics.BlurMaskFilter" />), then the bitmap will be drawn as if it
+            were in a <see cref="T:Android.Graphics.Shader" /> with <see cref="P:Android.Graphics.Shader.TileMode.Clamp" /> mode. Thus the color outside of the original width/height will be
+            the edge color replicated.</para>
           <para>This function <i>ignores the density associated with the bitmap</i>. This is because the
             source and destination rectangle coordinate spaces are in their respective densities, so must
             already have the appropriate scaling factor applied.</para>
@@ -1666,10 +1666,10 @@
           <para>Draw the specified bitmap, scaling/translating automatically to fill the destination
             rectangle. If the source rectangle is not null, it specifies the subset of the bitmap to
             draw.</para>
-          <para>If the paint's <see cref="P:Android.Graphics.Paint.MaskFilter" /> (for example,
-            a <see cref="T:Android.Graphics.BlurMaskFilter" />) extends the mask
-            beyond the bitmap bounds, the bitmap is drawn as if it used
-            <see cref="P:Android.Graphics.Shader.TileMode.Clamp" />: edge colors are repeated outside the bounds.</para>
+          <para>Note: if the paint contains a <see cref="P:Android.Graphics.Paint.MaskFilter" /> that generates a mask which extends beyond the
+            bitmap's original width/height (e.g. <see cref="T:Android.Graphics.BlurMaskFilter" />), then the bitmap will be drawn as if it
+            were in a <see cref="T:Android.Graphics.Shader" /> with <see cref="P:Android.Graphics.Shader.TileMode.Clamp" /> mode. Thus the color outside of the original width/height will be
+            the edge color replicated.</para>
           <para>This function <i>ignores the density associated with the bitmap</i>. This is because the
             source and destination rectangle coordinate spaces are in their respective densities, so must
             already have the appropriate scaling factor applied.</para>
@@ -1729,10 +1729,10 @@
         <remarks>
           <para>Draw the specified bitmap, with its top/left corner at (x,y), using the specified paint,
             transformed by the current matrix.</para>
-          <para>If the paint's <see cref="P:Android.Graphics.Paint.MaskFilter" /> (for example,
-            a <see cref="T:Android.Graphics.BlurMaskFilter" />) extends the mask
-            beyond the bitmap bounds, the bitmap is drawn as if it used
-            <see cref="P:Android.Graphics.Shader.TileMode.Clamp" />: edge colors are repeated outside the bounds.</para>
+          <para>Note: if the paint contains a <see cref="P:Android.Graphics.Paint.MaskFilter" /> that generates a mask which extends beyond the
+            bitmap's original width/height (e.g. <see cref="T:Android.Graphics.BlurMaskFilter" />), then the bitmap will be drawn as if it
+            were in a <see cref="T:Android.Graphics.Shader" /> with <see cref="P:Android.Graphics.Shader.TileMode.Clamp" /> mode. Thus the color outside of the original width/height will be
+            the edge color replicated.</para>
           <para>If the bitmap and canvas have different densities, this function will take care of
             automatically scaling the bitmap to draw at the same density as the canvas.</para>
           <para>
@@ -2614,10 +2614,10 @@
         <param name="paint">The paint used to draw the points</param>
         <summary>Draw a series of lines.</summary>
         <remarks>
-          <para>Starting at <paramref name="offset" />, each group of four consecutive values in
-            <paramref name="pts" /> gives the start x, start y, end x, and end y of one line segment.
-            The segments are independent, as with separate calls to
-            <see cref="M:Android.Graphics.Canvas.DrawLine(System.Single,System.Single,System.Single,System.Single,Android.Graphics.Paint)" />.</para>
+          <para>Draw a series of lines. Each line is taken from 4 consecutive values in the <paramref name="pts" /> array. Thus
+            to draw 1 line, the array must contain at least 4 values. This is logically the same as
+            drawing the array as follows: <c>DrawLine(pts[offset], pts[offset + 1], pts[offset + 2], pts[offset + 3], paint)</c> followed by
+            <c>DrawLine(pts[offset + 4], pts[offset + 5], pts[offset + 6], pts[offset + 7], paint)</c> and so on.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawLines(float[],%20int,%20int,%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawLines(float[], int, int, android.graphics.Paint)</code>.</a>
@@ -3981,10 +3981,10 @@
         <param name="hOffset">The distance along the path to add to the text's starting position</param>
         <param name="vOffset">The distance above(-) or below(+) the path to position the text</param>
         <param name="paint">The paint used for the text (e.g. color, size, style)</param>
-        <summary>Draws a string along the specified path.</summary>
+        <summary>Draw the text, with origin at (x,y), using the specified paint, along the specified path.</summary>
         <remarks>
-          <para>The paint's <see cref="P:Android.Graphics.Paint.TextAlign" /> setting determines where the text starts along the path.
-            Use <paramref name="hOffset" /> to move the start along the path and <paramref name="vOffset" /> to move the text above or below it.</para>
+          <para>Draw the text, with origin at (x,y), using the specified paint, along the specified path. The
+            paint's <see cref="P:Android.Graphics.Paint.TextAlign" /> setting determines where along the path to start the text.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawTextOnPath(java.lang.String,%20android.graphics.Path,%20float,%20float,%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawTextOnPath(java.lang.String, android.graphics.Path, float, float, android.graphics.Paint)</code>.</a>
@@ -4035,10 +4035,10 @@
         <param name="hOffset">The distance along the path to add to the text's starting position</param>
         <param name="vOffset">The distance above(-) or below(+) the path to position the text</param>
         <param name="paint">The paint used for the text (e.g. color, size, style)</param>
-        <summary>Draws a range of characters along the specified path.</summary>
+        <summary>Draw the text, with origin at (x,y), using the specified paint, along the specified path.</summary>
         <remarks>
-          <para>The paint's <see cref="P:Android.Graphics.Paint.TextAlign" /> setting determines where the text starts along the path.
-            Use <paramref name="hOffset" /> to move the start along the path and <paramref name="vOffset" /> to move the text above or below it.</para>
+          <para>Draw the text, with origin at (x,y), using the specified paint, along the specified path. The
+            paint's <see cref="P:Android.Graphics.Paint.TextAlign" /> setting determines where along the path to start the text.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawTextOnPath(char[],%20int,%20int,%20android.graphics.Path,%20float,%20float,%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawTextOnPath(char[], int, int, android.graphics.Path, float, float, android.graphics.Paint)</code>.</a>
