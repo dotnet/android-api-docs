@@ -3001,8 +3001,8 @@
             class loader to load any enclosed Parcelables.  Returns null if
             the previously written map object was null.</para>
           <para>This member is deprecated. Consider using <see cref="M:Android.OS.Parcel.ReadBundle(Java.Lang.ClassLoader)" /> as stated above, in case this
-                 method is still preferred use the type-safer version <c>#readHashMap(ClassLoader,
-                 Class, Class)</c> starting from Android <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />.</para>
+                 method is still preferred use the type-safer version <see cref="M:Android.OS.Parcel.ReadHashMap(Java.Lang.ClassLoader,Java.Lang.Class,Java.Lang.Class)" />
+                 starting from Android <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#readHashMap(java.lang.ClassLoader)" title="Reference documentation">Java documentation for <code>android.os.Parcel.readHashMap(java.lang.ClassLoader)</code>.</a>
@@ -3543,8 +3543,8 @@
             been written with <see cref="M:Android.OS.Parcel.WriteBundle(Android.OS.Bundle)" />.  Read into an existing Map object
             from the parcel at the current <see cref="M:Android.OS.Parcel.DataPosition" />.</para>
           <para>This member is deprecated. Consider using <see cref="M:Android.OS.Parcel.ReadBundle(Java.Lang.ClassLoader)" /> as stated above, in case this
-                 method is still preferred use the type-safer version <c>#readMap(Map, ClassLoader,
-                 Class, Class)</c> starting from Android <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />.</para>
+                 method is still preferred use the type-safer version <see cref="M:Android.OS.Parcel.ReadMap(System.Collections.IDictionary,Java.Lang.ClassLoader,Java.Lang.Class,Java.Lang.Class)" />
+                 starting from Android <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#readMap(java.util.Map,%20java.lang.ClassLoader)" title="Reference documentation">Java documentation for <code>android.os.Parcel.readMap(java.util.Map, java.lang.ClassLoader)</code>.</a>
@@ -3919,10 +3919,15 @@
       <Docs>
         <param name="loader">A ClassLoader from which to instantiate the <c>Parcelable.Creator</c>
             object, or null for the default class loader.</param>
-        <summary>Read and return a Parcelable.</summary>
+        <summary>Read and return a Parcelable creator from the parcel.</summary>
         <returns>the previously written <c>Parcelable.Creator</c>, or null if a null Creator was
             written.</returns>
         <remarks>
+          <para>The given class loader will be used to load the Parcelable creator.
+            If it is null, the default class loader will be used.</para>
+          <para>This member is deprecated. Use the type-safer version
+            <see cref="M:Android.OS.Parcel.ReadParcelableCreator(Java.Lang.ClassLoader,Java.Lang.Class)" />
+            starting from Android <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#readParcelableCreator(java.lang.ClassLoader)" title="Reference documentation">Java documentation for <code>android.os.Parcel.readParcelableCreator(java.lang.ClassLoader)</code>.</a>
@@ -3981,6 +3986,12 @@
         <returns>The returned value may be null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadParcelableCreator(Java.Lang.ClassLoader)" />, but accepts the <paramref name="clazz" /> parameter as the required type.</para>
+          <para><b>Warning: </b> the class that implements <c>Parcelable</c> has to be the
+            immediately enclosing class of the runtime type of its CREATOR field (that is,
+            <see cref="P:Java.Lang.Class.EnclosingClass" /> has to return the parcelable
+            implementing class), otherwise this method might throw an exception.
+            If the Parcelable class does not enclose the CREATOR, use the deprecated
+            overload without <paramref name="clazz" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#readParcelableCreator(java.lang.ClassLoader,%20java.lang.Class%3CT%3E)" title="Reference documentation">Java documentation for <code>android.os.Parcel.readParcelableCreator(java.lang.ClassLoader, java.lang.Class&lt;T&gt;)</code>.</a>
@@ -4826,9 +4837,12 @@
         <param name="list">The destination list. This value cannot be null. Use a <see cref="T:Android.Runtime.JavaList" />. Other lists are copied for the Java call, so the supplied list is not updated.</param>
         <param name="c">The value cannot be null.</param>
         <summary>Read into the given List items containing a particular object type
-            that were written with <c>#writeTypedList</c> at the
+            that were written with <see cref="M:Android.OS.Parcel.WriteTypedList(System.Collections.IList)" /> at the
             current <see cref="M:Android.OS.Parcel.DataPosition" />.</summary>
         <remarks>
+          <para>The list must have previously been written via
+            <see cref="M:Android.OS.Parcel.WriteTypedList(System.Collections.IList)" />
+            with the same object type.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#readTypedList(java.util.List%3CT%3E,%20android.os.Parcelable.Creator%3CT%3E)" title="Reference documentation">Java documentation for <code>android.os.Parcel.readTypedList(java.util.List, android.os.Creator)</code>.</a>
@@ -4886,8 +4900,11 @@
         <param name="c">The value cannot be null.</param>
         <summary>Read and return a typed Parcelable object from a parcel.</summary>
         <returns>A newly created object of the type that was previously
-                    written.</returns>
+                    written, or <see langword="null" /> if the previously written object was null.</returns>
         <remarks>
+          <para>The object must have previously been written via
+            <see cref="M:Android.OS.Parcel.WriteTypedObject(Java.Lang.Object,Android.OS.ParcelableWriteFlags)" />
+            with the same object type.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#readTypedObject(android.os.Parcelable.Creator%3CT%3E)" title="Reference documentation">Java documentation for <code>android.os.Parcel.readTypedObject(android.os.Creator)</code>.</a>
@@ -6158,7 +6175,7 @@
       <Docs>
         <param name="val">The array to be written.</param>
         <param name="parcelableFlags">Contextual flags as per
-              <c>Parcelable#writeToParcel(Parcel, int) Parcelable.writeToParcel()</c>.
+              <see cref="M:Android.OS.IParcelable.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />.
               Used only if val is an array of Parcelable objects.</param>
         <param name="dimensions">an array of int representing length of each dimension. The array should be
               sized with the exact size of dimensions.</param>
@@ -6742,7 +6759,7 @@
       <Docs>
         <param name="p">The Parcelable object to be written.</param>
         <param name="parcelableFlags">Contextual flags as per
-            <c>Parcelable#writeToParcel(Parcel, int) Parcelable.writeToParcel()</c>.</param>
+            <see cref="M:Android.OS.IParcelable.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />.</param>
         <summary>Flatten the name of the class of the Parcelable and its contents
             into the parcel.</summary>
         <remarks>
@@ -6806,7 +6823,7 @@
       <Docs>
         <param name="value">The array of objects to be written.</param>
         <param name="parcelableFlags">Contextual flags as per
-            <c>Parcelable#writeToParcel(Parcel, int) Parcelable.writeToParcel()</c>.</param>
+            <see cref="M:Android.OS.IParcelable.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />.</param>
         <summary>Write a heterogeneous array of Parcelable objects into the Parcel.</summary>
         <remarks>
           <para>Write a heterogeneous array of Parcelable objects into the Parcel.
@@ -7457,7 +7474,7 @@
       <Docs>
         <param name="val">The array of objects to be written.</param>
         <param name="parcelableFlags">Contextual flags as per
-            <c>Parcelable#writeToParcel(Parcel, int) Parcelable.writeToParcel()</c>.</param>
+            <see cref="M:Android.OS.IParcelable.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />.</param>
         <summary>Flatten a homogeneous array containing a particular object type into
             the parcel, at
             the current <see cref="M:Android.OS.Parcel.DataPosition" /> and growing <see cref="M:Android.OS.Parcel.DataCapacity" /> if needed.</summary>
@@ -7469,7 +7486,7 @@
             Unlike the <see cref="M:Android.OS.Parcel.WriteParcelableArray(Java.Lang.Object[],Android.OS.ParcelableWriteFlags)" /> method, however, only the
             raw data of the objects is written and not their type, so you must use
             <see cref="M:Android.OS.Parcel.ReadTypedArray(Java.Lang.Object[],Android.OS.IParcelableCreator)" /> with the correct corresponding
-            <c>Parcelable.Creator</c> implementation to unmarshall them.</para>
+            <see cref="T:Android.OS.IParcelableCreator" /> implementation to unmarshall them.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#writeTypedArray(T[],%20int)" title="Reference documentation">Java documentation for <code>android.os.Parcel.writeTypedArray(T[], int)</code>.</a>
@@ -7630,7 +7647,7 @@
       <Docs>
         <param name="val">The list of objects to be written.</param>
         <param name="parcelableFlags">Contextual flags as per
-            <c>Parcelable#writeToParcel(Parcel, int) Parcelable.writeToParcel()</c>.</param>
+            <see cref="M:Android.OS.IParcelable.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />.</param>
         <summary>Flatten a List containing a particular object type into the parcel, at
             the current <see cref="M:Android.OS.Parcel.DataPosition" /> and growing <see cref="M:Android.OS.Parcel.DataCapacity" /> if needed.</summary>
         <remarks>
@@ -7694,7 +7711,7 @@
       <Docs>
         <param name="val">The Parcelable object to be written.</param>
         <param name="parcelableFlags">Contextual flags as per
-            <c>Parcelable#writeToParcel(Parcel, int) Parcelable.writeToParcel()</c>.</param>
+            <see cref="M:Android.OS.IParcelable.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />.</param>
         <summary>Flatten the Parcelable object into the parcel.</summary>
         <remarks>
           <para>Flatten the Parcelable object into the parcel.</para>
