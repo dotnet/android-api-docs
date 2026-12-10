@@ -49,11 +49,11 @@
         <item>
           <description>Create a Aware network specifier to be used with
             <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)" />
-            to set-up a Aware connection with a peer. Refer to <c>WifiAwareNetworkSpecifier.Builder</c>.</description>
+            to set-up a Aware connection with a peer. Refer to <see cref="T:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder" />.</description>
         </item>
       </list>
       <para>Aware may not be usable when Wi-Fi is disabled (and other conditions). To validate that
-                the functionality is available use the <see cref="P:Android.Net.Wifi.Aware.WifiAwareManager.IsAvailable" /> function. To track
+                the functionality is available use the <see cref="P:Android.Net.Wifi.Aware.WifiAwareManager.IsAvailable" /> property. To track
                 changes in Aware usability register for the <see cref="F:Android.Net.Wifi.Aware.WifiAwareManager.ActionWifiAwareStateChanged" />
                 broadcast. Note that this broadcast is not sticky - you should register for it and then
                 check the above API to avoid a race condition.</para>
@@ -71,13 +71,12 @@
       <para>Once a Aware attach is confirmed use the
                 <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Publish(Android.Net.Wifi.Aware.PublishConfig,Android.Net.Wifi.Aware.DiscoverySessionCallback,Android.OS.Handler)" />
                 or
-                <c>WifiAwareSession#subscribe(SubscribeConfig, DiscoverySessionCallback,
-                Handler)</c> to create publish or subscribe Aware discovery sessions. Events are called on the
+                <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Subscribe(Android.Net.Wifi.Aware.SubscribeConfig,Android.Net.Wifi.Aware.DiscoverySessionCallback,Android.OS.Handler)" />
+                to create publish or subscribe Aware discovery sessions. Events are called on the
                 provided callback object <c>DiscoverySessionCallback</c>. Specifically, the
                 <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnPublishStarted(Android.Net.Wifi.Aware.PublishDiscoverySession)" />
                 and
-                <c>DiscoverySessionCallback#onSubscribeStarted(
-            SubscribeDiscoverySession)</c>
+                <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnSubscribeStarted(Android.Net.Wifi.Aware.SubscribeDiscoverySession)" />
                 return <c>PublishDiscoverySession</c> and
                 <c>SubscribeDiscoverySession</c>
                 objects respectively on which additional session operations can be performed, e.g. updating
@@ -88,8 +87,7 @@
                 application is finished with a discovery session it <b>must</b> terminate it using the
                 <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.Close" /> API.</para>
       <para>Creating connections between Aware devices is managed by the standard
-               <c>ConnectivityManager#requestNetwork(NetworkRequest,
-               ConnectivityManager.NetworkCallback)</c>.
+               <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)" />.
                The <c>NetworkRequest</c> object should be constructed with:</para>
       <list type="bullet">
         <item>
@@ -97,10 +95,11 @@
                    <see cref="F:Android.Net.TransportType.WifiAware" />.</description>
         </item>
         <item>
-          <description><see cref="M:Android.Net.NetworkRequest.Builder.SetNetworkSpecifier(System.String)" /> using
-                   <c>WifiAwareNetworkSpecifier.Builder</c>.</description>
+          <description><see cref="M:Android.Net.NetworkRequest.Builder.SetNetworkSpecifier(Android.Net.NetworkSpecifier)" /> using
+                   <see cref="T:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder" />.</description>
         </item>
       </list>
+      <para>Restricted for SDK Runtime environment in API level 34.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareManager" title="Reference documentation">Java documentation for <code>android.net.wifi.aware.WifiAwareManager</code>.</a>
@@ -268,7 +267,7 @@
       </Parameters>
       <Docs>
         <param name="attachCallback">A callback for attach events, extended from
-            <c>AttachCallback</c>.</param>
+            <c>AttachCallback</c>. This value cannot be <see langword="null" />.</param>
         <param name="handler">The Handler on whose thread to execute the callbacks of the <c>attachCallback</c> object. If a null is provided then the application's main thread will be
                            used.</param>
         <summary>Attach to the Wi-Fi Aware service - enabling the application to create discovery sessions or
@@ -282,6 +281,8 @@
             Wi-Fi Aware object.</para>
           <para>Note: a Aware cluster is a shared resource - if the device is already attached to a cluster
             then this function will simply indicate success immediately using the same <c>attachCallback</c>.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.AccessWifiState" /> and
+            <see cref="F:Android.Manifest.Permission.ChangeWifiState" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareManager#attach(android.net.wifi.aware.AttachCallback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.net.wifi.aware.WifiAwareManager.attach(android.net.wifi.aware.AttachCallback, android.os.Handler)</code>.</a>
@@ -332,9 +333,9 @@
       </Parameters>
       <Docs>
         <param name="attachCallback">A callback for attach events, extended from
-            <c>AttachCallback</c>.</param>
+            <c>AttachCallback</c>. This value cannot be <see langword="null" />.</param>
         <param name="identityChangedListener">A callback for changed identity or cluster ID, extended from
-            <c>IdentityChangedListener</c>.</param>
+            <c>IdentityChangedListener</c>. This value cannot be <see langword="null" />.</param>
         <param name="handler">The Handler on whose thread to execute the callbacks of the <c>attachCallback</c> and <c>identityChangedListener</c> objects. If a null is provided then the
                            application's main thread will be used.</param>
         <summary>Attach to the Wi-Fi Aware service - enabling the application to create discovery sessions or
@@ -522,12 +523,13 @@
         <Parameter Name="txtRecordTlvBuffer" Type="System.Byte[]" />
       </Parameters>
       <Docs>
-        <param name="txtRecordTlvBuffer">The TLV buffer containing the TXT record.</param>
-        <summary>Creates a TXT record map from the TLV buffer produced by
-            <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.CreateTxtRecordTlvBuffer(System.Collections.Generic.IDictionary{System.String,System.String})" />.</summary>
-        <returns>The TXT record map.</returns>
+        <param name="txtRecordTlvBuffer">The TLV buffer containing the TXT record. This value cannot be <see langword="null" />.</param>
+        <summary>Create the TXT record map from the TLV buffer which generate by
+            <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.CreateTxtRecordTlvBuffer(System.Collections.Generic.IDictionary{System.String,System.String})" /></summary>
+        <returns>The TXT record map. This value cannot be <see langword="null" />.</returns>
         <remarks>
-          <para>Creates a TXT record map from the TLV buffer produced by <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.CreateTxtRecordTlvBuffer(System.Collections.Generic.IDictionary{System.String,System.String})" />. The result may omit an entry or change its value when the key or value contains an equals sign.</para>
+          <para>Create the TXT record map from the TLV buffer which generate by
+            <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.CreateTxtRecordTlvBuffer(System.Collections.Generic.IDictionary{System.String,System.String})" /></para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareManager#createTxtRecordMap(byte[])" title="Reference documentation">Android reference for <code>android.net.wifi.aware.WifiAwareManager.createTxtRecordMap</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -560,9 +562,10 @@
         <Parameter Name="txtRecord" Type="System.Collections.Generic.IDictionary&lt;System.String,System.String&gt;" />
       </Parameters>
       <Docs>
-        <param name="txtRecord">A map of TXT record key/value pairs in the format defined at http://files.dns-sd.org/draft-cheshire-dnsext-dns-sd.txt. Keys and values must not be empty.</param>
+        <param name="txtRecord">txtMap TXT record with key/value pair in a map confirming to format
+            defined at http://files.dns-sd.org/draft-cheshire-dnsext-dns-sd.txt. This value cannot be <see langword="null" />.</param>
         <summary>Create the TLV buffer containing the TXT record as per the Wi-Fi Aware specifications 4.0 Table 150.</summary>
-        <returns>The TLV buffer containing the TXT record.</returns>
+        <returns>The TLV buffer containing the TXT record. This value cannot be <see langword="null" />.</returns>
         <remarks>
           <para>Create the TLV buffer containing the TXT record as per the Wi-Fi Aware specifications 4.0 Table 150.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareManager#createTxtRecordTlvBuffer(java.util.Map&lt;java.lang.String,java.lang.String&gt;)" title="Reference documentation">Android reference for <code>android.net.wifi.aware.WifiAwareManager.createTxtRecordTlvBuffer</code>.</a></format></para>
@@ -644,12 +647,13 @@
         <Parameter Name="resultsCallback" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="executor">The executor on which callback will be invoked.</param>
+        <param name="executor">The executor on which callback will be invoked. This value cannot be <see langword="null" />.</param>
         <param name="resultsCallback">An asynchronous callback that will return a list of paired devices'
-                                   alias</param>
+                                   alias. This value cannot be <see langword="null" />.</param>
         <summary>Get all the paired devices configured by the calling app.</summary>
         <remarks>
           <para>Get all the paired devices configured by the calling app.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.AccessWifiState" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareManager#getPairedDevices(java.util.concurrent.Executor,%20java.util.function.Consumer%3Cjava.util.List%3Cjava.lang.String%3E%3E)" title="Reference documentation">Java documentation for <code>android.net.wifi.aware.WifiAwareManager.getPairedDevices(java.util.concurrent.Executor, java.util.function.Consumer&lt;java.util.List&lt;java.lang.String&gt;&gt;)</code>.</a>
@@ -839,13 +843,18 @@
         <Parameter Name="resultsCallback" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="executor">The executor on which callback will be invoked.</param>
-        <param name="resultsCallback">An asynchronous callback that will return boolean</param>
+        <param name="executor">The executor on which callback will be invoked. This value cannot be <see langword="null" />.
+            Callback and listener events are dispatched through this <see cref="T:Java.Util.Concurrent.IExecutor" />,
+            providing an easy way to control which thread is used. To dispatch events through the main thread of your
+            application, you can use <see cref="P:Android.Content.Context.MainExecutor" />.
+            Otherwise, provide an <see cref="T:Java.Util.Concurrent.IExecutor" /> that dispatches to an appropriate thread.</param>
+        <param name="resultsCallback">An asynchronous callback that will return boolean. This value cannot be <see langword="null" />.</param>
         <summary>Indicate whether all Wi-Fi Aware sessions created by the calling app are opportunistic as
             defined and configured by <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.SetOpportunisticModeEnabled(System.Boolean)" /></summary>
         <remarks>
           <para>Indicate whether all Wi-Fi Aware sessions created by the calling app are opportunistic as
             defined and configured by <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.SetOpportunisticModeEnabled(System.Boolean)" /></para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.AccessWifiState" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareManager#isOpportunisticModeEnabled(java.util.concurrent.Executor,%20java.util.function.Consumer%3Cjava.lang.Boolean%3E)" title="Reference documentation">Java documentation for <code>android.net.wifi.aware.WifiAwareManager.isOpportunisticModeEnabled(java.util.concurrent.Executor, java.util.function.Consumer&lt;java.lang.Boolean&gt;)</code>.</a>
@@ -968,7 +977,7 @@
         <Parameter Name="alias" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="alias">The alias set by the caller</param>
+        <param name="alias">The alias set by the caller. This value cannot be <see langword="null" />.</param>
         <summary>Remove the target paired device setup by the caller by
             <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.InitiatePairingRequest(Android.Net.Wifi.Aware.PeerHandle,System.String,Android.Net.Wifi.Aware.WifiAwareCipherSuite,System.String)" /> and
             <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.AcceptPairingRequest(System.Int32,Android.Net.Wifi.Aware.PeerHandle,System.String,Android.Net.Wifi.Aware.WifiAwareCipherSuite,System.String)" /></summary>
@@ -976,6 +985,7 @@
           <para>Remove the target paired device setup by the caller by
             <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.InitiatePairingRequest(Android.Net.Wifi.Aware.PeerHandle,System.String,Android.Net.Wifi.Aware.WifiAwareCipherSuite,System.String)" /> and
             <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.AcceptPairingRequest(System.Int32,Android.Net.Wifi.Aware.PeerHandle,System.String,Android.Net.Wifi.Aware.WifiAwareCipherSuite,System.String)" /></para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.ChangeWifiState" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareManager#removePairedDevice(java.lang.String)" title="Reference documentation">Java documentation for <code>android.net.wifi.aware.WifiAwareManager.removePairedDevice(java.lang.String)</code>.</a>
@@ -1025,6 +1035,7 @@
           <para>Reset all paired devices setup by the caller by
             <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.InitiatePairingRequest(Android.Net.Wifi.Aware.PeerHandle,System.String,Android.Net.Wifi.Aware.WifiAwareCipherSuite,System.String)" /> and
             <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.AcceptPairingRequest(System.Int32,Android.Net.Wifi.Aware.PeerHandle,System.String,Android.Net.Wifi.Aware.WifiAwareCipherSuite,System.String)" /></para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.ChangeWifiState" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareManager#resetPairedDevices()" title="Reference documentation">Java documentation for <code>android.net.wifi.aware.WifiAwareManager.resetPairedDevices()</code>.</a>
@@ -1076,6 +1087,7 @@
           <para>Set all Wi-Fi Aware sessions created by the calling app to be opportunistic. Opportunistic
              Wi-Fi Aware sessions are considered low priority and may be torn down (the sessions or the
              Aware interface) if there are resource conflicts.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.ChangeWifiState" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareManager#setOpportunisticModeEnabled(boolean)" title="Reference documentation">Java documentation for <code>android.net.wifi.aware.WifiAwareManager.setOpportunisticModeEnabled(boolean)</code>.</a>
