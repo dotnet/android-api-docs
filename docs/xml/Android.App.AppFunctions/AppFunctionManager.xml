@@ -246,16 +246,15 @@
         <param name="executor">the executor to run the callback</param>
         <param name="cancellationSignal">the cancellation signal to cancel the execution.</param>
         <param name="callback">the callback to receive the function execution result or error.
-                &lt;p&gt;If the calling app does not own the app function or does not have <c>android.permission.EXECUTE_APP_FUNCTIONS</c>, the execution result will contain <c>AppFunctionException.ERROR_DENIED</c>.
-                &lt;p&gt;If the caller only has <c>android.permission.EXECUTE_APP_FUNCTIONS</c>, the execution
-                result will contain <c>AppFunctionException.ERROR_DENIED</c>&lt;p&gt;If the function requested for execution is disabled, then the execution result will
-                contain <c>AppFunctionException.ERROR_DISABLED</c>&lt;p&gt;If the cancellation signal is issued, the operation is cancelled and no response is
-                returned to the caller.</param>
+                &lt;p&gt;If the calling app does not own the app function and lacks both <c>android.permission.EXECUTE_APP_FUNCTIONS</c> and <c>android.permission.EXECUTE_APP_FUNCTIONS_SYSTEM</c>, the execution result will contain <c>AppFunctionException.ERROR_DENIED</c>.
+                &lt;p&gt;If the function requested for execution is disabled, then the execution result will
+                contain <c>AppFunctionException.ERROR_DISABLED</c>.</param>
         <summary>Executes the app function.</summary>
         <remarks>
           <para>Executes the app function.</para>
           <para>Note: Applications can execute functions they define. To execute functions defined in
-            another component, apps would need to have the permission <c>android.permission.EXECUTE_APP_FUNCTIONS</c>.</para>
+            another component, the caller must have the permission <c>android.permission.EXECUTE_APP_FUNCTIONS</c>
+            or <c>android.permission.EXECUTE_APP_FUNCTIONS_SYSTEM</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/appfunctions/AppFunctionManager#executeAppFunction(android.app.appfunctions.ExecuteAppFunctionRequest,%20java.util.concurrent.Executor,%20android.os.CancellationSignal,%20android.os.OutcomeReceiver%3Candroid.app.appfunctions.ExecuteAppFunctionResponse,%20android.app.appfunctions.AppFunctionException%3E)" title="Reference documentation">Java documentation for <code>android.app.appfunctions.AppFunctionManager.executeAppFunction(android.app.appfunctions.ExecuteAppFunctionRequest, java.util.concurrent.Executor, android.os.CancellationSignal, android.os.OutcomeReceiver&lt;android.app.appfunctions.ExecuteAppFunctionResponse, android.app.appfunctions.AppFunctionException&gt;)</code>.</a>
@@ -825,11 +824,11 @@
                 AppFunctions SDK</param>
         <param name="newEnabledState">the new state of the app function</param>
         <param name="executor">the executor to run the callback</param>
-        <param name="callback">the callback to receive the result of the function enablement. The call was
-                successful if no exception was thrown.</param>
-        <summary>Sets the enabled state of the app function owned by the calling package.</summary>
+        <param name="callback">the callback to receive the result of the function enablement.</param>
+        <summary>Sets the enabled state of an AppFunctionService-backed app function owned by the calling package.</summary>
         <remarks>
-          <para>Sets the enabled state of the app function owned by the calling package.</para>
+          <para>Sets the enabled state of an AppFunctionService-backed app function owned by the calling package. This method cannot modify the state of a function registered at runtime.</para>
+          <para>This method throws <c>IllegalArgumentException</c> if the function is runtime-registered.</para>
           <para>If operation fails, the callback's <see cref="M:Android.OS.IOutcomeReceiver.OnError(Java.Lang.Object)" /> is called with errors:</para>
           <list type="bullet">
             <item>
