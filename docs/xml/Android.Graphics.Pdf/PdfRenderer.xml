@@ -51,27 +51,30 @@
             with rendering, you close the renderer. After the renderer is closed it should not
             be used anymore. Note that the pages are rendered one by one, i.e. you can have
             only a single page opened at any given time.</para>
-      <para>A typical use of the APIs to render a PDF looks like this:</para>
-      <code lang="text/java">// create a new renderer
-            PdfRenderer renderer = new PdfRenderer(getSeekableFileDescriptor());
-            
-            // let us just render all pages
-            final int pageCount = renderer.getPageCount();
-            for (int i = 0; i &lt; pageCount; i++) {
-                Page page = renderer.openPage(i);
-            
-                // say we render for showing on the screen
-                page.render(mBitmap, null, null, Page.RENDER_MODE_FOR_DISPLAY);
-            
-                // do stuff with the bitmap
-            
-                // close the page
-                page.close();
-            }
-            
-            // close the renderer
-            renderer.close();
-            </code>
+      <para>To render every page for display, supply a seekable file descriptor and a destination bitmap.
+            In C#, <c>using</c> calls <see cref="M:Java.Lang.Object.Dispose" />, not
+            <see cref="M:Android.Graphics.Pdf.PdfRenderer.Close" />. Call <c>Close</c> on each page and on the renderer.</para>
+      <code lang="csharp">using var renderer = new PdfRenderer(fileDescriptor);
+try
+{
+    for (int i = 0; i &lt; renderer.PageCount; i++)
+    {
+        using var page = renderer.OpenPage(i);
+        try
+        {
+            page.Render(bitmap, null, null, PdfRenderMode.ForDisplay);
+            // Use the bitmap before reusing it for the next page.
+        }
+        finally
+        {
+            page.Close();
+        }
+    }
+}
+finally
+{
+    renderer.Close();
+}</code>
       <para><b>Print preview and print output</b></para>
       <para>If you are using this class to rasterize a PDF for printing or show a print
             preview, it is recommended that you respect the following contract in order

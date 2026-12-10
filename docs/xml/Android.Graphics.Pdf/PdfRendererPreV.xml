@@ -55,27 +55,34 @@
             render it, and close the page. After you are done with rendering, you close the renderer. After
             the renderer is closed it should not be used anymore. Note that the pages are rendered one by
             one, i.e. you can have only a single page opened at any given time.</para>
-      <para>A typical use of the APIs to render a PDF looks like this:</para>
-      <code lang="text/java">// create a new renderer
-            try (PdfRendererPreV renderer = new PdfRendererPreV(getSeekableFileDescriptor(), loadParams)) {
-                 // let us just render all pages
-                 final int pageCount = renderer.getPageCount();
-                 for (int i = 0; i &lt; pageCount; i++) {
-                     Page page = renderer.openPage(i);
-                     RenderParams params = new RenderParams.Builder(Page.RENDER_MODE_FOR_DISPLAY).build();
-            
-                     // say we render for showing on the screen
-                     page.render(mBitmap, params, null, null);
-            
-                     // do stuff with the bitmap
-            
-                     // close the page
-                     page.close();
-                 }
-            }
-            </code>
+      <para>To render every page for display, supply a seekable file descriptor, load parameters, and a destination bitmap.
+            In C#, <c>using</c> calls <see cref="M:Java.Lang.Object.Dispose" />, not
+            <see cref="M:Android.Graphics.Pdf.PdfRendererPreV.Close" />. Call <c>Close</c> on each page and on the renderer.</para>
+      <code lang="csharp">using var renderer = new PdfRendererPreV(fileDescriptor, loadParams);
+try
+{
+    using var builder = new RenderParams.Builder((int)RenderParamsRenderMode.ForDisplay);
+    using var renderParams = builder.Build();
+    for (int i = 0; i &lt; renderer.PageCount; i++)
+    {
+        using var page = renderer.OpenPage(i);
+        try
+        {
+            page.Render(bitmap, null, null, renderParams);
+            // Use the bitmap before reusing it for the next page.
+        }
+        finally
+        {
+            page.Close();
+        }
+    }
+}
+finally
+{
+    renderer.Close();
+}</code>
       <para><b>Print preview and print output</b></para>
-      <para>Please refer to <c>PdfRenderer</c> for fulfilling this usecase.</para>
+      <para>See <see cref="T:Android.Graphics.Pdf.PdfRenderer" /> for print preview and print output guidance.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/pdf/PdfRendererPreV" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfRendererPreV</code>.</a>
