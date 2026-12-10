@@ -68,11 +68,11 @@
         <Parameter Name="transfer" Type="Android.Runtime.JniHandleOwnership" />
       </Parameters>
       <Docs>
-        <param name="javaReference">The System.IntPtr value used for java reference.</param>
-        <param name="transfer">The Android.Runtime.JniHandleOwnership value used for transfer.</param>
+        <param name="javaReference">A JNI reference to the Java object.</param>
+        <param name="transfer">Specifies how the runtime handles the JNI reference, including its release and peer registration.</param>
         <summary>Creates a managed peer for an existing Java Native Interface object reference.</summary>
         <remarks>
-          <para>For details, see the Android reference documentation for android.view.SurfaceControlViewHost.</para>
+          <para>The runtime calls this constructor to create a managed representation of an existing Java object.</para>
         </remarks>
       </Docs>
     </Member>
@@ -111,13 +111,13 @@
       <Docs>
         <param name="context">The Context object for your activity or application.</param>
         <param name="display">The Display the hierarchy will be placed on.</param>
-        <param name="hostToken">The host token, as discussed above.</param>
+        <param name="hostToken">The host token, used primarily for ANR reporting, or <c>null</c>.</param>
         <summary>Construct a new SurfaceControlViewHost.</summary>
         <remarks>
           <para>Construct a new SurfaceControlViewHost. The root Surface will be
             allocated internally and is accessible via <see cref="M:Android.Views.SurfaceControlViewHost.GetSurfacePackage" />.
 
-            The <paramref>hostToken</paramref> parameter, primarily used for ANR reporting,
+            The <paramref name="hostToken" /> parameter, primarily used for ANR reporting,
             must be obtained from whomever will be hosting the embedded hierarchy.
             It's accessible from <see cref="P:Android.Views.SurfaceView.HostToken" />.</para>
           <para>
@@ -168,7 +168,7 @@
       <Docs>
         <param name="context">The Context object for your activity or application.</param>
         <param name="display">The Display the hierarchy will be placed on.</param>
-        <param name="hostInputTransferToken">The host input transfer token, as discussed above.</param>
+        <param name="hostInputTransferToken">The host input transfer token, used for gesture and focus transfer and ANR reporting, or <c>null</c>.</param>
         <summary>Construct a new SurfaceControlViewHost.</summary>
         <remarks>
           <para>Construct a new SurfaceControlViewHost. The root Surface will be
@@ -253,8 +253,9 @@
       <Parameters />
       <Docs>
         <summary>Return a SurfacePackage for the root SurfaceControl of the embedded hierarchy.</summary>
-        <returns>The result of the get surface package operation.</returns>
+        <returns>A surface package for the root surface control, or <c>null</c>.</returns>
         <remarks>
+          <para>Pass the package to <see cref="M:Android.Views.SurfaceView.SetChildSurfacePackage(Android.Views.SurfaceControlViewHost.SurfacePackage)" /> rather than reparenting it directly. This reparents the surface and links the accessibility hierarchies.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControlViewHost#getSurfacePackage()" title="Reference documentation">Java documentation for <code>android.view.SurfaceControlViewHost.getSurfacePackage()</code>.</a>
@@ -610,8 +611,7 @@
           <para>Transfer the currently in progress touch gesture to the parent (if any) of this
             SurfaceControlViewHost. This requires that the SurfaceControlViewHost was created with an
             associated host <c>InputTransferToken</c>.</para>
-          <para>This member is deprecated. Use <c>WindowManager#transferTouchGesture(InputTransferToken,
-            InputTransferToken)</c> instead.</para>
+          <para>This method was deprecated in API level 35. Use <see cref="M:Android.Views.IWindowManager.TransferTouchGesture(Android.Window.InputTransferToken,Android.Window.InputTransferToken)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/SurfaceControlViewHost#transferTouchGestureToHost()" title="Reference documentation">Java documentation for <code>android.view.SurfaceControlViewHost.transferTouchGestureToHost()</code>.</a>

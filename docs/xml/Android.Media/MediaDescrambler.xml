@@ -107,6 +107,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Media.MediaCasException.UnsupportedCasException">If the scrambling scheme is not supported.</exception>
       </Docs>
     </Member>
     <Member MemberName="Close">
@@ -139,7 +140,8 @@
       <Docs>
         <summary>Closes this resource, relinquishing any underlying resources.</summary>
         <remarks>
-          <para>Closes this resource, relinquishing any underlying resources. This method is invoked automatically on objects managed by the try-with-resources statement.</para>
+          <para>Closes this resource, relinquishing any underlying resources. In Java, the try-with-resources statement invokes this method automatically.</para>
+          <para>In .NET, call <c>Close</c> explicitly before disposing the object. A C# <c>using</c> statement calls <c>Dispose</c>.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/media/MediaDescrambler#close()" title="Reference documentation">Android reference for <code>android.media.MediaDescrambler.close</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -174,28 +176,27 @@
         <Parameter Name="cryptoInfo" Type="Android.Media.MediaCodec+CryptoInfo" />
       </Parameters>
       <Docs>
-        <param name="srcBuf">ByteBuffer containing the scrambled data, which starts at
-            srcBuf.position().</param>
-        <param name="dstBuf">ByteBuffer to hold the descrambled data, which starts at
-            dstBuf.position().</param>
-        <param name="cryptoInfo">a <c>android.media.MediaCodec.CryptoInfo</c> structure
-            describing the subsamples contained in srcBuf. The iv and mode fields in
-            CryptoInfo are not used. key[0] contains the MPEG2TS scrambling control bits
+        <param name="srcBuf"><see cref="T:Java.Nio.ByteBuffer" /> containing the scrambled data, which starts at
+            its <see cref="M:Java.Nio.Buffer.Position" />.</param>
+        <param name="dstBuf"><see cref="T:Java.Nio.ByteBuffer" /> to hold the descrambled data, which starts at
+            its <see cref="M:Java.Nio.Buffer.Position" />.</param>
+        <param name="cryptoInfo">a <see cref="T:Android.Media.MediaCodec.CryptoInfo" /> structure
+            describing the subsamples contained in <paramref name="srcBuf" />. The <see cref="P:Android.Media.MediaCodec.CryptoInfo.Iv" /> and <see cref="P:Android.Media.MediaCodec.CryptoInfo.Mode" /> properties are not used. <see cref="P:Android.Media.MediaCodec.CryptoInfo.Key" />[0] contains the MPEG2TS scrambling control bits
             (as defined in ETSI TS 100 289 (2011): "Digital Video Broadcasting (DVB);
             Support for use of the DVB Scrambling Algorithm version 3 within digital
             broadcasting systems"), and the value must be one of <see cref="F:Android.Media.MediaDescrambler.ScrambleControlUnscrambled" />,
             <see cref="F:Android.Media.MediaDescrambler.ScrambleControlReserved" />, <see cref="F:Android.Media.MediaDescrambler.ScrambleControlEvenKey" /> or
-            <see cref="F:Android.Media.MediaDescrambler.ScrambleControlOddKey" />. key[1] is a set of bit flags, with the
+            <see cref="F:Android.Media.MediaDescrambler.ScrambleControlOddKey" />. <see cref="P:Android.Media.MediaCodec.CryptoInfo.Key" />[1] is a set of bit flags, with the
             only possible bit being <see cref="F:Android.Media.MediaDescrambler.ScrambleFlagPesHeader" /> currently.
-            key[2~15] are not used.</param>
+            Elements 2 through 15 of <see cref="P:Android.Media.MediaCodec.CryptoInfo.Key" /> are not used.</param>
         <summary>Descramble a ByteBuffer of data described by a
-            <c>android.media.MediaCodec.CryptoInfo</c> structure.</summary>
+            <see cref="T:Android.Media.MediaCodec.CryptoInfo" /> structure.</summary>
         <returns>number of bytes that have been successfully descrambled, with negative
             values indicating errors.</returns>
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaDescrambler#descramble(java.nio.ByteBuffer,%20java.nio.ByteBuffer,%20android.media.CryptoInfo)" title="Reference documentation">Java documentation for <code>android.media.MediaDescrambler.descramble(java.nio.ByteBuffer, java.nio.ByteBuffer, android.media.CryptoInfo)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaDescrambler#descramble(java.nio.ByteBuffer,%20java.nio.ByteBuffer,%20android.media.MediaCodec.CryptoInfo)" title="Reference documentation">Java documentation for <code>android.media.MediaDescrambler.descramble(java.nio.ByteBuffer, java.nio.ByteBuffer, android.media.MediaCodec.CryptoInfo)</code>.</a>
             </format>
           </para>
           <para>
@@ -204,6 +205,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the descrambler instance is not valid.</exception>
+        <exception cref="T:Android.Media.MediaCasStateException">For CAS-specific state exceptions.</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Interop.IJavaPeerable.UnregisterFromRuntime">
@@ -293,7 +296,7 @@
         <param name="mime">The mime type of the media data</param>
         <summary>Query if the scrambling scheme requires the use of a secure decoder
             to decode data of the given mime type.</summary>
-        <returns>The descrambler's secure-decoder requirement for the MIME type. On Android 14 (API 34) and later, AIDL-backed instances reject this query with an illegal-state exception instead of returning a requirement.</returns>
+        <returns>The descrambler's secure-decoder requirement for the MIME type.</returns>
         <remarks>
           <para>Query if the scrambling scheme requires the use of a secure decoder
             to decode data of the given mime type.</para>
@@ -308,6 +311,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the descrambler instance is not valid.</exception>
       </Docs>
     </Member>
     <Member MemberName="ScrambleControlEvenKey">
@@ -544,13 +548,14 @@
         <Parameter Name="session" Type="Android.Media.MediaCas+Session" />
       </Parameters>
       <Docs>
-        <param name="session">the MediaCas session to associate with this
+        <param name="session">the <see cref="T:Android.Media.MediaCas.Session" /> to associate with this
             MediaDescrambler instance.</param>
         <summary>Associate a MediaCas session with this MediaDescrambler instance.</summary>
         <remarks>
+          <para>The MediaCas session is used to securely load decryption keys for the descrambler. The crypto keys loaded through the session may be selected for use during the descrambling operation performed by <see cref="T:Android.Media.MediaExtractor" /> or <see cref="M:Android.Media.MediaCodec.QueueSecureInputBuffer(System.Int32,System.Int32,Android.Media.MediaCodec.CryptoInfo,System.Int64,Android.Media.MediaCodecBufferFlags)" /> by specifying the even or odd key in the <see cref="P:Android.Media.MediaCodec.CryptoInfo.Key" /> field.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/media/MediaDescrambler#setMediaCasSession(android.media.Session)" title="Reference documentation">Java documentation for <code>android.media.MediaDescrambler.setMediaCasSession(android.media.Session)</code>.</a>
+              <a href="https://developer.android.com/reference/android/media/MediaDescrambler#setMediaCasSession(android.media.MediaCas.Session)" title="Reference documentation">Java documentation for <code>android.media.MediaDescrambler.setMediaCasSession(android.media.MediaCas.Session)</code>.</a>
             </format>
           </para>
           <para>
@@ -559,6 +564,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the descrambler instance is not valid.</exception>
+        <exception cref="T:Android.Media.MediaCasStateException">For CAS-specific state exceptions.</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">

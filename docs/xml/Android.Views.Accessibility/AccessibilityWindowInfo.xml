@@ -81,9 +81,9 @@
       </Attributes>
       <Parameters />
       <Docs>
-        <summary>Creates a new <c>AccessibilityWindowInfo</c>.</summary>
+        <summary>Creates a new <see cref="T:Android.Views.Accessibility.AccessibilityWindowInfo" />.</summary>
         <remarks>
-          <para>Creates a new <c>AccessibilityWindowInfo</c>.</para>
+          <para>Creates a new <see cref="T:Android.Views.Accessibility.AccessibilityWindowInfo" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/accessibility/AccessibilityWindowInfo#AccessibilityWindowInfo()" title="Reference documentation">Java documentation for <code>android.view.accessibility.AccessibilityWindowInfo.AccessibilityWindowInfo()</code>.</a>
@@ -128,8 +128,8 @@
         <param name="info">The other info.</param>
         <summary>Copy constructor.</summary>
         <remarks>
-          <para>Copy constructor. Creates a new <c>AccessibilityWindowInfo</c>, and this new instance is
-            initialized from given <c>info</c>.</para>
+          <para>Copy constructor. Creates a new <see cref="T:Android.Views.Accessibility.AccessibilityWindowInfo" />, and this new instance is
+            initialized from given <paramref name="info" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/accessibility/AccessibilityWindowInfo#AccessibilityWindowInfo(android.view.accessibility.AccessibilityWindowInfo)" title="Reference documentation">Java documentation for <code>android.view.accessibility.AccessibilityWindowInfo.AccessibilityWindowInfo(android.view.accessibility.AccessibilityWindowInfo)</code>.</a>
@@ -342,8 +342,8 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Describe the kinds of special objects contained in this Parcelable's
- marshalled representation.</summary>
+        <summary>Describe the kinds of special objects contained in this <see cref="T:Android.OS.IParcelable" />
+ instance's marshaled representation.</summary>
         <returns>a bitmask indicating the set of special object types marshaled by this Parcelable object instance. Value is either 0 or <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor" /></returns>
         <remarks>
           <para>Describe the kinds of special objects contained in this Parcelable instance's marshaled representation. For example, if the object will include a file descriptor in the output of <see cref="M:Android.Views.Accessibility.AccessibilityWindowInfo.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />, the return value of this method must include the <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor" /> bit.</para>
@@ -506,8 +506,8 @@
       <Docs>
         <param name="index">The index.</param>
         <summary>Gets the controlled window at the given index.</summary>
-        <returns>The <c>AccessibilityWindowInfo</c> controlled by this window at the
-            given <c>index</c>, or <c>null</c> if the connection is invalid or the
+        <returns>The <see cref="T:Android.Views.Accessibility.AccessibilityWindowInfo" /> controlled by this window at the
+            given <paramref name="index" />, or <c>null</c> if the connection is invalid or the
             window is no longer available.</returns>
         <remarks>
           <para>Gets the controlled window at the given index.</para>
@@ -515,6 +515,7 @@
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/view/accessibility/AccessibilityWindowInfo#getControlledWindow(int)" title="Reference documentation">Android reference for <code>android.view.accessibility.AccessibilityWindowInfo.getControlledWindow</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">If the index is out of range.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetRegionInScreen">
@@ -604,6 +605,8 @@
         <returns>The root node.</returns>
         <remarks>
           <para>Gets the root node in the window's hierarchy.</para>
+          <para>Returns <c>null</c> if the connection is invalid. Otherwise, always returns a node, even if the root is considered unimportant for accessibility. In this case, the returned node's <see cref="P:Android.Views.Accessibility.AccessibilityNodeInfo.ImportantForAccessibility" /> property will be <c>false</c>.</para>
+          <para>See <see cref="M:Android.Views.Accessibility.AccessibilityNodeInfo.GetParent(System.Int32)" /> for a description of prefetching.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/accessibility/AccessibilityWindowInfo#getRoot(int)" title="Reference documentation">Java documentation for <code>android.view.accessibility.AccessibilityWindowInfo.getRoot(int)</code>.</a>
@@ -1039,7 +1042,7 @@
         <remarks>
           <para>Returns a cached instance if such is available or a new one is
             created. The returned instance is initialized from the given
-            <c>info</c>.</para>
+            <paramref name="info" />.</para>
           <para>In most situations object pooling is not beneficial. Create a new instance using the
             constructor <see cref="M:Android.Views.Accessibility.AccessibilityWindowInfo.#ctor(Android.Views.Accessibility.AccessibilityWindowInfo)" /> instead.</para>
           <para>
@@ -1160,12 +1163,10 @@
       <Docs>
         <summary>Refreshes this window with the latest state of the window it represents.</summary>
         <returns>
-          <c>true</c> if the refresh succeeded; <c>false</c> if the connection or window ID is
-            undefined, or the window could not be retrieved.</returns>
+          <c>true</c> if the refresh succeeded. <c>false</c> if this window is no longer in the window tree (and thus it has become stale).</returns>
         <remarks>
           <para>Refreshes this window with the latest state of the window it represents.</para>
-          <para><b>Note:</b> A failed refresh can mean that the window no longer exists,
-            but can also result from an undefined connection or window ID.</para>
+          <para><b>Note:</b> If this method returns <c>false</c> this <see cref="T:Android.Views.Accessibility.AccessibilityWindowInfo" /> is obsolete since it represents a window that is no longer exist.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/view/accessibility/AccessibilityWindowInfo#refresh()" title="Reference documentation">Java documentation for <code>android.view.accessibility.AccessibilityWindowInfo.refresh()</code>.</a>
@@ -1809,11 +1810,11 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="parcel">The Parcel in which the object should be written.</param>
+        <param name="parcel">The <see cref="T:Android.OS.Parcel" /> in which the object should be written.</param>
         <param name="flags">Additional flags about how the object should be written.
  May be 0 or <see cref="F:Android.OS.ParcelableWriteFlags.ReturnValue" />.
 </param>
-        <summary>Flatten this object in to a Parcel.</summary>
+        <summary>Flatten this object in to a <see cref="T:Android.OS.Parcel" />.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
