@@ -87,11 +87,11 @@
         <Parameter Name="callback" Type="Android.App.SdkSandbox.SdkSandboxManager+ISdkSandboxProcessDeathCallback" />
       </Parameters>
       <Docs>
-        <param name="callbackExecutor">The Executor associated with the callback. This value cannot be null. This implementation does not use it.</param>
-        <param name="callback">The callback to register. This value cannot be null. This implementation does not register it.</param>
-        <summary>This implementation does not register SDK sandbox lifecycle callbacks.</summary>
+        <param name="callbackExecutor">the Executor on which to invoke the callback. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
+        <param name="callback">the SdkSandboxProcessDeathCallback which will receive SDK sandbox lifecycle events. This value cannot be null.</param>
+        <summary>Adds a callback which gets registered for SDK sandbox lifecycle events, such as SDK sandbox death.</summary>
         <remarks>
-          <para>This implementation does not register or dispatch SDK sandbox lifecycle callbacks.</para>
+          <para>When the SDK sandbox is enabled, adds a callback which gets registered for SDK sandbox lifecycle events, such as SDK sandbox death. If the sandbox has not yet been created when this is called, the request will be stored until a sandbox is created, at which point it is activated for that sandbox. Multiple callbacks can be added to detect death and will not be removed when the sandbox dies.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/app/sdksandbox/SdkSandboxManager#addSdkSandboxProcessDeathCallback(java.util.concurrent.Executor,%20android.app.sdksandbox.SdkSandboxManager.SdkSandboxProcessDeathCallback)" title="Reference documentation">Android reference for <code>android.app.sdksandbox.SdkSandboxManager.addSdkSandboxProcessDeathCallback</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -428,13 +428,17 @@
         <Parameter Name="receiver" Type="Android.OS.IOutcomeReceiver" />
       </Parameters>
       <Docs>
-        <param name="sdkName">The SDK name. This value cannot be null. This implementation does not use it because the SDK sandbox is disabled.</param>
-        <param name="params">The SDK parameters as a Bundle. This value cannot be null. This implementation does not pass them to an SDK because the SDK sandbox is disabled.</param>
+        <param name="sdkName">name of the SDK to be loaded. This value cannot be null.</param>
+        <param name="params">additional parameters to be passed to the SDK in the form of a Bundle as agreed between the client and the SDK. This value cannot be null.</param>
         <param name="executor">the Executor on which to invoke the receiver. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
-        <param name="receiver">Receives a LoadSdkException indicating that the SDK sandbox is disabled. This value cannot be null.</param>
-        <summary>Notifies the receiver that the SDK sandbox is disabled.</summary>
+        <param name="receiver">This either receives a SandboxedSdk on a successful run, or LoadSdkException. This value cannot be null.</param>
+        <summary>Loads SDK in an SDK sandbox java process.</summary>
         <remarks>
-          <para>This implementation validates the arguments, then submits a task to the supplied executor. The task calls the receiver with a LoadSdkException whose code is LOAD_SDK_SDK_SANDBOX_DISABLED and whose message is "SDK sandbox is disabled". It does not load an SDK.</para>
+          <para>Loads SDK in an SDK sandbox java process.</para>
+          <para>Loads SDK library with sdkName to an SDK sandbox process asynchronously. The caller will be notified through the receiver.</para>
+          <para>The caller should already declare SDKs it depends on in its manifest using &lt;uses-sdk-library&gt; tag. The caller may only load SDKs it depends on into the SDK sandbox.</para>
+          <para>When the client application loads the first SDK, a new SDK sandbox process will be created. If a sandbox has already been created for the client application, additional SDKs will be loaded into the same sandbox.</para>
+          <para>When the SDK sandbox is enabled, if neither the caller nor its SDK sandbox is in the foreground, the receiver reports a LoadSdkException.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/app/sdksandbox/SdkSandboxManager#loadSdk(java.lang.String,%20android.os.Bundle,%20java.util.concurrent.Executor,%20android.os.OutcomeReceiver&lt;android.app.sdksandbox.SandboxedSdk,android.app.sdksandbox.LoadSdkException&gt;)" title="Reference documentation">Android reference for <code>android.app.sdksandbox.SdkSandboxManager.loadSdk</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -748,10 +752,10 @@
         <Parameter Name="callback" Type="Android.App.SdkSandbox.SdkSandboxManager+ISdkSandboxProcessDeathCallback" />
       </Parameters>
       <Docs>
-        <param name="callback">The callback argument. This value cannot be null. This implementation does not remove it.</param>
-        <summary>This implementation does not remove SDK sandbox lifecycle callbacks.</summary>
+        <param name="callback">the SdkSandboxProcessDeathCallback which was previously added using <see cref="M:Android.App.SdkSandbox.SdkSandboxManager.AddSdkSandboxProcessDeathCallback(Java.Util.Concurrent.IExecutor,Android.App.SdkSandbox.SdkSandboxManager.ISdkSandboxProcessDeathCallback)" />. This value cannot be null.</param>
+        <summary>Removes an SdkSandboxProcessDeathCallback that was previously added using <see cref="M:Android.App.SdkSandbox.SdkSandboxManager.AddSdkSandboxProcessDeathCallback(Java.Util.Concurrent.IExecutor,Android.App.SdkSandbox.SdkSandboxManager.ISdkSandboxProcessDeathCallback)" />.</summary>
         <remarks>
-          <para>This implementation does not remove SDK sandbox lifecycle callbacks.</para>
+          <para>Removes an SdkSandboxProcessDeathCallback that was previously added using <see cref="M:Android.App.SdkSandbox.SdkSandboxManager.AddSdkSandboxProcessDeathCallback(Java.Util.Concurrent.IExecutor,Android.App.SdkSandbox.SdkSandboxManager.ISdkSandboxProcessDeathCallback)" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/app/sdksandbox/SdkSandboxManager#removeSdkSandboxProcessDeathCallback(android.app.sdksandbox.SdkSandboxManager.SdkSandboxProcessDeathCallback)" title="Reference documentation">Android reference for <code>android.app.sdksandbox.SdkSandboxManager.removeSdkSandboxProcessDeathCallback</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -832,14 +836,18 @@
         <Parameter Name="receiver" Type="Android.OS.IOutcomeReceiver" />
       </Parameters>
       <Docs>
-        <param name="sdkName">The SDK name. This value cannot be null. This implementation does not use it to request a surface package.</param>
-        <param name="params">The request parameters. This value cannot be null. This implementation does not inspect them.</param>
-        <param name="callbackExecutor">The Executor used to invoke the callback. This value cannot be null.</param>
-        <param name="receiver">Receives a RequestSurfacePackageException indicating that the SDK is not loaded. This value cannot be null.</param>
-        <summary>Reports that the SDK is not loaded.</summary>
+        <param name="sdkName">name of the SDK loaded into the SDK sandbox. This value cannot be null.</param>
+        <param name="params">the parameters which the client application passes to the SDK. This value cannot be null.</param>
+        <param name="callbackExecutor">the Executor on which to invoke the callback. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
+        <param name="receiver">The receiver that gets a Bundle containing the key <see cref="F:Android.App.SdkSandbox.SdkSandboxManager.ExtraSurfacePackage" /> with a SurfacePackage value on success, or a RequestSurfacePackageException on failure. This value cannot be null.</param>
+        <summary>Sends a request for a surface package to the SDK.</summary>
         <remarks>
           <para>This method was deprecated in API level 35. This method will no longer be supported through SdkSandboxManager. Please consider using androidx.privacysandbox library as an alternative</para>
-          <para>This implementation validates that the arguments are non-null, then submits a task to callbackExecutor. The task reports a RequestSurfacePackageException with an SDK-not-loaded error and the message "SDK is not loaded". It does not inspect the request parameters or create a SurfacePackage.</para>
+          <para>Sends a request for a surface package to the SDK.</para>
+          <para>After the client application receives a signal about a successful SDK loading, and has added a SurfaceView to the view hierarchy, it may asynchronously request a SurfacePackage to render a view from the SDK.</para>
+          <para>When the SurfacePackage is ready, the <see cref="M:Android.OS.IOutcomeReceiver.OnResult(Java.Lang.Object)" /> callback of the passed receiver will be invoked. The callback receives a Bundle containing the key <see cref="F:Android.App.SdkSandbox.SdkSandboxManager.ExtraSurfacePackage" /> whose associated value is the requested SurfacePackage.</para>
+          <para>The passed params must contain the following keys: <see cref="F:Android.App.SdkSandbox.SdkSandboxManager.ExtraWidthInPixels" />, <see cref="F:Android.App.SdkSandbox.SdkSandboxManager.ExtraHeightInPixels" />, <see cref="F:Android.App.SdkSandbox.SdkSandboxManager.ExtraDisplayId" /> and <see cref="F:Android.App.SdkSandbox.SdkSandboxManager.ExtraHostToken" />. If the SDK sandbox is enabled and any of these keys are missing or invalid, an IllegalArgumentException will be thrown.</para>
+          <para>If the arguments are valid and neither the caller nor its SDK sandbox is in the foreground, the receiver reports a RequestSurfacePackageException.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/app/sdksandbox/SdkSandboxManager#requestSurfacePackage(java.lang.String,%20android.os.Bundle,%20java.util.concurrent.Executor,%20android.os.OutcomeReceiver&lt;android.os.Bundle,android.app.sdksandbox.RequestSurfacePackageException&gt;)" title="Reference documentation">Android reference for <code>android.app.sdksandbox.SdkSandboxManager.requestSurfacePackage</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1230,11 +1238,13 @@
         <Parameter Name="sdkActivityToken" Type="Android.OS.IBinder" />
       </Parameters>
       <Docs>
-        <param name="fromActivity">The Activity supplied to this method. This value cannot be null. This implementation does not use it.</param>
-        <param name="sdkActivityToken">The SDK activity token. This value cannot be null. This implementation does not use it.</param>
-        <summary>This implementation does not start an SDK sandbox Activity.</summary>
+        <param name="fromActivity">the Activity will be used to start the new sandbox Activity by calling <see cref="M:Android.Content.Context.StartActivity(Android.Content.Intent)" /> against it. This value cannot be null.</param>
+        <param name="sdkActivityToken">the identifier that is shared by the SDK which requests the Activity. This value cannot be null.</param>
+        <summary>Starts an Activity in the SDK sandbox.</summary>
         <remarks>
-          <para>On Android 14 and later, this implementation performs no action.</para>
+          <para>Starts an Activity in the SDK sandbox.</para>
+          <para>When the SDK sandbox is enabled, this function will start a new Activity in the same task of the passed fromActivity and pass it to the SDK that shared the passed sdkActivityToken that identifies a request from that SDK to start this Activity.</para>
+          <para>The Activity will not start in the following cases: The App calling this API is in the background; The passed sdkActivityToken does not map to a request for an Activity from the SDK that shared it with the caller app; The SDK that shared the passed sdkActivityToken removed its request for this Activity; The sandbox Activity is already created.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/app/sdksandbox/SdkSandboxManager#startSdkSandboxActivity(android.app.Activity,%20android.os.IBinder)" title="Reference documentation">Android reference for <code>android.app.sdksandbox.SdkSandboxManager.startSdkSandboxActivity</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1370,10 +1380,12 @@
         <Parameter Name="sdkName" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="sdkName">The name of the SDK. This value cannot be null. This implementation does not use it.</param>
-        <summary>This implementation does not unload an SDK.</summary>
+        <param name="sdkName">name of the SDK to be unloaded. This value cannot be null.</param>
+        <summary>Unloads an SDK that has been previously loaded by the caller.</summary>
         <remarks>
-          <para>This implementation performs no action.</para>
+          <para>Unloads an SDK that has been previously loaded by the caller.</para>
+          <para>It is not guaranteed that the memory allocated for this SDK will be freed immediately. All subsequent calls to <see cref="M:Android.App.SdkSandbox.SdkSandboxManager.RequestSurfacePackage(System.String,Android.OS.Bundle,Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver)" /> for the given sdkName will fail.</para>
+          <para>When the SDK sandbox is enabled, if neither the caller nor its SDK sandbox is in the foreground, a SecurityException is thrown.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/app/sdksandbox/SdkSandboxManager#unloadSdk(java.lang.String)" title="Reference documentation">Android reference for <code>android.app.sdksandbox.SdkSandboxManager.unloadSdk</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>

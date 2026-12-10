@@ -283,7 +283,7 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Remove any currently set system and lock-screen wallpapers, reverting each to the system default.</summary>
+        <summary>Remove any currently set system wallpaper, reverting to the system's built-in wallpaper.</summary>
         <remarks>
           <para>Remove any currently set system wallpaper, reverting to the system's built-in wallpaper. On success, the intent Intent.ACTION_WALLPAPER_CHANGED is broadcast. This method requires the caller to hold the permission Manifest.permission.SET_WALLPAPER. Requires Manifest.permission.SET_WALLPAPER</para>
           <para>Throws: IOException If an error occurs reverting to the built-in wallpaper.</para>
@@ -1095,10 +1095,10 @@
       </Parameters>
       <Docs>
         <param name="which">The wallpaper type: either <see cref="F:Android.App.WallpaperManagerFlags.System" /> or <see cref="F:Android.App.WallpaperManagerFlags.Lock" />. An invalid value can cause an IllegalArgumentException.</param>
-        <summary>Reading the current wallpaper requires permission to read images, Manifest.permission.MANAGE_EXTERNAL_STORAGE, or Manifest.permission.READ_WALLPAPER_INTERNAL.</summary>
+        <summary>Important note: only apps with Manifest.permission.MANAGE_EXTERNAL_STORAGE should use this method.</summary>
         <returns>A Drawable object for the requested wallpaper.</returns>
         <remarks>
-          <para>Reading the current wallpaper requires permission to read images, Manifest.permission.MANAGE_EXTERNAL_STORAGE, or Manifest.permission.READ_WALLPAPER_INTERNAL. If access is denied, the call can throw a SecurityException; compatibility behavior can return a default wallpaper instead. Retrieve the requested wallpaper for the specified wallpaper type if the wallpaper is not a live wallpaper. This method should not be used to display the user wallpaper on an app: WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER should be used instead.</para>
+          <para>Important note: only apps with Manifest.permission.MANAGE_EXTERNAL_STORAGE should use this method. Otherwise, a SecurityException will be thrown. Retrieve the requested wallpaper for the specified wallpaper type if the wallpaper is not a live wallpaper. This method should not be used to display the user wallpaper on an app: WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER should be used instead.</para>
           <para>When called with which=FLAG_SYSTEM, if there is a live wallpaper on home screen, the built-in default wallpaper is returned.</para>
           <para>When called with which=FLAG_LOCK, if there is a live wallpaper on lock screen, or if the lock screen and home screen share the same wallpaper engine, null is returned.</para>
           <para><see cref="M:Android.App.WallpaperManager.GetWallpaperInfo(Android.App.WallpaperManagerFlags)" /> can be used to determine whether there is a live wallpaper on a specified screen type.</para>
@@ -1147,10 +1147,10 @@
       </Parameters>
       <Docs>
         <param name="which">The wallpaper type: either <see cref="F:Android.App.WallpaperManagerFlags.System" /> or <see cref="F:Android.App.WallpaperManagerFlags.Lock" />. An invalid value can cause an IllegalArgumentException.</param>
-        <summary>Reading the current wallpaper requires permission to read images, Manifest.permission.MANAGE_EXTERNAL_STORAGE, or Manifest.permission.READ_WALLPAPER_INTERNAL.</summary>
+        <summary>Important note: only apps with Manifest.permission.MANAGE_EXTERNAL_STORAGE should use this method.</summary>
         <returns>An optimized Drawable object for the requested wallpaper, or null in some cases as specified in <see cref="M:Android.App.WallpaperManager.GetDrawable(Android.App.WallpaperManagerFlags)" />.</returns>
         <remarks>
-          <para>Reading the current wallpaper requires permission to read images, Manifest.permission.MANAGE_EXTERNAL_STORAGE, or Manifest.permission.READ_WALLPAPER_INTERNAL. If access is denied, the call can throw a SecurityException; compatibility behavior can return a default wallpaper instead. Like <see cref="M:Android.App.WallpaperManager.GetDrawable(Android.App.WallpaperManagerFlags)" />, but the returned Drawable has a number of limitations to reduce its overhead as much as possible. It will never scale the wallpaper (only centering it if the requested bounds do match the bitmap bounds, which should not be typical), doesn't allow setting an alpha, color filter, or other attributes, etc. The bounds of the returned drawable will be initialized to the same bounds as the wallpaper, so normally you will not need to touch it. The drawable also assumes that it will be used in a context running in the same density as the screen (not in density compatibility mode). Requires permission to read images, Manifest.permission.MANAGE_EXTERNAL_STORAGE, or Manifest.permission.READ_WALLPAPER_INTERNAL.</para>
+          <para>Important note: only apps with Manifest.permission.MANAGE_EXTERNAL_STORAGE should use this method. Otherwise, a SecurityException will be thrown. Like <see cref="M:Android.App.WallpaperManager.GetDrawable(Android.App.WallpaperManagerFlags)" />, but the returned Drawable has a number of limitations to reduce its overhead as much as possible. It will never scale the wallpaper (only centering it if the requested bounds do match the bitmap bounds, which should not be typical), doesn't allow setting an alpha, color filter, or other attributes, etc. The bounds of the returned drawable will be initialized to the same bounds as the wallpaper, so normally you will not need to touch it. The drawable also assumes that it will be used in a context running in the same density as the screen (not in density compatibility mode). Requires Manifest.permission.MANAGE_EXTERNAL_STORAGE or android.Manifest.permission.READ_WALLPAPER_INTERNAL</para>
           <para>Throws: SecurityException as described in the note</para>
           <para>
             <format type="text/html">
@@ -1275,10 +1275,10 @@
       </Parameters>
       <Docs>
         <param name="which">The wallpaper whose image file is to be retrieved: either <see cref="F:Android.App.WallpaperManagerFlags.System" /> or <see cref="F:Android.App.WallpaperManagerFlags.Lock" />.</param>
-        <summary>Access requires permission to read the wallpaper. Through Android 12, ordinary apps need Manifest.permission.READ_EXTERNAL_STORAGE; requirements vary on later releases.</summary>
+        <summary>Important note: Up to Android 12, this method requires the Manifest.permission.READ_EXTERNAL_STORAGE permission.</summary>
         <returns>An open, readable file descriptor to the requested wallpaper image file; or null if no such wallpaper is configured or if the calling app does not have permission to read the current wallpaper.</returns>
         <remarks>
-          <para>Through Android 12, ordinary apps need Manifest.permission.READ_EXTERNAL_STORAGE; callers with Manifest.permission.READ_WALLPAPER_INTERNAL are also allowed. Starting in Android 13, callers with permission to read images, Manifest.permission.MANAGE_EXTERNAL_STORAGE, or Manifest.permission.READ_WALLPAPER_INTERNAL can access the real wallpaper. Without that access, this method may return null, return a descriptor for the default wallpaper, or throw SecurityException, depending on the Android version and compatibility behavior. The caller must close the returned file descriptor. If no lock-specific wallpaper has been configured for the given user, this method returns null when requesting FLAG_LOCK rather than returning the system wallpaper's image file.</para>
+          <para>Important note: Up to Android 12, this method requires the Manifest.permission.READ_EXTERNAL_STORAGE permission. Starting in Android 13, directly accessing the wallpaper is not possible anymore, instead the default system wallpaper is returned (some versions of Android 13 may throw a SecurityException). From Android 14, this method should not be used and will always throw a SecurityException. Apps with Manifest.permission.MANAGE_EXTERNAL_STORAGE can still access the real wallpaper on all versions. Get an open, readable file descriptor to the given wallpaper image file. The caller is responsible for closing the file descriptor when done ingesting the file. If no lock-specific wallpaper has been configured for the given user, then this method will return null when requesting FLAG_LOCK rather than returning the system wallpaper's image file. Requires Manifest.permission.MANAGE_EXTERNAL_STORAGE or android.Manifest.permission.READ_WALLPAPER_INTERNAL</para>
           <para>Throws: SecurityException as described in the note</para>
           <para>
             <format type="text/html">
@@ -1378,7 +1378,7 @@
         <summary>Returns the information about the designated wallpaper if its current wallpaper is a live wallpaper component.</summary>
         <returns>Live-wallpaper metadata for the selected wallpaper kind, or <see langword="null" /> for a static or unset wallpaper or one hidden from the caller.</returns>
         <remarks>
-          <para>Returns the information about the designated wallpaper if its current wallpaper is a live wallpaper component. Otherwise, if the wallpaper is a static image or is not set, or if the caller has neither READ_WALLPAPER_INTERNAL permission nor package visibility for the wallpaper package, this returns null. Apps can declare a &lt;queries&gt; tag with the action "android.service.wallpaper.WallpaperService" to make the wallpaper package visible.</para>
+          <para>Returns the information about the designated wallpaper if its current wallpaper is a live wallpaper component. Otherwise, if the wallpaper is a static image or is not set, or if the caller doesn't have the appropriate permissions, this returns null. In order to use this, apps should declare a &lt;queries&gt; tag with the action "android.service.wallpaper.WallpaperService". Otherwise, this method will return null if the caller doesn't otherwise have visibility of the wallpaper package.</para>
           <para>Throws: IllegalArgumentException if which is not exactly one of {FLAG_SYSTEM,FLAG_LOCK}.</para>
           <para>
             <format type="text/html">
@@ -1413,10 +1413,11 @@
       </Parameters>
       <Docs>
         <param name="resid">int</param>
-        <summary>Return whether a user the caller may query has a wallpaper set from the given resource ID.</summary>
+        <summary>Return whether any users are currently set to use the wallpaper
+            with the given resource ID.</summary>
         <returns>Whether the wallpaper service has a wallpaper named for the supplied resource.</returns>
         <remarks>
-          <para>The method returns true if a user the caller may query has a wallpaper set through <see cref="M:Android.App.WallpaperManager.SetResource(System.Int32)" /> with the same resource ID.</para>
+          <para>Return whether any users are currently set to use the wallpaper with the given resource ID. That is, their wallpaper has been set through <see cref="M:Android.App.WallpaperManager.SetResource(System.Int32)" /> with the same resource id.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/WallpaperManager#hasResourceWallpaper(int)" title="Reference documentation">Android reference for <code>android.app.WallpaperManager.hasResourceWallpaper</code>.</a>
@@ -1561,10 +1562,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Access to the actual wallpaper depends on the caller's permissions and compatibility behavior.</summary>
+        <summary>Important note: Up to Android 12, this method requires the Manifest.permission.READ_EXTERNAL_STORAGE permission.</summary>
         <returns>A Drawable object for the requested wallpaper. This value may be null.</returns>
         <remarks>
-          <para>Accessing the actual wallpaper requires permission to read images, Manifest.permission.MANAGE_EXTERNAL_STORAGE, or Manifest.permission.READ_WALLPAPER_INTERNAL. Without that access, this method can throw SecurityException; compatibility behavior can return a default wallpaper instead. Equivalent to <see cref="P:Android.App.WallpaperManager.Drawable" />.</para>
+          <para>Important note: Up to Android 12, this method requires the Manifest.permission.READ_EXTERNAL_STORAGE permission. Starting in Android 13, directly accessing the wallpaper is not possible anymore, instead the default system wallpaper is returned (some versions of Android 13 may throw a SecurityException). From Android 14, this method should not be used and will always throw a SecurityException. Apps with Manifest.permission.MANAGE_EXTERNAL_STORAGE can still access the real wallpaper on all versions. Equivalent to <see cref="P:Android.App.WallpaperManager.Drawable" />.</para>
           <para>Throws: SecurityException as described in the note</para>
           <para>
             <format type="text/html">
@@ -1611,10 +1612,10 @@
       </Parameters>
       <Docs>
         <param name="which">The wallpaper type: either <see cref="F:Android.App.WallpaperManagerFlags.System" /> or <see cref="F:Android.App.WallpaperManagerFlags.Lock" />. An invalid value can cause an IllegalArgumentException.</param>
-        <summary>Access to the actual wallpaper requires permission to read images, Manifest.permission.MANAGE_EXTERNAL_STORAGE, or Manifest.permission.READ_WALLPAPER_INTERNAL.</summary>
+        <summary>Important note: only apps with Manifest.permission.MANAGE_EXTERNAL_STORAGE should use this method.</summary>
         <returns>A Drawable object for the requested wallpaper. This value may be null.</returns>
         <remarks>
-          <para>Accessing the actual wallpaper requires permission to read images, Manifest.permission.MANAGE_EXTERNAL_STORAGE, or Manifest.permission.READ_WALLPAPER_INTERNAL. If access is denied, this call can throw SecurityException; compatibility behavior can return a default wallpaper instead. Equivalent to <see cref="M:Android.App.WallpaperManager.GetDrawable(Android.App.WallpaperManagerFlags)" />.</para>
+          <para>Important note: only apps with Manifest.permission.MANAGE_EXTERNAL_STORAGE should use this method. Otherwise, a SecurityException will be thrown. Equivalent to <see cref="M:Android.App.WallpaperManager.GetDrawable(Android.App.WallpaperManagerFlags)" />.</para>
           <para>Throws: SecurityException as described in the note</para>
           <para>
             <format type="text/html">
@@ -1646,10 +1647,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Access to the actual wallpaper depends on the caller's permissions and compatibility behavior.</summary>
+        <summary>Important note: only apps with Manifest.permission.MANAGE_EXTERNAL_STORAGE should use this method.</summary>
         <returns>An optimized Drawable object for the requested wallpaper. This value may be null.</returns>
         <remarks>
-          <para>Accessing the actual wallpaper requires permission to read images, Manifest.permission.MANAGE_EXTERNAL_STORAGE, or Manifest.permission.READ_WALLPAPER_INTERNAL. Without that access, this method can throw SecurityException; compatibility behavior can return a default wallpaper instead. Equivalent to <see cref="P:Android.App.WallpaperManager.FastDrawable" />.</para>
+          <para>Important note: only apps with Manifest.permission.MANAGE_EXTERNAL_STORAGE should use this method. Otherwise, a SecurityException will be thrown. Equivalent to <see cref="P:Android.App.WallpaperManager.FastDrawable" />.</para>
           <para>Throws: SecurityException as described in the note</para>
           <para>
             <format type="text/html">
@@ -1696,10 +1697,10 @@
       </Parameters>
       <Docs>
         <param name="which">The wallpaper type: either <see cref="F:Android.App.WallpaperManagerFlags.System" /> or <see cref="F:Android.App.WallpaperManagerFlags.Lock" />. An invalid value can cause an IllegalArgumentException.</param>
-        <summary>Access to the actual wallpaper requires permission to read images, Manifest.permission.MANAGE_EXTERNAL_STORAGE, or Manifest.permission.READ_WALLPAPER_INTERNAL.</summary>
+        <summary>Important note: only apps with Manifest.permission.MANAGE_EXTERNAL_STORAGE should use this method.</summary>
         <returns>An optimized Drawable object for the requested wallpaper. This value may be null.</returns>
         <remarks>
-          <para>Accessing the actual wallpaper requires permission to read images, Manifest.permission.MANAGE_EXTERNAL_STORAGE, or Manifest.permission.READ_WALLPAPER_INTERNAL. If access is denied, this call can throw SecurityException; compatibility behavior can return a default wallpaper instead. Equivalent to <see cref="M:Android.App.WallpaperManager.GetFastDrawable(Android.App.WallpaperManagerFlags)" />.</para>
+          <para>Important note: only apps with Manifest.permission.MANAGE_EXTERNAL_STORAGE should use this method. Otherwise, a SecurityException will be thrown. Equivalent to <see cref="M:Android.App.WallpaperManager.GetFastDrawable(Android.App.WallpaperManagerFlags)" />.</para>
           <para>Throws: SecurityException as described in the note</para>
           <para>
             <format type="text/html">
@@ -1832,10 +1833,10 @@
         <Parameter Name="bitmap" Type="Android.Graphics.Bitmap" />
       </Parameters>
       <Docs>
-        <param name="bitmap">Bitmap: The bitmap to be used as the new system and lock-screen wallpapers.</param>
-        <summary>Change the current system and lock-screen wallpapers to a bitmap.</summary>
+        <param name="bitmap">Bitmap: The bitmap to be used as the new system wallpaper.</param>
+        <summary>Change the current system wallpaper to a bitmap.</summary>
         <remarks>
-          <para>Change the current system and lock-screen wallpapers to a bitmap. The given bitmap is converted to a PNG and stored as the wallpaper. On success, the intent Intent.ACTION_WALLPAPER_CHANGED is broadcast. This method is equivalent to calling <see cref="M:Android.App.WallpaperManager.SetBitmap(Android.Graphics.Bitmap,Android.Graphics.Rect,System.Boolean)" /> and passing null for the visibleCrop rectangle and true for the allowBackup parameter. This method requires the caller to hold the permission Manifest.permission.SET_WALLPAPER. Requires Manifest.permission.SET_WALLPAPER</para>
+          <para>Change the current system wallpaper to a bitmap. The given bitmap is converted to a PNG and stored as the wallpaper. On success, the intent Intent.ACTION_WALLPAPER_CHANGED is broadcast. This method is equivalent to calling <see cref="M:Android.App.WallpaperManager.SetBitmap(Android.Graphics.Bitmap,Android.Graphics.Rect,System.Boolean)" /> and passing null for the visibleCrop rectangle and true for the allowBackup parameter. This method requires the caller to hold the permission Manifest.permission.SET_WALLPAPER. Requires Manifest.permission.SET_WALLPAPER</para>
           <para>Throws: IOException If an error occurs when attempting to set the wallpaper to the provided image.</para>
           <para>Starting in Android 16 QPR2 (API level 36.1), throws IllegalArgumentException if the Bitmap is null. Earlier versions can behave differently.</para>
           <para>
@@ -1884,10 +1885,10 @@
         <param name="fullImage">Bitmap: A bitmap that will supply the wallpaper imagery.</param>
         <param name="visibleCropHint">Rect: The rectangular subregion of fullImage that should be displayed as wallpaper. Passing null for this parameter means that the full image should be displayed if possible given the image's and device's aspect ratios, etc.</param>
         <param name="allowBackup">boolean: true if the OS is permitted to back up this wallpaper image for restore to a future device; false otherwise.</param>
-        <summary>Change the current system and lock-screen wallpapers to a bitmap, specifying a hint about which subrectangle of the full image is to be visible.</summary>
+        <summary>Change the current system wallpaper to a bitmap, specifying a hint about which subrectangle of the full image is to be visible.</summary>
         <returns>An integer ID assigned to the newly active wallpaper; or zero on failure.</returns>
         <remarks>
-          <para>Change the current system and lock-screen wallpapers to a bitmap, specifying a hint about which subrectangle of the full image is to be visible. The OS will then try to best present the given portion of the full image as the static system and lock-screen wallpaper images. On success, the intent Intent.ACTION_WALLPAPER_CHANGED is broadcast. Passing null as the visibleHint parameter is equivalent to passing (0, 0, fullImage.getWidth(), fullImage.getHeight()). This method requires the caller to hold the permission Manifest.permission.SET_WALLPAPER. Requires Manifest.permission.SET_WALLPAPER</para>
+          <para>Change the current system wallpaper to a bitmap, specifying a hint about which subrectangle of the full image is to be visible. The OS will then try to best present the given portion of the full image as the static system wallpaper image. On success, the intent Intent.ACTION_WALLPAPER_CHANGED is broadcast. Passing null as the visibleHint parameter is equivalent to passing (0, 0, fullImage.getWidth(), fullImage.getHeight()). This method requires the caller to hold the permission Manifest.permission.SET_WALLPAPER. Requires Manifest.permission.SET_WALLPAPER</para>
           <para>Throws: IOException If an error occurs when attempting to set the wallpaper to the provided image.</para>
           <para>Throws: IllegalArgumentException if the visibleCropHint rectangle is empty or invalid. Starting in Android 16 QPR2 (API level 36.1), this exception is also thrown if the Bitmap is null. Earlier versions can behave differently for a null Bitmap.</para>
           <para>
