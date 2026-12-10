@@ -32,9 +32,9 @@
   <Docs>
     <summary>The Matrix44 class holds a 4x4 matrix for transforming coordinates.</summary>
     <remarks>
-      <para>The Matrix44 class holds a 4x4 matrix for transforming coordinates. It is similar to
-            <c>Matrix</c>, and should be used when you want to manipulate the canvas in 3D. Values are kept
-            in row-major order. The values and operations are treated as column vectors.</para>
+      <para>Use this type to transform a canvas in three dimensions. Unlike the 3x3
+        <see cref="T:Android.Graphics.Matrix" />, it uses four coordinates. Matrix entries are in row-major
+        order, and the matrix multiplies input vectors as column vectors.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/Matrix44" title="Reference documentation">Java documentation for <code>android.graphics.Matrix44</code>.</a>
@@ -109,19 +109,15 @@
         <Parameter Name="mat" Type="Android.Graphics.Matrix" />
       </Parameters>
       <Docs>
-        <param name="mat">A 3x3 Matrix to be converted (original Matrix will not be changed)</param>
-        <summary>Creates and returns a Matrix44 by taking the 3x3 Matrix and placing it on the 0 of the z-axis
-            by setting row <c>2</c> and column <c>2</c> to the identity as seen in the following
-            operation:</summary>
+        <param name="mat">The 3x3 matrix to copy. It is not modified.</param>
+        <summary>Creates a 4x4 matrix that applies the supplied 2D transform in the plane where z is zero.</summary>
         <remarks>
-          <para>Creates and returns a Matrix44 by taking the 3x3 Matrix and placing it on the 0 of the z-axis
-            by setting row <c>2</c> and column <c>2</c> to the identity as seen in the following
-            operation:</para>
-          <code lang="text/java">[ a b c ]      [ a b 0 c ]
-            [ d e f ]  -&gt;  [ d e 0 f ]
-            [ g h i ]      [ 0 0 1 0 ]
-                           [ g h 0 i ]
-            </code>
+          <para>The third row and column come from the identity matrix. The other entries retain the
+            order they had in the supplied matrix:</para>
+          <code lang="text">[ a b c ]      [ a b 0 c ]
+[ d e f ]  -&gt;  [ d e 0 f ]
+[ g h i ]      [ 0 0 1 0 ]
+               [ g h 0 i ]</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Matrix44#Matrix44(android.graphics.Matrix)" title="Reference documentation">Java documentation for <code>android.graphics.Matrix44.Matrix44(android.graphics.Matrix)</code>.</a>
@@ -445,12 +441,10 @@
         <param name="y">The input vector's Y component.</param>
         <param name="z">The input vector's Z component.</param>
         <param name="w">The input vector's homogeneous W component; no automatic perspective divide is performed.</param>
-        <summary>Multiplies (x, y, z, w) vector by the Matrix44, then returns the new (x, y, z, w).</summary>
-        <returns>An array of length 4 that represents the x, y, z, w (where w is perspective) value
-            after multiplying x, y, z, 1 by the matrix</returns>
+        <summary>Multiplies this matrix by the supplied homogeneous column vector.</summary>
+        <returns>A new array containing the transformed x, y, z, and w components in that order.</returns>
         <remarks>
-          <para>Multiplies (x, y, z, w) vector by the Matrix44, then returns the new (x, y, z, w). Users
-            should set <c>w</c> to 1 to indicate the coordinates are normalized.</para>
+          <para>Use <paramref name="w" /> equal to <c>1</c> to map a point given in ordinary x, y, and z coordinates.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Matrix44#map(float,%20float,%20float,%20float)" title="Reference documentation">Java documentation for <code>android.graphics.Matrix44.map(float, float, float, float)</code>.</a>
@@ -500,10 +494,9 @@
         <param name="z">The input vector's Z component.</param>
         <param name="w">The input vector's homogeneous W component; no automatic perspective divide is performed.</param>
         <param name="dst">An array of exactly four entries that receives the mapped X, Y, Z, and W components.</param>
-        <summary>Multiplies (x, y, z, w) vector by the Matrix44, then returns the new (x, y, z, w).</summary>
+        <summary>Multiplies this matrix by the supplied homogeneous column vector and writes the result to <paramref name="dst" />.</summary>
         <remarks>
-          <para>Multiplies (x, y, z, w) vector by the Matrix44, then returns the new (x, y, z, w). Users
-            should set <c>w</c> to 1 to indicate the coordinates are normalized.</para>
+          <para>Use <paramref name="w" /> equal to <c>1</c> to map a point given in ordinary x, y, and z coordinates.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Matrix44#map(float,%20float,%20float,%20float,%20float[])" title="Reference documentation">Java documentation for <code>android.graphics.Matrix44.map(float, float, float, float, float[])</code>.</a>
@@ -588,17 +581,15 @@
         <Parameter Name="zComp" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="deg">Amount in degrees to rotate the matrix about the x-axis</param>
+        <param name="deg">The rotation angle in degrees around the specified axis.</param>
         <param name="xComp">X component of the rotation axis</param>
         <param name="yComp">Y component of the rotation axis</param>
         <param name="zComp">Z component of the rotation axis</param>
         <summary>Applies a rotation around a given axis, then returns self.</summary>
         <returns>A reference to this Matrix, which can be used to chain Matrix operations</returns>
         <remarks>
-          <para>Applies a rotation around a given axis, then returns self.
-            <c>x</c>, <c>y</c>, <c>z</c> represent the axis by which to rotate around.
-            For example, pass in <c>1, 0, 0</c> to rotate around the x-axis.
-            The axis provided will be normalized.</para>
+          <para>To rotate about the x-axis, pass <c>1, 0, 0</c> for
+            <paramref name="xComp" />, <paramref name="yComp" />, and <paramref name="zComp" />, respectively.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Matrix44#rotate(float,%20float,%20float,%20float)" title="Reference documentation">Java documentation for <code>android.graphics.Matrix44.rotate(float, float, float, float)</code>.</a>
