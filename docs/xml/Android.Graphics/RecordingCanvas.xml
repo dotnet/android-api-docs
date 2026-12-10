@@ -2371,7 +2371,8 @@
       </Parameters>
       <Docs>
         <param name="mode">The rule for grouping vertex entries into triangles.</param>
-        <param name="vertexCount">The number of values in the vertices array (and corresponding texs and colors arrays if non-null). Each logical vertex is two values (x, y), vertexCount must be a multiple of 2.</param>
+        <param name="vertexCount">The number of coordinate values to read from <paramref name="verts" />
+          and, if supplied, <paramref name="texs" />. Each vertex uses two values, so this number must be even.</param>
         <param name="verts">The array of x/y coordinate pairs for vertex positions.</param>
         <param name="vertOffset">Number of values in the verts to skip before drawing.</param>
         <param name="texs">Optional x/y coordinate pairs used for shader lookup at each vertex.</param>
@@ -2384,7 +2385,12 @@
         <param name="paint">The paint supplying the shader and other supported vertex-rendering attributes.</param>
         <summary>Draw the array of vertices, interpreted as triangles (based on mode).</summary>
         <remarks>
-          <para>Draw the array of vertices, interpreted as triangles (based on mode). The verts array is required, and specifies the x,y pairs for each vertex. If texs is non-null, then it is used to specify the coordinate in shader coordinates to use at each vertex (the paint must have a shader in this case). If there is no texs array, but there is a color array, then each color is interpolated across its corresponding triangle in a gradient. If both texs and colors arrays are present, then they behave as before, but the resulting color at each pixels is the result of multiplying the colors from the shader and the color-gradient together. The indices array is optional, but if it is present, then it is used to specify the index of each triangle, rather than just walking through the arrays in order. Note: antialiasing is not supported, therefore Paint.ANTI_ALIAS_FLAG is ignored.</para>
+          <para>When you supply <paramref name="texs" />, it specifies where to sample the paint's shader
+            at each vertex, and the paint must have a shader. When you supply <paramref name="colors" />,
+            the color is interpolated across each triangle. When you supply both arrays, the shader
+            color and the interpolated color are multiplied.</para>
+          <para>Supply <paramref name="indices" /> to select vertices by index instead of reading them
+            in array order. The method ignores <see cref="P:Android.Graphics.Paint.AntiAlias" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/RecordingCanvas#drawVertices(android.graphics.Canvas.VertexMode,%20int,%20float[],%20int,%20float[],%20int,%20int[],%20int,%20short[],%20int,%20int,%20android.graphics.Paint)" title="Reference documentation">Android reference for <code>android.graphics.RecordingCanvas.drawVertices</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
