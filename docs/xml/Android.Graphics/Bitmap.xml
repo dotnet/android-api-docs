@@ -1638,9 +1638,9 @@
       </Parameters>
       <Docs>
         <param name="c">The packed ARGB sRGB color used to fill the bitmap.</param>
-        <summary>Fills the bitmap's pixels with the specified <c>Color</c>.</summary>
+        <summary>Fills the bitmap with the specified packed ARGB color.</summary>
         <remarks>
-          <para>Fills the bitmap's pixels with the specified <c>Color</c>.</para>
+          <para>Use an sRGB color value, such as a packed <see cref="T:Android.Graphics.Color" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#eraseColor(int)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.eraseColor(int)</code>.</a>
@@ -1684,10 +1684,10 @@
         <Parameter Name="color" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="color">The color to fill as packed by the <c>Color</c> class.</param>
-        <summary>Fills the bitmap's pixels with the specified <c>ColorLong</c>.</summary>
+        <param name="color">The 64-bit color value, such as the result of
+          <see cref="M:Android.Graphics.ColorObject.Pack" />.</param>
+        <summary>Fills the bitmap with the specified 64-bit packed color.</summary>
         <remarks>
-          <para>Fills the bitmap's pixels with the specified <c>ColorLong</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#eraseColor(long)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.eraseColor(long)</code>.</a>
@@ -1699,6 +1699,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the bitmap is not mutable.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the encoded color space is invalid or unknown.</exception>
       </Docs>
     </Member>
     <Member MemberName="ExtractAlpha">
@@ -1725,9 +1727,9 @@
         <summary>Returns a new bitmap that captures the alpha values of the original.</summary>
         <returns>new bitmap containing the alpha channel of the original bitmap.</returns>
         <remarks>
-          <para>Returns a new bitmap that captures the alpha values of the original.
-            This may be drawn with Canvas.drawBitmap(), where the color(s) will be
-            taken from the paint that is passed to the draw call.</para>
+          <para>To draw the alpha bitmap at a position, use
+            <see cref="M:Android.Graphics.Canvas.DrawBitmap(Android.Graphics.Bitmap,System.Single,System.Single,Android.Graphics.Paint)" />.
+            The drawing gets its colors from the paint supplied to that call.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#extractAlpha()" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.extractAlpha()</code>.</a>
@@ -1782,22 +1784,17 @@
                             (index 1) offset needed to position the returned bitmap
                             so that it visually lines up with the original.</param>
         <summary>Returns a new bitmap that captures the alpha values of the original.</summary>
-        <returns>new bitmap containing the (optionally modified by paint) alpha
-                    channel of the original bitmap. This may be drawn with
-                    Canvas.drawBitmap(), where the color(s) will be taken from the
-                    paint that is passed to the draw call.</returns>
+        <returns>A new bitmap containing the original alpha channel, with any changes from
+          <paramref name="paint" />.</returns>
         <remarks>
-          <para>Returns a new bitmap that captures the alpha values of the original.
-            These values may be affected by the optional Paint parameter, which
-            can contain its own alpha, and may also contain a MaskFilter which
-            could change the actual dimensions of the resulting bitmap (e.g.
-            a blur maskfilter might enlarge the resulting bitmap). If offsetXY
-            is not null, it returns the amount to offset the returned bitmap so
-            that it will logically align with the original. For example, if the
-            paint contains a blur of radius 2, then offsetXY[] would contains
-            -2, -2, so that drawing the alpha bitmap offset by (-2, -2) and then
-            drawing the original would result in the blur visually aligning with
-            the original.</para>
+          <para>The optional <paramref name="paint" /> can change the alpha values. Its
+            <see cref="T:Android.Graphics.MaskFilter" /> can change the dimensions of the returned bitmap.
+            If <paramref name="offsetXY" /> is supplied, the method writes the offset that aligns the
+            returned bitmap with the original. For example, a blur of radius 2 can give offsets of
+            (-2, -2). Draw the alpha bitmap at that offset, then draw the original at its usual position.</para>
+          <para>To draw the alpha bitmap at a position, use
+            <see cref="M:Android.Graphics.Canvas.DrawBitmap(Android.Graphics.Bitmap,System.Single,System.Single,Android.Graphics.Paint)" />.
+            The drawing gets its colors from the paint supplied to that call.</para>
           <para>The initial density of the returned bitmap is the same as the original's.</para>
           <para>
             <format type="text/html">
