@@ -4370,7 +4370,6 @@
                        <c>null</c> if the caller is an enable system app delegate.</param>
         <param name="packageName">The package to be re-enabled in the calling profile.</param>
         <summary>Re-enable a system app that was disabled by default when the user was initialized.</summary>
-        <returns>int The number of activities that matched the intent and were installed.</returns>
         <remarks>
           <para>Re-enable a system app that was disabled by default when the user was initialized. This
             function can be called by a device owner, profile owner, or by a delegate given the
@@ -9612,7 +9611,7 @@
         <summary>Gets the name of the organization under management.</summary>
         <returns>The organization name or <c>null</c> if none is set.</returns>
         <remarks>
-          <para>On Android 7 through 13 (API 24 through 33), the caller must be the profile owner of a managed profile. Some later platform configurations also allow the device owner or a holder of the <c>android.permission.MANAGE_DEVICE_POLICY_ORGANIZATION_IDENTITY</c> permission to call this method.</para>
+          <para>Called by the device owner (since API 26) or profile owner (since API 24) or holders of the <c>android.permission.MANAGE_DEVICE_POLICY_ORGANIZATION_IDENTITY</c> permission to retrieve the name of the organization under management.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/admin/DevicePolicyManager#getOrganizationName(android.content.ComponentName)" title="Reference documentation">Java documentation for <code>android.app.admin.DevicePolicyManager.getOrganizationName(android.content.ComponentName)</code>.</a>
@@ -9665,7 +9664,7 @@
         <summary>Gets the name of the organization under management.</summary>
         <returns>The organization name or <c>null</c> if none is set.</returns>
         <remarks>
-          <para>On Android 7 through 13 (API 24 through 33), the caller must be the profile owner of a managed profile. Some later platform configurations also allow the device owner or a holder of the <c>android.permission.MANAGE_DEVICE_POLICY_ORGANIZATION_IDENTITY</c> permission to call this method.</para>
+          <para>Called by the device owner (since API 26) or profile owner (since API 24) or holders of the <c>android.permission.MANAGE_DEVICE_POLICY_ORGANIZATION_IDENTITY</c> permission to retrieve the name of the organization under management.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/admin/DevicePolicyManager#getOrganizationName(android.content.ComponentName)" title="Reference documentation">Java documentation for <code>android.app.admin.DevicePolicyManager.getOrganizationName(android.content.ComponentName)</code>.</a>
@@ -14107,6 +14106,7 @@
             pair can be used for authentication to Wifi networks.</summary>
         <returns>
           <c>true</c> if the key pair can be used, <c>false</c> otherwise.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">Thrown if <paramref name="alias" /> does not correspond to an existing key.</exception>
         <remarks>
           <para>Called by a device or profile owner, or delegated certificate chooser (an app that has been
             delegated the <see cref="F:Android.App.Admin.DevicePolicyManager.DelegationCertSelection" /> privilege), to query whether a KeyChain key
@@ -14171,6 +14171,7 @@
             networks.</summary>
         <returns>
           <c>true</c> if the key pair can be used, <c>false</c> otherwise.</returns>
+        <exception cref="T:Java.Lang.IllegalStateException">Thrown if the <paramref name="scope" /> is <see cref="F:Android.Security.KeyChainManagerKeyPairScope.Device" /> and the user is not affiliated with the device.</exception>
         <remarks>
           <para>Called by a device or profile owner, delegated certificate chooser (an app that has been delegated the <see cref="F:Android.App.Admin.DevicePolicyManager.DelegationCertSelection" /> privilege), or permission caller, to query whether a KeyChain key pair of the specified scope can be used for authentication to Wi-Fi networks.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/app/admin/DevicePolicyManager#isKeyPairGrantedToWifiAuth(java.lang.String,%20int)" title="Reference documentation">Android reference for <code>android.app.admin.DevicePolicyManager.isKeyPairGrantedToWifiAuth</code>.</a></format></para>
@@ -14640,6 +14641,7 @@
         <returns>
           <c>true</c> if the package is suspended or <c>false</c> if the package is not
                     suspended, could not be found or an error occurred.</returns>
+        <exception cref="T:Android.Content.PM.PackageManager.NameNotFoundException">Thrown if the package could not be found.</exception>
         <remarks>
           <para>Determine if a package is suspended. This function can be called by a device owner, profile
             owner, or by a delegate given the <see cref="F:Android.App.Admin.DevicePolicyManager.DelegationPackageAccess" /> scope via
@@ -14737,6 +14739,7 @@
         <summary>Returns whether it is possible for the caller to initiate provisioning of a managed profile
             or device, setting itself as the device or profile owner.</summary>
         <returns>whether provisioning a managed profile or device is possible.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">Thrown if <paramref name="action" /> is not a valid provisioning action.</exception>
         <remarks>
           <para>Returns whether it is possible for the caller to initiate provisioning of a managed profile
             or device, setting itself as the device or profile owner.</para>
@@ -20542,7 +20545,7 @@
             in the calling user, as well as the parent user of an organization-owned managed profile via
             the <c>DevicePolicyManager</c> instance returned by
             <see cref="M:Android.App.Admin.DevicePolicyManager.GetParentProfileInstance(Android.Content.ComponentName)" />. App restrictions set by the device policy
-            management role holder are not returned by
+            management role holder are returned by
             <see cref="M:Android.OS.UserManager.GetApplicationRestrictions(System.String)" />. The target application should use
             <see cref="P:Android.Content.RestrictionsManager.ApplicationRestrictionsPerAdmin" /> to retrieve
             them, alongside any app restrictions the profile or device owner might have set.</para>
@@ -25770,7 +25773,11 @@
           <para>Called by a device admin to set the short support message. This will be displayed to the user
             in settings screens where functionality has been disabled by the admin. The message should be
             limited to a short statement such as "This setting is disabled by your administrator. Contact
-            someone</para>
+            someone@example.com for support." If the message is longer than 200 characters it may be
+            truncated.</para>
+          <para>If the short support message needs to be localized, it is the responsibility of the
+            <c>DeviceAdminReceiver</c> to listen to the
+            <c>Intent.ACTION_LOCALE_CHANGED</c> broadcast and set a new version of this string accordingly.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/admin/DevicePolicyManager#setShortSupportMessage(android.content.ComponentName,%20java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.app.admin.DevicePolicyManager.setShortSupportMessage(android.content.ComponentName, java.lang.CharSequence)</code>.</a>
@@ -25821,7 +25828,11 @@
           <para>Called by a device admin to set the short support message. This will be displayed to the user
             in settings screens where functionality has been disabled by the admin. The message should be
             limited to a short statement such as "This setting is disabled by your administrator. Contact
-            someone</para>
+            someone@example.com for support." If the message is longer than 200 characters it may be
+            truncated.</para>
+          <para>If the short support message needs to be localized, it is the responsibility of the
+            <c>DeviceAdminReceiver</c> to listen to the
+            <c>Intent.ACTION_LOCALE_CHANGED</c> broadcast and set a new version of this string accordingly.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/admin/DevicePolicyManager#setShortSupportMessage(android.content.ComponentName,%20java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.app.admin.DevicePolicyManager.setShortSupportMessage(android.content.ComponentName, java.lang.CharSequence)</code>.</a>
@@ -27894,7 +27905,7 @@
       <Docs>
         <param name="flags">Bit mask of additional options: currently supported flags are
                          <see cref="F:Android.App.Admin.WipeDataFlags.WipeExternalStorage" />, <see cref="F:Android.App.Admin.WipeDataFlags.WipeResetProtectionData" />
-                         and <see cref="F:Android.App.Admin.DevicePolicyManager.WipeSilently" />. When this call performs a device wipe, <see cref="F:Android.App.Admin.WipeDataFlags.WipeEuicc" /> also requests erasure of the eUICC data.</param>
+                         and <see cref="F:Android.App.Admin.DevicePolicyManager.WipeSilently" />.</param>
         <summary>See <see cref="M:Android.App.Admin.DevicePolicyManager.WipeData(Android.App.Admin.WipeDataFlags,Java.Lang.ICharSequence)" /></summary>
         <remarks>
           <para>See <see cref="M:Android.App.Admin.DevicePolicyManager.WipeData(Android.App.Admin.WipeDataFlags,Java.Lang.ICharSequence)" /></para>
@@ -27952,7 +27963,7 @@
       </Parameters>
       <Docs>
         <param name="flags">Bit mask of additional options: currently supported flags are
-                       <see cref="F:Android.App.Admin.WipeDataFlags.WipeExternalStorage" /> and <see cref="F:Android.App.Admin.WipeDataFlags.WipeResetProtectionData" />. When this call performs a device wipe, <see cref="F:Android.App.Admin.WipeDataFlags.WipeEuicc" /> also requests erasure of the eUICC data.</param>
+                       <see cref="F:Android.App.Admin.WipeDataFlags.WipeExternalStorage" /> and <see cref="F:Android.App.Admin.WipeDataFlags.WipeResetProtectionData" />.</param>
         <param name="reason">a string that contains the reason for wiping data, which can be
                        presented to the user.</param>
         <summary>Ask that all user data be wiped.</summary>
@@ -28015,7 +28026,7 @@
       </Parameters>
       <Docs>
         <param name="flags">Bit mask of additional options: currently supported flags are
-                       <see cref="F:Android.App.Admin.WipeDataFlags.WipeExternalStorage" /> and <see cref="F:Android.App.Admin.WipeDataFlags.WipeResetProtectionData" />. When this call performs a device wipe, <see cref="F:Android.App.Admin.WipeDataFlags.WipeEuicc" /> also requests erasure of the eUICC data.</param>
+                       <see cref="F:Android.App.Admin.WipeDataFlags.WipeExternalStorage" /> and <see cref="F:Android.App.Admin.WipeDataFlags.WipeResetProtectionData" />.</param>
         <param name="reason">a string that contains the reason for wiping data, which can be
                        presented to the user.</param>
         <summary>Ask that all user data be wiped.</summary>
