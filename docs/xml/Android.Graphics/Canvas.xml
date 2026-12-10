@@ -5306,7 +5306,7 @@ canvas.DrawText("Overlay", 0, -paint.Ascent(), paint);</code>
         <remarks>
           <para>This call balances a previous call to <see cref="M:Android.Graphics.Canvas.Save" />, and is used to remove all
             modifications to the matrix/clip state since the last save call. It is
-            an error to call restore() more times than <see cref="M:Android.Graphics.Canvas.Save" /> was called.</para>
+            an error to restore more states than have been saved.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#restore()" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.restore()</code>.</a>
@@ -5345,17 +5345,14 @@ canvas.DrawText("Overlay", 0, -paint.Ascent(), paint);</code>
       </Parameters>
       <Docs>
         <param name="saveCount">The save level to restore to.</param>
-        <summary>Efficient way to pop any calls to <see cref="M:Android.Graphics.Canvas.Save" /> that happened after the save
-            count reached saveCount.</summary>
+        <summary>Restores the canvas to the state associated with the specified save count.</summary>
         <remarks>
-          <para>Efficient way to pop any calls to <see cref="M:Android.Graphics.Canvas.Save" /> that happened after the save
-            count reached saveCount. It is an error for saveCount to be less than 1.</para>
-          <para>Example:
-               int count = canvas.save();
-               ... // more calls potentially to <see cref="M:Android.Graphics.Canvas.Save" />
-               canvas.restoreToCount(count);
-               // now the canvas is back in the same state it was before the initial
-               // call to <see cref="M:Android.Graphics.Canvas.Save" />.</para>
+          <para>Use the count returned by <see cref="M:Android.Graphics.Canvas.Save" /> to undo
+            that save and any later saves in one call. <paramref name="saveCount" /> must be at least 1.</para>
+          <code lang="csharp">int count = canvas.Save();
+// Other operations, including additional calls to Save, can occur here.
+canvas.RestoreToCount(count);
+// The canvas is back in the state it had before the first Save.</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#restoreToCount(int)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.restoreToCount(int)</code>.</a>
@@ -5478,13 +5475,13 @@ canvas.DrawText("Overlay", 0, -paint.Ascent(), paint);</code>
       <Parameters />
       <Docs>
         <summary>Saves the current matrix and clip onto a private stack.</summary>
-        <returns>The value to pass to restoreToCount() to balance this save()</returns>
+        <returns>The count to pass to <see cref="M:Android.Graphics.Canvas.RestoreToCount(System.Int32)" />
+          to restore the previous state.</returns>
         <remarks>
           <para>Saves the current matrix and clip onto a private stack.</para>
-          <para>Subsequent calls to translate,scale,rotate,skew,concat or clipRect,
-            clipPath will all operate as usual, but when the balancing call to
-            <see cref="M:Android.Graphics.Canvas.Restore" /> is made, those calls will be forgotten, and the settings that
-            existed before the save() will be reinstated.</para>
+          <para>Subsequent transformations and clip changes take effect as usual.
+            The matching call to <see cref="M:Android.Graphics.Canvas.Restore" />
+            reinstates the matrix and clip from before the save.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#save()" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.save()</code>.</a>
@@ -5537,17 +5534,17 @@ canvas.DrawText("Overlay", 0, -paint.Ascent(), paint);</code>
                              to save/restore</param>
         <summary>Based on saveFlags, can save the current matrix and clip onto a private
             stack.</summary>
-        <returns>The value to pass to restoreToCount() to balance this <see cref="M:Android.Graphics.Canvas.Save" /></returns>
+        <returns>The count to pass to <see cref="M:Android.Graphics.Canvas.RestoreToCount(System.Int32)" />
+          to restore the previous state.</returns>
         <remarks>
           <para>Based on saveFlags, can save the current matrix and clip onto a private
             stack.</para>
           <para><b>Note:</b> if possible, use the
             parameter-less <see cref="M:Android.Graphics.Canvas.Save" />. It is simpler and faster than individually
             disabling the saving of matrix or clip with this method.</para>
-          <para>Subsequent calls to translate,scale,rotate,skew,concat or clipRect,
-            clipPath will all operate as usual, but when the balancing call to
-            <see cref="M:Android.Graphics.Canvas.Restore" /> is made, those calls will be forgotten, and the settings that
-            existed before the <see cref="M:Android.Graphics.Canvas.Save" /> will be reinstated.</para>
+          <para>Subsequent transformations and clip changes take effect as usual.
+            The matching call to <see cref="M:Android.Graphics.Canvas.Restore" />
+            reinstates the matrix and clip settings selected by <paramref name="saveFlags" />.</para>
           <para>This member is deprecated. Use <see cref="M:Android.Graphics.Canvas.Save" /> instead.</para>
           <para>
             <format type="text/html">
