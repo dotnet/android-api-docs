@@ -26,9 +26,31 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>{</summary>
+    <summary>Creates, converts, and manipulates colors in different color spaces.</summary>
     <remarks>
-      <para>{</para>
+      <para>Android represents colors as 32-bit ARGB values, 64-bit packed colors, or immutable color objects. The .NET binding represents the 32-bit value with <see cref="T:Android.Graphics.Color" /> and the Java color object with this type.</para>
+      <para><b>32-bit ARGB colors.</b> Each value has four 8-bit components in alpha, red, green, blue order, in the sRGB color space. For example, opaque blue is <c>0xff0000ff</c>, and opaque yellow is <c>0xffffff00</c>. Use <see cref="M:Android.Graphics.ColorObject.Argb(System.Int32,System.Int32,System.Int32,System.Int32)" /> to supply all four components or <see cref="M:Android.Graphics.ColorObject.Rgb(System.Int32,System.Int32,System.Int32)" /> for an opaque color. The floating-point overloads accept components from 0 to 1.</para>
+      <code lang="csharp">int a = 255, r = 0, g = 0, b = 255;
+int color = ((a &amp; 0xff) &lt;&lt; 24) | ((r &amp; 0xff) &lt;&lt; 16)
+    | ((g &amp; 0xff) &lt;&lt; 8) | (b &amp; 0xff);
+int alpha = (color &gt;&gt; 24) &amp; 0xff;
+int red = (color &gt;&gt; 16) &amp; 0xff;
+int green = (color &gt;&gt; 8) &amp; 0xff;
+int blue = color &amp; 0xff;</code>
+      <para><b>64-bit packed colors.</b> Added in Android 8.0 (API 26), this format stores a color in its own color space. Except in sRGB, the format stores three half-precision components, a 10-bit alpha component, and a 6-bit color-space identifier. The three components depend on the color model, such as RGB, XYZ, or Lab. This format does not support CMYK. Actual component ranges depend on the color space. The API encodes and decodes alpha as a floating-point value from 0 to 1. In sRGB, the high 32 bits hold the ARGB value, and the low 32 bits are zero.</para>
+      <para>Use <see cref="M:Android.Graphics.ColorObject.Pack(System.Single,System.Single,System.Single,System.Single,Android.Graphics.ColorSpace)" /> to specify the components and the color space. Use <see cref="M:Android.Graphics.ColorObject.Pack(Android.Graphics.Color)" /> to pack a 32-bit color, or <see cref="M:Android.Graphics.ColorObject.ToArgb(System.Int64)" /> to convert a packed color to 32-bit ARGB, converting to sRGB if necessary.</para>
+      <para><b>Color objects.</b> Added in Android 8.0 (API 26), these immutable objects offer greater precision and can hold more than four components. The <c>ValueOf</c> overloads can create them from 32-bit ARGB, a packed color, or floating-point components.</para>
+      <code lang="csharp">ColorObject opaqueRed = ColorObject.ValueOf(new Color(unchecked((int)0xffff0000)));
+ColorObject translucentRed = ColorObject.ValueOf(1.0f, 0.0f, 0.0f, 0.5f);
+
+ColorSpace displayP3 = ColorSpace.Get(ColorSpace.Named.DisplayP3!);
+long yellow = ColorObject.Pack(1.0f, 1.0f, 0.0f, 1.0f, displayP3);
+ColorObject opaqueYellow = ColorObject.ValueOf(yellow);
+
+ColorSpace lab = ColorSpace.Get(ColorSpace.Named.CieLab!);
+ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);</code>
+      <para>Use <see cref="M:Android.Graphics.ColorObject.GetComponent(System.Int32)" /> for one component or <see cref="M:Android.Graphics.ColorObject.GetComponents" /> for all components, including alpha. <see cref="M:Android.Graphics.ColorObject.ToArgb" /> and <see cref="M:Android.Graphics.ColorObject.Pack" /> convert the object to a packed value.</para>
+      <para><b>Color conversion and alpha.</b> Use the <c>Convert</c> overloads or <see cref="M:Android.Graphics.ColorSpace.Connect(Android.Graphics.ColorSpace,Android.Graphics.ColorSpace)" /> to convert colors between spaces. Alpha is 0 for fully transparent colors and 1 (or 255 in 32-bit ARGB) for fully opaque colors. These representations do not multiply color components by alpha. For example, opaque red is <c>0xffff0000</c> and 50-percent transparent red is <c>0x80ff0000</c>.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/Color" title="Reference documentation">Java documentation for <code>android.graphics.Color</code>.</a>
@@ -1143,8 +1165,8 @@
         <param name="components">An array of floats whose size must be at least
                              <see cref="P:Android.Graphics.ColorObject.ComponentCount" />, can be null</param>
         <summary>Copies this color's components in the supplied array.</summary>
-        <returns>The array passed as a parameter if not null, or a new array of length
-                    <see cref="P:Android.Graphics.ColorObject.ComponentCount" /></returns>
+        <returns>A new array containing the same values as <paramref name="components" /> after the copy,
+                    or an array of length <see cref="P:Android.Graphics.ColorObject.ComponentCount" /> if <paramref name="components" /> is null.</returns>
         <remarks>
           <para>Copies this color's components in the supplied array. The last element of the
             array is always the alpha component.</para>
@@ -2917,8 +2939,8 @@
             <see cref="M:Android.Graphics.ColorSpace.GetMinValue(System.Int32)" /> and <see cref="M:Android.Graphics.ColorSpace.GetMaxValue(System.Int32)" />.
             The values passed to this method must be in the proper range. The alpha
             component is always in the range \([0..1]\).</para>
-          <para>The length of the array of components must be at least
-            <c>{@link ColorSpace#getComponentCount()} + 1</c>. The component at index
+          <para>The length of the array of components must be at least the value of
+            <see cref="P:Android.Graphics.ColorSpace.ComponentCount" /> plus one. The component at index
             <see cref="P:Android.Graphics.ColorSpace.ComponentCount" /> is always alpha.</para>
           <para>
             <format type="text/html">

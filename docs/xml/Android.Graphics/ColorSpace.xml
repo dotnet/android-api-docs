@@ -30,9 +30,25 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>{</summary>
+    <summary>Defines how colors are organized and represented in a specific color space.</summary>
     <remarks>
-      <para>{</para>
+      <para>The color model defines how to represent a color. For example, RGB represents each color as three values. The valid range of each component depends on the color space and is often 0 to 1. Use <see cref="M:Android.Graphics.ColorSpace.GetMinValue(System.Int32)" /> and <see cref="M:Android.Graphics.ColorSpace.GetMaxValue(System.Int32)" /> to find the limits. Color-space operations such as conversion clamp inputs and outputs to the valid ranges.</para>
+      <para>Use <see cref="M:Android.Graphics.ColorSpace.Get(Android.Graphics.ColorSpace.Named)" /> to obtain a predefined color space. The method returns the same instance for a given name. An RGB color space can be cast to <see cref="T:Android.Graphics.ColorSpace.Rgb" /> to access its primaries, transfer functions, and methods for converting to or from linear RGB.</para>
+      <code lang="csharp">ColorSpace sRgb = ColorSpace.Get(ColorSpace.Named.Srgb!);</code>
+      <para><b>Color space conversion</b></para>
+      <para>Color spaces use CIE XYZ as their profile connection space. <see cref="M:Android.Graphics.ColorSpace.ToXyz(System.Single[])" /> converts to it, and <see cref="M:Android.Graphics.ColorSpace.FromXyz(System.Single[])" /> converts from it. Non-RGB spaces use D50 as the white point. RGB spaces use their native white point, such as D65 for sRGB, so they can require chromatic adaptation.</para>
+      <para>Prefer a <see cref="T:Android.Graphics.ColorSpace.Connector" /> for conversions between spaces. To adapt a color space to a specific white point manually, use <see cref="M:Android.Graphics.ColorSpace.Adapt(Android.Graphics.ColorSpace,System.Single[])" />. The class provides common CIE illuminants, including <see cref="P:Android.Graphics.ColorSpace.IlluminantD65" /> and <see cref="P:Android.Graphics.ColorSpace.IlluminantD50" />.</para>
+      <para>Convert a DCI-P3 color to Rec. 2020 or to sRGB. When no destination is specified, the connector converts to sRGB.</para>
+      <code lang="csharp">ColorSpace p3 = ColorSpace.Get(ColorSpace.Named.DciP3!);
+float p3r = 1.0f, p3g = 0.0f, p3b = 0.0f;
+float[] bt2020 = ColorSpace.Connect(p3, ColorSpace.Get(ColorSpace.Named.Bt2020!))
+    .Transform(p3r, p3g, p3b);
+float[] sRgbValues = ColorSpace.Connect(p3).Transform(p3r, p3g, p3b);</code>
+      <para>A connector can also convert between different color models, such as CIE L*a*b* and Rec. 709 RGB.</para>
+      <code lang="csharp">ColorSpace.Connector labToRgb = ColorSpace.Connect(
+    ColorSpace.Get(ColorSpace.Named.CieLab!),
+    ColorSpace.Get(ColorSpace.Named.Bt709!));</code>
+      <para>Color spaces and connectors are immutable and stateless. They can be used from multiple threads. Public static methods such as <see cref="M:Android.Graphics.ColorSpace.Get(Android.Graphics.ColorSpace.Named)" /> and <see cref="M:Android.Graphics.ColorSpace.Connect(Android.Graphics.ColorSpace,Android.Graphics.ColorSpace)" /> are also thread-safe.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/ColorSpace" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace</code>.</a>
@@ -258,7 +274,7 @@
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/graphics/ColorSpace#chromaticAdaptation(android.graphics.Adaptation,%20float[],%20float[])" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.chromaticAdaptation(android.graphics.Adaptation, float[], float[])</code>.</a>
+              <a href="https://developer.android.com/reference/android/graphics/ColorSpace#chromaticAdaptation(android.graphics.ColorSpace.Adaptation,%20float[],%20float[])" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.chromaticAdaptation(android.graphics.ColorSpace.Adaptation, float[], float[])</code>.</a>
             </format>
           </para>
           <para>
@@ -568,7 +584,7 @@
                      of components of this color space's model</param>
         <summary>Converts tristimulus values from the CIE XYZ space to this color
             space's color model.</summary>
-        <returns>The array passed in parameter</returns>
+        <returns>A new array containing the same values as <paramref name="v" /> after conversion.</returns>
         <remarks>
           <para>Converts tristimulus values from the CIE XYZ space to this color
             space's color model. The resulting value is passed back in the specified
@@ -1556,7 +1572,7 @@
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/graphics/ColorSpace#match(float[],%20android.graphics.TransferParameters)" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.match(float[], android.graphics.TransferParameters)</code>.</a>
+              <a href="https://developer.android.com/reference/android/graphics/ColorSpace#match(float[],%20android.graphics.ColorSpace.Rgb.TransferParameters)" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.match(float[], android.graphics.ColorSpace.Rgb.TransferParameters)</code>.</a>
             </format>
           </para>
           <para>
@@ -1802,7 +1818,7 @@
                      the resulting tristimulus XYZ values</param>
         <summary>Converts a color value from this color space's model to
             tristimulus CIE XYZ values.</summary>
-        <returns>The array passed in parameter</returns>
+        <returns>A new array containing the same values as <paramref name="v" /> after conversion.</returns>
         <remarks>
           <para>Converts a color value from this color space's model to
             tristimulus CIE XYZ values. If the color model of this color

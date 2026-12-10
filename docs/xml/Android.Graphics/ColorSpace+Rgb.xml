@@ -26,9 +26,14 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>{</summary>
+    <summary>Represents an additive color space with red, green, and blue components.</summary>
     <remarks>
-      <para>{</para>
+      <para>The three primary chromaticities define the gamut, and the white point specifies the stimulus to which the color values are normalized. The color space also specifies an opto-electronic transfer function (OETF), an electro-optical transfer function (EOTF), and a valid range of RGB values. sRGB is the most common RGB color space.</para>
+      <para>In CIE xyY, the x and y components represent chromaticity, and Y represents luminance. For the primaries and white point, Y is assumed to be 1. CIE XYZ values can also specify the primaries and white point, and are converted to xyY.</para>
+      <para>The OETF encodes linear tristimulus values as a nonlinear electronic signal. The EOTF decodes the signal to linear values at the display. They operate on each color component. Typical power-function exponents are 0.38 to 0.55 for the OETF and 1.8 to 2.6 for the EOTF. Transfer functions reduce the precision needed for encoding; for example, sRGB can encode in 8 bits the values that need 11 to 12 bits in linear form.</para>
+      <para>Decode nonlinear RGB with <see cref="M:Android.Graphics.ColorSpace.Rgb.ToLinear(System.Single[])" /> before applying linear operations such as interpolation or blur, then encode the result with <see cref="M:Android.Graphics.ColorSpace.Rgb.FromLinear(System.Single[])" />. If the transfer function can be expressed as an ICC parametric curve, use <see cref="M:Android.Graphics.ColorSpace.Rgb.GetTransferParameters" /> to obtain its parameters. Linear spaces such as ACES and scRGB use identity transfer functions.</para>
+      <para>Most RGB spaces accept values from 0 to 1. Some support a wider range, such as -0.5 to 7.5 for scRGB and -65504 to 65504 for ACES.</para>
+      <para>To convert between RGB spaces, decode the source components, transform them from RGB to CIE XYZ and then from CIE XYZ to destination RGB, and encode the destination components. When the white points differ, use <see cref="M:Android.Graphics.ColorSpace.Adapt(Android.Graphics.ColorSpace,System.Single[])" /> to adapt to a common white point, or use <see cref="M:Android.Graphics.ColorSpace.Connect(Android.Graphics.ColorSpace,Android.Graphics.ColorSpace)" /> to adapt automatically. The connector also handles non-RGB spaces.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/ColorSpace.Rgb" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.Rgb</code>.</a>
@@ -450,7 +455,7 @@
                      must be at least 3</param>
         <summary>Encodes an RGB value from linear space to this color space's
             "gamma space".</summary>
-        <returns>A new array of 3 floats containing non-linear RGB values</returns>
+        <returns>A new array containing the same values as <paramref name="v" /> after the first three components are encoded.</returns>
         <remarks>
           <para>Encodes an RGB value from linear space to this color space's
             "gamma space". This is achieved by applying this color space's
@@ -643,7 +648,7 @@
         <param name="inverseTransform">The destination array, cannot be null, its length
                              must be &gt;= 9</param>
         <summary>Copies the inverse transform of this color space in specified array.</summary>
-        <returns>The destination array passed as a parameter</returns>
+        <returns>A new array containing the same values as <paramref name="inverseTransform" /> after the copy.</returns>
         <remarks>
           <para>Copies the inverse transform of this color space in specified array.
             The inverse transform is used to convert from XYZ to RGB (with the
@@ -817,7 +822,7 @@
         <param name="primaries">The destination array, cannot be null, its length
                              must be &gt;= 6</param>
         <summary>Copies the primaries of this color space in specified array.</summary>
-        <returns>The destination array passed as a parameter</returns>
+        <returns>A new array containing the same values as <paramref name="primaries" /> after the copy.</returns>
         <remarks>
           <para>Copies the primaries of this color space in specified array. The Y
             component is assumed to be 1 and is therefore not copied into the
@@ -956,7 +961,7 @@
         <param name="transform">The destination array, cannot be null, its length
                              must be &gt;= 9</param>
         <summary>Copies the transform of this color space in specified array.</summary>
-        <returns>The destination array passed as a parameter</returns>
+        <returns>A new array containing the same values as <paramref name="transform" /> after the copy.</returns>
         <remarks>
           <para>Copies the transform of this color space in specified array. The
             transform is used to convert from RGB to XYZ (with the same white
@@ -1055,7 +1060,7 @@
                               must be &gt;= 2</param>
         <summary>Copies the non-adapted CIE xyY white point of this color space in
             specified array.</summary>
-        <returns>The destination array passed as a parameter</returns>
+        <returns>A new array containing the same values as <paramref name="whitePoint" /> after the copy.</returns>
         <remarks>
           <para>Copies the non-adapted CIE xyY white point of this color space in
             specified array. The Y component is assumed to be 1 and is therefore
@@ -1278,7 +1283,7 @@
         <param name="v">A non-null array of non-linear RGB values, its length
                      must be at least 3</param>
         <summary>Decodes an RGB value to linear space.</summary>
-        <returns>The specified array</returns>
+        <returns>A new array containing the same values as <paramref name="v" /> after the first three components are decoded.</returns>
         <remarks>
           <para>Decodes an RGB value to linear space. This is achieved by
             applying this color space's electro-optical transfer function

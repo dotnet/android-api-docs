@@ -26,9 +26,15 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>{</summary>
+    <summary>Transforms colors from a source color space to a destination color space.</summary>
     <remarks>
-      <para>{</para>
+      <para>Create a connector with <see cref="M:Android.Graphics.ColorSpace.Connect(Android.Graphics.ColorSpace,Android.Graphics.ColorSpace)" />. If the two spaces use the same profile connection space, the connector applies the source-to-XYZ transform followed by the inverse of the destination-to-XYZ transform.</para>
+      <para>Color spaces use CIE XYZ as their profile connection space, but their white points can differ. In that case the connector uses von Kries <see cref="T:Android.Graphics.ColorSpace.Adaptation">chromatic adaptation</see> with the CIE standard illuminant D50 as the target white point.</para>
+      <para>For example, convert red from sRGB to DCI-P3:</para>
+      <code lang="csharp">ColorSpace.Connector connector = ColorSpace.Connect(
+    ColorSpace.Get(ColorSpace.Named.Srgb!),
+    ColorSpace.Get(ColorSpace.Named.DciP3!));
+float[] p3 = connector.Transform(1.0f, 0.0f, 0.0f);</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/ColorSpace.Connector" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.Connector</code>.</a>
@@ -308,8 +314,7 @@
                        and that will hold the result of the transform</param>
         <summary>Transforms the specified color from the source color space
             to a color in the destination color space.</summary>
-        <returns>The v array passed as a parameter, containing the specified color
-                    transformed from the source space to the destination space</returns>
+        <returns>A new array containing the same values as <paramref name="v" /> after the color-space conversion.</returns>
         <remarks>
           <para>Transforms the specified color from the source color space
             to a color in the destination color space.</para>
