@@ -35,19 +35,16 @@
       <para>IkeNetworkLostException is returned to the caller via <see cref="M:Android.Net.IpSec.Ike.IIkeSessionCallback.OnError(Android.Net.IpSec.Ike.Exceptions.IkeException)" /> if the underlying Network for the <c>android.net.ipsec.ike.IkeSession</c> was lost with no alternatives.</para>
       <para>This Exception corresponds to <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnLost(Android.Net.Network)" /> being invoked for
             the specified underlying Network.</para>
-      <para>When the caller receives this Exception, they must either:
-            
-            &lt;ul&gt;
-              &lt;li&gt;set a new underlying Network for the corresponding IkeSession (MOBIKE must be enabled and
-                  the IKE Session must have started with a caller-configured Network), or
-              &lt;li&gt;wait for a new underlying Network to become available (MOBIKE must be enabled and the IKE
-                  Session must be tracking the System default Network), or
-                  &lt;ul&gt;
-                    &lt;li&gt;Note: if the maximum retransmission time is encountered while waiting, the IKE
-                        Session will close. If this occurs, the caller will be notified via <see cref="M:Android.Net.IpSec.Ike.IIkeSessionCallback.OnClosedWithException(Android.Net.IpSec.Ike.Exceptions.IkeException)" />.
-                  &lt;/ul&gt;
-              &lt;li&gt;close the corresponding IkeSession.
-            &lt;/ul&gt;</para>
+      <para>When the caller receives this exception, Android describes the following recovery options:</para>
+      <list type="bullet">
+        <item><description>Set a new underlying <see cref="T:Android.Net.Network" /> for the session
+          if MOBIKE is enabled and the session started with a caller-configured network.
+          <see cref="T:Android.Net.IpSec.Ike.IkeSession" /> does not expose a method to set the underlying network.</description></item>
+        <item><description>Wait for a new underlying network if MOBIKE is enabled and the session
+          tracks the system default network. If the maximum retransmission time expires while waiting,
+          the session closes and calls <see cref="M:Android.Net.IpSec.Ike.IIkeSessionCallback.OnClosedWithException(Android.Net.IpSec.Ike.Exceptions.IkeException)" />.</description></item>
+        <item><description>Close the session by calling <see cref="M:Android.Net.IpSec.Ike.IkeSession.Close" />.</description></item>
+      </list>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/net/ipsec/ike/exceptions/IkeNetworkLostException" title="Reference documentation">Java documentation for <code>android.net.ipsec.ike.exceptions.IkeNetworkLostException</code>.</a>
