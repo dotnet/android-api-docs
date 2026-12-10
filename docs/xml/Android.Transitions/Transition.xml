@@ -64,9 +64,31 @@
       <para>Transitions can be declared in XML resource files inside the <c>res/transition</c>
             directory. Transition resources consist of a tag name for one of the Transition
             subclasses along with attributes to define some of the attributes of that transition.
-            For example, here is a minimal resource file that declares a <c>ChangeBounds</c> transition:
-            
-            {</para>
+            For example, here is a minimal resource file that declares a <c>ChangeBounds</c> transition:</para>
+      <code lang="text/xml">&lt;changeBounds/&gt;</code>
+      <para>This TransitionSet contains <see cref="T:Android.Transitions.Explode" /> for visibility, <see cref="T:Android.Transitions.ChangeBounds" />, <see cref="T:Android.Transitions.ChangeTransform" />, and <see cref="T:Android.Transitions.ChangeClipBounds" /> and <see cref="T:Android.Transitions.ChangeImageTransform" />:</para>
+      <code lang="text/xml">&lt;transitionSet xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;explode/&gt;
+    &lt;changeBounds/&gt;
+    &lt;changeTransform/&gt;
+    &lt;changeClipBounds/&gt;
+    &lt;changeImageTransform/&gt;
+&lt;/transitionSet&gt;</code>
+      <para>Custom transition classes may be instantiated with a <c>transition</c> tag:</para>
+      <code lang="text/xml">&lt;transition class="my.app.transition.CustomTransition"/&gt;</code>
+      <para>Custom transition classes loaded from XML should have a public constructor taking a <see cref="T:Android.Content.Context" /> and <see cref="T:Android.Util.IAttributeSet" />.</para>
+      <para>Note that attributes for the transition are not required, just as they are optional when declared in code; Transitions created from XML resources will use the same defaults as their code-created equivalents. Here is a slightly more elaborate example which declares a <see cref="T:Android.Transitions.TransitionSet" /> transition with <see cref="T:Android.Transitions.ChangeBounds" /> and <see cref="T:Android.Transitions.Fade" /> child transitions:</para>
+      <code lang="text/xml">&lt;transitionSet xmlns:android="http://schemas.android.com/apk/res/android"
+     android:transitionOrdering="sequential"&gt;
+    &lt;changeBounds/&gt;
+    &lt;fade android:fadingMode="fade_out" &gt;
+        &lt;targets&gt;
+            &lt;target android:targetId="@id/grayscaleContainer" /&gt;
+        &lt;/targets&gt;
+    &lt;/fade&gt;
+&lt;/transitionSet&gt;</code>
+      <para>In this example, the transitionOrdering attribute is used on the TransitionSet object to change from the default <see cref="F:Android.Transitions.TransitionOrdering.Together" /> behavior to be <see cref="F:Android.Transitions.TransitionOrdering.Sequential" /> instead. Also, the <see cref="T:Android.Transitions.Fade" /> transition uses a fadingMode of <see cref="F:Android.Transitions.FadingMode.Out" /> instead of the default out-in behavior. Finally, note the use of the <c>targets</c> sub-tag, which takes a set of <c>target</c> tags, each of which lists a specific <c>targetId</c>, <c>targetClass</c>, <c>targetName</c>, <c>excludeId</c>, <c>excludeClass</c>, or <c>excludeName</c>, which this transition acts upon. Use of targets is optional, but can be used to either limit the time spent checking attributes on unchanging views, or limiting the types of animations run on specific views. In this case, we know that only the <c>grayscaleContainer</c> will be disappearing, so we choose to limit the <see cref="T:Android.Transitions.Fade" /> transition to only that view.</para>
+      <para>Further information on XML resource descriptions for transitions can be found for <c>R.styleable.Transition</c>, <c>R.styleable.TransitionSet</c>, <c>R.styleable.TransitionTarget</c>, <c>R.styleable.Fade</c>, <c>R.styleable.Slide</c>, and <c>R.styleable.ChangeTransform</c>.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/transition/Transition" title="Reference documentation">Java documentation for <code>android.transition.Transition</code>.</a>
