@@ -617,17 +617,14 @@
         <Parameter Name="source" Type="Android.Graphics.Picture" />
       </Parameters>
       <Docs>
-        <param name="source">The recorded <c>Picture</c> of drawing commands that will be
-                          drawn into the returned Bitmap.</param>
-        <summary>Creates a Bitmap from the given <c>Picture</c> source of recorded drawing commands.</summary>
-        <returns>An immutable bitmap with a HARDWARE config whose contents are created
-            from the recorded drawing commands in the Picture source.</returns>
+        <param name="source">The <see cref="T:Android.Graphics.Picture" /> containing the drawing commands.</param>
+        <summary>Creates an immutable hardware bitmap from a picture's recorded drawing commands.</summary>
+        <returns>An immutable bitmap with the <see cref="P:Android.Graphics.Bitmap.Config.Hardware" />
+          configuration and the contents of the picture.</returns>
         <remarks>
-          <para>Creates a Bitmap from the given <c>Picture</c> source of recorded drawing commands.
-            
-            Equivalent to calling <see cref="M:Android.Graphics.Bitmap.CreateBitmap(Android.Graphics.Picture,System.Int32,System.Int32,Android.Graphics.Bitmap.Config)" /> with
-            width and height the same as the Picture's width and height and a Config.HARDWARE
-            config.</para>
+          <para>This is equivalent to calling
+            <see cref="M:Android.Graphics.Bitmap.CreateBitmap(Android.Graphics.Picture,System.Int32,System.Int32,Android.Graphics.Bitmap.Config)" />
+            with the picture's width and height and the <see cref="P:Android.Graphics.Bitmap.Config.Hardware" /> configuration.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#createBitmap(android.graphics.Picture)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.createBitmap(android.graphics.Picture)</code>.</a>
@@ -824,7 +821,7 @@
         <summary>Returns a mutable bitmap with the specified width and height.</summary>
         <returns>A bitmap. This value cannot be <see langword="null" />.</returns>
         <remarks>
-          <para>The initial density is as returned by <see cref="P:Android.Graphics.Bitmap.Density" />. The default color space is sRGB. For <see cref="P:Android.Graphics.Bitmap.Config.RgbaF16" />, Android 8 through 9 use linear extended sRGB; starting with Android 10, the bitmap reports extended sRGB. Starting with Android 10, <see cref="P:Android.Graphics.Bitmap.Config.Alpha8" /> bitmaps have no color space.</para>
+          <para>The bitmap starts with the default bitmap density. The default color space is sRGB. For <see cref="P:Android.Graphics.Bitmap.Config.RgbaF16" />, Android 8 through 9 use linear extended sRGB; starting with Android 10, the bitmap reports extended sRGB. Starting with Android 10, <see cref="P:Android.Graphics.Bitmap.Config.Alpha8" /> bitmaps have no color space.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#createBitmap(int,%20int,%20android.graphics.Bitmap.Config,%20boolean)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.createBitmap(int, int, android.graphics.Bitmap.Config, boolean)</code>.</a>
@@ -996,6 +993,9 @@
         <returns>A bitmap. This value cannot be <see langword="null" />.</returns>
         <remarks>
           <para>If <paramref name="display" /> is not <see langword="null" />, its density sets the initial bitmap density. Otherwise, the default bitmap density is used.</para>
+          <para>It uses the same default color space as
+            <see cref="M:Android.Graphics.Bitmap.CreateBitmap(System.Int32,System.Int32,Android.Graphics.Bitmap.Config,System.Boolean)" />
+            for the specified configuration.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#createBitmap(android.util.DisplayMetrics,%20int,%20int,%20android.graphics.Bitmap.Config,%20boolean)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.createBitmap(android.util.DisplayMetrics, int, int, android.graphics.Bitmap.Config, boolean)</code>.</a>
@@ -1105,7 +1105,7 @@
         <summary>Returns a mutable bitmap with the specified width and height.</summary>
         <returns>A bitmap. This value cannot be <see langword="null" />.</returns>
         <remarks>
-          <para>The initial density is as returned by <see cref="P:Android.Graphics.Bitmap.Density" />.</para>
+          <para>The bitmap starts with the default bitmap density.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#createBitmap(int,%20int,%20android.graphics.Bitmap.Config,%20boolean,%20android.graphics.ColorSpace)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.createBitmap(int, int, android.graphics.Bitmap.Config, boolean, android.graphics.ColorSpace)</code>.</a>
@@ -3615,18 +3615,16 @@
         <Parameter Name="colorSpace" Type="Android.Graphics.ColorSpace" />
       </Parameters>
       <Docs>
-        <param name="hardwareBuffer">The HardwareBuffer to wrap.</param>
-        <param name="colorSpace">The color space of the bitmap. Must be a <c>ColorSpace.Rgb</c> colorspace.
-                              If null, SRGB is assumed.</param>
-        <summary>Create a hardware bitmap backed by a <c>HardwareBuffer</c>.</summary>
-        <returns>A bitmap wrapping the buffer, or null if there was a problem creating the bitmap.</returns>
+        <param name="hardwareBuffer">The <see cref="T:Android.Hardware.HardwareBuffer" /> to wrap.</param>
+        <param name="colorSpace">The bitmap's <see cref="T:Android.Graphics.ColorSpace.Rgb" /> color space.
+          Pass <see langword="null" /> to use <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see>.</param>
+        <summary>Creates a hardware bitmap backed by the specified buffer.</summary>
+        <returns>A bitmap wrapping the buffer, or <see langword="null" /> if the bitmap could not be created.</returns>
         <remarks>
-          <para>Create a hardware bitmap backed by a <c>HardwareBuffer</c>.</para>
-          <para>The passed HardwareBuffer's usage flags must contain
+          <para>The buffer's usage flags must contain
             <see cref="F:Android.Hardware.HardwareBuffer.UsageGpuSampledImage" />.</para>
-          <para>The bitmap will keep a reference to the buffer so that callers can safely close the
-            HardwareBuffer without affecting the Bitmap. However the HardwareBuffer must not be
-            modified while a wrapped Bitmap is accessing it. Doing so will result in undefined behavior.</para>
+          <para>The bitmap keeps a reference to the buffer, so you can close the buffer without
+            affecting the bitmap. Do not modify the buffer while the bitmap accesses it. This causes undefined behavior.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#wrapHardwareBuffer(android.hardware.HardwareBuffer,%20android.graphics.ColorSpace)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.wrapHardwareBuffer(android.hardware.HardwareBuffer, android.graphics.ColorSpace)</code>.</a>
@@ -3638,6 +3636,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the buffer has invalid usage flags
+          or the color space is invalid.</exception>
       </Docs>
     </Member>
     <Member MemberName="WriteToParcel">
