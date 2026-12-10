@@ -196,9 +196,10 @@ finally
         <Parameter Name="page" Type="Android.Graphics.Pdf.PdfDocument+Page" />
       </Parameters>
       <Docs>
-        <param name="page">The page. Cannot be null.</param>
-        <summary>Finishes a started page.</summary>
+        <param name="page">The current unfinished page from this document.</param>
+        <summary>Finishes the current page and adds it to the document.</summary>
         <remarks>
+          <para>After this call, do not draw on the page's canvas or finish the same page again.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/pdf/PdfDocument#finishPage(android.graphics.pdf.Page)" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfDocument.finishPage(android.graphics.pdf.Page)</code>.</a>
@@ -210,6 +211,8 @@ finally
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="page" /> is <see langword="null" />.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">The document is closed, or the page is not the current unfinished page.</exception>
         <altmember cref="M:Android.Graphics.Pdf.PdfDocument.StartPage(Android.Graphics.Pdf.PdfDocument.PageInfo)" />
       </Docs>
     </Member>
@@ -315,6 +318,8 @@ finally
         <summary>Starts a page using the provided <c>PageInfo</c>.</summary>
         <returns>A blank page.</returns>
         <remarks>
+          <para>Draw on the returned page's canvas, then call <see cref="M:Android.Graphics.Pdf.PdfDocument.FinishPage(Android.Graphics.Pdf.PdfDocument.Page)" />
+            before starting another page. Do not use the page or its canvas after finishing it.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/pdf/PdfDocument#startPage(android.graphics.pdf.PageInfo)" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfDocument.startPage(android.graphics.pdf.PageInfo)</code>.</a>
@@ -326,6 +331,8 @@ finally
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="pageInfo" /> is <see langword="null" />.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">The document is closed, or the previous page is still unfinished.</exception>
         <altmember cref="M:Android.Graphics.Pdf.PdfDocument.FinishPage(Android.Graphics.Pdf.PdfDocument.Page)" />
       </Docs>
     </Member>
@@ -421,9 +428,7 @@ finally
         <remarks>
           <para>Writes the document to an output stream. You can call this method
             multiple times.</para>
-          <para><b>Note:</b> Do not call this method after <see cref="M:Android.Graphics.Pdf.PdfDocument.Close" />.
-            Also do not call this method if a page returned by <c>#startPage(
-            PageInfo)</c> is not finished by calling <see cref="M:Android.Graphics.Pdf.PdfDocument.FinishPage(Android.Graphics.Pdf.PdfDocument.Page)" />.</para>
+          <para>Finish the current page before writing. Do not call this method after closing the document.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/pdf/PdfDocument#writeTo(java.io.OutputStream)" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfDocument.writeTo(java.io.OutputStream)</code>.</a>
@@ -435,8 +440,9 @@ finally
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.IO.IOException">If an error occurs while writing.
-</exception>
+        <exception cref="T:Java.IO.IOException">An error occurs while writing.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="out" /> is <see langword="null" />.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">The document is closed, or the current page is unfinished.</exception>
       </Docs>
     </Member>
     <Member MemberName="WriteToAsync">
