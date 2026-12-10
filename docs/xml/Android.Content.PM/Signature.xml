@@ -79,7 +79,7 @@
         <Parameter Name="signature" Type="System.Byte[]" />
       </Parameters>
       <Docs>
-        <param name="signature">The bytes copied into the signature's internal buffer.</param>
+        <param name="signature">The non-null byte array to copy.</param>
         <summary>Create Signature from an existing raw byte array.</summary>
         <remarks>
           <para>Create Signature from an existing raw byte array.</para>
@@ -118,12 +118,11 @@
       </Parameters>
       <Docs>
         <param name="text">hex-encoded string representing the signature</param>
-        <summary>Create Signature from a text representation previously returned by
-            <c>#toChars</c> or <see cref="M:Android.Content.PM.Signature.ToCharsString" />.</summary>
+        <summary>Creates a certificate representation from its hexadecimal encoding.</summary>
         <remarks>
-          <para>Create Signature from a text representation previously returned by
-            <c>#toChars</c> or <see cref="M:Android.Content.PM.Signature.ToCharsString" />. Signatures are expected to
-            be a hex-encoded ASCII string.</para>
+          <para>Pass the result of <see cref="M:Android.Content.PM.Signature.ToCharsString" /> or a
+            string made from <see cref="M:Android.Content.PM.Signature.ToChars" />. Uppercase and
+            lowercase hexadecimal digits are accepted.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/pm/Signature#Signature(java.lang.String)" title="Reference documentation">Java documentation for <code>android.content.pm.Signature.Signature(java.lang.String)</code>.</a>
@@ -136,8 +135,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">when signature is odd-length
-</exception>
+<exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="text" /> has an odd
+  number of digits or contains a character that is not an ASCII hexadecimal digit.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -214,11 +213,12 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Describe the kinds of special objects contained in this Parcelable's
- marshalled representation.</summary>
-        <returns>a bitmask indicating the set of special object types marshaled by this Parcelable object instance. Value is either 0 or <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor" /></returns>
+        <summary>Reports whether the parcel representation includes special objects.</summary>
+        <returns><c>0</c>. This implementation does not report any special object types.</returns>
         <remarks>
-          <para>Describe the kinds of special objects contained in this Parcelable instance's marshaled representation. For example, if the object will include a file descriptor in the output of <see cref="M:Android.Content.PM.Signature.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />, the return value of this method must include the <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor" /> bit.</para>
+          <para><see cref="M:Android.Content.PM.Signature.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />
+            writes the certificate bytes, not file descriptors. The
+            <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor" /> bit is not set.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/content/pm/Signature#describeContents()" title="Reference documentation">Android reference for <code>android.content.pm.Signature.describeContents</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -459,15 +459,17 @@
         <Parameter Name="outLen" Type="System.Int32[]" />
       </Parameters>
       <Docs>
-        <param name="existingArray">Existing char array or null.</param>
-        <param name="outLen">Output parameter. If it is not null, its first element is set to the length of the signature in bytes.
-            The number of characters written to the array is two times this value.</param>
-        <summary>Encode the Signature as ASCII text in to an existing array.</summary>
-        <returns>Returns either <i>existingArray</i> if it was large enough
-            to hold the ASCII representation, or a newly created char[] array if
-            needed.</returns>
+        <param name="existingArray">An optional character buffer. If it has room for two characters
+          per stored byte, the method also writes the encoding to the start of this buffer.</param>
+        <param name="outLen">An optional array with at least one element. The first element receives
+          the number of stored bytes, which is half the number of encoded characters.</param>
+        <summary>Encodes the certificate bytes as lowercase hexadecimal characters.</summary>
+        <returns>A separate managed array containing the encoded characters. If
+          <paramref name="existingArray" /> is large enough, the returned array has the same length
+          as that buffer, including any unused trailing elements.</returns>
         <remarks>
-          <para>Encode the Signature as ASCII text in to an existing array.</para>
+          <para>Use the length in <paramref name="outLen" /> to determine how many characters of a
+            larger buffer contain the encoding. Do not depend on array reference identity.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/pm/Signature#toChars(char[],%20int[])" title="Reference documentation">Java documentation for <code>android.content.pm.Signature.toChars(char[], int[])</code>.</a>
@@ -555,11 +557,10 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="dest">The Parcel in which the object should be written.</param>
-        <param name="parcelableFlags">Additional flags about how the object should be written.
- May be 0 or <see cref="F:Android.OS.ParcelableWriteFlags.ReturnValue" />.
-</param>
-        <summary>Flatten this object in to a Parcel.</summary>
+        <param name="dest">The non-null parcel to receive the certificate bytes.</param>
+        <param name="parcelableFlags">Parcelable flags, such as <see cref="F:Android.OS.ParcelableWriteFlags.ReturnValue" />.
+          This implementation ignores them.</param>
+        <summary>Writes the certificate bytes to a parcel.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
