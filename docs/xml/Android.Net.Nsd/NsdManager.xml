@@ -215,14 +215,13 @@
         <Parameter Name="listener" Type="Android.Net.Nsd.NsdManager+IDiscoveryListener" />
       </Parameters>
       <Docs>
-        <param name="serviceType">The service type being discovered. Examples include "_http._tcp" for
-            http services or "_ipp._tcp" for printers</param>
-        <param name="protocolType">The service discovery protocol</param>
-        <param name="listener">The listener notifies of a successful discovery and is used
-            to stop discovery on this serviceType through a call on <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)" />.
-            Cannot be null. Cannot be in use for an active service discovery.</param>
-        <summary>Initiate service discovery to browse for instances of a service type.</summary>
+        <param name="serviceType">The service type to discover, such as <c>_http._tcp</c> for HTTP services or <c>_ipp._tcp</c> for printers.</param>
+        <param name="protocolType">The service discovery protocol, <see cref="F:Android.Net.Nsd.NsdProtocol.DnsSd" />.</param>
+        <param name="listener">The non-null listener that receives discovery callbacks. It must not be in use for an active discovery. Pass the same listener to <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)" /> to stop discovery.</param>
+        <summary>Starts browsing for instances of a service type.</summary>
         <remarks>
+          <para>The call returns after it requests discovery. The application receives <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnDiscoveryStarted(System.String)" /> when discovery starts or <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnStartDiscoveryFailed(System.String,Android.Net.Nsd.NsdFailure)" /> if it fails to start.</para>
+          <para>After discovery starts, <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceFound(Android.Net.Nsd.NsdServiceInfo)" /> and <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceLost(Android.Net.Nsd.NsdServiceInfo)" /> report changes. Stop discovery when it is no longer needed or when the app is paused or stopped. If discovery did not start, there is nothing to stop.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/nsd/NsdManager#discoverServices(java.lang.String,%20int,%20android.net.nsd.DiscoveryListener)" title="Reference documentation">Java documentation for <code>android.net.nsd.NsdManager.discoverServices(java.lang.String, int, android.net.nsd.DiscoveryListener)</code>.</a>
@@ -895,13 +894,12 @@
         <Parameter Name="listener" Type="Android.Net.Nsd.NsdManager+IRegistrationListener" />
       </Parameters>
       <Docs>
-        <param name="serviceInfo">The service being registered</param>
-        <param name="protocolType">The service discovery protocol</param>
-        <param name="listener">The listener notifies of a successful registration and is used to
-            unregister this service through a call on <see cref="M:Android.Net.Nsd.NsdManager.UnregisterService(Android.Net.Nsd.NsdManager.IRegistrationListener)" />. Cannot be null.
-            Cannot be in use for an active service registration.</param>
-        <summary>Register a service to be discovered by other services.</summary>
+        <param name="serviceInfo">The information for the service to advertise.</param>
+        <param name="protocolType">The service discovery protocol, <see cref="F:Android.Net.Nsd.NsdProtocol.DnsSd" />.</param>
+        <param name="listener">The non-null listener that receives the registration result. It must not be in use for another active registration. Pass the same listener to <see cref="M:Android.Net.Nsd.NsdManager.UnregisterService(Android.Net.Nsd.NsdManager.IRegistrationListener)" /> to unregister the service.</param>
+        <summary>Registers a service for other applications to discover.</summary>
         <remarks>
+          <para>The call returns after it requests registration. The application receives <see cref="M:Android.Net.Nsd.NsdManager.IRegistrationListener.OnServiceRegistered(Android.Net.Nsd.NsdServiceInfo)" /> on success or <see cref="M:Android.Net.Nsd.NsdManager.IRegistrationListener.OnRegistrationFailed(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdFailure)" /> on failure. Unregister the service when it is no longer needed or when the app stops.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/nsd/NsdManager#registerService(android.net.nsd.NsdServiceInfo,%20int,%20android.net.nsd.RegistrationListener)" title="Reference documentation">Java documentation for <code>android.net.nsd.NsdManager.registerService(android.net.nsd.NsdServiceInfo, int, android.net.nsd.RegistrationListener)</code>.</a>
@@ -1045,7 +1043,7 @@
         <summary>Register a callback to listen for updates to a service.</summary>
         <remarks>
           <para>Register a callback to continuously monitor a service's availability. The callback methods run on the supplied executor, and updates are sent through <see cref="M:Android.Net.Nsd.NsdManager.IServiceInfoCallback.OnServiceUpdated(Android.Net.Nsd.NsdServiceInfo)" />. In contrast, <see cref="M:Android.Net.Nsd.NsdManager.ResolveService(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdManager.IResolveListener)" /> provides service information once.</para>
-          <para>This API listens to updates for one service at a time. Cancel the registration before registering the same callback instance again. If the callback is already in use, this method throws <see cref="T:Java.Lang.IllegalArgumentException" />. Other registration failures are reported through <see cref="M:Android.Net.Nsd.NsdManager.IServiceInfoCallback.OnServiceInfoCallbackRegistrationFailed(Android.Net.Nsd.NsdFailure)" />.</para>
+          <para>Each registration tracks one service. Before reusing a callback instance, unregister it and wait for <see cref="M:Android.Net.Nsd.NsdManager.IServiceInfoCallback.OnServiceInfoCallbackUnregistered" />. The registration can report a failure through <see cref="M:Android.Net.Nsd.NsdManager.IServiceInfoCallback.OnServiceInfoCallbackRegistrationFailed(Android.Net.Nsd.NsdFailure)" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/nsd/NsdManager#registerServiceInfoCallback(android.net.nsd.NsdServiceInfo,%20java.util.concurrent.Executor,%20android.net.nsd.NsdManager.ServiceInfoCallback)" title="Reference documentation">Android reference for <code>android.net.nsd.NsdManager.registerServiceInfoCallback</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1083,11 +1081,12 @@
         <Parameter Name="listener" Type="Android.Net.Nsd.NsdManager+IResolveListener" />
       </Parameters>
       <Docs>
-        <param name="serviceInfo">service to be resolved</param>
-        <param name="listener">to receive callback upon success or failure. Cannot be null.
-            Cannot be in use for an active service resolution.</param>
-        <summary>Resolve a discovered service.</summary>
+        <param name="serviceInfo">The discovered service to resolve.</param>
+        <param name="listener">The non-null listener that receives the resolution result. It must not be in use for an active resolution.</param>
+        <summary>Resolves a discovered service.</summary>
         <remarks>
+          <para>This method was deprecated in API level 34. Use <see cref="M:Android.Net.Nsd.NsdManager.RegisterServiceInfoCallback(Android.Net.Nsd.DiscoveryRequest,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IServiceInfoCallback)" /> to receive current service information. A one-time resolution can become stale immediately and may omit information that becomes available later, such as additional host addresses.</para>
+          <para>Resolve a service just before connecting to obtain its current addresses and port. The listener receives <see cref="M:Android.Net.Nsd.NsdManager.IResolveListener.OnServiceResolved(Android.Net.Nsd.NsdServiceInfo)" /> on success or <see cref="M:Android.Net.Nsd.NsdManager.IResolveListener.OnResolveFailed(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdFailure)" /> on failure.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/nsd/NsdManager#resolveService(android.net.nsd.NsdServiceInfo,%20android.net.nsd.ResolveListener)" title="Reference documentation">Java documentation for <code>android.net.nsd.NsdManager.resolveService(android.net.nsd.NsdServiceInfo, android.net.nsd.ResolveListener)</code>.</a>
