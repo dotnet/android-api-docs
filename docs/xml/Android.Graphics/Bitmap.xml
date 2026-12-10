@@ -2104,13 +2104,10 @@
       <Docs>
         <param name="x">The x coordinate (0...width-1) of the pixel to return</param>
         <param name="y">The y coordinate (0...height-1) of the pixel to return</param>
-        <summary>Returns the <c>Color</c> at the specified location.</summary>
-        <returns>The argb <c>Color</c> at the specified coordinate</returns>
+        <summary>Returns the <see cref="T:Android.Graphics.Color" /> at the specified pixel.</summary>
+        <returns>The non-premultiplied ARGB color in sRGB.</returns>
         <remarks>
-          <para>Returns the <c>Color</c> at the specified location. Throws an exception
-            if x or y are out of bounds (negative or &gt;= to the width or height
-            respectively). The returned color is a non-premultiplied ARGB value in
-            the <c>ColorSpace.Named#SRGB sRGB</c> color space.</para>
+          <para>The returned color is in the <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> color space.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#getPixel(int,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.getPixel(int, int)</code>.</a>
@@ -2123,8 +2120,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if x, y exceed the bitmap's bounds
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="x" /> or
+          <paramref name="y" /> is outside the bitmap bounds.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">If the bitmap uses
+          <see cref="P:Android.Graphics.Bitmap.Config.Hardware" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetPixels">
@@ -2158,22 +2157,20 @@
       <Docs>
         <param name="pixels">The array to receive the bitmap's colors</param>
         <param name="offset">The first index to write into pixels[]</param>
-        <param name="stride">The number of entries in pixels[] to skip between
-                            rows (must be &gt;= bitmap's width). Can be negative.</param>
+        <param name="stride">The number of array entries from the start of one row to the start
+          of the next. It can be negative, but its absolute value must be at least <paramref name="width" />.</param>
         <param name="x">The x coordinate of the first pixel to read from
                             the bitmap</param>
         <param name="y">The y coordinate of the first pixel to read from
                             the bitmap</param>
         <param name="width">The number of pixels to read from each row</param>
         <param name="height">The number of rows to read</param>
-        <summary>Returns in pixels[] a copy of the data in the bitmap.</summary>
+        <summary>Copies colors from a bitmap region into the specified array.</summary>
         <remarks>
-          <para>Returns in pixels[] a copy of the data in the bitmap. Each value is
-            a packed int representing a <c>Color</c>. The stride parameter allows
-            the caller to allow for gaps in the returned pixels array between
-            rows. For normal packed results, just pass width for the stride value.
-            The returned colors are non-premultiplied ARGB values in the
-            <c>ColorSpace.Named#SRGB sRGB</c> color space.</para>
+          <para>Each entry is a packed, non-premultiplied ARGB <see cref="T:Android.Graphics.Color" />
+            value in the <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> color space.
+            Use <paramref name="width" /> as the <paramref name="stride" /> to write rows
+            with no gap between them.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#getPixels(int[],%20int,%20int,%20int,%20int,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.getPixels(int[], int, int, int, int, int, int)</code>.</a>
@@ -2186,11 +2183,14 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if x, y, width, height exceed the
-         bounds of the bitmap, or if abs(stride) </exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the requested region is outside
+          the bitmap bounds or the absolute value of <paramref name="stride" /> is less than
+          <paramref name="width" />.</exception>
         <exception cref="T:Java.Lang.ArrayIndexOutOfBoundsException">if the pixels array is too small
          to receive the specified number of pixels.
 </exception>
+        <exception cref="T:Java.Lang.IllegalStateException">If the bitmap uses
+          <see cref="P:Android.Graphics.Bitmap.Config.Hardware" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetScaledHeight">
@@ -2305,14 +2305,10 @@
       </Parameters>
       <Docs>
         <param name="targetDensity">The density of the target canvas of the bitmap.</param>
-        <summary>Convenience method that returns the height of this bitmap divided
-            by the density scale factor.</summary>
+        <summary>Returns the bitmap height scaled to the target density.</summary>
         <returns>The scaled height of this bitmap, according to the density scale factor.</returns>
         <remarks>
-          <para>Convenience method that returns the height of this bitmap divided
-            by the density scale factor.</para>
-          <para>Returns the bitmap's height multiplied by the ratio of the target density to the bitmap's
-            source density</para>
+          <para>The scale factor is the target density divided by the bitmap density.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#getScaledHeight(int)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.getScaledHeight(int)</code>.</a>
@@ -2439,14 +2435,10 @@
       </Parameters>
       <Docs>
         <param name="targetDensity">The density of the target canvas of the bitmap.</param>
-        <summary>Convenience method that returns the width of this bitmap divided
-            by the density scale factor.</summary>
+        <summary>Returns the bitmap width scaled to the target density.</summary>
         <returns>The scaled width of this bitmap, according to the density scale factor.</returns>
         <remarks>
-          <para>Convenience method that returns the width of this bitmap divided
-            by the density scale factor.</para>
-          <para>Returns the bitmap's width multiplied by the ratio of the target density to the bitmap's
-            source density</para>
+          <para>The scale factor is the target density divided by the bitmap density.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#getScaledWidth(int)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.getScaledWidth(int)</code>.</a>
@@ -3286,10 +3278,9 @@
         <summary>Write the specified <c>Color</c> into the bitmap (assuming it is
             mutable) at the x,y coordinate.</summary>
         <remarks>
-          <para>Write the specified <c>Color</c> into the bitmap (assuming it is
-            mutable) at the x,y coordinate. The color must be a
-            non-premultiplied ARGB value in the <c>ColorSpace.Named#SRGB sRGB</c>
-            color space.</para>
+          <para>The <paramref name="color" /> must be a non-premultiplied ARGB
+            <see cref="T:Android.Graphics.Color" /> in the
+            <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> color space.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#setPixel(int,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.setPixel(int, int, int)</code>.</a>
@@ -3350,9 +3341,9 @@
         <param name="height">The number of rows to write to the bitmap</param>
         <summary>Replace pixels in the bitmap with the colors in the array.</summary>
         <remarks>
-          <para>Replace pixels in the bitmap with the colors in the array. Each element
-            in the array is a packed int representing a non-premultiplied ARGB
-            <c>Color</c> in the <c>ColorSpace.Named#SRGB sRGB</c> color space.</para>
+          <para>Each array element is a packed, non-premultiplied ARGB
+            <see cref="T:Android.Graphics.Color" /> value in the
+            <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> color space.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#setPixels(int[],%20int,%20int,%20int,%20int,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.setPixels(int[], int, int, int, int, int, int)</code>.</a>
