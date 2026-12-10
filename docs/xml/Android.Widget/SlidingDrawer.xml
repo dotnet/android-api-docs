@@ -30,42 +30,33 @@
     </Attribute>
   </Attributes>
   <Docs since="3">
-    <summary>SlidingDrawer hides content out of the screen and allows the user to drag a handle
-            to bring the content on screen.</summary>
+    <summary>Hides content off screen and lets the user drag a handle to reveal it.</summary>
     <remarks>
-      <para>SlidingDrawer hides content out of the screen and allows the user to drag a handle
-            to bring the content on screen. SlidingDrawer can be used vertically or horizontally.</para>
-      <para>A special widget composed of two children views: the handle, that the users drags,
-            and the content, attached to the handle and dragged with it.</para>
-      <para>SlidingDrawer should be used as an overlay inside layouts. This means SlidingDrawer
-            should only be used inside of a FrameLayout or a RelativeLayout for instance. The
-            size of the SlidingDrawer defines how much space the content will occupy once slid
-            out so SlidingDrawer should usually use match_parent for both its dimensions.</para>
-      <para>Inside an XML layout, SlidingDrawer must define the id of the handle and of the
-            content:</para>
-      <code lang="text/java">&lt;SlidingDrawer
-                android:id="@+id/drawer"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-            
-                android:handle="@+id/handle"
-                android:content="@+id/content"&gt;
-            
-                &lt;ImageView
-                    android:id="@id/handle"
-                    android:layout_width="88dip"
-                    android:layout_height="44dip" /&gt;
-            
-                &lt;GridView
-                    android:id="@id/content"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent" /&gt;
-            
-            &lt;/SlidingDrawer&gt;
-            </code>
-      <para>This member is deprecated. This class is not supported anymore. It is recommended you
-            base your own implementation on the source code for the Android Open
-            Source Project if you must use it in your application.</para>
+      <para>A drawer moves vertically or horizontally. It has two child views: the handle
+            the user drags, and the content that moves with the handle.</para>
+      <para>Use the drawer as an overlay, for example in a <see cref="T:Android.Widget.FrameLayout" />
+            or <see cref="T:Android.Widget.RelativeLayout" />. The drawer's size determines how much
+            space the content occupies when open, so normally use <c>match_parent</c> for both dimensions.</para>
+      <para>In the XML layout, specify the IDs of both the handle and the content:</para>
+      <code lang="xml">&lt;SlidingDrawer xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/drawer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:handle="@+id/handle"
+    android:content="@+id/content"&gt;
+
+    &lt;ImageView
+        android:id="@id/handle"
+        android:layout_width="88dp"
+        android:layout_height="44dp" /&gt;
+
+    &lt;GridView
+        android:id="@id/content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" /&gt;
+&lt;/SlidingDrawer&gt;</code>
+      <para>Android deprecated this class in API level 17 and no longer supports it.
+            If your app needs this behavior, base your implementation on the Android Open Source Project code.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/SlidingDrawer" title="Reference documentation">Java documentation for <code>android.widget.SlidingDrawer</code>.</a>
@@ -565,8 +556,7 @@
       <Parameters />
       <Docs>
         <summary>Returns the handle of the drawer.</summary>
-        <returns>The View reprenseting the handle of the drawer, identified by
-                    the "handle" id in XML.</returns>
+        <returns>The handle view identified by the <c>android:handle</c> attribute in the layout.</returns>
         <remarks>
           <para>Returns the handle of the drawer.</para>
           <para>
@@ -722,9 +712,8 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Locks the SlidingDrawer so that touch events are ignores.</summary>
+        <summary>Locks the drawer so it ignores touch events.</summary>
         <remarks>
-          <para>Locks the SlidingDrawer so that touch events are ignores.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SlidingDrawer#lock()" title="Reference documentation">Java documentation for <code>android.widget.SlidingDrawer.lock()</code>.</a>
@@ -771,7 +760,7 @@
         <Parameter Name="b" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="changed">This is a new size or position for this view</param>
+        <param name="changed"><see langword="true" /> if this view's size or position changed.</param>
         <param name="l">Left position, relative to parent</param>
         <param name="t">Top position, relative to parent</param>
         <param name="r">Right position, relative to parent</param>
@@ -780,6 +769,14 @@
         <summary>Called from layout when this view should
  assign a size and position to each of its children.</summary>
         <remarks>
+          <para>Derived classes with children should override this method and call
+            <see cref="M:Android.Views.View.Layout(System.Int32,System.Int32,System.Int32,System.Int32)" />
+            on each child.</para>
+          <para>
+            <format type="text/html">
+              <a href="https://developer.android.com/reference/android/widget/SlidingDrawer#onLayout(boolean,%20int,%20int,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.SlidingDrawer.onLayout(boolean, int, int, int, int)</code>.</a>
+            </format>
+          </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 3" />
@@ -966,7 +963,7 @@
       </Parameters>
       <Docs>
         <param name="onDrawerCloseListener">The listener to be notified when the drawer is closed.</param>
-        <summary>Sets the listener that receives a notification when the drawer becomes close.</summary>
+        <summary>Sets the listener that is notified when the drawer closes.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -1014,7 +1011,7 @@
       </Parameters>
       <Docs>
         <param name="onDrawerOpenListener">The listener to be notified when the drawer is opened.</param>
-        <summary>Sets the listener that receives a notification when the drawer becomes open.</summary>
+        <summary>Sets the listener that is notified when the drawer opens.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -1066,6 +1063,7 @@
         <summary>Sets the listener that receives a notification when the drawer starts or ends
             a scroll.</summary>
         <remarks>
+          <para>A fling counts as a scroll. It also triggers a drawer opened or drawer closed event.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SlidingDrawer#setOnDrawerScrollListener(android.widget.OnDrawerScrollListener)" title="Reference documentation">Java documentation for <code>android.widget.SlidingDrawer.setOnDrawerScrollListener(android.widget.OnDrawerScrollListener)</code>.</a>
@@ -1165,9 +1163,8 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Toggles the drawer open and close.</summary>
+        <summary>Immediately opens the drawer if it is closed, or closes it if it is open.</summary>
         <remarks>
-          <para>Toggles the drawer open and close. Takes effect immediately.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SlidingDrawer#toggle()" title="Reference documentation">Java documentation for <code>android.widget.SlidingDrawer.toggle()</code>.</a>
