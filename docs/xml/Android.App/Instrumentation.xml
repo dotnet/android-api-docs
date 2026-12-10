@@ -198,10 +198,10 @@
         <param name="filter">IntentFilter: The set of intents this monitor is responsible for.</param>
         <param name="result">Instrumentation.ActivityResult: A canned result to return if the monitor is hit; can be null.</param>
         <param name="block">boolean: Controls whether the monitor should block the activity start (returning its canned result) or let the call proceed.</param>
-        <summary>A convenience wrapper for <see cref="M:Android.App.Instrumentation.AddMonitor(Android.App.Instrumentation.ActivityMonitor)" /> that creates an intent filter matching ActivityMonitor for you and returns it.</summary>
+        <summary>A convenience wrapper for <see cref="M:Android.App.Instrumentation.AddMonitor(Android.App.Instrumentation.ActivityMonitor)" /> that creates, adds, and returns an ActivityMonitor configured with the supplied intent filter, result, and blocking behavior.</summary>
         <returns>The newly created and added activity monitor.</returns>
         <remarks>
-          <para>A convenience wrapper for <see cref="M:Android.App.Instrumentation.AddMonitor(Android.App.Instrumentation.ActivityMonitor)" /> that creates an intent filter matching ActivityMonitor for you and returns it.</para>
+          <para>A convenience wrapper for <see cref="M:Android.App.Instrumentation.AddMonitor(Android.App.Instrumentation.ActivityMonitor)" /> that creates, adds, and returns an ActivityMonitor configured with the supplied intent filter, result, and blocking behavior.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Instrumentation#addMonitor(android.content.IntentFilter,%20android.app.Instrumentation.ActivityResult,%20boolean)" title="Reference documentation">Android reference for <code>android.app.Instrumentation.addMonitor</code>.</a>
@@ -240,10 +240,10 @@
         <param name="cls">String: The activity class this monitor is responsible for.</param>
         <param name="result">Instrumentation.ActivityResult: A canned result to return if the monitor is hit; can be null.</param>
         <param name="block">boolean: Controls whether the monitor should block the activity start (returning its canned result) or let the call proceed.</param>
-        <summary>A convenience wrapper for <see cref="M:Android.App.Instrumentation.AddMonitor(Android.App.Instrumentation.ActivityMonitor)" /> that creates a class matching ActivityMonitor for you and returns it.</summary>
+        <summary>A convenience wrapper for <see cref="M:Android.App.Instrumentation.AddMonitor(Android.App.Instrumentation.ActivityMonitor)" /> that creates, adds, and returns an ActivityMonitor configured to match the supplied activity class, result, and blocking behavior.</summary>
         <returns>The newly created and added activity monitor.</returns>
         <remarks>
-          <para>A convenience wrapper for <see cref="M:Android.App.Instrumentation.AddMonitor(Android.App.Instrumentation.ActivityMonitor)" /> that creates a class matching ActivityMonitor for you and returns it.</para>
+          <para>A convenience wrapper for <see cref="M:Android.App.Instrumentation.AddMonitor(Android.App.Instrumentation.ActivityMonitor)" /> that creates, adds, and returns an ActivityMonitor configured to match the supplied activity class, result, and blocking behavior.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Instrumentation#addMonitor(java.lang.String,%20android.app.Instrumentation.ActivityResult,%20boolean)" title="Reference documentation">Android reference for <code>android.app.Instrumentation.addMonitor</code>.</a>
@@ -1334,7 +1334,7 @@
                            instrumentation.</param>
         <summary>Terminate instrumentation of the application.</summary>
         <remarks>
-          <para>Terminate instrumentation of the application. This will cause the application process to exit, removing this instrumentation from the next time the application is started. If multiple processes are currently running for this instrumentation, all of those processes will be killed.</para>
+          <para>Finishing instrumentation removes it from the app's active process state. The system normally force-stops the target package, including its running processes; if instrumentation was started with no-restart enabled, the system skips that force-stop.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Instrumentation#finish(int,%20android.os.Bundle)" title="Reference documentation">Android reference for <code>android.app.Instrumentation.finish</code>.</a>
@@ -1388,7 +1388,7 @@
           <para>Gets the UiAutomation instance with flags set. Note: The APIs exposed via the returned UiAutomation work across application boundaries while the APIs exposed by the instrumentation do not. For example, <see cref="M:Android.App.Instrumentation.SendPointerSync(Android.Views.MotionEvent)" /> will not allow you to inject the event in an app different from the instrumentation target, while <see cref="M:Android.App.UiAutomation.InjectInputEvent(Android.Views.InputEvent,System.Boolean)" /> will work regardless of the current application.</para>
           <para>A typical test case should be using either the UiAutomation or Instrumentation APIs. Using both APIs at the same time is not a mistake by itself but a client has to be aware of the APIs limitations.</para>
           <para>If a UiAutomation exists with different flags, the flags on that instance will be changed, and then it will be returned.</para>
-          <para>Compatibility mode: This method is infallible for apps targeted for Build.VERSION_CODES.R and earlier versions; for apps targeted for later versions, it will return null if UiAutomation fails to connect. The caller can check the return value and retry on error.</para>
+          <para>Compatibility mode: For apps targeting Build.VERSION_CODES.R or earlier, a connection timeout is reported as a runtime exception rather than null. For later target versions, a timeout is logged and this method returns null. It also returns null when no UiAutomation connection is available.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Instrumentation#getUiAutomation(int)" title="Reference documentation">Android reference for <code>android.app.Instrumentation.getUiAutomation</code>.</a>
@@ -1660,9 +1660,9 @@
         <param name="title">The title, typically retrieved from the ActivityInfo record</param>
         <param name="parent">The parent Activity (if any)</param>
         <param name="id">The embedded Id (if any)</param>
-        <param name="lastNonConfigurationInstance">Arbitrary object that will be
-            available via <c>Activity#getLastNonConfigurationInstance()
-            Activity.getLastNonConfigurationInstance()</c>.</param>
+        <param name="lastNonConfigurationInstance">The previous Activity's internal
+            non-configuration state wrapper. Its retained activity object is returned by
+            <c>Activity.getLastNonConfigurationInstance()</c>.</param>
         <summary>Perform instantiation of an <c>Activity</c> object.</summary>
         <returns>Returns the instantiated activity</returns>
         <remarks>
@@ -1713,9 +1713,9 @@
         <param name="title">The title, typically retrieved from the ActivityInfo record</param>
         <param name="parent">The parent Activity (if any)</param>
         <param name="id">The embedded Id (if any)</param>
-        <param name="lastNonConfigurationInstance">Arbitrary object that will be
-            available via <c>Activity#getLastNonConfigurationInstance()
-            Activity.getLastNonConfigurationInstance()</c>.</param>
+        <param name="lastNonConfigurationInstance">The previous Activity's internal
+            non-configuration state wrapper. Its retained activity object is returned by
+            <c>Activity.getLastNonConfigurationInstance()</c>.</param>
         <summary>Perform instantiation of an <c>Activity</c> object.</summary>
         <returns>Returns the instantiated activity</returns>
         <remarks>
@@ -1838,10 +1838,10 @@
       <Docs>
         <param name="arguments">Any additional arguments that were supplied when the 
                              instrumentation was started.</param>
-        <summary>Called when the instrumentation is starting, before any application code
-            has been loaded.</summary>
+        <summary>Called during instrumentation startup after provider setup and before
+            the Application's OnCreate callback.</summary>
         <remarks>
-          <para>Called when the instrumentation is starting, before any application code has been loaded. Usually this will be implemented to simply call <see cref="M:Android.App.Instrumentation.Start" /> to begin the instrumentation thread, which will then continue execution in <see cref="M:Android.App.Instrumentation.OnStart" />. If you do not need your own thread -- that is you are writing your instrumentation to be completely asynchronous (returning to the event loop so that the application can run), you can simply begin your instrumentation here, for example call Context.startActivity to begin the appropriate first activity of the application.</para>
+          <para>Called during instrumentation startup after provider setup and before the application's OnCreate callback. Usually this will be implemented to simply call <see cref="M:Android.App.Instrumentation.Start" /> to begin the instrumentation thread, which will then continue execution in <see cref="M:Android.App.Instrumentation.OnStart" />. If you do not need your own thread -- that is you are writing your instrumentation to be completely asynchronous (returning to the event loop so that the application can run), you can simply begin your instrumentation here, for example call Context.startActivity to begin the appropriate first activity of the application.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Instrumentation#onCreate(android.os.Bundle)" title="Reference documentation">Android reference for <code>android.app.Instrumentation.onCreate</code>.</a>
@@ -1873,10 +1873,9 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Called when the instrumented application is stopping, after all of the
-            normal application cleanup has occurred.</summary>
+        <summary>Called when instrumentation finishes without restarting the process.</summary>
         <remarks>
-          <para>Called when the instrumented application is stopping, after all of the normal application cleanup has occurred.</para>
+          <para>Called when instrumentation finishes without restarting the process.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Instrumentation#onDestroy()" title="Reference documentation">Android reference for <code>android.app.Instrumentation.onDestroy</code>.</a>
@@ -1914,13 +1913,13 @@
         <param name="obj">The client object that generated the exception.  May be an
                        Application, Activity, BroadcastReceiver, Service, or null.</param>
         <param name="e">The exception that was thrown.</param>
-        <summary>This is called whenever the system captures an unhandled exception that
-            was thrown by the application.</summary>
+        <summary>Called when the framework catches an exception raised while creating or
+            running an application component.</summary>
         <returns>To allow normal system exception process to occur, return false.
                     If true is returned, the system will proceed as if the exception
                     didn't happen.</returns>
         <remarks>
-          <para>This is called whenever the system captures an unhandled exception that was thrown by the application. The default implementation simply returns false, allowing normal system handling of the exception to take place.</para>
+          <para>The framework calls this when an exception escapes application component work it is managing. The default implementation returns false, allowing normal system handling of the exception to take place.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/Instrumentation#onException(java.lang.Object,%20java.lang.Throwable)" title="Reference documentation">Android reference for <code>android.app.Instrumentation.onException</code>.</a>

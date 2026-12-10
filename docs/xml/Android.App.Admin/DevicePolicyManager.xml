@@ -1400,7 +1400,7 @@
       </Parameters>
       <Docs>
         <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Null if the
-                         caller is not a device admin.</param>
+                          caller is not a device admin.</param>
         <param name="packageName">The package from which widget providers are allowlisted.</param>
         <summary>Called by the profile owner of a managed profile or a holder of the permission
             <see cref="F:Android.Manifest.Permission.ManageDevicePolicyProfileInteraction" /> to enable
@@ -4370,7 +4370,6 @@
                        <c>null</c> if the caller is an enable system app delegate.</param>
         <param name="packageName">The package to be re-enabled in the calling profile.</param>
         <summary>Re-enable a system app that was disabled by default when the user was initialized.</summary>
-        <returns>int The number of activities that matched the intent and were installed.</returns>
         <remarks>
           <para>Re-enable a system app that was disabled by default when the user was initialized. This
             function can be called by a device owner, profile owner, or by a delegate given the
@@ -9612,7 +9611,7 @@
         <summary>Gets the name of the organization under management.</summary>
         <returns>The organization name or <c>null</c> if none is set.</returns>
         <remarks>
-          <para>On Android 7 through 13 (API 24 through 33), the caller must be the profile owner of a managed profile. Some later platform configurations also allow the device owner or a holder of the <c>android.permission.MANAGE_DEVICE_POLICY_ORGANIZATION_IDENTITY</c> permission to call this method.</para>
+          <para>Called by the device owner (since API 26) or profile owner (since API 24) or holders of the <c>android.permission.MANAGE_DEVICE_POLICY_ORGANIZATION_IDENTITY</c> permission to retrieve the name of the organization under management.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/admin/DevicePolicyManager#getOrganizationName(android.content.ComponentName)" title="Reference documentation">Java documentation for <code>android.app.admin.DevicePolicyManager.getOrganizationName(android.content.ComponentName)</code>.</a>
@@ -9665,7 +9664,7 @@
         <summary>Gets the name of the organization under management.</summary>
         <returns>The organization name or <c>null</c> if none is set.</returns>
         <remarks>
-          <para>On Android 7 through 13 (API 24 through 33), the caller must be the profile owner of a managed profile. Some later platform configurations also allow the device owner or a holder of the <c>android.permission.MANAGE_DEVICE_POLICY_ORGANIZATION_IDENTITY</c> permission to call this method.</para>
+          <para>Called by the device owner (since API 26) or profile owner (since API 24) or holders of the <c>android.permission.MANAGE_DEVICE_POLICY_ORGANIZATION_IDENTITY</c> permission to retrieve the name of the organization under management.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/admin/DevicePolicyManager#getOrganizationName(android.content.ComponentName)" title="Reference documentation">Java documentation for <code>android.app.admin.DevicePolicyManager.getOrganizationName(android.content.ComponentName)</code>.</a>
@@ -10377,7 +10376,7 @@
         <summary>Retrieve the current number of non-letter characters required in the password
             for a particular admin or all admins that set restrictions on this user
             and its participating profiles.</summary>
-        <returns>The minimum number of letters required in the password.</returns>
+        <returns>The minimum number of non-letter characters required in the password.</returns>
         <remarks>
           <para>Retrieve the current number of non-letter characters required in the password
             for a particular admin or all admins that set restrictions on this user
@@ -11004,8 +11003,8 @@
         <Parameter Name="admin" Type="Android.Content.ComponentName" />
       </Parameters>
       <Docs>
-        <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Null if the
-                         caller is not a device admin</param>
+        <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Must not be null
+          when the device supports a secure lock screen.</param>
         <summary>Returns the list of permitted input methods set by this device or profile owner.</summary>
         <returns>List of input method package names.</returns>
         <remarks>
@@ -12870,7 +12869,6 @@
                &lt;li&gt;Device owner&lt;/li&gt;
                &lt;li&gt;Profile owner&lt;/li&gt;
                &lt;li&gt;Delegated certificate installer&lt;/li&gt;
-               &lt;li&gt;Credential management app&lt;/li&gt;
                &lt;li&gt;An app that holds the
                <see cref="F:Android.Manifest.Permission.ManageDevicePolicyCertificates" /> permission&lt;/li&gt;
             &lt;/ul&gt;
@@ -12892,20 +12890,17 @@
               <description>Delegated certificate installer</description>
             </item>
             <item>
-              <description>Credential management app</description>
-            </item>
-            <item>
               <description>An app that holds the
                <see cref="F:Android.Manifest.Permission.ManageDevicePolicyCertificates" /> permission</description>
             </item>
           </list>
           <para>All apps within the profile will be able to access the certificate and use the private key,
             given direct user approval.</para>
-          <para>From Android <see cref="F:Android.OS.BuildVersionCodes.S" />, the credential management app
-            can call this API. However, this API sets the key pair as user selectable by default,
-            which is not permitted when called by the credential management app. Instead,
-            <see cref="M:Android.App.Admin.DevicePolicyManager.InstallKeyPair(Android.Content.ComponentName,Java.Security.IPrivateKey,Java.Security.Cert.Certificate[],System.String,Android.App.Admin.InstallKeyFlags)" /> should be
-            called with <see cref="F:Android.App.Admin.InstallKeyFlags.SetUserSelectable" /> not set as a flag.</para>
+          <para>From Android <see cref="F:Android.OS.BuildVersionCodes.S" />, credential management apps can
+            install key pairs, but cannot use this overload because it sets the key pair as user
+            selectable by default, which is not permitted for them. Instead, use
+            <see cref="M:Android.App.Admin.DevicePolicyManager.InstallKeyPair(Android.Content.ComponentName,Java.Security.IPrivateKey,Java.Security.Cert.Certificate[],System.String,Android.App.Admin.InstallKeyFlags)" /> with
+            <see cref="F:Android.App.Admin.InstallKeyFlags.SetUserSelectable" /> not set.</para>
           <para>Access to the installed credentials will not be granted to the caller of this API without
             direct user approval. This is for security - should a certificate installer become
             compromised, certificates it had already installed will be protected.</para>
@@ -13120,7 +13115,6 @@
                &lt;li&gt;Device owner&lt;/li&gt;
                &lt;li&gt;Profile owner&lt;/li&gt;
                &lt;li&gt;Delegated certificate installer&lt;/li&gt;
-               &lt;li&gt;Credential management app&lt;/li&gt;
                &lt;li&gt;An app that holds the
                <see cref="F:Android.Manifest.Permission.ManageDevicePolicyCertificates" /> permission&lt;/li&gt;
             &lt;/ul&gt;
@@ -13142,20 +13136,17 @@
               <description>Delegated certificate installer</description>
             </item>
             <item>
-              <description>Credential management app</description>
-            </item>
-            <item>
               <description>An app that holds the
                <see cref="F:Android.Manifest.Permission.ManageDevicePolicyCertificates" /> permission</description>
             </item>
           </list>
           <para>All apps within the profile will be able to access the certificate chain and use the private
             key, given direct user approval.</para>
-          <para>From Android <see cref="F:Android.OS.BuildVersionCodes.S" />, the credential management app
-            can call this API. However, this API sets the key pair as user selectable by default,
-            which is not permitted when called by the credential management app. Instead,
-            <see cref="M:Android.App.Admin.DevicePolicyManager.InstallKeyPair(Android.Content.ComponentName,Java.Security.IPrivateKey,Java.Security.Cert.Certificate[],System.String,Android.App.Admin.InstallKeyFlags)" /> should be
-            called with <see cref="F:Android.App.Admin.InstallKeyFlags.SetUserSelectable" /> not set as a flag.
+          <para>From Android <see cref="F:Android.OS.BuildVersionCodes.S" />, credential management apps can
+            install key pairs, but cannot use this overload because it sets the key pair as user
+            selectable by default, which is not permitted for them. Instead, use
+            <see cref="M:Android.App.Admin.DevicePolicyManager.InstallKeyPair(Android.Content.ComponentName,Java.Security.IPrivateKey,Java.Security.Cert.Certificate[],System.String,Android.App.Admin.InstallKeyFlags)" /> with
+            <see cref="F:Android.App.Admin.InstallKeyFlags.SetUserSelectable" /> not set.
             Note, there can only be a credential management app on an unmanaged device.</para>
           <para>The caller of this API may grant itself access to the certificate and private key
             immediately, without user approval. It is a best practice not to request this unless strictly
@@ -13317,8 +13308,8 @@
         <param name="updateFilePath">An Uri of the file that contains the update. The file should be
             readable by the calling app.</param>
         <param name="executor">The executor through which the callback should be invoked.</param>
-        <param name="callback">A callback object that will inform the caller when installing an update
-            fails.</param>
+        <param name="callback">A callback object that will inform the caller when installing the update
+            fails before the device reboots.</param>
         <summary>Called by device owner or profile owner of an organization-owned managed profile to install
             a system update from the given file.</summary>
         <remarks>
@@ -14106,7 +14097,8 @@
             delegated the <see cref="F:Android.App.Admin.DevicePolicyManager.DelegationCertSelection" /> privilege), to query whether a KeyChain key
             pair can be used for authentication to Wifi networks.</summary>
         <returns>
-          <c>true</c> if the key pair can be used, <c>false</c> otherwise.</returns>
+          <c>true</c> if the key pair can be used, or <c>false</c> if it cannot be used.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">Thrown if <paramref name="alias" /> does not correspond to an existing key.</exception>
         <remarks>
           <para>Called by a device or profile owner, or delegated certificate chooser (an app that has been
             delegated the <see cref="F:Android.App.Admin.DevicePolicyManager.DelegationCertSelection" /> privilege), to query whether a KeyChain key
@@ -14170,7 +14162,8 @@
             whether a KeyChain key pair of the specified scope can be used for authentication to Wifi
             networks.</summary>
         <returns>
-          <c>true</c> if the key pair can be used, <c>false</c> otherwise.</returns>
+          <c>true</c> if the key pair can be used, or <c>false</c> if it cannot be used.</returns>
+        <exception cref="T:Java.Lang.IllegalStateException">Thrown if the <paramref name="scope" /> is <see cref="F:Android.Security.KeyChainManagerKeyPairScope.Device" /> and the user is not affiliated with the device.</exception>
         <remarks>
           <para>Called by a device or profile owner, delegated certificate chooser (an app that has been delegated the <see cref="F:Android.App.Admin.DevicePolicyManager.DelegationCertSelection" /> privilege), or permission caller, to query whether a KeyChain key pair of the specified scope can be used for authentication to Wi-Fi networks.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/app/admin/DevicePolicyManager#isKeyPairGrantedToWifiAuth(java.lang.String,%20int)" title="Reference documentation">Android reference for <code>android.app.admin.DevicePolicyManager.isKeyPairGrantedToWifiAuth</code>.</a></format></para>
@@ -14206,11 +14199,11 @@
       </Parameters>
       <Docs>
         <param name="pkg">The package to check</param>
-        <summary>This function lets the caller know whether the given component is allowed to start the
+        <summary>This function lets the caller know whether the given package is allowed to start the
             lock task mode.</summary>
         <returns><see langword="true" /> if <paramref name="pkg" /> can start lock task mode; otherwise, <see langword="false" />.</returns>
         <remarks>
-          <para>This function lets the caller know whether the given component is allowed to start the
+          <para>This function lets the caller know whether the given package is allowed to start the
             lock task mode.</para>
           <para>
             <format type="text/html">
@@ -14294,7 +14287,7 @@
         <Parameter Name="admin" Type="Android.Content.ComponentName" />
       </Parameters>
       <Docs>
-        <param name="admin">Which profile owner this request is associated with.</param>
+        <param name="admin">Which device or profile owner this request is associated with.</param>
         <summary>Return if this user is a managed profile of another user.</summary>
         <returns>if this user is a managed profile of another user.</returns>
         <remarks>
@@ -14435,9 +14428,10 @@
         <Parameter Name="admin" Type="Android.Content.ComponentName" />
       </Parameters>
       <Docs>
-        <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Can only
-            be <c>null</c> if the caller is a delegated app with <see cref="F:Android.App.Admin.DevicePolicyManager.DelegationNetworkLogging" />
-            or has MANAGE_USERS permission.</param>
+        <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Can be
+            <c>null</c> if the caller is a delegated app with <see cref="F:Android.App.Admin.DevicePolicyManager.DelegationNetworkLogging" />
+            or has MANAGE_USERS permission. When policy-streamlining network logging is enabled, it can also be
+            <c>null</c> if the caller has the <c>android.permission.MANAGE_DEVICE_POLICY_NETWORK_LOGGING</c> permission.</param>
         <summary>Return whether network logging is enabled by a device owner or profile owner of
             a managed profile.</summary>
         <returns>
@@ -14639,7 +14633,8 @@
         <summary>Determine if a package is suspended.</summary>
         <returns>
           <c>true</c> if the package is suspended or <c>false</c> if the package is not
-                    suspended, could not be found or an error occurred.</returns>
+                    suspended or an error occurred.</returns>
+        <exception cref="T:Android.Content.PM.PackageManager.NameNotFoundException">Thrown if the package could not be found.</exception>
         <remarks>
           <para>Determine if a package is suspended. This function can be called by a device owner, profile
             owner, or by a delegate given the <see cref="F:Android.App.Admin.DevicePolicyManager.DelegationPackageAccess" /> scope via
@@ -14734,12 +14729,11 @@
       </Parameters>
       <Docs>
         <param name="action">A provisioning action, such as <see cref="F:Android.App.Admin.DevicePolicyManager.ActionProvisionManagedDevice" /> or <see cref="F:Android.App.Admin.DevicePolicyManager.ActionProvisionManagedProfile" />. On platforms that support it, the system API action <c>android.app.admin.action.PROVISION_MULTIUSER_MANAGED_USER</c> is another option.</param>
-        <summary>Returns whether it is possible for the caller to initiate provisioning of a managed profile
-            or device, setting itself as the device or profile owner.</summary>
-        <returns>whether provisioning a managed profile or device is possible.</returns>
+        <summary>Returns whether the caller can initiate provisioning for the specified action.</summary>
+        <returns>whether provisioning for the specified action is possible.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">Thrown if <paramref name="action" /> is not a valid provisioning action.</exception>
         <remarks>
-          <para>Returns whether it is possible for the caller to initiate provisioning of a managed profile
-            or device, setting itself as the device or profile owner.</para>
+          <para>Returns whether the caller can initiate provisioning for the specified action.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/admin/DevicePolicyManager#isProvisioningAllowed(java.lang.String)" title="Reference documentation">Java documentation for <code>android.app.admin.DevicePolicyManager.isProvisioningAllowed(java.lang.String)</code>.</a>
@@ -14907,8 +14901,12 @@
           <c>true</c> if security logging is enabled, <c>false</c> otherwise.</returns>
         <remarks>
           <para>Return whether security logging is enabled or not by the admin.</para>
-          <para>Can only be called by the device owner or a profile owner of an organization-owned
-            managed profile, otherwise a <c>SecurityException</c> will be thrown.</para>
+          <para>Before policy-streamlining security logging is enabled, the caller must hold the
+            <c>android.permission.MANAGE_DEVICE_POLICY_SECURITY_LOGGING</c> permission. When it is enabled, the caller
+            must hold <c>android.permission.MANAGE_DEVICE_POLICY_SECURITY_LOGGING</c>,
+            <c>android.permission.MANAGE_DEVICE_POLICY_USER_SECURITY_LOGGING</c>, or
+            <c>android.permission.MANAGE_DEVICE_POLICY_DEVICE_SECURITY_LOGGING</c>; otherwise, a
+            <c>SecurityException</c> is thrown.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/admin/DevicePolicyManager#isSecurityLoggingEnabled(android.content.ComponentName)" title="Reference documentation">Java documentation for <code>android.app.admin.DevicePolicyManager.isSecurityLoggingEnabled(android.content.ComponentName)</code>.</a>
@@ -20542,7 +20540,7 @@
             in the calling user, as well as the parent user of an organization-owned managed profile via
             the <c>DevicePolicyManager</c> instance returned by
             <see cref="M:Android.App.Admin.DevicePolicyManager.GetParentProfileInstance(Android.Content.ComponentName)" />. App restrictions set by the device policy
-            management role holder are not returned by
+            management role holder are returned by
             <see cref="M:Android.OS.UserManager.GetApplicationRestrictions(System.String)" />. The target application should use
             <see cref="P:Android.Content.RestrictionsManager.ApplicationRestrictionsPerAdmin" /> to retrieve
             them, alongside any app restrictions the profile or device owner might have set.</para>
@@ -24202,8 +24200,8 @@
       </Parameters>
       <Docs>
         <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with.</param>
-        <param name="length">The new desired minimum number of letters required in the password. A value of
-                       0 means there is no restriction.</param>
+        <param name="length">The new desired minimum number of non-letter characters (numerical digits or symbols)
+                       required in the password. A value of 0 means there is no restriction.</param>
         <summary>Called by an application that is administering the device to set the minimum number of
             non-letter characters (numerical digits or symbols) required in the password.</summary>
         <remarks>
@@ -24521,7 +24519,7 @@
             profile. Apps targeting <see cref="F:Android.OS.BuildVersionCodes.S" /> and above, with the
             exception of a profile owner on an organization-owned device (as can be identified by
             <see cref="P:Android.App.Admin.DevicePolicyManager.IsOrganizationOwnedDeviceWithManagedProfile" />), will get a
-            <c>IllegalArgumentException</c> when calling this method on the parent
+            <c>SecurityException</c> when calling this method on the parent
             <c>DevicePolicyManager</c> instance.</para>
           <para><b>Note:</b> Specifying password requirements using this method clears the
             password complexity requirements set using <see cref="P:Android.App.Admin.DevicePolicyManager.RequiredPasswordComplexity" />.
@@ -24611,7 +24609,7 @@
                        <see cref="F:Android.App.Admin.PermissionGrantState.Denied" />, <see cref="F:Android.App.Admin.PermissionGrantState.Default" />,
                        <see cref="F:Android.App.Admin.PermissionGrantState.Granted" />,</param>
         <summary>Sets the grant state of a runtime permission for a specific application.</summary>
-        <returns>whether the permission was successfully granted or revoked.</returns>
+        <returns>True if the system handled the request; false otherwise. A true result does not guarantee that the permission state changed: a restricted sensor-permission grant can be silently ignored and still return true for an admin targeting below <see cref="F:Android.OS.BuildVersionCodes.VanillaIceCream" />.</returns>
         <remarks>
           <para>Sets the grant state of a runtime permission for a specific application. The state can be
             <c>#PERMISSION_GRANT_STATE_DEFAULT default</c> in which a user can manage it through the UI,
@@ -24818,16 +24816,16 @@
       <Docs>
         <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with.</param>
         <param name="packageNames">List of accessibility service package names.</param>
-        <summary>Called by a profile or device owner to set the permitted
+        <summary>Called by a profile owner or default device owner to set the permitted
             <c>android.accessibilityservice.AccessibilityService</c>.</summary>
         <returns>
           <c>true</c> if the operation succeeded, or <c>false</c> if the list didn't
                     contain every enabled non-system accessibility service.</returns>
         <remarks>
-          <para>Called by a profile or device owner to set the permitted
+          <para>Called by a profile owner or default device owner to set the permitted
             <c>android.accessibilityservice.AccessibilityService</c>. When set by
-            a device owner or profile owner the restriction applies to all profiles of the user the
-            device owner or profile owner is an admin for. By default, the user can use any accessibility
+            a default device owner or profile owner the restriction applies to all profiles of the user the
+            default device owner or profile owner is an admin for. By default, the user can use any accessibility
             service. When zero or more packages have been added, accessibility services that are not in
             the list and not part of the system can not be enabled by the user.</para>
           <para>Calling with a <c>null</c> value for the list disables the restriction so that all services
@@ -24959,14 +24957,14 @@
         <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Null if the
                          caller is not a device admin</param>
         <param name="packageNames">List of input method package names.</param>
-        <summary>Called by a profile or device owner or holder of the
+        <summary>Called by a profile owner, default device owner, or holder of the
             <see cref="F:Android.Manifest.Permission.ManageDevicePolicyInputMethods" /> permission to set
             the permitted input methods services for this user.</summary>
         <returns>
           <c>true</c> if the operation succeeded, or <c>false</c> if the list didn't
                    contain every enabled non-system input method service.</returns>
         <remarks>
-          <para>Called by a profile or device owner or holder of the
+          <para>Called by a profile owner, default device owner, or holder of the
             <see cref="F:Android.Manifest.Permission.ManageDevicePolicyInputMethods" /> permission to set
             the permitted input methods services for this user. By default, the user can use any input
             method.</para>
@@ -24986,9 +24984,8 @@
             </item>
           </list>
           <para>When zero or more packages have been added, input method that are not in the list and not
-            part of the system can not be enabled by the user. This method will fail if it is called for
-            a admin that is not for the foreground user or a profile of the foreground user. Any
-            non-system input method service that's currently enabled must be included in the list.</para>
+            part of the system can not be enabled by the user. Any non-system input method service
+            that's currently enabled must be included in the list.</para>
           <para>Calling with a null value for the list disables the restriction so that all input methods can
             be used, calling with an empty list disables all but the system's own input methods.</para>
           <para>System input methods are always available to the user - this method can't modify this.</para>
@@ -25192,9 +25189,9 @@
                                it will be truncated.</param>
         <summary>Sets the name of the profile.</summary>
         <remarks>
-          <para>Sets the name of the profile. In the device owner case it sets the name of the user which it
-            is called from. Only a profile owner or device owner can call this. If this is never called
-            by the profile or device owner, the name will be set to default values.</para>
+          <para>Sets the name of the profile. In the default device owner case it sets the name of the user which it
+            is called from. Only a profile owner or default device owner can call this. If this is never called
+            by the profile or default device owner, the name will be set to default values.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/admin/DevicePolicyManager#setProfileName(android.content.ComponentName,%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.app.admin.DevicePolicyManager.setProfileName(android.content.ComponentName, java.lang.String)</code>.</a>
@@ -25250,9 +25247,9 @@
             HTTP proxies - they are generally network dependent. However if you're doing something
             unusual like general internal filtering this may be useful. On a private network where the
             proxy is not accessible, you may break HTTP using this.</para>
-          <para>This method requires the caller to be the device owner.</para>
+          <para>This method requires the caller to be the default device owner.</para>
           <para>This proxy is only a recommendation and it is possible that some apps will ignore it.</para>
-          <para>Note: The device owner won't be able to set a global HTTP proxy if there are unaffiliated
+          <para>Note: The default device owner won't be able to set a global HTTP proxy if there are unaffiliated
             secondary users or profiles on the device. It's recommended that affiliation ids are set for
             new users as soon as possible after provisioning via <see cref="M:Android.App.Admin.DevicePolicyManager.SetAffiliationIds(Android.Content.ComponentName,System.Collections.Generic.ICollection{System.String})" />.</para>
           <para>
@@ -25314,9 +25311,9 @@
                     72 hours, respectively. Though discouraged, the admin may choose to require strong
                     auth at all times using <see cref="F:Android.App.Admin.KeyguardDisable.Fingerprint" /> and/or
                     <see cref="F:Android.App.Admin.KeyguardDisable.TrustAgents" />.</param>
-        <summary>Called by a device/profile owner to set the timeout after which unlocking with secondary, non strong auth (e.g. fingerprint, face, trust agents) times out, i.e. the user has to use a strong authentication method like password, pin or pattern.</summary>
+        <summary>Called by a default device owner or profile owner to set the timeout after which unlocking with secondary, non strong auth (e.g. fingerprint, face, trust agents) times out, i.e. the user has to use a strong authentication method like password, pin or pattern.</summary>
         <remarks>
-          <para>Called by a device/profile owner to set the timeout after which unlocking with secondary, non
+          <para>Called by a default device owner or profile owner to set the timeout after which unlocking with secondary, non
             strong auth (e.g. fingerprint, face, trust agents) times out, i.e. the user has to use a
             strong authentication method like password, pin or pattern.</para>
           <para>This timeout is used internally to reset the timer to require strong auth again after
@@ -25383,13 +25380,13 @@
                          caller is not a device admin.</param>
         <param name="token">a secure token a least 32-byte long, which must be generated by a
                    cryptographically strong random number generator.</param>
-        <summary>Called by a profile or device owner to provision a token which can later be used to reset the
-            device lockscreen password (if called by device owner), or managed profile challenge (if
+        <summary>Called by a profile owner or default device owner to provision a token which can later be used to reset the
+            device lockscreen password (if called by the default device owner), or managed profile challenge (if
             called by profile owner), via <see cref="M:Android.App.Admin.DevicePolicyManager.ResetPasswordWithToken(Android.Content.ComponentName,System.String,System.Byte[],Android.App.Admin.ResetPasswordFlags)" />.</summary>
         <returns>true if the operation is successful, false otherwise.</returns>
         <remarks>
-          <para>Called by a profile or device owner to provision a token which can later be used to reset the
-            device lockscreen password (if called by device owner), or managed profile challenge (if
+          <para>Called by a profile owner or default device owner to provision a token which can later be used to reset the
+            device lockscreen password (if called by the default device owner), or managed profile challenge (if
             called by profile owner), via <see cref="M:Android.App.Admin.DevicePolicyManager.ResetPasswordWithToken(Android.Content.ComponentName,System.String,System.Byte[],Android.App.Admin.ResetPasswordFlags)" />.</para>
           <para>If the user currently has a lockscreen password, the provisioned token will not be
             immediately usable; it only becomes active after the user performs a confirm credential
@@ -25462,7 +25459,7 @@
         <remarks>
           <para>Designates a specific service component as the provider for making permission requests of a
             local or remote administrator of the user.</para>
-          <para>Only a device owner or profile owner can designate the restrictions provider.</para>
+          <para>Only a default device owner or profile owner can designate the restrictions provider.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/admin/DevicePolicyManager#setRestrictionsProvider(android.content.ComponentName,%20android.content.ComponentName)" title="Reference documentation">Java documentation for <code>android.app.admin.DevicePolicyManager.setRestrictionsProvider(android.content.ComponentName, android.content.ComponentName)</code>.</a>
@@ -25511,9 +25508,9 @@
         <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Null if the
                          caller is not a device admin.</param>
         <param name="disabled">Whether screen capture is disabled or not.</param>
-        <summary>Called by a device/profile owner to set whether the screen capture is disabled.</summary>
+        <summary>Called by a default device owner or profile owner to set whether the screen capture is disabled.</summary>
         <remarks>
-          <para>Called by a device/profile owner to set whether the screen capture is disabled. Disabling
+          <para>Called by a default device owner or profile owner to set whether the screen capture is disabled. Disabling
             screen capture also prevents the content from being shown on display devices that do not have
             a secure video output. See <see cref="F:Android.Views.DisplayFlags.Secure" /> for more details about
             secure surfaces and secure displays.</para>
@@ -25521,7 +25518,7 @@
             <see cref="M:Android.App.Admin.DevicePolicyManager.GetParentProfileInstance(Android.Content.ComponentName)" />, where the calling device admin must be
             the profile owner of an organization-owned managed profile. If it is not, a security
             exception will be thrown.</para>
-          <para>If the caller is device owner or called on the parent instance by a profile owner of an
+          <para>If the caller is default device owner or called on the parent instance by a profile owner of an
             organization-owned managed profile, then the restriction will be applied to all users.</para>
           <para>From version <see cref="F:Android.OS.BuildVersionCodes.M" /> disabling screen capture also blocks
             assist requests for all activities of the relevant user.</para>
@@ -25582,10 +25579,10 @@
           <para>This method is mostly deprecated.
             Most of the settings that still have an effect have dedicated setter methods
             (e.g. <see cref="M:Android.App.Admin.DevicePolicyManager.SetLocationEnabled(Android.Content.ComponentName,System.Boolean)" />) or user restrictions.</para>
-          <para>Called by profile or device owners to update <c>android.provider.Settings.Secure</c>
+          <para>Called by profile owners or default device owners to update <c>android.provider.Settings.Secure</c>
             settings. Validation that the value of the setting is in the correct form for the setting
             type should be performed by the caller.</para>
-          <para>The settings that can be updated by a profile or device owner with this method are:</para>
+          <para>The settings that can be updated by a profile owner or default device owner with this method are:</para>
           <list type="bullet">
             <item>
               <description><see cref="F:Android.Provider.Settings.Secure.DefaultInputMethod" /></description>
@@ -25594,7 +25591,7 @@
               <description><see cref="F:Android.Provider.Settings.Secure.SkipFirstUseHints" /></description>
             </item>
           </list>
-          <para>A device owner can additionally update the following settings:</para>
+          <para>A default device owner can additionally update the following settings:</para>
           <list type="bullet">
             <item>
               <description><see cref="F:Android.Provider.Settings.Secure.LocationMode" />, but see note below.</description>
@@ -25602,20 +25599,20 @@
           </list>
           <para>&lt;strong&gt;Note: Starting from Android O, apps should no longer call this method with the
             setting <see cref="F:Android.Provider.Settings.Secure.InstallNonMarketApps" />, which is
-            deprecated. Instead, device owners or profile owners should use the restriction
+            deprecated. Instead, default device owners or profile owners should use the restriction
             <see cref="F:Android.OS.UserManager.DisallowInstallUnknownSources" />.
             If any app targeting <see cref="F:Android.OS.BuildVersionCodes.O" /> or higher calls this method
             with <see cref="F:Android.Provider.Settings.Secure.InstallNonMarketApps" />,
             an <c>UnsupportedOperationException</c> is thrown.
             
-            Starting from Android Q, the device and profile owner can also call
+            Starting from Android Q, the default device owner and profile owner can also call
             <see cref="F:Android.OS.UserManager.DisallowInstallUnknownSourcesGlobally" /> to restrict unknown sources for
             all users.
             &lt;/strong&gt;
             
             &lt;strong&gt;Note: Starting from Android R, apps should no longer call this method with the
             setting <see cref="F:Android.Provider.Settings.Secure.LocationMode" />, which is deprecated. Instead,
-            device owners should call <see cref="M:Android.App.Admin.DevicePolicyManager.SetLocationEnabled(Android.Content.ComponentName,System.Boolean)" />. This will be
+            default device owners should call <see cref="M:Android.App.Admin.DevicePolicyManager.SetLocationEnabled(Android.Content.ComponentName,System.Boolean)" />. This will be
             enforced for all apps targeting Android R or above.
             &lt;/strong&gt;</para>
           <para>
@@ -25761,8 +25758,7 @@
         <Parameter Name="message" Type="Java.Lang.ICharSequence" />
       </Parameters>
       <Docs>
-        <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Null if the
-                          caller is not a device admin.</param>
+        <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Must not be null.</param>
         <param name="message">Short message to be displayed to the user in settings or null to clear the
                        existing message.</param>
         <summary>Called by a device admin to set the short support message.</summary>
@@ -25770,7 +25766,11 @@
           <para>Called by a device admin to set the short support message. This will be displayed to the user
             in settings screens where functionality has been disabled by the admin. The message should be
             limited to a short statement such as "This setting is disabled by your administrator. Contact
-            someone</para>
+            someone@example.com for support." If the message is longer than 200 characters it may be
+            truncated.</para>
+          <para>If the short support message needs to be localized, it is the responsibility of the
+            <c>DeviceAdminReceiver</c> to listen to the
+            <c>Intent.ACTION_LOCALE_CHANGED</c> broadcast and set a new version of this string accordingly.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/admin/DevicePolicyManager#setShortSupportMessage(android.content.ComponentName,%20java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.app.admin.DevicePolicyManager.setShortSupportMessage(android.content.ComponentName, java.lang.CharSequence)</code>.</a>
@@ -25812,8 +25812,7 @@
         <Parameter Name="message" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Null if the
-                          caller is not a device admin.</param>
+        <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Must not be null.</param>
         <param name="message">Short message to be displayed to the user in settings or null to clear the
                        existing message.</param>
         <summary>Called by a device admin to set the short support message.</summary>
@@ -25821,7 +25820,11 @@
           <para>Called by a device admin to set the short support message. This will be displayed to the user
             in settings screens where functionality has been disabled by the admin. The message should be
             limited to a short statement such as "This setting is disabled by your administrator. Contact
-            someone</para>
+            someone@example.com for support." If the message is longer than 200 characters it may be
+            truncated.</para>
+          <para>If the short support message needs to be localized, it is the responsibility of the
+            <c>DeviceAdminReceiver</c> to listen to the
+            <c>Intent.ACTION_LOCALE_CHANGED</c> broadcast and set a new version of this string accordingly.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/admin/DevicePolicyManager#setShortSupportMessage(android.content.ComponentName,%20java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.app.admin.DevicePolicyManager.setShortSupportMessage(android.content.ComponentName, java.lang.CharSequence)</code>.</a>
@@ -25873,9 +25876,9 @@
         <param name="admin">which <c>DeviceAdminReceiver</c> this request is associated with.</param>
         <param name="startUserSessionMessage">message for starting user session, or <c>null</c> to use
             system default message.</param>
-        <summary>Called by a device owner to specify the user session start message.</summary>
+        <summary>Called by the default device owner to specify the user session start message.</summary>
         <remarks>
-          <para>Called by a device owner to specify the user session start message. This may be displayed
+          <para>Called by the default device owner to specify the user session start message. This may be displayed
             during a user switch.</para>
           <para>The message should be limited to a short statement or it may be truncated.</para>
           <para>If the message needs to be localized, it is the responsibility of the
@@ -25928,9 +25931,9 @@
         <param name="admin">which <c>DeviceAdminReceiver</c> this request is associated with.</param>
         <param name="startUserSessionMessage">message for starting user session, or <c>null</c> to use
             system default message.</param>
-        <summary>Called by a device owner to specify the user session start message.</summary>
+        <summary>Called by the default device owner to specify the user session start message.</summary>
         <remarks>
-          <para>Called by a device owner to specify the user session start message. This may be displayed
+          <para>Called by the default device owner to specify the user session start message. This may be displayed
             during a user switch.</para>
           <para>The message should be limited to a short statement or it may be truncated.</para>
           <para>If the message needs to be localized, it is the responsibility of the
@@ -25985,17 +25988,16 @@
         <Parameter Name="disabled" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Null if the
-                         caller is not a device admin.</param>
+        <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Must not be null.</param>
         <param name="disabled">
           <c>true</c> disables the status bar, <c>false</c> reenables it.</param>
-        <summary>Called by device owner or profile owner of secondary users that is affiliated with the
-            device to disable the status bar.</summary>
+        <summary>Called by the default device owner or by the profile owner of an affiliated secondary user
+            (not a managed profile) to disable the status bar.</summary>
         <returns>
           <c>false</c> if attempting to disable the status bar failed. <c>true</c> otherwise.</returns>
         <remarks>
-          <para>Called by device owner or profile owner of secondary users that is affiliated with the
-            device to disable the status bar. Disabling the status bar blocks notifications and quick
+          <para>Called by the default device owner or by the profile owner of an affiliated secondary user
+            (not a managed profile) to disable the status bar. Disabling the status bar blocks notifications and quick
             settings.</para>
           <para><b>Note:</b> This method has no effect for LockTask mode. The behavior of the
             status bar in LockTask mode can be configured with
@@ -26064,14 +26066,13 @@
             
             Called by an application that is administering the device to request that the storage system
             be encrypted. Does nothing if the caller is on a secondary user or a managed profile.</para>
-          <para>When multiple device administrators attempt to control device encryption, the most secure,
-            supported setting will always be used. If any device administrator requests device
-            encryption, it will be enabled; Conversely, if a device administrator attempts to disable
-            device encryption while another device administrator has enabled it, the call to disable will
-            fail (most commonly returning <see cref="F:Android.App.Admin.EncryptionStatus.Active" />).</para>
-          <para>This policy controls encryption of the secure (application data) storage area. Data written
-            to other storage areas may or may not be encrypted, and this policy does not require or
-            control the encryption of any other storage areas. There is one exception: If
+          <para>On a supported device, a call from the system user reports an active aggregate request
+            status if any device administrator requests encryption. Setting <c>encrypt</c> to
+            <c>false</c> clears the calling administrator's request, but the status remains active
+            while another administrator has an active request.</para>
+          <para>The request concerns encryption of the secure (application data) storage area; this method
+            does not modify device encryption. Data written to other storage areas may or may not be
+            encrypted, and this method does not require or control encryption of those areas. There is one exception: If
             <see cref="P:Android.OS.Environment.IsExternalStorageEmulated" /> is <c>true</c>, then the
             directory returned by <see cref="P:Android.OS.Environment.ExternalStorageDirectory" /> must be
             written to disk within the encrypted storage area.</para>
@@ -26214,16 +26215,15 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. All
-                       components in the package can set system update policies and the most
+        <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. The most
                        recent policy takes effect. This should be null if the caller is not a device
-                         admin.</param>
+                       admin.</param>
         <param name="policy">the new policy, or <c>null</c> to clear the current policy.</param>
-        <summary>Called by device owners or profile owners of an organization-owned managed profile to set
-            a local system update policy.</summary>
+        <summary>Called by the default device owner or a profile owner of an organization-owned managed
+            profile to set a local system update policy.</summary>
         <remarks>
-          <para>Called by device owners or profile owners of an organization-owned managed profile to set
-            a local system update policy. When a new policy is set,
+          <para>Called by the default device owner or a profile owner of an organization-owned managed
+            profile to set a local system update policy. When a new policy is set,
             <see cref="F:Android.App.Admin.DevicePolicyManager.ActionSystemUpdatePolicyChanged" /> is broadcast.</para>
           <para>If the supplied system update policy has freeze periods set but the freeze periods do not
             meet 90-day maximum length or 60-day minimum separation requirement set out in
@@ -26287,12 +26287,12 @@
         <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Null if the
                           caller is not a device admin.</param>
         <param name="millis">time in milliseconds since the Epoch</param>
-        <summary>Called by a device owner or a profile owner of an organization-owned managed
+        <summary>Called by the default device owner or a profile owner of an organization-owned managed
             profile to set the system wall clock time.</summary>
         <returns>
           <c>true</c> if set time succeeded, <c>false</c> otherwise.</returns>
         <remarks>
-          <para>Called by a device owner or a profile owner of an organization-owned managed
+          <para>Called by the default device owner or a profile owner of an organization-owned managed
             profile to set the system wall clock time. This only takes effect if called when
             <see cref="F:Android.Provider.Settings.Global.AutoTime" /> is 0, otherwise <c>false</c>
             will be returned.</para>
@@ -26345,16 +26345,15 @@
         <Parameter Name="timeZone" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Null if the
-                          caller is not a device admin.</param>
+        <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Must not be null.</param>
         <param name="timeZone">one of the Olson ids from the list returned by
                 <c>java.util.TimeZone#getAvailableIDs</c></param>
-        <summary>Called by a device owner or a profile owner of an organization-owned managed
+        <summary>Called by the default device owner or a profile owner of an organization-owned managed
             profile to set the system's persistent default time zone.</summary>
         <returns>
           <c>true</c> if set timezone succeeded, <c>false</c> otherwise.</returns>
         <remarks>
-          <para>Called by a device owner or a profile owner of an organization-owned managed
+          <para>Called by the default device owner or a profile owner of an organization-owned managed
             profile to set the system's persistent default time zone. This only takes
             effect if called when <see cref="F:Android.Provider.Settings.Global.AutoTimeZone" />
             is 0, otherwise <c>false</c> will be returned.</para>
@@ -26415,8 +26414,8 @@
         <Parameter Name="configuration" Type="Android.OS.PersistableBundle" />
       </Parameters>
       <Docs>
-        <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Null if the
-                         caller is not a device admin</param>
+        <param name="admin">Which <c>DeviceAdminReceiver</c> this request is associated with. Must not be null when the
+                         device supports a secure lock screen.</param>
         <param name="target">Component name of the agent to be configured.</param>
         <param name="configuration">Trust-agent-specific feature configuration bundle. Please consult
                    documentation of the specific trust agent to determine the interpretation of this
@@ -26426,7 +26425,8 @@
           <para>Sets a list of configuration features to enable for a trust agent component. This is meant to
             be used in conjunction with <see cref="F:Android.App.Admin.KeyguardDisable.TrustAgents" />, which disables all trust
             agents but those enabled by this function call. If flag
-            <see cref="F:Android.App.Admin.KeyguardDisable.TrustAgents" /> is not set, then this call has no effect.</para>
+            <see cref="F:Android.App.Admin.KeyguardDisable.TrustAgents" /> is not set, the configuration is stored
+            but does not affect trust-agent behavior until the flag is set.</para>
           <para>For any specific trust agent, whether it is disabled or not depends on the aggregated state
             of each admin's <see cref="F:Android.App.Admin.KeyguardDisable.TrustAgents" /> setting and its trust agent
             configuration as set by this function call. In particular: if any admin sets
@@ -27894,7 +27894,7 @@
       <Docs>
         <param name="flags">Bit mask of additional options: currently supported flags are
                          <see cref="F:Android.App.Admin.WipeDataFlags.WipeExternalStorage" />, <see cref="F:Android.App.Admin.WipeDataFlags.WipeResetProtectionData" />
-                         and <see cref="F:Android.App.Admin.DevicePolicyManager.WipeSilently" />. When this call performs a device wipe, <see cref="F:Android.App.Admin.WipeDataFlags.WipeEuicc" /> also requests erasure of the eUICC data.</param>
+                         and <see cref="F:Android.App.Admin.DevicePolicyManager.WipeSilently" />.</param>
         <summary>See <see cref="M:Android.App.Admin.DevicePolicyManager.WipeData(Android.App.Admin.WipeDataFlags,Java.Lang.ICharSequence)" /></summary>
         <remarks>
           <para>See <see cref="M:Android.App.Admin.DevicePolicyManager.WipeData(Android.App.Admin.WipeDataFlags,Java.Lang.ICharSequence)" /></para>
@@ -27952,7 +27952,7 @@
       </Parameters>
       <Docs>
         <param name="flags">Bit mask of additional options: currently supported flags are
-                       <see cref="F:Android.App.Admin.WipeDataFlags.WipeExternalStorage" /> and <see cref="F:Android.App.Admin.WipeDataFlags.WipeResetProtectionData" />. When this call performs a device wipe, <see cref="F:Android.App.Admin.WipeDataFlags.WipeEuicc" /> also requests erasure of the eUICC data.</param>
+                       <see cref="F:Android.App.Admin.WipeDataFlags.WipeExternalStorage" /> and <see cref="F:Android.App.Admin.WipeDataFlags.WipeResetProtectionData" />.</param>
         <param name="reason">a string that contains the reason for wiping data, which can be
                        presented to the user.</param>
         <summary>Ask that all user data be wiped.</summary>
@@ -28015,7 +28015,7 @@
       </Parameters>
       <Docs>
         <param name="flags">Bit mask of additional options: currently supported flags are
-                       <see cref="F:Android.App.Admin.WipeDataFlags.WipeExternalStorage" /> and <see cref="F:Android.App.Admin.WipeDataFlags.WipeResetProtectionData" />. When this call performs a device wipe, <see cref="F:Android.App.Admin.WipeDataFlags.WipeEuicc" /> also requests erasure of the eUICC data.</param>
+                       <see cref="F:Android.App.Admin.WipeDataFlags.WipeExternalStorage" /> and <see cref="F:Android.App.Admin.WipeDataFlags.WipeResetProtectionData" />.</param>
         <param name="reason">a string that contains the reason for wiping data, which can be
                        presented to the user.</param>
         <summary>Ask that all user data be wiped.</summary>

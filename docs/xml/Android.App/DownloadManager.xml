@@ -216,7 +216,7 @@
             This ID is used to make future calls related to this download.</returns>
         <remarks>
           <para>This method was deprecated in API level 29. Apps should instead contribute files to MediaStore.Downloads collection to make them available to user as part of Downloads.</para>
-          <para>Adds a file to the downloads database system, so it could appear in Downloads App (and thus become eligible for management by the Downloads App). It is helpful to make the file scannable by MediaScanner by setting the param isMediaScannerScannable to true. It makes the file visible in media managing applications such as Gallery App, which could be a useful purpose of using this API. For applications targeting Build.VERSION_CODES.Q or above, path must be within directories owned by the application {e.g. Context.getExternalFilesDir(String)} or if the application is running under the legacy storage model (see android:requestLegacyExternalStorage), path can also be within the top-level Downloads directory (as returned by <see cref="M:Android.OS.Environment.GetExternalStoragePublicDirectory(System.String)" /> with Environment.DIRECTORY_DOWNLOADS).</para>
+          <para>Adds a file to the downloads database system, so it could appear in Downloads App (and thus become eligible for management by the Downloads App). Before Android 10, setting the isMediaScannerScannable parameter to true requests scanning and can make the file visible in media managing applications such as Gallery App. Starting in Android 10, the provider determines scan eligibility from the destination and ignores this parameter; files in app-owned external directories are not scanned. For applications targeting Build.VERSION_CODES.Q or above, path must be within directories owned by the application {e.g. Context.getExternalFilesDir(String)} or if the application is running under the legacy storage model (see android:requestLegacyExternalStorage), path can also be within the top-level Downloads directory (as returned by <see cref="M:Android.OS.Environment.GetExternalStoragePublicDirectory(System.String)" /> with Environment.DIRECTORY_DOWNLOADS).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/DownloadManager#addCompletedDownload(java.lang.String,%20java.lang.String,%20boolean,%20java.lang.String,%20java.lang.String,%20long,%20boolean)" title="Reference documentation">Android reference for <code>android.app.DownloadManager.addCompletedDownload</code>.</a>
@@ -289,7 +289,7 @@
             This ID is used to make future calls related to this download.</returns>
         <remarks>
           <para>This method was deprecated in API level 29. Apps should instead contribute files to MediaStore.Downloads collection to make them available to user as part of Downloads.</para>
-          <para>Adds a file to the downloads database system, so it could appear in Downloads App (and thus become eligible for management by the Downloads App). It is helpful to make the file scannable by MediaScanner by setting the param isMediaScannerScannable to true. It makes the file visible in media managing applications such as Gallery App, which could be a useful purpose of using this API. For applications targeting Build.VERSION_CODES.Q or above, path must be within directories owned by the application {e.g. Context.getExternalFilesDir(String)} or if the application is running under the legacy storage model (see android:requestLegacyExternalStorage), path can also be within the top-level Downloads directory (as returned by <see cref="M:Android.OS.Environment.GetExternalStoragePublicDirectory(System.String)" /> with Environment.DIRECTORY_DOWNLOADS).</para>
+          <para>Adds a file to the downloads database system, so it could appear in Downloads App (and thus become eligible for management by the Downloads App). Before Android 10, setting the isMediaScannerScannable parameter to true requests scanning and can make the file visible in media managing applications such as Gallery App. Starting in Android 10, the provider determines scan eligibility from the destination and ignores this parameter; files in app-owned external directories are not scanned. For applications targeting Build.VERSION_CODES.Q or above, path must be within directories owned by the application {e.g. Context.getExternalFilesDir(String)} or if the application is running under the legacy storage model (see android:requestLegacyExternalStorage), path can also be within the top-level Downloads directory (as returned by <see cref="M:Android.OS.Environment.GetExternalStoragePublicDirectory(System.String)" /> with Environment.DIRECTORY_DOWNLOADS).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/DownloadManager#addCompletedDownload(java.lang.String,%20java.lang.String,%20boolean,%20java.lang.String,%20java.lang.String,%20long,%20boolean,%20android.net.Uri,%20android.net.Uri)" title="Reference documentation">Android reference for <code>android.app.DownloadManager.addCompletedDownload</code>.</a>
@@ -1294,12 +1294,10 @@
       </Parameters>
       <Docs>
         <param name="id">the id of the downloaded file.</param>
-        <summary>Returns the media type of the given downloaded file id, if the file was
-            downloaded successfully.</summary>
-        <returns>the media type of the given downloaded file id, if download was successful. null
-            otherwise.</returns>
+        <summary>Returns the media type of the given download id, or null if no matching row or media type is available.</summary>
+        <returns>The media type for the given download id, or null if no matching row or media type is available.</returns>
         <remarks>
-          <para>Returns the media type of the given downloaded file id, if the file was downloaded successfully. Otherwise, null is returned.</para>
+          <para>The query returns the MIME type stored for the matching download row; it does not require successful completion. Null is returned if no matching row or media type is available.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/DownloadManager#getMimeTypeForDownloadedFile(long)" title="Reference documentation">Android reference for <code>android.app.DownloadManager.getMimeTypeForDownloadedFile</code>.</a>
@@ -1461,7 +1459,7 @@
       <Docs>
         <param name="query">DownloadManager.Query: parameters specifying filters for this query</param>
         <summary>Query the download manager about downloads that have been requested.</summary>
-        <returns>a Cursor over the result set of downloads, with columns consisting of all the COLUMN_* constants.</returns>
+        <returns>A cursor over the result set of downloads, with the columns selected by the query, or null if the provider returns no cursor.</returns>
         <remarks>
           <para>Query the download manager about downloads that have been requested.</para>
           <para>
@@ -1536,7 +1534,7 @@
         <summary>Open a downloaded file for reading.</summary>
         <returns>a read-only <c>ParcelFileDescriptor</c></returns>
         <remarks>
-          <para>Open a downloaded file for reading. The download must have completed.</para>
+          <para>Opens the file associated with the download in read-only mode. The provider does not check the download status, so it can open an existing partial file.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/DownloadManager#openDownloadedFile(long)" title="Reference documentation">Android reference for <code>android.app.DownloadManager.openDownloadedFile</code>.</a>
@@ -1741,7 +1739,7 @@
         <summary>Cancel downloads and remove them from the download manager.</summary>
         <returns>the number of downloads actually removed</returns>
         <remarks>
-          <para>Cancel downloads and remove them from the download manager. Each download will be stopped if it was running, and it will no longer be accessible through the download manager. If there is a downloaded file, partial or complete, it is deleted.</para>
+          <para>Cancel downloads and remove them from the download manager. Each download will be stopped if it was running, and it will no longer be accessible through the download manager. The provider attempts to delete any partial or complete file; the returned count does not confirm file deletion.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/DownloadManager#remove(long[])" title="Reference documentation">Android reference for <code>android.app.DownloadManager.remove</code>.</a>

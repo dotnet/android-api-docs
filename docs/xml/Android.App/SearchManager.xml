@@ -1186,18 +1186,19 @@
             inserted query.  This is useful when the inserted query is text that the user entered,
             and the user would expect to be able to keep typing.  <i>This parameter is only meaningful
             if initialQuery is a non-empty string.</i></param>
-        <param name="launchActivity">The ComponentName of the activity that has launched this search.</param>
+        <param name="launchActivity">The ComponentName of the activity that launched this search. This parameter is not used for a platform-global search.</param>
         <param name="appSearchData">An application can insert application-specific
             context here, in order to improve quality or specificity of its own
-            searches.  This data will be returned with SEARCH intent(s).  Null if
+            searches. When a local search is submitted, this data is included with the SEARCH intent.
+            For a platform-global search, it is included in the APP_DATA extra. Null if
             no extra data is required.</param>
-        <param name="globalSearch">If false, this will only launch the search that has been specifically
-            defined by the application (which is usually defined as a local search).  If no default
-            search is defined in the current application or activity, global search will be launched.
-            If true, this will always launch a platform-global (e.g. web-based) search instead.</param>
+        <param name="globalSearch">If false, SearchManager shows the search dialog for the supplied
+            activity only when it has searchable information; it does not fall back to global search
+            when that information is unavailable. If true, SearchManager attempts to launch a
+            platform-global (e.g. web-based) search instead.</param>
         <summary>Launch search UI.</summary>
         <remarks>
-          <para>Launch search UI. The search manager will open a search widget in an overlapping window, and the underlying activity may be obscured. The search entry state will remain in effect until one of the following events: The user completes the search. In most cases this will launch a search intent. The user uses the back, home, or other keys to exit the search. The application calls the <see cref="M:Android.App.SearchManager.StopSearch" /> method, which will hide the search window and return focus to the activity from which it was launched. Most applications will not use this interface to invoke search. The primary method for invoking search is to call <see cref="M:Android.App.Activity.OnSearchRequested" /> or Activity.startSearch().</para>
+          <para>For a non-global search on a non-TV device, SearchManager shows a search dialog only when the supplied activity has searchable information. When shown, its search widget appears in an overlapping window, and the underlying activity may be obscured. The dialog remains until the user completes the search, exits it with the back, home, or another key, or the application calls <see cref="M:Android.App.SearchManager.StopSearch" />. StopSearch hides the search window and returns focus to the activity from which it was launched. When globalSearch is true, SearchManager attempts to launch the platform-global search activity instead. Most applications will not use this interface to invoke search. The primary method for invoking search is to call <see cref="M:Android.App.Activity.OnSearchRequested" /> or Activity.startSearch().</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/app/SearchManager#startSearch(java.lang.String,%20boolean,%20android.content.ComponentName,%20android.os.Bundle,%20boolean)" title="Reference documentation">Android reference for <code>android.app.SearchManager.startSearch</code>.</a>
