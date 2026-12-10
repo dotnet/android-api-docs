@@ -97,8 +97,11 @@
         <summary>Returns an estimate of the number of bytes that can be read or skipped without blocking.</summary>
         <returns>An estimate of bytes available without blocking, or zero when no bytes are available or end of stream is reached.</returns>
         <remarks>
+          <para>One read or skip of this many bytes does not block, but it may read or skip fewer bytes.
+            Do not use this estimate to size a buffer for the entire stream.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException" />
       </Docs>
     </Member>
     <Member MemberName="Close">
@@ -126,6 +129,7 @@
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException" />
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
@@ -184,6 +188,8 @@
         <param name="readlimit">The read limit requested when marking the stream.</param>
         <summary>Marks the current position in this stream.</summary>
         <remarks>
+          <para>Call <see cref="M:Android.Content.Res.AssetManager.AssetInputStream.Reset" /> to return
+            to the marked position and read the same bytes again.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -239,10 +245,12 @@
       <Parameters />
       <Docs>
         <summary>Reads the next byte of data from this asset stream.</summary>
-        <returns>The next byte of data, or -1 if the end of the stream has been reached.</returns>
+        <returns>The next byte as an integer from 0 through 255, or -1 at the end of the stream.</returns>
         <remarks>
+          <para>This method blocks until a byte is available, the stream ends, or an exception occurs.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException" />
       </Docs>
     </Member>
     <Member MemberName="Read">
@@ -272,12 +280,15 @@
         <Parameter Name="b" Type="System.Byte[]" />
       </Parameters>
       <Docs>
-        <param name="b">The buffer that receives the data.</param>
+        <param name="b">The non-null buffer that receives the data.</param>
         <summary>Reads data from this stream into the specified buffer.</summary>
-        <returns>The number of bytes read, or -1 if the end of the stream has been reached.</returns>
+        <returns>The number of bytes read, 0 if the buffer is empty, or -1 at the end of the stream.</returns>
         <remarks>
+          <para>Data is stored starting at index 0. If the buffer is not empty, this method blocks until
+            input is available, the stream ends, or an exception occurs.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException" />
       </Docs>
     </Member>
     <Member MemberName="Read">
@@ -309,14 +320,17 @@
         <Parameter Name="len" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="b">The buffer that receives the data.</param>
+        <param name="b">The non-null buffer that receives the data.</param>
         <param name="off">The zero-based offset in <paramref name="b" /> at which to store data.</param>
         <param name="len">The maximum number of bytes to read.</param>
         <summary>Reads up to the specified number of bytes from this stream into a buffer.</summary>
-        <returns>The number of bytes read, or -1 if the end of the stream has been reached.</returns>
+        <returns>The number of bytes read, 0 if <paramref name="len" /> is 0, or -1 at the end of the stream.</returns>
         <remarks>
+          <para>If <paramref name="len" /> is not 0, this method blocks until input is available,
+            the stream ends, or an exception occurs. Only the elements that receive bytes change.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException" />
       </Docs>
     </Member>
     <Member MemberName="Reset">
@@ -342,8 +356,11 @@
       <Docs>
         <summary>Resets this stream to the most recently marked position.</summary>
         <remarks>
+          <para>After resetting, a read returns the bytes following the position saved by
+            <see cref="M:Android.Content.Res.AssetManager.AssetInputStream.Mark(System.Int32)" /> again.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException" />
       </Docs>
     </Member>
     <Member MemberName="Skip">
@@ -373,8 +390,10 @@
         <summary>Skips over and discards bytes from this stream.</summary>
         <returns>The actual number of bytes skipped, which can be zero.</returns>
         <remarks>
+          <para>The result can be less than <paramref name="n" />, for example if the end of the stream is reached first.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException" />
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">
