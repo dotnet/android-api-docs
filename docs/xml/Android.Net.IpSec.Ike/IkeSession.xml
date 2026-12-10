@@ -98,19 +98,25 @@
         <Parameter Name="firstChildSessionCallback" Type="Android.Net.IpSec.Ike.IChildSessionCallback" />
       </Parameters>
       <Docs>
-        <param name="context">A valid, non-null Android context.</param>
-        <param name="ikeSessionParams">The non-null parameters for the IKE Session.</param>
-        <param name="firstChildSessionParams">The non-null parameters for the first Child Session.</param>
-        <param name="userCbExecutor">The non-null executor for all callbacks. It must execute callbacks one at a time in the order they were posted, as <see cref="M:Java.Util.Concurrent.Executors.NewSingleThreadExecutor" /> does.</param>
-        <param name="ikeSessionCallback">The non-null callback for IKE Session state changes.</param>
-        <param name="firstChildSessionCallback">The non-null callback for state changes in the first Child Session.</param>
+        <param name="context">a valid <see cref="T:Android.Content.Context" /> instance. This value cannot be <see langword="null" />.</param>
+        <param name="ikeSessionParams">the <see cref="T:Android.Net.IpSec.Ike.IkeSessionParams" /> that contains a set of valid <see cref="T:Android.Net.IpSec.Ike.IkeSession" /> configurations. This value cannot be <see langword="null" />.</param>
+        <param name="firstChildSessionParams">the <see cref="T:Android.Net.IpSec.Ike.ChildSessionParams" /> that contains a set of valid
+            configurations for the first Child Session. This value cannot be <see langword="null" />.</param>
+        <param name="userCbExecutor">the <see cref="T:Java.Util.Concurrent.IExecutor" /> upon which all callbacks will be posted. For
+            security and consistency, the callbacks posted to this executor MUST be executed serially
+            and in the order they were posted, as guaranteed by executors such as <see cref="M:Java.Util.Concurrent.Executors.NewSingleThreadExecutor" />.
+            This value cannot be <see langword="null" />.</param>
+        <param name="ikeSessionCallback">the <see cref="T:Android.Net.IpSec.Ike.IIkeSessionCallback" /> interface to notify callers of state
+            changes within the <see cref="T:Android.Net.IpSec.Ike.IkeSession" />. This value cannot be <see langword="null" />.</param>
+        <param name="firstChildSessionCallback">the <see cref="T:Android.Net.IpSec.Ike.IChildSessionCallback" /> interface to notify callers
+            of state changes within the first Child Session. This value cannot be <see langword="null" />.</param>
         <summary>Constructs a new IKE session.</summary>
         <remarks>
           <para>Constructs a new IKE session.</para>
           <para>This method will immediately return an instance of <c>IkeSession</c> and asynchronously
             initiate the setup procedure of <c>IkeSession</c> as well as its first Child Session.
             Callers will be notified of these two setup results via the callback arguments.</para>
-          <para>Setting up a tunnel-mode Child security association requires <see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels" />.</para>
+          <para><see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels" /> is required for setting up a tunnel mode Child SA.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/ipsec/ike/IkeSession#IkeSession(android.content.Context,%20android.net.ipsec.ike.IkeSessionParams,%20android.net.ipsec.ike.ChildSessionParams,%20java.util.concurrent.Executor,%20android.net.ipsec.ike.IkeSessionCallback,%20android.net.ipsec.ike.ChildSessionCallback)" title="Reference documentation">Java documentation for <code>android.net.ipsec.ike.IkeSession.IkeSession(android.content.Context, android.net.ipsec.ike.IkeSessionParams, android.net.ipsec.ike.ChildSessionParams, java.util.concurrent.Executor, android.net.ipsec.ike.IkeSessionCallback, android.net.ipsec.ike.ChildSessionCallback)</code>.</a>
@@ -204,9 +210,10 @@
         <Parameter Name="childSessionCallback" Type="Android.Net.IpSec.Ike.IChildSessionCallback" />
       </Parameters>
       <Docs>
-        <param name="childSessionCallback">The non-null callback that uniquely identifies the Child Session to close.</param>
-        <summary>Closes a Child Session.</summary>
-        <exception cref="T:Java.Lang.IllegalArgumentException">No Child Session is associated with <paramref name="childSessionCallback" />.</exception>
+        <param name="childSessionCallback">The <see cref="T:Android.Net.IpSec.Ike.IChildSessionCallback" /> instance that uniquely identify
+            the Child Session. This value cannot be <see langword="null" />.</param>
+        <summary>Delete a Child Session.</summary>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if no Child Session found bound with this callback.</exception>
         <remarks>
           <para>Delete a Child Session.</para>
           <para>Upon closure, <see cref="M:Android.Net.IpSec.Ike.IChildSessionCallback.OnClosed" /> will be fired.</para>
@@ -440,17 +447,20 @@
         <Parameter Name="childSessionCallback" Type="Android.Net.IpSec.Ike.IChildSessionCallback" />
       </Parameters>
       <Docs>
-        <param name="childSessionParams">The non-null configuration to propose for the Child Session.</param>
-        <param name="childSessionCallback">The non-null callback for Child Session state changes. Notifications are posted to this IKE Session's callback executor.</param>
+        <param name="childSessionParams">the <see cref="T:Android.Net.IpSec.Ike.ChildSessionParams" /> that contains the Child Session
+            configurations to negotiate. This value cannot be <see langword="null" />.</param>
+        <param name="childSessionCallback">the <see cref="T:Android.Net.IpSec.Ike.IChildSessionCallback" /> interface to notify users the
+            state changes of the Child Session. It will be posted to the callback <see cref="T:Java.Util.Concurrent.IExecutor" /> of
+            this <see cref="T:Android.Net.IpSec.Ike.IkeSession" />. This value cannot be <see langword="null" />.</param>
         <summary>Request a new Child Session.</summary>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="childSessionCallback" /> is already in use.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the <see cref="T:Android.Net.IpSec.Ike.IChildSessionCallback" /> is already in use.</exception>
         <remarks>
           <para>Request a new Child Session.</para>
           <para>Users MUST provide a unique <c>ChildSessionCallback</c> instance for each new Child
             Session.</para>
           <para>Upon setup, <see cref="M:Android.Net.IpSec.Ike.IChildSessionCallback.OnOpened(Android.Net.IpSec.Ike.ChildSessionConfiguration)" /> will be
             fired.</para>
-          <para>Setting up a tunnel-mode Child security association requires <see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels" />.</para>
+          <para><see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels" /> is required for setting up a tunnel mode Child SA.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/ipsec/ike/IkeSession#openChildSession(android.net.ipsec.ike.ChildSessionParams,%20android.net.ipsec.ike.ChildSessionCallback)" title="Reference documentation">Java documentation for <code>android.net.ipsec.ike.IkeSession.openChildSession(android.net.ipsec.ike.ChildSessionParams, android.net.ipsec.ike.ChildSessionCallback)</code>.</a>
