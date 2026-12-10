@@ -39,15 +39,9 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>An adapter that exposes data from a series of <c>Cursor</c>s to an
-            <c>ExpandableListView</c> widget.</summary>
+    <summary>Exposes data from a set of <see cref="T:Android.Database.ICursor" /> instances to an <see cref="T:Android.Widget.ExpandableListView" />.</summary>
     <remarks>
-      <para>An adapter that exposes data from a series of <c>Cursor</c>s to an
-            <c>ExpandableListView</c> widget. The top-level <c>Cursor</c> (that is
-            given in the constructor) exposes the groups, while subsequent <c>Cursor</c>s
-            returned from <see cref="M:Android.Widget.CursorTreeAdapter.GetChildrenCursor(Android.Database.ICursor)" /> expose children within a
-            particular group. The Cursors must include a column named "_id" or this class
-            will not work.</para>
+      <para>The cursor supplied to the constructor contains the groups. <see cref="M:Android.Widget.CursorTreeAdapter.GetChildrenCursor(Android.Database.ICursor)" /> supplies the children for each group. Each cursor must have a column named <c>_id</c>.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/CursorTreeAdapter" title="Reference documentation">Java documentation for <code>android.widget.CursorTreeAdapter</code>.</a>
@@ -83,12 +77,11 @@
         <Parameter Name="context" Type="Android.Content.Context" />
       </Parameters>
       <Docs>
-        <param name="context">Context</param>
+        <param name="context">The context in which the adapter operates.</param>
         <param name="cursor">The cursor from which to get the data for the groups.</param>
-        <summary>Constructor.</summary>
+        <summary>Creates an adapter with automatic cursor queries enabled.</summary>
         <remarks>
-          <para>Constructor. The adapter will call <c>Cursor#requery()</c> on the cursor whenever
-            it changes so that the most recent data is always displayed.</para>
+          <para>The adapter queries the cursor again when the data changes so that the view shows the latest data.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/CursorTreeAdapter#CursorTreeAdapter(android.database.Cursor,%20android.content.Context)" title="Reference documentation">Java documentation for <code>android.widget.CursorTreeAdapter.CursorTreeAdapter(android.database.Cursor, android.content.Context)</code>.</a>
@@ -149,9 +142,7 @@
       <Docs>
         <param name="cursor">The cursor from which to get the data for the groups.</param>
         <param name="context">The context</param>
-        <param name="autoRequery">If true the adapter will call <c>Cursor#requery()</c>
-                   on the cursor whenever it changes so the most recent data is
-                   always displayed.</param>
+        <param name="autoRequery">If <see langword="true" />, the adapter queries the cursor again when the data changes so that the view shows the latest data.</param>
         <summary>Constructor.</summary>
         <remarks>
           <para>Constructor.</para>
@@ -195,7 +186,7 @@
         <Parameter Name="isLastChild" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="view">Existing view, returned earlier by newChildView</param>
+        <param name="view">The existing view that <see cref="M:Android.Widget.CursorTreeAdapter.NewChildView(Android.Content.Context,Android.Database.ICursor,System.Boolean,Android.Views.ViewGroup)" /> returned.</param>
         <param name="context">Interface to application's global information</param>
         <param name="cursor">The cursor from which to get the data. The cursor is
                        already moved to the correct position.</param>
@@ -243,7 +234,7 @@
         <Parameter Name="isExpanded" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="view">Existing view, returned earlier by newGroupView.</param>
+        <param name="view">The existing view that <see cref="M:Android.Widget.CursorTreeAdapter.NewGroupView(Android.Content.Context,Android.Database.ICursor,System.Boolean,Android.Views.ViewGroup)" /> returned.</param>
         <param name="context">Interface to application's global information</param>
         <param name="cursor">The cursor from which to get the data. The cursor is
                        already moved to the correct position.</param>
@@ -288,9 +279,10 @@
         <Parameter Name="cursor" Type="Android.Database.ICursor" />
       </Parameters>
       <Docs>
-        <param name="cursor">Cursor</param>
-        <summary>Changes the cursor used by this adapter.</summary>
+        <param name="cursor">The replacement cursor for the groups.</param>
+        <summary>Replaces the adapter's group cursor.</summary>
         <remarks>
+          <para>The old cursor is closed when it is replaced.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/CursorTreeAdapter#changeCursor(android.database.Cursor)" title="Reference documentation">Java documentation for <code>android.widget.CursorTreeAdapter.changeCursor(android.database.Cursor)</code>.</a>
@@ -329,9 +321,9 @@
         <Parameter Name="cursor" Type="Android.Database.ICursor" />
       </Parameters>
       <Docs>
-        <param name="cursor">Cursor</param>
+        <param name="cursor">The cursor to convert to text.</param>
         <summary>Converts the supplied cursor to a string for display.</summary>
-        <returns>A string representation of <paramref name="cursor" />.</returns>
+        <returns>The cursor's string representation, or an empty string if <paramref name="cursor" /> is <see langword="null" />.</returns>
         <remarks>
           <para>
             <format type="text/html">
@@ -495,10 +487,10 @@
         <Parameter Name="childPosition" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="groupPosition">int</param>
-        <param name="childPosition">int</param>
-        <summary>Gets the child.</summary>
-        <returns>For a valid group position, the child cursor wrapped in a <see cref="T:Java.Lang.Object" /> and positioned at the specified child position, or <see langword="null" /> if the child cursor is unavailable or the child position is invalid. The group position must identify a valid group.</returns>
+        <param name="groupPosition">The position of the group that contains the child.</param>
+        <param name="childPosition">The position of the child within the group.</param>
+        <summary>Gets the cursor for the specified child.</summary>
+        <returns>The child cursor as a <see cref="T:Java.Lang.Object" />, positioned at <paramref name="childPosition" />, or <see langword="null" /> if the child cursor is unavailable or the child position is invalid. <paramref name="groupPosition" /> must identify a valid group.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -534,11 +526,12 @@
         <Parameter Name="childPosition" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="groupPosition">int</param>
-        <param name="childPosition">int</param>
-        <summary>Gets the child id.</summary>
+        <param name="groupPosition">The position of the group that contains the child.</param>
+        <param name="childPosition">The position of the child within the group.</param>
+        <summary>Gets the ID of the specified child.</summary>
         <returns>The ID of the specified child.</returns>
         <remarks>
+          <para>A child ID must be unique within its group. The result of <see cref="M:Android.Widget.BaseExpandableListAdapter.GetCombinedChildId(System.Int64,System.Int64)" /> must be unique across all groups and children.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -572,8 +565,8 @@
         <Parameter Name="groupPosition" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="groupPosition">int</param>
-        <summary>Gets the children count.</summary>
+        <param name="groupPosition">The position of the group whose children are counted.</param>
+        <summary>Gets the number of children in the specified group.</summary>
         <returns>The number of children in the specified group.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -619,11 +612,7 @@
           <para>If you want to asynchronously query a provider to prevent blocking the
             UI, it is possible to return null and at a later time call
             <see cref="M:Android.Widget.CursorTreeAdapter.SetChildrenCursor(System.Int32,Android.Database.ICursor)" />.</para>
-          <para>It is your responsibility to manage this Cursor through the Activity
-            lifecycle. It is a good idea to use <c>Activity#managedQuery</c> which
-            will handle this for you. In some situations, the adapter will deactivate
-            the Cursor on its own, but this will not always be the case, so please
-            ensure the Cursor is properly managed.</para>
+          <para>Manage the cursor through the activity's lifecycle. The adapter can deactivate the cursor in some situations, but does not always do so. The Android reference describes the deprecated <format type="text/html"><a href="https://developer.android.com/reference/android/app/Activity#managedQuery(android.net.Uri,%20java.lang.String[],%20java.lang.String,%20java.lang.String[],%20java.lang.String)">Activity.ManagedQuery</a></format> method as a way to manage the cursor.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/CursorTreeAdapter#getChildrenCursor(android.database.Cursor)" title="Reference documentation">Java documentation for <code>android.widget.CursorTreeAdapter.getChildrenCursor(android.database.Cursor)</code>.</a>
@@ -665,11 +654,11 @@
         <Parameter Name="parent" Type="Android.Views.ViewGroup" />
       </Parameters>
       <Docs>
-        <param name="groupPosition">int</param>
-        <param name="childPosition">int</param>
-        <param name="isLastChild">boolean</param>
-        <param name="convertView">View</param>
-        <param name="parent">ViewGroup</param>
+        <param name="groupPosition">The position of the group that contains the child.</param>
+        <param name="childPosition">The position of the child within the group.</param>
+        <param name="isLastChild">Whether the child is the last in the group.</param>
+        <param name="convertView">A view to reuse, if it is not <see langword="null" /> and is of a suitable type. The view is not guaranteed to have come from an earlier call to this method.</param>
+        <param name="parent">The parent that will contain the child view.</param>
         <summary>Gets the child view.</summary>
         <returns>The <see cref="T:Android.Views.View" /> that displays the specified child.</returns>
         <remarks>
@@ -706,9 +695,9 @@
         <Parameter Name="groupPosition" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="groupPosition">int</param>
-        <summary>Gets the group.</summary>
-        <returns>A <see cref="T:Java.Lang.Object" /> containing the group cursor, or <see langword="null" /> if the position is unavailable.</returns>
+        <param name="groupPosition">The position of the requested group.</param>
+        <summary>Gets the cursor for the specified group.</summary>
+        <returns>The group cursor as a <see cref="T:Java.Lang.Object" />, positioned at <paramref name="groupPosition" />, or <see langword="null" /> if the position is unavailable.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -743,10 +732,11 @@
         <Parameter Name="groupPosition" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="groupPosition">int</param>
-        <summary>Gets the group id.</summary>
+        <param name="groupPosition">The position of the group whose ID is requested.</param>
+        <summary>Gets the ID of the specified group.</summary>
         <returns>The ID of the specified group.</returns>
         <remarks>
+          <para>A group ID must be unique among groups. The result of <see cref="M:Android.Widget.BaseExpandableListAdapter.GetCombinedGroupId(System.Int64)" /> must be unique across all groups and children.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -783,13 +773,14 @@
         <Parameter Name="parent" Type="Android.Views.ViewGroup" />
       </Parameters>
       <Docs>
-        <param name="groupPosition">int</param>
-        <param name="isExpanded">boolean</param>
-        <param name="convertView">View</param>
-        <param name="parent">ViewGroup</param>
+        <param name="groupPosition">The position of the group to display.</param>
+        <param name="isExpanded">Whether the group is expanded.</param>
+        <param name="convertView">A view to reuse, if it is not <see langword="null" /> and is of a suitable type. The view is not guaranteed to have come from an earlier call to this method.</param>
+        <param name="parent">The parent that will contain the group view.</param>
         <summary>Gets the group view.</summary>
         <returns>The <see cref="T:Android.Views.View" /> that displays the specified group.</returns>
         <remarks>
+          <para>This view displays only the group itself. Use <see cref="M:Android.Widget.CursorTreeAdapter.GetChildView(System.Int32,System.Int32,System.Boolean,Android.Views.View,Android.Views.ViewGroup)" /> to get a view for one of its children.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -880,9 +871,9 @@
         <Parameter Name="childPosition" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="groupPosition">int</param>
-        <param name="childPosition">int</param>
-        <summary>Determines whether child selectable.</summary>
+        <param name="groupPosition">The position of the group that contains the child.</param>
+        <param name="childPosition">The position of the child within the group.</param>
+        <summary>Determines whether the specified child can be selected.</summary>
         <returns><see langword="true" /> if the specified child is selectable; otherwise, <see langword="false" />.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -1125,10 +1116,11 @@
         <Parameter Name="constraint" Type="Java.Lang.ICharSequence" />
       </Parameters>
       <Docs>
-        <param name="constraint">CharSequence</param>
-        <summary>See <see cref="M:Android.Widget.CursorAdapter.RunQueryOnBackgroundThread(Java.Lang.ICharSequence)" />.</summary>
+        <param name="constraint">The constraint used to filter the query.</param>
+        <summary>Runs a query for the group cursor with the specified filter constraint.</summary>
         <returns>The cursor that the filter query provider returns, or the current group cursor when no filter query provider is set.</returns>
         <remarks>
+          <para>See <see cref="M:Android.Widget.CursorAdapter.RunQueryOnBackgroundThread(Java.Lang.ICharSequence)" /> for the background filtering contract. If <paramref name="constraint" /> is <see langword="null" /> or empty, return the original, unfiltered results.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/CursorTreeAdapter#runQueryOnBackgroundThread(java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.widget.CursorTreeAdapter.runQueryOnBackgroundThread(java.lang.CharSequence)</code>.</a>
@@ -1161,10 +1153,11 @@
         <Parameter Name="constraint" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="constraint">CharSequence</param>
-        <summary>See <see cref="M:Android.Widget.CursorAdapter.RunQueryOnBackgroundThread(System.String)" />.</summary>
+        <param name="constraint">The managed string used to filter the query.</param>
+        <summary>Runs a query for the group cursor with the specified filter constraint.</summary>
         <returns>The cursor that the filter query provider returns, or the current group cursor when no filter query provider is set.</returns>
         <remarks>
+          <para>See <see cref="M:Android.Widget.CursorTreeAdapter.RunQueryOnBackgroundThread(Java.Lang.ICharSequence)" /> for the filtering contract.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/CursorTreeAdapter#runQueryOnBackgroundThread(java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.widget.CursorTreeAdapter.runQueryOnBackgroundThread(java.lang.CharSequence)</code>.</a>
