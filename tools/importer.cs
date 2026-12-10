@@ -36498,6 +36498,7 @@ static partial class ImporterProgram
         public List<string> RepairPatterns { get; } = [];
         public string? ProtectLinesPath { get; private set; }
         public string? BaselinePath { get; private set; }
+        public string? ApiVersionsPath { get; private set; }
         public bool Help { get; private set; }
         public int MaxChanges { get; private set; } = 25;
         public int Concurrency { get; private set; } = 4;
@@ -36567,6 +36568,9 @@ static partial class ImporterProgram
                     case "--baseline":
                         options.BaselinePath = Value();
                         break;
+                    case "--api-versions":
+                        options.ApiVersionsPath = Value();
+                        break;
                     case "--path":
                         options.Paths.Add(Value());
                         break;
@@ -36612,6 +36616,11 @@ static partial class ImporterProgram
             if (options.BaselinePath is null &&
                 options.RepairPatterns.FirstOrDefault(BaselineRepairPatterns.Contains) is { } needsBaseline)
                 throw new ArgumentException($"--pattern {needsBaseline} requires --baseline.");
+            var repairingSince = options.RepairDocs && options.RepairPatterns.Contains(ApiVersionsSincePattern);
+            if (repairingSince && options.ApiVersionsPath is null)
+                throw new ArgumentException($"--pattern {ApiVersionsSincePattern} requires --api-versions <file>.");
+            if (options.ApiVersionsPath is not null && !repairingSince)
+                throw new ArgumentException($"--api-versions requires --repair-docs --pattern {ApiVersionsSincePattern}.");
             return options;
         }
 
@@ -36653,6 +36662,7 @@ static partial class ImporterProgram
               --pattern <name>       Repair pattern for --repair-docs; repeatable (default: all)
               --protect-lines <file> Skip repairs on <path>:<first>-<last> line spans listed in the file
               --baseline <directory> Pre-AI docs/xml copy for the baseline repair patterns
+              --api-versions <file>   Explicit platform api-versions.xml for opt-in api-versions-since
               --cache <directory>    Cache official pages by URL hash
               --report <path>        Write deterministic JSON and adjacent text reports
 
@@ -40446,6 +40456,7 @@ static partial class ImporterProgram
         OrphanEventParamsPattern,
         NestedConstructorAnchorsPattern,
         JavaConstantCrefsPattern,
+        ApiVersionsSincePattern,
     ];
     // These patterns compare each file with a pre-AI copy of docs/xml (commit 86f7744a1).
     static readonly string[] BaselineRepairPatterns =
@@ -40528,6 +40539,7 @@ static partial class ImporterProgram
     {
         // Ordinal of the channel inside its Docs block; stable when a repair changes a cref attribute.
         public int Channel { get; init; } = -1;
+        public string SourceUrl { get; init; } = "";
     }
 
     sealed record RawElementSpan(int Start, int ContentStart, int ContentEnd, int End);
@@ -40759,6 +40771,9 @@ static partial class ImporterProgram
                     .ToHashSet(StringComparer.Ordinal)
                 : options.RepairPatterns.ToHashSet(StringComparer.Ordinal);
             var baselineRoot = options.BaselinePath is null ? null : ResolvePath(repositoryRoot, options.BaselinePath);
+            var apiVersions = patterns.Contains(ApiVersionsSincePattern)
+                ? ApiVersionsIndex.Load(ResolvePath(repositoryRoot, options.ApiVersionsPath!))
+                : null;
             if (baselineRoot is not null && !Directory.Exists(baselineRoot))
                 throw new ArgumentException($"--baseline directory does not exist: {options.BaselinePath}");
             var protectedSpans = LoadProtectedSpans(repositoryRoot, options.ProtectLinesPath);
@@ -40802,7 +40817,7 @@ static partial class ImporterProgram
                     }
                 }
                 var candidates = FindDocumentationRepairs(
-                    file, lineStarts, index, patterns, options.Member, report, baseline);
+                    file, lineStarts, index, patterns, options.Member, report, baseline, apiVersions);
                 var accepted = new List<DocumentationRepairEdit>();
                 var lastEnd = -1;
                 foreach (var edit in candidates.OrderBy(edit => edit.Start).ThenBy(edit => edit.End))
@@ -40830,7 +40845,8 @@ static partial class ImporterProgram
                     if (skip is not null)
                     {
                         report.Entries.Add(ReportEntry.Skipped(
-                            file.RelativePath, edit.Member, edit.Target, $"{edit.Pattern}:{skip}", detail));
+                            file.RelativePath, edit.Member, edit.Target, $"{edit.Pattern}:{skip}",
+                            edit.SourceUrl.Length == 0 ? detail : $"{detail} {edit.Detail}", edit.SourceUrl));
                         continue;
                     }
                     accepted.Add(edit);
@@ -40849,7 +40865,7 @@ static partial class ImporterProgram
                 }
                 builder.Append(file.Text, position, file.Text.Length - position);
                 var text = builder.ToString();
-                var failure = VerifyDocumentationRepairs(file, text, accepted, candidates, index, patterns, baseline);
+                var failure = VerifyDocumentationRepairs(file, text, accepted, candidates, index, patterns, baseline, apiVersions);
                 if (failure is not null)
                 {
                     remaining += accepted.Count;
@@ -40860,7 +40876,7 @@ static partial class ImporterProgram
                 foreach (var edit in accepted)
                 {
                     report.Entries.Add(ReportEntry.Changed(
-                        "would_apply", file.RelativePath, edit.Member, edit.Target, "",
+                        "would_apply", file.RelativePath, edit.Member, edit.Target, edit.SourceUrl,
                         $"{edit.Pattern}:{edit.Reason}", edit.Detail));
                 }
                 changedFiles.Add((file, text));
@@ -40943,7 +40959,8 @@ static partial class ImporterProgram
         HashSet<string> patterns,
         string? memberFilter,
         ImportReport report,
-        RepairBaseline? baseline)
+        RepairBaseline? baseline,
+        ApiVersionsIndex? apiVersions = null)
     {
         var edits = new List<DocumentationRepairEdit>();
         var text = file.Text;
@@ -40958,7 +40975,9 @@ static partial class ImporterProgram
                 $"{typeName}.{(string?)member.Attribute("MemberName")}")) ?? []);
 
         void Skip(string id, string target, string pattern, string reason, string detail) =>
-            report.Entries.Add(ReportEntry.Skipped(file.RelativePath, id, target, $"{pattern}:{reason}", detail));
+            report.Entries.Add(ReportEntry.Skipped(file.RelativePath, id, target, $"{pattern}:{reason}",
+                pattern == ApiVersionsSincePattern && apiVersions is not null ? $"{detail} {apiVersions.Detail}" : detail,
+                pattern == ApiVersionsSincePattern ? apiVersions?.Source ?? "" : ""));
 
         foreach (var (owner, id) in owners)
         {
@@ -40982,6 +41001,13 @@ static partial class ImporterProgram
                 }
                 var content = text[span.ContentStart..span.ContentEnd];
 
+                if (patterns.Contains(ApiVersionsSincePattern))
+                    foreach (var nested in channel.Descendants("since"))
+                        Skip(id, "since", ApiVersionsSincePattern, "nested_since",
+                            $"A since element inside {target} at line {((IXmlLineInfo)nested).LineNumber} is preserved; " +
+                            "it is not a direct Docs channel.");
+                if (patterns.Contains(ApiVersionsSincePattern) && channel.Name == "since" && apiVersions is not null)
+                    FindApiVersionsSinceRepair(file.Root, owner, id, channel, ordinal, span, text, apiVersions, edits, Skip);
                 if (patterns.Contains(EnumValueListsPattern))
                     FindEnumValueListRepair(owner, id, channel, target, span, content, index, edits, Skip);
                 if (patterns.Contains(TruncatedSummariesPattern) && channel.Name == "summary")
@@ -41805,7 +41831,8 @@ static partial class ImporterProgram
         IReadOnlyList<DocumentationRepairEdit> candidates,
         DocumentationRepairIndex index,
         HashSet<string> patterns,
-        RepairBaseline? baseline)
+        RepairBaseline? baseline,
+        ApiVersionsIndex? apiVersions = null)
     {
         XDocument updated;
         try
@@ -41865,7 +41892,7 @@ static partial class ImporterProgram
             Root = updated.Root!,
         };
         var scratch = new ImportReport { Mode = "verify", Offline = true, MaxChanges = 0 };
-        var again = FindDocumentationRepairs(repeated, LineStarts(text), index, patterns, null, scratch, baseline);
+        var again = FindDocumentationRepairs(repeated, LineStarts(text), index, patterns, null, scratch, baseline, apiVersions);
         static (string, string, int) Key(DocumentationRepairEdit edit) => (edit.Pattern, edit.Member, edit.Channel);
         var deferred = candidates.Except(edits).GroupBy(Key).ToDictionary(group => group.Key, group => group.Count());
         foreach (var group in again.GroupBy(Key).Where(group => edits.Any(edit => Key(edit) == group.Key)))
@@ -43085,8 +43112,493 @@ static partial class ImporterProgram
 
 static partial class ImporterProgram
 {
+    const string ApiVersionsSincePattern = "api-versions-since";
+    static readonly Regex ApiVersionNumberRegex = new(@"^[0-9]+(?:\.[0-9]+)?$", RegexOptions.CultureInvariant);
+    static readonly Regex SinceVersionValueRegex = new(
+        @"^\s*(?:Added in API level )?(?<number>[0-9]+(?:\.[0-9]+)?)(?:Deprecated since API level [0-9]+(?:\.[0-9]+)?)?\s*$",
+        RegexOptions.CultureInvariant);
+    static readonly Regex ApiVersionRegisterRegex = new(
+        """^\[(?:(?<accessor>get|set):\s*)?Android\.Runtime\.Register(?:Attribute)?\(\s*"(?<name>[^"]+)"(?:\s*,\s*"(?<signature>[^"]*)"\s*,\s*"[^"]*")?(?:\s*,\s*[A-Za-z_]\w*\s*=\s*(?:"[^"]*"|true|false|[0-9]+(?:\.[0-9]+)?))*\s*\)\]$""",
+        RegexOptions.CultureInvariant);
+    static readonly Regex ApiVersionDescriptorRegex = new(
+        @"^\((?:\[*[BCDFIJSZ]|\[*L[^;()[\s]+;)*\)(?:V|\[*[BCDFIJSZ]|\[*L[^;()[\s]+;)$",
+        RegexOptions.CultureInvariant);
+
+    static bool TryApiVersion(string value, out decimal number) =>
+        decimal.TryParse(value, System.Globalization.NumberStyles.AllowDecimalPoint,
+            System.Globalization.CultureInfo.InvariantCulture, out number) &&
+        ApiVersionNumberRegex.IsMatch(value) && number > 0;
+
+    sealed class ApiVersionsIndex
+    {
+        public required string Source { get; init; }
+        public required string Detail { get; init; }
+        public required Dictionary<string, XElement[]> Classes { get; init; }
+
+        public static ApiVersionsIndex Load(string path)
+        {
+            var bytes = File.ReadAllBytes(path);
+            XDocument document;
+            try
+            {
+                using var stream = new MemoryStream(bytes, writable: false);
+                using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit });
+                document = XDocument.Load(reader);
+            }
+            catch (XmlException error)
+            {
+                throw new ArgumentException($"Invalid --api-versions XML: {error.Message}", error);
+            }
+            if (document.Root?.Name != "api" || !document.Root.Elements("class").Any())
+                throw new ArgumentException("--api-versions must contain an <api> root with <class> entries.");
+            return new ApiVersionsIndex
+            {
+                Source = path,
+                Detail = $"Source: {path}; SHA256: {Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant()}.",
+                Classes = document.Root.Elements("class")
+                    .GroupBy(element => (string?)element.Attribute("name") ?? "", StringComparer.Ordinal)
+                    .ToDictionary(group => group.Key, group => group.ToArray(), StringComparer.Ordinal),
+            };
+        }
+    }
+
+    static void FindApiVersionsSinceRepair(
+        XElement type, XElement owner, string id, XElement channel, int ordinal, RawElementSpan span,
+        string text, ApiVersionsIndex source, List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        void Skip(string reason, string detail) => skip(id, "since", ApiVersionsSincePattern, reason, detail);
+        if (owner.Element("Docs")!.Elements("since").Count() != 1)
+        {
+            Skip("ambiguous", "The owner has more than one since channel.");
+            return;
+        }
+        var version = (string?)channel.Attribute("version");
+        if (version?.TrimStart().StartsWith("Deprecated", StringComparison.Ordinal) == true)
+        {
+            Skip("deprecated_only", "A deprecation-only since value is not an introduction version.");
+            return;
+        }
+        if (channel.HasElements || channel.Nodes().Any() ||
+            channel.Attributes().Any(attribute => attribute.Name != "version") || version is null)
+        {
+            Skip("unsupported_layout", "Only an empty since element with one version attribute is supported.");
+            return;
+        }
+        var valueMatch = SinceVersionValueRegex.Match(version);
+        if (!valueMatch.Success || !TryApiVersion(valueMatch.Groups["number"].Value, out var oldNumber))
+        {
+            Skip("invalid_since", "The existing introduction is not a finite positive numeric API version.");
+            return;
+        }
+
+        static string[] Registrations(XElement element) => element.Elements("Attributes").Descendants("AttributeName")
+            .Where(attribute => (string?)attribute.Attribute("Language") == "C#" &&
+                Regex.IsMatch(attribute.Value, @"Android\.Runtime\.Register(?:Attribute)?\s*\(", RegexOptions.CultureInvariant))
+            .Select(attribute => attribute.Value).ToArray();
+        var typeRegisters = Registrations(type);
+        if (typeRegisters.Length != 1)
+        {
+            Skip(typeRegisters.Length == 0 ? "no_register" : "ambiguous", "A unique containing-type Register is required.");
+            return;
+        }
+        var typeRegister = ApiVersionRegisterRegex.Match(typeRegisters[0]);
+        if (!typeRegister.Success || typeRegister.Groups["signature"].Value.Length != 0 || typeRegister.Groups["accessor"].Success)
+        {
+            Skip("unsupported_register", "The containing type does not have a supported class Register.");
+            return;
+        }
+        var javaClass = typeRegister.Groups["name"].Value;
+        if (!source.Classes.TryGetValue(javaClass, out var classes))
+        {
+            Skip("no_match", $"No exact platform class {javaClass}.");
+            return;
+        }
+        if (classes.Length != 1)
+        {
+            Skip("ambiguous", $"More than one platform class {javaClass}.");
+            return;
+        }
+        var nativeClass = classes[0];
+        if (nativeClass.Attribute("removed") is not null)
+        {
+            Skip("removed", $"Platform class {javaClass} is marked removed.");
+            return;
+        }
+        var entries = new List<XElement>();
+        var identities = new List<string>();
+        if (owner == type)
+        {
+            entries.Add(nativeClass);
+            identities.Add(javaClass);
+        }
+        else
+        {
+            var kind = (string?)owner.Element("MemberType");
+            var name = (string?)owner.Attribute("MemberName");
+            var parameters = owner.Element("Parameters")?.Elements("Parameter").ToArray() ?? [];
+            var managedOnly = kind == "Property" && name is "JniPeerMembers" or "ThresholdClass" or "ThresholdType" ||
+                kind == "Constructor" && parameters.Length == 2 &&
+                    (string?)parameters[0].Attribute("Type") == "System.IntPtr" &&
+                    (string?)parameters[1].Attribute("Type") == "Android.Runtime.JniHandleOwnership";
+            if (managedOnly)
+            {
+                Skip("managed_only", "A managed binding/runtime member has no platform introduction to copy.");
+                return;
+            }
+            var registers = Registrations(owner);
+            if (registers.Length == 0)
+            {
+                Skip("no_register", "No member Register; managed names and availability attributes are not lookup keys.");
+                return;
+            }
+            var accessors = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var raw in registers)
+            {
+                var register = ApiVersionRegisterRegex.Match(raw);
+                var accessor = register.Groups["accessor"].Value;
+                var jniName = register.Groups["name"].Value;
+                var descriptor = register.Groups["signature"].Value;
+                var isField = !register.Groups["signature"].Success;
+                if (!register.Success ||
+                    kind is not ("Method" or "Constructor" or "Field" or "Property") ||
+                    kind != "Property" && accessor.Length != 0 ||
+                    isField && (kind is not ("Field" or "Property") || accessor.Length != 0) ||
+                    !isField && (kind == "Field" || !ApiVersionDescriptorRegex.IsMatch(descriptor)) ||
+                    kind == "Constructor" && (jniName is not (".ctor" or "<init>") || !descriptor.EndsWith(")V", StringComparison.Ordinal)) ||
+                    kind == "Method" && jniName is ".ctor" or "<init>" ||
+                    kind == "Property" && !isField && accessor.Length == 0)
+                {
+                    Skip("unsupported_register", "The Register does not exactly identify the declared member kind.");
+                    return;
+                }
+                if (!accessors.Add(accessor) || registers.Length > 1 && (kind != "Property" || isField))
+                {
+                    Skip("ambiguous", "Duplicate or conflicting member registrations.");
+                    return;
+                }
+                var key = isField ? jniName : (kind == "Constructor" ? "<init>" : jniName) + descriptor;
+                var matches = nativeClass.Elements(isField ? "field" : "method")
+                    .Where(entry => (string?)entry.Attribute("name") == key).ToArray();
+                if (matches.Length != 1)
+                {
+                    Skip(matches.Length == 0 ? "no_match" : "ambiguous", $"Expected one exact {javaClass}#{key} entry.");
+                    return;
+                }
+                entries.Add(matches[0]);
+                identities.Add($"{javaClass}#{key}");
+            }
+        }
+        if (entries.Any(entry => entry.Attribute("removed") is not null))
+        {
+            Skip("removed", "An exact platform member is marked removed.");
+            return;
+        }
+        var versions = entries.Select(entry => (string?)entry.Attribute("since") ?? (string?)nativeClass.Attribute("since")).ToArray();
+        var numbers = new List<decimal>();
+        foreach (var value in versions)
+        {
+            if (value is null || !TryApiVersion(value, out var number))
+            {
+                Skip("invalid_source_since", "No finite positive own/class since; deprecated and SDK-extension metadata are not substitutes.");
+                return;
+            }
+            numbers.Add(number);
+        }
+        if (numbers.Distinct().Count() != 1)
+        {
+            Skip("ambiguous", "The property's exact getter and setter have different introduction versions.");
+            return;
+        }
+        if (numbers[0] == oldNumber)
+            return;
+
+        // Locate the actual attribute rather than matching version-like text in XML trivia.
+        var tagEnd = FindTagEnd(text, span.Start + 1);
+        var tag = text[span.Start..(tagEnd + 1)];
+        var attributes = ConstructorCrefRegex.Matches(tag, "<since".Length).Cast<Match>()
+            .Where(match => match.Groups["name"].Value == "version").ToArray();
+        if (attributes.Length != 1 || attributes[0].Groups["value"].Value != version)
+        {
+            Skip("unsupported_layout", "The raw version attribute cannot be located without changing its lexical representation.");
+            return;
+        }
+        var start = span.Start + attributes[0].Groups["value"].Index + valueMatch.Groups["number"].Index;
+        edits.Add(new DocumentationRepairEdit(start, start + valueMatch.Groups["number"].Length,
+            versions[0]!, ApiVersionsSincePattern, id, "since", "platform_since",
+            $"{string.Join(", ", identities)}: {valueMatch.Groups["number"].Value} -> {versions[0]}; " +
+            $"own since, otherwise class since. {source.Detail}", [])
+        {
+            Channel = ordinal,
+            SourceUrl = source.Source,
+        });
+    }
+
+    static void TestApiVersionsSinceRepairs(string repositoryRoot)
+    {
+        var directory = Path.Combine(repositoryRoot, "docs", "xml", ".since-repair-test-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var previousIndex = RepairIndexOverride;
+        RepairIndexOverride = new DocumentationRepairIndex();
+        try
+        {
+            var path = Path.Combine(directory, "Sample.xml");
+            var sourcePath = Path.Combine(directory, "api-versions.xml");
+            var reportPath = Path.Combine(directory, "reports", "since.json");
+            const string Source = """
+                <api version="4">
+                  <class name="fixture/Outer$Inner" since="8">
+                    <method name="run(I)V" since="13" />
+                    <method name="&lt;init>()V" since="11" />
+                    <method name="getValue()I" since="17" />
+                    <method name="setValue(I)V" since="17" />
+                    <method name="getMismatch()I" since="18" />
+                    <method name="fallback()V" deprecated="16" />
+                    <method name="unchanged()V" since="1" />
+                    <method name="removed()V" since="20" removed="21" />
+                    <method name="duplicate()V" since="23" />
+                    <method name="duplicate()V" since="23" />
+                    <method name="bad()V" since="NaN" />
+                    <field name="VALUE" since="37.0" />
+                  </class>
+                </api>
+                """;
+            static string Attribute(string value) =>
+                $"<Attribute><AttributeName Language=\"C#\">{SecurityElementEscape(value)}</AttributeName></Attribute>";
+            static string Register(string name, string? signature = null, string accessor = "") =>
+                $"[{accessor}Android.Runtime.Register(\"{name}\"" +
+                (signature is null ? "" : $", \"{signature}\", \"\"") + ")]";
+            static string Member(string name, string kind, string attributes, string since = "Added in API level 1",
+                string parameters = "", string? docs = null) =>
+                $"""
+                    <Member MemberName="{name}">
+                      <MemberSignature Language="DocId" Value="M:Fixture.Since.Sample.{name}" />
+                      <MemberType>{kind}</MemberType><Attributes>{attributes}</Attributes>
+                      <Parameters>{parameters}</Parameters>
+                      <Docs><summary>Keep authored &amp; text.</summary>{docs ?? $"<since version=\"{since}\" />"}</Docs>
+                    </Member>
+                """;
+            static string Fixture(string members, string? register = null) => $$"""
+                <Type Name="Sample" FullName="Fixture.Since.Sample">
+                  <TypeSignature Language="DocId" Value="T:Fixture.Since.Sample" />
+                  <Attributes>{{register ?? Attribute(Register("fixture/Outer$Inner"))}}</Attributes>
+                  <Docs><summary>Keep this type.</summary><since version="Added in API level 1" /></Docs>
+                  <Members>{{members}}</Members>
+                </Type>
+                """;
+            var members = string.Join("\n", new[]
+            {
+                Member("Run", "Method", Attribute(Register("run", "(I)V"))),
+                Member(".ctor", "Constructor", Attribute(Register(".ctor", "()V"))),
+                Member("Field", "Field", Attribute(Register("VALUE")), "1"),
+                Member("Getter", "Property", Attribute(Register("getValue", "()I", "get: "))),
+                Member("Setter", "Property", Attribute(Register("setValue", "(I)V", "set: "))),
+                Member("Both", "Property", Attribute(Register("getValue", "()I", "get: ")) +
+                    Attribute(Register("setValue", "(I)V", "set: "))),
+                Member("FieldProperty", "Property", Attribute(Register("VALUE"))),
+                Member("Fallback", "Method", Attribute(Register("fallback", "()V"))),
+                Member("Combined", "Method", Attribute(Register("run", "(I)V")), "Added in API level 1Deprecated since API level 3"),
+                Member("Unchanged", "Method", Attribute(Register("unchanged", "()V")), "1.0"),
+                Member("Missing", "Method", ""),
+                Member("NoMatch", "Method", Attribute(Register("run", "()V"))),
+                Member("Removed", "Method", Attribute(Register("removed", "()V"))),
+                Member("Duplicate", "Method", Attribute(Register("duplicate", "()V"))),
+                Member("DuplicateRegister", "Method", Attribute(Register("run", "(I)V")) + Attribute(Register("run", "(I)V"))),
+                Member("Mismatch", "Property", Attribute(Register("getMismatch", "()I", "get: ")) +
+                    Attribute(Register("setValue", "(I)V", "set: "))),
+                Member("ThresholdClass", "Property", ""),
+                Member("PeerCtor", "Constructor", "", parameters:
+                    "<Parameter Name=\"handle\" Type=\"System.IntPtr\" /><Parameter Name=\"transfer\" Type=\"Android.Runtime.JniHandleOwnership\" />"),
+                Member("Deprecated", "Method", Attribute(Register("run", "(I)V")), "Deprecated since API level 3"),
+                Member("Empty", "Method", Attribute(Register("run", "(I)V")), ""),
+                Member("Zero", "Method", Attribute(Register("run", "(I)V")), "0"),
+                Member("Infinity", "Method", Attribute(Register("run", "(I)V")), "Infinity"),
+                Member("Overflow", "Method", Attribute(Register("run", "(I)V")), new string('9', 90)),
+                Member("BadSource", "Method", Attribute(Register("bad", "()V"))),
+                Member("NoSince", "Method", Attribute(Register("run", "(I)V")), docs: "<remarks>Preserve; no since.</remarks>"),
+                Member("Nested", "Method", Attribute(Register("run", "(I)V")),
+                    docs: "<remarks><since version=\"Added in API level 1\" /></remarks>"),
+                Member("Comment", "Method", Attribute(Register("run", "(I)V")),
+                    docs: "<since version=\"1\"><!-- preserve --></since>"),
+                Member("DuplicateSince", "Method", Attribute(Register("run", "(I)V")),
+                    docs: "<since version=\"1\" /><since version=\"2\" />"),
+            });
+            var input = Fixture(members).ReplaceLineEndings("\n");
+            var expected = input;
+            // Build expected output independently by the fixture's managed identities.
+            var expectedDocument = XDocument.Parse(expected, LoadOptions.PreserveWhitespace);
+            var expectedVersions = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["Run"] = "13", [".ctor"] = "11", ["Field"] = "37.0", ["Getter"] = "17", ["Setter"] = "17",
+                ["Both"] = "17", ["FieldProperty"] = "37.0", ["Fallback"] = "8",
+                ["Combined"] = "13Deprecated since API level 3",
+            };
+            foreach (var member in expectedDocument.Root!.Element("Members")!.Elements("Member"))
+            {
+                if (!expectedVersions.TryGetValue((string)member.Attribute("MemberName")!, out var value))
+                    continue;
+                var before = input.Substring(FindMemberStart(input, (string)member.Attribute("MemberName")!));
+                var marker = before[..before.IndexOf("</Member>", StringComparison.Ordinal)];
+                var old = member.Element("Docs")!.Element("since")!.Attribute("version")!.Value;
+                var replacement = value;
+                if (old.StartsWith("Added in API level ", StringComparison.Ordinal))
+                    replacement = "Added in API level " + replacement;
+                expected = expected.Replace(marker, marker.Replace($"version=\"{old}\"", $"version=\"{replacement}\"", StringComparison.Ordinal),
+                    StringComparison.Ordinal);
+            }
+            expected = expected.Replace("<summary>Keep this type.</summary><since version=\"Added in API level 1\"",
+                "<summary>Keep this type.</summary><since version=\"Added in API level 8\"", StringComparison.Ordinal);
+            File.WriteAllText(sourcePath, Source);
+            var hash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(sourcePath))).ToLowerInvariant();
+            (int Code, JsonElement Report) Run(params string[] extra)
+            {
+                var output = Console.Out;
+                var error = Console.Error;
+                using var captured = new StringWriter();
+                try
+                {
+                    Console.SetOut(captured);
+                    Console.SetError(captured);
+                    var code = RunAsync(["--repair-docs", "--pattern", ApiVersionsSincePattern, "--api-versions", sourcePath,
+                        "--path", path, "--max-changes", "100", "--report", reportPath, .. extra]).GetAwaiter().GetResult();
+                    using var report = JsonDocument.Parse(File.ReadAllText(reportPath));
+                    return (code, report.RootElement.Clone());
+                }
+                finally
+                {
+                    Console.SetOut(output);
+                    Console.SetError(error);
+                }
+            }
+            static int Count(JsonElement report, string property) => report.GetProperty(property).GetInt32();
+            static bool Reason(JsonElement report, string reason) => report.GetProperty("entries").EnumerateArray()
+                .Any(entry => entry.GetProperty("reason").GetString() == $"{ApiVersionsSincePattern}:{reason}");
+
+            foreach (var newline in new[] { "\n", "\r\n" })
+            foreach (var bom in new[] { false, true })
+            {
+                File.WriteAllText(path, input.ReplaceLineEndings(newline), new UTF8Encoding(bom));
+                var bytes = File.ReadAllBytes(path);
+                var preview = Run();
+                Assert(preview.Code == 0 && Count(preview.Report, "wouldApplyCount") == 10 &&
+                    bytes.SequenceEqual(File.ReadAllBytes(path)), "since repair dry run finds exact nested JNI identities without writing");
+                foreach (var reason in new[] { "no_register", "no_match", "removed", "ambiguous", "managed_only",
+                    "deprecated_only", "invalid_since", "invalid_source_since", "nested_since", "unsupported_layout" })
+                    Assert(Reason(preview.Report, reason), $"since repair reports {reason}");
+                Assert(preview.Report.GetProperty("entries").EnumerateArray().All(entry =>
+                    entry.GetProperty("sourceUrl").GetString() == sourcePath &&
+                    entry.GetProperty("detail").GetString()!.Contains(hash, StringComparison.Ordinal)),
+                    "since repair reports explicit source path and hash for changes and skips");
+                var bounded = Run("--apply", "--max-changes", "1");
+                Assert(bounded.Code == 0 && Count(bounded.Report, "appliedCount") == 1 &&
+                    Reason(bounded.Report, "max_changes_reached"), "since repair respects one-change bound");
+                var remaining = Run("--apply");
+                var expectedBytes = (bom ? Encoding.UTF8.Preamble.ToArray() : [])
+                    .Concat(Encoding.UTF8.GetBytes(expected.ReplaceLineEndings(newline))).ToArray();
+                Assert(remaining.Code == 0 && Count(remaining.Report, "appliedCount") == 9 &&
+                    expectedBytes.SequenceEqual(File.ReadAllBytes(path)),
+                    "since repair changes only introduction number bytes, retaining suffixes, authored text, BOM and newlines");
+                XDocument.Load(path);
+                var repeat = Run("--apply");
+                Assert(repeat.Code == 0 && Count(repeat.Report, "appliedCount") == 0 &&
+                    expectedBytes.SequenceEqual(File.ReadAllBytes(path)), "since repair persisted repeat is byte-identical");
+            }
+            var interfaceInput = Fixture(
+                Member("GetInterpolation", "Method", Attribute(Register("getInterpolation", "(F)F"))),
+                Attribute("""[Android.Runtime.Register("android/animation/TimeInterpolator", "", "Android.Animation.ITimeInterpolatorInvoker")]"""));
+            File.WriteAllText(path, interfaceInput);
+            File.WriteAllText(sourcePath, """
+                <api version="4"><class name="android/animation/TimeInterpolator" since="11">
+                  <method name="getInterpolation(F)F" />
+                </class></api>
+                """);
+            var interfacePreview = Run();
+            Assert(interfacePreview.Code == 0 && Count(interfacePreview.Report, "wouldApplyCount") == 2 &&
+                File.ReadAllText(path) == interfaceInput,
+                "since repair recognizes the three-argument interface owner Register with an empty descriptor");
+            var interfaceApply = Run("--apply");
+            var interfaceBytes = File.ReadAllBytes(path);
+            Assert(interfaceApply.Code == 0 && Count(interfaceApply.Report, "appliedCount") == 2 &&
+                File.ReadAllText(path) == interfaceInput.Replace("Added in API level 1", "Added in API level 11", StringComparison.Ordinal),
+                "since repair applies exact interface class and method introductions using the complete JNI descriptor");
+            var interfaceRepeat = Run("--apply");
+            Assert(interfaceRepeat.Code == 0 && Count(interfaceRepeat.Report, "appliedCount") == 0 &&
+                interfaceBytes.SequenceEqual(File.ReadAllBytes(path)),
+                "since repair interface-owner persisted repeat is byte-identical");
+            var single = Fixture(Member("Run", "Method", Attribute(Register("run", "(I)V"))));
+            foreach (var (fixture, native, reason) in new[]
+            {
+                (Fixture("", ""), Source, "no_register"),
+                (Fixture("", Attribute(Register("fixture/Other"))), Source, "no_match"),
+                (Fixture("", Attribute(Register("fixture/Outer$Inner", "()V"))), Source, "unsupported_register"),
+                (single, Source.Replace("<class name=", "<class removed=\"30\" name=", StringComparison.Ordinal), "removed"),
+                (single, Source.Replace("</api>", "<class name=\"fixture/Outer$Inner\" since=\"8\" /></api>", StringComparison.Ordinal), "ambiguous"),
+                (single, Source.Replace("since=\"8\"", "deprecated=\"8\"", StringComparison.Ordinal)
+                    .Replace("since=\"13\"", "deprecated=\"13\"", StringComparison.Ordinal), "invalid_source_since"),
+            })
+            {
+                File.WriteAllText(path, fixture);
+                File.WriteAllText(sourcePath, native);
+                var bytes = File.ReadAllBytes(path);
+                var result = Run("--apply");
+                Assert(result.Code == 0 && Count(result.Report, "appliedCount") == 0 && Reason(result.Report, reason) &&
+                    bytes.SequenceEqual(File.ReadAllBytes(path)), $"since repair preserves attached {reason} negative");
+            }
+            File.WriteAllText(sourcePath, Source);
+            File.WriteAllText(path, single);
+            var protect = Path.Combine(directory, "protected.txt");
+            File.WriteAllText(protect, $"{Relative(repositoryRoot, path)}:1-1000");
+            Assert(Count(Run("--apply", "--protect-lines", protect).Report, "appliedCount") == 0,
+                "since repair honors protected spans");
+            foreach (var args in new[]
+            {
+                new[] { "--repair-docs", "--pattern", ApiVersionsSincePattern },
+                new[] { "--api-versions", sourcePath },
+                new[] { "--repair-docs", "--api-versions", sourcePath },
+            })
+            {
+                var rejected = false;
+                try { Options.Parse(args); }
+                catch (ArgumentException) { rejected = true; }
+                Assert(rejected, "since repair requires both explicit pattern and explicit platform source; never default fallthrough");
+            }
+            Assert(!Options.Parse(["--repair-docs"]).RepairPatterns.Contains(ApiVersionsSincePattern) &&
+                OptInRepairPatterns.Contains(ApiVersionsSincePattern), "since repair is opt-in in default repair mode");
+            {
+                var output = Console.Out;
+                var error = Console.Error;
+                using var captured = new StringWriter();
+                var bytes = File.ReadAllBytes(path);
+                try
+                {
+                    Console.SetOut(captured);
+                    Console.SetError(captured);
+                    var result = RunAsync(["--repair-docs", "--path", path, "--apply", "--max-changes", "1",
+                        "--report", reportPath]).GetAwaiter().GetResult();
+                    using var report = JsonDocument.Parse(File.ReadAllText(reportPath));
+                    Assert(result == 0 && Count(report.RootElement, "appliedCount") == 0 &&
+                        bytes.SequenceEqual(File.ReadAllBytes(path)), "default production repair mode never changes since metadata");
+                }
+                finally
+                {
+                    Console.SetOut(output);
+                    Console.SetError(error);
+                }
+            }
+        }
+        finally
+        {
+            RepairIndexOverride = previousIndex;
+            Directory.Delete(directory, recursive: true);
+        }
+
+        static int FindMemberStart(string text, string name) =>
+            text.IndexOf($"<Member MemberName=\"{name}\">", StringComparison.Ordinal);
+    }
+
     static void TestDocumentationRepairs(string repositoryRoot)
     {
+        TestApiVersionsSinceRepairs(repositoryRoot);
 
         static string Member(string name, string signature, string docId, string register, string returnType,
             string parameters, string docs) => $$"""
@@ -44236,7 +44748,7 @@ static partial class ImporterProgram
     const string JavaMemberCrefsPattern = "java-member-crefs";
     // Patterns that run only when --pattern names them.
     static readonly string[] OptInRepairPatterns =
-        [JavaMemberCrefsPattern, AltmemberDocIdsPattern, OrphanEventParamsPattern, NestedConstructorAnchorsPattern, JavaConstantCrefsPattern];
+        [JavaMemberCrefsPattern, AltmemberDocIdsPattern, OrphanEventParamsPattern, NestedConstructorAnchorsPattern, JavaConstantCrefsPattern, ApiVersionsSincePattern];
     static readonly HashSet<string> JavaMemberCrefChannels = new(StringComparer.Ordinal)
     {
         "summary", "remarks", "param", "returns", "value", "exception",
