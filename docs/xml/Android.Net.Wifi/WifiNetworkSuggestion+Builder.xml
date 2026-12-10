@@ -98,7 +98,7 @@
       <Docs>
         <summary>Create a network suggestion object for use in
             <see cref="M:Android.Net.Wifi.WifiManager.AddNetworkSuggestions(System.Collections.Generic.IList{Android.Net.Wifi.WifiNetworkSuggestion})" />.</summary>
-        <returns>Instance of <c>WifiNetworkSuggestion</c></returns>
+        <returns>A <see cref="T:Android.Net.Wifi.WifiNetworkSuggestion" /> instance.</returns>
         <remarks>
           <para>Create a network suggestion object for use in
             <see cref="M:Android.Net.Wifi.WifiManager.AddNetworkSuggestions(System.Collections.Generic.IList{Android.Net.Wifi.WifiNetworkSuggestion})" />.</para>
@@ -107,40 +107,24 @@
             the platform.</para>
           <para>For example:
             To provide credentials for one open, one WPA2, one WPA3 network with their
-            corresponding SSID's and one with Passpoint config:</para>
-          <code lang="text/java">{@code
-            final WifiNetworkSuggestion suggestion1 =
-                 new Builder()
-                 .setSsid("test111111")
-                 .build();
-            final WifiNetworkSuggestion suggestion2 =
-                 new Builder()
-                 .setSsid("test222222")
-                 .setWpa2Passphrase("test123456")
-                 .build();
-            final WifiNetworkSuggestion suggestion3 =
-                 new Builder()
-                 .setSsid("test333333")
-                 .setWpa3Passphrase("test6789")
-                 .build();
-            final PasspointConfiguration passpointConfig= new PasspointConfiguration();
-            // configure passpointConfig to include a valid Passpoint configuration
-            final WifiNetworkSuggestion suggestion4 =
-                 new Builder()
-                 .setPasspointConfig(passpointConfig)
-                 .build();
-            final List&lt;WifiNetworkSuggestion&gt; suggestionsList =
-                 new ArrayList&lt;WifiNetworkSuggestion&gt; { {
-                     add(suggestion1);
-                     add(suggestion2);
-                     add(suggestion3);
-                     add(suggestion4);
-                 } };
-            final WifiManager wifiManager =
-                 context.getSystemService(Context.WIFI_SERVICE);
-            wifiManager.addNetworkSuggestions(suggestionsList);
-            // ...
-            }</code>
+            corresponding SSIDs and one with a valid Passpoint configuration:</para>
+          <code lang="csharp">using System.Collections.Generic;
+using Android.Content;
+using Android.Net.Wifi;
+
+static void AddSuggestions(Context context, Android.Net.Wifi.Hotspot2.PasspointConfiguration passpointConfig)
+{
+    var suggestions = new List&lt;WifiNetworkSuggestion&gt;
+    {
+        new WifiNetworkSuggestion.Builder().SetSsid("test111111").Build(),
+        new WifiNetworkSuggestion.Builder().SetSsid("test222222").SetWpa2Passphrase("test123456").Build(),
+        new WifiNetworkSuggestion.Builder().SetSsid("test333333").SetWpa3Passphrase("test6789").Build(),
+        new WifiNetworkSuggestion.Builder().SetPasspointConfig(passpointConfig).Build(),
+    };
+
+    if (context.GetSystemService(Context.WifiService) is WifiManager wifiManager)
+        wifiManager.AddNetworkSuggestions(suggestions);
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/WifiNetworkSuggestion.Builder#build()" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiNetworkSuggestion.Builder.build()</code>.</a>
@@ -152,6 +136,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">One or more builder parameters are invalid.</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">

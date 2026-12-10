@@ -93,14 +93,14 @@
       <Parameters />
       <Docs>
         <summary>Create a specifier object used to request a Wi-Fi network.</summary>
-        <returns>Instance of <c>NetworkSpecifier</c>.</returns>
+        <returns>A <see cref="T:Android.Net.Wifi.WifiNetworkSpecifier" /> instance.</returns>
         <remarks>
           <para>Create a specifier object used to request a Wi-Fi network. The generated
             <c>NetworkSpecifier</c> should be used in
             <see cref="M:Android.Net.NetworkRequest.Builder.SetNetworkSpecifier(Android.Net.NetworkSpecifier)" /> when building
             the <c>NetworkRequest</c>.</para>
-          <para>When using with <c>ConnectivityManager#requestNetwork(NetworkRequest,
-            NetworkCallback)</c> or variants, note that some devices may not support requesting a
+          <para>When using with <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)" />
+            or variants, note that some devices may not support requesting a
             network with all combinations of specifier members. For example, some devices may only
             support requesting local-only networks (networks without the
             <see cref="F:Android.Net.NetCapability.Internet" /> capability), or not support
@@ -110,14 +110,18 @@
             
             If the device can't support a request, the app will receive a call to
             <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnUnavailable" />.</para>
-          <para>When requesting a local-only network, apps can set a combination of network match params:
-            &lt;li&gt; SSID Pattern using <see cref="M:Android.Net.Wifi.WifiNetworkSpecifier.Builder.SetSsidPattern(Android.OS.PatternMatcher)" /> OR Specific SSID using
-            <see cref="M:Android.Net.Wifi.WifiNetworkSpecifier.Builder.SetSsid(System.String)" />. &lt;/li&gt;
-            AND/OR
-            &lt;li&gt; BSSID Pattern using <see cref="M:Android.Net.Wifi.WifiNetworkSpecifier.Builder.SetBssidPattern(Android.Net.MacAddress,Android.Net.MacAddress)" /> OR Specific
-            BSSID using <see cref="M:Android.Net.Wifi.WifiNetworkSpecifier.Builder.SetBssid(Android.Net.MacAddress)" />&lt;/li&gt;
-            to trigger connection to a network that matches the set params.
-            The system will find the set of networks matching the request and present the user
+          <para>To request a local-only network, apps can match the SSID, the BSSID, or both:</para>
+          <list type="bullet">
+            <item>
+              <description>Use <see cref="M:Android.Net.Wifi.WifiNetworkSpecifier.Builder.SetSsidPattern(Android.OS.PatternMatcher)" /> for an SSID pattern
+                or <see cref="M:Android.Net.Wifi.WifiNetworkSpecifier.Builder.SetSsid(System.String)" /> for a specific SSID.</description>
+            </item>
+            <item>
+              <description>Use <see cref="M:Android.Net.Wifi.WifiNetworkSpecifier.Builder.SetBssidPattern(Android.Net.MacAddress,Android.Net.MacAddress)" /> for a BSSID pattern
+                or <see cref="M:Android.Net.Wifi.WifiNetworkSpecifier.Builder.SetBssid(Android.Net.MacAddress)" /> for a specific BSSID.</description>
+            </item>
+          </list>
+          <para>The system will find the set of networks matching the request and present the user
             with a system dialog which will allow the user to select a specific Wi-Fi network to
             connect to or to deny the request.
             
@@ -128,29 +132,35 @@
             not send those callbacks even if the SSID matches the requested pattern.</para>
           <para>For example:
             To connect to an open network with a SSID prefix of "test" and a BSSID OUI of "10:03:23":</para>
-          <code lang="text/java">{@code
-            final NetworkSpecifier specifier =
-                 new Builder()
-                 .setSsidPattern(new PatternMatcher("test", PatternMatcher.PATTERN_PREFIX))
-                 .setBssidPattern(MacAddress.fromString("10:03:23:00:00:00"),
-                                  MacAddress.fromString("ff:ff:ff:00:00:00"))
-                 .build()
-            final NetworkRequest request =
-                 new NetworkRequest.Builder()
-                 .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
-                 .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                 .setNetworkSpecifier(specifier)
-                 .build();
-            final ConnectivityManager connectivityManager =
-                 context.getSystemService(Context.CONNECTIVITY_SERVICE);
-            final NetworkCallback networkCallback = new NetworkCallback() {
-                 ...
-                 {@literal @}Override
-                 void onAvailable(...) {}
-                 // etc.
-            };
-            connectivityManager.requestNetwork(request, networkCallback);
-            }</code>
+          <code lang="csharp">using Android.Content;
+using Android.Net;
+using Android.Net.Wifi;
+using Android.OS;
+
+static void RequestWifiNetwork(Context context)
+{
+    var specifier = new WifiNetworkSpecifier.Builder()
+        .SetSsidPattern(new PatternMatcher("test", Pattern.Prefix))
+        .SetBssidPattern(MacAddress.FromString("10:03:23:00:00:00"),
+                         MacAddress.FromString("ff:ff:ff:00:00:00"))
+        .Build();
+    var builder = new NetworkRequest.Builder();
+    builder.AddTransportType(TransportType.Wifi);
+    builder.RemoveCapability(NetCapability.Internet);
+    builder.SetNetworkSpecifier(specifier);
+
+    if (builder.Build() is { } request &amp;&amp;
+        context.GetSystemService(Context.ConnectivityService) is ConnectivityManager connectivityManager)
+        connectivityManager.RequestNetwork(request, new WifiNetworkCallback());
+}
+
+sealed class WifiNetworkCallback : ConnectivityManager.NetworkCallback
+{
+    public override void OnAvailable(Network network)
+    {
+        // Use the available network.
+    }
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/WifiNetworkSpecifier.Builder#build()" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiNetworkSpecifier.Builder.build()</code>.</a>
@@ -162,6 +172,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">One or more builder parameters are invalid.</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
