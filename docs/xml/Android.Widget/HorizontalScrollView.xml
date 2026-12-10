@@ -26,22 +26,12 @@
     </Attribute>
   </Attributes>
   <Docs since="3">
-    <summary>Layout container for a view hierarchy that can be scrolled by the user,
-            allowing it to be larger than the physical display.</summary>
+    <summary>A layout that lets the user scroll content horizontally.</summary>
     <remarks>
-      <para>Layout container for a view hierarchy that can be scrolled by the user,
-            allowing it to be larger than the physical display.  A HorizontalScrollView
-            is a <c>FrameLayout</c>, meaning you should place one child in it
-            containing the entire contents to scroll; this child may itself be a layout
-            manager with a complex hierarchy of objects.  A child that is often used
-            is a <c>LinearLayout</c> in a horizontal orientation, presenting a horizontal
-            array of top-level items that the user can scroll through.</para>
-      <para>The <c>TextView</c> class also
-            takes care of its own scrolling, so does not require a HorizontalScrollView, but
-            using the two together is possible to achieve the effect of a text view
-            within a larger container.</para>
-      <para>HorizontalScrollView only supports horizontal scrolling. For vertical scrolling,
-            use either <c>ScrollView</c> or <c>ListView</c>.</para>
+      <para>This <see cref="T:Android.Widget.FrameLayout" /> accepts one direct child that contains all the scrollable content.
+            To display a row of items, for example, use a horizontal <see cref="T:Android.Widget.LinearLayout" /> as that child.</para>
+      <para>A <see cref="T:Android.Widget.TextView" /> can handle its own scrolling. You can also place it in a horizontal scroll view as part of a larger layout.</para>
+      <para>For vertical user scrolling, use a <see cref="T:Android.Widget.ScrollView" /> or <see cref="T:Android.Widget.ListView" />.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/HorizontalScrollView" title="Reference documentation">Java documentation for <code>android.widget.HorizontalScrollView</code>.</a>
@@ -160,7 +150,7 @@
       <Docs>
         <param name="context">The context used to access application resources and services.</param>
         <param name="attrs">The attributes supplied from XML.</param>
-        <param name="defStyleAttr">An attribute in the current theme that supplies default style values.</param>
+        <param name="defStyleAttr">The theme attribute that refers to a default style.</param>
         <summary>Initializes a new instance.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -193,8 +183,8 @@
       <Docs>
         <param name="context">The context used to access application resources and services.</param>
         <param name="attrs">The attributes supplied from XML.</param>
-        <param name="defStyleAttr">An attribute in the current theme that supplies default style values.</param>
-        <param name="defStyleRes">A resource that supplies default style values.</param>
+        <param name="defStyleAttr">The theme attribute that refers to a default style.</param>
+        <param name="defStyleRes">The fallback style resource, used only if <paramref name="defStyleAttr" /> is 0 or the theme does not define the attribute.</param>
         <summary>Initializes a new instance.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -231,12 +221,11 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="direction">The direction corresponding to the arrow key that was
-                             pressed</param>
-        <summary>Handle scrolling in response to a left or right arrow click.</summary>
-        <returns>True if we consumed the event, false otherwise</returns>
+        <param name="direction"><see cref="F:Android.Views.FocusSearchDirection.Left" /> or <see cref="F:Android.Views.FocusSearchDirection.Right" />.</param>
+        <summary>Handles scrolling and focus movement for a left or right arrow key.</summary>
+        <returns><see langword="true" /> if the method handles the direction; otherwise, <see langword="false" />.</returns>
         <remarks>
-          <para>Handle scrolling in response to a left or right arrow click.</para>
+          <para>The method can move focus to a child that is already visible without scrolling.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/HorizontalScrollView#arrowScroll(int)" title="Reference documentation">Java documentation for <code>android.widget.HorizontalScrollView.arrowScroll(int)</code>.</a>
@@ -274,15 +263,11 @@
         <Parameter Name="rect" Type="Android.Graphics.Rect" />
       </Parameters>
       <Docs>
-        <param name="rect">The rect.</param>
-        <summary>Compute the amount to scroll in the X direction in order to get
-            a rectangle completely on the screen (or, if taller than the screen,
-            at least the first screen size chunk of it).</summary>
-        <returns>The scroll delta.</returns>
+        <param name="rect">The rectangle in the scroll view's content coordinates.</param>
+        <summary>Calculates the horizontal scroll distance needed to bring a rectangle into view.</summary>
+        <returns>The signed horizontal scroll distance in pixels, or zero when no scroll is needed.</returns>
         <remarks>
-          <para>Compute the amount to scroll in the X direction in order to get
-            a rectangle completely on the screen (or, if taller than the screen,
-            at least the first screen size chunk of it).</para>
+          <para>If the rectangle is wider than the viewport, the scroll distance brings a viewport-width portion into view rather than the whole rectangle.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/HorizontalScrollView#computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect)" title="Reference documentation">Java documentation for <code>android.widget.HorizontalScrollView.computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect)</code>.</a>
@@ -321,14 +306,11 @@
       </Parameters>
       <Docs>
         <param name="e">The key event to execute.</param>
-        <summary>You can call this function yourself to have the scroll view perform
-            scrolling from a key event, just as if the event had been dispatched to
-            it by the view hierarchy.</summary>
-        <returns>Return true if the event was handled, else false.</returns>
+        <summary>Handles a key event for this scroll view.</summary>
+        <returns><see langword="true" /> if this method reports the event as handled; otherwise, <see langword="false" />.</returns>
         <remarks>
-          <para>You can call this function yourself to have the scroll view perform
-            scrolling from a key event, just as if the event had been dispatched to
-            it by the view hierarchy.</para>
+          <para>Call this method directly to handle a key event as if the view hierarchy had dispatched it here.
+            A <see langword="false" /> return does not guarantee that the scroll position is unchanged.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/HorizontalScrollView#executeKeyEvent(android.view.KeyEvent)" title="Reference documentation">Java documentation for <code>android.widget.HorizontalScrollView.executeKeyEvent(android.view.KeyEvent)</code>.</a>
@@ -422,12 +404,9 @@
         <Parameter Name="velocityX" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="velocityX">The initial velocity in the X direction. Positive
-                             numbers mean that the finger/cursor is moving down the screen,
-                             which means we want to scroll towards the left.</param>
-        <summary>Fling the scroll view</summary>
+        <param name="velocityX">The initial horizontal velocity in pixels per second. Positive values increase the horizontal scroll offset and move the content left.</param>
+        <summary>Starts a horizontal fling with the specified velocity.</summary>
         <remarks>
-          <para>Fling the scroll view</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/HorizontalScrollView#fling(int)" title="Reference documentation">Java documentation for <code>android.widget.HorizontalScrollView.fling(int)</code>.</a>
@@ -472,17 +451,11 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="direction">the scroll direction: <see cref="F:Android.Views.FocusSearchDirection.Left" />
-                             to go the left of the view or <see cref="F:Android.Views.FocusSearchDirection.Right" />
-                             to go the right</param>
-        <summary>Handles scrolling in response to a "home/end" shortcut press.</summary>
-        <returns>true if the key event is consumed by this method, false otherwise</returns>
+        <param name="direction"><see cref="F:Android.Views.FocusSearchDirection.Left" /> to go to the left edge, or <see cref="F:Android.Views.FocusSearchDirection.Right" /> to go to the right edge.</param>
+        <summary>Scrolls to the left or right edge.</summary>
+        <returns><see langword="true" /> if the target area is not already fully visible and the method requests a scroll; otherwise, <see langword="false" />.</returns>
         <remarks>
-          <para>Handles scrolling in response to a "home/end" shortcut press. This
-            method will scroll the view to the left or right and give the focus
-            to the leftmost/rightmost component in the new visible area. If no
-            component is a good candidate for focus, this scrollview reclaims the
-            focus.</para>
+          <para>The method tries to focus a child near the destination edge. If there is no suitable child, the scroll view takes focus.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/HorizontalScrollView#fullScroll(int)" title="Reference documentation">Java documentation for <code>android.widget.HorizontalScrollView.fullScroll(int)</code>.</a>
@@ -647,14 +620,10 @@
         <param name="direction">the scroll direction: <see cref="F:Android.Views.FocusSearchDirection.Left" />
                              to go one page left or <see cref="F:Android.Views.FocusSearchDirection.Right" />
                              to go one page right</param>
-        <summary>Handles scrolling in response to a "page up/down" shortcut press.</summary>
-        <returns>true if the key event is consumed by this method, false otherwise</returns>
+        <summary>Scrolls one page to the left or right.</summary>
+        <returns><see langword="true" /> if the target area is not already fully visible and the method requests a scroll; otherwise, <see langword="false" />.</returns>
         <remarks>
-          <para>Handles scrolling in response to a "page up/down" shortcut press. This
-            method will scroll the view by one page left or right and give the focus
-            to the leftmost/rightmost component in the new visible area. If no
-            component is a good candidate for focus, this scrollview reclaims the
-            focus.</para>
+          <para>The method tries to focus a child in the target area. If there is no suitable child, the scroll view takes focus.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/HorizontalScrollView#pageScroll(int)" title="Reference documentation">Java documentation for <code>android.widget.HorizontalScrollView.pageScroll(int)</code>.</a>
@@ -866,11 +835,11 @@
         <Parameter Name="dy" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="dx">the number of pixels to scroll by on the X axis</param>
-        <param name="dy">the number of pixels to scroll by on the Y axis</param>
-        <summary>Like <see cref="M:Android.Views.View.ScrollBy(System.Int32,System.Int32)" />, but scroll smoothly instead of immediately.</summary>
+        <param name="dx">The horizontal scroll distance in pixels.</param>
+        <param name="dy">The vertical scroll distance in pixels if the scroll is immediate. The animation does not use this value.</param>
+        <summary>Scrolls by a relative distance, using an animation when possible.</summary>
         <remarks>
-          <para>Like <see cref="M:Android.Views.View.ScrollBy(System.Int32,System.Int32)" />, but scroll smoothly instead of immediately.</para>
+          <para>The animated scroll is horizontal only. When the method scrolls immediately with <see cref="M:Android.Views.View.ScrollBy(System.Int32,System.Int32)" />, the result is clamped to the child's bounds.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/HorizontalScrollView#smoothScrollBy(int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.HorizontalScrollView.smoothScrollBy(int, int)</code>.</a>
@@ -959,11 +928,11 @@
         <Parameter Name="y" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="x">the position where to scroll on the X axis</param>
-        <param name="y">the position where to scroll on the Y axis</param>
-        <summary>Like <see cref="M:Android.Views.View.ScrollTo(System.Int32,System.Int32)" />, but scroll smoothly instead of immediately.</summary>
+        <param name="x">The target horizontal scroll offset in pixels.</param>
+        <param name="y">The target vertical scroll offset in pixels if the scroll is immediate. The animation does not use this value.</param>
+        <summary>Scrolls to the specified offset, using an animation when possible.</summary>
         <remarks>
-          <para>Like <see cref="M:Android.Views.View.ScrollTo(System.Int32,System.Int32)" />, but scroll smoothly instead of immediately.</para>
+          <para>The animated scroll is horizontal only. See <see cref="M:Android.Widget.HorizontalScrollView.SmoothScrollBy(System.Int32,System.Int32)" /> for how immediate scrolling differs.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/HorizontalScrollView#smoothScrollTo(int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.HorizontalScrollView.smoothScrollTo(int, int)</code>.</a>
