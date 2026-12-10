@@ -398,53 +398,46 @@
       </ReturnValue>
       <Docs>
         <summary>Returns the unique ID of the source font data.</summary>
-        <value>an unique identifier for the font source data.</value>
+        <value>A unique identifier for the font source data.</value>
         <remarks>
           <para>Returns the unique ID of the source font data.</para>
           <para>You can use this identifier as a key of the cache or checking if two fonts can be
             interpolated with font variation settings.</para>
-          <code lang="text/java">&lt;code&gt;
-              // Following three Fonts, fontA, fontB, fontC have the same identifier.
-              Font fontA = new Font.Builder("/path/to/font").build();
-              Font fontB = new Font.Builder(fontA).setTtcIndex(1).build();
-              Font fontC = new Font.Builder(fontB).setFontVariationSettings("'wght' 700).build();
-            
-              // Following fontD has the different identifier from above three.
-              Font fontD = new Font.Builder("/path/to/another/font").build();
-            
-              // Following fontE has different identifier from above four even the font path is the same.
-              // To get the same identifier, please create new Font instance from existing fonts.
-              Font fontE = new Font.Builder("/path/to/font").build();
-            &lt;/code&gt;
-            </code>
-          <para>Here is an example of caching font object that has</para>
-          <code lang="text/java">&lt;code&gt;
-              private LongSparseArray&lt;SparseArray&lt;Font&gt;&gt; mCache = new LongSparseArray&lt;&gt;();
-            
-              private Font getFontWeightVariation(Font font, int weight) {
-                  // Different collection index is treated as different font.
-                  long key = ((long) font.getSourceIdentifier()) &lt;&lt; 32 | (long) font.getTtcIndex();
-            
-                  SparseArray&lt;Font&gt; weightCache = mCache.get(key);
-                  if (weightCache == null) {
-                     weightCache = new SparseArray&lt;&gt;();
-                     mCache.put(key, weightCache);
-                  }
-            
-                  Font cachedFont = weightCache.get(weight);
-                  if (cachedFont != null) {
-                    return cachedFont;
-                  }
-            
-                  Font newFont = new Font.Builder(cachedFont)
-                      .setFontVariationSettings("'wght' " + weight);
-                      .build();
-            
-                  weightCache.put(weight, newFont);
-                  return newFont;
-              }
-            &lt;/code&gt;
-            </code>
+          <code lang="csharp">using var file = new Java.IO.File("/path/to/font.ttc");
+using var otherFile = new Java.IO.File("/path/to/another/font.ttf");
+
+// These fonts have the same source identifier.
+using var builderA = new Font.Builder(file);
+using var fontA = builderA.Build();
+using var builderB = new Font.Builder(fontA);
+using var fontB = builderB.SetTtcIndex(1).Build();
+using var builderC = new Font.Builder(fontB);
+using var fontC = builderC.SetFontVariationSettings("'wght' 700").Build();
+
+// Each independent load has its own identifier, even when it uses the same file.
+using var builderD = new Font.Builder(otherFile);
+using var fontD = builderD.Build();
+using var builderE = new Font.Builder(file);
+using var fontE = builderE.Build();</code>
+          <para>This example caches font variations by source identifier, collection index,
+            and weight.</para>
+          <code lang="csharp">sealed class FontWeightCache
+{
+    readonly System.Collections.Generic.Dictionary&lt;(int Source, int Index, int Weight), Font&gt; cache = new();
+
+    public Font GetFontWeightVariation(Font font, int weight)
+    {
+        var key = (font.SourceIdentifier, font.TtcIndex, weight);
+        if (cache.TryGetValue(key, out var cachedFont))
+            return cachedFont;
+
+        using var builder = new Font.Builder(font);
+        var variation = builder.SetFontVariationSettings(
+            "'wght' " + weight.ToString(System.Globalization.CultureInfo.InvariantCulture)).Build();
+        cache.Add(key, variation);
+        return variation;
+    }
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/fonts/Font#getSourceIdentifier()" title="Reference documentation">Java documentation for <code>android.graphics.fonts.Font.getSourceIdentifier()</code>.</a>
