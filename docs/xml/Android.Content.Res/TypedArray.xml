@@ -172,6 +172,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.RuntimeException">The array has already been recycled.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetBoolean">
@@ -309,8 +310,7 @@
             The value may be either a single solid color or a reference to
             a color or complex <see cref="T:Android.Content.Res.ColorStateList" />
             description.</para>
-          <para>This method will return <c>null</c> if the attribute is not defined or
-            is not an integer color or color state list.</para>
+          <para>This method returns <c>null</c> if the attribute is not defined.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/TypedArray#getColorStateList(int)" title="Reference documentation">Java documentation for <code>android.content.res.TypedArray.getColorStateList(int)</code>.</a>
@@ -871,18 +871,13 @@
       </Parameters>
       <Docs>
         <param name="index">Index of the attribute to retrieve.</param>
-        <param name="defValue">The default value to return if this attribute is not
-                            default or contains the wrong type of data.</param>
-        <summary>Special version of <see cref="M:Android.Content.Res.TypedArray.GetDimensionPixelSize(System.Int32,System.Int32)" /> for retrieving
-            <c>android.view.ViewGroup</c>'s layout_width and layout_height
-            attributes.</summary>
-        <returns>Attribute dimension value multiplied by the appropriate
-                    metric and truncated to integer pixels.</returns>
+        <param name="defValue">The fallback if the attribute is absent or is not a dimension or integer.</param>
+        <summary>Gets a <see cref="T:Android.Views.ViewGroup" /> layout width or height.</summary>
+        <returns>The dimension rounded to integer pixels, the integer attribute value, or
+          <paramref name="defValue" /> if the attribute is absent or has a different type.</returns>
         <remarks>
-          <para>Special version of <see cref="M:Android.Content.Res.TypedArray.GetDimensionPixelSize(System.Int32,System.Int32)" /> for retrieving
-            <c>android.view.ViewGroup</c>'s layout_width and layout_height
-            attributes.  This is only here for performance reasons; applications
-            should use <see cref="M:Android.Content.Res.TypedArray.GetDimensionPixelSize(System.Int32,System.Int32)" />.</para>
+          <para>This method reads <c>android:layout_width</c> or <c>android:layout_height</c>.
+            For general dimension attributes, use <see cref="M:Android.Content.Res.TypedArray.GetDimensionPixelSize(System.Int32,System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/TypedArray#getLayoutDimension(int,%20int)" title="Reference documentation">Java documentation for <code>android.content.res.TypedArray.getLayoutDimension(int, int)</code>.</a>
@@ -925,18 +920,11 @@
       <Docs>
         <param name="index">Index of the attribute to retrieve.</param>
         <param name="name">Textual name of attribute for error reporting.</param>
-        <summary>Special version of <see cref="M:Android.Content.Res.TypedArray.GetDimensionPixelSize(System.Int32,System.Int32)" /> for retrieving
-            <c>android.view.ViewGroup</c>'s layout_width and layout_height
-            attributes.</summary>
-        <returns>Attribute dimension value multiplied by the appropriate
-                    metric and truncated to integer pixels.</returns>
+        <summary>Gets a required <see cref="T:Android.Views.ViewGroup" /> layout width or height.</summary>
+        <returns>The dimension rounded to integer pixels or the integer attribute value.</returns>
         <remarks>
-          <para>Special version of <see cref="M:Android.Content.Res.TypedArray.GetDimensionPixelSize(System.Int32,System.Int32)" /> for retrieving
-            <c>android.view.ViewGroup</c>'s layout_width and layout_height
-            attributes.  This is only here for performance reasons; applications
-            should use <see cref="M:Android.Content.Res.TypedArray.GetDimensionPixelSize(System.Int32,System.Int32)" />.</para>
-          <para>This method will throw an exception if the attribute is defined but is
-            not a dimension or integer (enum).</para>
+          <para>This method reads <c>android:layout_width</c> or <c>android:layout_height</c>.
+            For general dimension attributes, use <see cref="M:Android.Content.Res.TypedArray.GetDimensionPixelSize(System.Int32,System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/TypedArray#getLayoutDimension(int,%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.content.res.TypedArray.getLayoutDimension(int, java.lang.String)</code>.</a>
@@ -950,9 +938,7 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.RuntimeException">if the TypedArray has already been recycled.</exception>
-        <exception cref="T:Java.Lang.UnsupportedOperationException">if the attribute is defined but is
-         not a dimension or integer (enum).
-</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">The attribute is absent or is not a dimension or integer.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetNonResourceString">
@@ -1036,14 +1022,10 @@
                             not a resource.</param>
         <summary>Retrieves the resource identifier for the attribute at
             <i>index</i>.</summary>
-        <returns>Attribute resource identifier, or defValue if not defined.</returns>
+        <returns>The resolved resource ID, or <paramref name="defValue" /> if the attribute has no resource ID.</returns>
         <remarks>
-          <para>Retrieves the resource identifier for the attribute at
-            <i>index</i>.  Note that attribute resource as resolved when
-            the overall <c>TypedArray</c> object is retrieved.  As a
-            result, this function will return the resource identifier of the
-            final resource value that was found, <i>not</i> necessarily the
-            original resource that was specified by the attribute.</para>
+          <para>This method returns the ID of the final resource that the attribute resolved to,
+            not necessarily the resource ID specified in the attribute.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/TypedArray#getResourceId(int,%20int)" title="Reference documentation">Java documentation for <code>android.content.res.TypedArray.getResourceId(int, int)</code>.</a>
@@ -1121,6 +1103,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.RuntimeException">The array has already been recycled.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetString">
@@ -1424,8 +1407,7 @@
         <param name="outValue">TypedValue object in which to place the attribute's
                             data.</param>
         <summary>Retrieve the raw TypedValue for the attribute at <i>index</i>.</summary>
-        <returns>
-          <c>true</c> if the value was retrieved and not</returns>
+        <returns><c>true</c> if the attribute has a value other than <c>@empty</c>; otherwise, <c>false</c>.</returns>
         <remarks>
           <para>Retrieve the raw TypedValue for the attribute at <i>index</i>.</para>
           <para>
@@ -1521,7 +1503,7 @@
         <summary>Determines whether there is an attribute at <i>index</i>, returning
             <c>true</c> if the attribute was explicitly set to <c>@empty</c> and
             <c>false</c> only if the attribute was undefined.</summary>
-        <returns>True if the attribute has a value or is empty, false otherwise.</returns>
+        <returns><c>true</c> if the attribute has a value or was explicitly set to <c>@empty</c>; otherwise, <c>false</c>.</returns>
         <remarks>
           <para>Determines whether there is an attribute at <i>index</i>, returning
             <c>true</c> if the attribute was explicitly set to <c>@empty</c> and
@@ -1537,6 +1519,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.RuntimeException">The array has already been recycled.</exception>
       </Docs>
     </Member>
     <Member MemberName="IndexCount">
@@ -1667,7 +1650,7 @@
       <Parameters />
       <Docs>
         <summary>Returns the number of values in this array.</summary>
-        <returns>The number of values in this array.</returns>
+        <returns>The number of attribute positions in the array, including positions with no value.</returns>
         <remarks>
           <para>Returns the number of values in this array.</para>
           <para>
