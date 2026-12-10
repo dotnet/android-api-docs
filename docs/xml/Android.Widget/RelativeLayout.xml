@@ -26,32 +26,22 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>A Layout where the positions of the children can be described in relation to each other or to the
-            parent.</summary>
+    <summary>Positions child views relative to one another or to the parent.</summary>
     <remarks>
-      <para>A Layout where the positions of the children can be described in relation to each other or to the
-            parent.</para>
-      <para>Note that you cannot have a circular dependency between the size of the RelativeLayout and the
-            position of its children. For example, you cannot have a RelativeLayout whose height is set to
-            <see cref="F:Android.Views.ViewGroup.LayoutParams.WrapContent" /> and a child set to
-            <see cref="F:Android.Widget.LayoutRules.AlignParentBottom" />.</para>
-      <para><b>Note:</b> In platform version 17 and lower, RelativeLayout was affected by
-            a measurement bug that could cause child views to be measured with incorrect
-            <c>android.view.View.MeasureSpec MeasureSpec</c> values. (See
-            <c>android.view.View.MeasureSpec#makeMeasureSpec(int, int) MeasureSpec.makeMeasureSpec</c>
-            for more details.) This was triggered when a RelativeLayout container was placed in
-            a scrolling container, such as a ScrollView or HorizontalScrollView. If a custom view
-            not equipped to properly measure with the MeasureSpec mode
-            <see cref="F:Android.Views.MeasureSpecMode.Unspecified" /> was placed in a RelativeLayout,
-            this would silently work anyway as RelativeLayout would pass a very large
-            <see cref="F:Android.Views.MeasureSpecMode.AtMost" /> MeasureSpec instead.</para>
-      <para>This behavior has been preserved for apps that set <c>android:targetSdkVersion="17"</c>
-            or older in their manifest's <c>uses-sdk</c> tag for compatibility. Apps targeting SDK
-            version 18 or newer will receive the correct behavior.</para>
-      <para>See the <see href="https://developer.android.com/guide/topics/ui/layout/relative.html">Relative
-            Layout</see> guide.</para>
-      <para>Also see <c>android.widget.RelativeLayout.LayoutParams RelativeLayout.LayoutParams</c> for
-            layout attributes</para>
+      <para>Do not make the layout size and a child's position depend on each other. For example, do not set the
+            layout height to <see cref="F:Android.Views.ViewGroup.LayoutParams.WrapContent" /> and align a child
+            to its bottom with <see cref="F:Android.Widget.LayoutRules.AlignParentBottom" />.</para>
+      <para>On Android API 17 and earlier, a relative layout inside a <see cref="T:Android.Widget.ScrollView" />
+            or <see cref="T:Android.Widget.HorizontalScrollView" /> could give a child an incorrect
+            <see cref="T:Android.Views.View.MeasureSpec" />. The layout could pass a large
+            <see cref="F:Android.Views.MeasureSpecMode.AtMost" /> specification instead of
+            <see cref="F:Android.Views.MeasureSpecMode.Unspecified" />. This could hide a custom view's failure
+            to measure itself in the unspecified mode. See
+            <see cref="M:Android.Views.View.MeasureSpec.MakeMeasureSpec(System.Int32,Android.Views.MeasureSpecMode)" />.</para>
+      <para>For compatibility, the old measurement behavior still applies to apps with <c>android:targetSdkVersion</c>
+            of 17 or earlier. Apps that target API 18 or later use the corrected behavior.</para>
+      <para>See the <format type="text/html"><a href="https://developer.android.com/develop/ui/views/layout/relative">Relative Layout guide</a></format>
+            and <see cref="T:Android.Widget.RelativeLayout.LayoutParams" /> for child layout attributes.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/RelativeLayout" title="Reference documentation">Java documentation for <code>android.widget.RelativeLayout</code>.</a>
@@ -365,7 +355,7 @@
         <Parameter Name="b" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="changed">This is a new size or position for this view</param>
+        <param name="changed"><see langword="true" /> if this view's size or position changed; otherwise, <see langword="false" />.</param>
         <param name="l">Left position, relative to parent</param>
         <param name="t">Top position, relative to parent</param>
         <param name="r">Right position, relative to parent</param>
@@ -409,15 +399,12 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="gravity">See <c>android.view.Gravity</c></param>
-        <summary>Describes how the child views are positioned.</summary>
+        <param name="gravity">The horizontal and vertical <see cref="T:Android.Views.GravityFlags" /> for the group of child views.</param>
+        <summary>Sets the gravity applied to the child views as a group.</summary>
         <remarks>
-          <para>Describes how the child views are positioned. Defaults to
-            <c>Gravity.START | Gravity.TOP</c>.</para>
-          <para>Note that since RelativeLayout considers the positioning of each child
-            relative to one another to be significant, setting gravity will affect
-            the positioning of all children as a single unit within the parent.
-            This happens after children have been relatively positioned.</para>
+          <para>The default is <see cref="F:Android.Views.GravityFlags.Start" /> combined with
+            <see cref="F:Android.Views.GravityFlags.Top" />. The layout first positions the children relative
+            to one another, then applies gravity to them as a group.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RelativeLayout#setGravity(int)" title="Reference documentation">Java documentation for <code>android.widget.RelativeLayout.setGravity(int)</code>.</a>
@@ -464,7 +451,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="horizontalGravity">int</param>
+        <param name="horizontalGravity">The horizontal <see cref="T:Android.Views.GravityFlags" /> for the group.</param>
         <summary>Sets the horizontal gravity.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -499,8 +486,8 @@
                    should be ignored.</param>
         <summary>Defines which View is ignored when the gravity is applied.</summary>
         <remarks>
-          <para>Defines which View is ignored when the gravity is applied. This setting has no
-            effect if the gravity is <c>Gravity.START | Gravity.TOP</c>.</para>
+          <para>This setting has no effect when the gravity is <see cref="F:Android.Views.GravityFlags.Start" />
+            combined with <see cref="F:Android.Views.GravityFlags.Top" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RelativeLayout#setIgnoreGravity(int)" title="Reference documentation">Java documentation for <code>android.widget.RelativeLayout.setIgnoreGravity(int)</code>.</a>
@@ -546,7 +533,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="verticalGravity">int</param>
+        <param name="verticalGravity">The vertical <see cref="T:Android.Views.GravityFlags" /> for the group.</param>
         <summary>Sets the vertical gravity.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
