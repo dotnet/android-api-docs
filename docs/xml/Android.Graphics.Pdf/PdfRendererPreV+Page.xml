@@ -138,7 +138,7 @@
         <summary>Adds the given <c>PdfPageObject</c> to the page.</summary>
         <returns>The non-negative ID of the added page object, or -1 if the object cannot be added.</returns>
         <exception cref="T:Java.Lang.IllegalArgumentException">The page object type is unsupported (for example, <see cref="F:Android.Graphics.Pdf.Component.PdfPageObjectTypeEnum.Unknown" />), or the add operation fails.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">The page is already closed.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">The renderer or page is already closed.</exception>
         <remarks>
           <para>Adds the given <c>PdfPageObject</c> to the page.</para>
           <para>
@@ -910,7 +910,7 @@
         <param name="annotationId">id of the annotation to remove from the page</param>
         <summary>Removes the annotation with the specified id.</summary>
         <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="annotationId" /> is negative or invalid, or the remove operation fails.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">The renderer or page is already closed, or the annotation cannot be removed.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">The renderer or page is already closed.</exception>
         <remarks>
           <para>Removes the annotation with the specified id.</para>
           <para>
@@ -960,7 +960,7 @@
         <param name="objectId">the id of the page object to remove from the page.</param>
         <summary>Removes the <c>PdfPageObject</c> with the specified ID.</summary>
         <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="objectId" /> is negative or invalid, or the remove operation fails.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">The page object cannot be removed.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">The renderer or page is already closed.</exception>
         <remarks>
           <para>Removes the <c>PdfPageObject</c> with the specified ID.</para>
           <para>
@@ -1024,22 +1024,13 @@
         <Parameter Name="params" Type="Android.Graphics.Pdf.RenderParams" />
       </Parameters>
       <Docs>
-        <param name="destination">Destination bitmap to write to.</param>
-        <param name="destClip">If null, default zoom is applied. In case the value is non-null, the
-                               value specifies the top top-left corner of the tile.</param>
-        <param name="transform">Applied to scale the bitmap up/down from default 1/72 points.</param>
-        <param name="params">Render params for the changing display mode, and / or to control the
-                               appearance of annotations and PDF form content</param>
+        <param name="destination">The destination bitmap. It must use the ARGB_8888 pixel format.</param>
+        <param name="destClip">The rectangle to render into, in destination bitmap coordinates, or <see langword="null" /> for the full bitmap.</param>
+        <param name="transform">An affine transform from page coordinates to bitmap coordinates, or <see langword="null" /> to fit the page to the destination rectangle.</param>
+        <param name="params">The rendering options, including the render mode and whether to show annotations and form content.</param>
         <summary>Renders a page to a bitmap.</summary>
         <remarks>
-          <para>Renders a page to a bitmap. In case of default zoom, the <c>Bitmap</c> dimensions will
-            be equal to the page dimensions. In this case, <c>Rect</c> parameter can be null.</para>
-          <para>In case of zoom, the <c>Rect</c> parameter needs to be specified which represents
-            the offset from top and left for tile generation purposes. In this case, the
-            <c>Bitmap</c> dimensions should be equal to the tile dimensions.</para>
-          <para><b>Note:</b> The method will take care of closing the bitmap. Should be
-            invoked
-            on the <c>android.annotation.WorkerThread</c> as it is long-running task.</para>
+          <para>The caller supplies the bitmap and can use it after rendering. Call this method on a worker thread.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/pdf/PdfRendererPreV.Page#render(android.graphics.Bitmap,%20android.graphics.Rect,%20android.graphics.Matrix,%20android.graphics.pdf.RenderParams)" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfRendererPreV.Page.render(android.graphics.Bitmap, android.graphics.Rect, android.graphics.Matrix, android.graphics.pdf.RenderParams)</code>.</a>
@@ -1051,6 +1042,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">The bitmap format or render mode is unsupported, the transform is not affine, or the clip is outside the bitmap.</exception>
         <exception cref="T:Java.Lang.IllegalStateException">The document or page is already closed.</exception>
       </Docs>
     </Member>
@@ -1307,8 +1299,8 @@
         <param name="annotationId">id corresponding to which the annotation is to be updated</param>
         <param name="annotation">the annotation to update</param>
         <summary>Update the given <c>PdfAnnotation</c> to the page.</summary>
-        <returns><see langword="true" /> if the annotation is updated; otherwise, <see langword="false" />.</returns>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="annotationId" /> is negative, or the annotation type is unsupported (for example, <see cref="F:Android.Graphics.Pdf.Component.PdfAnnotationTypeEnum.Unknown" />) or differs from the original annotation's type.</exception>
+        <returns><see langword="true" /> when the annotation is updated.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="annotationId" /> is negative or invalid, the annotation type is unsupported or differs from the original annotation's type, or the update fails.</exception>
         <exception cref="T:Java.Lang.IllegalStateException">The renderer or page is already closed.</exception>
         <remarks>
           <para>Update the given <c>PdfAnnotation</c> to the page.</para>
@@ -1362,9 +1354,9 @@
         <param name="objectId">The unique identifier of the page object to update.</param>
         <param name="pageObject">The <c>PdfPageObject</c> object to update.</param>
         <summary>Update the given <c>PdfPageObject</c> to the page.</summary>
-        <returns><see langword="true" /> if the page object is updated; otherwise, <see langword="false" />.</returns>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The page object is unsupported, or its type differs from the original object's type.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">The page is already closed.</exception>
+        <returns><see langword="true" /> when the page object is updated.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">The object ID is negative or invalid, the object type is unsupported or differs from the original object's type, or the update fails.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">The renderer or page is already closed.</exception>
         <remarks>
           <para>Update the given <c>PdfPageObject</c> to the page.</para>
           <para>Note: This method only updates the parameters of the PageObject whose setters
