@@ -26,11 +26,14 @@
     </Attribute>
   </Attributes>
   <Docs since="8">
-    <summary>Stores YUV image data and supports compression to JPEG and JPEG/R.</summary>
+    <summary>YuvImage contains YUV data and provides a method that compresses a region of
+            the YUV data to a Jpeg.</summary>
     <remarks>
-      <para>Supply the YUV data as a single byte array, even if the image has more than one plane.
-        For JPEG compression, use <see cref="F:Android.Graphics.ImageFormatType.Nv21" /> or
-        <see cref="F:Android.Graphics.ImageFormatType.Yuy2" />.</para>
+      <para>YuvImage contains YUV data and provides a method that compresses a region of
+            the YUV data to a Jpeg. The YUV data should be provided as a single byte
+            array irrespective of the number of image planes in it.
+            For JPEG compression, only <see cref="F:Android.Graphics.ImageFormatType.Nv21" /> and
+            <see cref="F:Android.Graphics.ImageFormatType.Yuy2" /> are supported.</para>
       <para>To compress a rectangle region in the YUV data, users have to specify the
             region by left, top, width and height.</para>
       <para>
@@ -278,13 +281,14 @@
                              in it are not matched with the luma pixels in it.</param>
         <param name="quality">Hint to the compressor, 0-100. 0 meaning compress for
                              small size, 100 meaning compress for max quality.</param>
-        <param name="stream">The stream that receives the compressed JPEG data.</param>
-        <summary>Compresses a rectangular region of the image to JPEG.</summary>
+        <param name="stream"><c>Stream</c> to write the compressed data.</param>
+        <summary>Compress a rectangle region in the YuvImage to a jpeg.</summary>
         <returns>True if the compression is successful.</returns>
         <remarks>
-          <para>This method supports <see cref="F:Android.Graphics.ImageFormatType.Nv21" /> and
-            <see cref="F:Android.Graphics.ImageFormatType.Yuy2" /> images in the
-            <see cref="P:Android.Graphics.ColorSpace.Named.Srgb" /> color space only.</para>
+          <para>Compress a rectangle region in the YuvImage to a jpeg.
+            For image format, only <see cref="F:Android.Graphics.ImageFormatType.Nv21" /> and
+            <see cref="F:Android.Graphics.ImageFormatType.Yuy2" /> are supported.
+            For color space, only <see cref="P:Android.Graphics.ColorSpace.Named.Srgb" /> is supported.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/YuvImage#compressToJpeg(android.graphics.Rect,%20int,%20java.io.OutputStream)" title="Reference documentation">Java documentation for <code>android.graphics.YuvImage.compressToJpeg(android.graphics.Rect, int, java.io.OutputStream)</code>.</a>
@@ -372,20 +376,23 @@
         <Parameter Name="stream" Type="System.IO.Stream" />
       </Parameters>
       <Docs>
-        <param name="sdr">The SDR image in <see cref="F:Android.Graphics.ImageFormatType.Yuv420888" /> format.</param>
+        <param name="sdr">The SDR image, only <see cref="F:Android.Graphics.ImageFormatType.Yuv420888" /> is supported.</param>
         <param name="quality">Hint to the compressor, 0-100. 0 meaning compress for
                              small size, 100 meaning compress for max quality.</param>
-        <param name="stream">The stream that receives the compressed JPEG/R data.</param>
+        <param name="stream"><c>Stream</c> to write the compressed data.</param>
         <summary>Compress the HDR image into JPEG/R format.</summary>
         <returns>True if the compression is successful.</returns>
         <remarks>
           <para>Compress the HDR image into JPEG/R format.</para>
+          <para>Sample usage:</para>
           <code lang="csharp">hdrImage.CompressToJpegR(sdrImage, 90, stream);</code>
-          <para>The SDR image must use <see cref="F:Android.Graphics.ImageFormatType.Yuv420888" />
-            with <see cref="P:Android.Graphics.ColorSpace.Named.Srgb" /> or
+          <para>For the SDR image, only <see cref="F:Android.Graphics.ImageFormatType.Yuv420888" /> image format is supported, and the following
+            color spaces are supported:
+            <see cref="P:Android.Graphics.ColorSpace.Named.Srgb" />,
             <see cref="P:Android.Graphics.ColorSpace.Named.DisplayP3" />.</para>
-          <para>The HDR image must use <see cref="F:Android.Graphics.ImageFormatType.YcbcrP010" />
-            with <see cref="P:Android.Graphics.ColorSpace.Named.Bt2020Hlg" /> or
+          <para>For the HDR image, only <see cref="F:Android.Graphics.ImageFormatType.YcbcrP010" /> image format is supported, and the following
+            color spaces are supported:
+            <see cref="P:Android.Graphics.ColorSpace.Named.Bt2020Hlg" />,
             <see cref="P:Android.Graphics.ColorSpace.Named.Bt2020Pq" />.</para>
           <para>
             <format type="text/html">

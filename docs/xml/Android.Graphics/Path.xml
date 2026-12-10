@@ -817,10 +817,9 @@
         <Parameter Name="acceptableError" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="acceptableError">The maximum acceptable error for a line segment.
-          Specify a nonnegative value. A typical value is 0.5 for an error of less than half a pixel.</param>
+        <param name="acceptableError">The acceptable error for a line on the Path. Typically this would be 0.5 so that the error is less than half a pixel.</param>
         <summary>Approximate the <c>Path</c> with a series of line segments.</summary>
-        <returns>An array with at least two points, represented by three values per point.</returns>
+        <returns>An array of components for points approximating the Path.</returns>
         <remarks>
           <para>Approximate the <c>Path</c> with a series of line segments.
             This returns float[] with the array containing point components.
@@ -927,7 +926,7 @@
         <param name="startAngle">Starting angle (in degrees) where the arc begins</param>
         <param name="sweepAngle">Sweep angle (in degrees) measured clockwise, treated
                                mod 360.</param>
-        <param name="forceMoveTo"><see langword="true" /> to start a new contour with the arc.</param>
+        <param name="forceMoveTo">If <see langword="true" />, always begin a new contour with the arc</param>
         <summary>Adds an arc to the path.</summary>
         <remarks>
           <para>If the path is empty or <paramref name="forceMoveTo" /> is <see langword="true" />,
@@ -983,7 +982,7 @@
         <param name="startAngle">Starting angle (in degrees) where the arc begins</param>
         <param name="sweepAngle">Sweep angle (in degrees) measured clockwise, treated
                                mod 360.</param>
-        <param name="forceMoveTo"><see langword="true" /> to start a new contour with the arc.</param>
+        <param name="forceMoveTo">If <see langword="true" />, always begin a new contour with the arc</param>
         <summary>Adds an arc to the path.</summary>
         <remarks>
           <para>If the path is empty or <paramref name="forceMoveTo" /> is <see langword="true" />,
@@ -1462,8 +1461,8 @@
       <Docs>
         <param name="path">The second operand (for difference, the subtrahend)</param>
         <param name="op">The Boolean path operation to apply.</param>
-        <summary>Sets this path to the result of applying the specified operation to this path and <paramref name="path" />.</summary>
-        <returns><see langword="true" /> if the operation succeeds; otherwise, <see langword="false" />. On failure, this path is unchanged.</returns>
+        <summary>Set this path to the result of applying the <see cref="T:Android.Graphics.Path.Op" /> to this path and the specified path.</summary>
+        <returns>True if operation succeeded, false otherwise and this path remains unmodified.</returns>
         <remarks>
           <para>The resulting path has non-overlapping contours. Where possible, the operation reduces cubic curves
             to quadratic curves and quadratic curves to lines.</para>
@@ -1512,7 +1511,7 @@
         <param name="path2">The second operand (for difference, the subtrahend)</param>
         <param name="op">The Boolean path operation to apply.</param>
         <summary>Sets this path to the result of applying the specified operation to <paramref name="path1" /> and <paramref name="path2" />.</summary>
-        <returns><see langword="true" /> if the operation succeeds; otherwise, <see langword="false" />. On failure, this path is unchanged.</returns>
+        <returns>True if operation succeeded, false otherwise and this path remains unmodified.</returns>
         <remarks>
           <para>The resulting path has non-overlapping contours. Where possible, the operation reduces cubic curves
             to quadratic curves and quadratic curves to lines.</para>
@@ -1648,7 +1647,7 @@
       <Docs>
         <param name="otherPath">The other <c>Path</c> being interpolated to from this one.</param>
         <summary>Checks whether this path and <paramref name="otherPath" /> have the same structure for interpolation.</summary>
-        <returns><see langword="true" /> if the paths have the same structure; otherwise, <see langword="false" />.</returns>
+        <returns>true if interpolation is possible, false otherwise</returns>
         <remarks>
           <para>Paths with the same structure can be interpolated with
             <see cref="M:Android.Graphics.Path.Interpolate(Android.Graphics.Path,System.Single,Android.Graphics.Path)" />.
@@ -2697,11 +2696,11 @@
       </Parameters>
       <Docs>
         <param name="matrix">The matrix to apply to the path</param>
-        <param name="dst">The path that receives the result, or <see langword="null" />
-          to transform this path in place.</param>
-        <summary>Applies a matrix to the points in this path.</summary>
+        <param name="dst">The transformed path is written here. If <paramref name="dst" /> is <see langword="null" />, then the the original path is modified</param>
+        <summary>Transform the points in this path by <paramref name="matrix" />, and write the answer into <paramref name="dst" />.</summary>
         <remarks>
-          <para>If <paramref name="dst" /> is <see langword="null" />, the result replaces this path.</para>
+          <para>Transform the points in this path by <paramref name="matrix" />, and write the answer into <paramref name="dst" />.
+            If <paramref name="dst" /> is <see langword="null" />, then the the original path is modified.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Path#transform(android.graphics.Matrix,%20android.graphics.Path)" title="Reference documentation">Java documentation for <code>android.graphics.Path.transform(android.graphics.Matrix, android.graphics.Path)</code>.</a>

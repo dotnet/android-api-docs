@@ -1726,8 +1726,9 @@
         <summary>Returns a new bitmap that captures the alpha values of the original.</summary>
         <returns>new bitmap containing the alpha channel of the original bitmap.</returns>
         <remarks>
-          <para>When you draw the alpha bitmap with <c>Canvas.DrawBitmap</c>, the drawing gets
-            its colors from the paint supplied to that call.</para>
+          <para>Returns a new bitmap that captures the alpha values of the original.
+            This may be drawn with <c>Canvas.DrawBitmap</c>, where the color(s) will be
+            taken from the paint that is passed to the draw call.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#extractAlpha()" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.extractAlpha()</code>.</a>
@@ -1782,16 +1783,22 @@
                             (index 1) offset needed to position the returned bitmap
                             so that it visually lines up with the original.</param>
         <summary>Returns a new bitmap that captures the alpha values of the original.</summary>
-        <returns>A new bitmap containing the original alpha channel, with any changes from
-          <paramref name="paint" />.</returns>
+        <returns>new bitmap containing the (optionally modified by <paramref name="paint" />) alpha
+            channel of the original bitmap. This may be drawn with
+            <c>Canvas.DrawBitmap</c>, where the color(s) will be taken from the
+            paint that is passed to the draw call.</returns>
         <remarks>
-          <para>The optional <paramref name="paint" /> can change the alpha values. Its
-            <see cref="T:Android.Graphics.MaskFilter" /> can change the dimensions of the returned bitmap.
-            If <paramref name="offsetXY" /> is supplied, the method writes the offset that aligns the
-            returned bitmap with the original. For example, a blur of radius 2 can give offsets of
-            (-2, -2). Draw the alpha bitmap at that offset, then draw the original at its usual position.</para>
-          <para>When you draw the alpha bitmap with <c>Canvas.DrawBitmap</c>, the drawing gets
-            its colors from the paint supplied to that call.</para>
+          <para>Returns a new bitmap that captures the alpha values of the original.
+            These values may be affected by the optional <paramref name="paint" /> parameter, which
+            can contain its own alpha, and may also contain a <see cref="T:Android.Graphics.MaskFilter" /> which
+            could change the actual dimensions of the resulting bitmap (e.g.
+            a blur maskfilter might enlarge the resulting bitmap). If <paramref name="offsetXY" />
+            is not null, it returns the amount to offset the returned bitmap so
+            that it will logically align with the original. For example, if the
+            paint contains a blur of radius 2, then offsetXY[] would contains
+            -2, -2, so that drawing the alpha bitmap offset by (-2, -2) and then
+            drawing the original would result in the blur visually aligning with
+            the original.</para>
           <para>The initial density of the returned bitmap is the same as the original's.</para>
           <para>
             <format type="text/html">

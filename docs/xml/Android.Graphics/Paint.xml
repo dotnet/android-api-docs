@@ -156,7 +156,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="flags">The initial <see cref="T:Android.Graphics.PaintFlags" /> bits.</param>
+        <param name="flags">initial flag bits, as if they were assigned to <see cref="P:Android.Graphics.Paint.Flags" />.</param>
         <summary>Create a new paint with the specified flags.</summary>
         <remarks>
           <para>To change the flags after construction, set
@@ -2090,7 +2090,8 @@ canvas.DrawText("abc", 0, 3, 0f, 0f, paint);  // Draws a hyphen after "abc".</co
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a new object containing floating-point font metrics.</summary>
+        <summary>Allocates a new FontMetrics object, and then calls <see cref="M:Android.Graphics.Paint.GetFontMetrics(Android.Graphics.Paint.FontMetrics)" />
+            with it, returning the object.</summary>
         <returns>A new object containing floating-point metrics for this paint's font settings.</returns>
         <remarks>
           <para>This overload allocates a <see cref="T:Android.Graphics.Paint.FontMetrics" /> object
@@ -2261,8 +2262,8 @@ canvas.DrawText("abc", 0, 3, 0f, 0f, paint);  // Draws a hyphen after "abc".</co
       </Parameters>
       <Docs>
         <param name="fmi">An optional object to receive integer font metrics.</param>
-        <summary>Returns integer interline spacing and fills the supplied metrics object, if any.</summary>
-        <returns>The font's recommended interline spacing.</returns>
+        <summary>Return the font's interline spacing, given the Paint's settings for typeface, textSize, etc.</summary>
+        <returns>the font's interline spacing.</returns>
         <remarks>
           <para>Floating-point values are converted to integers for spacing and clipping.
             Use <see cref="M:Android.Graphics.Paint.GetFontMetrics" /> if you need to control rounding.</para>
@@ -3311,7 +3312,7 @@ canvas.DrawText("abc", 0, 3, 0f, 0f, paint);  // Draws a hyphen after "abc".</co
         <param name="x">the x coordinate of the text's origin</param>
         <param name="y">the y coordinate of the text's origin</param>
         <param name="path">the path to receive the data describing the text. Must be allocated by the caller</param>
-        <summary>Writes the outline of the specified text to the supplied path.</summary>
+        <summary>Return the path (outline) for the specified text in the supplied <paramref name="path" />.</summary>
         <remarks>
           <para>The outline uses the current <see cref="P:Android.Graphics.Paint.TextAlign" />,
             just as it would when drawing the same text.</para>
@@ -3363,7 +3364,7 @@ canvas.DrawText("abc", 0, 3, 0f, 0f, paint);  // Draws a hyphen after "abc".</co
         <param name="x">the x coordinate of the text's origin</param>
         <param name="y">the y coordinate of the text's origin</param>
         <param name="path">the path to receive the data describing the text. Must be allocated by the caller</param>
-        <summary>Writes the outline of the specified text to the supplied path.</summary>
+        <summary>Return the path (outline) for the specified text in the supplied <paramref name="path" />.</summary>
         <remarks>
           <para>The outline uses the current <see cref="P:Android.Graphics.Paint.TextAlign" />,
             just as it would when drawing the same text.</para>
@@ -3715,8 +3716,7 @@ canvas.DrawText("abc", 0, 3, 0f, 0f, paint);  // Draws a hyphen after "abc".</co
       </Parameters>
       <Docs>
         <param name="text">The text to measure</param>
-        <param name="widths">The output array for the advance widths. Its length must be at least
-          <paramref name="text" />'s length.</param>
+        <param name="widths">array to receive the advance widths of the characters. Must be at least a large as the text.</param>
         <summary>Return the advance widths for the characters in the string.</summary>
         <returns>the number of code units in the specified text.</returns>
         <remarks>
@@ -3764,8 +3764,7 @@ canvas.DrawText("abc", 0, 3, 0f, 0f, paint);  // Draws a hyphen after "abc".</co
         <param name="text">The text to measure. Cannot be null.</param>
         <param name="start">The index of the first char to to measure</param>
         <param name="end">The end of the text slice to measure</param>
-        <param name="widths">The output array for the advance widths. Its length must be at least
-          <c>end - start</c>.</param>
+        <param name="widths">array to receive the advance widths of the characters. Must be at least a large as (end - start).</param>
         <summary>Return the advance widths for the characters in the string.</summary>
         <returns>the actual number of widths returned.</returns>
         <remarks>
@@ -3813,8 +3812,7 @@ canvas.DrawText("abc", 0, 3, 0f, 0f, paint);  // Draws a hyphen after "abc".</co
         <param name="text">The text to measure. Cannot be null.</param>
         <param name="index">The index of the first char to to measure</param>
         <param name="count">The number of chars starting with index to measure</param>
-        <param name="widths">The output array for the advance widths. Its length must be at least
-          <paramref name="count" />.</param>
+        <param name="widths">array to receive the advance widths of the characters. Must be at least a large as count.</param>
         <summary>Return the advance widths for the characters in the string.</summary>
         <returns>the actual number of widths returned.</returns>
         <remarks>
@@ -4631,7 +4629,7 @@ canvas.DrawText("abc", 0, 3, 0f, 0f, paint);  // Draws a hyphen after "abc".</co
         <param name="r">The new red component (0..255) of the paint's color.</param>
         <param name="g">The new green component (0..255) of the paint's color.</param>
         <param name="b">The new blue component (0..255) of the paint's color.</param>
-        <summary>Sets the paint's color from separate 8-bit alpha, red, green, and blue components.</summary>
+        <summary>Helper to set <see cref="P:Android.Graphics.Paint.Color" />, that takes a,r,g,b and constructs the color int</summary>
         <remarks>
           <para>Combines the components into the packed ARGB value for
             <see cref="P:Android.Graphics.Paint.Color" />.</para>
@@ -4719,10 +4717,11 @@ canvas.DrawText("abc", 0, 3, 0f, 0f, paint);  // Draws a hyphen after "abc".</co
         <Parameter Name="filter" Type="Android.Graphics.ColorFilter" />
       </Parameters>
       <Docs>
-        <param name="filter">The color filter to set, or <see langword="null" /> to clear it.</param>
-        <summary>Sets or clears the paint's color filter.</summary>
-        <returns>The supplied filter.</returns>
+        <param name="filter">May be <see langword="null" />. The new filter to be installed in the paint</param>
+        <summary>Set or clear the paint's colorfilter, returning the parameter.</summary>
+        <returns>filter</returns>
         <remarks>
+          <para>Set or clear the paint's colorfilter, returning the parameter.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#setColorFilter(android.graphics.ColorFilter)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.setColorFilter(android.graphics.ColorFilter)</code>.</a>

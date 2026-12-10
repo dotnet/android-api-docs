@@ -26,7 +26,7 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>Provides operations for drawing shapes, text, and bitmaps.</summary>
+    <summary>The Canvas class holds the "draw" calls.</summary>
     <remarks>
       <para>To draw into a bitmap, use a <see cref="T:Android.Graphics.Bitmap" /> to hold the pixels
         and a canvas to draw into it. Provide a shape such as a <see cref="T:Android.Graphics.Rect" />
@@ -575,7 +575,7 @@
       </Parameters>
       <Docs>
         <param name="path">The path to combine with the current clip.</param>
-        <param name="op">The operation to apply to the clip.</param>
+        <param name="op">How the clip is modified</param>
         <summary>Changes the current clip by applying the specified operation to it and the path.</summary>
         <returns>true if the resulting clip is non-empty</returns>
         <remarks>
@@ -717,7 +717,7 @@
       </Parameters>
       <Docs>
         <param name="rect">The rectangle in local coordinates.</param>
-        <param name="op">The operation to apply to the clip.</param>
+        <param name="op">How the clip is modified</param>
         <summary>Changes the current clip by applying the specified operation to it and the rectangle.</summary>
         <returns>true if the resulting clip is non-empty</returns>
         <remarks>
@@ -771,7 +771,7 @@
       </Parameters>
       <Docs>
         <param name="rect">The rectangle in local coordinates.</param>
-        <param name="op">The operation to apply to the clip.</param>
+        <param name="op">How the clip is modified</param>
         <summary>Changes the current clip by applying the specified operation to it and the rectangle.</summary>
         <returns>true if the resulting clip is non-empty</returns>
         <remarks>
@@ -937,7 +937,7 @@
         <param name="top">The top coordinate of the rectangle.</param>
         <param name="right">The right coordinate of the rectangle.</param>
         <param name="bottom">The bottom coordinate of the rectangle.</param>
-        <param name="op">The operation to apply to the clip.</param>
+        <param name="op">How the clip is modified</param>
         <summary>Changes the current clip by applying the specified operation to it and the rectangle in local coordinates.</summary>
         <returns>true if the resulting clip is non-empty</returns>
         <remarks>
@@ -2102,9 +2102,9 @@
       </Parameters>
       <Docs>
         <param name="color">The packed 64-bit color to draw. See <see cref="T:Android.Graphics.ColorObject" /> for the encoding.</param>
-        <summary>Fills the current clip with the specified color using <see cref="P:Android.Graphics.PorterDuff.Mode.SrcOver" />.</summary>
+        <summary>Fill the entire canvas' bitmap (restricted to the current clip) with the specified color, using <see cref="P:Android.Graphics.PorterDuff.Mode.SrcOver" /> porter-duff mode.</summary>
         <remarks>
-          <para>Fills the current clip with the specified color using <see cref="P:Android.Graphics.PorterDuff.Mode.SrcOver" />.</para>
+          <para>Fill the entire canvas' bitmap (restricted to the current clip) with the specified color, using <see cref="P:Android.Graphics.PorterDuff.Mode.SrcOver" /> porter-duff mode.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawColor(long)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawColor(long)</code>.</a>
@@ -2240,10 +2240,10 @@
       </Parameters>
       <Docs>
         <param name="color">The packed 64-bit color to draw. See <see cref="T:Android.Graphics.ColorObject" /> for the encoding.</param>
-        <param name="mode">The blend mode to apply to the color.</param>
-        <summary>Fills the current clip with the specified color and blend mode.</summary>
+        <param name="mode">the blendmode to apply to the color</param>
+        <summary>Fill the entire canvas' bitmap (restricted to the current clip) with the specified color and blendmode.</summary>
         <remarks>
-          <para>Fills the current clip with the specified color and blend mode.</para>
+          <para>Fill the entire canvas' bitmap (restricted to the current clip) with the specified color and blendmode.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawColor(long,%20android.graphics.BlendMode)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawColor(long, android.graphics.BlendMode)</code>.</a>
@@ -3136,7 +3136,7 @@
         <param name="x">The point's horizontal coordinate.</param>
         <param name="y">The point's vertical coordinate.</param>
         <param name="paint">The paint supplying point color, stroke width, and cap settings.</param>
-        <summary>Draws a single point at the specified coordinates.</summary>
+        <summary>Helper for <c>DrawPoints</c> for drawing a single point.</summary>
         <remarks>
           <para>To draw several points, use
             <see cref="M:Android.Graphics.Canvas.DrawPoints(System.Single[],Android.Graphics.Paint)" />.</para>
@@ -3180,7 +3180,7 @@
       <Docs>
         <param name="pts">Array of points to draw [x0 y0 x1 y1 x2 y2 ...]</param>
         <param name="paint">The paint used to draw the points</param>
-        <summary>Draws the points in the supplied array.</summary>
+        <summary>Helper for <c>DrawPoints</c> that assumes you want to draw the entire array</summary>
         <remarks>
           <para>To draw only part of the array, use
             <see cref="M:Android.Graphics.Canvas.DrawPoints(System.Single[],System.Int32,System.Int32,Android.Graphics.Paint)" />.</para>
@@ -4236,8 +4236,8 @@
         <param name="index">the start of the text to render</param>
         <param name="count">the count of chars to render</param>
         <param name="contextIndex">the start of the context for shaping. Must be no greater than index.</param>
-        <param name="contextCount">The number of characters in the shaping context.
-                       <c>contextIndex + contextCount</c> must be at least <c>index + count</c>.</param>
+        <param name="contextCount">the number of characters in the context for shaping.
+                       <c>contexIndex + contextCount</c> must be no less than <c>index + count</c>.</param>
         <param name="x">the x position at which to draw the text</param>
         <param name="y">the y position at which to draw the text</param>
         <param name="isRtl">whether the run is in RTL direction</param>
@@ -5486,8 +5486,7 @@ canvas.RestoreToCount(count);
       <Parameters />
       <Docs>
         <summary>Saves the current matrix and clip onto a private stack.</summary>
-        <returns>The count to pass to <see cref="M:Android.Graphics.Canvas.RestoreToCount(System.Int32)" />
-          to restore the previous state.</returns>
+        <returns>The value to pass to <see cref="M:Android.Graphics.Canvas.RestoreToCount(System.Int32)" /> to balance this <c>Save</c></returns>
         <remarks>
           <para>Saves the current matrix and clip onto a private stack.</para>
           <para>Subsequent transformations and clip changes take effect as usual.
