@@ -73,7 +73,7 @@
       <Docs>
         <summary>Construct an empty raster canvas.</summary>
         <remarks>
-          <para>Construct an empty raster canvas. Use setBitmap() to specify a bitmap to
+          <para>Construct an empty raster canvas. Use <see cref="M:Android.Graphics.Canvas.SetBitmap(Android.Graphics.Bitmap)" /> to specify a bitmap to
             draw into.  The initial target density is <see cref="F:Android.Graphics.Bitmap.DensityNone" />;
             this will typically be replaced when a target bitmap is set for the
             canvas.</para>
@@ -980,17 +980,17 @@
         <Parameter Name="region" Type="Android.Graphics.Region" />
       </Parameters>
       <Docs>
-        <param name="region">The region to operate on the current clip, based on op</param>
+        <param name="region">The region to intersect with the current clip.</param>
         <summary>Intersect the current clip with the specified region.</summary>
-        <returns>true if the resulting is non-empty</returns>
+        <returns>On API level 25 and earlier, <see langword="true" /> if the resulting clip is nonempty.
+          On API level 26 and later, the base implementation does not change the clip and returns
+          <see langword="false" />.</returns>
         <remarks>
-          <para>Intersect the current clip with the specified region. Note that unlike
-            clipRect() and clipPath() which transform their arguments by the
-            current matrix, clipRegion() assumes its argument is already in the
-            coordinate system of the current layer's bitmap, and so not
-            transformation is performed.</para>
-          <para>This member is deprecated. Unlike all other clip calls this API does not respect the
-                        current matrix. Use <see cref="M:Android.Graphics.Canvas.ClipRect(Android.Graphics.Rect)" /> as an alternative.</para>
+          <para>On API level 25 and earlier, the region coordinates are relative to the current
+            layer's bitmap. This method does not apply the current matrix to the region.</para>
+          <para>This method is deprecated. For clips in local coordinates, use
+            <see cref="M:Android.Graphics.Canvas.ClipRect(Android.Graphics.Rect)" /> for a rectangle or
+            <see cref="M:Android.Graphics.Canvas.ClipPath(Android.Graphics.Path)" /> for a path.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#clipRegion(android.graphics.Region)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.clipRegion(android.graphics.Region)</code>.</a>
@@ -1046,6 +1046,11 @@
         <summary>Modify the current clip with the specified region.</summary>
         <returns>On API level 25 and earlier, <see langword="true" /> if the resulting clip is non-empty. On API level 26 and later, the base implementation does not change the clip and returns <see langword="false" />.</returns>
         <remarks>
+          <para>On API level 25 and earlier, this method applies the specified operation to the
+            clip and the region without transforming the region by the current matrix.</para>
+          <para>This method is deprecated. Use
+            <see cref="M:Android.Graphics.Canvas.ClipRect(Android.Graphics.Rect)" /> to intersect the
+            current clip with a rectangle in local coordinates.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -2589,13 +2594,13 @@
         <param name="count">The number of values in the array to process, after skipping "offset" of them.
                        Since each line uses 4 values, the number of "lines" that are drawn is really
                        (count &gt;&gt; 2).</param>
-        <param name="paint">The paint used to draw the points</param>
+        <param name="paint">The paint used to draw the line segments.</param>
         <summary>Draw a series of lines.</summary>
         <remarks>
-          <para>Draw a series of lines. Each line is taken from 4 consecutive values in the pts array. Thus
-            to draw 1 line, the array must contain at least 4 values. This is logically the same as
-            drawing the array as follows: drawLine(pts[0], pts[1], pts[2], pts[3]) followed by
-            drawLine(pts[4], pts[5], pts[6], pts[7]) and so on.</para>
+          <para>Starting at <paramref name="offset" />, each group of four consecutive values in
+            <paramref name="pts" /> gives the start x, start y, end x, and end y of one line segment.
+            The segments are independent, as with separate calls to
+            <see cref="M:Android.Graphics.Canvas.DrawLine(System.Single,System.Single,System.Single,System.Single,Android.Graphics.Paint)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawLines(float[],%20int,%20int,%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawLines(float[], int, int, android.graphics.Paint)</code>.</a>
@@ -2982,8 +2987,8 @@
         <summary>Save the canvas state, draw the picture, and restore the canvas state.</summary>
         <remarks>
           <para>Save the canvas state, draw the picture, and restore the canvas state.
-            This differs from picture.draw(canvas), which does not perform any
-            save/restore.</para>
+            <see cref="M:Android.Graphics.Picture.Draw(Android.Graphics.Canvas)" /> draws the
+            picture without saving or restoring the canvas state.</para>
           <para><b>Note:</b> This forces the picture to internally call
             <see cref="M:Android.Graphics.Picture.EndRecording" /> in order to prepare for playback.</para>
           <para>
@@ -3114,9 +3119,10 @@
         <param name="x">The point's horizontal coordinate.</param>
         <param name="y">The point's vertical coordinate.</param>
         <param name="paint">The paint supplying point color, stroke width, and cap settings.</param>
-        <summary>Helper for drawPoints() for drawing a single point.</summary>
+        <summary>Draws a single point at the specified coordinates.</summary>
         <remarks>
-          <para>Helper for drawPoints() for drawing a single point.</para>
+          <para>To draw several points, use
+            <see cref="M:Android.Graphics.Canvas.DrawPoints(System.Single[],Android.Graphics.Paint)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawPoint(float,%20float,%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawPoint(float, float, android.graphics.Paint)</code>.</a>
@@ -3157,9 +3163,10 @@
       <Docs>
         <param name="pts">Array of points to draw [x0 y0 x1 y1 x2 y2 ...]</param>
         <param name="paint">The paint used to draw the points</param>
-        <summary>Helper for drawPoints() that assumes you want to draw the entire array</summary>
+        <summary>Draws the points in the supplied array.</summary>
         <remarks>
-          <para>Helper for drawPoints() that assumes you want to draw the entire array</para>
+          <para>To draw only part of the array, use
+            <see cref="M:Android.Graphics.Canvas.DrawPoints(System.Single[],System.Int32,System.Int32,Android.Graphics.Paint)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawPoints(float[],%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawPoints(float[], android.graphics.Paint)</code>.</a>
