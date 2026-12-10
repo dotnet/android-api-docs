@@ -22,16 +22,15 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>Description of a single item in a ClipData.</summary>
+    <summary>Represents one item in a <see cref="T:Android.Content.ClipData" />.</summary>
     <remarks>
-      <para>Description of a single item in a ClipData.</para>
-      <para>The types than an individual item can currently contain are:</para>
+      <para>An item can provide more than one representation:</para>
       <list type="bullet">
         <item>
-          <description>Text: a basic string of text.  This is actually a CharSequence,
-            so it can be formatted text supported by corresponding Android built-in
-            style spans.  (Custom application spans are not supported and will be
-            stripped when transporting through the clipboard.)</description>
+          <description>Text: use <see cref="P:Android.Content.ClipData.Item.TextFormatted" /> for
+            Android style spans, or <see cref="P:Android.Content.ClipData.Item.Text" /> for a
+            managed string. The clipboard removes custom application spans. The item can also
+            carry an HTML representation in <see cref="P:Android.Content.ClipData.Item.HtmlText" />.</description>
         </item>
         <item>
           <description>Intent: an arbitrary Intent object.  A typical use is the shortcut
@@ -229,9 +228,11 @@
       <Docs>
         <param name="text">The text to include in the clip item.</param>
         <param name="htmlText">The HTML representation of the clip item text.</param>
-        <summary>Create an Item consisting of a single block of (possibly styled) text,
-            with an alternative HTML formatted representation.</summary>
+                   <summary>Creates an item with plain text and an alternate HTML representation.</summary>
         <remarks>
+                     <para>When <paramref name="htmlText" /> is not <c>null</c>, supply a non-null
+                       <paramref name="text" />. The constructor does not derive plain text from HTML.
+                       Use a <c>content:</c> URI for large clips.</para>
           <para>Create an Item consisting of a single block of (possibly styled) text,
             with an alternative HTML formatted representation.  You <i>must</i>
             supply a plain text representation in addition to HTML text; coercion
@@ -419,9 +420,10 @@
         <param name="htmlText">The HTML representation of the clip item text.</param>
         <param name="intent">The intent associated with the operation.</param>
         <param name="uri">The URI to include in the clip item.</param>
-        <summary>Create a complex Item, containing multiple representations of
-            text, HTML text, Intent, and/or URI.</summary>
+                   <summary>Creates an item with text, HTML, an intent, a URI, or a combination of these.</summary>
         <remarks>
+                     <para>When <paramref name="htmlText" /> is not <c>null</c>, supply a non-null
+                       <paramref name="text" />. The constructor does not derive plain text from HTML.</para>
           <para>Create a complex Item, containing multiple representations of
             text, HTML text, Intent, and/or URI.  If providing HTML text, you
             <i>must</i> supply a plain text representation as well; coercion
@@ -511,24 +513,20 @@
         <remarks>
           <para>Turn this item into HTML text, regardless of the type of data it
             actually contains.</para>
-          <para>The algorithm for deciding what text to return is:
-            &lt;ul&gt;
-            &lt;li&gt; If <see cref="P:Android.Content.ClipData.Item.HtmlText" /> is non-null, return that.
-            &lt;li&gt; If <see cref="P:Android.Content.ClipData.Item.TextFormatted" /> is non-null, return that, converting to
-            valid HTML text.  If this text contains style spans,
-            <c>Html#toHtml(Spanned) Html.toHtml(Spanned)</c> is used to
-            convert them to HTML formatting.
-            &lt;li&gt; If <see cref="P:Android.Content.ClipData.Item.Uri" /> is non-null, try to retrieve its data
-            as a text stream from its content provider.  If the provider can
-            supply text/html data, that will be preferred and returned as-is.
-            Otherwise, any text/* data will be returned and escaped to HTML.
-            If it is not a content: URI or the content provider does not supply
-            a text representation, HTML text containing a link to the URI
-            will be returned.
-            &lt;li&gt; If <see cref="P:Android.Content.ClipData.Item.Intent" /> is non-null, convert that to an intent:
-            URI and return as an HTML link.
-            &lt;li&gt; Otherwise, return an empty string.
-            &lt;/ul&gt;</para>
+          <para>The method uses the first applicable representation:</para>
+          <list type="bullet">
+            <item><description>Return <see cref="P:Android.Content.ClipData.Item.HtmlText" /> unchanged.</description></item>
+            <item><description>Convert <see cref="P:Android.Content.ClipData.Item.TextFormatted" /> to HTML.
+              The method calls <see cref="M:Android.Text.Html.ToHtml(Android.Text.ISpanned)" />
+              for styled text and escapes plain text.</description></item>
+            <item><description>For an item with a <see cref="P:Android.Content.ClipData.Item.Uri" />,
+              prefer an HTML stream from the content provider. Otherwise, try to read and escape
+              a plain-text stream. If no stream can be opened, return an HTML link to the URI
+              or an empty string for <c>content:</c>, <c>android.resource:</c>, and <c>file:</c> URIs.</description></item>
+            <item><description>Convert <see cref="P:Android.Content.ClipData.Item.Intent" /> to an
+              <c>intent:</c> URI and return it as an HTML link.</description></item>
+          </list>
+          <para>If there is no applicable representation, the method returns an empty string.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ClipData.Item#coerceToHtmlText(android.content.Context)" title="Reference documentation">Java documentation for <code>android.content.ClipData.Item.coerceToHtmlText(android.content.Context)</code>.</a>
@@ -562,14 +560,12 @@
       <Docs>
         <param name="context">The caller's Context, from which its ContentResolver
             and other things can be retrieved.</param>
-        <summary>Like <see cref="M:Android.Content.ClipData.Item.CoerceToHtmlText(Android.Content.Context)" />, but any text that would
-            be returned as HTML formatting will be returned as text with
-            style spans.</summary>
-        <returns>Returns the item's textual representation.</returns>
+        <summary>Gets a string from the item's styled-text conversion without preserving style spans.</summary>
+        <returns>The item's text as a managed string.</returns>
         <remarks>
-          <para>Like <see cref="M:Android.Content.ClipData.Item.CoerceToHtmlText(Android.Content.Context)" />, but any text that would
-            be returned as HTML formatting will be returned as text with
-            style spans.</para>
+          <para>Use <see cref="M:Android.Content.ClipData.Item.CoerceToStyledTextFormatted(Android.Content.Context)" />
+            to retain the style spans, or <see cref="M:Android.Content.ClipData.Item.CoerceToHtmlText(Android.Content.Context)" />
+            for HTML markup.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ClipData.Item#coerceToStyledText(android.content.Context)" title="Reference documentation">Java documentation for <code>android.content.ClipData.Item.coerceToStyledText(android.content.Context)</code>.</a>
@@ -651,21 +647,22 @@
             and other things can be retrieved.</param>
         <summary>Turn this item into text, regardless of the type of data it
             actually contains.</summary>
-        <returns>Returns the item's textual representation.</returns>
+        <returns>The item's text as a managed string without styling.</returns>
         <remarks>
           <para>Turn this item into text, regardless of the type of data it
             actually contains.</para>
           <para>The algorithm for deciding what text to return is:</para>
           <list type="bullet">
             <item>
-              <description>If <see cref="P:Android.Content.ClipData.Item.TextFormatted" /> is non-null, return that.</description>
+              <description>If <see cref="P:Android.Content.ClipData.Item.TextFormatted" /> is non-null,
+                return its text without style spans.</description>
             </item>
             <item>
               <description>If <see cref="P:Android.Content.ClipData.Item.Uri" /> is non-null, try to retrieve its data
             as a text stream from its content provider.  If this succeeds, copy
             the text into a String and return it.  If it is not a content: URI or
-            the content provider does not supply a text representation, return
-            the raw URI as a string.</description>
+            the content provider does not supply a text representation, return the URI as a string.
+            The fallback for <c>content:</c>, <c>android.resource:</c>, and <c>file:</c> URIs is an empty string.</description>
             </item>
             <item>
               <description>If <see cref="P:Android.Content.ClipData.Item.Intent" /> is non-null, convert that to an intent:
@@ -715,7 +712,8 @@
             and other things can be retrieved.</param>
         <summary>Turn this item into text, regardless of the type of data it
             actually contains.</summary>
-        <returns>Returns the item's textual representation.</returns>
+        <returns>The item's text as an <see cref="T:Java.Lang.ICharSequence" />, with any style spans
+          from the original text representation.</returns>
         <remarks>
           <para>Turn this item into text, regardless of the type of data it
             actually contains.</para>
@@ -728,8 +726,8 @@
               <description>If <see cref="P:Android.Content.ClipData.Item.Uri" /> is non-null, try to retrieve its data
             as a text stream from its content provider.  If this succeeds, copy
             the text into a String and return it.  If it is not a content: URI or
-            the content provider does not supply a text representation, return
-            the raw URI as a string.</description>
+            the content provider does not supply a text representation, return the URI as a string.
+            The fallback for <c>content:</c>, <c>android.resource:</c>, and <c>file:</c> URIs is an empty string.</description>
             </item>
             <item>
               <description>If <see cref="P:Android.Content.ClipData.Item.Intent" /> is non-null, convert that to an intent:
