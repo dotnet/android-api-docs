@@ -32,12 +32,12 @@
   <Docs>
     <summary>Base class for ranging result callbacks.</summary>
     <remarks>
-      <para>Base class for ranging result callbacks. Should be extended by applications and set when calling
-            <see cref="M:Android.Net.Wifi.Rtt.WifiRttManager.StartRanging(Android.Net.Wifi.Rtt.RangingRequest,Java.Util.Concurrent.IExecutor,Android.Net.Wifi.Rtt.RangingResultCallback)" />.
-            If the ranging operation fails in whole (not attempted) then <see cref="M:Android.Net.Wifi.Rtt.RangingResultCallback.OnRangingFailure(Android.Net.Wifi.Rtt.RangingResultStatusCode)" />
-            will be called with a failure code. If the ranging operation is performed for each of the
-            requested peers then the <see cref="M:Android.Net.Wifi.Rtt.RangingResultCallback.OnRangingResults(System.Collections.Generic.IList{Android.Net.Wifi.Rtt.RangingResult})" /> will be called with the set of
-            results (</para>
+      <para>Derive from this class and pass an instance to
+            <see cref="M:Android.Net.Wifi.Rtt.WifiRttManager.StartRanging(Android.Net.Wifi.Rtt.RangingRequest,Java.Util.Concurrent.IExecutor,Android.Net.Wifi.Rtt.RangingResultCallback)" />.</para>
+      <para>If Android does not attempt to range any requested device, it calls
+            <see cref="M:Android.Net.Wifi.Rtt.RangingResultCallback.OnRangingFailure(Android.Net.Wifi.Rtt.RangingResultStatusCode)" />.
+            Otherwise, it calls <see cref="M:Android.Net.Wifi.Rtt.RangingResultCallback.OnRangingResults(System.Collections.Generic.IList{Android.Net.Wifi.Rtt.RangingResult})" />
+            with one result per requested device. Check <see cref="P:Android.Net.Wifi.Rtt.RangingResult.Status" /> on each result to see whether that measurement succeeded.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/net/wifi/rtt/RangingResultCallback" title="Reference documentation">Java documentation for <code>android.net.wifi.rtt.RangingResultCallback</code>.</a>
@@ -211,7 +211,7 @@
         <Parameter Name="results" Type="System.Collections.Generic.IList&lt;Android.Net.Wifi.Rtt.RangingResult&gt;" />
       </Parameters>
       <Docs>
-        <param name="results">List of range measurements, one per requested device.</param>
+        <param name="results">A non-null list containing one result per requested device. Each result has its own success or failure status.</param>
         <summary>Called when a ranging operation was executed.</summary>
         <remarks>
           <para>Called when a ranging operation was executed. The list of results corresponds to devices
