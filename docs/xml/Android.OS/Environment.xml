@@ -835,7 +835,44 @@
             only persist relative paths.</para>
           <para>Here is an example of typical code to monitor the state of external
             storage:</para>
-          <para>{</para>
+          <code lang="csharp">sealed class ExternalStorageReceiver : Android.Content.BroadcastReceiver
+{
+    readonly System.Action&lt;bool, bool&gt; reportState;
+
+    ExternalStorageReceiver(System.Action&lt;bool, bool&gt; reportState)
+    {
+        this.reportState = reportState;
+    }
+
+    public static ExternalStorageReceiver Start(
+        Android.Content.Context context, System.Action&lt;bool, bool&gt; reportState)
+    {
+        var receiver = new ExternalStorageReceiver(reportState);
+        using var filter = new Android.Content.IntentFilter();
+        filter.AddAction(Android.Content.Intent.ActionMediaMounted);
+        filter.AddAction(Android.Content.Intent.ActionMediaRemoved);
+        filter.AddDataScheme("file");
+        context.RegisterReceiver(receiver, filter);
+        receiver.UpdateState();
+        return receiver;
+    }
+
+    public void Stop(Android.Content.Context context) =&gt; context.UnregisterReceiver(this);
+
+    public override void OnReceive(Android.Content.Context? context, Android.Content.Intent? intent)
+        =&gt; UpdateState();
+
+    void UpdateState()
+    {
+        string? state = Android.OS.Environment.ExternalStorageState;
+        bool writable = state == Android.OS.Environment.MediaMounted;
+        bool readable = writable || state == Android.OS.Environment.MediaMountedReadOnly;
+        reportState(readable, writable);
+    }
+}</code>
+          <para>Alternatives such as
+            <see cref="M:Android.Content.Context.GetExternalFilesDir(System.String)" />
+            or <see cref="T:Android.Provider.MediaStore" /> offer better performance.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Environment#getExternalStorageDirectory()" title="Reference documentation">Java documentation for <code>android.os.Environment.getExternalStorageDirectory()</code>.</a>
@@ -928,19 +965,36 @@
             particular type.</summary>
         <returns>Returns the File path for the directory. Note that this directory
                     may not yet exist, so you must make sure it exists before using
-                    it such as with <c>File#mkdirs File.mkdirs()</c>.</returns>
+                    it, for example with <see cref="M:Java.IO.File.Mkdirs" />.</returns>
         <remarks>
           <para>Get a top-level shared/external storage directory for placing files of a
             particular type. This is where the user will typically place and manage
             their own files, so you should be careful about what you put here to
             ensure you don't erase their files or get in the way of their own
             organization.</para>
-          <para>On devices with multiple users (as described by <c>UserManager</c>),
+          <para>On devices with multiple users (as described by <see cref="T:Android.OS.UserManager" />),
             each user has their own isolated shared storage. Applications only have
             access to the shared storage for the user they're running as.</para>
-          <para>Here is an example of typical code to manipulate a picture on the public
-            shared storage:</para>
-          <para>{</para>
+          <para>The following example copies a raw resource to the public Pictures
+            directory and requests a media scan for the copy:</para>
+          <code lang="csharp">static void CopyPublicPicture(Android.Content.Context context, int pictureResource)
+{
+    var directory = Android.OS.Environment.GetExternalStoragePublicDirectory(
+        Android.OS.Environment.DirectoryPictures);
+    if (directory is null || (!directory.Mkdirs() &amp;&amp; !directory.IsDirectory))
+        return;
+
+    string path = System.IO.Path.Combine(directory.AbsolutePath, "DemoPicture.jpg");
+    using (var input = context.Resources!.OpenRawResource(pictureResource))
+    using (var output = System.IO.File.Create(path))
+        input.CopyTo(output);
+
+    Android.Media.MediaScannerConnection.ScanFile(
+        context, new[] { path }, null, null);
+}</code>
+          <para>Alternatives such as
+            <see cref="M:Android.Content.Context.GetExternalFilesDir(System.String)" />
+            or <see cref="T:Android.Provider.MediaStore" /> offer better performance.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Environment#getExternalStoragePublicDirectory(java.lang.String)" title="Reference documentation">Java documentation for <code>android.os.Environment.getExternalStoragePublicDirectory(java.lang.String)</code>.</a>
