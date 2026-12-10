@@ -160,6 +160,23 @@
         <param name="callback">callback for progress and status updates.</param>
         <summary>Starts a connectivity bugreport.</summary>
         <remarks>
+          <para>The connectivity bugreport is a specialized version of bugreport that only includes
+            information specifically for debugging connectivity-related issues (e.g. telephony, wi-fi,
+            and IP networking issues). It is intended primarily for use by OEMs and network providers
+            such as mobile network operators. In addition to generally excluding information that isn't
+            targeted to connectivity debugging, this type of bugreport excludes PII and sensitive
+            information that isn't strictly necessary for connectivity debugging.</para>
+          <para>The calling app MUST have a context-specific reason for requesting a connectivity
+            bugreport, such as detecting a connectivity-related issue. This API SHALL NOT be used to
+            perform random sampling from a fleet of public end-user devices.</para>
+          <para>Calling this API will cause the system to ask the user for consent every single time. The
+            bugreport artifacts will be copied over to the given file descriptors only if the user
+            consents to sharing with the calling app.</para>
+          <para>This starts a bugreport in the background. However the call itself can take several
+            seconds to return in the worst case. <paramref name="callback" /> will receive progress and status
+            updates.</para>
+          <para>Requires that the calling app has carrier privileges (see
+            <see cref="P:Android.Telephony.TelephonyManager.HasCarrierPrivileges" />) on any active subscription.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/BugreportManager#startConnectivityBugreport(android.os.ParcelFileDescriptor,%20java.util.concurrent.Executor,%20android.os.BugreportManager.BugreportCallback)" title="Reference documentation">Java documentation for <code>android.os.BugreportManager.startConnectivityBugreport(android.os.ParcelFileDescriptor, java.util.concurrent.Executor, android.os.BugreportManager.BugreportCallback)</code>.</a>
