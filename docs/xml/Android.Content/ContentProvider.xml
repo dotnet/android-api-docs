@@ -2615,53 +2615,43 @@
             <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html#Threads">Processes
             and Threads</see>.</para>
           <para>Example client call:</para>
-          <para />
-          <code lang="text/java">// Request 20 records starting at row index 30.
-                   Bundle queryArgs = new Bundle();
-                   queryArgs.putInt(ContentResolver.QUERY_ARG_OFFSET, 30);
-                   queryArgs.putInt(ContentResolver.QUERY_ARG_LIMIT, 20);
-            
-                   Cursor cursor = getContentResolver().query(
-                            contentUri,    // Content Uri is specific to individual content providers.
-                            projection,    // String[] describing which columns to return.
-                            queryArgs,     // Query arguments.
-                            null);         // Cancellation signal.</code>
+          <code lang="csharp">// Request 20 records starting at row index 30.
+var queryArgs = new Android.OS.Bundle();
+queryArgs.PutInt(ContentResolver.QueryArgOffset, 30);
+queryArgs.PutInt(ContentResolver.QueryArgLimit, 20);
+var cursor = contentResolver.Query(contentUri, projection, queryArgs, cancellationSignal: null);</code>
           <para>Example implementation:</para>
-          <para />
-          <code lang="text/java">int recordsetSize = 0x1000;  // Actual value is implementation specific.
-                    queryArgs = queryArgs != null ? queryArgs : Bundle.EMPTY;  // ensure queryArgs is non-null
-            
-                    int offset = queryArgs.getInt(ContentResolver.QUERY_ARG_OFFSET, 0);
-                    int limit = queryArgs.getInt(ContentResolver.QUERY_ARG_LIMIT, Integer.MIN_VALUE);
-            
-                    MatrixCursor c = new MatrixCursor(PROJECTION, limit);
-            
-                    // Calculate the number of items to include in the cursor.
-                    int numItems = MathUtils.constrain(recordsetSize - offset, 0, limit);
-            
-                    // Build the paged result set....
-                    for (int i = offset; i &lt; offset + numItems; i++) {
-                        // populate row from your data.
-                    }
-            
-                    Bundle extras = new Bundle();
-                    c.setExtras(extras);
-            
-                    // Any QUERY_ARG_* key may be included if honored.
-                    // In an actual implementation, include only keys that are both present in queryArgs
-                    // and reflected in the Cursor output. For example, if QUERY_ARG_OFFSET were included
-                    // in queryArgs, but was ignored because it contained an invalid value (like –273),
-                    // then QUERY_ARG_OFFSET should be omitted.
-                    extras.putStringArray(ContentResolver.EXTRA_HONORED_ARGS, new String[] {
-                        ContentResolver.QUERY_ARG_OFFSET,
-                        ContentResolver.QUERY_ARG_LIMIT
-                    });
-            
-                    extras.putInt(ContentResolver.EXTRA_TOTAL_COUNT, recordsetSize);
-            
-                    cursor.setNotificationUri(getContext().getContentResolver(), uri);
-            
-                    return cursor;</code>
+          <code lang="csharp"><![CDATA[
+static Android.Database.MatrixCursor CreatePage(
+    ContentResolver contentResolver, Android.Net.Uri uri, string[] columns,
+    Android.OS.Bundle? queryArgs, int recordsetSize,
+    System.Func<int, Java.Lang.Object[]> getRow)
+{
+    var honored = new System.Collections.Generic.List<string>();
+    int requestedOffset = queryArgs?.GetInt(ContentResolver.QueryArgOffset, -1) ?? -1;
+    int requestedLimit = queryArgs?.GetInt(ContentResolver.QueryArgLimit, -1) ?? -1;
+    int offset = requestedOffset >= 0 ? requestedOffset : 0;
+    int remaining = System.Math.Max(0, recordsetSize - offset);
+    int count = requestedLimit >= 0 ? System.Math.Min(requestedLimit, remaining) : remaining;
+
+    // Report only arguments that the provider honored.
+    if (requestedOffset >= 0)
+        honored.Add(ContentResolver.QueryArgOffset);
+    if (requestedLimit >= 0)
+        honored.Add(ContentResolver.QueryArgLimit);
+
+    var cursor = new Android.Database.MatrixCursor(columns, count);
+    for (int i = 0; i < count; i++)
+        cursor.AddRow(getRow(offset + i));
+
+    var extras = new Android.OS.Bundle();
+    extras.PutStringArray(ContentResolver.ExtraHonoredArgs, honored.ToArray());
+    extras.PutInt(ContentResolver.ExtraTotalCount, recordsetSize);
+    cursor.Extras = extras;
+    cursor.SetNotificationUri(contentResolver, uri);
+    return cursor;
+}
+]]></code>
           <para>See <see cref="M:Android.Content.ContentProvider.Query(Android.Net.Uri,System.String[],System.String,System.String[],System.String,Android.OS.CancellationSignal)" />
             for implementation details.</para>
           <para>
@@ -2749,46 +2739,32 @@
             <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html#Threads">Processes
             and Threads</see>.</para>
           <para>Example client call:</para>
-          <para />
-          <code lang="text/java">// Request a specific record.
-            Cursor managedCursor = managedQuery(
-                            ContentUris.withAppendedId(Contacts.People.CONTENT_URI, 2),
-                            projection,    // Which columns to return.
-                            null,          // WHERE clause.
-                            null,          // WHERE clause value substitution
-                            People.NAME + " ASC");   // Sort order.</code>
+          <code lang="csharp">// Request record 2 from the provider's collection URI.
+var cursor = contentResolver.Query(ContentUris.WithAppendedId(collectionUri, 2),
+    projection, selection: null, selectionArgs: null, sortOrder: "name ASC");</code>
           <para>Example implementation:</para>
-          <para />
-          <code lang="text/java">// SQLiteQueryBuilder is a helper class that creates the
-                    // proper SQL syntax for us.
-                    SQLiteQueryBuilder qBuilder = new SQLiteQueryBuilder();
-            
-                    // Guard against SQL injection attacks
-                    qBuilder.setStrict(true);
-                    qBuilder.setProjectionMap(MAP_OF_QUERYABLE_COLUMNS);
-                    qBuilder.setStrictColumns(true);
-                    qBuilder.setStrictGrammar(true);
-            
-                    // Set the table we're querying.
-                    qBuilder.setTables(DATABASE_TABLE_NAME);
-            
-                    // If the query ends in a specific record number, we're
-                    // being asked for a specific record, so set the
-                    // WHERE clause in our query.
-                    if((URI_MATCHER.match(uri)) == SPECIFIC_MESSAGE){
-                        qBuilder.appendWhere("_id=" + uri.getPathLeafId());
-                    }
-            
-                    // Make the query.
-                    Cursor c = qBuilder.query(mDb,
-                            projection,
-                            selection,
-                            selectionArgs,
-                            groupBy,
-                            having,
-                            sortOrder);
-                    c.setNotificationUri(getContext().getContentResolver(), uri);
-                    return c;</code>
+          <code lang="csharp"><![CDATA[
+var builder = new Android.Database.Sqlite.SQLiteQueryBuilder
+{
+    Tables = tableName,
+    StrictColumns = true,
+    StrictGrammar = true
+};
+builder.SetStrict(true);
+builder.SetProjectionMap(queryableColumns);
+
+// Restrict the query to one row if the URI matches the item route.
+if (uriMatcher.Match(uri) == itemRoute)
+{
+    long id = ContentUris.ParseId(uri);
+    builder.AppendWhere("_id=" + id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+}
+
+var cursor = builder.Query(database, projection, selection, selectionArgs,
+    groupBy: null, having: null, sortOrder: sortOrder);
+cursor?.SetNotificationUri(contentResolver, uri);
+return cursor;
+]]></code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ContentProvider#query(android.net.Uri,%20java.lang.String[],%20java.lang.String,%20java.lang.String[],%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.query(android.net.Uri, java.lang.String[], java.lang.String, java.lang.String[], java.lang.String)</code>.</a>
@@ -2878,46 +2854,19 @@
             <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html#Threads">Processes
             and Threads</see>.</para>
           <para>Example client call:</para>
-          <para />
-          <code lang="text/java">// Request a specific record.
-            Cursor managedCursor = managedQuery(
-                            ContentUris.withAppendedId(Contacts.People.CONTENT_URI, 2),
-                            projection,    // Which columns to return.
-                            null,          // WHERE clause.
-                            null,          // WHERE clause value substitution
-                            People.NAME + " ASC");   // Sort order.</code>
+          <code lang="csharp">// Request record 2 from the provider's collection URI and allow cancellation.
+var cursor = contentResolver.Query(ContentUris.WithAppendedId(collectionUri, 2),
+    projection, selection: null, selectionArgs: null, sortOrder: "name ASC",
+    cancellationSignal: cancellationSignal);</code>
           <para>Example implementation:</para>
-          <para />
-          <code lang="text/java">// SQLiteQueryBuilder is a helper class that creates the
-                    // proper SQL syntax for us.
-                    SQLiteQueryBuilder qBuilder = new SQLiteQueryBuilder();
-            
-                    // Guard against SQL injection attacks
-                    qBuilder.setStrict(true);
-                    qBuilder.setProjectionMap(MAP_OF_QUERYABLE_COLUMNS);
-                    qBuilder.setStrictColumns(true);
-                    qBuilder.setStrictGrammar(true);
-            
-                    // Set the table we're querying.
-                    qBuilder.setTables(DATABASE_TABLE_NAME);
-            
-                    // If the query ends in a specific record number, we're
-                    // being asked for a specific record, so set the
-                    // WHERE clause in our query.
-                    if((URI_MATCHER.match(uri)) == SPECIFIC_MESSAGE){
-                        qBuilder.appendWhere("_id=" + uri.getPathLeafId());
-                    }
-            
-                    // Make the query.
-                    Cursor c = qBuilder.query(mDb,
-                            projection,
-                            selection,
-                            selectionArgs,
-                            groupBy,
-                            having,
-                            sortOrder);
-                    c.setNotificationUri(getContext().getContentResolver(), uri);
-                    return c;</code>
+          <para>Configure the query builder and parse the item URI as in the
+            <see cref="M:Android.Content.ContentProvider.Query(Android.Net.Uri,System.String[],System.String,System.String[],System.String)" />
+            example. Pass the cancellation signal to the query builder:</para>
+          <code lang="csharp">var cursor = builder.Query(database, projection, selection, selectionArgs,
+    groupBy: null, having: null, sortOrder: sortOrder, limit: null,
+    cancellationSignal: cancellationSignal);
+cursor?.SetNotificationUri(contentResolver, uri);
+return cursor;</code>
           <para>If you implement this method then you must also implement the version of
             <see cref="M:Android.Content.ContentProvider.Query(Android.Net.Uri,System.String[],System.String,System.String[],System.String)" /> that does not take a cancellation
             signal to ensure correct operation on older versions of the Android Framework in
