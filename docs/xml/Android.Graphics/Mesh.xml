@@ -114,11 +114,8 @@
           <c>MeshSpecification</c> used when generating the mesh.</param>
         <param name="mode">Determines what mode to draw the mesh in. Must be one of
                                 <see cref="F:Android.Graphics.MeshType.Triangles" /> or <see cref="F:Android.Graphics.MeshType.TriangleStrip" /></param>
-        <param name="vertexBuffer">vertex buffer representing through <c>Buffer</c>. This provides the data
-                                for all attributes provided within the meshSpec for every vertex. That
-                                is, a vertex buffer should be (attributes size * number of vertices) in
-                                length to be valid. Note that currently implementation will have a CPU
-                                backed buffer generated.</param>
+        <param name="vertexBuffer">The vertex data in the layout defined by <paramref name="meshSpec" />.
+          Each vertex uses the configured stride, including any padding.</param>
         <param name="vertexCount">the number of vertices represented in the vertexBuffer and mesh.</param>
         <param name="bounds">bounds of the mesh object.</param>
         <summary>Constructor for a non-indexed Mesh.</summary>
@@ -177,16 +174,10 @@
           <c>MeshSpecification</c> used when generating the mesh.</param>
         <param name="mode">Determines what mode to draw the mesh in. Must be one of
                                 <see cref="F:Android.Graphics.MeshType.Triangles" /> or <see cref="F:Android.Graphics.MeshType.TriangleStrip" /></param>
-        <param name="vertexBuffer">vertex buffer representing through <c>Buffer</c>. This provides the data
-                                for all attributes provided within the meshSpec for every vertex. That
-                                is, a vertex buffer should be (attributes size * number of vertices) in
-                                length to be valid. Note that currently implementation will have a CPU
-                                backed buffer generated.</param>
+        <param name="vertexBuffer">The vertex data in the layout defined by <paramref name="meshSpec" />.
+          Each vertex uses the configured stride, including any padding.</param>
         <param name="vertexCount">the number of vertices represented in the vertexBuffer and mesh.</param>
-        <param name="indexBuffer">index buffer representing through <c>ShortBuffer</c>. Indices are
-                                required to be 16 bits, so ShortBuffer is necessary. Note that
-                                currently implementation will have a CPU
-                                backed buffer generated.</param>
+        <param name="indexBuffer">The buffer that contains the 16-bit vertex indices.</param>
         <param name="bounds">bounds of the mesh object.</param>
         <summary>Constructor for an indexed Mesh.</summary>
         <remarks>
@@ -268,10 +259,8 @@
                                colorspace and be available as a vec4 uniform in the program.</param>
         <summary>Sets the uniform color value corresponding to the shader assigned to the mesh.</summary>
         <remarks>
-          <para>Sets the uniform color value corresponding to the shader assigned to the mesh. If the shader
-            does not have a uniform with that name or if the uniform is declared with a type other than
-            vec3 or vec4 and corresponding layout(color) annotation then an IllegalArgumentExcepton is
-            thrown.</para>
+          <para>If the shader does not declare a compatible uniform with the specified name and the
+            <c>layout(color)</c> annotation, this method throws <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Mesh#setColorUniform(java.lang.String,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Mesh.setColorUniform(java.lang.String, int)</code>.</a>
@@ -314,14 +303,11 @@
       </Parameters>
       <Docs>
         <param name="uniformName">name matching the color uniform declared in the shader program.</param>
-        <param name="color">the provided sRGB color will be converted into the shader program's output
-                               colorspace and will be made available as a vec4 uniform in the program.</param>
+        <param name="color">The color to convert to the shader's output color space.</param>
         <summary>Sets the uniform color value corresponding to the shader assigned to the mesh.</summary>
         <remarks>
-          <para>Sets the uniform color value corresponding to the shader assigned to the mesh. If the shader
-            does not have a uniform with that name or if the uniform is declared with a type other than
-            vec3 or vec4 and corresponding layout(color) annotation then an IllegalArgumentExcepton is
-            thrown.</para>
+          <para>If the shader does not declare a compatible uniform with the specified name and the
+            <c>layout(color)</c> annotation, this method throws <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Mesh#setColorUniform(java.lang.String,%20android.graphics.Color)" title="Reference documentation">Java documentation for <code>android.graphics.Mesh.setColorUniform(java.lang.String, android.graphics.Color)</code>.</a>
@@ -364,14 +350,11 @@
       </Parameters>
       <Docs>
         <param name="uniformName">name matching the color uniform declared in the shader program.</param>
-        <param name="color">the provided sRGB color will be converted into the shader program's output
-                               colorspace and be available as a vec4 uniform in the program.</param>
+        <param name="color">The packed color, including its color space, to convert to the shader's output color space.</param>
         <summary>Sets the uniform color value corresponding to the shader assigned to the mesh.</summary>
         <remarks>
-          <para>Sets the uniform color value corresponding to the shader assigned to the mesh. If the shader
-            does not have a uniform with that name or if the uniform is declared with a type other than
-            vec3 or vec4 and corresponding layout(color) annotation then an IllegalArgumentExcepton is
-            thrown.</para>
+          <para>If the shader does not declare a compatible uniform with the specified name and the
+            <c>layout(color)</c> annotation, this method throws <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Mesh#setColorUniform(java.lang.String,%20long)" title="Reference documentation">Java documentation for <code>android.graphics.Mesh.setColorUniform(java.lang.String, long)</code>.</a>
@@ -462,7 +445,7 @@
       </Parameters>
       <Docs>
         <param name="uniformName">name matching the float uniform declared in the shader program.</param>
-        <param name="values">float value corresponding to the vec4 float uniform with the given name.</param>
+        <param name="values">The floating-point values for the named uniform. Supply one value per component.</param>
         <summary>Sets the uniform value corresponding to the shader assigned to the mesh.</summary>
         <remarks>
           <para>Sets the uniform value corresponding to the shader assigned to the mesh. If the shader does
@@ -716,7 +699,7 @@
       </Parameters>
       <Docs>
         <param name="uniformName">name matching the int uniform declared in the shader program.</param>
-        <param name="values">int values corresponding to the vec4 int uniform with the given name.</param>
+        <param name="values">The integer values for the named uniform. Supply one value per component.</param>
         <summary>Sets the uniform value corresponding to the shader assigned to the mesh.</summary>
         <remarks>
           <para>Sets the uniform value corresponding to the shader assigned to the mesh. If the shader does
