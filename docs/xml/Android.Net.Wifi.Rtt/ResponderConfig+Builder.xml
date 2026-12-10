@@ -103,7 +103,7 @@
         <Parameter Name="config" Type="Android.Net.Wifi.Rtt.ResponderConfig" />
       </Parameters>
       <Docs>
-        <param name="config">The non-null responder configuration to copy.</param>
+        <param name="config">The <c>ResponderConfig</c> instance to copy values from. This value cannot be <see langword="null" />.</param>
         <summary>Creates a new Builder instance, initializing it with the values from an
             existing <c>ResponderConfig</c> object.</summary>
         <remarks>
@@ -139,10 +139,10 @@
       <Parameters />
       <Docs>
         <summary>Build <c>ResponderConfig</c> given the current configurations made on the builder.</summary>
-        <returns>A non-null responder configuration.</returns>
+        <returns>an instance of <c>ResponderConfig</c>. This value cannot be <see langword="null" />.</returns>
         <exception cref="T:Java.Lang.IllegalArgumentException">The builder has no peer identifier or more than one peer identifier.</exception>
         <remarks>
-          <para>Specify exactly one identifier: a MAC address, a Wi-Fi Aware peer handle, or a peer ID obtained through Wi-Fi unassociated service discovery (USD).</para>
+          <para>Build <c>ResponderConfig</c> given the current configurations made on the builder.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/rtt/ResponderConfig.Builder#build()" title="Reference documentation">Java documentation for <code>android.net.wifi.rtt.ResponderConfig.Builder.build()</code>.</a>
@@ -570,7 +570,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="responderType">The responder role: <see cref="F:Android.Net.Wifi.Rtt.ResponderType.Ap" /> or <see cref="F:Android.Net.Wifi.Rtt.ResponderType.Sta" />. The default is <see cref="F:Android.Net.Wifi.Rtt.ResponderType.Ap" />.</param>
+        <param name="responderType">the type of the responder, if not set defaults to <see cref="F:Android.Net.Wifi.Rtt.ResponderType.Ap" />. Value is one of the following: <see cref="F:Android.Net.Wifi.Rtt.ResponderType.Ap" />; <see cref="F:Android.Net.Wifi.Rtt.ResponderType.Sta" /></param>
         <summary>Sets the responder's device role.</summary>
         <returns>the builder to facilitate chaining builder.setXXX(..).setXXX(..). This value cannot be null.</returns>
         <remarks>
@@ -610,8 +610,18 @@
         <summary>Set secure ranging configuration.</summary>
         <returns>the builder to facilitate chaining builder.setXXX(..).setXXX(..). This value cannot be null.</returns>
         <remarks>
-          <para>Secure ranging requires support on both devices. In <see cref="P:Android.Net.Wifi.Rtt.WifiRttManager.RttCharacteristics" />, check for <see cref="F:Android.Net.Wifi.Rtt.WifiRttManager.CharacteristicsKeyBooleanNtbInitiator" /> and support for <see cref="F:Android.Net.Wifi.Rtt.WifiRttManager.CharacteristicsKeyBooleanSecureHeLtfSupported" />, <see cref="F:Android.Net.Wifi.Rtt.WifiRttManager.CharacteristicsKeyBooleanRangingFrameProtectionSupported" />, or both.</para>
-          <para>For the responder, check whether <see cref="P:Android.Net.Wifi.ScanResult.Capabilities" /> lists PASN, optionally with a base authentication and key management method. Check <see cref="P:Android.Net.Wifi.ScanResult.IsSecureHeLtfSupported" /> and <see cref="P:Android.Net.Wifi.ScanResult.IsRangingFrameProtectionRequired" /> for its frame capabilities.</para>
+          <para>Set secure ranging configuration. See <see cref="T:Android.Net.Wifi.Rtt.SecureRangingConfig" /> for more details.</para>
+          <para>Note: Secure ranging will get enabled only if the device and responder support. For device support see <see cref="P:Android.Net.Wifi.Rtt.WifiRttManager.RttCharacteristics" />. Following capabilities needs to be enabled,</para>
+          <list type="bullet">
+            <item><term><see cref="F:Android.Net.Wifi.Rtt.WifiRttManager.CharacteristicsKeyBooleanNtbInitiator" /></term></item>
+            <item><term><see cref="F:Android.Net.Wifi.Rtt.WifiRttManager.CharacteristicsKeyBooleanSecureHeLtfSupported" /> and/or <see cref="F:Android.Net.Wifi.Rtt.WifiRttManager.CharacteristicsKeyBooleanRangingFrameProtectionSupported" /></term></item>
+          </list>
+          <para>For the responder support (from scan result),</para>
+          <list type="bullet">
+            <item><term><see cref="P:Android.Net.Wifi.ScanResult.Capabilities" /> string contains PASN and optionally a base AKM</term></item>
+            <item><term><see cref="P:Android.Net.Wifi.ScanResult.IsSecureHeLtfSupported" /></term></item>
+            <item><term><see cref="P:Android.Net.Wifi.ScanResult.IsRangingFrameProtectionRequired" /></term></item>
+          </list>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/rtt/ResponderConfig.Builder#setSecureRangingConfig(android.net.wifi.rtt.SecureRangingConfig)" title="Reference documentation">Android reference for <code>android.net.wifi.rtt.ResponderConfig.Builder.setSecureRangingConfig</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
