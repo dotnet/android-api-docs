@@ -225,7 +225,7 @@
       <Docs>
         <param name="effect">The VibrationEffect that will be repeated. This value cannot be null.</param>
         <summary>Creates a new VibrationEffect that repeats the given effect indefinitely. The input vibration must not be a repeating vibration. If it is, an IllegalArgumentException will be thrown.</summary>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The effect is already repeating.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the effect is already a repeating vibration.</exception>
         <returns>A VibrationEffect that repeats the effect indefinitely. This value cannot be null.</returns>
         <remarks>
           <para>Creates a new VibrationEffect that repeats the given effect indefinitely. The input vibration must not be a repeating vibration. If it is, an IllegalArgumentException will be thrown.</para>
@@ -269,17 +269,17 @@
         <param name="preamble">The non-repeating vibration effect to play first.</param>
         <param name="repeatingEffect">The non-repeating vibration effect to repeat.</param>
         <summary>Creates a new VibrationEffect by merging the preamble and repeating vibration effect.</summary>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The preamble or repeating effect is already repeating.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if either preamble or repeatingEffect is already a repeating vibration.</exception>
         <returns>A VibrationEffect that plays the preamble once followed by <paramref name="repeatingEffect" /> indefinitely. This value cannot be null.</returns>
         <remarks>
           <para>Creates a new VibrationEffect by merging the preamble and repeating vibration effect.</para>
-          <para>Neither input effect may already repeat indefinitely. If either does, an
-            <see cref="T:Java.Lang.IllegalArgumentException" /> is thrown.</para>
-          <para>If one input uses a timeline and the other is a legacy effect, the legacy effect
-            is converted to a timeline effect. Its duration is estimated, so timing can vary with
-            the hardware. Prefer
-            <see cref="M:Android.OS.VibrationEffect.Builder.SetRepeatingEffect(System.Int64,Android.OS.VibrationEffect,System.Int64)" />
-            when explicit control over repeat timing is needed.</para>
+          <para>Neither input vibration may already be repeating. An <see cref="T:Java.Lang.IllegalArgumentException" /> will
+            be thrown if either input vibration is set to repeat indefinitely.</para>
+          <para>If this method is invoked with mixed effects (one timelined and one legacy), the legacy
+            effect will be converted into a timelined effect. When converting, the effect's duration is
+            estimated, but this estimation is best-effort and may lead to hardware-dependent timing
+            variations. In such cases, the <see cref="M:Android.OS.VibrationEffect.Builder.SetRepeatingEffect(System.Int64,Android.OS.VibrationEffect,System.Int64)" /> method is preferred as it allows for explicit control over the timing of the repeating
+            part.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/VibrationEffect#createRepeatingEffect(android.os.VibrationEffect,%20android.os.VibrationEffect)" title="Reference documentation">Java documentation for <code>android.os.VibrationEffect.createRepeatingEffect(android.os.VibrationEffect, android.os.VibrationEffect)</code>.</a>
@@ -845,7 +845,7 @@
       <Docs>
         <param name="inputStream">The input stream containing the XML. This value cannot be null.</param>
         <summary>Parses a VibrationEffect from an XML input stream.</summary>
-        <exception cref="T:Android.OS.VibrationEffect.VibrationParseException">The XML could not be parsed.</exception>
+        <exception cref="T:Android.OS.VibrationEffect.VibrationParseException">If there's a parsing error.</exception>
         <returns>Parsed VibrationEffect. This value cannot be null.</returns>
         <remarks>
           <para>Parses a VibrationEffect from an XML input stream.</para>

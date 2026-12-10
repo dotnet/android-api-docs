@@ -31,40 +31,47 @@
       <para>Interface for classes whose instances can be written to
             and restored from a <see cref="T:Android.OS.Parcel" />. Classes implementing the Parcelable
             interface must also have a non-null public static field called
-            <c>CREATOR</c> on the Java side. In .NET, use
-            <see cref="T:Java.Interop.ExportFieldAttribute" /> on a static method
-            that returns an <see cref="T:Android.OS.IParcelableCreator" />:</para>
-      <code lang="csharp">using Android.OS;
-using Java.Interop;
-
-public sealed class MyParcelable : Java.Lang.Object, IParcelable
+            <c>CREATOR</c> of a type that implements the <see cref="T:Android.OS.IParcelableCreator">Parcelable.Creator</see>
+            interface.</para>
+      <para>A typical implementation of Parcelable is:</para>
+      <code lang="csharp">public class MyParcelable : Java.Lang.Object, Android.OS.IParcelable
 {
-    readonly int data;
+    private int mData;
 
-    public MyParcelable(int data) =&gt; this.data = data;
-
-    public int DescribeContents() =&gt; 0;
-
-    public void WriteToParcel(Parcel dest, ParcelableWriteFlags flags)
-        =&gt; dest.WriteInt(data);
-
-    [ExportField("CREATOR")]
-    public static IParcelableCreator CreateCreator() =&gt; new Creator();
-
-    sealed class Creator : Java.Lang.Object, IParcelableCreator
+    public int DescribeContents()
     {
-        public Java.Lang.Object? CreateFromParcel(Parcel? source)
-            =&gt; source is null ? null : new MyParcelable(source.ReadInt());
+        return 0;
+    }
 
-        public Java.Lang.Object[] NewArray(int size) =&gt; new MyParcelable[size];
+    public void WriteToParcel(Android.OS.Parcel @out, Android.OS.ParcelableWriteFlags flags)
+    {
+        @out.WriteInt(mData);
+    }
+
+    [Java.Interop.ExportField("CREATOR")]
+    public static Android.OS.IParcelableCreator GetCreator()
+    {
+        return new MyParcelableCreator();
+    }
+
+    class MyParcelableCreator : Java.Lang.Object, Android.OS.IParcelableCreator
+    {
+        public Java.Lang.Object CreateFromParcel(Android.OS.Parcel @in)
+        {
+            return new MyParcelable(@in);
+        }
+
+        public Java.Lang.Object[] NewArray(int size)
+        {
+            return new MyParcelable[size];
+        }
+    }
+
+    private MyParcelable(Android.OS.Parcel @in)
+    {
+        mData = @in.ReadInt();
     }
 }</code>
-      <para>The nested C# <c>Creator</c> in this example has a top-level Java peer.
-        On Android 13 (API level 33), class-checked Parcelable reads can throw because
-        that peer does not meet the enclosing-class requirement of
-        <see cref="M:Android.OS.Parcel.ReadParcelable(Java.Lang.ClassLoader,Java.Lang.Class)" />.
-        Use the deprecated <c>Parcel.ReadParcelable(ClassLoader)</c> overload on that
-        version and check the returned object's managed type.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/os/Parcelable" title="Reference documentation">Java documentation for <code>android.os.Parcelable</code>.</a>

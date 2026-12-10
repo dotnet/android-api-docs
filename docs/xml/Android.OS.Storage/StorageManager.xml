@@ -215,12 +215,12 @@
                          requested size, it will be truncated.</param>
         <summary>Allocate the requested number of bytes for your application to use in the
             given open file.</summary>
-        <exception cref="T:Java.IO.IOException">The storage device is absent, does not support allocating space, or could not allocate the requested space.</exception>
+        <exception cref="T:Java.IO.IOException">when the storage device isn't present, or when it doesn't support allocating space, or if the device had trouble allocating the requested space.</exception>
         <remarks>
           <para>Allocate the requested number of bytes for your application to use in the
             given open file. This will cause the system to delete any cached files
             necessary to satisfy your request.</para>
-          <para>Call this method on a worker thread.</para>
+          <para>This method may take several seconds to complete, so it should only be called from a worker thread.</para>
           <para>Attempts to allocate disk space beyond the value returned by
             <see cref="M:Android.OS.Storage.StorageManager.GetAllocatableBytes(Java.Util.UUID)" /> will fail.</para>
           <para>This method guarantees that bytes have been allocated to the opened file,
@@ -277,12 +277,12 @@
         <param name="bytes">the number of bytes to allocate.</param>
         <summary>Allocate the requested number of bytes for your application to use on the
             given storage volume.</summary>
-        <exception cref="T:Java.IO.IOException">The storage device is absent, does not support allocating space, or could not allocate the requested space.</exception>
+        <exception cref="T:Java.IO.IOException">when the storage device isn't present, or when it doesn't support allocating space, or if the device had trouble allocating the requested space.</exception>
         <remarks>
           <para>Allocate the requested number of bytes for your application to use on the
             given storage volume. This will cause the system to delete any cached
             files necessary to satisfy your request.</para>
-          <para>Call this method on a worker thread.</para>
+          <para>This method may take several seconds to complete, so it should only be called from a worker thread.</para>
           <para>Attempts to allocate disk space beyond the value returned by
             <see cref="M:Android.OS.Storage.StorageManager.GetAllocatableBytes(Java.Util.UUID)" /> will fail.</para>
           <para>Since multiple apps can be running simultaneously, this method may be
@@ -457,7 +457,7 @@
                                <see cref="M:Android.OS.Storage.StorageManager.GetUuidForPath(Java.IO.File)" />.</param>
         <summary>Return the maximum number of new bytes that your app can allocate for
             itself on the given storage volume.</summary>
-        <exception cref="T:Java.IO.IOException">The storage device is absent or does not support allocating space.</exception>
+        <exception cref="T:Java.IO.IOException">when the storage device isn't present, or when it doesn't support allocating space.</exception>
         <returns>the maximum number of new bytes that the calling app can allocate
             using <see cref="M:Android.OS.Storage.StorageManager.AllocateBytes(Java.Util.UUID,System.Int64)" /> or
             <see cref="M:Android.OS.Storage.StorageManager.AllocateBytes(Java.IO.FileDescriptor,System.Int64)" />.</returns>
@@ -468,7 +468,7 @@
             cached files to satisfy an allocation request. You can then allocate
             space for yourself using <see cref="M:Android.OS.Storage.StorageManager.AllocateBytes(Java.Util.UUID,System.Int64)" /> or
             <see cref="M:Android.OS.Storage.StorageManager.AllocateBytes(Java.IO.FileDescriptor,System.Int64)" />.</para>
-          <para>Call this method on a worker thread.</para>
+          <para>This method may take several seconds to complete, so it should only be called from a worker thread.</para>
           <para>This method is best used as a pre-flight check, such as deciding if there
             is enough space to store an entire music album before you allocate space
             for each audio file in the album. Attempts to allocate disk space beyond
@@ -528,12 +528,12 @@
                                <see cref="M:Android.OS.Storage.StorageManager.GetUuidForPath(Java.IO.File)" />.</param>
         <summary>Return quota size in bytes for all cached data belonging to the calling
             app on the given storage volume.</summary>
-        <exception cref="T:Java.IO.IOException">The storage device is absent or does not support cache quotas.</exception>
+        <exception cref="T:Java.IO.IOException">when the storage device isn't present, or when it doesn't support cache quotas.</exception>
         <returns>Value is a non-negative number of bytes.</returns>
         <remarks>
           <para>Return quota size in bytes for all cached data belonging to the calling
             app on the given storage volume.</para>
-          <para>Call this method on a worker thread.</para>
+          <para>This method may take several seconds to complete, so it should only be called from a worker thread.</para>
           <para>If your app goes above this quota, your cached files will be some of the
             first to be deleted when additional disk space is needed. Conversely, if
             your app stays under this quota, your cached files will be some of the
@@ -589,12 +589,12 @@
                                <see cref="M:Android.OS.Storage.StorageManager.GetUuidForPath(Java.IO.File)" />.</param>
         <summary>Return total size in bytes of all cached data belonging to the calling
             app on the given storage volume.</summary>
-        <exception cref="T:Java.IO.IOException">The storage device is absent or does not support cache quotas.</exception>
+        <exception cref="T:Java.IO.IOException">when the storage device isn't present, or when it doesn't support cache quotas.</exception>
         <returns>Value is a non-negative number of bytes.</returns>
         <remarks>
           <para>Return total size in bytes of all cached data belonging to the calling
             app on the given storage volume.</para>
-          <para>Call this method on a worker thread.</para>
+          <para>This method may take several seconds to complete, so it should only be called from a worker thread.</para>
           <para>Cached data tracked by this method always includes
             <see cref="P:Android.Content.Context.CacheDir" /> and <see cref="P:Android.Content.Context.CodeCacheDir" />, and
             it also includes <see cref="P:Android.Content.Context.ExternalCacheDir" /> if the primary
@@ -660,7 +660,7 @@
             <see cref="F:Android.Manifest.Permission.ManageExternalStorage" /> permission
             to launch the manageSpaceActivity for any App that implements it, irrespective of its
             exported status.</summary>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The package name is invalid.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">an invalid packageName is supplied.</exception>
         <returns>PendingIntent to launch the manageSpaceActivity if successful, null if the
             packageName doesn't have a manageSpaceActivity.</returns>
         <remarks>
@@ -862,7 +862,7 @@
         <param name="path">The non-null filesystem path whose storage volume is to be identified.</param>
         <summary>Return a UUID identifying the storage volume that hosts the given
             filesystem path.</summary>
-        <exception cref="T:Java.IO.IOException">The storage device hosting the path is absent or does not have a valid UUID.</exception>
+        <exception cref="T:Java.IO.IOException">when the storage device hosting the given path isn't present, or when it doesn't have a valid UUID.</exception>
         <returns>The UUID of the volume that contains <paramref name="path" />, or <see cref="P:Android.OS.Storage.StorageManager.UuidDefault" /> for the device's default internal storage.</returns>
         <remarks>
           <para>Return a UUID identifying the storage volume that hosts the given

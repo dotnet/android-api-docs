@@ -73,7 +73,7 @@
     <typeparam name="TResult">The type of the result of the background computation.</typeparam>
     <summary tool="true">Provides an <see cref="T:Android.OS.AsyncTask" /> with typed parameter, progress, and result values.</summary>
     <remarks>
-      <para>This type is deprecated. Use the standard <c>Java.Util.Concurrent</c> utilities or
+      <para>This member is deprecated. Use the standard <c>java.util.concurrent</c> or
         <see href="https://developer.android.com/topic/libraries/architecture/coroutines">Kotlin concurrency utilities</see> instead.</para>
       <para>
         <format type="text/html">
@@ -172,7 +172,7 @@
       <Docs>
         <param name="native_parms">The task parameters for the background computation.</param>
         <summary>Performs the task's computation, normally on a background thread.</summary>
-        <returns>The result of the background computation.</returns>
+        <returns>A result, defined by the subclass of this task.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -216,10 +216,10 @@
       <Docs>
         <param name="params">The task parameters.</param>
         <summary>Executes this task with the specified parameters.</summary>
-        <returns>This task instance.</returns>
-        <exception cref="T:Java.Lang.IllegalStateException">The task is already running or has finished.</exception>
+        <returns>This instance of AsyncTask.</returns>
+        <exception cref="T:Java.Lang.IllegalStateException">If <see cref="M:Android.OS.AsyncTask.GetStatus" /> returns either <see cref="P:Android.OS.AsyncTask.Status.Running" /> or <see cref="P:Android.OS.AsyncTask.Status.Finished" />.</exception>
         <remarks>
-          <para>Call this method on the main thread.</para>
+          <para>This method must be called from the main thread of your app.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -487,9 +487,11 @@
         <summary>Override this method to perform the task's computation. It normally runs on a background thread. The parameters are those passed to the task for execution.</summary>
         <returns>A result, defined by the subclass of this task.</returns>
         <remarks>
-          <para>To support testing frameworks, implementations should also tolerate direct execution
-            on the foreground thread as part of the task's execution call. This method can call
-            <c>PublishProgress</c> to publish updates on the UI thread.</para>
+          <para>This will normally run on a background thread. But to better
+            support testing frameworks, it is recommended that this also tolerates
+            direct execution on the foreground thread, as part of the <see cref="M:Android.OS.AsyncTask`3.Execute(`0[])" /> call.</para>
+          <para>This method can call <see cref="M:Android.OS.AsyncTask`3.PublishProgress(`1[])" /> to publish updates
+            on the UI thread.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">

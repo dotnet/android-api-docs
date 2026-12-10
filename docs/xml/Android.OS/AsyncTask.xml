@@ -63,40 +63,35 @@
       <para>AsyncTask must be subclassed to be used. The subclass will override at least
             one method (<c>#doInBackground</c>), and most often will override a
             second one (<c>#onPostExecute</c>.)</para>
-      <para>The following example uses <c>AsyncTask&lt;TParams, TProgress, TResult&gt;</c>.
-            Pass in the download operation and the two UI callbacks, then call
-            <c>StartDownload</c> on the UI thread:</para>
-      <code lang="csharp">static void StartDownload(
-    System.Func&lt;Java.Net.URL, long&gt; downloadFile,
-    System.Action&lt;int&gt; reportProgress,
-    System.Action&lt;long&gt; reportResult,
-    params Java.Net.URL[] urls)
-{
-    new DownloadFilesTask(downloadFile, reportProgress, reportResult).Execute(urls);
-}
-
-sealed class DownloadFilesTask(
-    System.Func&lt;Java.Net.URL, long&gt; downloadFile,
-    System.Action&lt;int&gt; reportProgress,
-    System.Action&lt;long&gt; reportResult)
-    : Android.OS.AsyncTask&lt;Java.Net.URL, int, long&gt;
+      <para>Here is an example of subclassing:</para>
+      <code lang="csharp">private class DownloadFilesTask : Android.OS.AsyncTask&lt;Java.Net.URL, int, long&gt;
 {
     protected override long RunInBackground(params Java.Net.URL[] urls)
     {
-        long totalBytes = 0;
-        for (int i = 0; i &lt; urls.Length &amp;&amp; !IsCancelled; i++)
+        int count = urls.Length;
+        long totalSize = 0;
+        for (int i = 0; i &lt; count; i++)
         {
-            totalBytes += downloadFile(urls[i]);
-            PublishProgress((int)(100L * (i + 1) / urls.Length));
+            totalSize += Downloader.DownloadFile(urls[i]);
+            PublishProgress((int)((i / (float)count) * 100));
+            // Escape early if Cancel() is called
+            if (IsCancelled) break;
         }
-        return totalBytes;
+        return totalSize;
     }
 
     protected override void OnProgressUpdate(params int[] progress)
-        =&gt; reportProgress(progress[0]);
+    {
+        SetProgressPercent(progress[0]);
+    }
 
-    protected override void OnPostExecute(long result) =&gt; reportResult(result);
+    protected override void OnPostExecute(long result)
+    {
+        ShowDialog("Downloaded " + result + " bytes");
+    }
 }</code>
+      <para>Once created, a task is executed very simply:</para>
+      <code lang="csharp">new DownloadFilesTask().Execute(url1, url2, url3);</code>
       <para><b>AsyncTask's generic types</b></para>
       <para>The three types used by an asynchronous task are the following:</para>
       <list type="number">
@@ -114,7 +109,8 @@ sealed class DownloadFilesTask(
         </item>
       </list>
       <para>Not all types are always used by an asynchronous task. To mark a type as unused,
-            use <see cref="T:Java.Lang.Void" /> for that type argument.</para>
+            simply use the type <see cref="T:Java.Lang.Void" />:</para>
+      <code lang="csharp">private class MyTask : Android.OS.AsyncTask&lt;Java.Lang.Void, Java.Lang.Void, Java.Lang.Void&gt; { ... }</code>
       <para><b>The 4 steps</b></para>
       <para>When an asynchronous task is executed, the task goes through 4 steps:</para>
       <list type="number">
@@ -457,7 +453,7 @@ sealed class DownloadFilesTask(
           <para>Convenience version of <c>#execute(Object...)</c> for use with
             a simple Runnable object. See <c>#execute(Object[])</c> for more
             information on the order of execution.</para>
-          <para>Call this method on the main thread.</para>
+          <para>This method must be called from the main thread of your app.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/AsyncTask#execute(java.lang.Runnable)" title="Reference documentation">Java documentation for <code>android.os.AsyncTask.execute(java.lang.Runnable)</code>.</a>
@@ -513,7 +509,7 @@ sealed class DownloadFilesTask(
         <param name="params">The parameters of the task.</param>
         <summary>Executes the task with the specified parameters.</summary>
         <returns>This instance of AsyncTask.</returns>
-        <exception cref="T:Java.Lang.IllegalStateException">The task is already running or has finished.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">If <see cref="M:Android.OS.AsyncTask.GetStatus" /> returns either <see cref="P:Android.OS.AsyncTask.Status.Running" /> or <see cref="P:Android.OS.AsyncTask.Status.Finished" />.</exception>
         <remarks>
           <para>Executes the task with the specified parameters. The task returns
             itself (this) so that the caller can keep a reference to it.</para>
@@ -586,7 +582,7 @@ sealed class DownloadFilesTask(
         <param name="params">The parameters of the task.</param>
         <summary>Executes the task with the specified parameters.</summary>
         <returns>This instance of AsyncTask.</returns>
-        <exception cref="T:Java.Lang.IllegalStateException">The task is already running or has finished.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">If <see cref="M:Android.OS.AsyncTask.GetStatus" /> returns either <see cref="P:Android.OS.AsyncTask.Status.Running" /> or <see cref="P:Android.OS.AsyncTask.Status.Finished" />.</exception>
         <remarks>
           <para>Executes the task with the specified parameters. The task returns
             itself (this) so that the caller can keep a reference to it.</para>

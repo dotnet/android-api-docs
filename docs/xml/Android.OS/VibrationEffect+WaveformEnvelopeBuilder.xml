@@ -41,13 +41,13 @@
     .Build();</code>
       <para>The builder automatically starts all effects at 0 amplitude.</para>
       <para>It is crucial to ensure that the frequency range used in your effect is compatible with
-            the device's capabilities. The framework will not play effects containing frequencies
-            outside the device's supported range. It will also not attempt to correct or
+            the device's capabilities. The framework will not play effects containing frequencies that
+            fall outside the device's supported range. It will also not attempt to correct or
             modify these frequencies.</para>
-      <para>Effects built by this builder, including envelopes added to
-            <see cref="T:Android.OS.VibrationEffect.Builder" />, do not support automatic haptics
-            fallback. If the device does not support PWLE effects or the requested frequencies,
-            the vibration will not play.</para>
+      <para><b>Fallback Support:</b> Effects built by this builder (or envelopes created from it
+            and added to <see cref="T:Android.OS.VibrationEffect.Builder" />) do not support automatic haptics fallback.
+            If the device does not support PWLE effects or the requested frequencies, the vibration
+            will not play.</para>
       <para>Therefore, it is strongly recommended that you design your haptic effects with the
             device's frequency profile in mind. You can obtain the supported frequency range and other
             relevant frequency-related information by getting the
@@ -151,19 +151,22 @@
         <Parameter Name="durationMillis" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="amplitude">The amplitude from 0 to 1, inclusive. Zero turns the vibrator off; 1 is the maximum amplitude at this frequency.</param>
-        <param name="frequencyHz">The frequency in hertz. Must be positive and within the device's supported range.</param>
-        <param name="durationMillis">The transition time in milliseconds. Must be greater than zero.</param>
-        <summary>Adds a new control point to the end of this waveform envelope. Amplitude defines the vibrator's strength at this frequency, ranging from 0 (off) to 1 (maximum achievable strength).</summary>
+        <param name="amplitude">The amplitude value between 0 and 1, inclusive. 0 represents the vibrator being off, and 1 represents the maximum achievable amplitude at this frequency. Value is between 0.0f and 1.0f inclusive</param>
+        <param name="frequencyHz">The frequency in Hz, must be greater than zero. Value is 0.0f or greater</param>
+        <param name="durationMillis">The transition time in milliseconds. Value is a non-negative duration in milliseconds.</param>
+        <summary>Adds a new control point to the end of this waveform envelope.</summary>
         <returns>The returned value is non-null.</returns>
         <remarks>
-          <para>Adds a new control point to the end of this waveform envelope. Amplitude defines the vibrator's strength at this frequency, ranging from 0 (off) to 1 (maximum achievable strength).</para>
-          <para>Amplitude scales linearly with output strength, not perceived intensity,
-            and depends on the actuator response curve.</para>
-          <para>Use <see cref="P:Android.OS.Vibrator.FrequencyProfile" /> to find the supported
-            frequency range. Effects containing frequencies outside this range will not play.</para>
-          <para>The duration is the time to transition smoothly from the previous control point
-            to this one. For the fastest transition, use
+          <para>Adds a new control point to the end of this waveform envelope.</para>
+          <para>Amplitude defines the vibrator's strength at this frequency, ranging from 0 (off) to 1
+            (maximum achievable strength). This value scales linearly with output strength, not
+            perceived intensity. It's determined by the actuator response curve.</para>
+          <para>Frequency must be greater than zero and within the supported range. To determine
+            the supported range, use <see cref="P:Android.OS.Vibrator.FrequencyProfile" />. Creating
+            effects using frequencies outside this range will result in the vibration not playing.</para>
+          <para>Time specifies the duration (in milliseconds) for the vibrator to smoothly transition
+            from the previous control point to this new one. It must be greater than zero. To
+            transition as quickly as possible, use
             <see cref="P:Android.OS.Vibrators.VibratorEnvelopeEffectInfo.MinControlPointDurationMillis" />.</para>
           <para>
             <format type="text/html">
@@ -270,13 +273,14 @@
         <Parameter Name="initialFrequencyHz" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="initialFrequencyHz">The starting frequency in hertz. Must be positive and within the device's supported range.</param>
+        <param name="initialFrequencyHz">The starting frequency of the vibration, in Hz. Must be greater than zero. Value is 0.0f or greater</param>
         <summary>Sets the initial frequency for the waveform in Hertz. The effect will start vibrating at this frequency when it transitions to the amplitude and frequency defined by the first control point.</summary>
         <returns>The returned value is non-null.</returns>
         <remarks>
           <para>Sets the initial frequency for the waveform in Hertz. The effect will start vibrating at this frequency when it transitions to the amplitude and frequency defined by the first control point.</para>
-          <para>Use <see cref="P:Android.OS.Vibrator.FrequencyProfile" /> to find the supported
-            frequency range. Effects containing frequencies outside this range will not play.</para>
+          <para>The frequency must be greater than zero and within the supported range. To determine
+            the supported range, use <see cref="P:Android.OS.Vibrator.FrequencyProfile" />. Creating
+            effects using frequencies outside this range will result in the vibration not playing.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/VibrationEffect.WaveformEnvelopeBuilder#setInitialFrequencyHz(float)" title="Reference documentation">Java documentation for <code>android.os.VibrationEffect.WaveformEnvelopeBuilder.setInitialFrequencyHz(float)</code>.</a>

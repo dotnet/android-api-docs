@@ -316,7 +316,7 @@
       <Docs>
         <param name="uid">the Private Compute Core UID</param>
         <summary>Returns the app UID corresponding to a Private Compute Core UID.</summary>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The input is not a Private Compute Core UID.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if input is not a Private Compute Core UID</exception>
         <returns>the app UID for the given Private Compute Core UID</returns>
         <remarks>
           <para>Returns the app UID corresponding to a Private Compute Core UID.</para>
@@ -354,7 +354,7 @@
       <Docs>
         <param name="uid">the sdk sandbox uid</param>
         <summary>Returns the app uid corresponding to an sdk sandbox uid.</summary>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The input is not an SDK sandbox UID.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if input is not an sdk sandbox uid</exception>
         <returns>the app uid for the given sdk sandbox uid</returns>
         <remarks>
           <para>Returns the app uid corresponding to an sdk sandbox uid.</para>
@@ -512,7 +512,7 @@
       <Docs>
         <param name="uid">the app UID</param>
         <summary>Returns the Private Compute Core UID corresponding to an app UID.</summary>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The input is not an application UID.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if input is not an app UID</exception>
         <returns>the Private Compute Core UID for the given app UID</returns>
         <remarks>
           <para>Returns the Private Compute Core UID corresponding to an app UID.</para>
@@ -550,7 +550,7 @@
       <Docs>
         <param name="uid">the app uid</param>
         <summary>Returns the sdk sandbox uid corresponding to an app uid.</summary>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The input is not an application UID.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if input is not an app uid</exception>
         <returns>the sdk sandbox uid for the given app uid</returns>
         <remarks>
           <para>Returns the sdk sandbox uid corresponding to an app uid.</para>
@@ -603,10 +603,9 @@
             from -20 for highest scheduling priority to 19 for lowest scheduling
             priority.</returns>
         <remarks>
-          <para>Return the current priority of a thread, based on Linux priorities.</para>
-          <para>This method ignores the cached value returned by
-            <see cref="P:Java.Lang.Thread.Priority" />, which is used to set the priority
-            of newly created child Java threads.</para>
+          <para>Return the current priority of a thread, based on Linux priorities.
+            Ignores the <see cref="P:Java.Lang.Thread.Priority" /> cached priority, which is used
+            to set the priority of newly created child Java threads.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Process#getThreadPriority(int)" title="Reference documentation">Java documentation for <code>android.os.Process.getThreadPriority(int)</code>.</a>
@@ -1549,9 +1548,9 @@
         <summary>Set the priority of the calling thread, based on Linux niceness priorities.</summary>
         <remarks>
           <para>Set the priority of the calling thread, based on Linux niceness priorities. See
-            <see cref="M:Android.OS.Process.SetThreadPriority(System.Int32,Android.OS.ThreadPriority)" /> for more information.</para>
-          <para>Prefer this overload over the two-argument version when possible.
-            The new priority is not inherited by child Java threads.</para>
+            <see cref="M:Android.OS.Process.SetThreadPriority(System.Int32,Android.OS.ThreadPriority)" /> for more information. This is preferred over
+            the two argument version when possible. The new priority is not inherited by Java
+            child threads.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Process#setThreadPriority(int)" title="Reference documentation">Java documentation for <code>android.os.Process.setThreadPriority(int)</code>.</a>
@@ -1564,10 +1563,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="priority" /> is out of range.</exception>
-        <exception cref="T:Java.Lang.SecurityException">Throws SecurityException if your process does
- not have permission to modify the given thread, or to use the given
- priority.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">Throws IllegalArgumentException if <paramref name="priority" /> is out of range.</exception>
+        <exception cref="T:Java.Lang.SecurityException">Throws SecurityException if your process does not have permission to modify the given thread, or to use the given priority.</exception>
         <altmember cref="M:Android.OS.Process.SetThreadPriority(System.Int32,Android.OS.ThreadPriority)" />
       </Docs>
     </Member>
@@ -1607,14 +1604,12 @@
             priority to 19 for lowest scheduling priority.</param>
         <summary>Set the OS priority of a thread, using Linux niceness priorities.</summary>
         <remarks>
-          <para>Set the OS priority of a thread using Linux niceness priorities.
-            This does not change the cached value used by <see cref="P:Java.Lang.Thread.Priority" />.
-            When setting a non-negative Linux priority, the runtime may rarely reset it
-            to its cached value, especially when setting another thread's priority.</para>
-          <para>The new priority is not inherited by child threads created from Java.
-            Threads created from native code may or may not inherit it.
-            Set <see cref="P:Java.Lang.Thread.Priority" /> to let child Java threads inherit
-            the new priority.</para>
+          <para>Set the OS priority of a thread, using Linux niceness priorities. Does not affect the value
+            cached for use by <see cref="P:Java.Lang.Thread.Priority" />. If this is used with a
+            non-negative priority (Linux niceness), the priority may, on rare occasion, be reset
+            by the runtime to its cached value, especially when setting the priority of another thread.</para>
+          <para>The new priority is not inherited by Java-created child threads. It may or may not
+            be inherited by threads created from native code. Use <see cref="P:Java.Lang.Thread.Priority" /> to allow child threads to inherit the new priority.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Process#setThreadPriority(int,%20int)" title="Reference documentation">Java documentation for <code>android.os.Process.setThreadPriority(int, int)</code>.</a>
@@ -1627,12 +1622,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="tid" /> does not exist
-            or <paramref name="priority" /> is out of range.</exception>
-        <exception cref="T:Java.Lang.SecurityException">Throws SecurityException if your process does
- not have permission to modify the given thread, or to use the given
- priority.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">Throws IllegalArgumentException if <paramref name="tid" /> does not exist, or <paramref name="priority" /> is out of range.</exception>
+        <exception cref="T:Java.Lang.SecurityException">Throws SecurityException if your process does not have permission to modify the given thread, or to use the given priority.</exception>
       </Docs>
     </Member>
     <Member MemberName="ShellUid">

@@ -835,42 +835,57 @@
             only persist relative paths.</para>
           <para>Here is an example of typical code to monitor the state of external
             storage:</para>
-          <code lang="csharp">sealed class ExternalStorageReceiver : Android.Content.BroadcastReceiver
+          <code lang="csharp">class MainActivity : Android.App.Activity
 {
-    readonly System.Action&lt;bool, bool&gt; reportState;
+    Android.Content.BroadcastReceiver mExternalStorageReceiver;
+    bool mExternalStorageAvailable = false;
+    bool mExternalStorageWriteable = false;
 
-    ExternalStorageReceiver(System.Action&lt;bool, bool&gt; reportState)
+    void UpdateExternalStorageState()
     {
-        this.reportState = reportState;
+        string state = Android.OS.Environment.ExternalStorageState;
+        if (Android.OS.Environment.MediaMounted == state)
+        {
+            mExternalStorageAvailable = mExternalStorageWriteable = true;
+        }
+        else if (Android.OS.Environment.MediaMountedReadOnly == state)
+        {
+            mExternalStorageAvailable = true;
+            mExternalStorageWriteable = false;
+        }
+        else
+        {
+            mExternalStorageAvailable = mExternalStorageWriteable = false;
+        }
+        HandleExternalStorageState(mExternalStorageAvailable,
+                mExternalStorageWriteable);
     }
 
-    public static ExternalStorageReceiver Start(
-        Android.Content.Context context, System.Action&lt;bool, bool&gt; reportState)
+    void StartWatchingExternalStorage()
     {
-        var receiver = new ExternalStorageReceiver(reportState);
-        using var filter = new Android.Content.IntentFilter();
+        mExternalStorageReceiver = new ExternalStorageReceiver(this);
+        var filter = new Android.Content.IntentFilter();
         filter.AddAction(Android.Content.Intent.ActionMediaMounted);
         filter.AddAction(Android.Content.Intent.ActionMediaRemoved);
-        filter.AddDataScheme("file");
-        context.RegisterReceiver(receiver, filter);
-        receiver.UpdateState();
-        return receiver;
+        RegisterReceiver(mExternalStorageReceiver, filter);
+        UpdateExternalStorageState();
     }
 
-    public void Stop(Android.Content.Context context) =&gt; context.UnregisterReceiver(this);
-
-    public override void OnReceive(Android.Content.Context? context, Android.Content.Intent? intent)
-        =&gt; UpdateState();
-
-    void UpdateState()
+    void StopWatchingExternalStorage()
     {
-        string? state = Android.OS.Environment.ExternalStorageState;
-        bool writable = state == Android.OS.Environment.MediaMounted;
-        bool readable = writable || state == Android.OS.Environment.MediaMountedReadOnly;
-        reportState(readable, writable);
+        UnregisterReceiver(mExternalStorageReceiver);
+    }
+
+    class ExternalStorageReceiver(MainActivity activity) : Android.Content.BroadcastReceiver
+    {
+        public override void OnReceive(Android.Content.Context context, Android.Content.Intent intent)
+        {
+            Android.Util.Log.Info("test", "Storage: " + intent.Data);
+            activity.UpdateExternalStorageState();
+        }
     }
 }</code>
-          <para>Alternatives such as
+          <para>Note that alternatives such as
             <see cref="M:Android.Content.Context.GetExternalFilesDir(System.String)" />
             or <see cref="T:Android.Provider.MediaStore" /> offer better performance.</para>
           <para>
@@ -965,7 +980,7 @@
             particular type.</summary>
         <returns>Returns the File path for the directory. Note that this directory
                     may not yet exist, so you must make sure it exists before using
-                    it, for example with <see cref="M:Java.IO.File.Mkdirs" />.</returns>
+                    it such as with <see cref="M:Java.IO.File.Mkdirs" />.</returns>
         <remarks>
           <para>Get a top-level shared/external storage directory for placing files of a
             particular type. This is where the user will typically place and manage
@@ -975,24 +990,81 @@
           <para>On devices with multiple users (as described by <see cref="T:Android.OS.UserManager" />),
             each user has their own isolated shared storage. Applications only have
             access to the shared storage for the user they're running as.</para>
-          <para>The following example copies a raw resource to the public Pictures
-            directory and requests a media scan for the copy:</para>
-          <code lang="csharp">static void CopyPublicPicture(Android.Content.Context context, int pictureResource)
+          <para>Here is an example of typical code to manipulate a picture on the public
+            shared storage:</para>
+          <code lang="csharp">void CreateExternalStoragePublicPicture()
 {
-    var directory = Android.OS.Environment.GetExternalStoragePublicDirectory(
-        Android.OS.Environment.DirectoryPictures);
-    if (directory is null || (!directory.Mkdirs() &amp;&amp; !directory.IsDirectory))
-        throw new System.IO.IOException("Cannot create the public Pictures directory.");
+    // Create a path where we will place our picture in the user's
+    // public pictures directory.  Note that you should be careful about
+    // what you place here, since the user often manages these files.  For
+    // pictures and other media owned by the application, consider
+    // Context.getExternalMediaDir().
+    Java.IO.File path = Android.OS.Environment.GetExternalStoragePublicDirectory(
+            Android.OS.Environment.DirectoryPictures);
+    Java.IO.File file = new Java.IO.File(path, "DemoPicture.jpg");
 
-    string path = System.IO.Path.Combine(directory.AbsolutePath, "DemoPicture.jpg");
-    using (var input = context.Resources!.OpenRawResource(pictureResource))
-    using (var output = System.IO.File.Create(path))
+    try
+    {
+        // Make sure the Pictures directory exists.
+        path.Mkdirs();
+
+        // Very simple code to copy a picture from the application's
+        // resource into the external file.  Note that this code does
+        // no error checking, and assumes the picture is small (does not
+        // try to copy it in chunks).  Note that if external storage is
+        // not currently mounted this will silently fail.
+        System.IO.Stream input = Resources.OpenRawResource(Resource.Drawable.balloons);
+        System.IO.Stream output = System.IO.File.Create(file.AbsolutePath);
         input.CopyTo(output);
+        input.Close();
+        output.Close();
 
-    Android.Media.MediaScannerConnection.ScanFile(
-        context, new[] { path }, null, null);
+        // Tell the media scanner about the new file so that it is
+        // immediately available to the user.
+        Android.Media.MediaScannerConnection.ScanFile(this,
+                new string[] { file.ToString() }, null,
+                new ScanCompletedListener());
+    }
+    catch (System.IO.IOException e)
+    {
+        // Unable to create file, likely because external storage is
+        // not currently mounted.
+        Android.Util.Log.Warn("ExternalStorage", "Error writing " + file + ": " + e);
+    }
+}
+
+void DeleteExternalStoragePublicPicture()
+{
+    // Create a path where we will place our picture in the user's
+    // public pictures directory and delete the file.  If external
+    // storage is not currently mounted this will fail.
+    Java.IO.File path = Android.OS.Environment.GetExternalStoragePublicDirectory(
+            Android.OS.Environment.DirectoryPictures);
+    Java.IO.File file = new Java.IO.File(path, "DemoPicture.jpg");
+    file.Delete();
+}
+
+bool HasExternalStoragePublicPicture()
+{
+    // Create a path where we will place our picture in the user's
+    // public pictures directory and check if the file exists.  If
+    // external storage is not currently mounted this will think the
+    // picture doesn't exist.
+    Java.IO.File path = Android.OS.Environment.GetExternalStoragePublicDirectory(
+            Android.OS.Environment.DirectoryPictures);
+    Java.IO.File file = new Java.IO.File(path, "DemoPicture.jpg");
+    return file.Exists();
+}
+
+class ScanCompletedListener : Java.Lang.Object, Android.Media.MediaScannerConnection.IOnScanCompletedListener
+{
+    public void OnScanCompleted(string path, Android.Net.Uri uri)
+    {
+        Android.Util.Log.Info("ExternalStorage", "Scanned " + path + ":");
+        Android.Util.Log.Info("ExternalStorage", "-&gt; uri=" + uri);
+    }
 }</code>
-          <para>Alternatives such as
+          <para>Note that alternatives such as
             <see cref="M:Android.Content.Context.GetExternalFilesDir(System.String)" />
             or <see cref="T:Android.Provider.MediaStore" /> offer better performance.</para>
           <para>
@@ -1194,7 +1266,7 @@
             legacy view that includes files not owned by the app.</summary>
         <returns>
           <see langword="true" /> if the storage at <paramref name="path" /> uses the legacy view; otherwise, <see langword="false" />.</returns>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The path is not a valid storage device.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the path is not a valid storage device.</exception>
         <remarks>
           <para>Returns whether the shared/external storage media is a
             legacy view that includes files not owned by the app.</para>

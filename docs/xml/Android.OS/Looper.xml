@@ -36,25 +36,26 @@
             <c>Handler</c> class.</para>
       <para>This is a typical example of the implementation of a Looper thread,
             using the separation of <see cref="M:Android.OS.Looper.Prepare" /> and <see cref="M:Android.OS.Looper.Loop" /> to create an
-            initial Handler to communicate with the Looper.
-            Run <c>RunMessageLoop</c> on a worker thread, not the application's main thread.</para>
-      <code lang="csharp">static void RunMessageLoop(System.Action&lt;Android.OS.Handler&gt; onReady)
+            initial Handler to communicate with the Looper.</para>
+      <code lang="csharp">class LooperThread : Java.Lang.Thread
 {
-    Android.OS.Looper.Prepare();
-    using var handler = new WorkerHandler(Android.OS.Looper.MyLooper()!);
-    onReady(handler);
-    Android.OS.Looper.Loop();
-}
+    public Android.OS.Handler mHandler;
 
-sealed class WorkerHandler : Android.OS.Handler
-{
-    public WorkerHandler(Android.OS.Looper looper) : base(looper)
+    public override void Run()
     {
+        Android.OS.Looper.Prepare();
+
+        mHandler = new LooperHandler(Android.OS.Looper.MyLooper());
+
+        Android.OS.Looper.Loop();
     }
 
-    public override void HandleMessage(Android.OS.Message msg)
+    class LooperHandler(Android.OS.Looper looper) : Android.OS.Handler(looper)
     {
-        // Process incoming messages here.
+        public override void HandleMessage(Android.OS.Message msg)
+        {
+            // process incoming messages here
+        }
     }
 }</code>
       <para>

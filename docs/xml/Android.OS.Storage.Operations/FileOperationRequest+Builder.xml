@@ -38,10 +38,19 @@ using Android.OS.Storage.Operations.Targets;
 
 static FileOperationRequest CreateRequest(Context context)
 {
-    var file = new Java.IO.File(context.DataDir, "logs.db");
-    return new FileOperationRequest.Builder((int)FileOperationMode.Move)
-        .SetSource(new AppDataFileSource(file))
-        .SetTarget(new PccTarget("archive/databases"))
+    // Initialize the builder with the desired operation mode
+    var builder = new FileOperationRequest.Builder((int)FileOperationMode.Move);
+
+    // Define the source files (e.g., from the app's internal data)
+    OperationSource source = new AppDataFileSource(new Java.IO.File(context.DataDir, "logs.db"));
+
+    // Define the destination (e.g., a subdirectory in PCC)
+    OperationTarget target = new PccTarget("archive/databases");
+
+    // Configure and build the request
+    return builder
+        .SetSource(source)
+        .SetTarget(target)
         .Build();
 }</code>
       <para><format type="text/html"><a href="https://developer.android.com/reference/android/os/storage/operations/FileOperationRequest.Builder" title="Reference documentation">Android reference for <code>android.os.storage.operations.FileOperationRequest.Builder</code>.</a></format></para>

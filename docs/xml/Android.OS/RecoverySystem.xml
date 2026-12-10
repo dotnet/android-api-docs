@@ -394,11 +394,17 @@
         <summary>Verify the cryptographic signature of a system update package
             before installing it.</summary>
         <remarks>
-          <para>The installer verifies the package again after the device reboots into recovery.
-            This method returns normally only after successful verification; otherwise it throws
-            an exception. Verification can take significant time, so do not call it on a UI thread.
-            Interrupting the Java thread during verification throws an exception and clears
-            that thread's interrupt flag.</para>
+          <para>Verify the cryptographic signature of a system update package
+            before installing it. Note that the package is also verified
+            separately by the installer once the device is rebooted into
+            the recovery system. This function will return only if the
+            package was successfully verified; otherwise it will throw an
+            exception.</para>
+          <para>Verification of a package can take significant time, so this
+            function should not be called from a UI thread. Interrupting
+            the thread while this function is in progress will result in a
+            <see cref="T:Java.Lang.SecurityException" /> being thrown (and the thread's interrupt flag
+            will be cleared).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/RecoverySystem#verifyPackage(java.io.File,%20android.os.RecoverySystem.ProgressListener,%20java.io.File)" title="Reference documentation">Java documentation for <code>android.os.RecoverySystem.verifyPackage(java.io.File, android.os.RecoverySystem.ProgressListener, java.io.File)</code>.</a>

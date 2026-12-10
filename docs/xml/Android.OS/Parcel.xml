@@ -1036,10 +1036,10 @@
         <summary>Read and return a new array containing a particular object type from
             the parcel at the current <see cref="M:Android.OS.Parcel.DataPosition" />.</summary>
         <returns>A newly created array containing objects with the same data
-                    as those that were previously written, or <see langword="null" />
-                    if the previously written array was null.</returns>
+                    as those that were previously written.</returns>
         <remarks>
-          <para>The array must have previously been written via
+          <para>Returns null if the
+            previously written array was null. The array <i>must</i> have previously been written via
             <see cref="M:Android.OS.Parcel.WriteTypedArray(Java.Lang.Object[],Android.OS.ParcelableWriteFlags)" />
             with the same object type.</para>
           <para>
@@ -1097,10 +1097,10 @@
             the parcel that was written with <c>WriteTypedList</c> at the
             current <see cref="M:Android.OS.Parcel.DataPosition" />.</summary>
         <returns>A newly created ArrayList containing objects with the same data
-                    as those that were previously written, or <see langword="null" />
-                    if the previously written list was null.</returns>
+                    as those that were previously written.</returns>
         <remarks>
-          <para>The list must have previously been written via
+          <para>Returns null if the
+            previously written list object was null. The list <i>must</i> have previously been written via
             <c>WriteTypedList</c>
             with the same object type.</para>
           <para>
@@ -1164,7 +1164,7 @@
         <returns>A newly created <c>ArrayMap</c> containing objects with the same data
                     as those that were previously written.</returns>
         <remarks>
-          <para>The items must have previously been written via
+          <para>The list <i>must</i> have previously been written via
             <see cref="M:Android.OS.Parcel.WriteTypedArrayMap(Android.Util.ArrayMap,System.Int32)" />
             with the same object type.</para>
           <para>
@@ -1228,7 +1228,7 @@
         <returns>A newly created <c>SparseArray</c> containing objects with the same data
                     as those that were previously written.</returns>
         <remarks>
-          <para>The items must have previously been written via
+          <para>The list <i>must</i> have previously been written via
             <see cref="M:Android.OS.Parcel.WriteTypedSparseArray(Android.Util.SparseArray,System.Int32)" />
             with the same object type.</para>
           <para>
@@ -1481,7 +1481,7 @@
       <Parameters />
       <Docs>
         <summary>Verify there are no bytes left to be read on the Parcel.</summary>
-        <exception cref="T:Android.OS.BadParcelableException">The current position has not reached the end of the parcel. When used over Binder, this exception should propagate to the caller.</exception>
+        <exception cref="T:Android.OS.BadParcelableException">If the current position hasn't reached the end of the Parcel. When used over binder, this exception should propagate to the caller.</exception>
         <remarks>
           <para>Verify there are no bytes left to be read on the Parcel.</para>
           <para>
@@ -1573,7 +1573,7 @@
         <param name="length">The length of the range. Should be between 0 and <see cref="M:Android.OS.Parcel.DataSize" /> - <c>offset</c>.</param>
         <summary>Report whether the parcel contains any marshalled file descriptors in the range defined by
             <c>offset</c> and <c>length</c>.</summary>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The offset or length is outside the permitted range.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the parameters are out of the permitted ranges.</exception>
         <returns>whether there are file descriptors or not.</returns>
         <remarks>
           <para>Report whether the parcel contains any marshalled file descriptors in the range defined by
@@ -1714,8 +1714,8 @@
       <Docs>
         <param name="buffer">The ByteBuffer to write the data to.</param>
         <summary>Writes the raw bytes of the parcel to a buffer.</summary>
-        <exception cref="T:Java.Nio.ReadOnlyBufferException">The buffer is read-only.</exception>
-        <exception cref="T:Java.Nio.BufferOverflowException">The buffer is too small.</exception>
+        <exception cref="T:Java.Nio.ReadOnlyBufferException">if the buffer is read-only.</exception>
+        <exception cref="T:Java.Nio.BufferOverflowException">if the buffer is too small.</exception>
         <remarks>
           <para>Writes the raw bytes of the parcel to a buffer.</para>
           <para>The data you retrieve here <b>must not</b>
@@ -1948,7 +1948,7 @@
         <param name="clazz">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadArray(Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
             the type required for each item.</summary>
-        <exception cref="T:Android.OS.BadParcelableException">An item is not an instance of the required class or one of its subclasses, or an element could not be instantiated.</exception>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children classes or there was an error trying to instantiate an element.</exception>
         <returns>The returned value may be null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadArray(Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
@@ -2070,7 +2070,7 @@
         <param name="clazz">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadArrayList(Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
             the type required for each item.</summary>
-        <exception cref="T:Android.OS.BadParcelableException">An item is not an instance of the required class or one of its subclasses, or an element could not be instantiated.</exception>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children classes or there was an error trying to instantiate an element.</exception>
         <returns>The returned value may be null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadArrayList(Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
@@ -3078,7 +3078,7 @@
         <param name="clazzValue">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadHashMap(Java.Lang.ClassLoader)" /> but accepts <c>clazzKey</c> and
             <c>clazzValue</c> parameter as the types required for each key and value pair.</summary>
-        <exception cref="T:Android.OS.BadParcelableException">A key or value is not an instance of its required class or one of its subclasses.</exception>
+        <exception cref="T:Android.OS.BadParcelableException">if the item to be deserialized is not an instance of that class or any of its children class</exception>
         <returns>The returned value may be null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadHashMap(Java.Lang.ClassLoader)" /> but accepts <c>clazzKey</c> and
@@ -3214,7 +3214,7 @@
         <param name="val">The value cannot be null.</param>
         <param name="asInterface">a function to convert IBinder object into T (IInterface)</param>
         <summary>Read an array of T (IInterface) from a parcel.</summary>
-        <exception cref="T:Android.OS.BadParcelableException">The length of <paramref name="val" /> does not match the number of items in the parcel.</exception>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the length of <paramref name="val" /> mismatches the number of items in the parcel.</exception>
         <remarks>
           <para>Read an array of T (IInterface) from a parcel.</para>
           <para>
@@ -3402,7 +3402,7 @@
         <param name="clazz">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadList(System.Collections.IList,Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
             the type required for each item.</summary>
-        <exception cref="T:Android.OS.BadParcelableException">An item is not an instance of the required class or one of its subclasses, or an element could not be instantiated.</exception>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children classes or there was an error trying to instantiate an element.</exception>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadList(System.Collections.IList,Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
             the type required for each item.</para>
@@ -3619,7 +3619,7 @@
         <param name="clazzValue">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadMap(System.Collections.IDictionary,Java.Lang.ClassLoader)" /> but accepts <c>clazzKey</c> and
             <c>clazzValue</c> parameter as the types required for each key and value pair.</summary>
-        <exception cref="T:Android.OS.BadParcelableException">A key or value is not an instance of its required class or one of its subclasses.</exception>
+        <exception cref="T:Android.OS.BadParcelableException">If the item to be deserialized is not an instance of that class or any of its children class</exception>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadMap(System.Collections.IDictionary,Java.Lang.ClassLoader)" /> but accepts <c>clazzKey</c> and
             <c>clazzValue</c> parameter as the types required for each key and value pair.</para>
@@ -3740,7 +3740,7 @@
         <param name="clazz">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadParcelable(Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as the type
             required for each item.</summary>
-        <exception cref="T:Android.OS.BadParcelableException">An item is not an instance of the required class or one of its subclasses, or an element could not be instantiated.</exception>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children classes or there was an error trying to instantiate an element.</exception>
         <returns>The returned value may be null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadParcelable(Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as the type
@@ -3875,7 +3875,7 @@
         <param name="clazz">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadParcelableArray(Java.Lang.ClassLoader)" />  but accepts <c>clazz</c> parameter as
             the type required for each item.</summary>
-        <exception cref="T:Android.OS.BadParcelableException">An item is not an instance of the required class or one of its subclasses, or an element could not be instantiated.</exception>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children classes or there was an error trying to instantiate an element.</exception>
         <returns>The returned value may be null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadParcelableArray(Java.Lang.ClassLoader)" />  but accepts <c>clazz</c> parameter as
@@ -3931,12 +3931,12 @@
       <Docs>
         <param name="loader">A ClassLoader from which to instantiate the <c>Parcelable.Creator</c>
             object, or null for the default class loader.</param>
-        <summary>Read and return a Parcelable creator from the parcel.</summary>
-        <exception cref="T:Android.OS.BadParcelableException">The parcelable creator could not be read.</exception>
+        <summary>Read and return a <see cref="T:Android.OS.IParcelableCreator">Parcelable.Creator</see> from the parcel.</summary>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if there was an error trying to read the <see cref="T:Android.OS.IParcelableCreator" />.</exception>
         <returns>the previously written <c>Parcelable.Creator</c>, or null if a null Creator was
             written.</returns>
         <remarks>
-          <para>The given class loader will be used to load the Parcelable creator.
+          <para>The given class loader will be used to load the <see cref="T:Android.OS.IParcelableCreator">Parcelable.Creator</see>.
             If it is null, the default class loader will be used.</para>
           <para>This member is deprecated. Use the type-safer version
             <see cref="M:Android.OS.Parcel.ReadParcelableCreator(Java.Lang.ClassLoader,Java.Lang.Class)" />
@@ -3996,7 +3996,7 @@
         <param name="loader">The value may be null.</param>
         <param name="clazz">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadParcelableCreator(Java.Lang.ClassLoader)" />, but accepts the <paramref name="clazz" /> parameter as the required type.</summary>
-        <exception cref="T:Android.OS.BadParcelableException">An item is not an instance of the required class or one of its subclasses, or the parcelable creator could not be read.</exception>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children classes or there there was an error trying to read the <see cref="T:Android.OS.IParcelableCreator" />.</exception>
         <returns>The returned value may be null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadParcelableCreator(Java.Lang.ClassLoader)" />, but accepts the <paramref name="clazz" /> parameter as the required type.</para>
@@ -4005,7 +4005,7 @@
             <see cref="P:Java.Lang.Class.EnclosingClass" /> has to return the parcelable
             implementing class), otherwise this method might throw an exception.
             If the Parcelable class does not enclose the CREATOR, use the deprecated
-            overload without <paramref name="clazz" /> instead.</para>
+            <see cref="M:Android.OS.Parcel.ReadParcelableCreator(Java.Lang.ClassLoader)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#readParcelableCreator(java.lang.ClassLoader,%20java.lang.Class%3CT%3E)" title="Reference documentation">Java documentation for <code>android.os.Parcel.readParcelableCreator(java.lang.ClassLoader, java.lang.Class&lt;T&gt;)</code>.</a>
@@ -4138,7 +4138,7 @@
         <param name="clazz">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadParcelableList(System.Collections.IList,Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
             the type required for each item.</summary>
-        <exception cref="T:Android.OS.BadParcelableException">An item is not an instance of the required class or one of its subclasses, or an element could not be instantiated.</exception>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children classes or there was an error trying to instantiate an element.</exception>
         <returns>The returned value is non-null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadParcelableList(System.Collections.IList,Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
@@ -4341,7 +4341,7 @@
             or null for the default class loader.</param>
         <param name="clazz">The type of the object expected.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadSerializable" /> but accepts <c>loader</c> and <c>clazz</c> parameters.</summary>
-        <exception cref="T:Android.OS.BadParcelableException">The object is not an instance of the required class or one of its subclasses, or it could not be deserialized.</exception>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children class or there there was an error deserializing the object.</exception>
         <returns>The returned value may be null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadSerializable" /> but accepts <c>loader</c> and <c>clazz</c> parameters.</para>
@@ -4544,7 +4544,7 @@
         <param name="clazz">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadSparseArray(Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
             the type required for each item.</summary>
-        <exception cref="T:Android.OS.BadParcelableException">An item is not an instance of the required class or one of its subclasses, or an element could not be instantiated.</exception>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children classes or there was an error trying to instantiate an element.</exception>
         <returns>The returned value may be null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadSparseArray(Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
@@ -4857,7 +4857,7 @@
             that were written with <c>WriteTypedList</c> at the
             current <see cref="M:Android.OS.Parcel.DataPosition" />.</summary>
         <remarks>
-          <para>The list must have previously been written via
+          <para>The list <i>must</i> have previously been written via
             <c>WriteTypedList</c>
             with the same object type.</para>
           <para>
@@ -4917,9 +4917,10 @@
         <param name="c">The value cannot be null.</param>
         <summary>Read and return a typed Parcelable object from a parcel.</summary>
         <returns>A newly created object of the type that was previously
-                    written, or <see langword="null" /> if the previously written object was null.</returns>
+                    written.</returns>
         <remarks>
-          <para>The object must have previously been written via
+          <para>Returns null if the previous written object was null.
+            The object <i>must</i> have previous been written via
             <see cref="M:Android.OS.Parcel.WriteTypedObject(Java.Lang.Object,Android.OS.ParcelableWriteFlags)" />
             with the same object type.</para>
           <para>
@@ -6197,7 +6198,7 @@
         <param name="dimensions">an array of int representing length of each dimension. The array should be
               sized with the exact size of dimensions.</param>
         <summary>Flatten a homogeneous multi-dimensional array with fixed-size.</summary>
-        <exception cref="T:Android.OS.BadParcelableException">The array's component type is unsupported or its size does not match the supplied dimensions.</exception>
+        <exception cref="T:Android.OS.BadParcelableException">If the array's component type is not supported or if its size doesn't match with the given dimensions.</exception>
         <remarks>
           <para>Flatten a homogeneous multi-dimensional array with fixed-size.  This delegates to other
             APIs to write a one-dimensional array.  Use <see cref="M:Android.OS.Parcel.ReadFixedArray(Java.Lang.Object)" /> or
