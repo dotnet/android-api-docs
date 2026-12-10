@@ -26,21 +26,14 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>A Drawable object that draws primitive shapes.</summary>
+    <summary>Draws a geometric <see cref="T:Android.Graphics.Drawables.Shapes.Shape" />.</summary>
     <remarks>
-      <para>A Drawable object that draws primitive shapes. A ShapeDrawable takes a
-            <c>android.graphics.drawable.shapes.Shape</c> object and manages its
-            presence on the screen. If no Shape is given, then the ShapeDrawable will
-            default to a <c>android.graphics.drawable.shapes.RectShape</c>.</para>
-      <para>This object can be defined in an XML file with the <c>&lt;shape&gt;</c>
-            element.</para>
-      <para>&lt;div class="special reference"&gt; &lt;h3&gt;Developer Guides&lt;/h3&gt;</para>
-      <para>For more information about how to use ShapeDrawable, read the <see href="https://developer.android.com/guide/topics/graphics/2d-graphics.html#shape-drawable">
-            Canvas and Drawables</see> document. For more information about defining a
-            ShapeDrawable in XML, read the
-            <see href="https://developer.android.com/guide/topics/resources/drawable-resource.html#Shape">
-            Drawable Resources</see> document.</para>
-      <para>&lt;/div&gt;</para>
+      <para>If <see cref="P:Android.Graphics.Drawables.ShapeDrawable.Shape" /> is <c>null</c>,
+        the drawable draws a rectangle.</para>
+      <para>See <see href="https://developer.android.com/guide/topics/graphics/2d-graphics.html#shape-drawable">Canvas and Drawables</see>
+        for how to use this type. The <c>&lt;shape&gt;</c> element described in
+        <see href="https://developer.android.com/guide/topics/resources/drawable-resource.html#Shape">Drawable Resources</see>
+        creates a <see cref="T:Android.Graphics.Drawables.GradientDrawable" />, not a shape drawable.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/drawable/ShapeDrawable" title="Reference documentation">Java documentation for <code>android.graphics.drawable.ShapeDrawable</code>.</a>
@@ -142,8 +135,8 @@
         <Parameter Name="transfer" Type="Android.Runtime.JniHandleOwnership" />
       </Parameters>
       <Docs>
-        <param name="javaReference">A <see cref="T:System.IntPtr" />containing a Java Native Interface (JNI) object reference.</param>
-        <param name="transfer">A <see cref="T:Android.Runtime.JniHandleOwnership" />indicating how to handle <paramref name="javaReference" /></param>
+        <param name="javaReference">A <see cref="T:System.IntPtr" /> containing a Java Native Interface (JNI) object reference.</param>
+        <param name="transfer">A <see cref="T:Android.Runtime.JniHandleOwnership" /> indicating how to handle <paramref name="javaReference" />.</param>
         <summary>A constructor used when creating managed representations of JNI objects; called by the runtime.</summary>
         <remarks>
         </remarks>
@@ -174,9 +167,11 @@
       <Docs>
         <param name="canvas">The canvas to draw into
 </param>
-        <summary>Draw in its bounds (set via setBounds) respecting optional effects such
- as alpha (set via setAlpha) and color filter (set via setColorFilter).</summary>
+        <summary>Draws the shape within the drawable's bounds.</summary>
         <remarks>
+          <para>Drawing uses <see cref="P:Android.Graphics.Drawables.Drawable.Bounds" /> and applies
+            optional effects such as alpha from <see cref="M:Android.Graphics.Drawables.ShapeDrawable.SetAlpha(System.Int32)" />
+            and <see cref="M:Android.Graphics.Drawables.ShapeDrawable.SetColorFilter(Android.Graphics.ColorFilter)" />.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -203,8 +198,7 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns the ShaderFactory used by this ShapeDrawable for requesting a
-            <c>android.graphics.Shader</c>.</summary>
+        <summary>Gets the factory used to request <see cref="T:Android.Graphics.Shader" /> objects.</summary>
         <returns>The shader factory, or null if none is set.</returns>
         <remarks>
           <para>
@@ -254,8 +248,8 @@
         <summary>Subclasses override this to parse custom subelements.</summary>
         <returns><see langword="true" /> if the element was handled; otherwise, <see langword="false" />.</returns>
         <remarks>
-          <para>Subclasses override this to parse custom subelements. If you handle it,
-            return true, else return <i>super.inflateTag(...)</i>.</para>
+          <para>Override this method to parse custom child elements. Return <see langword="true" />
+            if you handled the element. Otherwise, call <c>base.InflateTag(...)</c> and return its result.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/drawable/ShapeDrawable#inflateTag(java.lang.String,%20android.content.res.Resources,%20org.xmlpull.v1.XmlPullParser,%20android.util.AttributeSet)" title="Reference documentation">Java documentation for <code>android.graphics.drawable.ShapeDrawable.inflateTag(java.lang.String, android.content.res.Resources, org.xmlpull.v1.XmlPullParser, android.util.AttributeSet)</code>.</a>
@@ -336,12 +330,10 @@
         <param name="shape">The shape to draw.</param>
         <param name="canvas">The canvas on which to draw.</param>
         <param name="paint">The paint passed to the shape's draw method.</param>
-        <summary>Called from the drawable's draw() method after the canvas has been set to
-            draw the shape at (0,0).</summary>
+        <summary>Draws the shape after <see cref="M:Android.Graphics.Drawables.ShapeDrawable.Draw(Android.Graphics.Canvas)" />
+          translates the canvas so that the shape starts at (0, 0).</summary>
         <remarks>
-          <para>Called from the drawable's draw() method after the canvas has been set to
-            draw the shape at (0,0). Subclasses can override for special effects such
-            as multiple layers, stroking, etc.</para>
+          <para>Override this method to draw multiple layers, add a stroke, or apply other effects.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/drawable/ShapeDrawable#onDraw(android.graphics.drawable.shapes.Shape,%20android.graphics.Canvas,%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.drawable.ShapeDrawable.onDraw(android.graphics.drawable.shapes.Shape, android.graphics.Canvas, android.graphics.Paint)</code>.</a>
@@ -452,7 +444,7 @@
       </Parameters>
       <Docs>
         <param name="alpha">Value is between 0 and 255 inclusive</param>
-        <summary>Set the alpha level for this drawable [0.</summary>
+        <summary>Sets the drawable's alpha, from 0 to 255 inclusive.</summary>
         <remarks>
           <para>Set the alpha level for this drawable [0..255]. Note that this drawable
             also has a color in its paint, which has an alpha as well. These two
@@ -705,8 +697,7 @@
       </Parameters>
       <Docs>
         <param name="fact">an instance of your ShaderFactory implementation</param>
-        <summary>Sets a ShaderFactory to which requests for a
-            <c>android.graphics.Shader</c> object will be made.</summary>
+        <summary>Sets the factory used to request <see cref="T:Android.Graphics.Shader" /> objects.</summary>
         <remarks>
           <para>
             <format type="text/html">
