@@ -32,106 +32,53 @@
             often you will deal with Drawable as the type of resource retrieved for
             drawing things to the screen; the Drawable class provides a generic API for
             dealing with an underlying visual resource that may take a variety of forms.
-            Unlike a <c>android.view.View</c>, a Drawable does not have any facility to
+            Unlike a <see cref="T:Android.Views.View" />, a Drawable does not have any facility to
             receive events or otherwise interact with the user.</para>
-      <para>In addition to simple drawing, Drawable provides a number of generic
-            mechanisms for its client to interact with what is being drawn:
-            
-            &lt;ul&gt;
-                &lt;li&gt; The <c>#setBounds</c> method <i>must</i> be called to tell the
-                Drawable where it is drawn and how large it should be.  All Drawables
-                should respect the requested size, often simply by scaling their
-                imagery.  A client can find the preferred size for some Drawables with
-                the <see cref="P:Android.Graphics.Drawables.Drawable.IntrinsicHeight" /> and <see cref="P:Android.Graphics.Drawables.Drawable.IntrinsicWidth" /> methods.
-            
-                &lt;li&gt; The <see cref="M:Android.Graphics.Drawables.Drawable.GetPadding(Android.Graphics.Rect)" /> method can return from some Drawables
-                information about how to frame content that is placed inside of them.
-                For example, a Drawable that is intended to be the frame for a button
-                widget would need to return padding that correctly places the label
-                inside of itself.
-            
-                &lt;li&gt; The <see cref="M:Android.Graphics.Drawables.Drawable.SetState(System.Int32[])" /> method allows the client to tell the Drawable
-                in which state it is to be drawn, such as "focused", "selected", etc.
-                Some drawables may modify their imagery based on the selected state.
-            
-                &lt;li&gt; The <see cref="M:Android.Graphics.Drawables.Drawable.SetLevel(System.Int32)" /> method allows the client to supply a single
-                continuous controller that can modify the Drawable is displayed, such as
-                a battery level or progress level.  Some drawables may modify their
-                imagery based on the current level.
-            
-                &lt;li&gt; A Drawable can perform animations by calling back to its client
-                through the <c>Callback</c> interface.  All clients should support this
-                interface (via <see cref="M:Android.Graphics.Drawables.Drawable.SetCallback(Android.Graphics.Drawables.Drawable.ICallback)" />) so that animations will work.  A
-                simple way to do this is through the system facilities such as
-                <c>android.view.View#setBackground(Drawable)</c> and
-                <c>android.widget.ImageView</c>.
-            &lt;/ul&gt;
-            
-            Though usually not visible to the application, Drawables may take a variety
-            of forms:
-            
-            &lt;ul&gt;
-                &lt;li&gt; <b>Bitmap</b>: the simplest Drawable, a PNG or JPEG image.
-                &lt;li&gt; <b>Nine Patch</b>: an extension to the PNG format allows it to
-                specify information about how to stretch it and place things inside of
-                it.
-                &lt;li&gt;&lt;b&gt;Vector&lt;/b&gt;: a drawable defined in an XML file as a set of points,
-                lines, and curves along with its associated color information. This type
-                of drawable can be scaled without loss of display quality.
-                &lt;li&gt; <b>Shape</b>: contains simple drawing commands instead of a raw
-                bitmap, allowing it to resize better in some cases.
-                &lt;li&gt; <b>Layers</b>: a compound drawable, which draws multiple underlying
-                drawables on top of each other.
-                &lt;li&gt; <b>States</b>: a compound drawable that selects one of a set of
-                drawables based on its state.
-                &lt;li&gt; <b>Levels</b>: a compound drawable that selects one of a set of
-                drawables based on its level.
-                &lt;li&gt; <b>Scale</b>: a compound drawable with a single child drawable,
-                whose overall size is modified based on the current level.
-            &lt;/ul&gt;
-            
-            "Custom"&gt;&lt;h3&gt;Custom drawables&lt;/h3&gt;</para>
+      <para>Use these members to control how a drawable is drawn:</para>
+      <list type="bullet">
+        <item><description>Set the <see cref="P:Android.Graphics.Drawables.Drawable.Bounds" /> before drawing to specify the position and size. Some drawables report a preferred size through <see cref="P:Android.Graphics.Drawables.Drawable.IntrinsicHeight" /> and <see cref="P:Android.Graphics.Drawables.Drawable.IntrinsicWidth" />.</description></item>
+        <item><description>Use <see cref="M:Android.Graphics.Drawables.Drawable.GetPadding(Android.Graphics.Rect)" /> to get the padding for content inside a drawable. For example, the frame of a button can supply padding for its label.</description></item>
+        <item><description>Use <see cref="M:Android.Graphics.Drawables.Drawable.SetState(System.Int32[])" /> to specify states such as focused or selected. Some drawables change their appearance with the state.</description></item>
+        <item><description>Use <see cref="M:Android.Graphics.Drawables.Drawable.SetLevel(System.Int32)" /> to supply a value such as a battery or progress level. Some drawables change their appearance with the level.</description></item>
+        <item><description>Attach a <see cref="T:Android.Graphics.Drawables.Drawable.ICallback" /> with <see cref="M:Android.Graphics.Drawables.Drawable.SetCallback(Android.Graphics.Drawables.Drawable.ICallback)" /> to support animations. Framework features such as <see cref="P:Android.Views.View.Background" /> and <see cref="T:Android.Widget.ImageView" /> manage this callback for you.</description></item>
+      </list>
+      <para>Drawables can take several forms:</para>
+      <list type="bullet">
+        <item><description><b>Bitmap:</b> An image such as a PNG or JPEG.</description></item>
+        <item><description><b>Nine-patch:</b> A PNG that specifies which regions can stretch and where content fits.</description></item>
+        <item><description><b>Vector:</b> XML that specifies points, lines, curves, and colors. It scales without loss of display quality.</description></item>
+        <item><description><b>Shape:</b> Drawing commands instead of a bitmap. This can improve the result when resized.</description></item>
+        <item><description><b>Layers:</b> Draws multiple drawables on top of each other.</description></item>
+        <item><description><b>States:</b> Selects a child drawable based on the current state.</description></item>
+        <item><description><b>Levels:</b> Selects a child drawable based on the current level.</description></item>
+        <item><description><b>Scale:</b> Resizes a single child drawable based on the current level.</description></item>
+      </list>
+      <para><b>Custom drawables</b></para>
       <para>All versions of Android allow the Drawable class to be extended and used at
             run time in place of framework-provided drawable classes. Starting in
-            <c>android.os.Build.VERSION_CODES#N API 24</c>, custom drawables classes
+            API level 24, custom drawable classes
             may also be used in XML.</para>
       <para><b>Note:</b> Custom drawable classes are only accessible from
             within your application package. Other applications will not be able to load
             them.</para>
-      <para>At a minimum, custom drawable classes must implement the abstract methods on
-            Drawable and should override the <see cref="M:Android.Graphics.Drawables.Drawable.Draw(Android.Graphics.Canvas)" /> method to
-            draw content.</para>
-      <para>Custom drawables classes may be used in XML in multiple ways:
-            &lt;ul&gt;
-                &lt;li&gt;
-                    Using the fully-qualified class name as the XML element name. For
-                    this method, the custom drawable class must be a public top-level
-                    class.</para>
-      <code lang="text/java">&lt;com.myapp.MyCustomDrawable xmlns:android="http://schemas.android.com/apk/res/android"
+      <para>Implement the abstract members of <see cref="T:Android.Graphics.Drawables.Drawable" /> in a custom drawable.
+            Draw the content in your implementation of <see cref="M:Android.Graphics.Drawables.Drawable.Draw(Android.Graphics.Canvas)" />.</para>
+      <para>For a public top-level class, use its fully qualified Java class name as the XML element name:</para>
+      <code lang="xml">&lt;com.myapp.MyCustomDrawable xmlns:android="http://schemas.android.com/apk/res/android"
                 android:color="#ffff0000" /&gt;
             </code>
-      <para>&lt;/li&gt;
-                &lt;li&gt;
-                    Using <i>drawable</i> as the XML element name and specifying the
-                    fully-qualified class name from the <i>class</i> attribute. This
-                    method may be used for both public top-level classes and public
-                    static inner classes.</para>
-      <code lang="text/java">&lt;drawable xmlns:android="http://schemas.android.com/apk/res/android"
+      <para>For a public top-level class or a public static nested class, use a <c>drawable</c> element
+            and specify the fully qualified Java class name in the <c>class</c> attribute:</para>
+      <code lang="xml">&lt;drawable xmlns:android="http://schemas.android.com/apk/res/android"
                 class="com.myapp.MyTopLevelClass$InnerCustomDrawable"
                 android:color="#ffff0000" /&gt;
             </code>
-      <para>&lt;/li&gt;
-            &lt;/ul&gt;
-            
-            &lt;div class="special reference"&gt;
-            &lt;h3&gt;Developer Guides&lt;/h3&gt;</para>
       <para>For more information about how to use drawables, read the
             <see href="https://developer.android.com/guide/topics/graphics/2d-graphics.html">Canvas and Drawables</see> developer
             guide. For information and examples of creating drawable resources (XML or bitmap files that
             can be loaded in code), read the
             <see href="https://developer.android.com/guide/topics/resources/drawable-resource.html">Drawable Resources</see>
             document.</para>
-      <para>&lt;/div&gt;</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/drawable/Drawable" title="Reference documentation">Java documentation for <code>android.graphics.drawable.Drawable</code>.</a>
