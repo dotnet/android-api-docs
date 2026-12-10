@@ -45,15 +45,9 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>Common base class of common implementation for an <c>Adapter</c> that can be
-            used in both <c>ListView</c> (by implementing the specialized
-            <c>ListAdapter</c> interface) and <c>Spinner</c> (by implementing the
-            specialized <c>SpinnerAdapter</c> interface).</summary>
+    <summary>Base class for adapters that supply data and item views to a <see cref="T:Android.Widget.ListView" /> or <see cref="T:Android.Widget.Spinner" />.</summary>
     <remarks>
-      <para>Common base class of common implementation for an <c>Adapter</c> that can be
-            used in both <c>ListView</c> (by implementing the specialized
-            <c>ListAdapter</c> interface) and <c>Spinner</c> (by implementing the
-            specialized <c>SpinnerAdapter</c> interface).</para>
+      <para>This class provides common implementations for <see cref="T:Android.Widget.IListAdapter" /> and <see cref="T:Android.Widget.ISpinnerAdapter" />.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/BaseAdapter" title="Reference documentation">Java documentation for <code>android.widget.BaseAdapter</code>.</a>
@@ -141,6 +135,7 @@
         <summary>Indicates whether all the items in this adapter are enabled.</summary>
         <returns>True if all items are enabled, false otherwise.</returns>
         <remarks>
+          <para>A <see langword="true" /> result means all items are selectable and clickable; there are no separators. If the result changes over time, the change might not take effect. See <see cref="M:Android.Widget.BaseAdapter.IsEnabled(System.Int32)" />.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -206,9 +201,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Gets a string representation of the adapter data that can help AutofillService autofill the view backed by the adapter. It should only be set (i.e., non- null if the values do not represent PII (Personally Identifiable Information - sensitive data such as email addresses, credit card numbers, passwords, etc...). For example, it's ok to return a list of month names, but not a list of usernames. A good rule of thumb is that if the adapter data comes from static resources, such data is not PII - see <see cref="M:Android.Views.ViewStructure.SetDataIsSensitive(System.Boolean)" /> for more info.</summary>
-        <returns>null by default, unless implementations override it.</returns>
+        <summary>Gets text options that an <see cref="T:Android.Service.Autofill.AutofillService" /> can use to fill the view backed by this adapter.</summary>
+        <returns>The options from <see cref="M:Android.Widget.BaseAdapter.GetAutofillOptionsFormatted" /> as strings, or <see langword="null" /> if that method returns <see langword="null" />.</returns>
         <remarks>
+          <para>Only provide options that do not contain personal information. For example, month names from static resources are suitable, but usernames, email addresses, and passwords are not. See <see cref="M:Android.Views.ViewStructure.SetDataIsSensitive(System.Boolean)" />.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -247,9 +243,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Gets the autofill options formatted.</summary>
-        <returns>The autofill options set for this adapter, or <see langword="null" /> if no options were set.</returns>
+        <summary>Gets the formatted text options that an <see cref="T:Android.Service.Autofill.AutofillService" /> can use to fill the view backed by this adapter.</summary>
+        <returns>The text options as <see cref="T:Java.Lang.ICharSequence" /> values, or <see langword="null" /> if no options are available.</returns>
         <remarks>
+          <para>Only provide options that do not contain personal information. For example, month names from static resources are suitable, but usernames, email addresses, and passwords are not. See <see cref="M:Android.Views.ViewStructure.SetDataIsSensitive(System.Boolean)" />.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -422,8 +419,8 @@
       <Docs>
         <param name="position">The position of the item within the adapter's data set whose view type we
         want.</param>
-        <summary>Get the type of View that will be created by <see cref="T:Android.Views.View" /> for the specified item.</summary>
-        <returns>An integer representing the type of View. Two views should share the same type if one can be converted to the other in <see cref="M:Android.Widget.BaseAdapter.GetView(System.Int32,Android.Views.View,Android.Views.ViewGroup)" /> . Note: Integers must be in the range 0 to <see cref="P:Android.Widget.BaseAdapter.ViewTypeCount" /> - 1. IGNORE_ITEM_VIEW_TYPE can also be returned.</returns>
+        <summary>Returns the type of view that <see cref="M:Android.Widget.BaseAdapter.GetView(System.Int32,Android.Views.View,Android.Views.ViewGroup)" /> creates for the specified item.</summary>
+        <returns>An integer from 0 to <see cref="P:Android.Widget.BaseAdapter.ViewTypeCount" /> minus 1, or <see cref="F:Android.Widget.IAdapter.IgnoreItemViewType" />. Two views should share the same type if <see cref="M:Android.Widget.BaseAdapter.GetView(System.Int32,Android.Views.View,Android.Views.ViewGroup)" /> can reuse one in place of the other.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -585,6 +582,7 @@
         <summary>Returns true if the item at the specified position is not a separator.</summary>
         <returns>True if the item is not a separator</returns>
         <remarks>
+          <para>A separator is not selectable or clickable. The result is unspecified for an invalid position. Overrides should throw <see cref="T:Java.Lang.ArrayIndexOutOfBoundsException" /> in that case. See <see cref="M:Android.Widget.BaseAdapter.AreAllItemsEnabled" />.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -963,8 +961,7 @@
       <Docs>
         <param name="observer">the object to unregister.
 </param>
-        <summary>Unregister an observer that has previously been registered with this
- adapter via <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='Android Widget Adapter registerDataSetObserver(android database DataSetObserver)';scope=Xamarin" title="Android.Widget.Adapter.registerDataSetObserver(android.database.DataSetObserver)">Android.Widget.Adapter.registerDataSetObserver(android.database.DataSetObserver)</a></format>.</summary>
+        <summary>Unregisters an observer registered with <see cref="M:Android.Widget.BaseAdapter.RegisterDataSetObserver(Android.Database.DataSetObserver)" />.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
