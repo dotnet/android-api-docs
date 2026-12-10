@@ -28,77 +28,13 @@
   <Docs since="16">
     <summary>Provides APIs for discovering and advertising network services on the local network.</summary>
     <remarks>
-      <para>The Network Service Discovery Manager class provides the API to discover services
-            on a network. As an example, if device A and device B are connected over a Wi-Fi
-            network, a game registered on device A can be discovered by a game on device
-            B. Another example use case is an application discovering printers on the network.</para>
-      <para>The API currently supports DNS based service discovery and discovery is currently
-            limited to a local network over Multicast DNS. DNS service discovery is described at
-            http://files.dns-sd.org/draft-cheshire-dnsext-dns-sd.txt</para>
-      <para>The API is asynchronous, and responses to requests from an application are on listener
-            callbacks on a separate internal thread.</para>
-      <para>There are three main operations the API supports - registration, discovery and resolution.</para>
-      <code lang="text/java">Application start
-                                            |
-                                            |
-                                            |                  onServiceRegistered()
-                                Register any local services  /
-                                 to be advertised with       \
-                                  registerService()            onRegistrationFailed()
-                                            |
-                                            |
-                                     discoverServices()
-                                            |
-                                 Maintain a list to track
-                                   discovered services
-                                            |
-                                            |---------&gt;
-                                            |          |
-                                            |      onServiceFound()
-                                            |          |
-                                            |     add service to list
-                                            |          |
-                                            |&lt;----------
-                                            |
-                                            |---------&gt;
-                                            |          |
-                                            |      onServiceLost()
-                                            |          |
-                                            |   remove service from list
-                                            |          |
-                                            |&lt;----------
-                                            |
-                                            |
-                                            | Connect to a service
-                                            | from list ?
-                                            |
-                                     resolveService()
-                                            |
-                                    onServiceResolved()
-                                            |
-                                Establish connection to service
-                                with the host and port information
-            
-            </code>
-      <para>An application that needs to advertise itself over a network for other applications to
-            discover it can do so with a call to <c>#registerService</c>. If Example is a http based
-            application that can provide HTML data to peer services, it can register a name "Example"
-            with service type "_http._tcp". A successful registration is notified with a callback to
-            <see cref="M:Android.Net.Nsd.NsdManager.IRegistrationListener.OnServiceRegistered(Android.Net.Nsd.NsdServiceInfo)" /> and a failure to register is notified
-            over <see cref="M:Android.Net.Nsd.NsdManager.IRegistrationListener.OnRegistrationFailed(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdFailure)" /></para>
-      <para>A peer application looking for http services can initiate a discovery for "_http._tcp"
-            with a call to <c>#discoverServices</c>. A service found is notified with a callback
-            to <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceFound(Android.Net.Nsd.NsdServiceInfo)" /> and a service lost is notified on
-            <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceLost(Android.Net.Nsd.NsdServiceInfo)" />.</para>
-      <para>Once the peer application discovers the "Example" http service, and either needs to read the
-            attributes of the service or wants to receive data from the "Example" application, it can
-            initiate a resolve with <c>#resolveService</c> to resolve the attributes, host, and port
-            details. A successful resolve is notified on <see cref="M:Android.Net.Nsd.NsdManager.IResolveListener.OnServiceResolved(Android.Net.Nsd.NsdServiceInfo)" /> and a
-            failure is notified on <see cref="M:Android.Net.Nsd.NsdManager.IResolveListener.OnResolveFailed(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdFailure)" />.
-            
-            Applications can reserve for a service type at
-            http://www.iana.org/form/ports-service. Existing services can be found at
-            http://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xml</para>
+      <para>Network Service Discovery (NSD) uses multicast DNS to find local services, such as printers or other players in a game. It follows DNS Service Discovery (DNS-SD), described in RFC 6763.</para>
+      <para>Requests are asynchronous. Listeners and callbacks receive the results. When a method accepts an executor, that executor runs its callbacks. Check the SDK extension version to determine whether newer NSD features are available.</para>
+      <para>Starting with T SDK extension version 22, register a service-info callback with a <see cref="T:Android.Net.Nsd.DiscoveryRequest" /> to discover services and monitor changes to their addresses, attributes, and availability. To select which services to monitor, call <c>DiscoverServices</c> first, then register a service-info callback for each service of interest.</para>
+      <para>To advertise a service, call <c>RegisterService</c> with service information that specifies the service name, type, and port. For example, an HTTP service can advertise the type <c>_http._tcp</c>.</para>
+      <para>Before T SDK extension version 7, acquire a <see cref="T:Android.Net.Wifi.WifiManager.MulticastLock" /> to receive multicast DNS packets over Wi-Fi. Starting with that extension version, the system manages multicast reception for foreground apps. Background apps should avoid taking the lock unless necessary.</para>
+      <para>Apps that target Android 17 (API level 37) or later generally need <c>android.permission.ACCESS_LOCAL_NETWORK</c> to communicate with local devices. To request access to a service without that permission, use <see cref="F:Android.Net.Nsd.DiscoveryRequest.FlagShowPicker" /> in a discovery request so the user can select the service.</para>
+      <para>Approval lets the app connect to the selected service through its <see cref="P:Android.Net.Nsd.NsdServiceInfo.HostAddresses" /> on its <see cref="P:Android.Net.Nsd.NsdServiceInfo.Network" />. The approval persists across reboots. If the network reconnects or an address changes, use <see cref="M:Android.Net.Nsd.NsdManager.RegisterServiceInfoCallback(Android.Net.Nsd.NsdServiceInfo,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IServiceInfoCallback)" /> to get current addresses with the approval applied. To rediscover approved services without showing the picker, use <see cref="F:Android.Net.Nsd.DiscoveryRequest.FlagUserApprovedOnly" />.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/net/nsd/NsdManager" title="Reference documentation">Java documentation for <code>android.net.nsd.NsdManager</code>.</a>
@@ -184,10 +120,10 @@
         <Parameter Name="resultReceiver" Type="Java.Util.Functions.IIntConsumer" />
       </Parameters>
       <Docs>
-        <param name="serviceName">Instance name of the service</param>
-        <param name="serviceType">Type of the service, e.g. _ipp._tcp</param>
-        <param name="executor">The <c>Executor</c> on which to invoke the receiver.</param>
-        <param name="resultReceiver">The receiver for the integer value of <see cref="F:Android.Net.Nsd.PermissionCheckCode.Granted" /> or <see cref="F:Android.Net.Nsd.PermissionCheckCode.Denied" />.</param>
+        <param name="serviceName">The non-null instance name of the service.</param>
+        <param name="serviceType">The non-null service type, such as <c>_ipp._tcp</c>.</param>
+        <param name="executor">The non-null <see cref="T:Java.Util.Concurrent.IExecutor" /> that invokes the receiver.</param>
+        <param name="resultReceiver">The non-null receiver for the integer value of <see cref="F:Android.Net.Nsd.PermissionCheckCode.Granted" /> or <see cref="F:Android.Net.Nsd.PermissionCheckCode.Denied" />.</param>
         <summary>Checks whether the caller has stored approval for a service.</summary>
         <remarks>
           <para>Checks whether the caller has stored approval for a service. This does not check all permissions that can allow access.</para>
