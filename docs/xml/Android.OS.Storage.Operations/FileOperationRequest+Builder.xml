@@ -31,21 +31,19 @@
       <para>Builder for constructing FileOperationRequest instances.</para>
       <para>A builder must be initialized with an operation mode (Move or Copy). Before calling <see cref="M:Android.OS.Storage.Operations.FileOperationRequest.Builder.Build" />, a source and target must be specified.</para>
       <para>Example Usage:</para>
-      <code lang="text/java">// Initialize the builder with the desired operation mode
-FileOperationRequest.Builder builder = new FileOperationRequest.Builder(
-        FileOperationRequest.OPERATION_MOVE);
+      <code lang="csharp">using Android.Content;
+using Android.OS.Storage.Operations;
+using Android.OS.Storage.Operations.Sources;
+using Android.OS.Storage.Operations.Targets;
 
-// Define the source files (e.g., from the app's internal data)
-OperationSource source = new AppDataFileSource(new File(getDataDir(), "logs.db"));
-
-// Define the destination (e.g., a subdirectory in PCC)
-OperationTarget target = new PccTarget("archive/databases");
-
-// Configure and build the request
-FileOperationRequest request = builder
-        .setSource(source)
-        .setTarget(target)
-        .build();</code>
+static FileOperationRequest CreateRequest(Context context)
+{
+    var file = new Java.IO.File(context.DataDir, "logs.db");
+    return new FileOperationRequest.Builder((int)FileOperationMode.Move)
+        .SetSource(new AppDataFileSource(file))
+        .SetTarget(new PccTarget("archive/databases"))
+        .Build();
+}</code>
       <para><format type="text/html"><a href="https://developer.android.com/reference/android/os/storage/operations/FileOperationRequest.Builder" title="Reference documentation">Android reference for <code>android.os.storage.operations.FileOperationRequest.Builder</code>.</a></format></para>
       <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
     </remarks>

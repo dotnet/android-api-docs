@@ -63,32 +63,40 @@
       <para>AsyncTask must be subclassed to be used. The subclass will override at least
             one method (<c>#doInBackground</c>), and most often will override a
             second one (<c>#onPostExecute</c>.)</para>
-      <para>Here is an example of subclassing:</para>
-      <code lang="text/java">private class DownloadFilesTask extends AsyncTask&amp;lt;URL, Integer, Long&amp;gt; {
-                protected Long doInBackground(URL... urls) {
-                    int count = urls.length;
-                    long totalSize = 0;
-                    for (int i = 0; i &amp;lt; count; i++) {
-                        totalSize += Downloader.downloadFile(urls[i]);
-                        publishProgress((int) ((i / (float) count) * 100));
-                        // Escape early if cancel() is called
-                        if (isCancelled()) break;
-                    }
-                    return totalSize;
-                }
-            
-                protected void onProgressUpdate(Integer... progress) {
-                    setProgressPercent(progress[0]);
-                }
-            
-                protected void onPostExecute(Long result) {
-                    showDialog("Downloaded " + result + " bytes");
-                }
-            }
-            </code>
-      <para>Once created, a task is executed very simply:</para>
-      <code lang="text/java">new DownloadFilesTask().execute(url1, url2, url3);
-            </code>
+      <para>The following example uses <c>AsyncTask&lt;TParams, TProgress, TResult&gt;</c>.
+            Pass in the download operation and the two UI callbacks, then call
+            <c>StartDownload</c> on the UI thread:</para>
+      <code lang="csharp">static void StartDownload(
+    System.Func&lt;Java.Net.URL, long&gt; downloadFile,
+    System.Action&lt;int&gt; reportProgress,
+    System.Action&lt;long&gt; reportResult,
+    params Java.Net.URL[] urls)
+{
+    new DownloadFilesTask(downloadFile, reportProgress, reportResult).Execute(urls);
+}
+
+sealed class DownloadFilesTask(
+    System.Func&lt;Java.Net.URL, long&gt; downloadFile,
+    System.Action&lt;int&gt; reportProgress,
+    System.Action&lt;long&gt; reportResult)
+    : Android.OS.AsyncTask&lt;Java.Net.URL, int, long&gt;
+{
+    protected override long RunInBackground(params Java.Net.URL[] urls)
+    {
+        long totalBytes = 0;
+        for (int i = 0; i &lt; urls.Length &amp;&amp; !IsCancelled; i++)
+        {
+            totalBytes += downloadFile(urls[i]);
+            PublishProgress((int)(100L * (i + 1) / urls.Length));
+        }
+        return totalBytes;
+    }
+
+    protected override void OnProgressUpdate(params int[] progress)
+        =&gt; reportProgress(progress[0]);
+
+    protected override void OnPostExecute(long result) =&gt; reportResult(result);
+}</code>
       <para><b>AsyncTask's generic types</b></para>
       <para>The three types used by an asynchronous task are the following:</para>
       <list type="number">
@@ -106,9 +114,7 @@
         </item>
       </list>
       <para>Not all types are always used by an asynchronous task. To mark a type as unused,
-            simply use the type <c>Void</c>:</para>
-      <code lang="text/java">private class MyTask extends AsyncTask&amp;lt;Void, Void, Void&amp;gt; { ... }
-            </code>
+            use <see cref="T:Java.Lang.Void" /> for that type argument.</para>
       <para><b>The 4 steps</b></para>
       <para>When an asynchronous task is executed, the task goes through 4 steps:</para>
       <list type="number">

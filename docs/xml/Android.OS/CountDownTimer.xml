@@ -30,38 +30,29 @@
             regular notifications on intervals along the way.</summary>
     <remarks>
       <para>Schedule a countdown until a time in the future, with
-            regular notifications on intervals along the way.
-            
-            Example of showing a 30 second countdown in a text field:
-            
-            &lt;div&gt;
-            &lt;div class="ds-selector-tabs"&gt;&lt;section&gt;&lt;h3 id="kotlin"&gt;Kotlin&lt;/h3&gt;</para>
-      <code lang="text/java">object : CountDownTimer(30000, 1000) {
-            
-                override fun onTick(millisUntilFinished: Long) {
-                    mTextField.setText("seconds remaining: " + millisUntilFinished / 1000)
-                }
-            
-                override fun onFinish() {
-                    mTextField.setText("done!")
-                }
-            }.start()
-            </code>
-      <para>&lt;/section&gt;&lt;section&gt;&lt;h3 id="java"&gt;Java&lt;/h3&gt;</para>
-      <code lang="text/java">new CountDownTimer(30000, 1000) {
-            
-                public void onTick(long millisUntilFinished) {
-                    mTextField.setText("seconds remaining: " + millisUntilFinished / 1000);
-                }
-            
-                public void onFinish() {
-                    mTextField.setText("done!");
-                }
-            }.start();
-            </code>
-      <para>&lt;/section&gt;&lt;/div&gt;&lt;/div&gt;
-            
-            The calls to <see cref="M:Android.OS.CountDownTimer.OnTick(System.Int64)" /> are synchronized to this object so that
+            regular notifications on intervals along the way.</para>
+      <para>The following example shows a 30-second countdown in a text field.
+            Call <c>StartCountdown</c> on the UI thread:</para>
+      <code lang="csharp">static void StartCountdown(Android.Widget.TextView textView)
+{
+    new TextCountdown(textView).Start();
+}
+
+sealed class TextCountdown : Android.OS.CountDownTimer
+{
+    readonly Android.Widget.TextView textView;
+
+    public TextCountdown(Android.Widget.TextView textView) : base(30_000, 1_000)
+    {
+        this.textView = textView;
+    }
+
+    public override void OnTick(long millisUntilFinished)
+        =&gt; textView.Text = $"Seconds remaining: {millisUntilFinished / 1000}";
+
+    public override void OnFinish() =&gt; textView.Text = "Done!";
+}</code>
+      <para>The calls to <see cref="M:Android.OS.CountDownTimer.OnTick(System.Int64)" /> are synchronized to this object so that
             one call to <see cref="M:Android.OS.CountDownTimer.OnTick(System.Int64)" /> won't ever occur before the previous
             callback is complete.  This is only relevant when the implementation of
             <see cref="M:Android.OS.CountDownTimer.OnTick(System.Int64)" /> takes an amount of time to execute that is significant
