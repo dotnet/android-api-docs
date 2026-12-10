@@ -5881,7 +5881,75 @@
             is inserted, so only relative paths should be persisted.</para>
           <para>Here is an example of typical code to manipulate a file in an
             application's shared storage:</para>
-          <para>{</para>
+          <code lang="csharp"><![CDATA[
+using Android.Content;
+using System.IO;
+
+static string? GetExternalPath(Context context, string? type, string name)
+{
+    var directory = context.GetExternalFilesDir(type);
+    return directory is null ? null : Path.Combine(directory.AbsolutePath, name);
+}
+
+static void CopyResource(Context context, int resourceId, string path)
+{
+    using var input = context.Resources!.OpenRawResource(resourceId);
+    using var output = File.Create(path);
+    input.CopyTo(output);
+}
+
+static void CreateExternalFile(Context context, int resourceId)
+{
+    var path = GetExternalPath(context, null, "DemoFile.jpg");
+    if (path is not null)
+        CopyResource(context, resourceId, path);
+}
+
+static void DeleteExternalFile(Context context)
+{
+    var path = GetExternalPath(context, null, "DemoFile.jpg");
+    if (path is not null)
+        File.Delete(path);
+}
+
+static bool HasExternalFile(Context context)
+{
+    return File.Exists(GetExternalPath(context, null, "DemoFile.jpg"));
+}
+]]></code>
+          <para>If you supply a non-null <paramref name="type" />, the returned file is
+            the path to a subdirectory of that type. The media scanner does not scan
+            these files automatically. To add them to the media database, use
+            <see cref="M:Android.Media.MediaScannerConnection.ScanFile(Android.Content.Context,System.String[],System.String[],Android.Media.MediaScannerConnection.IOnScanCompletedListener)" />.
+            Unlike <see cref="M:Android.OS.Environment.GetExternalStoragePublicDirectory(System.String)" />,
+            which provides media directories shared by all apps, this method creates
+            the app's directory automatically and its contents are removed when the
+            app is uninstalled.</para>
+          <para>For example, use the same helpers to copy a picture to the app's
+            pictures directory and add it to the media database:</para>
+          <code lang="csharp"><![CDATA[
+static void CreateExternalPicture(Context context, int resourceId)
+{
+    var path = GetExternalPath(context, Android.OS.Environment.DirectoryPictures, "DemoPicture.jpg");
+    if (path is null)
+        return;
+
+    CopyResource(context, resourceId, path);
+    Android.Media.MediaScannerConnection.ScanFile(context, new[] { path }, null, null);
+}
+
+static void DeleteExternalPicture(Context context)
+{
+    var path = GetExternalPath(context, Android.OS.Environment.DirectoryPictures, "DemoPicture.jpg");
+    if (path is not null)
+        File.Delete(path);
+}
+
+static bool HasExternalPicture(Context context)
+{
+    return File.Exists(GetExternalPath(context, Android.OS.Environment.DirectoryPictures, "DemoPicture.jpg"));
+}
+]]></code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/Context#getExternalFilesDir(java.lang.String)" title="Reference documentation">Java documentation for <code>android.content.Context.getExternalFilesDir(java.lang.String)</code>.</a>
