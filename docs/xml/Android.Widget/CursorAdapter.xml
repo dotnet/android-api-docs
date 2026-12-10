@@ -48,15 +48,9 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>Adapter that exposes data from a <c>android.database.Cursor Cursor</c> to a
-            <c>android.widget.ListView ListView</c> widget.</summary>
+    <summary>Exposes data from an <see cref="T:Android.Database.ICursor" /> to a <see cref="T:Android.Widget.ListView" />.</summary>
     <remarks>
-      <para>Adapter that exposes data from a <c>android.database.Cursor Cursor</c> to a
-            <c>android.widget.ListView ListView</c> widget.</para>
-      <para>The Cursor must include a column named "_id" or this class will not work.
-            Additionally, using <c>android.database.MergeCursor</c> with this class will
-            not work if the merged Cursors have overlapping values in their "_id"
-            columns.</para>
+      <para>The cursor must have a column named <c>_id</c>. If you use a <see cref="T:Android.Database.MergeCursor" />, values in the <c>_id</c> columns must not overlap between the merged cursors.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/CursorAdapter" title="Reference documentation">Java documentation for <code>android.widget.CursorAdapter</code>.</a>
@@ -100,11 +94,7 @@
         <param name="context">The context</param>
         <summary>Constructor that always enables auto-requery.</summary>
         <remarks>
-          <para>Constructor that always enables auto-requery.</para>
-          <para>This member is deprecated. This option is discouraged, as it results in Cursor queries
-            being performed on the application's UI thread and thus can cause poor
-            responsiveness or even Application Not Responding errors.  As an alternative,
-            use <c>android.app.LoaderManager</c> with a <c>android.content.CursorLoader</c>.</para>
+          <para>This overload is deprecated. Automatic queries run on the UI thread and can make the app slow or unresponsive. The Android reference recommends <format type="text/html"><a href="https://developer.android.com/reference/android/app/LoaderManager">LoaderManager</a></format> with <format type="text/html"><a href="https://developer.android.com/reference/android/content/CursorLoader">CursorLoader</a></format> as an alternative to this overload. Those classes are also deprecated.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/CursorAdapter#CursorAdapter(android.content.Context,%20android.database.Cursor)" title="Reference documentation">Java documentation for <code>android.widget.CursorAdapter.CursorAdapter(android.content.Context, android.database.Cursor)</code>.</a>
@@ -216,9 +206,7 @@
       <Docs>
         <param name="c">The cursor from which to get the data.</param>
         <param name="context">The context</param>
-        <param name="autoRequery">If true the adapter will call requery() on the
-                               cursor whenever it changes so the most recent
-                               data is always displayed.  Using true here is discouraged.</param>
+        <param name="autoRequery">If <see langword="true" />, the adapter queries the cursor again when the data changes so that the view shows the latest data. Enabling this option is discouraged.</param>
         <summary>Constructor that allows control over auto-requery.</summary>
         <remarks>
           <para>Constructor that allows control over auto-requery.  It is recommended
@@ -264,7 +252,7 @@
         <Parameter Name="cursor" Type="Android.Database.ICursor" />
       </Parameters>
       <Docs>
-        <param name="view">Existing view, returned earlier by newView</param>
+        <param name="view">The existing view that <see cref="M:Android.Widget.CursorAdapter.NewView(Android.Content.Context,Android.Database.ICursor,Android.Views.ViewGroup)" /> returned.</param>
         <param name="context">Interface to application's global information</param>
         <param name="cursor">The cursor from which to get the data. The cursor is already
             moved to the correct position.</param>
@@ -344,14 +332,11 @@
         <Parameter Name="cursor" Type="Android.Database.ICursor" />
       </Parameters>
       <Docs>
-        <param name="cursor">the cursor to convert to a CharSequence</param>
-        <summary>Converts the cursor into a CharSequence.</summary>
-        <returns>a CharSequence representing the value</returns>
+        <param name="cursor">The cursor to convert to text.</param>
+        <summary>Converts the cursor to a string.</summary>
+        <returns>The string representation of the cursor.</returns>
         <remarks>
-          <para>Converts the cursor into a CharSequence. Subclasses should override this
-            method to convert their results. The default implementation returns an
-            empty String for null values or the default String representation of
-            the value.</para>
+          <para>To customize the conversion in a subclass, override <see cref="M:Android.Widget.CursorAdapter.ConvertToStringFormatted(Android.Database.ICursor)" />. Its default implementation provides an empty string for a <see langword="null" /> cursor and the cursor's default string representation otherwise.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/CursorAdapter#convertToString(android.database.Cursor)" title="Reference documentation">Java documentation for <code>android.widget.CursorAdapter.convertToString(android.database.Cursor)</code>.</a>
@@ -388,14 +373,11 @@
         <Parameter Name="cursor" Type="Android.Database.ICursor" />
       </Parameters>
       <Docs>
-        <param name="cursor">the cursor to convert to a CharSequence</param>
-        <summary>Converts the cursor into a CharSequence.</summary>
-        <returns>a CharSequence representing the value</returns>
+        <param name="cursor">The cursor to convert to text.</param>
+        <summary>Converts the cursor to an <see cref="T:Java.Lang.ICharSequence" />.</summary>
+        <returns>An <see cref="T:Java.Lang.ICharSequence" /> representing the cursor.</returns>
         <remarks>
-          <para>Converts the cursor into a CharSequence. Subclasses should override this
-            method to convert their results. The default implementation returns an
-            empty String for null values or the default String representation of
-            the value.</para>
+          <para>Override this method to customize the conversion. The default implementation returns an empty character sequence for a <see langword="null" /> cursor and the cursor's default string representation otherwise.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/CursorAdapter#convertToString(android.database.Cursor)" title="Reference documentation">Java documentation for <code>android.widget.CursorAdapter.convertToString(android.database.Cursor)</code>.</a>
@@ -753,16 +735,12 @@
       <Docs>
         <param name="position">The position of the item within the adapter's data set of the item whose view
         we want.</param>
-        <param name="convertView">The old view to reuse, if possible. Note: You should check that this view
-        is non-null and of an appropriate type before using. If it is not possible to convert
-        this view to display the correct data, this method can create a new view.
-        Heterogeneous lists can specify their number of view types, so that this View is
-        always of the right type (see <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='Android Widget BaseAdapter`1 getViewTypeCount()';scope=Xamarin" title="Android.Widget.BaseAdapter`1.getViewTypeCount()">Android.Widget.BaseAdapter`1.getViewTypeCount()</a></format> and
-        <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='Android Widget BaseAdapter`1 getItemViewType(int)';scope=Xamarin" title="Android.Widget.BaseAdapter`1.getItemViewType(int)">Android.Widget.BaseAdapter`1.getItemViewType(int)</a></format>).</param>
+        <param name="convertView">An existing view to reuse, if it is not <see langword="null" /> and has a suitable type. If it cannot display this item, creation of a new view may be necessary. Use <see cref="P:Android.Widget.IAdapter.ViewTypeCount" /> and <see cref="M:Android.Widget.IAdapter.GetItemViewType(System.Int32)" /> to declare compatible view types in lists that display different kinds of items.</param>
         <param name="parent">The parent that this view will eventually be attached to</param>
         <summary>Get a View that displays the data at the specified position in the data set.</summary>
         <returns>A View corresponding to the data at the specified position.</returns>
         <remarks>
+          <para>When creating a view from an XML layout in a subclass, pass <paramref name="parent" /> and <see langword="false" /> to <see cref="M:Android.Views.LayoutInflater.Inflate(System.Int32,Android.Views.ViewGroup,System.Boolean)" />. This uses the parent's layout parameters without attaching the new view to it.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/CursorAdapter#getView(int,%20android.view.View,%20android.view.ViewGroup)" title="Reference documentation">Java documentation for <code>android.widget.CursorAdapter.getView(int, android.view.View, android.view.ViewGroup)</code>.</a>
@@ -806,13 +784,12 @@
         <Parameter Name="autoRequery" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="context">Context</param>
-        <param name="c">Cursor</param>
-        <param name="autoRequery">boolean</param>
-        <summary>This member is deprecated.</summary>
+        <param name="context">The context in which the adapter operates.</param>
+        <param name="c">The cursor that supplies data to the adapter.</param>
+        <param name="autoRequery">Whether to query the cursor again when the data changes.</param>
+        <summary>Initializes the adapter. This method is deprecated.</summary>
         <remarks>
-          <para>This member is deprecated. Don't use this, use the normal constructor.  This will
-            be removed in the future.</para>
+          <para>Use the <see cref="M:Android.Widget.CursorAdapter.#ctor(Android.Content.Context,Android.Database.ICursor,Android.Widget.CursorAdapterFlags)" /> constructor instead. This method will be removed in the future.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/CursorAdapter#init(android.content.Context,%20android.database.Cursor,%20boolean)" title="Reference documentation">Java documentation for <code>android.widget.CursorAdapter.init(android.content.Context, android.database.Cursor, boolean)</code>.</a>
@@ -1007,11 +984,9 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Called when the <c>ContentObserver</c> on the cursor receives a change notification.</summary>
+        <summary>Called when the cursor's <see cref="T:Android.Database.ContentObserver" /> receives a change notification.</summary>
         <remarks>
-          <para>Called when the <c>ContentObserver</c> on the cursor receives a change notification.
-            The default implementation provides the auto-requery logic, but may be overridden by
-            sub classes.</para>
+          <para>The default implementation handles automatic queries. Subclasses can override this method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/CursorAdapter#onContentChanged()" title="Reference documentation">Java documentation for <code>android.widget.CursorAdapter.onContentChanged()</code>.</a>
@@ -1052,23 +1027,11 @@
       <Docs>
         <param name="constraint">the constraint with which the query must be filtered</param>
         <summary>Runs a query with the specified constraint.</summary>
-        <returns>a Cursor representing the results of the new query</returns>
+        <returns>An <see cref="T:Android.Database.ICursor" /> containing the query results.</returns>
         <remarks>
-          <para>Runs a query with the specified constraint. This query is requested
-            by the filter attached to this adapter.
-            
-            The query is provided by a
-            <c>android.widget.FilterQueryProvider</c>.
-            If no provider is specified, the current cursor is not filtered and returned.
-            
-            After this method returns the resulting cursor is passed to <see cref="M:Android.Widget.CursorAdapter.ChangeCursor(Android.Database.ICursor)" />
-            and the previous cursor is closed.
-            
-            This method is always executed on a background thread, not on the
-            application's main thread (or UI thread.)
-            
-            Contract: when constraint is null or empty, the original results,
-            prior to any filtering, must be returned.</para>
+          <para>The adapter's <see cref="P:Android.Widget.CursorAdapter.Filter" /> calls this method on a background thread. The <see cref="P:Android.Widget.CursorAdapter.FilterQueryProvider" /> supplies the query. If no provider is set, the method returns the current cursor without filtering it.</para>
+          <para>When the filter publishes a replacement cursor, it passes it to <see cref="M:Android.Widget.CursorAdapter.ChangeCursor(Android.Database.ICursor)" />, which closes the previous cursor.</para>
+          <para>If <paramref name="constraint" /> is <see langword="null" /> or empty, this method must return the original, unfiltered results.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/CursorAdapter#runQueryOnBackgroundThread(java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.widget.CursorAdapter.runQueryOnBackgroundThread(java.lang.CharSequence)</code>.</a>
@@ -1104,23 +1067,9 @@
       <Docs>
         <param name="constraint">the constraint with which the query must be filtered</param>
         <summary>Runs a query with the specified constraint.</summary>
-        <returns>a Cursor representing the results of the new query</returns>
+        <returns>An <see cref="T:Android.Database.ICursor" /> containing the query results.</returns>
         <remarks>
-          <para>Runs a query with the specified constraint. This query is requested
-            by the filter attached to this adapter.
-            
-            The query is provided by a
-            <c>android.widget.FilterQueryProvider</c>.
-            If no provider is specified, the current cursor is not filtered and returned.
-            
-            After this method returns the resulting cursor is passed to <see cref="M:Android.Widget.CursorAdapter.ChangeCursor(Android.Database.ICursor)" />
-            and the previous cursor is closed.
-            
-            This method is always executed on a background thread, not on the
-            application's main thread (or UI thread.)
-            
-            Contract: when constraint is null or empty, the original results,
-            prior to any filtering, must be returned.</para>
+          <para>This overload accepts a managed string. See <see cref="M:Android.Widget.CursorAdapter.RunQueryOnBackgroundThread(Java.Lang.ICharSequence)" /> for the filtering and cursor replacement contract.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/CursorAdapter#runQueryOnBackgroundThread(java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.widget.CursorAdapter.runQueryOnBackgroundThread(java.lang.CharSequence)</code>.</a>
@@ -1159,9 +1108,7 @@
       <Docs>
         <param name="newCursor">The new cursor to be used.</param>
         <summary>Swap in a new Cursor, returning the old Cursor.</summary>
-        <returns>Returns the previously set Cursor, or null if there was not one.
-            If the given new Cursor is the same instance is the previously set
-            Cursor, null is also returned.</returns>
+        <returns>The previous cursor, or <see langword="null" /> if there was no previous cursor or <paramref name="newCursor" /> is the same cursor.</returns>
         <remarks>
           <para>Swap in a new Cursor, returning the old Cursor.  Unlike
             <see cref="M:Android.Widget.CursorAdapter.ChangeCursor(Android.Database.ICursor)" />, the returned old Cursor is <i>not</i>
