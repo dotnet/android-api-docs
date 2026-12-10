@@ -39,10 +39,10 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>Provides access to an application's raw asset files; see <c>Resources</c>
+    <summary>Provides access to an application's raw asset files; see <see cref="T:Android.Content.Res.Resources" />
             for the way most applications will want to retrieve their resource data.</summary>
     <remarks>
-      <para>Provides access to an application's raw asset files; see <c>Resources</c>
+      <para>Provides access to an application's raw asset files; see <see cref="T:Android.Content.Res.Resources" />
             for the way most applications will want to retrieve their resource data.
             This class presents a lower-level API that allows you to open and read raw
             files that have been bundled with the application as a simple stream of
@@ -239,12 +239,11 @@
         <Parameter Name="path" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="path">A relative path within the assets, i.e., "docs/home.html".</param>
+        <param name="path">A non-null relative path within the application assets.</param>
         <summary>Return a String array of all the assets at the given path.</summary>
-        <returns>String[] Array of strings, one for each asset.  These file
-                    names are relative to 'path'.  You can open the file by
-                    concatenating 'path' and a name in the returned string (via
-                    File) and passing that to open().</returns>
+        <returns>An array of asset names relative to <paramref name="path" />, or <see langword="null" />.
+          To open an asset, append its name to <paramref name="path" /> and pass the resulting path to
+          <see cref="M:Android.Content.Res.AssetManager.Open(System.String)" />.</returns>
         <remarks>
           <para>Return a String array of all the assets at the given path.</para>
           <para>
@@ -286,7 +285,7 @@
         <Parameter Name="path" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="path">A relative path within the application assets.</param>
+        <param name="path">A non-null relative path within the application assets.</param>
         <summary>Asynchronously returns the names of all assets at the specified path.</summary>
         <returns>A task whose result contains one relative file name for each asset at the path, or <see langword="null" /> when no result is available.</returns>
         <remarks>
@@ -317,11 +316,11 @@
         <Parameter Name="fileName" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="fileName">The name of the asset to open.  This name can be hierarchical.</param>
-        <summary>Open an asset using ACCESS_STREAMING mode.</summary>
+        <param name="fileName">The non-null name of the asset to open. It can include a relative path.</param>
+        <summary>Opens an asset with <see cref="F:Android.Content.Res.Access.Streaming" /> mode.</summary>
         <returns>An input stream for the asset, opened in streaming access mode.</returns>
         <remarks>
-          <para>Open an asset using ACCESS_STREAMING mode.  This provides access to
+          <para>Opens an asset with <see cref="F:Android.Content.Res.Access.Streaming" /> mode. This provides access to
             files that have been bundled with an application as assets -- that is,
             files placed in to the "assets" directory.</para>
           <para>
@@ -372,13 +371,12 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="fileName">The name of the asset to open.  This name can be hierarchical.</param>
-        <param name="accessMode">Desired access mode for retrieving the data.</param>
-        <summary>Open an asset using an explicit access mode, returning an InputStream to
-            read its contents.</summary>
+        <param name="fileName">The non-null name of the asset to open. It can include a relative path.</param>
+        <param name="accessMode">The <see cref="T:Android.Content.Res.Access" /> mode to use for the asset.</param>
+        <summary>Opens an asset with the specified access mode and returns a stream that reads its contents.</summary>
         <returns>An input stream for the asset, opened using the specified access mode.</returns>
         <remarks>
-          <para>Open an asset using an explicit access mode, returning an InputStream to
+          <para>Open an asset using an explicit access mode, returning a stream to
             read its contents.  This provides access to files that have been bundled
             with an application as assets -- that is, files placed in to the
             "assets" directory.</para>
@@ -422,11 +420,11 @@
         <Parameter Name="fileName" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="fileName">The name of the asset to open.  This name can be hierarchical.</param>
-        <summary>Open an uncompressed asset by mmapping it and returning an <c>AssetFileDescriptor</c>.</summary>
-        <returns>An open AssetFileDescriptor.</returns>
+        <param name="fileName">The non-null name of the asset to open. It can include a relative path.</param>
+        <summary>Memory-maps an uncompressed asset and returns an <see cref="T:Android.Content.Res.AssetFileDescriptor" />.</summary>
+        <returns>An open <see cref="T:Android.Content.Res.AssetFileDescriptor" />.</returns>
         <remarks>
-          <para>Open an uncompressed asset by mmapping it and returning an <c>AssetFileDescriptor</c>.
+          <para>Memory-maps an uncompressed asset and returns an <see cref="T:Android.Content.Res.AssetFileDescriptor" />.
             This provides access to files that have been bundled with an application as assets -- that
             is, files placed in to the "assets" directory.
             
@@ -469,11 +467,11 @@
         <Parameter Name="fileName" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="fileName">Name of the asset to retrieve.</param>
-        <summary>Open a non-asset as an asset by mmapping it and returning an <c>AssetFileDescriptor</c>.</summary>
+        <param name="fileName">The non-null name of the packaged file to open.</param>
+        <summary>Memory-maps a non-asset file and returns an <see cref="T:Android.Content.Res.AssetFileDescriptor" />.</summary>
         <returns>An asset file descriptor for the uncompressed non-asset file.</returns>
         <remarks>
-          <para>Open a non-asset as an asset by mmapping it and returning an <c>AssetFileDescriptor</c>.
+          <para>Memory-maps a non-asset file and returns an <see cref="T:Android.Content.Res.AssetFileDescriptor" />.
             This provides direct access to all of the files included in an application
             package (not only its assets).  Applications should not normally use this.
             
@@ -518,11 +516,11 @@
       </Parameters>
       <Docs>
         <param name="cookie">Identifier of the package to be opened.</param>
-        <param name="fileName">Name of the asset to retrieve.</param>
-        <summary>Open a non-asset as an asset by mmapping it and returning an <c>AssetFileDescriptor</c>.</summary>
+        <param name="fileName">The non-null name of the packaged file to open.</param>
+        <summary>Memory-maps a non-asset file in the specified package and returns an <see cref="T:Android.Content.Res.AssetFileDescriptor" />.</summary>
         <returns>An asset file descriptor for the uncompressed non-asset file in the specified package.</returns>
         <remarks>
-          <para>Open a non-asset as an asset by mmapping it and returning an <c>AssetFileDescriptor</c>.
+          <para>Memory-maps a non-asset file and returns an <see cref="T:Android.Content.Res.AssetFileDescriptor" />.
             This provides direct access to all of the files included in an application
             package (not only its assets).  Applications should not normally use this.
             
@@ -565,7 +563,7 @@
         <Parameter Name="fileName" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="fileName">The name of the file to retrieve.</param>
+        <param name="fileName">The non-null name of the compiled XML file to open.</param>
         <summary>Retrieve a parser for a compiled XML file.</summary>
         <returns>A parser for the requested compiled XML file.</returns>
         <remarks>
@@ -610,7 +608,7 @@
       </Parameters>
       <Docs>
         <param name="cookie">Identifier of the package to be opened.</param>
-        <param name="fileName">The name of the file to retrieve.</param>
+        <param name="fileName">The non-null name of the compiled XML file to open.</param>
         <summary>Retrieve a parser for a compiled XML file.</summary>
         <returns>A parser for the requested compiled XML file in the specified package.</returns>
         <remarks>
