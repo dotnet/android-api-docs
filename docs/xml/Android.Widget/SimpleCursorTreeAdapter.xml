@@ -26,23 +26,18 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>An easy adapter to map columns from a cursor to TextViews or ImageViews
-            defined in an XML file.</summary>
+    <summary>Maps cursor columns to text or image views in the group and child layouts of an expandable list.</summary>
     <remarks>
-      <para>An easy adapter to map columns from a cursor to TextViews or ImageViews
-            defined in an XML file. You can specify which columns you want, which views
-            you want to display the columns, and the XML file that defines the appearance
-            of these views. Separate XML files for child and groups are possible.
-            
-            Binding occurs in two phases. First, if a
-            <c>android.widget.SimpleCursorTreeAdapter.ViewBinder</c> is available,
+      <para>Specify the source columns, the views that display their values, and the XML layouts
+            for those views. You can use separate layouts for groups and children.</para>
+      <para>If an <see cref="T:Android.Widget.SimpleCursorTreeAdapter.IViewBinder" /> is set, the adapter first calls
             <see cref="M:Android.Widget.SimpleCursorTreeAdapter.IViewBinder.SetViewValue(Android.Views.View,Android.Database.ICursor,System.Int32)" />
-            is invoked. If the returned value is true, binding has occurred. If the
-            returned value is false and the view to bind is a TextView,
-            <see cref="M:Android.Widget.SimpleCursorTreeAdapter.SetViewText(Android.Widget.TextView,System.String)" /> is invoked. If the returned value
-            is false and the view to bind is an ImageView,
-            <see cref="M:Android.Widget.SimpleCursorTreeAdapter.SetViewImage(Android.Widget.ImageView,System.String)" /> is invoked. If no appropriate
-            binding can be found, an <c>IllegalStateException</c> is thrown.</para>
+            to bind each value. A return value of <see langword="true" /> means that the binder handled the value.
+            If no binder is set or it returns <see langword="false" />, the adapter calls
+            <see cref="M:Android.Widget.SimpleCursorTreeAdapter.SetViewText(Android.Widget.TextView,System.String)" />
+            for a text view or <see cref="M:Android.Widget.SimpleCursorTreeAdapter.SetViewImage(Android.Widget.ImageView,System.String)" />
+            for an image view. If the adapter cannot bind the value, it throws
+            <see cref="T:Java.Lang.IllegalStateException" />.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/SimpleCursorTreeAdapter" title="Reference documentation">Java documentation for <code>android.widget.SimpleCursorTreeAdapter</code>.</a>
@@ -129,22 +124,17 @@
                        those named views defined in groupTo.</param>
         <param name="groupFrom">A list of column names that will be used to display the
                        data for a group.</param>
-        <param name="groupTo">The group views (from the group layouts) that should
-                       display column in the "from" parameter. These should all be
-                       TextViews or ImageViews. The first N views in this list are
-                       given the values of the first N columns in the from parameter.</param>
+        <param name="groupTo">The IDs of text or image views in the group layout, in
+          the same order as the column names in <paramref name="groupFrom" />.</param>
         <param name="childLayout">The resource identifier of a layout file that defines
                        the views for a child. The layout file should include at least
                        those named views defined in childTo.</param>
         <param name="childFrom">A list of column names that will be used to display the
                        data for a child.</param>
-        <param name="childTo">The child views (from the child layouts) that should
-                       display column in the "from" parameter. These should all be
-                       TextViews or ImageViews. The first N views in this list are
-                       given the values of the first N columns in the from parameter.</param>
-        <summary>Constructor.</summary>
+        <param name="childTo">The IDs of text or image views in the child layout, in
+          the same order as the column names in <paramref name="childFrom" />.</param>
+        <summary>Creates a cursor tree adapter with one layout for all groups and one for all children.</summary>
         <remarks>
-          <para>Constructor.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SimpleCursorTreeAdapter#SimpleCursorTreeAdapter(android.content.Context,%20android.database.Cursor,%20int,%20java.lang.String%5B%5D,%20int%5B%5D,%20int,%20java.lang.String%5B%5D,%20int%5B%5D)" title="Reference documentation">Java documentation for <code>android.widget.SimpleCursorTreeAdapter.SimpleCursorTreeAdapter(android.content.Context, android.database.Cursor, int, java.lang.String[], int[], int, java.lang.String[], int[])</code>.</a>
@@ -213,22 +203,17 @@
                        should include at least those named views defined in groupTo.</param>
         <param name="groupFrom">A list of column names that will be used to display the
                        data for a group.</param>
-        <param name="groupTo">The group views (from the group layouts) that should
-                       display column in the "from" parameter. These should all be
-                       TextViews or ImageViews. The first N views in this list are
-                       given the values of the first N columns in the from parameter.</param>
+        <param name="groupTo">The IDs of text or image views in both group layouts, in
+          the same order as the column names in <paramref name="groupFrom" />.</param>
         <param name="childLayout">The resource identifier of a layout file that defines
                        the views for a child. The layout file
                        should include at least those named views defined in childTo.</param>
         <param name="childFrom">A list of column names that will be used to display the
                        data for a child.</param>
-        <param name="childTo">The child views (from the child layouts) that should
-                       display column in the "from" parameter. These should all be
-                       TextViews or ImageViews. The first N views in this list are
-                       given the values of the first N columns in the from parameter.</param>
-        <summary>Constructor.</summary>
+        <param name="childTo">The IDs of text or image views in the child layout, in
+          the same order as the column names in <paramref name="childFrom" />.</param>
+        <summary>Creates a cursor tree adapter with separate layouts for collapsed and expanded groups and one layout for all children.</summary>
         <remarks>
-          <para>Constructor.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SimpleCursorTreeAdapter#SimpleCursorTreeAdapter(android.content.Context,%20android.database.Cursor,%20int,%20int,%20java.lang.String%5B%5D,%20int%5B%5D,%20int,%20java.lang.String%5B%5D,%20int%5B%5D)" title="Reference documentation">Java documentation for <code>android.widget.SimpleCursorTreeAdapter.SimpleCursorTreeAdapter(android.content.Context, android.database.Cursor, int, int, java.lang.String[], int[], int, java.lang.String[], int[])</code>.</a>
@@ -298,10 +283,8 @@
                        should include at least those named views defined in groupTo.</param>
         <param name="groupFrom">A list of column names that will be used to display the
                        data for a group.</param>
-        <param name="groupTo">The group views (from the group layouts) that should
-                       display column in the "from" parameter. These should all be
-                       TextViews or ImageViews. The first N views in this list are
-                       given the values of the first N columns in the from parameter.</param>
+        <param name="groupTo">The IDs of text or image views in both group layouts, in
+          the same order as the column names in <paramref name="groupFrom" />.</param>
         <param name="childLayout">The resource identifier of a layout file that defines
                        the views for a child (except the last). The layout file
                        should include at least those named views defined in childTo.</param>
@@ -311,13 +294,10 @@
                        in childTo.</param>
         <param name="childFrom">A list of column names that will be used to display the
                        data for a child.</param>
-        <param name="childTo">The child views (from the child layouts) that should
-                       display column in the "from" parameter. These should all be
-                       TextViews or ImageViews. The first N views in this list are
-                       given the values of the first N columns in the from parameter.</param>
-        <summary>Constructor.</summary>
+        <param name="childTo">The IDs of text or image views in both child layouts, in
+          the same order as the column names in <paramref name="childFrom" />.</param>
+        <summary>Creates a cursor tree adapter with separate layouts for collapsed groups, expanded groups, ordinary children, and the last child in each group.</summary>
         <remarks>
-          <para>Constructor.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SimpleCursorTreeAdapter#SimpleCursorTreeAdapter(android.content.Context,%20android.database.Cursor,%20int,%20int,%20java.lang.String%5B%5D,%20int%5B%5D,%20int,%20int,%20java.lang.String%5B%5D,%20int%5B%5D)" title="Reference documentation">Java documentation for <code>android.widget.SimpleCursorTreeAdapter.SimpleCursorTreeAdapter(android.content.Context, android.database.Cursor, int, int, java.lang.String[], int[], int, int, java.lang.String[], int[])</code>.</a>
@@ -358,7 +338,8 @@
         <Parameter Name="isLastChild" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="view">Existing view, returned earlier by newChildView</param>
+        <param name="view">An existing child view returned by
+          <see cref="M:Android.Widget.ResourceCursorTreeAdapter.NewChildView(Android.Content.Context,Android.Database.ICursor,System.Boolean,Android.Views.ViewGroup)" />.</param>
         <param name="context">Interface to application's global information</param>
         <param name="cursor">The cursor from which to get the data. The cursor is
             already moved to the correct position.</param>
@@ -366,6 +347,11 @@
 </param>
         <summary>Bind an existing view to the child data pointed to by cursor</summary>
         <remarks>
+          <para>
+            <format type="text/html">
+              <a href="https://developer.android.com/reference/android/widget/SimpleCursorTreeAdapter#bindChildView(android.view.View,%20android.content.Context,%20android.database.Cursor,%20boolean)" title="Reference documentation">Java documentation for <code>android.widget.SimpleCursorTreeAdapter.bindChildView(android.view.View, android.content.Context, android.database.Cursor, boolean)</code>.</a>
+            </format>
+          </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -397,7 +383,8 @@
         <Parameter Name="isExpanded" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="view">Existing view, returned earlier by newGroupView.</param>
+        <param name="view">An existing group view returned by
+          <see cref="M:Android.Widget.ResourceCursorTreeAdapter.NewGroupView(Android.Content.Context,Android.Database.ICursor,System.Boolean,Android.Views.ViewGroup)" />.</param>
         <param name="context">Interface to application's global information</param>
         <param name="cursor">The cursor from which to get the data. The cursor is
             already moved to the correct position.</param>
@@ -405,6 +392,11 @@
 </param>
         <summary>Bind an existing view to the group data pointed to by cursor.</summary>
         <remarks>
+          <para>
+            <format type="text/html">
+              <a href="https://developer.android.com/reference/android/widget/SimpleCursorTreeAdapter#bindGroupView(android.view.View,%20android.content.Context,%20android.database.Cursor,%20boolean)" title="Reference documentation">Java documentation for <code>android.widget.SimpleCursorTreeAdapter.bindGroupView(android.view.View, android.content.Context, android.database.Cursor, boolean)</code>.</a>
+            </format>
+          </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -474,11 +466,10 @@
       <Docs>
         <param name="v">ImageView to receive an image</param>
         <param name="value">the value retrieved from the cursor</param>
-        <summary>Called by bindView() to set the image for an ImageView.</summary>
+        <summary>Sets the image when the adapter binds a value to an image view.</summary>
         <remarks>
-          <para>Called by bindView() to set the image for an ImageView. By default, the
-            value will be treated as a Uri. Intended to be overridden by Adapters
-            that need to filter strings retrieved from the database.</para>
+          <para>By default, the adapter treats the value as an image URI. Override this method
+            if the adapter needs to filter strings from the database before setting the image.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SimpleCursorTreeAdapter#setViewImage(android.widget.ImageView,%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.widget.SimpleCursorTreeAdapter.setViewImage(android.widget.ImageView, java.lang.String)</code>.</a>
@@ -519,13 +510,11 @@
       <Docs>
         <param name="v">TextView to receive text</param>
         <param name="text">the text to be set for the TextView</param>
-        <summary>Called by bindView() to set the text for a TextView but only if
-            there is no existing ViewBinder or if the existing ViewBinder cannot
-            handle binding to a TextView.</summary>
+        <summary>Sets the text when the adapter handles the binding to a text view.</summary>
         <remarks>
-          <para>Called by bindView() to set the text for a TextView but only if
-            there is no existing ViewBinder or if the existing ViewBinder cannot
-            handle binding to a TextView.</para>
+          <para>The adapter calls this method when no
+            <see cref="T:Android.Widget.SimpleCursorTreeAdapter.IViewBinder" /> is set
+            or the binder does not handle the value.</para>
           <para>Intended to be overridden by Adapters that need to filter strings
             retrieved from the database.</para>
           <para>
