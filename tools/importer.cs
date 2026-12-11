@@ -41942,7 +41942,7 @@ static partial class ImporterProgram
     static readonly Regex MultipleEscapedEntityRegex = new(
         @"&amp;amp;(?:amp;)*[A-Za-z#][A-Za-z0-9]*;", RegexOptions.CultureInvariant);
     static readonly Regex UnsupportedEscapedEntityRegex = new(
-        @"&amp;(?!(?:lt|gt|quot|apos|amp|nbsp);)[A-Za-z][A-Za-z0-9]*;", RegexOptions.CultureInvariant);
+        @"&amp;(?!(?:lt|gt|quot|apos|amp);)[A-Za-z][A-Za-z0-9]*;", RegexOptions.CultureInvariant);
     static readonly Regex EscapingDiscussionRegex = new(
         @"(?i)\bescap|\bunescap|\bentit(?:y|ies)\b|\bencod|character reference|fromHtml|toHtml|escapeHtml",
         RegexOptions.CultureInvariant);
@@ -42417,11 +42417,12 @@ static partial class ImporterProgram
                 "The text has more than two escape levels; fix it manually.");
             return;
         }
-        if (DoubleEscapedEntityRegex.Matches(content).FirstOrDefault(match => DecodedEntity(match.Groups["entity"].Value) is null)
+        if (UnsupportedEscapedEntityRegex.Matches(content).FirstOrDefault(match => DecodedEntity(match.Value[5..^1]) is null)
             is { } unsupported)
         {
             skip(id, target, EscapedHtmlPattern, "unsupported_entity",
                 $"{unsupported.Value} has no XML equivalent; fix it manually.");
+            return;
         }
         var decodedContent = DoubleEscapedEntityRegex.Replace(content,
             match => DecodedEntity(match.Groups["entity"].Value) ?? match.Value);
@@ -46811,10 +46812,10 @@ static partial class ImporterProgram
                 "          <code lang=\"text/java\">{@codes x}</code>",
                 "          <para>See the <see href=\"https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework\">Java Collections Framework</see> and <see href=\"https://developer.android.com//../specs/jar/jar.html\">JAR</see>.</para>",
                 "          <para>The euro <c>'\\u005Cu20AC'</c>, <c>\\u005C\\u005C</c>, <c>'\\u005cu0000'</c> and <c>\\u005Cu005C</c>.</para>",
-                "          <para>In g/m&lt;sup&gt;3&lt;/sup&gt; with x&lt;sub&gt;i&lt;/sub&gt;; see &lt;cite&gt;RFC 1&lt;/cite&gt; now; a&amp;nbsp;b&amp;mdash;c &amp;bogus; <c>&lt;sup&gt;</c>.</para>",
+                "          <para>In g/m&lt;sup&gt;3&lt;/sup&gt; with x&lt;sub&gt;i&lt;/sub&gt;; see &lt;cite&gt;RFC 1&lt;/cite&gt; now; a&amp;nbsp;b&amp;mdash;c <c>&lt;sup&gt;</c>.</para>",
                 "          <para>&lt;table&gt;&lt;tr&gt;&lt;td&gt;m&lt;sup&gt;2&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</para>",
                 "        </remarks>")),
-            Member("Linked", $"{M}Linked", "", "        <summary>Linked.</summary>\n        <remarks>\n        " + Mono + "        <para>Keep.</para>\n        </remarks>"),
+            Member("Linked", $"{M}Linked", "", "        <summary>Linked a&amp;nbsp;b &amp;bogus;.</summary>\n        <remarks>\n        " + Mono + "        <para>Keep.</para>\n        </remarks>"),
             Member("Only", $"{M}Only", "", "        <summary>Only.</summary>\n        <remarks>\n        " + Mono + "        </remarks>"));
         var box = $$"""
             <Type Name="Box" FullName="Fixture.Leftover.Box">
