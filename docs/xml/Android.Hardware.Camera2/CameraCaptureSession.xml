@@ -245,6 +245,33 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#capture(android.hardware.camera2.CaptureRequest,%20android.hardware.camera2.CaptureCallback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.capture(android.hardware.camera2.CaptureRequest, android.hardware.camera2.CaptureCallback, android.os.Handler)</code>.</a>
             </format>
           </para>
+          <para>Submit a request for an image to be captured by the camera device.</para>
+          <para>The request defines all the parameters for capturing the single image, including
+            sensor, lens, flash, and post-processing settings.</para>
+          <para>Each request will produce one <see cref="T:Android.Hardware.Camera2.CaptureResult" />
+            and produce new frames for one or more target Surfaces, set with the CaptureRequest builder's
+            <see cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.AddTarget(Android.Views.Surface)" /> method.
+            The target surfaces (set with <see cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.AddTarget(Android.Views.Surface)" />)
+            must be a subset of the surfaces provided when this capture session was created.</para>
+          <para>Multiple regular and reprocess requests can be in progress at once. If there are only
+            regular requests or reprocess requests in progress, they are processed in first-in, first-out order.
+            If there are both regular and reprocess requests in progress, regular requests are processed
+            in first-in, first-out order and reprocess requests are processed in first-in, first-out order,
+            respectively. However, the processing order of a regular request and a reprocess request in
+            progress is not specified. In other words, a regular request will always be processed before
+            regular requests that are submitted later. A reprocess request will always be processed before
+            reprocess requests that are submitted later. However, a regular request may not be processed
+            before reprocess requests that are submitted later.</para>
+          <para>Requests submitted through this method have higher priority than those submitted through
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingRequest(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />
+            or <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            and will be processed as soon as the current repeat/repeatBurst processing completes.</para>
+          <para>All capture sessions can be used for capturing images from the camera but only capture sessions created by
+            <see cref="M:Android.Hardware.Camera2.CameraDevice.CreateReprocessableCaptureSession(Android.Hardware.Camera2.Params.InputConfiguration,System.Collections.Generic.IList{Android.Views.Surface},Android.Hardware.Camera2.CameraCaptureSession.StateCallback,Android.OS.Handler)" />
+            can submit reprocess capture requests. Submitting a reprocess request to a regular capture session
+            will result in an <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
+          <para>Submitting a request that targets Surfaces with an unsupported dynamic range combination
+            will result in an <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -324,6 +351,25 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#captureBurst(java.util.List,%20android.hardware.camera2.CaptureCallback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.captureBurst(java.util.List, android.hardware.camera2.CaptureCallback, android.os.Handler)</code>.</a>
             </format>
           </para>
+          <para>Submit a list of requests to be captured in sequence as a burst. The
+            burst will be captured in the minimum amount of time possible, and will
+            not be interleaved with requests submitted by other capture or repeat calls.</para>
+          <para>Regular and reprocess requests can be mixed together in a single burst.
+            Regular requests will be captured in order and reprocess requests will be processed in order,
+            respectively. However, the processing order between a regular request and a reprocess request
+            is not specified. Each capture produces one <see cref="T:Android.Hardware.Camera2.CaptureResult" />
+            and image buffers for one or more target <see cref="T:Android.Views.Surface">surfaces</see>.
+            The target surfaces (set with <see cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.AddTarget(Android.Views.Surface)" />)
+            must be a subset of the surfaces provided when this capture session was created.</para>
+          <para>The main difference between this method and simply calling
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Capture(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />
+            repeatedly is that this method guarantees that no other requests will be interspersed with the burst.</para>
+          <para>All capture sessions can be used for capturing images from the camera but only capture sessions created by
+            <see cref="M:Android.Hardware.Camera2.CameraDevice.CreateReprocessableCaptureSession(Android.Hardware.Camera2.Params.InputConfiguration,System.Collections.Generic.IList{Android.Views.Surface},Android.Hardware.Camera2.CameraCaptureSession.StateCallback,Android.OS.Handler)" />
+            can submit reprocess capture requests. Submitting a reprocess request to a regular capture session
+            will result in an <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
+          <para>Submitting a request that targets Surfaces with an unsupported dynamic range combination
+            will result in an <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -374,6 +420,13 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#captureBurstRequests(java.util.List,%20java.util.concurrent.Executor,%20android.hardware.camera2.CaptureCallback)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.captureBurstRequests(java.util.List, java.util.concurrent.Executor, android.hardware.camera2.CaptureCallback)</code>.</a>
             </format>
           </para>
+          <para>Submit a list of requests to be captured in sequence as a burst. The
+            burst will be captured in the minimum amount of time possible, and will
+            not be interleaved with requests submitted by other capture or repeat calls.</para>
+          <para>The behavior of this method matches that of
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            except that it uses <see cref="T:Java.Util.Concurrent.IExecutor" /> as an argument
+            instead of <see cref="T:Android.OS.Handler" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -424,6 +477,11 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#captureSingleRequest(android.hardware.camera2.CaptureRequest,%20java.util.concurrent.Executor,%20android.hardware.camera2.CaptureCallback)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.captureSingleRequest(android.hardware.camera2.CaptureRequest, java.util.concurrent.Executor, android.hardware.camera2.CaptureCallback)</code>.</a>
             </format>
           </para>
+          <para>Submit a request for an image to be captured by the camera device.</para>
+          <para>The behavior of this method matches that of
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Capture(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            except that it uses <see cref="T:Java.Util.Concurrent.IExecutor" /> as an argument
+            instead of <see cref="T:Android.OS.Handler" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -873,6 +931,38 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#setRepeatingBurst(java.util.List,%20android.hardware.camera2.CaptureCallback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.setRepeatingBurst(java.util.List, android.hardware.camera2.CaptureCallback, android.os.Handler)</code>.</a>
             </format>
           </para>
+          <para>Request endlessly repeating capture of a sequence of images by this capture session.</para>
+          <para>With this method, the camera device will continually capture images, cycling through
+            the settings in the provided list of <see cref="T:Android.Hardware.Camera2.CaptureRequest">CaptureRequests</see>,
+            at the maximum rate possible.</para>
+          <para>If a request is submitted through
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Capture(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" /> or
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            the current repetition of the request list will be completed before the higher-priority
+            request is handled. This guarantees that the application always receives a complete repeat
+            burst captured in minimal time, instead of bursts interleaved with higher-priority captures,
+            or incomplete captures.</para>
+          <para>Repeating burst requests are a simple way for an application to maintain a preview or
+            other continuous stream of frames where each request is different in a predictable way,
+            without having to continually submit requests through
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />.</para>
+          <para>To stop the repeating capture, call <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StopRepeating" />.
+            Any ongoing burst will still be completed, however. Calling
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.AbortCaptures" /> will also clear the request.</para>
+          <para>Calling this method will replace a previously-set repeating request or burst set up by this
+            method or <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingRequest(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            although any in-progress burst will be completed before the new repeat burst will be used.</para>
+          <para>This method does not support reprocess capture requests because each reprocess
+            <see cref="T:Android.Hardware.Camera2.CaptureRequest" /> must be created from the
+            <see cref="T:Android.Hardware.Camera2.TotalCaptureResult" /> that matches the input image to be reprocessed.
+            This is either the <see cref="T:Android.Hardware.Camera2.TotalCaptureResult" /> of capture
+            that is sent for reprocessing, or one of the
+            <see cref="T:Android.Hardware.Camera2.TotalCaptureResult">TotalCaptureResults</see> of a set of captures,
+            when data from the whole set is combined by the application into a single reprocess input image.
+            The request must be capturing images from the camera. If a reprocess capture request is submitted,
+            this method will throw <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
+          <para>Submitting a request that targets Surfaces with an unsupported dynamic range combination
+            will result in an <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -924,6 +1014,11 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#setRepeatingBurstRequests(java.util.List,%20java.util.concurrent.Executor,%20android.hardware.camera2.CaptureCallback)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.setRepeatingBurstRequests(java.util.List, java.util.concurrent.Executor, android.hardware.camera2.CaptureCallback)</code>.</a>
             </format>
           </para>
+          <para>Request endlessly repeating capture of a sequence of images by this capture session.</para>
+          <para>The behavior of this method matches that of
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            except that it uses <see cref="T:Java.Util.Concurrent.IExecutor" /> as an argument
+            instead of <see cref="T:Android.OS.Handler" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -985,6 +1080,33 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#setRepeatingRequest(android.hardware.camera2.CaptureRequest,%20android.hardware.camera2.CaptureCallback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.setRepeatingRequest(android.hardware.camera2.CaptureRequest, android.hardware.camera2.CaptureCallback, android.os.Handler)</code>.</a>
             </format>
           </para>
+          <para>Request endlessly repeating capture of images by this capture session.</para>
+          <para>With this method, the camera device will continually capture images using the settings
+            in the provided <see cref="T:Android.Hardware.Camera2.CaptureRequest" />, at the maximum rate possible.</para>
+          <para>Repeating requests are a simple way for an application to maintain a preview or other
+            continuous stream of frames, without having to continually submit identical requests through
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Capture(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />.</para>
+          <para>Repeat requests have lower priority than those submitted through
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Capture(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" /> or
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            so if <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Capture(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" /> is called when a repeating request is active,
+            the capture request will be processed before any further repeating requests are processed.</para>
+          <para>To stop the repeating capture, call <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StopRepeating" />.
+            Calling <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.AbortCaptures" /> will also clear the request.</para>
+          <para>Calling this method will replace any earlier repeating request or burst set up by this
+            method or <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            although any in-progress burst will be completed before the new repeat request will be used.</para>
+          <para>This method does not support reprocess capture requests because each reprocess
+            <see cref="T:Android.Hardware.Camera2.CaptureRequest" /> must be created from the
+            <see cref="T:Android.Hardware.Camera2.TotalCaptureResult" /> that matches the input image to be reprocessed.
+            This is either the <see cref="T:Android.Hardware.Camera2.TotalCaptureResult" /> of capture
+            that is sent for reprocessing, or one of the
+            <see cref="T:Android.Hardware.Camera2.TotalCaptureResult">TotalCaptureResults</see> of a set of captures,
+            when data from the whole set is combined by the application into a single reprocess input image.
+            The request must be capturing images from the camera. If a reprocess capture request is submitted,
+            this method will throw <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
+          <para>Submitting a request that targets Surfaces with an unsupported dynamic range combination
+            will result in an <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -1049,6 +1171,11 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#setSingleRepeatingRequest(android.hardware.camera2.CaptureRequest,%20java.util.concurrent.Executor,%20android.hardware.camera2.CaptureCallback)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.setSingleRepeatingRequest(android.hardware.camera2.CaptureRequest, java.util.concurrent.Executor, android.hardware.camera2.CaptureCallback)</code>.</a>
             </format>
           </para>
+          <para>Request endlessly repeating capture of images by this capture session.</para>
+          <para>The behavior of this method matches that of
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingRequest(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            except that it uses <see cref="T:Java.Util.Concurrent.IExecutor" /> as an argument
+            instead of <see cref="T:Android.OS.Handler" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -1216,6 +1343,31 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#switchToOffline(java.util.Collection,%20java.util.concurrent.Executor,%20android.hardware.camera2.CameraOfflineSessionCallback)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.switchToOffline(java.util.Collection, java.util.concurrent.Executor, android.hardware.camera2.CameraOfflineSessionCallback)</code>.</a>
             </format>
           </para>
+          <para>Switch the current capture session and a given set of registered camera surfaces
+            to offline processing mode.</para>
+          <para>Devices support this method will report
+            <see cref="F:Android.Hardware.Camera2.RequestAvailableCapabilities.OfflineProcessing" /> capability in
+            <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.RequestAvailableCapabilities" />.
+            When this method is supported, applications can use it to improve the latency of closing
+            camera or recreating capture session without losing the in progress capture request outputs.</para>
+          <para>Offline processing mode and the corresponding <see cref="T:Android.Hardware.Camera2.CameraOfflineSession" />
+            differ from a regular online camera capture session in several ways. Successful offline
+            switches will close the currently active camera capture session. Camera clients are also
+            allowed to call <see cref="M:Android.Hardware.Camera2.CameraDevice.Close" /> while offline processing of selected
+            capture requests is still in progress. Such side effects free device close is only possible
+            when the offline session moves to the ready state. Once this happens, closing the camera
+            device will not affect the pending offline requests and they must complete as normal.</para>
+          <para>Offline processing mode switches may need several hundred milliseconds to complete
+            as the underlying camera implementation must abort all currently active repeating requests
+            as well as all other pending requests not specified by the client. Additionally the switch
+            will be blocked until all requests that continue processing within the offline session acquire
+            their initial input frame from camera sensor. The call to <c>SwitchToOffline</c> itself is not
+            blocking and will only trigger the offline switch sequence. Clients will be notified via
+            <see cref="M:Android.Hardware.Camera2.CameraOfflineSession.CameraOfflineSessionCallback.OnReady(Android.Hardware.Camera2.CameraOfflineSession)" />
+            once the entire sequence is complete.</para>
+          <para>Please note that after a successful call to this method the currently active capture
+            session will no longer be valid and clients will begin receiving capture callbacks with a
+            corresponding <see cref="T:Android.Hardware.Camera2.CameraOfflineSession" /> passed as a session argument.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
