@@ -41874,23 +41874,9 @@ static partial class ImporterProgram
         // restore-altmember may only append altmember channels to a Docs block that has none.
         var restoring = edits.Any(edit => edit.Pattern == RestoreAltmemberPattern);
         var removingEvent = edits.Any(edit => edit.Pattern == OrphanEventParamsPattern);
-        bool SameChannels(XElement before, XElement after)
-        {
-            var first = before.Elements().Select(ChannelKey).ToList();
-            var second = after.Elements().Select(ChannelKey).ToList();
-            if (first.SequenceEqual(second))
-                return true;
-            // orphan-event-params may only remove <param name="event"> channels.
-            if (removingEvent && first.Where(key => key != "param:event").SequenceEqual(second))
-                return true;
-            // java-type-param-entries may only remove a <param name="<T><T>"> channel or rename it to <typeparam name="T">.
-            if (edits.Any(edit => edit.Pattern == JavaTypeParamEntriesPattern) &&
-                SameChannelsWithoutJavaTypeParams(first, second))
-                return true;
-            return restoring && !first.Contains("altmember:") && second.Count > first.Count &&
-                second.Take(first.Count).SequenceEqual(first) &&
-                second.Skip(first.Count).All(key => key == "altmember:");
-        }
+        bool SameChannels(XElement before, XElement after) => SameDocsChannels(
+            before.Elements().Select(ChannelKey).ToList(), after.Elements().Select(ChannelKey).ToList(),
+            removingEvent, restoring, edits.Any(edit => edit.Pattern == JavaTypeParamEntriesPattern));
         if (originalDocs.Count != updatedDocs.Count ||
             originalDocs.Zip(updatedDocs).Any(pair => !SameChannels(pair.First, pair.Second)))
             return "The Docs channel structure changed.";
@@ -47231,6 +47217,27 @@ static partial class ImporterProgram
         return names;
     }
 
+    // Compares the channel keys of one Docs block before and after a repair run. The allowed structural changes of
+    // several patterns can occur in the same block, so each allowance is applied before the final comparison.
+    static bool SameDocsChannels(List<string> first, List<string> second, bool removingEvent, bool restoring, bool typeParams)
+    {
+        if (first.SequenceEqual(second))
+            return true;
+        // orphan-event-params may only remove <param name="event"> channels.
+        if (removingEvent)
+            first = first.Where(key => key != "param:event").ToList();
+        // restore-altmember may only append altmember channels to a Docs block that has none.
+        if (restoring && !first.Contains("altmember:"))
+        {
+            var count = second.Count;
+            while (count > 0 && second[count - 1] == "altmember:")
+                count--;
+            second = second.Take(count).ToList();
+        }
+        // java-type-param-entries may only remove a <param name="<T><T>"> channel or rename it to <typeparam name="T">.
+        return first.SequenceEqual(second) || typeParams && SameChannelsWithoutJavaTypeParams(first, second);
+    }
+
     static bool SameChannelsWithoutJavaTypeParams(List<string> before, List<string> after)
     {
         // Each <param name="<X><X>"> may stay, be removed, or become a new <typeparam name="X"> in its place.
@@ -47510,6 +47517,13 @@ static partial class ImporterProgram
                 skip(id, target, UnicodeEscapesPattern, "escaped_backslash", "The backslash is escaped, so the text is not a Unicode escape.");
                 continue;
             }
+            // "\u005C\\u005C": after this run is decoded, the escape after the literal backslash would become eligible.
+            if (runEnd < content.Length && content[runEnd] == '\\')
+            {
+                skip(id, target, UnicodeEscapesPattern, "next_to_backslash",
+                    "A backslash follows the escape, so decoding it would change how the next backslash is read.");
+                continue;
+            }
             // "\u005Cu005C" would become a new escape, so a second run would change it again.
             if (content.Length > runEnd + 4 &&
                 UnicodeBackslashEscapeRegex.IsMatch("\\" + content.Substring(runEnd, 5)))
@@ -47680,7 +47694,7 @@ static partial class ImporterProgram
                 "          <para>See the <see href=\"https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework\">Java Collections Framework</see> and <see href=\"https://developer.android.com//../specs/jar/jar.html\">JAR</see>.</para>",
                 "          <code lang=\"text/java\">&lt;a href=\"https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework\"&gt;</code>",
                 "          <para>The euro <c>'\\u005Cu20AC'</c>, <c>\\u005C\\u005C</c>, <c>'\\u005cu0000'</c> and <c>\\u005Cu005C</c>.</para>",
-                "          <para>Keep <c>\"\\\\u005C\"</c>, <see cref=\"T:Fixture.Leftover.Box\" title=\"1 > \\u005Cu0041\" /> and <format type=\"text/html\"><b>\\u005Cu0041</b></format>.</para>",
+                "          <para>Keep <c>\"\\\\u005C\"</c>, <c>\\u005C\\\\u005C</c>, <see cref=\"T:Fixture.Leftover.Box\" title=\"1 > \\u005Cu0041\" /> and <format type=\"text/html\"><b>\\u005Cu0041</b></format>.</para>",
                 "          <para>In g/m&lt;sup&gt;3&lt;/sup&gt; with x&lt;sub&gt;i&lt;/sub&gt;; see &lt;cite&gt;RFC 1&lt;/cite&gt; now; a&amp;nbsp;b&amp;mdash;c <c>&lt;sup&gt;</c> <see cref=\"T:Fixture.Leftover.Box\" title=\"m&lt;sup&gt;2&lt;/sup&gt; a&amp;nbsp;b\" />.</para>",
                 "          <para>&lt;table&gt;&lt;tr&gt;&lt;td&gt;m&lt;sup&gt;2&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</para>",
                 "        </remarks>")),
@@ -47727,6 +47741,12 @@ static partial class ImporterProgram
         var mono = "        " + Mono.ReplaceLineEndings("\r\n");
         expected = expected[..linked] + expected[linked..].Remove(expected.IndexOf(mono, linked, StringComparison.Ordinal) - linked, mono.Length);
 
+        // Structural allowances of several patterns can occur in one Docs block.
+        Assert(SameDocsChannels(["param:<T><T>", "summary:"], ["summary:", "altmember:"], false, true, true) &&
+            SameDocsChannels(["param:<T><T>", "param:event", "summary:"], ["summary:"], true, false, true) &&
+            !SameDocsChannels(["param:<T><T>", "summary:"], ["summary:", "altmember:"], false, false, true) &&
+            !SameDocsChannels(["summary:", "remarks:"], ["summary:", "altmember:"], false, true, true),
+            "import leftover type-param removal composes with restore-altmember and orphan-event-params");
         var directory = Path.Combine(repositoryRoot, "docs", "xml", ".import-leftover-self-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         try
@@ -47807,7 +47827,8 @@ static partial class ImporterProgram
                 ("would_apply", UnicodeEscapesPattern + ":backslash_escape", 3),
                 ("skipped", UnicodeEscapesPattern + ":nested_escape", 1),
                 ("skipped", UnicodeEscapesPattern + ":inside_tag", 2),
-                ("skipped", UnicodeEscapesPattern + ":escaped_backslash", 1),
+                ("skipped", UnicodeEscapesPattern + ":escaped_backslash", 2),
+                ("skipped", UnicodeEscapesPattern + ":next_to_backslash", 1),
                 ("would_apply", MonoReferenceLinksPattern + ":mono_page", 1),
                 ("skipped", MonoReferenceLinksPattern + ":only_content", 1),
                 ("would_apply", EscapedHtmlPattern + ":escaped_inline_tag", 3),
