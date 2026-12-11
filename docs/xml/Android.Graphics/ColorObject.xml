@@ -444,7 +444,8 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <param name="red">Red component \([0..1]\) of the color</param>
         <param name="green">Green component \([0..1]\) of the color</param>
         <param name="blue">Blue component \([0..1]\) of the color</param>
-        <summary>Packs alpha, red, green, and blue components from 0 through 1 into a 32-bit ARGB value.</summary>
+        <summary>Return a color-int from alpha, red, green, blue float components
+            in the range \([0..1]\).</summary>
         <returns>The ARGB value formed by scaling and packing the components; input components are not clamped to zero through one.</returns>
         <remarks>
           <para>Return a color-int from alpha, red, green, blue float components
@@ -903,7 +904,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <summary>Converts the specified color long from its color space into the specified
             destination color space.</summary>
         <returns>A color long in the destination color space</returns>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The encoded color space is invalid or unknown.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the encoded color space is invalid or unknown</exception>
         <remarks>
           <para>Converts the specified color long from its color space into the specified
             destination color space. The resulting color is returned as a color long. See
@@ -1172,8 +1173,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
             this color's color space (see <see cref="M:Android.Graphics.ColorSpace.GetMinValue(System.Int32)" /> and
             <see cref="M:Android.Graphics.ColorSpace.GetMaxValue(System.Int32)" />).</summary>
         <returns>The selected stored component, including alpha when its index is selected.</returns>
-        <exception cref="T:Java.Lang.ArrayIndexOutOfBoundsException"><paramref name="component" />
-          is negative or is at least <see cref="P:Android.Graphics.ColorObject.ComponentCount" />.</exception>
+        <exception cref="T:Java.Lang.ArrayIndexOutOfBoundsException">If the specified component index is &lt; 0 or &gt;= <see cref="P:Android.Graphics.ColorObject.ComponentCount" /></exception>
         <remarks>
           <para>Returns the value of the specified component in the range defined by
             this color's color space (see <see cref="M:Android.Graphics.ColorSpace.GetMinValue(System.Int32)" /> and
@@ -1271,8 +1271,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="components">An array with at least <see cref="P:Android.Graphics.ColorObject.ComponentCount" />
-          elements, or <see langword="null" /> to get a new array without supplying a destination.</param>
+        <param name="components">An array of floats whose size must be at least <see cref="P:Android.Graphics.ColorObject.ComponentCount" />, can be null</param>
         <summary>Copies this color's components to the supplied array and returns a separate array.</summary>
         <returns>A new array containing the same values as <paramref name="components" /> after the copy,
                     or an array of length <see cref="P:Android.Graphics.ColorObject.ComponentCount" /> if <paramref name="components" /> is null.</returns>
@@ -1291,8 +1290,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="components" /> is non-null
-          and has fewer than <see cref="P:Android.Graphics.ColorObject.ComponentCount" /> elements.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the specified array's length is less than <see cref="P:Android.Graphics.ColorObject.ComponentCount" /></exception>
       </Docs>
     </Member>
     <Member MemberName="Gray">
@@ -1609,7 +1607,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <param name="color">The color long whose color space to extract</param>
         <summary>Returns the color space encoded in the specified color long.</summary>
         <returns>A non-null color space instance</returns>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The encoded color space is invalid or unknown.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the encoded color space is invalid or unknown</exception>
         <remarks>
           <para>Returns the color space encoded in the specified color long.</para>
           <para>
@@ -1655,7 +1653,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <param name="color">The color to test</param>
         <summary>Indicates whether the specified packed color is in the sRGB color space.</summary>
         <returns>True if the color is in the sRGB color space, false otherwise</returns>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The encoded color space is invalid or unknown.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the encoded color space is invalid or unknown</exception>
         <remarks>
           <para>Indicates whether the specified color is in the
             <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> color space.</para>
@@ -1702,7 +1700,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <param name="color">The color to test</param>
         <summary>Indicates whether the specified color is in a wide-gamut color space.</summary>
         <returns>True if the color is in a wide-gamut color space, false otherwise</returns>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The encoded color space is invalid or unknown.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the encoded color space is invalid or unknown</exception>
         <remarks>
           <para>Indicates whether the specified color is in a wide-gamut color space.
             See <see cref="P:Android.Graphics.ColorSpace.IsWideGamut" /> for a definition of a wide-gamut
@@ -2031,7 +2029,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <param name="color">The packed color-long value whose luminance is evaluated.</param>
         <summary>Returns the relative luminance of a color.</summary>
         <returns>A value between 0 (darkest black) and 1 (lightest white)</returns>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The color's color space does not use the RGB model.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the specified color's color space is unknown or does not use the <see cref="P:Android.Graphics.ColorSpace.Model.Rgb">RGB</see> color model</exception>
         <remarks>
           <para>Returns the relative luminance of a color.</para>
           <para>Based on the formula for relative luminance defined in WCAG 2.0,
@@ -2360,8 +2358,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <param name="alpha">The alpha component of the color to create, in \([0..1]\)</param>
         <summary>Packs the 3 component color defined by the specified red, green, blue and alpha component values into a color long in the specified color space.</summary>
         <returns>A color long</returns>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The color space is not sRGB and
-          either has no predefined ID or uses a color model with more than three components.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the color space's id is <see cref="F:Android.Graphics.ColorSpace.MinId" /> or if the color space's color model has more than 3 components</exception>
         <remarks>
           <para>Packs the 3 component color defined by the specified red, green, blue and alpha component values
             into a color long in the specified color space. See the documentation of this class for a description
@@ -2664,7 +2661,8 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <param name="red">Red component \([0..1]\) of the color</param>
         <param name="green">Green component \([0..1]\) of the color</param>
         <param name="blue">Blue component \([0..1]\) of the color</param>
-        <summary>Packs red, green, and blue components from 0 through 1 into an opaque 32-bit ARGB value.</summary>
+        <summary>Return a color-int from red, green, blue float components
+            in the range \([0..1]\).</summary>
         <returns>An opaque ARGB value formed by scaling and packing the RGB components; inputs are not clamped to zero through one.</returns>
         <remarks>
           <para>Return a color-int from red, green, blue float components
@@ -2879,7 +2877,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <param name="color">The packed color-long value to convert to an ARGB sRGB integer.</param>
         <summary>Converts the specified color long to an ARGB color int.</summary>
         <returns>An ARGB color in the sRGB color space</returns>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The encoded color space is invalid or unknown.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the encoded color space is invalid or unknown</exception>
         <remarks>
           <para>Converts the specified color long to an ARGB color int. A color int is
             always in the <see cref="P:Android.Graphics.ColorSpace.Named.Srgb" /> color space. This implies
@@ -2951,7 +2949,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <Parameter Name="color" Type="Android.Graphics.Color" />
       </Parameters>
       <Docs>
-        <param name="color">The packed ARGB value to convert.</param>
+        <param name="color">The ARGB color int to create a <c>Color</c> from</param>
         <summary>Creates a new <see cref="T:Android.Graphics.ColorObject" /> instance from an ARGB <see cref="T:Android.Graphics.Color" />.</summary>
         <returns>A non-null instance of <see cref="T:Android.Graphics.ColorObject" /></returns>
         <remarks>
@@ -2997,7 +2995,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <Parameter Name="color" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="color">The packed 64-bit color value to convert.</param>
+        <param name="color">The color long to create a <c>Color</c> from</param>
         <summary>Creates a new <see cref="T:Android.Graphics.ColorObject" /> instance from a color <see langword="long" />.</summary>
         <returns>A non-null instance of <see cref="T:Android.Graphics.ColorObject" /></returns>
         <remarks>
@@ -3014,7 +3012,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The encoded color space is invalid or unknown.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the encoded color space is invalid or unknown</exception>
       </Docs>
     </Member>
     <Member MemberName="ValueOf">
@@ -3070,7 +3068,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="components" /> has fewer elements than the color space requires, including alpha.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the array of components is smaller than required by the color space</exception>
       </Docs>
     </Member>
     <Member MemberName="ValueOf">
@@ -3233,7 +3231,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="colorSpace" /> uses a color model with more than three components.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the specified color space uses a color model with more than 3 components</exception>
       </Docs>
     </Member>
     <Member MemberName="White">

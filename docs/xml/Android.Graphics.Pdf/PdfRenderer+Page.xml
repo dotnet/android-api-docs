@@ -83,7 +83,7 @@
         <returns>id of the added annotation, or -1 if the annotation cannot be added. The id is guaranteed to be non-negative
           if the annotation is added successfully.</returns>
         <exception cref="T:Java.Lang.IllegalArgumentException">if the provided annotation is of unsupported type i.e.- <see cref="F:Android.Graphics.Pdf.Component.PdfAnnotationTypeEnum.Unknown" /> or if the add operation failed.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">The renderer or page is already closed.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if <see cref="T:Android.Graphics.Pdf.PdfRenderer" /> or <see cref="T:Android.Graphics.Pdf.PdfRenderer.Page" /> is closed before invocation.</exception>
         <remarks>
           <para>Adds the given annotation to the page. The annotation should be of supported type.
             See <c>PdfAnnotationType</c> for the supported types</para>
@@ -136,7 +136,7 @@
         <returns>id of the added page object, or -1 if the page object cannot be added. The id is guaranteed to be non-negative
           if the page object is added successfully.</returns>
         <exception cref="T:Java.Lang.IllegalArgumentException">if the provided <see cref="T:Android.Graphics.Pdf.Component.PdfPageObject" /> is of unsupported type i.e. <see cref="F:Android.Graphics.Pdf.Component.PdfPageObjectTypeEnum.Unknown" /> or if the add operation failed.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">The renderer or page is already closed.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if the <see cref="T:Android.Graphics.Pdf.PdfRenderer.Page" /> is closed before invocation.</exception>
         <remarks>
           <para>Adds the given <c>PdfPageObject</c> to the page.</para>
           <para>
@@ -317,14 +317,11 @@
         <Parameter Name="widgetIndex" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="widgetIndex">the index of the widget within the page's widget annotations array in
-                               the PDF document, available from <see cref="P:Android.Graphics.Pdf.Models.FormWidgetInfo.WidgetIndex" /> in results of
-                               <see cref="M:Android.Graphics.Pdf.PdfRenderer.Page.GetFormWidgetInfos(System.Int32[])" /> or
-                               <see cref="M:Android.Graphics.Pdf.PdfRenderer.Page.GetFormWidgetInfoAtPosition(System.Int32,System.Int32)" />.</param>
+        <param name="widgetIndex">the index of the widget within the page's widget annotations array in the PDF document, available on results of previous calls to <see cref="M:Android.Graphics.Pdf.PdfRenderer.Page.GetFormWidgetInfos(System.Int32[])" /> or <see cref="M:Android.Graphics.Pdf.PdfRenderer.Page.GetFormWidgetInfoAtPosition(System.Int32,System.Int32)" /> via <see cref="P:Android.Graphics.Pdf.Models.FormWidgetInfo.WidgetIndex" />.</param>
         <summary>Returns information about the widget with <c>widgetIndex</c>.</summary>
         <returns>Information about the form widget at <paramref name="widgetIndex" />.</returns>
-        <exception cref="T:Java.Lang.IllegalArgumentException">There is no form widget at <paramref name="widgetIndex" />.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">The renderer or page is already closed.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if there is no form widget at the provided index.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if the renderer or page is closed</exception>
         <remarks>
           <para>Returns information about the widget with <c>widgetIndex</c>.</para>
           <para>
@@ -372,8 +369,8 @@
         <param name="y">the y position of the widget on the page, in points</param>
         <summary>Returns information about the widget at the given point.</summary>
         <returns>Information about the form widget at the point specified by <paramref name="x" /> and <paramref name="y" />, in page points.</returns>
-        <exception cref="T:Java.Lang.IllegalArgumentException">There is no form widget at the specified position.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">The renderer or page is already closed.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if there is no form widget at the provided position.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if the renderer or page is closed</exception>
         <remarks>
           <para>Returns information about the widget at the given point.</para>
           <para>
@@ -420,7 +417,7 @@
         <summary>Returns information about all form widgets of the specified types on the page, or an
             empty list if there are no form widgets of the specified types on the page.</summary>
         <returns>Information about the form widgets that match <paramref name="types" />, or an empty list if none match. An empty <paramref name="types" /> array selects all form widgets on the page.</returns>
-        <exception cref="T:Java.Lang.IllegalStateException">The renderer or page is already closed.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if the renderer or page is closed</exception>
         <remarks>
           <para>Returns information about all form widgets of the specified types on the page, or an
             empty list if there are no form widgets of the specified types on the page.</para>
@@ -502,8 +499,8 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalStateException">The page is closed.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="types" /> includes an unsupported page object type.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if the <see cref="T:Android.Graphics.Pdf.PdfRenderer.Page" /> is closed before invocation</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the provided type(s) are not supported.</exception>
       </Docs>
     </Member>
     <Member MemberName="GotoLinks">
@@ -898,8 +895,8 @@
       <Docs>
         <param name="annotationId">id of the annotation to remove from the page</param>
         <summary>Removes the annotation with the specified id.</summary>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="annotationId" /> is negative or invalid, or the remove operation fails.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">The renderer or page is already closed.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if annotationId is negative or invalid or if the remove operation failed.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if <see cref="T:Android.Graphics.Pdf.PdfRenderer" /> or <see cref="T:Android.Graphics.Pdf.PdfRenderer.Page" /> is closed before invocation or if annotation is failed to get removed from the page.</exception>
         <remarks>
           <para>Removes the annotation with the specified id.</para>
           <para>
@@ -948,8 +945,8 @@
       <Docs>
         <param name="objectId">the id of the page object to remove from the page.</param>
         <summary>Removes the <c>PdfPageObject</c> with the specified ID.</summary>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="objectId" /> is negative or invalid, or the remove operation fails.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">The renderer or page is already closed.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the provided objectId is negative or invalid or if the remove operation failed.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if the page object cannot be removed.</exception>
         <remarks>
           <para>Removes the <c>PdfPageObject</c> with the specified ID.</para>
           <para>
@@ -1013,7 +1010,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="destination">Destination bitmap to which to render. It must use the ARGB_8888 pixel format.</param>
+        <param name="destination">Destination bitmap to which to render.</param>
         <param name="destClip">Optional clip in the bitmap bounds.</param>
         <param name="transform">Optional transformation to apply when rendering.</param>
         <param name="renderMode">The render mode.</param>
@@ -1094,11 +1091,10 @@
         <Parameter Name="params" Type="Android.Graphics.Pdf.RenderParams" />
       </Parameters>
       <Docs>
-        <param name="destination">Destination bitmap to write to. It must use the ARGB_8888 pixel format.</param>
-        <param name="destClip">If <see langword="null" />, default zoom is applied. In case the value is non-null, the
-          value specifies the top top-left corner of the tile.</param>
+        <param name="destination">Destination bitmap to write to.</param>
+        <param name="destClip">If null, default zoom is applied. In case the value is non-null, the value specifies the top top-left corner of the tile.</param>
         <param name="transform">Applied to scale the bitmap up/down from default 1/72 points.</param>
-        <param name="params">Render params for the changing display mode, and / or to control the appearance of annotations and PDF form content.</param>
+        <param name="params">Render params for the changing display mode, and / or to control the appearance of annotations and PDF form content</param>
         <summary>Renders a page to a bitmap.</summary>
         <remarks>
           <para>Renders a page to a bitmap. In case of default zoom, the <see cref="T:Android.Graphics.Bitmap" /> dimensions will
@@ -1253,7 +1249,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalStateException">The document or page is already closed.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">If the document/page is closed before invocation.</exception>
       </Docs>
     </Member>
     <Member MemberName="SelectContent">
@@ -1456,8 +1452,8 @@
         <param name="annotation">the annotation to update</param>
         <summary>Update the given <c>PdfAnnotation</c> to the page.</summary>
         <returns><see langword="true" /> if annotation is updated, <see langword="false" /> otherwise</returns>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the provided annotation is of unsupported type i.e. <see cref="F:Android.Graphics.Pdf.Component.PdfAnnotationTypeEnum.Unknown" /> or if the provided <paramref name="annotationId" /> is negative or if <see cref="T:Android.Graphics.Pdf.Component.PdfAnnotationTypeEnum" /> of the provided annotation is different from the original annotation's type</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">The renderer or page is already closed.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the provided annotation is of unsupported type i.e. <see cref="F:Android.Graphics.Pdf.Component.PdfAnnotationTypeEnum.Unknown" /> or if the provided annotationId is negative or if <see cref="T:Android.Graphics.Pdf.Component.PdfAnnotationType" /> of the provided annotation is different from the original annotation's type</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if <see cref="T:Android.Graphics.Pdf.PdfRenderer" /> or <see cref="T:Android.Graphics.Pdf.PdfRenderer.Page" /> is closed before invocation</exception>
         <remarks>
           <para>Update the given <c>PdfAnnotation</c> to the page.</para>
           <para>Note: The <c>PdfAnnotationType</c> of the provided annotation must be the same as the
@@ -1512,7 +1508,7 @@
         <summary>Update the given <c>PdfPageObject</c> to the page.</summary>
         <returns><see langword="true" /> if page object is updated, <see langword="false" /> otherwise.</returns>
         <exception cref="T:Java.Lang.IllegalArgumentException">if the provided <see cref="T:Android.Graphics.Pdf.Component.PdfPageObject" /> is unsupported or if the <see cref="T:Android.Graphics.Pdf.Component.PdfPageObjectTypeEnum" /> of the provided pageObject is different from the original pageObject's type.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">The renderer or page is already closed.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if the <see cref="T:Android.Graphics.Pdf.PdfRenderer.Page" /> is closed before invocation.</exception>
         <remarks>
           <para>Update the given <c>PdfPageObject</c> to the page.</para>
           <para>Note: This method only updates the parameters of the PageObject whose setters

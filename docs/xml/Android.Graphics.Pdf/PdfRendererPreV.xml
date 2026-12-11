@@ -43,16 +43,19 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>Renders PDF pages and supports operations such as text search, selection, and annotations.</summary>
+    <summary>This class enables rendering a PDF document and selecting, searching, fast scrolling, annotations, etc
+      from Android R till Android U.</summary>
     <remarks>
-      <para>This binding requires Android 15 (API level 35) or later. The renderer is thread-safe,
-            but it uses internal locking so only one thread performs an operation at a time.</para>
+      <para>This class enables rendering a PDF document and selecting, searching, fast scrolling, annotations, etc
+            from Android R till Android U. This class is thread safe and can be called by multiple threads however
+            only one thread will be executed at a time as the access is synchronized by internal locking.</para>
+      <para>This managed binding requires Android 15 (API level 35) or later.</para>
       <para>If you want to render a PDF, you will need to create a new instance of renderer for each
             document. To render each page, you open the page using the renderer instance created earlier,
             render it, and close the page. After you are done with rendering, you close the renderer. After
             the renderer is closed it should not be used anymore. Note that the pages are rendered one by
             one, i.e. you can have only a single page opened at any given time.</para>
-      <para>To render every page for display, supply a seekable file descriptor, load parameters, and a destination bitmap.
+      <para>A typical use of the APIs to render a PDF looks like this.
             In C#, <c>using</c> calls <see cref="M:Java.Lang.Object.Dispose" />, not
             <see cref="M:Android.Graphics.Pdf.PdfRendererPreV.Close" />. Call <c>Close</c> on each page and on the renderer.</para>
       <code lang="csharp">using var renderer = new PdfRendererPreV(fileDescriptor, loadParams);
@@ -79,7 +82,7 @@ finally
     renderer.Close();
 }</code>
       <para><b>Print preview and print output</b></para>
-      <para>See <see cref="T:Android.Graphics.Pdf.PdfRenderer" /> for print preview and print output guidance.</para>
+      <para>Please refer to <see cref="T:Android.Graphics.Pdf.PdfRenderer" /> for fulfilling this usecase.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/pdf/PdfRendererPreV" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfRendererPreV</code>.</a>
@@ -138,10 +141,10 @@ finally
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.IO.IOException">An error occurs while reading the file.</exception>
-        <exception cref="T:Java.Lang.SecurityException">The file requires a password or uses a security scheme the renderer does not support.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="fileDescriptor" /> is not seekable.</exception>
-        <exception cref="T:Java.Lang.NullPointerException"><paramref name="fileDescriptor" /> is <see langword="null" />.</exception>
+        <exception cref="T:Java.IO.IOException">If an error occurs while reading the file.</exception>
+        <exception cref="T:Java.Lang.SecurityException">If the file requires a password or the security scheme is not supported by the renderer.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the <see cref="T:Android.OS.ParcelFileDescriptor" /> is not seekable.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">If the file descriptor is null.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -194,10 +197,10 @@ finally
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.IO.IOException">An error occurs while reading the file.</exception>
-        <exception cref="T:Java.Lang.SecurityException">The file requires a password or uses a security scheme the renderer does not support.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="fileDescriptor" /> is not seekable.</exception>
-        <exception cref="T:Java.Lang.NullPointerException"><paramref name="fileDescriptor" /> or <paramref name="params" /> is <see langword="null" />.</exception>
+        <exception cref="T:Java.IO.IOException">If an error occurs while reading the file.</exception>
+        <exception cref="T:Java.Lang.SecurityException">If the file requires a password or the security scheme is not supported by the renderer.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the <see cref="T:Android.OS.ParcelFileDescriptor" /> is not seekable.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">If the file descriptor or load params is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="Close">
@@ -243,7 +246,7 @@ finally
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalStateException">The renderer is already closed.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">If <see cref="M:Android.Graphics.Pdf.PdfRendererPreV.Close" /> is called before invoking this.</exception>
       </Docs>
     </Member>
     <Member MemberName="DocumentLinearizationType">
@@ -470,8 +473,8 @@ finally
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/pdf/PdfRendererPreV#openPage(int)" title="Reference documentation">Android reference for <code>android.graphics.pdf.PdfRendererPreV.openPage</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalStateException">The renderer is already closed.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="index" /> is negative or is at least <see cref="P:Android.Graphics.Pdf.PdfRendererPreV.PageCount" />.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">If <see cref="M:Android.Graphics.Pdf.PdfRendererPreV.Close" /> is called before invoking this.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the page number is less than 0 or greater than or equal to the total page count.</exception>
       </Docs>
     </Member>
     <Member MemberName="PageCount">
@@ -848,8 +851,8 @@ finally
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.IO.IOException">A write error occurs, or <paramref name="removePasswordProtection" /> is <see langword="true" /> but the document remains encrypted.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">The renderer is already closed.</exception>
+        <exception cref="T:Java.IO.IOException">If there's a write error, or if 'removePasswordSecurity' is <see langword="true" /> but the document remains encrypted.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">If <see cref="M:Android.Graphics.Pdf.PdfRendererPreV.Close" /> is called before invoking this.</exception>
       </Docs>
     </Member>
   </Members>

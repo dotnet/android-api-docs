@@ -1000,11 +1000,9 @@
         <Parameter Name="region" Type="Android.Graphics.Region" />
       </Parameters>
       <Docs>
-        <param name="region">The region to intersect with the current clip.</param>
+        <param name="region">The region to operate on the current clip, based on op</param>
         <summary>Intersect the current clip with the specified region.</summary>
-        <returns>On API level 25 and earlier, <see langword="true" /> if the resulting is non-empty.
-          On API level 26 and later, the base implementation does not change the clip and returns
-          <see langword="false" />.</returns>
+        <returns>true if the resulting is non-empty</returns>
         <remarks>
           <para>Intersect the current clip with the specified region. Note that unlike <c>ClipRect</c> and
             <c>ClipPath</c> which transform their arguments by the current matrix, <c>ClipRegion</c> assumes its
@@ -1066,7 +1064,7 @@
         <param name="region">The region to operate on the current clip, based on op</param>
         <param name="op">How the clip is modified</param>
         <summary>Modify the current clip with the specified region.</summary>
-        <returns>On API level 25 and earlier, <see langword="true" /> if the resulting clip is non-empty. On API level 26 and later, the base implementation does not change the clip and returns <see langword="false" />.</returns>
+        <returns>true if the resulting is non-empty</returns>
         <remarks>
           <para>Modify the current clip with the specified region. Note that unlike <c>ClipRect</c> and
             <c>ClipPath</c> which transform their arguments by the current matrix, <c>ClipRegion</c> assumes its
@@ -2105,7 +2103,7 @@
         <Parameter Name="color" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="color">The packed 64-bit color to draw. See <see cref="T:Android.Graphics.ColorObject" /> for the encoding.</param>
+        <param name="color">the <c>ColorLong</c> to draw onto the canvas. See the <see cref="T:Android.Graphics.Color" /> class for details about <c>ColorLong</c>s.</param>
         <summary>Fill the entire canvas' bitmap (restricted to the current clip) with the specified color, using <see cref="P:Android.Graphics.PorterDuff.Mode.SrcOver" /> porter-duff mode.</summary>
         <remarks>
           <para>Fill the entire canvas' bitmap (restricted to the current clip) with the specified color, using <see cref="P:Android.Graphics.PorterDuff.Mode.SrcOver" /> porter-duff mode.</para>
@@ -2120,7 +2118,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The color space encoded in <paramref name="color" /> is invalid or unknown.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the color space encoded in the <c>ColorLong</c> is invalid or unknown.</exception>
       </Docs>
     </Member>
     <Member MemberName="DrawColor">
@@ -2244,7 +2242,7 @@
         <Parameter Name="mode" Type="Android.Graphics.BlendMode" />
       </Parameters>
       <Docs>
-        <param name="color">The packed 64-bit color to draw. See <see cref="T:Android.Graphics.ColorObject" /> for the encoding.</param>
+        <param name="color">the <c>ColorLong</c> to draw onto the canvas. See the <see cref="T:Android.Graphics.Color" /> class for details about <c>ColorLong</c>s.</param>
         <param name="mode">the blendmode to apply to the color</param>
         <summary>Fill the entire canvas' bitmap (restricted to the current clip) with the specified color and blendmode.</summary>
         <remarks>
@@ -2260,7 +2258,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The color space encoded in <paramref name="color" /> is invalid or unknown.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the color space encoded in the <c>ColorLong</c> is invalid or unknown.</exception>
       </Docs>
     </Member>
     <Member MemberName="DrawDoubleRoundRect">
@@ -2299,9 +2297,7 @@
                               top right, bottom right, bottom left corners respectively on the outer
                               rounded rectangle</param>
         <param name="inner">The inner rectangular bounds of the roundRect to be drawn</param>
-        <param name="innerRadii">Array of 8 float representing the x, y corner radii for top left,
-                              top right, bottom right, bottom left corners respectively on the
-                              inner rounded rectangle</param>
+        <param name="innerRadii">Array of 8 float representing the x, y corner radii for top left, top right, bottom right, bottom left corners respectively on the outer rounded rectangle</param>
         <param name="paint">The paint used to draw the double roundRect</param>
         <summary>Draws a double rounded rectangle using the specified paint.</summary>
         <remarks>
@@ -2361,7 +2357,7 @@
         <param name="outerRy">The y-radius of the oval used to round the corners on the outer rectangle</param>
         <param name="inner">The inner rectangular bounds of the roundRect to be drawn</param>
         <param name="innerRx">The x-radius of the oval used to round the corners on the inner rectangle</param>
-        <param name="innerRy">The y-radius of the oval used to round the corners on the inner rectangle</param>
+        <param name="innerRy">The y-radius of the oval used to round the corners on the outer rectangle</param>
         <param name="paint">The paint used to draw the double roundRect</param>
         <summary>Draws a double rounded rectangle using the specified paint.</summary>
         <remarks>
@@ -4405,9 +4401,7 @@
       </Parameters>
       <Docs>
         <param name="mode">How to interpret the array of vertices</param>
-        <param name="vertexCount">The number of values in the <paramref name="verts" /> array (and corresponding
-          <paramref name="texs" /> and <paramref name="colors" /> arrays if non-null). Each logical vertex is two
-          values (x, y), <paramref name="vertexCount" /> must be a multiple of 2.</param>
+        <param name="vertexCount">The number of values in the vertices array (and corresponding texs and colors arrays if non-null). Each logical vertex is two values (x, y), vertexCount must be a multiple of 2.</param>
         <param name="verts">Array of vertices for the mesh</param>
         <param name="vertOffset">Number of values in the verts to skip before drawing.</param>
         <param name="texs">May be null. If not null, specifies the coordinates to sample into the current
@@ -4420,7 +4414,7 @@
                        array.</param>
         <param name="indexOffset">The index of the first entry to read from <paramref name="indices" />.</param>
         <param name="indexCount">number of entries in the indices array (if not null).</param>
-        <param name="paint">Specifies the shader to use if the <paramref name="texs" /> array is non-null. Antialiasing is not supported.</param>
+        <param name="paint">Specifies the shader to use if the texs array is non-null. Antialiasing is not supported.</param>
         <summary>Draw the array of vertices, interpreted as triangles (based on mode).</summary>
         <remarks>
           <para>Draw the array of vertices, interpreted as triangles (based on <paramref name="mode" />).
@@ -5111,7 +5105,9 @@ canvas.DrawText("I'm on top of everything!", 0, -paint.Ascent(), paint);</code>
       </Parameters>
       <Docs>
         <param name="path">The path to compare with the current clip</param>
-        <param name="type">Ignored.</param>
+        <param name="type"><c>Canvas.EdgeType.Aa</c> if the path should be considered antialiased,
+          since that means it may affect a larger area (more pixels) than
+          non-antialiased (<c>Canvas.EdgeType.Bw</c>).</param>
         <summary>Return <see langword="true" /> if the specified path, after being transformed by the current matrix,
           would lie completely outside of the current clip.</summary>
         <returns><see langword="true" /> if the path (transformed by the canvas' matrix) does not intersect with the canvas' clip</returns>
@@ -5165,7 +5161,9 @@ canvas.DrawText("I'm on top of everything!", 0, -paint.Ascent(), paint);</code>
       </Parameters>
       <Docs>
         <param name="rect">the rect to compare with the current clip</param>
-        <param name="type">Ignored.</param>
+        <param name="type"><c>Canvas.EdgeType.Aa</c> if the path should be considered antialiased,
+          since that means it may affect a larger area (more pixels) than
+          non-antialiased (<c>Canvas.EdgeType.Bw</c>).</param>
         <summary>Return true if the specified rectangle, after being transformed by the
             current matrix, would lie completely outside of the current clip.</summary>
         <returns>true if the rect (transformed by the canvas' matrix)
@@ -5288,7 +5286,9 @@ canvas.DrawText("I'm on top of everything!", 0, -paint.Ascent(), paint);</code>
                                current clip</param>
         <param name="bottom">The bottom of the rectangle to compare with the
                                current clip</param>
-        <param name="type">Ignored.</param>
+        <param name="type"><c>Canvas.EdgeType.Aa</c> if the path should be considered antialiased,
+          since that means it may affect a larger area (more pixels) than
+          non-antialiased (<c>Canvas.EdgeType.Bw</c>).</param>
         <summary>Return true if the specified rectangle, after being transformed by the
             current matrix, would lie completely outside of the current clip.</summary>
         <returns>true if the rect (transformed by the canvas' matrix)
@@ -5574,9 +5574,10 @@ canvas.RestoreToCount(count);
           <para><b>Note:</b> if possible, use the
             parameter-less <see cref="M:Android.Graphics.Canvas.Save" />. It is simpler and faster than individually
             disabling the saving of matrix or clip with this method.</para>
-          <para>Subsequent transformations and clip changes take effect as usual.
-            The matching call to <see cref="M:Android.Graphics.Canvas.Restore" />
-            reinstates the matrix and clip settings selected by <paramref name="saveFlags" />.</para>
+          <para>Subsequent calls to translate,scale,rotate,skew,concat or clipRect,
+            clipPath will all operate as usual, but when the balancing call to
+            <see cref="M:Android.Graphics.Canvas.Restore" /> is made, those calls will be forgotten, and the
+            settings that existed before the <c>Save</c> will be reinstated.</para>
           <para>This member is deprecated. Use <see cref="M:Android.Graphics.Canvas.Save" /> instead.</para>
           <para>
             <format type="text/html">
@@ -5738,9 +5739,8 @@ canvas.RestoreToCount(count);
       <Docs>
         <param name="bounds">May be null. The maximum size the offscreen bitmap
                           needs to be (in local coordinates)</param>
-        <param name="paint">This is copied, and is applied to the offscreen when
-                          <see cref="M:Android.Graphics.Canvas.Restore" /> is called.</param>
-        <param name="saveFlags">The save flags. Use <see cref="F:Android.Graphics.SaveFlags.All" />.</param>
+        <param name="paint">This is copied, and is applied to the offscreen when <see cref="M:Android.Graphics.Canvas.Restore" /> is called.</param>
+        <param name="saveFlags">see _SAVE_FLAG constants, generally <see cref="F:Android.Graphics.SaveFlags.All" /> is recommended for performance reasons.</param>
         <summary>This behaves the same as <see cref="M:Android.Graphics.Canvas.Save" />, but in addition it allocates and
             redirects drawing to an offscreen bitmap.</summary>
         <returns>value to pass to <see cref="M:Android.Graphics.Canvas.RestoreToCount(System.Int32)" /> to balance this <c>Save</c></returns>
@@ -6000,9 +6000,8 @@ canvas.RestoreToCount(count);
       <Docs>
         <param name="bounds">The maximum size the offscreen bitmap needs to be
                              (in local coordinates)</param>
-        <param name="alpha">The alpha to apply to the offscreen when it is
-                                    drawn during <see cref="M:Android.Graphics.Canvas.Restore" /></param>
-        <param name="saveFlags">The save flags. Use <see cref="F:Android.Graphics.SaveFlags.All" />.</param>
+        <param name="alpha">The alpha to apply to the offscreen when it is drawn during <see cref="M:Android.Graphics.Canvas.Restore" /></param>
+        <param name="saveFlags">see _SAVE_FLAG constants, generally <see cref="F:Android.Graphics.SaveFlags.All" /> is recommended for performance reasons.</param>
         <summary>This behaves the same as <see cref="M:Android.Graphics.Canvas.Save" />, but in addition it allocates and
             redirects drawing to an offscreen bitmap.</summary>
         <returns>value to pass to <see cref="M:Android.Graphics.Canvas.RestoreToCount(System.Int32)" /> to balance this call</returns>

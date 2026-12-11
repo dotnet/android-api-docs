@@ -156,7 +156,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="flags">initial flag bits, as if they were assigned to <see cref="P:Android.Graphics.Paint.Flags" />.</param>
+        <param name="flags">initial flag bits, as if they were passed via setFlags().</param>
         <summary>Create a new paint with the specified flags.</summary>
         <remarks>
           <para>To change the flags after construction, set
@@ -462,7 +462,7 @@
         <param name="measuredWidth">Optional. If not null, returns the actual width
                                 measured.</param>
         <summary>Measure the text, stopping early if the measured width exceeds maxWidth.</summary>
-        <returns>The number of chars that were measured. Will always be &lt;= the length of <paramref name="text" />.</returns>
+        <returns>The number of chars that were measured. Will always be &lt;= abs(count).</returns>
         <remarks>
           <para>Measure the text, stopping early if the measured width exceeds maxWidth.
             Return the number of chars that were measured, and if measuredWidth is
@@ -2917,8 +2917,7 @@
         <param name="contextEnd">the index + 1 of the end of the shaping context</param>
         <param name="isRtl">whether the run is in RTL direction</param>
         <param name="offset">index of caret position</param>
-        <param name="advances">the array that receives the computed character advances. Pass
-          <see langword="null" /> to skip that output.</param>
+        <param name="advances">the array that receives the computed character advances</param>
         <param name="advancesIndex">the start index from which the advances array is filled</param>
         <summary>Measures character advances and the advance to an offset within a shaped text run.</summary>
         <returns>width measurement between start and offset</returns>
@@ -2936,9 +2935,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IndexOutOfBoundsException">If the shaping context, run boundary,
-          or caret offset is out of range, or the supplied output array has insufficient space for
-          <paramref name="end" /> minus <paramref name="start" /> entries at <paramref name="advancesIndex" />.</exception>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if a) contextStart or contextEnd is out of array's range or contextStart is larger than contextEnd, b) start or end is not within the range [contextStart, contextEnd), or end is larger than start, c) offset is not within the range [start, end), d) advances.length - advanceIndex is smaller than the run length, which equals to end - start.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetRunCharacterAdvance">
@@ -2994,8 +2991,7 @@
         <param name="contextEnd">the end index of the shaping context, exclusive</param>
         <param name="isRtl">whether the run is in RTL direction</param>
         <param name="offset">index of caret position</param>
-        <param name="advances">the array that receives the computed character advances. Pass
-          <see langword="null" /> to skip that output.</param>
+        <param name="advances">the array that receives the computed character advances</param>
         <param name="advancesIndex">the start index from which the advances array is filled</param>
         <summary>Measure the advance of each character within a run of text and also return the cursor position within the run.</summary>
         <returns>width measurement between start and offset</returns>
@@ -3012,9 +3008,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IndexOutOfBoundsException">If the shaping context, run boundary,
-          or caret offset is out of range, or the supplied output array has insufficient space for
-          <paramref name="end" /> minus <paramref name="start" /> entries at <paramref name="advancesIndex" />.</exception>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if a) contextStart or contextEnd is out of array's range or contextStart is larger than contextEnd, b) start or end is not within the range [contextStart, contextEnd), or start is larger than end, c) offset is not within the range [start, end), d) advances.length - advanceIndex is smaller than the length of the run, which equals to end - start.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetRunCharacterAdvance">
@@ -4682,7 +4676,7 @@
         <Parameter Name="color" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="color">The packed 64-bit color, including alpha and the encoded <see cref="T:Android.Graphics.ColorSpace" />.</param>
+        <param name="color">The new color (including alpha and <see cref="T:Android.Graphics.ColorSpace" />) to set in the paint.</param>
         <summary>Sets the paint's color from a packed 64-bit color.</summary>
         <remarks>
           <para>Set the paint's color with a <c>ColorLong</c>. Note that the color is a long with an encoded
@@ -4700,7 +4694,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The color space encoded in <paramref name="color" /> is invalid or unknown.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the color space encoded in the <c>ColorLong</c> is invalid or unknown.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetColorFilter">
@@ -5103,7 +5097,7 @@ paint.SetFontVariationSettings("'slnt' 20, 'ital' 1");</code>
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The color space encoded in <paramref name="shadowColor" /> is invalid or unknown.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the color space encoded in the <c>ColorLong</c> is invalid or unknown.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetStyle">
