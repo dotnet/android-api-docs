@@ -1855,18 +1855,18 @@ var drawable = ImageDecoder.DecodeDrawable(source, listener);</code>
             <see cref="P:Android.Graphics.ColorSpace.Named.ExtendedSrgb" /> for
             <see cref="P:Android.Graphics.Bitmap.Config.RgbaF16" />).</para>
           <para>Only <see cref="P:Android.Graphics.ColorSpace.Model.Rgb" /> color spaces are
-            currently supported. <c>DecodeDrawable</c> and <c>DecodeBitmap</c> throw
-            <see cref="T:Java.Lang.IllegalArgumentException" /> if you set a non-RGB color space such as
-            <see cref="P:Android.Graphics.ColorSpace.Named.CieLab" />.</para>
+            currently supported. An <see cref="T:Java.Lang.IllegalArgumentException" /> will be thrown by
+            <c>DecodeDrawable</c>/<c>DecodeBitmap</c> when setting a non-RGB color space such as
+            <see cref="P:Android.Graphics.ColorSpace.Named.CieLab">Lab</see>.</para>
           <para>Prior to <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" />,
             the specified color space's transfer function must be
-            an ICC parametric curve. The decode methods throw
-            <see cref="T:Java.Lang.IllegalArgumentException" />
-            if calling <see cref="M:Android.Graphics.ColorSpace.Rgb.GetTransferParameters" /> on the
-            specified color space returns <see langword="null" />. Starting in Android 14,
-            the decoder also accepts RGB color spaces with transfer functions that do not use
-            ICC parametric curves, such as <see cref="P:Android.Graphics.ColorSpace.Named.Bt2020Hlg" />.</para>
-          <para>Call this method from
+            an <see cref="T:Android.Graphics.ColorSpace.Rgb.TransferParameters">ICC parametric curve</see>.
+            An <see cref="T:Java.Lang.IllegalArgumentException" /> will be thrown by the decode methods if calling
+            <see cref="M:Android.Graphics.ColorSpace.Rgb.GetTransferParameters" /> on the specified color space
+            returns <see langword="null" />. Starting from <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" />,
+            the color spaces with non ICC parametric curve transfer function are allowed. E.g.,
+            <see cref="P:Android.Graphics.ColorSpace.Named.Bt2020Hlg" />.</para>
+          <para>Like all setters on ImageDecoder, this must be called inside
             <see cref="M:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener.OnHeaderDecoded(Android.Graphics.ImageDecoder,Android.Graphics.ImageDecoder.ImageInfo,Android.Graphics.ImageDecoder.Source)" />.</para>
           <para>
             <format type="text/html">
@@ -1912,9 +1912,9 @@ var drawable = ImageDecoder.DecodeDrawable(source, listener);</code>
         <summary>Set the target size with a sampleSize.</summary>
         <remarks>
           <para>Set the target size with a sampleSize.</para>
-          <para />
-          <para>By default, the output size matches the encoded image size reported in
-            <see cref="T:Android.Graphics.ImageDecoder.ImageInfo" />.</para>
+          <para>By default, the output size will match the size of the encoded image, which can be retrieved from
+            the <see cref="T:Android.Graphics.ImageDecoder.ImageInfo" /> in
+            <see cref="M:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener.OnHeaderDecoded(Android.Graphics.ImageDecoder,Android.Graphics.ImageDecoder.ImageInfo,Android.Graphics.ImageDecoder.Source)" />.</para>
           <para>Requests the decoder to subsample the original image, returning a
              smaller image to save memory. The <c>sampleSize</c> is the number of pixels
              in either dimension that correspond to a single pixel in the output.
@@ -1927,7 +1927,7 @@ var drawable = ImageDecoder.DecodeDrawable(source, listener);</code>
              allows <c>ImageDecoder</c> to round in the direction that it can do most
              efficiently.</para>
           <para>Only the last call to this or <see cref="M:Android.Graphics.ImageDecoder.SetTargetSize(System.Int32,System.Int32)" /> is respected.</para>
-          <para>Call this method from
+          <para>Like all setters on ImageDecoder, this must be called inside
             <see cref="M:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener.OnHeaderDecoded(Android.Graphics.ImageDecoder,Android.Graphics.ImageDecoder.ImageInfo,Android.Graphics.ImageDecoder.Source)" />.</para>
           <para>
             <format type="text/html">
@@ -1974,14 +1974,16 @@ var drawable = ImageDecoder.DecodeDrawable(source, listener);</code>
         <param name="height">height in pixels of the output, must be greater than 0</param>
         <summary>Specify the size of the output <c>Drawable</c> or <c>Bitmap</c>.</summary>
         <remarks>
-          <para>Specify the size of the output <c>Drawable</c> or <c>Bitmap</c>.</para>
-          <para>By default, the output size matches the encoded image size reported in
-            <see cref="T:Android.Graphics.ImageDecoder.ImageInfo" />.</para>
+          <para>Specify the size of the output <see cref="T:Android.Graphics.Drawables.Drawable" /> or
+            <see cref="T:Android.Graphics.Bitmap" />.</para>
+          <para>By default, the output size will match the size of the encoded image, which can be retrieved from
+            the <see cref="T:Android.Graphics.ImageDecoder.ImageInfo" /> in
+            <see cref="M:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener.OnHeaderDecoded(Android.Graphics.ImageDecoder,Android.Graphics.ImageDecoder.ImageInfo,Android.Graphics.ImageDecoder.Source)" />.</para>
           <para>This will sample or scale the output to an arbitrary size that may
              be smaller or larger than the encoded size.</para>
           <para>Only the last call to this or <see cref="M:Android.Graphics.ImageDecoder.SetTargetSampleSize(System.Int32)" /> is
              respected.</para>
-          <para>Call this method from
+          <para>Like all setters on ImageDecoder, this must be called inside
             <see cref="M:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener.OnHeaderDecoded(Android.Graphics.ImageDecoder,Android.Graphics.ImageDecoder.ImageInfo,Android.Graphics.ImageDecoder.Source)" />.</para>
           <para>
             <format type="text/html">
