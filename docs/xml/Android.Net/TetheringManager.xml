@@ -178,8 +178,10 @@
       <Docs>
         <param name="executor">the executor on which callback will be invoked. This value cannot be null.</param>
         <param name="callback">the callback to be called when tethering has change events. This value cannot be null.</param>
-        <summary>Registers the specified tethering event callback.</summary>
+        <summary>Start listening to tethering change events.</summary>
         <remarks>
+          <para>Start listening to tethering change events. Any new added callback will receive the last tethering status right away. If callback is registered, <c>TetheringEventCallback.onUpstreamChanged</c> will immediately be called. If tethering has no upstream or disabled, the argument of callback will be null. The same callback object cannot be registered twice.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.AccessNetworkState" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/TetheringManager#registerTetheringEventCallback(java.util.concurrent.Executor,%20android.net.TetheringManager.TetheringEventCallback)" title="Reference documentation">Java documentation for <code>android.net.TetheringManager.registerTetheringEventCallback(java.util.concurrent.Executor, android.net.TetheringManager.TetheringEventCallback)</code>.</a>
@@ -225,8 +227,9 @@
         <param name="request">a TetheringRequest which can specify the preferred configuration. This value cannot be null.</param>
         <param name="executor">Executor to specify the thread upon which the callback of TetheringRequest will be invoked. This value cannot be null.</param>
         <param name="callback">A callback that will be called to indicate the success status of the tethering start request. This value cannot be null.</param>
-        <summary>Starts tethering.</summary>
+        <summary>Starts tethering and runs tether provisioning for the given type if needed.</summary>
         <remarks>
+          <para>Starts tethering and runs tether provisioning for the given type if needed. If provisioning fails, stopTethering will be called automatically.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/TetheringManager#startTethering(android.net.TetheringManager.TetheringRequest,%20java.util.concurrent.Executor,%20android.net.TetheringManager.StartTetheringCallback)" title="Reference documentation">Java documentation for <code>android.net.TetheringManager.startTethering(android.net.TetheringManager.TetheringRequest, java.util.concurrent.Executor, android.net.TetheringManager.StartTetheringCallback)</code>.</a>
@@ -269,11 +272,12 @@
         <Parameter Name="callback" Type="Android.Net.TetheringManager+IStopTetheringCallback" />
       </Parameters>
       <Docs>
-        <param name="request">The request that identifies the tethering session to stop.</param>
-        <param name="executor">The executor on which to deliver the stop-result callback.</param>
-        <param name="callback">The callback notified of success or the tethering error code.</param>
-        <summary>Stops tethering.</summary>
+        <param name="request">The request that identifies the tethering session to stop. This value cannot be null.</param>
+        <param name="executor">The executor on which to deliver the stop-result callback. This value cannot be null.</param>
+        <param name="callback">The callback notified of success or the tethering error code. This value cannot be null.</param>
+        <summary>Stops tethering for the given request.</summary>
         <remarks>
+          <para>Stops tethering for the given request. Operation will fail with <see cref="F:Android.Net.TetheringManagerTetherError.UnknownRequest">TETHER_ERROR_UNKNOWN_REQUEST</see> if there is no request that matches it.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/TetheringManager#stopTethering(android.net.TetheringManager.TetheringRequest,%20java.util.concurrent.Executor,%20android.net.TetheringManager.StopTetheringCallback)" title="Reference documentation">Java documentation for <code>android.net.TetheringManager.stopTethering(android.net.TetheringManager.TetheringRequest, java.util.concurrent.Executor, android.net.TetheringManager.StopTetheringCallback)</code>.</a>
@@ -1153,8 +1157,10 @@
       </Parameters>
       <Docs>
         <param name="callback">previously registered callback. This value cannot be null.</param>
-        <summary>Unregisters the specified tethering event callback.</summary>
+        <summary>Remove tethering event callback previously registered with <see cref="M:Android.Net.TetheringManager.RegisterTetheringEventCallback(Java.Util.Concurrent.IExecutor,Android.Net.TetheringManager.ITetheringEventCallback)">registerTetheringEventCallback(Executor, TetheringEventCallback)</see>.</summary>
         <remarks>
+          <para>Remove tethering event callback previously registered with <see cref="M:Android.Net.TetheringManager.RegisterTetheringEventCallback(Java.Util.Concurrent.IExecutor,Android.Net.TetheringManager.ITetheringEventCallback)">registerTetheringEventCallback(Executor, TetheringEventCallback)</see>.</para>
+          <para>Requires <c>android.Manifest.permission.TETHER_PRIVILEGED</c> or <see cref="F:Android.Manifest.Permission.AccessNetworkState" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/TetheringManager#unregisterTetheringEventCallback(android.net.TetheringManager.TetheringEventCallback)" title="Reference documentation">Java documentation for <code>android.net.TetheringManager.unregisterTetheringEventCallback(android.net.TetheringManager.TetheringEventCallback)</code>.</a>
