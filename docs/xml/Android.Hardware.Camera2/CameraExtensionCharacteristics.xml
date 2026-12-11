@@ -44,7 +44,9 @@
             <c>CameraExtensionSession</c> via
             <see cref="M:Android.Hardware.Camera2.CameraDevice.CreateExtensionSession(Android.Hardware.Camera2.Params.ExtensionSessionConfiguration)" /></para>
       <para>Camera clients must be aware that device-specific camera extensions may support only a
-            subset of the available camera resolutions and must first query
+            subset of the available camera resolutions. Starting from API level 37.1, extensions may also
+            choose to not advertise any supported capture resolutions for still capture requests,
+            effectively not supporting still capture functionality. Clients must first query
             <see cref="M:Android.Hardware.Camera2.CameraExtensionCharacteristics.GetExtensionSupportedSizes(System.Int32,System.Int32)" /> for supported
             single high-quality request output sizes and
             <see cref="M:Android.Hardware.Camera2.CameraExtensionCharacteristics.GetExtensionSupportedSizes(System.Int32,Java.Lang.Class)" /> for supported
@@ -396,6 +398,8 @@
         <param name="key">The characteristics field to read. This value cannot be null.</param>
         <summary>Gets an extension specific camera characteristics field value.</summary>
         <returns>The value of that key, or null if the field is not set.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the key is not valid or extension type is not a
+                 supported device-specific extension.</exception>
         <remarks>
           <para>Gets an extension specific camera characteristics field value.</para>
           <para>An extension can have a reduced set of camera capabilities (such as limited zoom ratio range, available video stabilization modes, etc). This API enables applications to query for an extension’s specific camera characteristics. Applications are recommended to prioritize obtaining camera characteristics using this API when using an extension. A null result indicates that the extension specific characteristic is not defined or available.</para>
@@ -443,6 +447,7 @@
             <c>CameraExtensionSession</c> with a given extension type.</summary>
         <returns>non-modifiable set of capture keys supported by camera extension session initialized
                     with the given extension type.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">in case of unsupported extension.</exception>
         <remarks>
           <para>Returns the set of keys supported by a <c>CaptureRequest</c> submitted in a
             <c>CameraExtensionSession</c> with a given extension type.</para>
@@ -505,6 +510,7 @@
             <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.ExtensionCaptureCallback.OnCaptureResultAvailable(Android.Hardware.Camera2.CameraExtensionSession,Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.TotalCaptureResult)" />.</summary>
         <returns>non-modifiable set of capture result keys supported by camera extension session
                     initialized with the given extension type.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">in case of unsupported extension.</exception>
         <remarks>
           <para>Returns the set of keys supported by a <c>CaptureResult</c> passed as an argument to
             <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.ExtensionCaptureCallback.OnCaptureResultAvailable(Android.Hardware.Camera2.CameraExtensionSession,Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.TotalCaptureResult)" />.</para>
@@ -581,6 +587,9 @@
             target capture resolution during the calls to <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.Capture(Android.Hardware.Camera2.CaptureRequest,Java.Util.Concurrent.IExecutor,Android.Hardware.Camera2.CameraExtensionSession.ExtensionCaptureCallback)" />.</summary>
         <returns>the range of estimated minimal and maximal capture latency in milliseconds
             or null if no capture latency info can be provided</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">in case of format different from
+            <see cref="F:Android.Graphics.ImageFormatType.Jpeg" />, <see cref="F:Android.Graphics.ImageFormatType.Yuv420888" />, <see cref="F:Android.Graphics.ImageFormatType.JpegR" />
+            <see cref="F:Android.Graphics.ImageFormatType.YcbcrP010" />, <see cref="F:Android.Graphics.ImageFormatType.DepthJpeg" />; or unsupported extension.</exception>
         <remarks>
           <para>Returns the estimated capture latency range in milliseconds for the
             target capture resolution during the calls to <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.Capture(Android.Hardware.Camera2.CaptureRequest,Java.Util.Concurrent.IExecutor,Android.Hardware.Camera2.CameraExtensionSession.ExtensionCaptureCallback)" />. This
@@ -645,6 +654,8 @@
             <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.SetRepeatingRequest(Android.Hardware.Camera2.CaptureRequest,Java.Util.Concurrent.IExecutor,Android.Hardware.Camera2.CameraExtensionSession.ExtensionCaptureCallback)" />.</summary>
         <returns>non-modifiable list of available sizes or an empty list if the Surface output is not
             supported</returns>
+        <exception cref="T:Java.Lang.NullPointerException">if <paramref name="klass" /> was <see langword="null" /></exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">in case of unsupported extension.</exception>
         <remarks>
           <para>Get a list of sizes compatible with <c>klass</c> to use as an output for the
             repeating request
@@ -712,17 +723,21 @@
             requests via <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.Capture(Android.Hardware.Camera2.CaptureRequest,Java.Util.Concurrent.IExecutor,Android.Hardware.Camera2.CameraExtensionSession.ExtensionCaptureCallback)" />.</summary>
         <returns>non-modifiable list of available sizes or an empty list if the format is not
             supported.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">in case of format different from ImageFormat.JPEG,
+            ImageFormat.YUV_420_888, ImageFormat.JPEG_R, ImageFormat.DEPTH_JPEG,
+            ImageFormat.YCBCR_P010; or unsupported extension.</exception>
         <remarks>
           <para>Check whether a given extension is available and return the
             supported output surface resolutions that can be used for high-quality capture
             requests via <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.Capture(Android.Hardware.Camera2.CaptureRequest,Java.Util.Concurrent.IExecutor,Android.Hardware.Camera2.CameraExtensionSession.ExtensionCaptureCallback)" />.</para>
           <para>Note that device-specific extensions are allowed to support only a subset
             of the camera resolutions advertised by
-            <c>StreamConfigurationMap#getOutputSizes</c>.</para>
+            <c>StreamConfigurationMap.GetOutputSizes</c>.</para>
           <para>Device-specific extensions currently support at most three
-            multi-frame capture surface formats. ImageFormat.JPEG will be supported by all
-            extensions while ImageFormat.YUV_420_888, ImageFormat.JPEG_R, ImageFormat.YCBCR_P010 or
-            ImageFormat.DEPTH_JPEG may or may not be supported.</para>
+            multi-frame capture surface formats. ImageFormat.JPEG, ImageFormat.YUV_420_888,
+            ImageFormat.JPEG_R, ImageFormat.YCBCR_P010 or ImageFormat.DEPTH_JPEG may or may not be
+            supported. Starting from API level 37.1, extensions that do not advertise any supported
+            capture resolutions do not support still capture functionality.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraExtensionCharacteristics#getExtensionSupportedSizes(int,%20int)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraExtensionCharacteristics.getExtensionSupportedSizes(int, int)</code>.</a>
@@ -773,6 +788,8 @@
         <param name="extension">The extension type.</param>
         <summary>Returns the <c>CameraCharacteristics</c> keys that have extension-specific values.</summary>
         <returns>An unmodifiable set of keys that are extension specific.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">in case the extension type is not a supported
+            device-specific extension</exception>
         <remarks>
           <para>Returns the <c>CameraCharacteristics</c> keys that have extension-specific values.</para>
           <para>An application can query the value from the key using
@@ -833,6 +850,8 @@
             capture size <c>captureSize</c>, to use as an output for the postview request.</summary>
         <returns>non-modifiable list of available sizes or an empty list if the format and
             size is not supported.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">in case of unsupported extension or if postview
+            feature is not supported by extension.</exception>
         <remarks>
           <para>Get a list of the postview sizes supported for a still capture, using its
             capture size <c>captureSize</c>, to use as an output for the postview request.</para>
@@ -844,7 +863,7 @@
             the resolution closest to the preview size may be most suitable.</para>
           <para>Note that device-specific extensions are allowed to support only a subset
             of the camera resolutions advertised by
-            <c>StreamConfigurationMap#getOutputSizes</c>.</para>
+            <c>StreamConfigurationMap.GetOutputSizes</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraExtensionCharacteristics#getPostviewSupportedSizes(int,%20android.util.Size,%20int)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraExtensionCharacteristics.getPostviewSupportedSizes(int, android.util.Size, int)</code>.</a>
@@ -897,6 +916,7 @@
              <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.ExtensionCaptureCallback.OnCaptureProcessProgressed(Android.Hardware.Camera2.CameraExtensionSession,Android.Hardware.Camera2.CaptureRequest,System.Int32)" />.</summary>
         <returns>
           <c>true</c> in case progress callbacks are supported, <c>false</c> otherwise</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">in case of an unsupported extension.</exception>
         <remarks>
           <para>Retrieve support for capture progress callbacks via
              <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.ExtensionCaptureCallback.OnCaptureProcessProgressed(Android.Hardware.Camera2.CameraExtensionSession,Android.Hardware.Camera2.CaptureRequest,System.Int32)" />.</para>
@@ -955,7 +975,7 @@
         <remarks>
           <para>Checks if a given camera extension is available for a specific camera device.</para>
           <para>An extension may not be available on all devices. Even if a device supports extensions in general, a specific extension might not be implemented for a particular camera ID.</para>
-          <para>In contrast to <see cref="P:Android.Hardware.Camera2.CameraExtensionCharacteristics.SupportedExtensions" />, this method can also be used to query the available device-specific extension modes.</para>
+          <para>In contrast to <see cref="P:Android.Hardware.Camera2.CameraExtensionCharacteristics.SupportedExtensions" />, this method can also be used to query the available device specific extension modes.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/camera2/CameraExtensionCharacteristics#isExtensionSupported(int)" title="Reference documentation">Android reference for <code>android.hardware.camera2.CameraExtensionCharacteristics.isExtensionSupported</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -999,6 +1019,8 @@
         <summary>Checks for postview support of still capture.</summary>
         <returns>
           <c>true</c> in case postview is supported, <c>false</c> otherwise</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">in case the extension type is not a supported
+            device-specific extension</exception>
         <remarks>
           <para>Checks for postview support of still capture.</para>
           <para>A postview is a preview version of the still capture that is available before the final
