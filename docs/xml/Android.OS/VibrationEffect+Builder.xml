@@ -99,6 +99,8 @@
       <Docs>
         <param name="effect">The VibrationEffect to initialize this builder with. This value cannot be null.</param>
         <summary>Creates a Builder initialized with a copy of an existing VibrationEffect.</summary>
+        <exception cref="T:Java.Lang.NullPointerException">if the provided <paramref name="effect" /> is null.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if the <paramref name="effect" /> is repeating.</exception>
         <remarks>
           <para>Creates a Builder initialized with a copy of an existing VibrationEffect.</para>
           <para>Initializes the builder by copying the sequence of events from the provided effect.</para>
@@ -139,6 +141,8 @@
         <param name="envelope">The Envelope to add. This value cannot be null.</param>
         <summary>Adds a haptic Envelope to the composition.</summary>
         <returns>This Builder object. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">if the provided <paramref name="envelope" /> is null.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if adding the envelope would result in overlapping haptic elements.</exception>
         <remarks>
           <para>Adds a haptic Envelope to the composition.</para>
           <para>The startTimeMillis is the time in milliseconds from the start of the composition being built. The envelope will be scheduled to start at this time.</para>
@@ -181,8 +185,15 @@
         <param name="events">The list of events to add. This value cannot be null.</param>
         <summary>Adds a list of existing Events to the composition.</summary>
         <returns>This Builder object. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">if the provided <paramref name="events" /> list is null.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="startTimeShiftMillis" /> is negative or if adding any of the events would result in overlapping haptic elements.</exception>
         <remarks>
           <para>Adds a list of existing Events to the composition.</para>
+          <para>Each event in the list has a start time relative to the start of the composition it
+            was retrieved from. The <paramref name="startTimeShiftMillis" /> parameter
+            is added to the start time of each event in the list, effectively
+            shifting the whole block of events forward or backward in the timeline of
+            this builder.</para>
           <para>For example, if an event within the list has a start time of 50ms, and startTimeShiftMillis is 100ms, the event will be shifted to start at 150ms within this builder's timeline.</para>
           <para>All events will be added and validated according to the builder's timing rules, with best-effort checks to prevent overlaps being introduced by the shift.</para>
           <para>You can get events from the <see cref="P:Android.OS.VibrationEffect.Events" /> property of non-repeating effects.</para>
@@ -223,6 +234,8 @@
         <param name="preset">The Preset to add. This value cannot be null.</param>
         <summary>Adds a predefined haptic Preset to the composition.</summary>
         <returns>This Builder object. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">if the provided <paramref name="preset" /> is null.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if adding the preset would result in overlapping haptic elements.</exception>
         <remarks>
           <para>Adds a predefined haptic Preset to the composition.</para>
           <para>The startTimeMillis is the time in milliseconds from the start of the composition being built. The preset will be scheduled to start at this time.</para>
@@ -259,6 +272,8 @@
       <Docs>
         <summary>Builds the composed VibrationEffect.</summary>
         <returns>The resulting VibrationEffect. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalStateException">if the composition is empty.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the validation of the composed effect fails (e.g., due to timing issues, invalid haptic element parameters).</exception>
         <remarks>
           <para>Builds the composed VibrationEffect.</para>
           <para>This method finalizes the composition of all added elements (Envelopes, Presets, Events) and returns a single VibrationEffect that can be played by the vibrator.</para>
@@ -335,6 +350,9 @@
         <param name="durationMillis">The positive total duration of each repeat cycle, including any trailing pause. Must be greater than or equal to the duration of the effect if the duration is known; otherwise, a best-effort check based on the estimated duration is performed to prevent impossible values. Value is 1 or greater. Value is a non-negative duration in milliseconds.</param>
         <summary>Adds a repeating haptic effect to the composition.</summary>
         <returns>This Builder object. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">if the provided <paramref name="effect" /> is null.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if a repeating effect has already been set, or if other elements are added after this call.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the provided effect is already repeating, if <paramref name="startTimeMillis" /> is negative, or if <paramref name="durationMillis" /> is not positive.</exception>
         <remarks>
           <para>Adds a repeating haptic effect to the composition.</para>
           <para>The startTimeMillis is the time in milliseconds from the start of the composition being built. The repeating effect will be scheduled to start at this time.</para>

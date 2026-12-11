@@ -68,6 +68,7 @@
       <Docs>
         <param name="triggerType">A supported <see cref="T:Android.OS.ProfilingTriggerType" /> value cast to an integer. <see cref="F:Android.OS.ProfilingTriggerType.None" /> is not valid for a request.</param>
         <summary>Create a new builder instance to create a <c>ProfilingTrigger</c> object.</summary>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the trigger type is not valid.</exception>
         <remarks>
           <para>Create a new builder instance to create a <c>ProfilingTrigger</c> object.
             
@@ -187,9 +188,16 @@
       <Docs>
         <param name="rateLimitingPeriodHours">The rate-limiting period, in hours.</param>
         <summary>Set a rate limiting period in hours. The period is the minimum time the system should wait before providing another profiling result for the same trigger; actual time between events may be longer.</summary>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the value is less than 0.</exception>
         <returns>The requested value.</returns>
         <remarks>
           <para>Set a rate limiting period in hours. The period is the minimum time the system should wait before providing another profiling result for the same trigger; actual time between events may be longer.</para>
+          <list type="bullet">
+            <item><description>If the rate limiting period is not provided, a default period of 12 hours will be used.</description></item>
+            <item><description>If the rate limiting period is set to 0, no app-provided rate limiting will be used.</description></item>
+          </list>
+          <para>This rate limiting is in addition to any system level rate limiting that may be
+            applied.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/ProfilingTrigger.Builder#setRateLimitingPeriodHours(int)" title="Reference documentation">Java documentation for <code>android.os.ProfilingTrigger.Builder.setRateLimitingPeriodHours(int)</code>.</a>

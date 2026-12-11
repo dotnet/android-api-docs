@@ -859,7 +859,7 @@
                           to create a new ParcelFileDescriptor.</param>
         <summary>Create a new ParcelFileDescriptor from the specified DatagramSocket.</summary>
         <returns>A new ParcelFileDescriptor with a duped copy of the
-            FileDescriptor of the specified Socket.</returns>
+            FileDescriptor of the specified DatagramSocket.</returns>
         <remarks>
           <para>Create a new ParcelFileDescriptor from the specified DatagramSocket. The
             new ParcelFileDescriptor holds a dup of the original FileDescriptor in
@@ -871,9 +871,7 @@
             gets garbage collected before the ParcelFileDescriptor, this may
             lead to the ParcelFileDescriptor being unexpectedly closed. To avoid
             this, the following pattern can be used:</para>
-          <code lang="text/java">{@code
-               ParcelFileDescriptor pfd = ParcelFileDescriptor.fromDatagramSocket(socket).dup();
-            }</code>
+          <code lang="csharp">var descriptor = Android.OS.ParcelFileDescriptor.FromDatagramSocket(datagramSocket)?.Dup();</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/ParcelFileDescriptor#fromDatagramSocket(java.net.DatagramSocket)" title="Reference documentation">Java documentation for <code>android.os.ParcelFileDescriptor.fromDatagramSocket(java.net.DatagramSocket)</code>.</a>
@@ -886,6 +884,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 14" />
+        <exception cref="T:Java.IO.UncheckedIOException">if <see cref="M:Android.OS.ParcelFileDescriptor.Dup(Java.IO.FileDescriptor)" /> throws IOException.</exception>
       </Docs>
     </Member>
     <Member MemberName="FromFd">
@@ -973,9 +972,7 @@
             gets garbage collected before the ParcelFileDescriptor, this may
             lead to the ParcelFileDescriptor being unexpectedly closed. To avoid
             this, the following pattern can be used:</para>
-          <code lang="text/java">{@code
-               ParcelFileDescriptor pfd = ParcelFileDescriptor.fromSocket(socket).dup();
-            }</code>
+          <code lang="csharp">var descriptor = Android.OS.ParcelFileDescriptor.FromSocket(socket)?.Dup();</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/ParcelFileDescriptor#fromSocket(java.net.Socket)" title="Reference documentation">Java documentation for <code>android.os.ParcelFileDescriptor.fromSocket(java.net.Socket)</code>.</a>
@@ -988,6 +985,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.IO.UncheckedIOException">if <see cref="M:Android.OS.ParcelFileDescriptor.Dup(Java.IO.FileDescriptor)" /> throws IOException.</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Interop.IJavaPeerable.UnregisterFromRuntime">
@@ -1163,6 +1161,9 @@
         <summary>Create a new ParcelFileDescriptor accessing a given file.</summary>
         <returns>a new ParcelFileDescriptor pointing to the given file.</returns>
         <remarks>
+          <para>This method should only be used for files that you have direct access to;
+            if you'd like to work with files hosted outside your app, use an API like
+            <see cref="M:Android.Content.ContentResolver.OpenFile(Android.Net.Uri,System.String,Android.OS.CancellationSignal)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/ParcelFileDescriptor#open(java.io.File,%20int,%20android.os.Handler,%20android.os.ParcelFileDescriptor.OnCloseListener)" title="Reference documentation">Java documentation for <code>android.os.ParcelFileDescriptor.open(java.io.File, int, android.os.Handler, android.os.ParcelFileDescriptor.OnCloseListener)</code>.</a>

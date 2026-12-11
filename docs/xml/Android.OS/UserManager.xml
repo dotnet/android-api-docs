@@ -163,9 +163,8 @@
         <param name="accountType">Optional account type for the account to be created. This is required
                                if the account name is specified. Character limit is 500.</param>
         <param name="accountOptions">Optional bundle of data to be passed in during account creation in the
-                                  new user via <c>AccountManager#addAccount(String, String, String[],
-                                  Bundle, android.app.Activity, android.accounts.AccountManagerCallback,
-                                  Handler)</c>. Character limit is 1000.</param>
+                                  new user via <see cref="M:Android.Accounts.AccountManager.AddAccount(System.String,System.String,System.String[],Android.OS.Bundle,Android.App.Activity,Android.Accounts.IAccountManagerCallback,Android.OS.Handler)" />.
+                                  Character limit is 1000.</param>
         <summary>Returns an intent to create a user for the provided name and account name.</summary>
         <returns>An Intent that can be launched from an Activity.</returns>
         <remarks>
@@ -182,7 +181,7 @@
             time, the preferred user name and account information are used by the setup process for that
             user.
             
-            This API should only be called if the current user is an <c>#isAdminUser() admin</c> user,
+            This API should only be called if the current user is an <see cref="P:Android.OS.UserManager.IsAdminUser">admin</see> user,
             as otherwise the returned intent will not be able to create a user.</para>
           <para>
             <format type="text/html">
@@ -3870,6 +3869,15 @@
             </item>
           </list>
           <para>NOTE: The method performs disk I/O and shouldn't be called on the main thread</para>
+          <para>Starting from Android version <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" />,
+            it is possible for there to be multiple managing apps on the device with the ability to set
+            app restrictions, e.g. an Enterprise Device Policy Controller (DPC) and a Supervision admin.
+            This method will always return the app restrictions set by the DPC, if the DPC has set one.
+            Beginning from SDK level 36.1, if the DPC has not set any app restriction while other
+            managing apps have set some, this method will return app restrictions set by one of those
+            managing apps. There is no guarantee on which managing apps app restriction will be returned.
+            To retrieve restrictions set by all managing apps, use
+            <see cref="P:Android.Content.RestrictionsManager.ApplicationRestrictionsPerAdmin" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/UserManager#getApplicationRestrictions(java.lang.String)" title="Reference documentation">Java documentation for <code>android.os.UserManager.getApplicationRestrictions(java.lang.String)</code>.</a>
@@ -4909,6 +4917,8 @@
         <param name="enableQuietMode">whether quiet mode should be enabled or disabled</param>
         <param name="userHandle">user handle of the profile</param>
         <summary>Enables or disables quiet mode for a profile.</summary>
+        <exception cref="T:Java.Lang.SecurityException">if the caller is invalid</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="userHandle" /> is not a profile</exception>
         <returns>
           <c>false</c> if user's credential is needed in order to turn off quiet mode,
                     <c>true</c> otherwise</returns>
@@ -4978,9 +4988,11 @@
       <Docs>
         <param name="enableQuietMode">whether quiet mode should be enabled or disabled</param>
         <param name="userHandle">user handle of the profile</param>
-        <param name="flags">Can be 0 or <see cref="F:Android.OS.QuietMode.DisableOnlyIfCredentialNotRequired" />.</param>
+        <param name="flags">Can be 0 or the integer value of <see cref="F:Android.OS.QuietMode.DisableOnlyIfCredentialNotRequired" />.</param>
         <summary>Perform the same operation as <see cref="M:Android.OS.UserManager.RequestQuietModeEnabled(System.Boolean,Android.OS.UserHandle)" />, but
             with a flag to tweak the behavior of the request.</summary>
+        <exception cref="T:Java.Lang.SecurityException">if the caller is invalid</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="userHandle" /> is not a managed profile</exception>
         <returns>
           <c>false</c> if user's credential is needed in order to turn off quiet mode,
                     <c>true</c> otherwise</returns>
@@ -5094,10 +5106,9 @@
         <remarks>
           <para>Sets the value of a specific restriction on the context user.
             Requires the MANAGE_USERS permission.</para>
-          <para>This member is deprecated. use <c>android.app.admin.DevicePolicyManager#addUserRestriction(
-            android.content.ComponentName, String)</c> or
-            <c>android.app.admin.DevicePolicyManager#clearUserRestriction(
-            android.content.ComponentName, String)</c> instead.</para>
+          <para>This member is deprecated. use
+            <see cref="M:Android.App.Admin.DevicePolicyManager.AddUserRestriction(Android.Content.ComponentName,System.String)" /> or
+            <see cref="M:Android.App.Admin.DevicePolicyManager.ClearUserRestriction(Android.Content.ComponentName,System.String)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/UserManager#setUserRestriction(java.lang.String,%20boolean)" title="Reference documentation">Java documentation for <code>android.os.UserManager.setUserRestriction(java.lang.String, boolean)</code>.</a>
@@ -5193,8 +5204,10 @@
             customizable space.</summary>
         <returns>whether the device supports multiple switchable users.</returns>
         <remarks>
-          <para>Returns whether this device supports multiple users with their own login and customizable
-            space.</para>
+          <para>Returns whether this device supports multiple switchable users with their own login and
+            customizable space.</para>
+          <para>Note that, even if false, multiple users might still be possible, as long as no login UI
+            is required; e.g., profiles might still be supported, as they do not require a login UI.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/UserManager#supportsMultipleUsers()" title="Reference documentation">Java documentation for <code>android.os.UserManager.supportsMultipleUsers()</code>.</a>

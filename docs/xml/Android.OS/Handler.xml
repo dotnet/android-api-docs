@@ -127,10 +127,10 @@
               where operations are silently lost (if the Handler is not expecting new tasks and quits),
               crashes (if a handler is sometimes created on a thread without a Looper active), or race
               conditions, where the thread a handler is associated with is not what the author
-              anticipated. Instead, use an <c>java.util.concurrent.Executor</c> or specify the Looper
+              anticipated. Instead, use an <see cref="T:Java.Util.Concurrent.IExecutor" /> or specify the Looper
               explicitly, using <see cref="P:Android.OS.Looper.MainLooper" />, <see cref="P:Android.Views.View.Handler" />, or
               similar. If the implicit thread local behavior is required for compatibility, use
-              <c>new Handler(Looper.myLooper())</c> to make it clear to readers.</para>
+              <c>new Handler(Looper.MyLooper()!)</c> to make it clear to readers.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Handler#Handler()" title="Reference documentation">Java documentation for <code>android.os.Handler.Handler()</code>.</a>
@@ -178,6 +178,17 @@
  current thread and takes a callback interface in which you can handle
  messages.</summary>
         <remarks>
+          <para>If this thread does not have a looper, this handler won't be able to receive
+            messages so an exception is thrown.</para>
+          <para>This member is deprecated. Implicitly choosing a Looper during Handler
+            construction can lead to bugs where operations are silently lost (if the Handler
+            is not expecting new tasks and quits), crashes (if a handler is sometimes created
+            on a thread without a Looper active), or race conditions, where the thread a
+            handler is associated with is not what the author anticipated. Instead, use an <see cref="T:Java.Util.Concurrent.IExecutor" /> or specify the Looper
+            explicitly, using <see cref="P:Android.OS.Looper.MainLooper" />,
+            <see cref="P:Android.Views.View.Handler" />, or similar. If the implicit thread local
+            behavior is required for compatibility, use <c>new Handler(Looper.MyLooper()!, callback)</c>
+            to make it clear to readers.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -401,6 +412,8 @@
             synchronization barriers such as display vsync.</summary>
         <returns>a new async Handler instance</returns>
         <remarks>
+          <para>Messages sent to an async handler are guaranteed to be ordered with respect to
+            one another, but not necessarily with respect to messages from other Handlers.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Handler#createAsync(android.os.Looper,%20android.os.Handler.Callback)" title="Reference documentation">Java documentation for <code>android.os.Handler.createAsync(android.os.Looper, android.os.Handler.Callback)</code>.</a>
@@ -843,10 +856,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a new <c>android.os.Message Message</c> from the global message pool.</summary>
+        <summary>Returns a new <see cref="T:Android.OS.Message" /> from the global message pool.</summary>
         <returns>The returned value is non-null.</returns>
         <remarks>
-          <para>Returns a new <c>android.os.Message Message</c> from the global message pool. More efficient than
+          <para>Returns a new <see cref="T:Android.OS.Message" /> from the global message pool. More efficient than
             creating and allocating new instances. The retrieved message has its handler set to this instance (Message.target == this).
              If you don't want that facility, just call <see cref="M:Android.OS.Message.Obtain" /> instead.</para>
           <para>
