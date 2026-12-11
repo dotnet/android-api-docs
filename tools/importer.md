@@ -101,6 +101,68 @@ those marked opt-in:
 | `nested-constructor-anchors` | Opt-in: runs only with `--pattern nested-constructor-anchors`. Rewrites a developer.android.com anchor such as `Outer.Builder#Outer$Builder(args)` to the page anchor `#Builder(args)`, and the one `Outer$Builder(` in the link text to `Builder(`. It reads the page only from the cache (`--cache`) and changes the link only when the page has the anchor; `%3C` in the href and `&lt;` in the page id are compared after decoding. | An anchor that names another type (`other_type`), a page that is not in the cache (`page_not_cached`), a page without the anchor (`anchor_missing`), and link text that names the constructor more than once (`repeated_label`). |
 | `nested-parameter-anchors` | Opt-in: runs only with `--pattern nested-parameter-anchors`. Restores enclosing types in a member's `Java documentation for` or `Android reference for` href and matching `<code>` label. The unique `Register` JNI descriptor supplies the full parameter types (`Outer$Inner` becomes `Outer.Inner`, arrays remain `[]`). The original parameters must each equal the full type or the package-qualified innermost type, with at least one missing enclosing type. The corrected anchor must exist as an `id` in the official page cached with `--cache`. Fetch missing pages before running; the repair itself stays offline. | Missing or multiple registrations (`no_single_registration`), another declaring page (`other_type`) or member name (`name_mismatch`), any other parameter difference (`parameter_mismatch`), mismatched label (`code_text_mismatch`), multiple reference links (`multiple_links`), comments, CDATA, processing instructions or examples (`protected_content`), uncached pages (`page_not_cached`) and absent anchors (`anchor_missing`). |
 | `java-constant-crefs` | Opt-in: runs only with `--pattern java-constant-crefs`. Replaces Java constant text with a C# member reference in `summary`, `remarks`, `param`, `returns`, `value`, `exception` and `typeparam`: `CONTENTS_FILE_DESCRIPTOR` becomes `F:Android.OS.IParcelable.ContentsFileDescriptor`; `PARCELABLE_WRITE_RETURN_VALUE` and the error-obsolete `F:Android.OS.Parcelable.ParcelableWriteReturnValue` cref become `F:Android.OS.ParcelableWriteFlags.ReturnValue`; `event.getKeyCode()` and `event.getRepeatCount()` become the `KeyEvent` properties when the member has exactly one `KeyEvent` parameter; a whole `<c>[Type]#NAME[ label]</c>` becomes the field or enum member bound to that Java field (`Register` field name with the type `Register`, or `IntDefinition` `JniField`). The Java field must be unique (filtered by `Type` when present, and, when not present, bound from the documented type's own Java class); of its managed members, the only non-obsolete field is used, else the only non-obsolete enum member. When that field's `[Obsolete]` or `[ObsoletedOSPlatform]` message says "Use `<Enum>` enum directly instead of this field." the only member of that enum that is bound to the same Java field is used instead; the obsolete field is never the target. `InterfaceConsts` copies are not targets. Text inside comments, `<a>`, `<format>`, `<code>`, `<pre>`, `<example>`, `<see>` and `<seealso>` is not changed. | A field name that is bound to more than one Java field (`ambiguous_constant`), no bound field (`no_member_name`), only obsolete members (`obsolete_target`), a field whose obsolete message names a replacement enum with no member or more than one member bound to the same Java field (`replacement_not_unique`), an untyped name in another namespace (`other_namespace`), an untyped name that is bound only from another Java class (`other_class`), a label that is not the field name (`custom_label`), a reference to the documented member (`self_reference`), a missing or error-obsolete target (`unresolved_target`), and a `KeyEvent` call without exactly one `KeyEvent` parameter (`unproven_receiver`). |
+| `api-versions-since` | Opt-in: requires `--pattern api-versions-since --api-versions <file>`. Corrects only the introduction number in an existing direct `<Docs><since version="..." /></Docs>` channel from the explicitly provided platform `api-versions.xml`. Uses exact `Android.Runtime.Register` JNI class names (including `$`), method names and full descriptors, constructor `<init>` descriptors, and field names. Properties use their registered getter/setter, or an exact field-backed Register. Uses the entry's own `since`, otherwise its containing class's `since`. | Missing or unsupported registration (`no_register`, `unsupported_register`), managed runtime members (`managed_only`), missing exact source entries (`no_match`), duplicate source classes/members/registrations/channels or differing getter/setter introduction levels (`ambiguous`), removed classes/members (`removed`), deprecation-only tags (`deprecated_only`), invalid/empty/non-positive versions (`invalid_since`, `invalid_source_since`), mixed or attributed channels (`unsupported_layout`), and nested since elements (`nested_since`, one report per tag). Numerically equal values remain byte-identical. No tags or availability attributes are added or changed. |
+
+For version repairs, provide a retained official platform metadata file explicitly;
+there is no SDK-path default or network fallback. Supplying `--api-versions`
+without the explicit pattern is rejected rather than selecting general repairs
+or reference import. Source path and SHA-256 are recorded in repair and skip
+entries. Preview and review **both** reports before each bounded apply:
+
+```powershell
+dotnet run tools\importer.cs -- --repair-docs --pattern api-versions-since --api-versions artifacts\api-versions.xml --path docs\xml\Android.Views --max-changes 10 --report artifacts\since-preview
+# After reviewing both reports, repeat the same source and scope with --apply and a new report path.
+```
+
+Only the numeric introduction span changes. The existing `Added in API level `
+prefix, a concatenated `Deprecated since API level N` suffix, quoting, spacing,
+BOM and newlines are retained. Numeric `version="N"` attributes are supported
+as well. Both current and source versions must be finite positive decimal
+numbers; equal versions such as `37` and `37.0` are not normalized. A source
+entry with `deprecated` but no own `since` still inherits a valid class `since`:
+deprecation is not introduction metadata. An entry/class with no usable `since`
+is skipped rather than inferred from `deprecated`, extension SDKs, managed
+availability attributes, names, or native implementation behavior.
+No since element is inserted; nested tags are reported and preserved because
+they are not direct owner metadata. The registered repair self-tests exercise
+these lookups, source and binding negatives, one-change writes, raw-byte
+preservation and persisted zero-write repeats through the production path.
+
+After member lookup, the rule checks the final introduction against the exact
+registered containing class's positive numeric `since`. If an otherwise valid
+registered member has no own platform entry (`no_match`) and its existing
+introduction is below that class floor, only its introduction number is raised
+to the floor (`api-versions-since:type_floor`). Equal or higher values stay
+unchanged; no inheritance hierarchy or member introduction is inferred.
+Every member Register must validate and have zero exact own entries before a
+floor repair is eligible. For a getter/setter property, one missing accessor
+cannot bypass a matching, ambiguous, removed or unsupported other accessor.
+An ambiguous, removed, unregistered, unsupported or otherwise protected lookup
+cannot authorize a floor repair: a numerically readable final value below the
+floor is reported as `api-versions-since:below_type` with both values and
+preserved. Existing `reference_conflict` protection remains in force. A missing,
+ambiguous or removed owner class, or an invalid class `since`, supplies no floor.
+
+Eight exact covariant `clone()` descriptors have a retained `reference_conflict`
+exception. API 37.2 metadata (SHA256
+`3cd2413cc3d1b285b1dff6d568116f351ae80c6274f3496e830e5669a9dd0ed9`)
+tracks their return-type introduction later than the official reference's method
+introduction. The rule skips these exact JNI identities and observed platform
+versions without needing an external protection file; it does not invent a
+replacement value. Other members, return descriptors and platform versions
+remain eligible. Production tests cover all eight exceptions, persisted repeats,
+and changed-version/return controls.
+
+| Official reference (`clone()`) | Reference API | Conflicting platform API |
+|---|---:|---:|
+| [Notification](https://developer.android.com/reference/android/app/Notification#clone()) | 1 | 9 |
+| [AppWidgetProviderInfo](https://developer.android.com/reference/android/appwidget/AppWidgetProviderInfo#clone()) | 3 | 17 |
+| [ComponentName](https://developer.android.com/reference/android/content/ComponentName#clone()) | 1 | 8 |
+| [Shape](https://developer.android.com/reference/android/graphics/drawable/shapes/Shape#clone()) | 1 | 3 |
+| [SparseArray](https://developer.android.com/reference/android/util/SparseArray#clone()) | 1 | 14 |
+| [SparseBooleanArray](https://developer.android.com/reference/android/util/SparseBooleanArray#clone()) | 1 | 14 |
+| [SparseIntArray](https://developer.android.com/reference/android/util/SparseIntArray#clone()) | 1 | 14 |
+| [RemoteViews](https://developer.android.com/reference/android/widget/RemoteViews#clone()) | 1 | 9 |
 
 `ai-source-links`, `getter-setter-hrefs` and `restore-altmember` compare each
 file with the same file in `--baseline <directory>`, a copy of `docs\xml` from
