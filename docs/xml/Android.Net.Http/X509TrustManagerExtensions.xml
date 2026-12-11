@@ -26,12 +26,12 @@
     </Attribute>
   </Attributes>
   <Docs since="17">
-    <summary>X509TrustManager wrapper exposing Android-added features.</summary>
+    <summary><see cref="T:Javax.Net.Ssl.IX509TrustManager" /> wrapper exposing Android-added features.</summary>
     <remarks>
-      <para>X509TrustManager wrapper exposing Android-added features.</para>
-      <para>The checkServerTrusted methods allow callers to provide some additional
-            context for the verification. This is particularly useful when an SSLEngine
-            or SSLSocket is not available.</para>
+      <para><see cref="T:Javax.Net.Ssl.IX509TrustManager" /> wrapper exposing Android-added features.</para>
+      <para>The <c>CheckServerTrusted</c> methods allow callers to provide some additional
+            context for the verification. This is particularly useful when an <see cref="T:Javax.Net.Ssl.SSLEngine" />
+            or <see cref="T:Javax.Net.Ssl.SSLSocket" /> is not available.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/net/http/X509TrustManagerExtensions" title="Reference documentation">Java documentation for <code>android.net.http.X509TrustManagerExtensions</code>.</a>
@@ -70,7 +70,7 @@
         <Parameter Name="tm" Type="Javax.Net.Ssl.IX509TrustManager" />
       </Parameters>
       <Docs>
-        <param name="tm">A <c>X509TrustManager</c> as returned by TrustManagerFactory.getInstance();</param>
+        <param name="tm">An <see cref="T:Javax.Net.Ssl.IX509TrustManager" /> from <see cref="M:Javax.Net.Ssl.TrustManagerFactory.GetTrustManagers" />.</param>
         <summary>Constructs a new X509TrustManagerExtensions wrapper.</summary>
         <remarks>
           <para>Constructs a new X509TrustManagerExtensions wrapper.</para>
@@ -224,24 +224,22 @@
         <Parameter Name="host" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="chain">The certificate chain provided by the peer.</param>
-        <param name="ocspData">The OCSP response data, or <c>null</c>.</param>
-        <param name="tlsSctData">The SCT data from the TLS extension, or <c>null</c>.</param>
-        <param name="authType">The algorithm used for key exchange.</param>
-        <param name="host">The server host name.</param>
+        <param name="chain">This value cannot be <see langword="null" />.</param>
+        <param name="ocspData">This value may be <see langword="null" />.</param>
+        <param name="tlsSctData">This value may be <see langword="null" />.</param>
+        <param name="authType">This value cannot be <see langword="null" />.</param>
+        <param name="host">This value cannot be <see langword="null" />.</param>
         <summary>Verifies the given certificate chain.</summary>
-        <returns>the properly ordered chain used for verification as a list of X509Certificates.</returns>
+        <returns>the properly ordered chain used for verification as a list of X509Certificates. This value cannot be <see langword="null" />.</returns>
         <remarks>
           <para>Verifies the given certificate chain.</para>
           <para>See <see cref="M:Javax.Net.Ssl.IX509TrustManager.CheckServerTrusted(Java.Security.Cert.X509Certificate[],System.String)" /> for a
             description of the chain and authType parameters. The final parameter, host, should be the
             hostname of the server.</para>
-          <para>ocspData and tlsSctData may be provided to verify any Signed Certificate Timestamp (SCT)
-            attached to the connection. With the platform Conscrypt trust manager, ocspData is an OCSP
-            response as described in RFC 6960, and tlsSctData is the contents of the TLS
-            signed_certificate_timestamp extension (SignedCertificateTimestampList) as described in
-            RFC 6962, Section 3.3.1. Note that SCTs embedded in the certificate chain
-            will automatically be processed.</para>
+          <para><paramref name="ocspData" /> and <paramref name="tlsSctData" /> may be provided to verify any Signed Certificate Timestamp (SCT)
+            attached to the connection. These are ASN.1 octet strings (SignedCertificateTimestampList) as
+            described in RFC 6962, Section 3.3. Note that SCTs embedded in the certificate chain will
+            automatically be processed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/http/X509TrustManagerExtensions#checkServerTrusted(java.security.cert.X509Certificate[],%20byte[],%20byte[],%20java.lang.String,%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.net.http.X509TrustManagerExtensions.checkServerTrusted(java.security.cert.X509Certificate[], byte[], byte[], java.lang.String, java.lang.String)</code>.</a>
@@ -253,8 +251,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Security.Cert.CertificateException">The certificate chain could not be verified.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The trust manager does not support verification with OCSP and SCT data. A Conscrypt trust manager also throws this exception if the certificate chain or authentication type is <c>null</c> or empty.</exception>
+        <exception cref="T:Java.Security.Cert.CertificateException">if the chain does not verify correctly.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the TrustManager is not compatible.</exception>
       </Docs>
     </Member>
     <Member MemberName="IsSameTrustConfiguration">
@@ -416,14 +414,19 @@
         <Parameter Name="policy" Type="Android.Security.NetworkSecurityPolicy" />
       </Parameters>
       <Docs>
-        <param name="policy">the NetworkSecurityPolicy to associate with this TrustManager. Must not be null.</param>
-        <summary>Sets the NetworkSecurityPolicy to be used by this TrustManager.</summary>
+        <param name="policy">the <see cref="T:Android.Security.NetworkSecurityPolicy" /> to associate with this TrustManager. Must not be <see langword="null" />.</param>
+        <summary>Sets the <see cref="T:Android.Security.NetworkSecurityPolicy" /> to be used by this TrustManager.</summary>
         <remarks>
-          <para>Sets the NetworkSecurityPolicy to be used by this TrustManager.</para>
-          <para>This method allows an application to associate a specific security policy with the wrapped X509TrustManager. It has no effect if the Conscrypt dynamic policy feature is disabled or if the trust manager does not support setting the policy.</para>
-          <para>When an <see cref="T:Javax.Net.Ssl.SSLContext" /> is initialized with the wrapped trust manager and Conscrypt can retrieve the attached policy, the policy's <see cref="M:Android.Security.NetworkSecurityPolicy.GetDomainEncryptionMode(System.String)" /> controls Encrypted Client Hello (ECH) for client connections. If ECH is required and no ECH configuration is available, starting the handshake fails with an <see cref="T:Javax.Net.Ssl.SSLException" />. The policy's <see cref="M:Android.Security.NetworkSecurityPolicy.IsCertificateTransparencyVerificationRequired(System.String)" /> can also determine whether Certificate Transparency (CT) information is requested during the handshake.</para>
-          <para>When the wrapped trust manager is Conscrypt's TrustManagerImpl, the policy can also control CT verification. The Android default trust manager continues to use its network security configuration for certificate verification.</para>
-          <para>By using a custom NetworkSecurityPolicy, applications can programmatically define granular security constraints that differ from the global application configuration. This is useful for specialized network stacks or for enforcing stricter security on specific sensitive connections.</para>
+          <para>Sets the <see cref="T:Android.Security.NetworkSecurityPolicy" /> to be used by this TrustManager.</para>
+          <para>This method allows an application to associate a specific security policy with this <see cref="T:Javax.Net.Ssl.IX509TrustManager" /> instance. When a policy is set, it overrides the default process-wide
+            policy returned by <see cref="P:Android.Security.NetworkSecurityPolicy.Instance" /> for all certificate verifications performed by this TrustManager.</para>
+          <para>The TrustManager will query the provided policy for security decisions, including:</para>
+          <list type="bullet">
+            <item><description>Whether cleartext traffic is permitted for a specific hostname.</description></item>
+            <item><description>Whether Certificate Transparency (CT) verification is required for a hostname.</description></item>
+            <item><description>The domain encryption mode (e.g., Encrypted Client Hello) to be used.</description></item>
+          </list>
+          <para>By using a custom <see cref="T:Android.Security.NetworkSecurityPolicy" />, applications can programmatically define granular security constraints that differ from the global application configuration. This is useful for specialized network stacks or for enforcing stricter security on specific sensitive connections.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/http/X509TrustManagerExtensions#setNetworkSecurityPolicy(android.security.NetworkSecurityPolicy)" title="Reference documentation">Android reference for <code>android.net.http.X509TrustManagerExtensions.setNetworkSecurityPolicy</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
