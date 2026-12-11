@@ -154,7 +154,9 @@ ColorSpace.Connector labToRgb = ColorSpace.Connect(
             white point to the specified white point.</para>
           <para>The chromatic adaptation is performed using the
             <see cref="P:Android.Graphics.ColorSpace.Adaptation.Bradford" /> matrix.</para>
-          <para>A non-RGB input is returned unchanged. An adapted RGB color space keeps the input's name, primaries, transfer functions, and component range, but has an ID of <see cref="F:Android.Graphics.ColorSpace.MinId" />.</para>
+          <para>Performs the chromatic adaptation of a color space from its native white point to the specified white point.</para>
+          <para>The chromatic adaptation is performed using the <see cref="P:Android.Graphics.ColorSpace.Adaptation.Bradford" /> matrix.</para>
+          <para>The color space returned by this method always has an ID of <see cref="F:Android.Graphics.ColorSpace.MinId" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/ColorSpace#adapt(android.graphics.ColorSpace,%20float[])" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.adapt(android.graphics.ColorSpace, float[])</code>.</a>
@@ -204,7 +206,12 @@ ColorSpace.Connector labToRgb = ColorSpace.Connect(
             white point to the specified white point.</summary>
         <returns>The adapted RGB color space, or the input color space if no adaptation is performed.</returns>
         <remarks>
-          <para>A non-RGB input is returned unchanged. An adapted RGB color space keeps the input's name, primaries, transfer functions, and component range.</para>
+          <para>Performs the chromatic adaptation of a color space from its native white point to the specified white point.
+            If the specified color space does not have an <see cref="P:Android.Graphics.ColorSpace.Model.Rgb">RGB</see> color model,
+            or if the color space already has the target white point, the color space is returned unmodified.</para>
+          <para>The chromatic adaptation is performed using the von Kries method described in the documentation of
+            <see cref="T:Android.Graphics.ColorSpace.Adaptation" />.</para>
+          <para>The color space returned by this method always has an ID of <see cref="F:Android.Graphics.ColorSpace.MinId" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ColorSpace#adapt(android.graphics.ColorSpace,%20float[],%20android.graphics.ColorSpace.Adaptation)" title="Reference documentation">Android reference for <code>android.graphics.ColorSpace.adapt</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -390,7 +397,13 @@ ColorSpace.Connector labToRgb = ColorSpace.Connect(
         <summary>Connects the source color space to sRGB.</summary>
         <returns>A non-null connector between the specified color space and sRGB</returns>
         <remarks>
-          <para>This overload uses the perceptual render intent. If the source is sRGB, it returns an identity connector.</para>
+          <para>Connects the specified color spaces to sRGB. If the source color space does not use CIE XYZ D65
+            as its profile connection space, the two spaces are chromatically adapted to use the CIE standard illuminant
+            <see cref="P:Android.Graphics.ColorSpace.IlluminantD50">D50</see> as needed.</para>
+          <para>If the source is the sRGB color space, an optimized connector is returned to avoid unnecessary computations
+            and loss of precision.</para>
+          <para>Colors are mapped from the source color space to the destination color space using the
+            <see cref="P:Android.Graphics.ColorSpace.RenderIntent.Perceptual">perceptual</see> render intent.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/ColorSpace#connect(android.graphics.ColorSpace)" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.connect(android.graphics.ColorSpace)</code>.</a>
