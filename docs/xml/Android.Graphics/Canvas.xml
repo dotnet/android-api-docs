@@ -577,7 +577,7 @@
       <Docs>
         <param name="path">The path to combine with the current clip.</param>
         <param name="op">How the clip is modified</param>
-        <summary>Changes the current clip by applying the specified operation to it and the path.</summary>
+        <summary>Modify the current clip with the specified path.</summary>
         <returns>true if the resulting clip is non-empty</returns>
         <remarks>
           <para>This overload is deprecated. Use <see cref="M:Android.Graphics.Canvas.ClipPath(Android.Graphics.Path)" />
@@ -719,7 +719,7 @@
       <Docs>
         <param name="rect">The rectangle to intersect with the current clip.</param>
         <param name="op">How the clip is modified</param>
-        <summary>Changes the current clip by applying the specified operation to it and the rectangle.</summary>
+        <summary>Modify the current clip with the specified rectangle.</summary>
         <returns>true if the resulting clip is non-empty</returns>
         <remarks>
           <para>This overload is deprecated. Use <see cref="M:Android.Graphics.Canvas.ClipRect(Android.Graphics.Rect)" />
@@ -773,7 +773,7 @@
       <Docs>
         <param name="rect">The rect to intersect with the current clip</param>
         <param name="op">How the clip is modified</param>
-        <summary>Changes the current clip by applying the specified operation to it and the rectangle.</summary>
+        <summary>Modify the current clip with the specified rectangle, which is expressed in local coordinates.</summary>
         <returns>true if the resulting clip is non-empty</returns>
         <remarks>
           <para>This overload is deprecated. Use <see cref="M:Android.Graphics.Canvas.ClipRect(Android.Graphics.RectF)" />
@@ -939,7 +939,7 @@
         <param name="right">The right side of the rectangle to intersect with the current clip</param>
         <param name="bottom">The bottom of the rectangle to intersect with the current clip</param>
         <param name="op">How the clip is modified</param>
-        <summary>Changes the current clip by applying the specified operation to it and the rectangle in local coordinates.</summary>
+        <summary>Modify the current clip with the specified rectangle, which is expressed in local coordinates.</summary>
         <returns>true if the resulting clip is non-empty</returns>
         <remarks>
           <para>This overload is deprecated. Use
@@ -2195,9 +2195,10 @@
         <param name="color">the color to draw onto the canvas</param>
         <param name="mode">the porter-duff mode to apply to the color
 </param>
-        <summary>Fills the current clip with the specified color using a Porter-Duff mode.</summary>
+        <summary>Fill the entire canvas' bitmap (restricted to the current clip) with the specified color and porter-duff xfermode.</summary>
         <remarks>
-          <para><paramref name="mode" /> specifies the <see cref="T:Android.Graphics.PorterDuff.Mode" /> used to blend the color with the destination.</para>
+          <para>Fill the entire canvas' bitmap (restricted to the current clip) with the specified color and
+            <see cref="T:Android.Graphics.PorterDuff.Mode">porter-duff xfermode</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawColor(int,%20android.graphics.PorterDuff.Mode)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawColor(int, android.graphics.PorterDuff.Mode)</code>.</a>
@@ -3294,7 +3295,7 @@
       </Parameters>
       <Docs>
         <param name="text">The text to be drawn</param>
-        <param name="pos">An array containing one x/y origin pair per UTF-16 code unit in <paramref name="text" />.</param>
+        <param name="pos">Array of [x,y] positions, used to position each character</param>
         <param name="paint">The paint used for the text (e.g. color, size, style)</param>
         <summary>Draw the text in the string, with each character's origin specified by the <paramref name="pos" /> array.</summary>
         <remarks>
@@ -5374,10 +5375,10 @@ canvas.DrawText("Overlay", 0, -paint.Ascent(), paint);</code>
       </Parameters>
       <Docs>
         <param name="saveCount">The save level to restore to.</param>
-        <summary>Restores the canvas to the state associated with the specified save count.</summary>
+        <summary>Efficient way to pop any calls to <c>Save</c> that happened after the save count reached <paramref name="saveCount" />.</summary>
         <remarks>
-          <para>Use the count returned by <see cref="M:Android.Graphics.Canvas.Save" /> to undo
-            that save and any later saves in one call. <paramref name="saveCount" /> must be at least 1.</para>
+          <para>Efficient way to pop any calls to <c>Save</c> that happened after the save count reached
+            <paramref name="saveCount" />. It is an error for <paramref name="saveCount" /> to be less than 1. Example:</para>
           <code lang="csharp">int count = canvas.Save();
 // Other operations, including additional calls to Save, can occur here.
 canvas.RestoreToCount(count);
