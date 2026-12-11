@@ -1025,14 +1025,18 @@
       </Parameters>
       <Docs>
         <param name="destination">Destination bitmap to write to. It must use the ARGB_8888 pixel format.</param>
-        <param name="destClip">The rectangle to render into, in destination bitmap coordinates, or <see langword="null" /> for the full bitmap.</param>
-        <param name="transform">Applied to scale the bitmap up/down from default 1/72 points.
-          Pass <see langword="null" /> to fit the page to the destination rectangle.</param>
+        <param name="destClip">If <see langword="null" />, default zoom is applied. In case the value is non-null, the
+          value specifies the top top-left corner of the tile.</param>
+        <param name="transform">Applied to scale the bitmap up/down from default 1/72 points.</param>
         <param name="params">Render params for the changing display mode, and / or to control the appearance of annotations and PDF form content.</param>
         <summary>Renders a page to a bitmap.</summary>
         <remarks>
-          <para>Renders a page to a bitmap. The caller supplies the bitmap and can use it after rendering.</para>
-          <para>Should be invoked on a worker thread as it is long-running task.</para>
+          <para>Renders a page to a bitmap. In case of default zoom, the <see cref="T:Android.Graphics.Bitmap" /> dimensions will
+            be equal to the page dimensions. In this case, <see cref="T:Android.Graphics.Rect" /> parameter can be null.</para>
+          <para>In case of zoom, the <see cref="T:Android.Graphics.Rect" /> parameter needs to be specified which represents
+            the offset from top and left for tile generation purposes. In this case, the
+            <see cref="T:Android.Graphics.Bitmap" /> dimensions should be equal to the tile dimensions.</para>
+          <para><b>Note:</b> The method will take care of closing the bitmap. Should be invoked on the worker thread as it is long-running task.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/pdf/PdfRendererPreV.Page#render(android.graphics.Bitmap,%20android.graphics.Rect,%20android.graphics.Matrix,%20android.graphics.pdf.RenderParams)" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfRendererPreV.Page.render(android.graphics.Bitmap, android.graphics.Rect, android.graphics.Matrix, android.graphics.pdf.RenderParams)</code>.</a>
@@ -1045,7 +1049,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.IllegalArgumentException">The bitmap format or render mode is unsupported, the transform is not affine, or the clip is outside the bitmap.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">The document or page is already closed.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">If the document/page is closed before invocation.</exception>
       </Docs>
     </Member>
     <Member MemberName="SearchText">
