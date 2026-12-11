@@ -67,9 +67,11 @@
         <Parameter Name="tunnelConnectionParams" Type="Android.Net.IpSec.Ike.IkeTunnelConnectionParams" />
       </Parameters>
       <Docs>
-        <param name="gatewayConnectionName">The non-null gateway connection name. It must be unique within the <see cref="T:Android.Net.Vcn.VcnConfig" />. The name identifies the connection in calls to <see cref="M:Android.Net.Vcn.VcnManager.VcnStatusCallback.OnGatewayConnectionError(System.String,System.Int32,Java.Lang.Throwable)" />.</param>
-        <param name="tunnelConnectionParams">The non-null IKE tunnel connection parameters.</param>
-        <summary>Creates a builder for a named VCN gateway connection.</summary>
+        <param name="gatewayConnectionName">the String GatewayConnection name for this
+                VcnGatewayConnectionConfig. Each VcnGatewayConnectionConfig within a <see cref="T:Android.Net.Vcn.VcnConfig" /> must be given a unique name. This name is used by the caller to
+                distinguish between VcnGatewayConnectionConfigs configured on a single <see cref="T:Android.Net.Vcn.VcnConfig" />. This will be used as the identifier in VcnStatusCallback invocations. This value cannot be null.</param>
+        <param name="tunnelConnectionParams">the IKE tunnel connection configuration. This value cannot be null.</param>
+        <summary>Construct a Builder object.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -389,10 +391,11 @@
       </Parameters>
       <Docs>
         <param name="minUdpPort4500NatTimeoutSeconds">The maximum supported interval, in seconds, between IKEv2/IPsec NAT traversal keepalive packets. It is generally the minimum time for which the gateway retains a NAT mapping. The value must be at least 120 seconds, or, where supported, <see cref="F:Android.Net.Vcn.VcnGatewayConnectionConfig.MinUdpPort4500NatTimeoutUnset" /> to clear the value.</param>
-        <summary>Sets the maximum supported IKEv2/IPsec NAT traversal keepalive interval.</summary>
+        <summary>Sets the maximum supported IKEv2/IPsec NATT keepalive timeout.</summary>
         <returns>this Builder instance, for chaining. This value cannot be null.</returns>
         <remarks>
-          <para>The interval serves as a hint for other IKEv2/IPsec connections, such as VPNs or IWLAN. Less frequent keepalive packets can reduce power and data use.</para>
+          <para>Sets the maximum supported IKEv2/IPsec NATT keepalive timeout.</para>
+          <para>This is used as a power-optimization hint for other IKEv2/IPsec use cases (e.g. VPNs, or IWLAN) to reduce the necessary keepalive frequency, thus conserving power and data.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/vcn/VcnGatewayConnectionConfig.Builder#setMinUdpPort4500NatTimeoutSeconds(int)" title="Reference documentation">Android reference for <code>android.net.vcn.VcnGatewayConnectionConfig.Builder.setMinUdpPort4500NatTimeoutSeconds</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -466,10 +469,11 @@
       </Parameters>
       <Docs>
         <param name="enabled">whether safe mode should be enabled. Defaults to true</param>
-        <summary>Enables or disables safe mode for the VCN gateway connection.</summary>
+        <summary>Enable/disable safe mode</summary>
         <returns>This builder instance, so that additional configuration methods can be called on it.</returns>
         <remarks>
-          <para>When safe mode is enabled, the VCN enters safe mode if it cannot provide connectivity within a system-defined timeout. The system tears down the exposed VCN network and allows underlying cellular or Wi-Fi networks to become the default network. The VCN continues to attempt to connect.</para>
+          <para>Enable/disable safe mode</para>
+          <para>If a VCN fails to provide connectivity within a system-provided timeout, it will enter safe mode. In safe mode, the VCN Network will be torn down and the system will restore connectivity by allowing underlying cellular or WiFi networks to be used as default. At the same time, VCN will continue to retry until it succeeds.</para>
           <para>When safe mode is disabled and VCN connection fails to provide connectivity, end users might not have connectivity, and may not have access to carrier-owned underlying networks.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/vcn/VcnGatewayConnectionConfig.Builder#setSafeModeEnabled(boolean)" title="Reference documentation">Android reference for <code>android.net.vcn.VcnGatewayConnectionConfig.Builder.setSafeModeEnabled</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>

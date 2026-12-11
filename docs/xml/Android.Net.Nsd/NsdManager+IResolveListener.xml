@@ -25,9 +25,11 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>Receives the result of resolving a network service or stopping its resolution.</summary>
+    <summary>Callback for use with <c>NsdManager#resolveService</c> to resolve the service info and use
+            with <see cref="M:Android.Net.Nsd.NsdManager.StopServiceResolution(Android.Net.Nsd.NsdManager.IResolveListener)" /> to stop resolution.</summary>
     <remarks>
-      <para>Pass the listener to <c>ResolveService</c> to receive the resolution result. To stop the operation, pass the same listener to <see cref="M:Android.Net.Nsd.NsdManager.StopServiceResolution(Android.Net.Nsd.NsdManager.IResolveListener)" />.</para>
+      <para>Callback for use with <c>NsdManager#resolveService</c> to resolve the service info and use
+            with <see cref="M:Android.Net.Nsd.NsdManager.StopServiceResolution(Android.Net.Nsd.NsdManager.IResolveListener)" /> to stop resolution.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/net/nsd/NsdManager.ResolveListener" title="Reference documentation">Java documentation for <code>android.net.nsd.NsdManager.ResolveListener</code>.</a>
@@ -70,9 +72,14 @@
       </Parameters>
       <Docs>
         <param name="serviceInfo">The non-null service information for the resolution that was stopped.</param>
-        <summary>Reports that service resolution stopped.</summary>
+        <summary>Called on the internal thread or with an executor passed to
+            <c>NsdManager#resolveService</c> to report the resolution was stopped.</summary>
         <remarks>
-          <para>The executor supplied to <c>ResolveService</c> runs the callback, or an internal thread runs it if no executor was supplied. The stop result is reported once, through this callback on success or <see cref="M:Android.Net.Nsd.NsdManager.IResolveListener.OnStopResolutionFailed(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdFailure)" /> on failure.</para>
+          <para>Called on the internal thread or with an executor passed to
+            <c>NsdManager#resolveService</c> to report the resolution was stopped.
+            
+            A stop resolution operation would call either onResolutionStopped or
+            onStopResolutionFailed once based on the result.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/nsd/NsdManager.ResolveListener#onResolutionStopped(android.net.nsd.NsdServiceInfo)" title="Reference documentation">Java documentation for <code>android.net.nsd.NsdManager.ResolveListener.onResolutionStopped(android.net.nsd.NsdServiceInfo)</code>.</a>
@@ -123,9 +130,14 @@
       <Docs>
         <param name="serviceInfo">The service information associated with the failed resolution request.</param>
         <param name="errorCode">The failure code that describes why resolution failed.</param>
-        <summary>Reports that service resolution failed.</summary>
+        <summary>Called on the internal thread or with an executor passed to
+            <c>NsdManager#resolveService</c> to report the resolution was failed with an error.</summary>
         <remarks>
-          <para>The executor supplied to <c>ResolveService</c> runs the callback, or an internal thread runs it if no executor was supplied. The resolution result is reported once, through this callback on failure or <see cref="M:Android.Net.Nsd.NsdManager.IResolveListener.OnServiceResolved(Android.Net.Nsd.NsdServiceInfo)" /> on success.</para>
+          <para>Called on the internal thread or with an executor passed to
+            <c>NsdManager#resolveService</c> to report the resolution was failed with an error.
+            
+            A resolution operation would call either onServiceResolved or onResolveFailed once based
+            on the result.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/nsd/NsdManager.ResolveListener#onResolveFailed(android.net.nsd.NsdServiceInfo,%20int)" title="Reference documentation">Java documentation for <code>android.net.nsd.NsdManager.ResolveListener.onResolveFailed(android.net.nsd.NsdServiceInfo, int)</code>.</a>
@@ -168,9 +180,14 @@
       </Parameters>
       <Docs>
         <param name="serviceInfo">The resolved service information, including its host addresses and port.</param>
-        <summary>Reports the resolved service information.</summary>
+        <summary>Called on the internal thread or with an executor passed to
+            <c>NsdManager#resolveService</c> to report the resolved service info.</summary>
         <remarks>
-          <para>The executor supplied to <c>ResolveService</c> runs the callback, or an internal thread runs it if no executor was supplied. The resolution result is reported once, through this callback on success or <see cref="M:Android.Net.Nsd.NsdManager.IResolveListener.OnResolveFailed(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdFailure)" /> on failure.</para>
+          <para>Called on the internal thread or with an executor passed to
+            <c>NsdManager#resolveService</c> to report the resolved service info.
+            
+            A resolution operation would call either onServiceResolved or onResolveFailed once based
+            on the result.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/nsd/NsdManager.ResolveListener#onServiceResolved(android.net.nsd.NsdServiceInfo)" title="Reference documentation">Java documentation for <code>android.net.nsd.NsdManager.ResolveListener.onServiceResolved(android.net.nsd.NsdServiceInfo)</code>.</a>
@@ -221,10 +238,17 @@
       </Parameters>
       <Docs>
         <param name="serviceInfo">The non-null service information for the request to stop resolution.</param>
-        <param name="errorCode">The failure code, <see cref="F:Android.Net.Nsd.NsdFailure.OperationNotRunning" />.</param>
-        <summary>Reports that stopping service resolution failed.</summary>
+        <param name="errorCode">Value is one of the following: <see cref="F:Android.Net.Nsd.NsdFailure.OperationNotRunning" /></param>
+        <summary>Called once on the internal thread or with an executor passed to
+            <c>NsdManager#resolveService</c> to report that stopping resolution failed with an
+            error.</summary>
         <remarks>
-          <para>The executor supplied to <c>ResolveService</c> runs the callback, or an internal thread runs it if no executor was supplied. The stop result is reported once, through this callback on failure or <see cref="M:Android.Net.Nsd.NsdManager.IResolveListener.OnResolutionStopped(Android.Net.Nsd.NsdServiceInfo)" /> on success.</para>
+          <para>Called once on the internal thread or with an executor passed to
+            <c>NsdManager#resolveService</c> to report that stopping resolution failed with an
+            error.
+            
+            A stop resolution operation would call either onResolutionStopped or
+            onStopResolutionFailed once based on the result.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/nsd/NsdManager.ResolveListener#onStopResolutionFailed(android.net.nsd.NsdServiceInfo,%20int)" title="Reference documentation">Java documentation for <code>android.net.nsd.NsdManager.ResolveListener.onStopResolutionFailed(android.net.nsd.NsdServiceInfo, int)</code>.</a>

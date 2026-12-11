@@ -557,17 +557,9 @@
         <Parameter Name="networkSuggestions" Type="System.Collections.Generic.IList&lt;Android.Net.Wifi.WifiNetworkSuggestion&gt;" />
       </Parameters>
       <Docs>
-        <param name="networkSuggestions">The list of network suggestions from the app. This value cannot be <see langword="null" />.</param>
-        <summary>Provides a list of network suggestions to the device.</summary>
-        <returns>The operation status: <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsSuccess" />,
-          <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsErrorInternal" />,
-          <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsErrorAppDisallowed" />,
-          <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsErrorAddDuplicate" />,
-          <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsErrorAddExceedsMaxPerApp" />,
-          <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsErrorRemoveInvalid" />,
-          <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsErrorAddNotAllowed" />,
-          <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsErrorAddInvalid" />, or
-          <see cref="F:Android.Net.Wifi.NetworkStatus.SuggestionsErrorRestrictedByAdmin" />.</returns>
+        <param name="networkSuggestions">List of network suggestions provided by the app.</param>
+        <summary>Provide a list of network suggestions to the device.</summary>
+        <returns>Status code for the operation. One of the STATUS_NETWORK_SUGGESTIONS_ values.</returns>
         <remarks>
           <para>See <see cref="T:Android.Net.Wifi.WifiNetworkSuggestion" />
             for a detailed explanation of the parameters.
@@ -2700,12 +2692,12 @@
         <Parameter Name="resultsCallback" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="executor">The executor for the callback. Use <see cref="P:Android.Content.Context.MainExecutor" />
-          to run the callback on the app's main thread, or supply an executor for another thread. This value cannot be <see langword="null" />.</param>
-        <param name="resultsCallback">The callback receives a Java list of <see cref="T:Android.OS.Bundle" /> objects.
-          Read <see cref="F:Android.Net.Wifi.WifiManager.ChannelDataKeyFrequencyMhz" /> and
-          <see cref="F:Android.Net.Wifi.WifiManager.ChannelDataKeyNumAp" /> to get each channel's frequency in MHz and
-          its number of access points. This value cannot be <see langword="null" />.</param>
+        <param name="executor">The executor on which callback will be invoked.</param>
+        <param name="resultsCallback">A callback that will return <c>List&lt;Bundle&gt;</c> containing channel
+                                  data such as the number of APs found on each channel.
+                                  <see cref="F:Android.Net.Wifi.WifiManager.ChannelDataKeyFrequencyMhz" /> and
+                                  <see cref="F:Android.Net.Wifi.WifiManager.ChannelDataKeyNumAp" /> are used to get
+                                  the frequency (Mhz) and number of APs.</param>
         <summary>Get channel data such as the number of APs found on each channel from the most recent scan.</summary>
         <remarks>
           <para>Get channel data such as the number of APs found on each channel from the most recent scan.
@@ -2754,11 +2746,11 @@
         <Parameter Name="resultsCallback" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="executor">The executor for the callback. Use <see cref="P:Android.Content.Context.MainExecutor" />
-          to run the callback on the app's main thread, or supply an executor for another thread. This value cannot be <see langword="null" />.</param>
-        <param name="resultsCallback">The callback receives a <see cref="T:Java.Lang.Integer" /> with the maximum
-          number of concurrent TDLS sessions the device supports, or <c>-1</c> if that information is unavailable.
-          This value cannot be <see langword="null" />.</param>
+        <param name="executor">The executor on which callback will be invoked.</param>
+        <param name="resultsCallback">An asynchronous callback that will return the maximum number of
+                                   concurrent TDLS sessions supported by the device. Returns
+                                   <c>-1</c> if information is not available,
+                                   e.g. if the driver/firmware doesn't provide this information.</param>
         <summary>Return the maximum number of concurrent TDLS sessions supported by the device.</summary>
         <remarks>
           <para>Return the maximum number of concurrent TDLS sessions supported by the device.</para>
@@ -2805,10 +2797,9 @@
         <Parameter Name="resultsCallback" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="executor">The executor for the callback. Use <see cref="P:Android.Content.Context.MainExecutor" />
-          to run the callback on the app's main thread, or supply an executor for another thread. This value cannot be <see langword="null" />.</param>
-        <param name="resultsCallback">The callback receives a <see cref="T:Java.Lang.Integer" /> with the number
-          of peer MAC addresses configured in the driver for TDLS sessions. This value cannot be <see langword="null" />.</param>
+        <param name="executor">The executor on which callback will be invoked.</param>
+        <param name="resultsCallback">An asynchronous callback that will return the number of Peer
+                                   Mac addresses configured in the driver for TDLS session.</param>
         <summary>Return the number of currently enabled TDLS sessions.</summary>
         <remarks>
           <para>Return the number of currently enabled TDLS sessions.
@@ -2860,10 +2851,9 @@
         <Parameter Name="resultsCallback" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="executor">The executor for the callback. Use <see cref="P:Android.Content.Context.MainExecutor" />
-          to run the callback on the app's main thread, or supply an executor for another thread. This value cannot be <see langword="null" />.</param>
-        <param name="resultsCallback">The callback receives the caller's roaming policies as a Java map from SSID
-          strings to <see cref="T:Java.Lang.Integer" /> mode values. This value cannot be <see langword="null" />.</param>
+        <param name="executor">The executor on which callback will be invoked.</param>
+        <param name="resultsCallback">An asynchronous callback that will return the corresponding
+                                   roaming policies for the API caller.</param>
         <summary>This API allows a privileged application to get roaming mode policies
             configured using the <see cref="M:Android.Net.Wifi.WifiManager.SetPerSsidRoamingMode(Android.Net.Wifi.WifiSsid,System.Int32)" />.</summary>
         <remarks>
@@ -4164,10 +4154,10 @@
         <Parameter Name="resultsCallback" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="executor">The executor for the callback. Use <see cref="P:Android.Content.Context.MainExecutor" />
-          to run the callback on the app's main thread, or supply an executor for another thread. This value cannot be <see langword="null" />.</param>
-        <param name="resultsCallback">The callback receives a <see cref="T:Java.Lang.Boolean" />: <c>true</c> if a
-          TDLS session can start, or <c>false</c> otherwise. This value cannot be <see langword="null" />.</param>
+        <param name="executor">The executor on which callback will be invoked.</param>
+        <param name="resultsCallback">An asynchronous callback that will return <see cref="T:Java.Lang.Boolean" /> indicating
+                                   whether a TDLS session can be established at this time.
+                                   <c>true</c> for available, <c>false</c> for not available.</param>
         <summary>Check if a TDLS session can be established at this time via
             <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabled(Java.Net.InetAddress,System.Boolean)" /> or
             <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabledWithMacAddress(System.String,System.Boolean)" /> or
@@ -5276,15 +5266,12 @@
         <Parameter Name="resultsCallback" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="executor">The executor for the callback. Use <see cref="P:Android.Content.Context.MainExecutor" />
-          to run the callback on the app's main thread, or supply an executor for another thread. This value cannot be <see langword="null" />.</param>
-        <param name="resultsCallback">The callback receives a <see cref="T:Java.Lang.Boolean" /> that indicates
-          whether global Wi-Fi auto-join is enabled. This value cannot be <see langword="null" />.</param>
+        <param name="executor">The executor on which callback will be invoked.</param>
+        <param name="resultsCallback">An asynchronous callback that will return <see cref="T:Java.Lang.Boolean" /> indicating
+                                   whether auto-join global is enabled/disabled.</param>
         <summary>Query whether or not auto-join global is enabled/disabled</summary>
         <remarks>
-          <para>Device owner and profile owner apps can query this setting. Other apps require
-            <c>android.permission.NETWORK_SETTINGS</c> or
-            <see cref="F:Android.Manifest.Permission.ManageWifiNetworkSelection" />.</para>
+          <para>Query whether or not auto-join global is enabled/disabled</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/WifiManager#queryAutojoinGlobal(java.util.concurrent.Executor,%20java.util.function.Consumer%3Cjava.lang.Boolean%3E)" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiManager.queryAutojoinGlobal(java.util.concurrent.Executor, java.util.function.Consumer&lt;java.lang.Boolean&gt;)</code>.</a>
@@ -6686,12 +6673,12 @@
         <Parameter Name="resultsCallback" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="remoteIPAddress">The peer's IP address. This value cannot be <see langword="null" />.</param>
-        <param name="enable"><c>true</c> to set up TDLS, or <c>false</c> to tear it down.</param>
-        <param name="executor">The executor for the callback. Use <see cref="P:Android.Content.Context.MainExecutor" />
-          to run the callback on the app's main thread, or supply an executor for another thread. This value cannot be <see langword="null" />.</param>
-        <param name="resultsCallback">The callback receives a <see cref="T:Java.Lang.Boolean" />: <c>true</c> if
-          the request succeeded, or <c>false</c> otherwise. This value cannot be <see langword="null" />.</param>
+        <param name="remoteIPAddress">IP address of the endpoint to setup TDLS with</param>
+        <param name="enable">true = setup and false = tear down TDLS</param>
+        <param name="executor">The executor on which callback will be invoked.</param>
+        <param name="resultsCallback">An asynchronous callback that will return <see cref="T:Java.Lang.Boolean" /> indicating
+                                   whether TDLS was successfully enabled or disabled.
+                                   <c>true</c> for success, <c>false</c> for failure.</param>
         <summary>Enable/Disable TDLS on a specific local route.</summary>
         <remarks>
           <para>Enable/Disable TDLS on a specific local route.
@@ -6790,12 +6777,12 @@
         <Parameter Name="resultsCallback" Type="Java.Util.Functions.IConsumer" />
       </Parameters>
       <Docs>
-        <param name="remoteMacAddress">The peer's MAC address. This value cannot be <see langword="null" />.</param>
-        <param name="enable"><c>true</c> to set up TDLS, or <c>false</c> to tear it down.</param>
-        <param name="executor">The executor for the callback. Use <see cref="P:Android.Content.Context.MainExecutor" />
-          to run the callback on the app's main thread, or supply an executor for another thread. This value cannot be <see langword="null" />.</param>
-        <param name="resultsCallback">The callback receives a <see cref="T:Java.Lang.Boolean" />: <c>true</c> if
-          the request succeeded, or <c>false</c> otherwise. This value cannot be <see langword="null" />.</param>
+        <param name="remoteMacAddress">Mac address of the endpoint to setup TDLS with</param>
+        <param name="enable">true = setup and false = tear down TDLS</param>
+        <param name="executor">The executor on which callback will be invoked.</param>
+        <param name="resultsCallback">An asynchronous callback that will return <see cref="T:Java.Lang.Boolean" /> indicating
+                                   whether TDLS was successfully enabled or disabled.
+                                   <c>true</c> for success, <c>false</c> for failure.</param>
         <summary>Enable/Disable TDLS with a specific peer Mac Address.</summary>
         <remarks>
           <para>Enable/Disable TDLS with a specific peer Mac Address.
@@ -8590,10 +8577,13 @@
         <Parameter Name="config" Type="Android.Net.Wifi.WifiConfiguration" />
       </Parameters>
       <Docs>
-        <param name="config">The configuration to update. Only the settings that change need to be non-null.
-          Set <see cref="P:Android.Net.Wifi.WifiConfiguration.NetworkId" /> to the ID of the existing network.
-          If <see cref="P:Android.Net.Wifi.WifiConfiguration.HttpProxy" /> is set, the caller must be a system app,
-          the profile owner, or the device owner.</param>
+        <param name="config">the set of variables that describe the configuration,
+                       contained in a <c>WifiConfiguration</c> object. It may
+                       be sparse, so that only the items that are being changed
+                       are non-<c>null</c>. The <see cref="P:Android.Net.Wifi.WifiConfiguration.NetworkId">networkId</see> field
+                       must be set to the ID of the existing network being updated.
+                       If the <c>WifiConfiguration</c> has an Http Proxy set
+                       the calling app must be System, or be provisioned as the Profile or Device Owner. This value cannot be null.</param>
         <summary>Update the network description of an existing configured network.</summary>
         <returns>The <see cref="P:Android.Net.Wifi.WifiConfiguration.NetworkId" /> of <paramref name="config" />
           on success, or <c>-1</c> on failure, including when the ID does not refer to an existing network.</returns>
