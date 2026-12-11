@@ -41913,8 +41913,12 @@ static partial class ImporterProgram
         var scratch = new ImportReport { Mode = "verify", Offline = true, MaxChanges = 0 };
         var again = FindDocumentationRepairs(repeated, LineStarts(text), index, patterns, null, scratch, baseline, apiVersions);
         static (string, string, int) Key(DocumentationRepairEdit edit) => (edit.Pattern, edit.Member, edit.Channel);
-        var deferred = candidates.Except(edits).GroupBy(Key).ToDictionary(group => group.Key, group => group.Count());
-        foreach (var group in again.GroupBy(Key).Where(group => edits.Any(edit => Key(edit) == group.Key)))
+        // Removing a type-parameter channel moves the later channels of that member, so compare those members as a whole.
+        var moved = edits.Where(edit => edit.Pattern == JavaTypeParamEntriesPattern).Select(edit => edit.Member).ToHashSet();
+        (string, string, int) StableKey(DocumentationRepairEdit edit) =>
+            moved.Contains(edit.Member) ? (edit.Pattern, edit.Member, -1) : Key(edit);
+        var deferred = candidates.Except(edits).GroupBy(StableKey).ToDictionary(group => group.Key, group => group.Count());
+        foreach (var group in again.GroupBy(StableKey).Where(group => edits.Any(edit => StableKey(edit) == group.Key)))
         {
             if (group.Count() > deferred.GetValueOrDefault(group.Key))
                 return $"The {group.Key.Item1} repair for {group.Key.Item2} {group.First().Target} is not idempotent.";
@@ -42373,11 +42377,12 @@ static partial class ImporterProgram
             (DoubleEscapedEntityRegex.IsMatch(content) || UnsupportedEscapedEntityRegex.IsMatch(content));
         if (inline.Count == 0 && !hasDouble)
             return;
-        // Comments and CDATA sections are not rendered text, so their content must stay as it is.
-        if (content.Contains("<!--", StringComparison.Ordinal) || content.Contains("<![CDATA[", StringComparison.Ordinal))
+        // Comments, CDATA sections and processing instructions are not rendered text, so their content must stay as it is.
+        if (content.Contains("<!--", StringComparison.Ordinal) || content.Contains("<![CDATA[", StringComparison.Ordinal) ||
+            content.Contains("<?", StringComparison.Ordinal))
         {
             skip(id, target, EscapedHtmlPattern, "comment_or_cdata",
-                "The channel has an XML comment or CDATA section; fix it manually.");
+                "The channel has an XML comment, CDATA section or processing instruction; fix it manually.");
             return;
         }
         if (EscapingDiscussionRegex.IsMatch(channel.Value))
@@ -42399,12 +42404,14 @@ static partial class ImporterProgram
         }
         bool Inside(List<(int Start, int End)> spans, int start, int end) =>
             spans.Any(range => start < range.End && range.Start < end);
+        // Escaped markup in an attribute value is not rendered text, and a new tag there would make the XML invalid.
+        var plain = PlainTextCharacters(content);
 
         foreach (Match match in inline)
         {
             var start = span.ContentStart + match.Index;
             var end = start + match.Length;
-            if (Inside(formatted, start, end) || Inside(code, start, end))
+            if (Inside(formatted, start, end) || Inside(code, start, end) || !plain[match.Index])
                 continue;
             var before = match.Index == 0 ? ' ' : content[match.Index - 1];
             var after = match.Index + match.Length >= content.Length ? ' ' : content[match.Index + match.Length];
@@ -42485,7 +42492,7 @@ static partial class ImporterProgram
         foreach (Match match in DoubleEscapedEntityRegex.Matches(content))
         {
             var start = span.ContentStart + match.Index;
-            if (DecodedEntity(match.Groups["entity"].Value) is not { } decoded)
+            if (DecodedEntity(match.Groups["entity"].Value) is not { } decoded || !plain[match.Index])
                 continue;
             edits.Add(new DocumentationRepairEdit(
                 start, start + match.Length, decoded, EscapedHtmlPattern, id, target,
@@ -47426,14 +47433,24 @@ static partial class ImporterProgram
         var whole = text[span.Start..span.End];
         if (!whole.Contains("developer.android.com//", StringComparison.Ordinal))
             return;
-        if (whole.Contains("<!--", StringComparison.Ordinal) || whole.Contains("<![CDATA[", StringComparison.Ordinal))
+        if (whole.Contains("<!--", StringComparison.Ordinal) || whole.Contains("<![CDATA[", StringComparison.Ordinal) ||
+            whole.Contains("<?", StringComparison.Ordinal))
         {
-            skip(id, target, DocRootDoubleSlashPattern, "layout_unsupported", "The channel has a comment or CDATA section.");
+            skip(id, target, DocRootDoubleSlashPattern, "layout_unsupported",
+                "The channel has a comment, CDATA section or processing instruction.");
             return;
         }
+        var tags = ScanRawXml(whole).Tags;
         foreach (Match match in DocRootDoubleSlashHrefRegex.Matches(whole))
         {
             var href = match.Groups["href"];
+            // Only the href of a real a or see element is a link; escaped markup and code examples stay as written.
+            if (!tags.Any(tag => tag.Start < match.Index && match.Index < tag.End && tag.Name is "a" or "see" && !tag.InCode))
+            {
+                skip(id, target, DocRootDoubleSlashPattern, "not_link",
+                    $"{href.Value} is not the href of a link element outside code.");
+                continue;
+            }
             if (!DocRootDoubleSlashRepairs.TryGetValue(href.Value, out var official))
             {
                 skip(id, target, DocRootDoubleSlashPattern, "no_official_page",
@@ -47508,18 +47525,37 @@ static partial class ImporterProgram
     }
 
     // Marks the characters of raw XML content that are text outside tags and outside format elements.
-    // Quoted attribute values can contain '>', so a tag ends only at a '>' outside quotes.
-    static bool[] PlainTextCharacters(string content)
+    static bool[] PlainTextCharacters(string content) => ScanRawXml(content).Text;
+
+    static readonly Regex RawTagNameRegex = new(@"^</?(?<name>[A-Za-z_][A-Za-z0-9_.:-]*)", RegexOptions.CultureInvariant);
+
+    // Reads raw XML content once. Text marks the characters of text nodes outside format elements. Tags lists the
+    // real start and end tags; InCode is true inside c, code, pre or format. Comments, CDATA sections and processing
+    // instructions are neither text nor tags. Quoted attribute values can contain '>', so a tag ends only at a '>'
+    // outside quotes.
+    static (bool[] Text, List<(int Start, int End, string Name, bool InCode)> Tags) ScanRawXml(string content)
     {
-        var result = new bool[content.Length];
+        var text = new bool[content.Length];
+        var tags = new List<(int Start, int End, string Name, bool InCode)>();
         var formatDepth = 0;
+        var codeDepth = 0;
         var i = 0;
         while (i < content.Length)
         {
             if (content[i] != '<')
             {
-                result[i] = formatDepth == 0;
+                text[i] = formatDepth == 0;
                 i++;
+                continue;
+            }
+            string? opaqueEnd = content.AsSpan(i).StartsWith("<!--") ? "-->"
+                : content.AsSpan(i).StartsWith("<![CDATA[") ? "]]>"
+                : content.AsSpan(i).StartsWith("<?") ? "?>"
+                : null;
+            if (opaqueEnd is not null)
+            {
+                var close = content.IndexOf(opaqueEnd, i + 2, StringComparison.Ordinal);
+                i = close < 0 ? content.Length : close + opaqueEnd.Length;
                 continue;
             }
             var end = i + 1;
@@ -47533,16 +47569,22 @@ static partial class ImporterProgram
                 end++;
             }
             var tag = content[i..Math.Min(end + 1, content.Length)];
-            if (Regex.IsMatch(tag, @"^</?format(?![A-Za-z0-9_.:-])", RegexOptions.CultureInvariant))
-            {
-                if (tag.StartsWith("</", StringComparison.Ordinal))
-                    formatDepth = Math.Max(0, formatDepth - 1);
-                else if (!tag.EndsWith("/>", StringComparison.Ordinal))
-                    formatDepth++;
-            }
+            var name = RawTagNameRegex.Match(tag).Groups["name"].Value;
+            var closing = tag.StartsWith("</", StringComparison.Ordinal);
+            var empty = tag.EndsWith("/>", StringComparison.Ordinal);
+            var code = name is "c" or "code" or "pre" or "format";
+            if (closing && code)
+                codeDepth = Math.Max(0, codeDepth - 1);
+            if (closing && name == "format")
+                formatDepth = Math.Max(0, formatDepth - 1);
+            tags.Add((i, Math.Min(end + 1, content.Length), name, codeDepth > 0));
+            if (!closing && !empty && code)
+                codeDepth++;
+            if (!closing && !empty && name == "format")
+                formatDepth++;
             i = end + 1;
         }
-        return result;
+        return (text, tags);
     }
 
     static void FindMonoReferenceLinkRepairs(
@@ -47610,6 +47652,7 @@ static partial class ImporterProgram
             """;
         const string M = "M:Fixture.Leftover.Box.";
         const string Generic = "        <TypeParameters><TypeParameter Name=\"T\" /></TypeParameters>";
+        const string JavaKV = "[Java.Interop.JavaTypeParameters(new System.String[] { \"K\", \"V\" })]";
         const string JavaT = "[Java.Interop.JavaTypeParameters(new System.String[] { \"T extends java.lang.Object\" })]";
         const string Mono = "<para>\n          <format type=\"text/html\">\n            <a href=\"https://developer.android.com/reference/mono/fixture/Box\" title=\"Reference documentation\">Android platform documentation</a>\n          </format>\n        </para>\n";
         var members = string.Join("\n",
@@ -47635,14 +47678,18 @@ static partial class ImporterProgram
                 "          <code lang=\"text/java\">{@code open {</code>",
                 "          <code lang=\"text/java\">{@codes x}</code>",
                 "          <para>See the <see href=\"https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework\">Java Collections Framework</see> and <see href=\"https://developer.android.com//../specs/jar/jar.html\">JAR</see>.</para>",
+                "          <code lang=\"text/java\">&lt;a href=\"https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework\"&gt;</code>",
                 "          <para>The euro <c>'\\u005Cu20AC'</c>, <c>\\u005C\\u005C</c>, <c>'\\u005cu0000'</c> and <c>\\u005Cu005C</c>.</para>",
                 "          <para>Keep <c>\"\\\\u005C\"</c>, <see cref=\"T:Fixture.Leftover.Box\" title=\"1 > \\u005Cu0041\" /> and <format type=\"text/html\"><b>\\u005Cu0041</b></format>.</para>",
-                "          <para>In g/m&lt;sup&gt;3&lt;/sup&gt; with x&lt;sub&gt;i&lt;/sub&gt;; see &lt;cite&gt;RFC 1&lt;/cite&gt; now; a&amp;nbsp;b&amp;mdash;c <c>&lt;sup&gt;</c>.</para>",
+                "          <para>In g/m&lt;sup&gt;3&lt;/sup&gt; with x&lt;sub&gt;i&lt;/sub&gt;; see &lt;cite&gt;RFC 1&lt;/cite&gt; now; a&amp;nbsp;b&amp;mdash;c <c>&lt;sup&gt;</c> <see cref=\"T:Fixture.Leftover.Box\" title=\"m&lt;sup&gt;2&lt;/sup&gt; a&amp;nbsp;b\" />.</para>",
                 "          <para>&lt;table&gt;&lt;tr&gt;&lt;td&gt;m&lt;sup&gt;2&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</para>",
                 "        </remarks>")),
             Member("Linked", $"{M}Linked", "", "        <summary>Linked a&amp;nbsp;b &amp;bogus;.</summary>\n        <remarks>\n        " + Mono + "        <para>Keep.</para>\n        </remarks>"),
             Member("Only", $"{M}Only", "", "        <summary>Only.</summary>\n        <remarks>\n        " + Mono + "        </remarks>"),
-            Member("Comment", $"{M}Comment", "", "        <summary>m&lt;sup&gt;2&lt;/sup&gt; <!-- &lt;sup&gt;3&lt;/sup&gt; a&amp;nbsp;b --></summary>\n        <remarks><![CDATA[a&amp;nbsp;b]]> m&lt;sup&gt;2&lt;/sup&gt;</remarks>"));
+            Member("Comment", $"{M}Comment", "", "        <summary>m&lt;sup&gt;2&lt;/sup&gt; <!-- &lt;sup&gt;3&lt;/sup&gt; a&amp;nbsp;b --></summary>\n        <remarks><![CDATA[a&amp;nbsp;b]]> m&lt;sup&gt;2&lt;/sup&gt;</remarks>"),
+            Member("Pi", $"{M}Pi", "", "        <summary>m&lt;sup&gt;2&lt;/sup&gt; <?x a&amp;nbsp;b?> <a href=\"https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework\">C</a></summary>"),
+            Member("Pair", $"{M}Pair", Attribute(JavaKV),
+                "        <param name=\"&lt;K&gt;&lt;K&gt;\">The key type.</param>\n        <param name=\"&lt;V&gt;&lt;V&gt;\">The value type.</param>\n        <summary>Pair.</summary>"));
         var box = $$"""
             <Type Name="Box" FullName="Fixture.Leftover.Box">
               <TypeSignature Language="DocId" Value="T:Fixture.Leftover.Box" />
@@ -47663,12 +47710,14 @@ static partial class ImporterProgram
             "<typeparam name=\"T\">The value type.</typeparam>", StringComparison.Ordinal);
         expected = Remove(expected, "        <param name=\"&lt;T&gt;&lt;T&gt;\">The value type</param>");
         expected = Remove(expected, "        <param name=\"&lt;T&gt;&lt;T&gt;\">The erased\n          type.</param>");
+        expected = Remove(expected, "        <param name=\"&lt;K&gt;&lt;K&gt;\">The key type.</param>");
+        expected = Remove(expected, "        <param name=\"&lt;V&gt;&lt;V&gt;\">The value type.</param>");
         expected = expected
             .Replace("<code lang=\"text/java\">{@code\r\n            \r\n            int x = 1;\r\n            if (x) { y(); }\r\n\r\n            }</code>",
                 "<code lang=\"text/java\">            int x = 1;\r\n            if (x) { y(); }</code>", StringComparison.Ordinal)
             .Replace("{@code a.b();}", "a.b();", StringComparison.Ordinal)
-            .Replace("https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework",
-                "https://developer.android.com/reference/java/util/package-summary#CollectionsFramework", StringComparison.Ordinal)
+            .Replace("<see href=\"https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework\"",
+                "<see href=\"https://developer.android.com/reference/java/util/package-summary#CollectionsFramework\"", StringComparison.Ordinal)
             .Replace("'\\u005Cu20AC'", "'\\u20AC'", StringComparison.Ordinal)
             .Replace("<c>\\u005C\\u005C</c>", "<c>\\\\</c>", StringComparison.Ordinal)
             .Replace("'\\u005cu0000'", "'\\u0000'", StringComparison.Ordinal)
@@ -47732,10 +47781,17 @@ static partial class ImporterProgram
                 File.ReadAllText(path).Contains("<c>\\\\</c>", StringComparison.Ordinal),
                 "import leftover adjacent Unicode escapes apply as one change");
             File.WriteAllText(path, box);
+            // Removing the first of two entries moves the second one; the deferred entry is not a new repair.
+            bounded = Run(["--pattern", JavaTypeParamEntriesPattern, "--max-changes", "5", "--apply"]);
+            Assert(bounded.GetProperty("errorCount").GetInt32() == 0 && bounded.GetProperty("appliedCount").GetInt32() == 5 &&
+                !File.ReadAllText(path).Contains("The key type.", StringComparison.Ordinal) &&
+                File.ReadAllText(path).Contains("The value type.</param>", StringComparison.Ordinal),
+                "import leftover type-param removal with a deferred entry in the same Docs block");
+            File.WriteAllText(path, box);
             var preview = Run(patterns);
             foreach (var (status, reason, count) in new[]
             {
-                ("would_apply", JavaTypeParamEntriesPattern + ":erased_type_parameter", 2),
+                ("would_apply", JavaTypeParamEntriesPattern + ":erased_type_parameter", 4),
                 ("would_apply", JavaTypeParamEntriesPattern + ":renamed_to_typeparam", 1),
                 ("would_apply", JavaTypeParamEntriesPattern + ":duplicate_typeparam", 1),
                 ("skipped", JavaTypeParamEntriesPattern + ":different_typeparam_text", 1),
@@ -47746,6 +47802,8 @@ static partial class ImporterProgram
                 ("skipped", JavadocCodeWrappersPattern + ":not_inline_tag", 1),
                 ("would_apply", DocRootDoubleSlashPattern + ":official_page", 1),
                 ("skipped", DocRootDoubleSlashPattern + ":no_official_page", 1),
+                ("skipped", DocRootDoubleSlashPattern + ":not_link", 1),
+                ("skipped", DocRootDoubleSlashPattern + ":layout_unsupported", 1),
                 ("would_apply", UnicodeEscapesPattern + ":backslash_escape", 3),
                 ("skipped", UnicodeEscapesPattern + ":nested_escape", 1),
                 ("skipped", UnicodeEscapesPattern + ":inside_tag", 2),
@@ -47756,7 +47814,7 @@ static partial class ImporterProgram
                 ("would_apply", EscapedHtmlPattern + ":double_escaped_entity", 2),
                 ("skipped", EscapedHtmlPattern + ":unsupported_entity", 1),
                 ("skipped", EscapedHtmlPattern + ":inside_escaped_block", 1),
-                ("skipped", EscapedHtmlPattern + ":comment_or_cdata", 2),
+                ("skipped", EscapedHtmlPattern + ":comment_or_cdata", 3),
             })
             {
                 Assert(Count(preview, status, reason) == count,
