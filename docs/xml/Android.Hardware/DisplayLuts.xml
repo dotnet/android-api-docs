@@ -31,15 +31,32 @@
   </Attributes>
   <Docs>
     <summary>DisplayLuts provides the developers to apply Lookup Tables (Luts) to a
-            <c>android.view.SurfaceControl</c>.</summary>
+            <see cref="T:Android.Views.SurfaceControl" />.</summary>
     <remarks>
       <para>DisplayLuts provides the developers to apply Lookup Tables (Luts) to a
-            <c>android.view.SurfaceControl</c>. Luts provides ways to control tonemapping
-            for specific content.
-            
-            The general flow is as follows:</para>
-      <para>&lt;img src="https://developer.android.com/reference/android/images/graphics/DisplayLuts.png" /&gt;
-                 &lt;figcaption style="text-align: center;"&gt;DisplayLuts flow&lt;/figcaption&gt;</para>
+            <see cref="T:Android.Views.SurfaceControl" />. Luts provides ways to control tonemapping
+            for specific content.</para>
+      <para>The general flow for how DisplayLuts fits into a display pipeline is as follows:</para>
+      <para><see href="https://developer.android.com/reference/android/images/graphics/DisplayLuts.png">DisplayLuts flow</see></para>
+      <para>Or in list form:</para>
+      <list type="number">
+        <item>
+          <description>A <see cref="T:Android.Views.SurfaceControl" />'s content is converted to RGB colors, if the source is YUV.</description>
+        </item>
+        <item>
+          <description>The RGB colors are de-gammed into linear values, normalized to the range of [0, 1].</description>
+        </item>
+        <item>
+          <description>The linear values are passed through a 1D LUT (if set). The 1D LUT looks up and applies gain multipliers.</description>
+        </item>
+        <item>
+          <description>The linear values are passed through a 3D LUT (if set). The 3D LUT maps input colors to a final linear color.</description>
+        </item>
+        <item>
+          <description>The output values are transformed to the panel color gamut, and then gammed to arrive at the final color.</description>
+        </item>
+      </list>
+      <para>Importantly: the LUT is applied on colors in linear space, in the source content's color gamut.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/hardware/DisplayLuts" title="Reference documentation">Java documentation for <code>android.hardware.DisplayLuts</code>.</a>

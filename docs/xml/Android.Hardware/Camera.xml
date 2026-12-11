@@ -380,6 +380,29 @@
         <summary>Starts camera auto-focus and registers a callback function to run when
             the camera is focused.</summary>
         <remarks>
+          <para>Starts camera auto-focus and registers a callback function to run when the camera is
+            focused. This method is only valid when preview is active (between
+            <c>StartPreview()</c> and before <c>StopPreview()</c>).</para>
+          <para>Callers should check <c>Camera.Parameters.FocusMode</c> to determine if this
+            method should be called. If the camera does not support auto-focus, it is a
+            no-op and <c>Camera.IAutoFocusCallback.OnAutoFocus(bool, Camera)</c> callback will
+            be called immediately.</para>
+          <para>If your application should not be installed on devices without auto-focus,
+            you must declare that your application uses auto-focus with the
+            <see href="https://developer.android.com/guide/topics/manifest/uses-feature-element">&lt;uses-feature&gt;</see>
+            manifest element.</para>
+          <para>If the current flash mode is not <c>Camera.Parameters.FlashModeOff</c>, flash
+            may be fired during auto-focus, depending on the driver and camera hardware.</para>
+          <para>Auto-exposure lock <c>Camera.Parameters.AutoExposureLock</c> and auto-white
+            balance locks <c>Camera.Parameters.AutoWhiteBalanceLock</c> do not change during
+            and after autofocus. But auto-focus routine may stop auto-exposure and auto-white
+            balance transiently during focusing.</para>
+          <para>Stopping preview with <c>StopPreview()</c>, or triggering still image capture
+            with <c>TakePicture(Camera.IShutterCallback, Camera.IPictureCallback, Camera.IPictureCallback)</c>,
+            will not change the the focus position. Applications must call <c>CancelAutoFocus()</c>
+            to reset the focus.</para>
+          <para>If autofocus is successful, consider using <see cref="T:Android.Media.MediaActionSound" />
+            to properly play back an autofocus success sound to the user.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/Camera#autoFocus(android.hardware.AutoFocusCallback)" title="Reference documentation">Java documentation for <code>android.hardware.Camera.autoFocus(android.hardware.AutoFocusCallback)</code>.</a>
@@ -560,6 +583,8 @@
         <param name="cameraInfo">The object to populate with information about the camera.</param>
         <summary>Returns the information about a particular camera.</summary>
         <remarks>
+          <para>Returns the information about a particular camera. If <c>NumberOfCameras</c>
+            returns N, the valid id is 0 to N-1.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/Camera#getCameraInfo(int,%20android.hardware.Camera.CameraInfo)" title="Reference documentation">Java documentation for <code>android.hardware.Camera.getCameraInfo(int, android.hardware.Camera.CameraInfo)</code>.</a>
