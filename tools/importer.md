@@ -105,6 +105,68 @@ those marked opt-in:
 | `docroot-double-slash` | Opt-in: runs only with `--pattern docroot-double-slash`. Replaces an exact `href` that an unresolved Javadoc `{@docRoot}` wrote as `https://developer.android.com//...` with the official developer.android.com page from a fixed table. Each page and anchor was checked on 2026-12-10: `//develop/connectivity/nfc/hce#polling-loop-filters` becomes `/develop/connectivity/nfc/hce#polling-loop-filters`, `//java.base/java/util/package-summary.html#CollectionsFramework` becomes `/reference/java/util/package-summary#CollectionsFramework`, and `//java.base/java/lang/Character.html#unicode` becomes `/reference/java/lang/Character#unicode`. | Other `//` hrefs, which name OpenJDK pages such as `../technotes/...`, `../specs/...`, `serialized-form.html` and `java/lang/doc-files/ValueBased.html` that have no developer.android.com page (`no_official_page`), and channels with comments or CDATA (`layout_unsupported`). |
 | `unicode-escapes` | Opt-in: runs only with `--pattern unicode-escapes`. Changes the Java Unicode escape `\u005C` (or `\u005c`) in text to the backslash that it stands for, as the official pages show it: `'\u005Cu20AC'` becomes `'\u20AC'`, and `\u005C\u005C` becomes `\\` (adjacent escapes are one change). Java source uses this escape so that the compiler does not read `\uXXXX` in a comment. | An escape directly before `u005C`, which would make a new escape (`nested_escape`), escapes inside a tag, including a quoted attribute value, or inside a `<format>` element (`inside_tag`), a backslash after an odd number of backslashes, which Java reads as text (`escaped_backslash`), and channels with comments or CDATA (`layout_unsupported`). |
 | `mono-reference-links` | Opt-in: runs only with `--pattern mono-reference-links`. Removes a whole-line, top-level remarks `<para>` that holds only an `Android platform documentation` link to `https://developer.android.com/reference/mono/...`. These pages were for generated Java callable wrappers and return HTTP 404; the managed types have no official Android page. | A link paragraph that is the only content of the remarks (`only_content`), and links in other layouts (`layout_unsupported`). |
+| `api-versions-since` | Opt-in: requires `--pattern api-versions-since --api-versions <file>`. Corrects only the introduction number in an existing direct `<Docs><since version="..." /></Docs>` channel from the explicitly provided platform `api-versions.xml`. Uses exact `Android.Runtime.Register` JNI class names (including `$`), method names and full descriptors, constructor `<init>` descriptors, and field names. Properties use their registered getter/setter, or an exact field-backed Register. Uses the entry's own `since`, otherwise its containing class's `since`. | Missing or unsupported registration (`no_register`, `unsupported_register`), managed runtime members (`managed_only`), missing exact source entries (`no_match`), duplicate source classes/members/registrations/channels or differing getter/setter introduction levels (`ambiguous`), removed classes/members (`removed`), deprecation-only tags (`deprecated_only`), invalid/empty/non-positive versions (`invalid_since`, `invalid_source_since`), mixed or attributed channels (`unsupported_layout`), and nested since elements (`nested_since`, one report per tag). Numerically equal values remain byte-identical. No tags or availability attributes are added or changed. |
+
+For version repairs, provide a retained official platform metadata file explicitly;
+there is no SDK-path default or network fallback. Supplying `--api-versions`
+without the explicit pattern is rejected rather than selecting general repairs
+or reference import. Source path and SHA-256 are recorded in repair and skip
+entries. Preview and review **both** reports before each bounded apply:
+
+```powershell
+dotnet run tools\importer.cs -- --repair-docs --pattern api-versions-since --api-versions artifacts\api-versions.xml --path docs\xml\Android.Views --max-changes 10 --report artifacts\since-preview
+# After reviewing both reports, repeat the same source and scope with --apply and a new report path.
+```
+
+Only the numeric introduction span changes. The existing `Added in API level `
+prefix, a concatenated `Deprecated since API level N` suffix, quoting, spacing,
+BOM and newlines are retained. Numeric `version="N"` attributes are supported
+as well. Both current and source versions must be finite positive decimal
+numbers; equal versions such as `37` and `37.0` are not normalized. A source
+entry with `deprecated` but no own `since` still inherits a valid class `since`:
+deprecation is not introduction metadata. An entry/class with no usable `since`
+is skipped rather than inferred from `deprecated`, extension SDKs, managed
+availability attributes, names, or native implementation behavior.
+No since element is inserted; nested tags are reported and preserved because
+they are not direct owner metadata. The registered repair self-tests exercise
+these lookups, source and binding negatives, one-change writes, raw-byte
+preservation and persisted zero-write repeats through the production path.
+
+After member lookup, the rule checks the final introduction against the exact
+registered containing class's positive numeric `since`. If an otherwise valid
+registered member has no own platform entry (`no_match`) and its existing
+introduction is below that class floor, only its introduction number is raised
+to the floor (`api-versions-since:type_floor`). Equal or higher values stay
+unchanged; no inheritance hierarchy or member introduction is inferred.
+Every member Register must validate and have zero exact own entries before a
+floor repair is eligible. For a getter/setter property, one missing accessor
+cannot bypass a matching, ambiguous, removed or unsupported other accessor.
+An ambiguous, removed, unregistered, unsupported or otherwise protected lookup
+cannot authorize a floor repair: a numerically readable final value below the
+floor is reported as `api-versions-since:below_type` with both values and
+preserved. Existing `reference_conflict` protection remains in force. A missing,
+ambiguous or removed owner class, or an invalid class `since`, supplies no floor.
+
+Eight exact covariant `clone()` descriptors have a retained `reference_conflict`
+exception. API 37.2 metadata (SHA256
+`3cd2413cc3d1b285b1dff6d568116f351ae80c6274f3496e830e5669a9dd0ed9`)
+tracks their return-type introduction later than the official reference's method
+introduction. The rule skips these exact JNI identities and observed platform
+versions without needing an external protection file; it does not invent a
+replacement value. Other members, return descriptors and platform versions
+remain eligible. Production tests cover all eight exceptions, persisted repeats,
+and changed-version/return controls.
+
+| Official reference (`clone()`) | Reference API | Conflicting platform API |
+|---|---:|---:|
+| [Notification](https://developer.android.com/reference/android/app/Notification#clone()) | 1 | 9 |
+| [AppWidgetProviderInfo](https://developer.android.com/reference/android/appwidget/AppWidgetProviderInfo#clone()) | 3 | 17 |
+| [ComponentName](https://developer.android.com/reference/android/content/ComponentName#clone()) | 1 | 8 |
+| [Shape](https://developer.android.com/reference/android/graphics/drawable/shapes/Shape#clone()) | 1 | 3 |
+| [SparseArray](https://developer.android.com/reference/android/util/SparseArray#clone()) | 1 | 14 |
+| [SparseBooleanArray](https://developer.android.com/reference/android/util/SparseBooleanArray#clone()) | 1 | 14 |
+| [SparseIntArray](https://developer.android.com/reference/android/util/SparseIntArray#clone()) | 1 | 14 |
+| [RemoteViews](https://developer.android.com/reference/android/widget/RemoteViews#clone()) | 1 | 9 |
 
 `ai-source-links`, `getter-setter-hrefs` and `restore-altmember` compare each
 file with the same file in `--baseline <directory>`, a copy of `docs\xml` from
