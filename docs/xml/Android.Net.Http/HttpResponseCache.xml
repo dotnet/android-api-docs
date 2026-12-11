@@ -35,16 +35,17 @@
             saving time and bandwidth.</summary>
     <remarks>
       <para>Caches HTTP and HTTPS responses to the filesystem so they may be reused,
-            saving time and bandwidth. This class supports <see cref="T:Java.Net.HttpURLConnection" /> and <see cref="T:Javax.Net.Ssl.HttpsURLConnection" />;
+            saving time and bandwidth. This class supports <c>java.net.HttpURLConnection</c> and <c>javax.net.ssl.HttpsURLConnection</c>;
             there is no platform-provided cache for <c>DefaultHttpClient</c> or
             <c>AndroidHttpClient</c>. Installation and instances are thread
             safe.</para>
       <para><b>Installing an HTTP response cache</b></para>
       <para>Enable caching of all of your application's HTTP requests by installing the
             cache at application startup. For example, this code installs a 10 MiB cache
-            in the <see cref="P:Android.Content.Context.CacheDir">application-specific
-            cache directory</see> of the filesystem}:</para>
-      <code lang="text/java">protected void onCreate(Bundle savedInstanceState) {
+            in the <c>android.content.Context#getCacheDir() application-specific
+            cache directory</c> of the filesystem}:</para>
+      <code lang="text/java">{@code
+              protected void onCreate(Bundle savedInstanceState) {
                   ...
             
                   try {
@@ -63,17 +64,18 @@
                   if (cache != null) {
                       cache.flush();
                   }
-              }</code>
+              }}</code>
       <para>This cache will evict entries as necessary to keep its size from exceeding
             10 MiB. The best cache size is application specific and depends on the size
             and frequency of the files being downloaded. Increasing the limit may improve
             the hit rate, but it may also just waste filesystem space!</para>
       <para>For some applications it may be preferable to create the cache in the
-            external storage directory. <b>There are no access controls on the
-            external storage directory so it should not be used for caches that could
-            contain private data.</b> Although it often has more free space,
+            external storage directory. <b>Access to app-specific external storage depends on
+            the Android version, permissions, and scoped-storage settings. On Android 9 and lower,
+            other apps with the required permissions can access these files. Use internal storage
+            for sensitive cached data.</b> Although it often has more free space,
             external storage is optional and&#8212;even if available&#8212;can disappear
-            during use. Retrieve the external cache directory using <see cref="P:Android.Content.Context.ExternalCacheDir">Context.getExternalCacheDir()</see>. If this method returns null,
+            during use. Retrieve the external cache directory using <see cref="P:Android.Content.Context.ExternalCacheDir" />. If this method returns null,
             your application should fall back to either not caching or caching on
             non-external storage. If the external storage is removed during use, the
             cache hit rate will drop to zero and ongoing cache reads will fail.</para>
@@ -84,15 +86,15 @@
       <para>To measure cache effectiveness, this class tracks three statistics:</para>
       <list type="bullet">
         <item>
-          <description><b><see cref="P:Android.Net.Http.HttpResponseCache.RequestCount">Request Count:</see></b> the number
+          <description>&lt;strong&gt;<c>#getRequestCount() Request Count:</c>&lt;/strong&gt; the number
                     of HTTP requests issued since this cache was created.</description>
         </item>
         <item>
-          <description><b><see cref="P:Android.Net.Http.HttpResponseCache.NetworkCount">Network Count:</see></b> the
+          <description>&lt;strong&gt;<c>#getNetworkCount() Network Count:</c>&lt;/strong&gt; the
                     number of those requests that required network use.</description>
         </item>
         <item>
-          <description><b><see cref="P:Android.Net.Http.HttpResponseCache.HitCount">Hit Count:</see></b> the number of
+          <description>&lt;strong&gt;<c>#getHitCount() Hit Count:</c>&lt;/strong&gt; the number of
                     those requests whose responses were served by the cache.</description>
         </item>
       </list>
@@ -108,41 +110,46 @@
       <para>In some situations, such as after a user clicks a 'refresh' button, it may be
             necessary to skip the cache, and fetch data directly from the server. To force
             a full refresh, add the <c>no-cache</c> directive:</para>
-      <code lang="text/java">connection.addRequestProperty("Cache-Control", "no-cache");
-            </code>
+      <code lang="text/java">{@code
+                    connection.addRequestProperty("Cache-Control", "no-cache");
+            }</code>
       <para>If it is only necessary to force a cached response to be validated by the
             server, use the more efficient <c>max-age=0</c> instead:</para>
-      <code lang="text/java">connection.addRequestProperty("Cache-Control", "max-age=0");
-            </code>
+      <code lang="text/java">{@code
+                    connection.addRequestProperty("Cache-Control", "max-age=0");
+            }</code>
       <para><b>Force a Cache Response</b></para>
       <para>Sometimes you'll want to show resources if they are available immediately,
             but not otherwise. This can be used so your application can show
             <i>something</i> while waiting for the latest data to be downloaded. To
             restrict a request to locally-cached resources, add the <c>only-if-cached</c> directive:</para>
-      <code lang="text/java">try {
+      <code lang="text/java">{@code
+                try {
                     connection.addRequestProperty("Cache-Control", "only-if-cached");
                     InputStream cached = connection.getInputStream();
                     // the resource was cached! show it
                 } catch (FileNotFoundException e) {
                     // the resource was not cached
                 }
-            </code>
+            }</code>
       <para>This technique works even better in situations where a stale response is
             better than no response. To permit stale cached responses, use the <c>max-stale</c> directive with the maximum staleness in seconds:</para>
-      <code lang="text/java">int maxStale = 60 * 60 * 24 * 28; // tolerate 4-weeks stale
+      <code lang="text/java">{@code
+                    int maxStale = 60 * 60 * 24 * 28; // tolerate 4-weeks stale
                     connection.addRequestProperty("Cache-Control", "max-stale=" + maxStale);
-            </code>
+            }</code>
       <para><b>Working With Earlier Releases</b></para>
       <para>This class was added in Android 4.0 (Ice Cream Sandwich). Use reflection to
             enable the response cache without impacting earlier releases:</para>
-      <code lang="text/java">try {
+      <code lang="text/java">{@code
+                  try {
                       File httpCacheDir = new File(context.getCacheDir(), "http");
                       long httpCacheSize = 10 * 1024 * 1024; // 10 MiB
                       Class.forName("android.net.http.HttpResponseCache")
                               .getMethod("install", File.class, long.class)
                               .invoke(null, httpCacheDir, httpCacheSize);
                   } catch (Exception httpResponseCacheNotAvailable) {
-                  }</code>
+                  }}</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/net/http/HttpResponseCache" title="Reference documentation">Java documentation for <code>android.net.http.HttpResponseCache</code>.</a>
@@ -315,17 +322,16 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="uri">a <see cref="T:Java.Net.URI" /> used to reference the requested network resource</param>
-        <param name="requestMethod">a string representing the request method</param>
+        <param name="uri">a URI used to reference the requested network resource</param>
+        <param name="requestMethod">a String representing the request method</param>
         <param name="requestHeaders">a map from request header field names to lists of field values representing the current request headers</param>
         <summary>Retrieve the cached response based on the requesting uri, request method and request headers.</summary>
-        <returns>a <see cref="T:Java.Net.CacheResponse" /> instance if available from cache, or <see langword="null" /> otherwise</returns>
+        <returns>a CacheResponse instance if available from cache, or null otherwise</returns>
         <remarks>
           <para>Retrieve the cached response based on the requesting uri, request method and request headers. Typically this method is called by the protocol handler before it sends out the request to get the network resource. If a cached response is returned, that resource is used instead.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/http/HttpResponseCache#get(java.net.URI,%20java.lang.String,%20java.util.Map&lt;java.lang.String,java.util.List&lt;java.lang.String&gt;&gt;)" title="Reference documentation">Android reference for <code>android.net.http.HttpResponseCache.get</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.IO.IOException" />
       </Docs>
     </Member>
     <Member MemberName="HitCount">
@@ -643,12 +649,12 @@
         <Parameter Name="urlConnection" Type="Java.Net.URLConnection" />
       </Parameters>
       <Docs>
-        <param name="uri">a <see cref="T:Java.Net.URI" /> used to reference the requested network resource</param>
-        <param name="urlConnection">a <see cref="T:Java.Net.URLConnection" /> instance that is used to fetch the response to be cached</param>
-        <summary>The protocol handler calls this method after a resource has been retrieved, and the <see cref="T:Java.Net.ResponseCache" /> must decide whether or not to store the resource in its cache.</summary>
-        <returns>a <see cref="T:Java.Net.CacheRequest" /> for recording the response to be cached. <see langword="null" /> return indicates that the caller does not intend to cache the response.</returns>
+        <param name="uri">the reference to the requested resource.</param>
+        <param name="urlConnection">the connection to fetch the response.</param>
+        <summary>Allows the protocol handler to cache data after retrieving resources.</summary>
+        <returns>A cache request for recording the response, or <see langword="null" /> if the cache will not store it.</returns>
         <remarks>
-          <para>The protocol handler calls this method after a resource has been retrieved, and the <see cref="T:Java.Net.ResponseCache" /> must decide whether or not to store the resource in its cache. If the resource is to be cached, then <see cref="M:Android.Net.Http.HttpResponseCache.Put(Java.Net.URI,Java.Net.URLConnection)" /> must return a <see cref="T:Java.Net.CacheRequest" /> object which contains an <see cref="T:Java.IO.OutputStream" /> that the protocol handler will use to write the resource into the cache. If the resource is not to be cached, then <see cref="M:Android.Net.Http.HttpResponseCache.Put(Java.Net.URI,Java.Net.URLConnection)" /> must return <see langword="null" />.</para>
+          <para>The protocol handler calls this method after a resource has been retrieved, and the ResponseCache must decide whether or not to store the resource in its cache. If the resource is to be cached, then <see cref="M:Android.Net.Http.HttpResponseCache.Put(Java.Net.URI,Java.Net.URLConnection)" /> must return a CacheRequest object which contains an OutputStream that the protocol handler will use to write the resource into the cache. If the resource is not to be cached, then the method must return null.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/http/HttpResponseCache#put(java.net.URI,%20java.net.URLConnection)" title="Reference documentation">Android reference for <code>android.net.http.HttpResponseCache.put</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>

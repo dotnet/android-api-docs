@@ -68,7 +68,7 @@
         <Parameter Name="publishDiscoverySession" Type="Android.Net.Wifi.Aware.PublishDiscoverySession" />
       </Parameters>
       <Docs>
-        <param name="publishDiscoverySession">This value cannot be <see langword="null" />.</param>
+        <param name="publishDiscoverySession">The non-null publish session that accepts connections from any peer, including multiple peers, rather than one specified peer.</param>
         <summary>Create a builder for <c>WifiAwareNetworkSpecifier</c> used in requests to set up a
             Wi-Fi Aware connection.</summary>
         <remarks>
@@ -122,8 +122,13 @@
       </Parameters>
       <Docs>
         <param name="discoverySession">A Wi-Fi Aware discovery session in whose context the connection
-                                    is created. This value cannot be <see langword="null" />.</param>
-        <param name="peerHandle">The handle of the peer to which the Wi-Fi Aware connection is requested. The peer is discovered through Wi-Fi Aware discovery. The handle can be obtained through <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnServiceDiscovered(Android.Net.Wifi.Aware.PeerHandle,System.Byte[],System.Collections.Generic.IList{System.Byte[]})">DiscoverySessionCallback.onServiceDiscovered(PeerHandle,byte[],java.util.List)</see> or <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnMessageReceived(Android.Net.Wifi.Aware.PeerHandle,System.Byte[])">DiscoverySessionCallback.onMessageReceived(PeerHandle,byte[])</see>. This value cannot be null.</param>
+                                    is created.</param>
+        <param name="peerHandle">The handle of the peer to which the Wi-Fi Aware connection is
+                              requested. The peer is discovered through Wi-Fi Aware discovery. The
+                              handle can be obtained through
+            <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnServiceDiscovered(Android.Net.Wifi.Aware.PeerHandle,System.Byte[],System.Collections.Generic.IList{System.Byte[]})" />
+                              or
+                              <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnMessageReceived(Android.Net.Wifi.Aware.PeerHandle,System.Byte[])" />.</param>
         <summary>Create a builder for <c>WifiAwareNetworkSpecifier</c> used in requests to set up a
             Wi-Fi Aware connection with a specific peer.</summary>
         <remarks>
@@ -171,7 +176,11 @@
       <Docs>
         <summary>Create a <see cref="M:Android.Net.NetworkRequest.Builder.SetNetworkSpecifier(Android.Net.NetworkSpecifier)" />
             for a WiFi Aware connection (link) to the specified peer.</summary>
-        <returns>A <see cref="T:Android.Net.NetworkSpecifier" /> to be used to construct <see cref="M:Android.Net.NetworkRequest.Builder.SetNetworkSpecifier(Android.Net.NetworkSpecifier)">android.net.NetworkRequest.Builder.setNetworkSpecifier(NetworkSpecifier)</see> to pass to <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)">ConnectivityManager.requestNetwork(android.net.NetworkRequest, android.net.ConnectivityManager.NetworkCallback)</see> [or other varieties of that API]. This value cannot be null.</returns>
+        <returns>A <c>NetworkSpecifier</c> to be used to construct
+            <see cref="M:Android.Net.NetworkRequest.Builder.SetNetworkSpecifier(Android.Net.NetworkSpecifier)" /> to pass
+            to <c>android.net.ConnectivityManager#requestNetwork(android.net.NetworkRequest,
+            android.net.ConnectivityManager.NetworkCallback)</c>
+            [or other varieties of that API].</returns>
         <remarks>
           <para>Create a <see cref="M:Android.Net.NetworkRequest.Builder.SetNetworkSpecifier(Android.Net.NetworkSpecifier)" />
             for a WiFi Aware connection (link) to the specified peer. The
@@ -257,10 +266,7 @@
         <summary>Configure the Channel frequency for the Wi-Fi Aware connection being requested.</summary>
         <returns>the current Builder builder, enabling chaining of builder methods. This value cannot be null.</returns>
         <remarks>
-          <para>Configure the Channel frequency for the Wi-Fi Aware connection being requested. This method
-            is optional - if not called, then <paramref name="channelInMhz" /> to use will be decided by firmware.
-            Only use this when <see cref="P:Android.Net.Wifi.Aware.WifiAwareManager.IsSetChannelOnDataPathSupported" />
-            is <see langword="true" />, otherwise the set <paramref name="channelInMhz" /> will be ignored.</para>
+          <para>Configure the channel frequency for the Wi-Fi Aware connection being requested. This method is optional. If it is not called, the firmware decides which channel to use. Only use it when <see cref="P:Android.Net.Wifi.Aware.WifiAwareManager.IsSetChannelOnDataPathSupported" /> is <see langword="true" />; otherwise, the channel is ignored.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareNetworkSpecifier.Builder#setChannelFrequencyMhz(int,%20boolean)" title="Reference documentation">Android reference for <code>android.net.wifi.aware.WifiAwareNetworkSpecifier.Builder.setChannelFrequencyMhz</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -293,15 +299,11 @@
         <Parameter Name="securityConfig" Type="Android.Net.Wifi.Aware.WifiAwareDataPathSecurityConfig" />
       </Parameters>
       <Docs>
-        <param name="securityConfig">The (optional) security config to be used to encrypt the link. This value cannot be <see langword="null" />.</param>
+        <param name="securityConfig">The security configuration to use for the data path. This value cannot be null.</param>
         <summary>Configure security config for the Wi-Fi Aware connection being requested.</summary>
         <returns>the current Builder builder, enabling chaining of builder methods. This value cannot be null.</returns>
         <remarks>
-          <para>Configure security config for the Wi-Fi Aware connection being requested. This method
-            is optional - if not called, then an Open (unencrypted) connection will be created.</para>
-          <para>Note: this method is the superset of the
-            <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetPmk(System.Byte[])" /> and
-            <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetPskPassphrase(System.String)" />.</para>
+          <para>Configure security config for the Wi-Fi Aware connection being requested. This method is optional. If no PMK, passphrase, or security configuration is supplied, the builder requests an open (unencrypted) connection. Do not combine this method with <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetPmk(System.Byte[])" /> or <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetPskPassphrase(System.String)" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareNetworkSpecifier.Builder#setDataPathSecurityConfig(android.net.wifi.aware.WifiAwareDataPathSecurityConfig)" title="Reference documentation">Android reference for <code>android.net.wifi.aware.WifiAwareNetworkSpecifier.Builder.setDataPathSecurityConfig</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -334,15 +336,11 @@
         <Parameter Name="pmk" Type="System.Byte[]" />
       </Parameters>
       <Docs>
-        <param name="pmk">A PMK (pairwise master key, see IEEE 802.11i) specifying the key to use for encrypting the data-path. Use the <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetPskPassphrase(System.String)" /> to specify a Passphrase. This value cannot be <see langword="null" />.</param>
+        <param name="pmk">A PMK (pairwise master key, see IEEE 802.11i) specifying the key to use for encrypting the data-path. Use <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetPskPassphrase(System.String)" /> to specify a passphrase instead. This value cannot be null.</param>
         <summary>Configure the PMK for the Wi-Fi Aware connection being requested.</summary>
         <returns>the current Builder builder, enabling chaining of builder methods. This value cannot be null.</returns>
         <remarks>
-          <para>Configure the PMK for the Wi-Fi Aware connection being requested. This method
-            is optional - if not called, then an Open (unencrypted) connection will be created.</para>
-          <para>Note: Use <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetDataPathSecurityConfig(Android.Net.Wifi.Aware.WifiAwareDataPathSecurityConfig)" />
-            to avoid interoperability issues when devices support different cipher suites by explicitly
-            specifying a cipher suite as opposed to relying on a default cipher suite.</para>
+          <para>Configure the PMK for the Wi-Fi Aware connection being requested. This method is optional. If no PMK, passphrase, or security configuration is supplied, the builder requests an open (unencrypted) connection. Use <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetDataPathSecurityConfig(Android.Net.Wifi.Aware.WifiAwareDataPathSecurityConfig)" /> to specify a cipher suite explicitly and avoid interoperability issues when devices support different cipher suites.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareNetworkSpecifier.Builder#setPmk(byte[])" title="Reference documentation">Android reference for <code>android.net.wifi.aware.WifiAwareNetworkSpecifier.Builder.setPmk</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -375,20 +373,12 @@
         <Parameter Name="port" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="port">A positive integer indicating the port to be used for communication.
-            Value is between 0 and 65535 inclusive</param>
+        <param name="port">The server port, from <c>1</c> through <c>65535</c>. Specify it only on the publisher device and with an encrypted link.</param>
         <summary>Configure the port number which will be used to create a connection over this link.</summary>
         <returns>the current Builder builder, enabling chaining of builder methods. This value cannot be null.</returns>
         <remarks>
-          <para>Configure the port number which will be used to create a connection over this link. This
-            configuration should only be done on the server device, e.g. the device creating the
-            <see cref="T:Java.Net.ServerSocket" />.</para>
-          <para>Notes:</para>
-          <list type="bullet">
-            <item><description>The server device must be the Publisher device!</description></item>
-            <item><description>The port information can only be specified on secure links, specified using
-              <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetDataPathSecurityConfig(Android.Net.Wifi.Aware.WifiAwareDataPathSecurityConfig)" /></description></item>
-          </list>
+          <para>Configure the port number which will be used to create a connection over this link. This configuration should only be done on the server device, e.g. the device creating the ServerSocket.</para>
+          <para>The server must be the publisher. Specify the port only for a secure link. Configure security with <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetDataPathSecurityConfig(Android.Net.Wifi.Aware.WifiAwareDataPathSecurityConfig)" />, <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetPmk(System.Byte[])" />, or <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetPskPassphrase(System.String)" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareNetworkSpecifier.Builder#setPort(int)" title="Reference documentation">Android reference for <code>android.net.wifi.aware.WifiAwareNetworkSpecifier.Builder.setPort</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -421,18 +411,11 @@
         <Parameter Name="pskPassphrase" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="pskPassphrase">The (optional) passphrase to be used to encrypt the link. Use the
-            <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetPmk(System.Byte[])" /> to specify a PMK.
-            This value cannot be <see langword="null" />.</param>
+        <param name="pskPassphrase">The passphrase to use to encrypt the link. Use <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetPmk(System.Byte[])" /> to specify a PMK instead. This value cannot be null.</param>
         <summary>Configure the PSK Passphrase for the Wi-Fi Aware connection being requested.</summary>
         <returns>the current Builder builder, enabling chaining of builder methods. This value cannot be null.</returns>
         <remarks>
-          <para>Configure the PSK Passphrase for the Wi-Fi Aware connection being requested. This method
-            is optional - if not called, then an Open (unencrypted) connection will be created.</para>
-          <para>Note: Use <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetDataPathSecurityConfig(Android.Net.Wifi.Aware.WifiAwareDataPathSecurityConfig)" />
-            to avoid interoperability issues when devices support different cipher suites by explicitly
-            specifying a cipher suite as opposed to relying on a default cipher suite.
-            <see cref="M:Android.Net.Wifi.Aware.WifiAwareDataPathSecurityConfig.Builder.#ctor(System.Int32)" /></para>
+          <para>Configure the PSK Passphrase for the Wi-Fi Aware connection being requested. This method is optional. If no PMK, passphrase, or security configuration is supplied, the builder requests an open (unencrypted) connection. Use <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetDataPathSecurityConfig(Android.Net.Wifi.Aware.WifiAwareDataPathSecurityConfig)" /> to specify a cipher suite explicitly and avoid interoperability issues when devices support different cipher suites. See <see cref="M:Android.Net.Wifi.Aware.WifiAwareDataPathSecurityConfig.Builder.#ctor(System.Int32)" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareNetworkSpecifier.Builder#setPskPassphrase(java.lang.String)" title="Reference documentation">Android reference for <code>android.net.wifi.aware.WifiAwareNetworkSpecifier.Builder.setPskPassphrase</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -469,18 +452,8 @@
         <summary>Configure the transport protocol which will be used to create a connection over this link.</summary>
         <returns>the current Builder builder, enabling chaining of builder methods. This value cannot be null.</returns>
         <remarks>
-          <para>Configure the transport protocol which will be used to create a connection over this
-            link. This configuration should only be done on the server device, e.g. the device
-            creating the <see cref="T:Java.Net.ServerSocket" /> for TCP.</para>
-          <para>Notes:</para>
-          <list type="bullet">
-            <item><description>The server device must be the Publisher device!</description></item>
-            <item><description>The transport protocol information can only be specified on secure links,
-              specified using
-              <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetDataPathSecurityConfig(Android.Net.Wifi.Aware.WifiAwareDataPathSecurityConfig)" />.</description></item>
-          </list>
-          <para>The transport protocol number is assigned by the Internet Assigned Numbers Authority
-            (IANA) https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml.</para>
+          <para>Configure the transport protocol which will be used to create a connection over this link. This configuration should only be done on the server device, e.g. the device creating the ServerSocket for TCP.</para>
+          <para>The server must be the publisher. Specify the transport protocol only for a secure link. Configure security with <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetDataPathSecurityConfig(Android.Net.Wifi.Aware.WifiAwareDataPathSecurityConfig)" />, <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetPmk(System.Byte[])" />, or <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetPskPassphrase(System.String)" />. The transport protocol number is assigned by the Internet Assigned Numbers Authority (IANA) https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/aware/WifiAwareNetworkSpecifier.Builder#setTransportProtocol(int)" title="Reference documentation">Android reference for <code>android.net.wifi.aware.WifiAwareNetworkSpecifier.Builder.setTransportProtocol</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>

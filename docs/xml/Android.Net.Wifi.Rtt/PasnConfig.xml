@@ -927,7 +927,7 @@
       <Parameters />
       <Docs>
         <summary>Get PASN comeback cookie.</summary>
-        <returns>This value may be <see langword="null" />.</returns>
+        <returns>The opaque cookie configured for a PASN authentication retry, or <see langword="null" /> if none was set.</returns>
         <remarks>
           <para>Get PASN comeback cookie. See <see cref="M:Android.Net.Wifi.Rtt.PasnConfig.Builder.SetPasnComebackCookie(System.Byte[])" />.</para>
           <para>
@@ -973,9 +973,9 @@
       <Parameters />
       <Docs>
         <summary>Get the PMK (pairwise master key).</summary>
-        <returns>This value may be <see langword="null" />.</returns>
+        <returns>The configured 32-byte pairwise master key for authenticated PASN in proximity detection, or <see langword="null" /> if none was set.</returns>
         <remarks>
-          <para>Get the PMK (pairwise master key). See <see cref="M:Android.Net.Wifi.Rtt.PasnConfig.Builder.SetPmk(System.Byte[])">Builder.setPmk(byte[])</see>. see <see cref="T:Android.Net.Wifi.Rtt.PasnConfig.Builder" /></para>
+          <para>Get the PMK (pairwise master key). See <see cref="M:Android.Net.Wifi.Rtt.PasnConfig.Builder.SetPmk(System.Byte[])" />. see PasnConfig.Builder</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/rtt/PasnConfig#getPmk()" title="Reference documentation">Android reference for <code>android.net.wifi.rtt.PasnConfig.getPmk</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1011,9 +1011,9 @@
       <Parameters />
       <Docs>
         <summary>Get the Seeker device identity key.</summary>
-        <returns>This value may be <see langword="null" />.</returns>
+        <returns>The configured 16-byte identity key of the ranging seeker, regardless of this device's role, or <see langword="null" /> if none was set.</returns>
         <remarks>
-          <para>Get the Seeker device identity key. See <see cref="M:Android.Net.Wifi.Rtt.PasnConfig.Builder.SetProximityDetectionSeekerDeviceIdentityKey(System.Byte[])">Builder.setProximityDetectionSeekerDeviceIdentityKey(byte[])</see>. see <see cref="T:Android.Net.Wifi.Rtt.PasnConfig.Builder" /></para>
+          <para>Get the Seeker device identity key. See <see cref="M:Android.Net.Wifi.Rtt.PasnConfig.Builder.SetProximityDetectionSeekerDeviceIdentityKey(System.Byte[])" />. see PasnConfig.Builder</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/rtt/PasnConfig#getProximityDetectionSeekerDeviceIdentityKey()" title="Reference documentation">Android reference for <code>android.net.wifi.rtt.PasnConfig.getProximityDetectionSeekerDeviceIdentityKey</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1112,9 +1112,7 @@
         <summary>Get password used by base AKM.</summary>
         <value>The password configured for the base authentication and key management protocol, or <see langword="null" /> if no password was set directly.</value>
         <remarks>
-          <para>Get password used by base AKM. If null, password is retrieved from the saved network
-            profile for the PASN authentication. See <see cref="P:Android.Net.Wifi.Rtt.PasnConfig.WifiSsid" /> on retrieving saved
-            network profile.</para>
+          <para>Get password used by base AKM. For station-to-access-point ranging, if no password is set directly, it may be retrieved from a saved network profile identified by the SSID. Proximity detection can instead use a pairwise master key.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/rtt/PasnConfig#getPassword()" title="Reference documentation">Android reference for <code>android.net.wifi.rtt.PasnConfig.getPassword</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1217,10 +1215,7 @@
         <summary>Get Wifi SSID which is used to retrieve saved network profile if <see cref="P:Android.Net.Wifi.Rtt.PasnConfig.Password" /> is null.</summary>
         <value>The SSID configured to identify a saved network profile, or <see langword="null" /> if none was set.</value>
         <remarks>
-          <para>Get Wifi SSID which is used to retrieve saved network profile if <see cref="P:Android.Net.Wifi.Rtt.PasnConfig.Password" />
-            is null. If Wifi SSID and password are not set and there is no saved profile corresponding to
-            the responder, unauthenticated PASN will be used if <see cref="P:Android.Net.Wifi.Rtt.RangingRequest.SecurityMode" />
-            allows. See <c>SECURITY_MODE_*</c> for more details.</para>
+          <para>For station-to-access-point ranging, this SSID can identify a saved profile from which to retrieve a password when no password was set directly. A missing SSID does not by itself imply unauthenticated ranging: proximity detection can use a pairwise master key set with <see cref="M:Android.Net.Wifi.Rtt.PasnConfig.Builder.SetPmk(System.Byte[])" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/rtt/PasnConfig#getWifiSsid()" title="Reference documentation">Android reference for <code>android.net.wifi.rtt.PasnConfig.getWifiSsid</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1264,7 +1259,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="dest">This value cannot be <see langword="null" />.</param>
+        <param name="dest">The parcel to which the configuration is written.</param>
         <param name="flags">Additional flags about how the object should be written. May be 0 or <see cref="F:Android.OS.ParcelableWriteFlags.ReturnValue" />. Value is either 0 or a combination of the following: <see cref="F:Android.OS.ParcelableWriteFlags.ReturnValue" /></param>
         <summary>Flatten this object in to a Parcel.</summary>
         <remarks>

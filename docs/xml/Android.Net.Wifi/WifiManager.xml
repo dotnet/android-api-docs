@@ -29,25 +29,35 @@
     <summary>This class provides the primary API for managing all aspects of Wi-Fi
             connectivity.</summary>
     <remarks>
-      <para>This class provides the primary API for managing all aspects of Wi-Fi connectivity.</para>
-      <para>On releases before <see cref="F:Android.OS.BuildVersionCodes.N">Build.VERSION_CODES.N</see>, this object should only be obtained from an <see cref="P:Android.Content.Context.ApplicationContext">application context</see>, and not from any other derived context to avoid memory leaks within the calling process.</para>
+      <para>This class provides the primary API for managing all aspects of Wi-Fi
+            connectivity.</para>
+      <para>On releases before <see cref="F:Android.OS.BuildVersionCodes.N" />, this object
+            should only be obtained from an Context#getApplicationContext()
+            application context, and not from any other derived context to avoid memory
+            leaks within the calling process.</para>
       <para>It deals with several categories of items:</para>
       <list type="bullet">
         <item>
-          <description>The list of configured networks. The list can be viewed and updated, and attributes of individual entries can be modified.</description>
+          <description>The list of configured networks. The list can be viewed and updated, and
+            attributes of individual entries can be modified.</description>
         </item>
         <item>
-          <description>The currently active Wi-Fi network, if any. Connectivity can be established or torn down, and dynamic information about the state of the network can be queried.</description>
+          <description>The currently active Wi-Fi network, if any. Connectivity can be
+            established or torn down, and dynamic information about the state of the
+            network can be queried.</description>
         </item>
         <item>
-          <description>Results of access point scans, containing enough information to make decisions about what access point to connect to.</description>
+          <description>Results of access point scans, containing enough information to make
+            decisions about what access point to connect to.</description>
         </item>
         <item>
-          <description>It defines the names of various Intent actions that are broadcast upon any sort of change in Wi-Fi state.</description>
+          <description>It defines the names of various Intent actions that are broadcast upon
+            any sort of change in Wi-Fi state.</description>
         </item>
       </list>
-      <para>This is the API to use when performing Wi-Fi specific operations. To perform operations that pertain to network connectivity at an abstract level, use <see cref="T:Android.Net.ConnectivityManager" />.</para>
-      <para>Restricted for SDK Runtime environment in API level 34.</para>
+      <para>This is the API to use when performing Wi-Fi specific operations. To perform
+            operations that pertain to network connectivity at an abstract level, use
+            <c>android.net.ConnectivityManager</c>.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/net/wifi/WifiManager" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiManager</code>.</a>
@@ -507,8 +517,6 @@
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/WifiManager#addNetworkPrivileged(android.net.wifi.WifiConfiguration)" title="Reference documentation">Android reference for <code>android.net.wifi.WifiManager.addNetworkPrivileged</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the input configuration is null or if the security type in input configuration is not supported.</exception>
-        <exception cref="T:Java.Lang.SecurityException">if the calling app is not a Device Owner (DO), Profile Owner (PO), system app, or a privileged app that has one of the permissions required by this API.</exception>
       </Docs>
     </Member>
     <Member MemberName="AddNetworkSuggestions">
@@ -552,56 +560,43 @@
         <summary>Provide a list of network suggestions to the device.</summary>
         <returns>Status code for the operation. One of the STATUS_NETWORK_SUGGESTIONS_ values.</returns>
         <remarks>
-          <para>Provide a list of network suggestions to the device. See <see cref="T:Android.Net.Wifi.WifiNetworkSuggestion" />
+          <para>Provide a list of network suggestions to the device. See <c>WifiNetworkSuggestion</c>
             for a detailed explanation of the parameters.
             When the device decides to connect to one of the provided network suggestions, platform sends
-            a directed broadcast <see cref="F:Android.Net.Wifi.WifiManager.ActionWifiNetworkSuggestionPostConnection">ACTION_WIFI_NETWORK_SUGGESTION_POST_CONNECTION</see> to the app if
+            a directed broadcast <see cref="F:Android.Net.Wifi.WifiManager.ActionWifiNetworkSuggestionPostConnection" /> to the app if
             the network was created with
-            <see cref="M:Android.Net.Wifi.WifiNetworkSuggestion.Builder.SetIsAppInteractionRequired(System.Boolean)">WifiNetworkSuggestion.Builder.setIsAppInteractionRequired(boolean)</see> flag set and the
-            app holds <see cref="F:Android.Manifest.Permission.AccessFineLocation">ACCESS_FINE_LOCATION</see>
+            <see cref="M:Android.Net.Wifi.WifiNetworkSuggestion.Builder.SetIsAppInteractionRequired(System.Boolean)" /> flag set and the
+            app holds <see cref="F:Android.Manifest.Permission.AccessFineLocation" />
             permission.</para>
-          <para>NOTE:</para>
-          <list type="bullet">
-            <item>
-              <description>These networks are just a suggestion to the platform. The platform will ultimately
-                decide on which network the device connects to.</description>
-            </item>
-            <item>
-              <description>When an app is uninstalled or disabled, all its suggested networks are discarded.
-                If the device is currently connected to a suggested network which is being removed then the
-                device will disconnect from that network.</description>
-            </item>
-            <item>
-              <description>If user reset network settings, all added suggestions will be discarded. Apps can use
-                <see cref="P:Android.Net.Wifi.WifiManager.NetworkSuggestions">getNetworkSuggestions()</see> to check if their suggestions are in the device.</description>
-            </item>
-            <item>
-              <description>In-place modification of existing suggestions are allowed.
-                <list type="bullet">
-                  <item>
-                    <description>If the provided suggestions include any previously provided suggestions by the app,
-                      previous suggestions will be updated.</description>
-                  </item>
-                  <item>
-                    <description>If one of the provided suggestions marks a previously unmetered suggestion as metered and
-                      the device is currently connected to that suggested network, then the device will disconnect
-                      from that network. The system will immediately re-evaluate all the network candidates
-                      and possibly reconnect back to the same suggestion. This disconnect is to make sure that any
-                      traffic flowing over unmetered networks isn't accidentally continued over a metered network.</description>
-                  </item>
-                  <item>
-                    <description>On <see cref="F:Android.OS.BuildVersionCodes.Tiramisu">Build.VERSION_CODES.TIRAMISU</see> or above If one of the provided
-                      suggestions marks a previously trusted suggestion as untrusted and the device is currently
-                      connected to that suggested network, then the device will disconnect from that network. The
-                      system will immediately re-evaluate all the network candidates. This disconnect is to make
-                      sure device will not remain connected to an untrusted network without a related
-                      <see cref="T:Android.Net.NetworkRequest" />.</description>
-                  </item>
-                </list>
-              </description>
-            </item>
-          </list>
-          <para>Requires <see cref="F:Android.Manifest.Permission.ChangeWifiState">Manifest.permission.CHANGE_WIFI_STATE</see></para>
+          <para>NOTE:
+            &lt;ul&gt;
+            &lt;li&gt; These networks are just a suggestion to the platform. The platform will ultimately
+            decide on which network the device connects to. &lt;/li&gt;
+            &lt;li&gt; When an app is uninstalled or disabled, all its suggested networks are discarded.
+            If the device is currently connected to a suggested network which is being removed then the
+            device will disconnect from that network.&lt;/li&gt;
+            &lt;li&gt; If user reset network settings, all added suggestions will be discarded. Apps can use
+            <see cref="P:Android.Net.Wifi.WifiManager.NetworkSuggestions" /> to check if their suggestions are in the device.&lt;/li&gt;
+            &lt;li&gt; In-place modification of existing suggestions are allowed.&lt;/li&gt;
+            &lt;ul&gt;
+            &lt;li&gt; If the provided suggestions include any previously provided suggestions by the app,
+            previous suggestions will be updated.&lt;/li&gt;
+            &lt;li&gt;If one of the provided suggestions marks a previously unmetered suggestion as metered and
+            the device is currently connected to that suggested network, then the device will disconnect
+            from that network. The system will immediately re-evaluate all the network candidates
+            and possibly reconnect back to the same suggestion. This disconnect is to make sure that any
+            traffic flowing over unmetered networks isn't accidentally continued over a metered network.
+            &lt;/li&gt;
+            &lt;li&gt;
+            On <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" /> or above If one of the provided
+            suggestions marks a previously trusted suggestion as untrusted and the device is currently
+            connected to that suggested network, then the device will disconnect from that network. The
+            system will immediately re-evaluate all the network candidates. This disconnect is to make
+            sure device will not remain connected to an untrusted network without a related
+            <c>android.net.NetworkRequest</c>.
+            &lt;/li&gt;
+            &lt;/ul&gt;
+            &lt;/ul&gt;</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/WifiManager#addNetworkSuggestions(java.util.List%3Candroid.net.wifi.WifiNetworkSuggestion%3E)" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiManager.addNetworkSuggestions(java.util.List&lt;android.net.wifi.WifiNetworkSuggestion&gt;)</code>.</a>
@@ -613,7 +608,6 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.SecurityException">if the caller is missing required permissions.</exception>
       </Docs>
     </Member>
     <Member MemberName="AddOrUpdatePasspointConfiguration">
@@ -1051,10 +1045,8 @@
       </Parameters>
       <Docs>
         <param name="listener">for callbacks on success or failure. Can be null.</param>
-        <summary>This API is deprecated.</summary>
+        <summary>Cancel any ongoing Wi-fi Protected Setup</summary>
         <remarks>
-          <para>WPS support has been deprecated from Client mode and this method will immediately trigger
-            <see cref="M:Android.Net.Wifi.WifiManager.WpsCallback.OnFailed(Android.Net.Wifi.WpsFailureReason)" /> with a generic error.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.IllegalStateException">if the WifiManager instance needs to be
@@ -1419,8 +1411,7 @@
             messages.  This string is never shown to the user under
             normal conditions, but should be descriptive enough to
             identify your application and the specific MulticastLock
-            within it, if it holds multiple MulticastLocks.
-            The maximum string length is 255.</param>
+            within it, if it holds multiple MulticastLocks.</param>
         <summary>Create a new MulticastLock</summary>
         <returns>a new, unacquired MulticastLock with the given tag.</returns>
         <remarks>
@@ -1465,7 +1456,7 @@
         <param name="tag">a tag for the WifiLock to identify it in debugging messages.  This string is
             never shown to the user under normal conditions, but should be descriptive
             enough to identify your application and the specific WifiLock within it, if it
-            holds multiple WifiLocks. The maximum string length is 255.</param>
+            holds multiple WifiLocks.</param>
         <summary>Creates a new WifiLock.</summary>
         <returns>a new, unacquired WifiLock with the given tag.</returns>
         <remarks>
@@ -1512,11 +1503,13 @@
         <Parameter Name="tag" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="lockType">the type of lock to create. See <see cref="F:Android.Net.WifiMode.FullHighPerf">WIFI_MODE_FULL_HIGH_PERF</see> and <see cref="F:Android.Net.WifiMode.FullLowLatency">WIFI_MODE_FULL_LOW_LATENCY</see> for descriptions of the types of Wi-Fi locks.</param>
+        <param name="lockType">the type of lock to create. See <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='Android Net Wifi WifiManager WIFI_MODE_FULL';scope=Xamarin" title="Android.Net.Wifi.WifiManager.WIFI_MODE_FULL">Android.Net.Wifi.WifiManager.WIFI_MODE_FULL</a></format>,
+ <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='Android Net Wifi WifiManager WIFI_MODE_FULL_HIGH_PERF';scope=Xamarin" title="Android.Net.Wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF">Android.Net.Wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF</a></format> and <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='Android Net Wifi WifiManager WIFI_MODE_SCAN_ONLY';scope=Xamarin" title="Android.Net.Wifi.WifiManager.WIFI_MODE_SCAN_ONLY">Android.Net.Wifi.WifiManager.WIFI_MODE_SCAN_ONLY</a></format> for
+ descriptions of the types of Wi-Fi locks.</param>
         <param name="tag">a tag for the WifiLock to identify it in debugging messages.  This string is
             never shown to the user under normal conditions, but should be descriptive
             enough to identify your application and the specific WifiLock within it, if it
-            holds multiple WifiLocks. The maximum string length is 255.</param>
+            holds multiple WifiLocks.</param>
         <summary>Creates a new WifiLock.</summary>
         <returns>a new, unacquired WifiLock with the given tag.</returns>
         <remarks>
@@ -2674,8 +2667,6 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.UnsupportedOperationException">- if this API is not supported on this device or IllegalArgumentException - if the band specified is not one among the list of bands mentioned above.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="band" /> is not one of the listed bands.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetChannelData">
@@ -2718,7 +2709,8 @@
                                   the frequency (Mhz) and number of APs.</param>
         <summary>Get channel data such as the number of APs found on each channel from the most recent scan.</summary>
         <remarks>
-          <para>Get channel data such as the number of APs found on each channel from the most recent scan. Requires <see cref="F:Android.Manifest.Permission.NearbyWifiDevices">Manifest.permission.NEARBY_WIFI_DEVICES</see></para>
+          <para>Get channel data such as the number of APs found on each channel from the most recent scan.
+            App requires <see cref="F:Android.Manifest.Permission.NearbyWifiDevices" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/WifiManager#getChannelData(java.util.concurrent.Executor,%20java.util.function.Consumer%3Cjava.util.List%3Candroid.os.Bundle%3E%3E)" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiManager.getChannelData(java.util.concurrent.Executor, java.util.function.Consumer&lt;java.util.List&lt;android.os.Bundle&gt;&gt;)</code>.</a>
@@ -2730,9 +2722,6 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.NullPointerException">if the caller provided invalid inputs.</exception>
-        <exception cref="T:Java.Lang.SecurityException">if the caller does not have permission.</exception>
-        <exception cref="T:Java.Lang.UnsupportedOperationException">if the API is not supported on this SDK version.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetMaxSupportedConcurrentTdlsSessions">
@@ -2782,8 +2771,6 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.NullPointerException">if the caller provided invalid inputs.</exception>
-        <exception cref="T:Java.Lang.UnsupportedOperationException">if the feature is not available.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetNumberOfEnabledTdlsSessions">
@@ -2822,10 +2809,10 @@
           <para>Return the number of currently enabled TDLS sessions.
             
             Tracks the number of peers enabled for TDLS session via
-            <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabled(Java.Net.InetAddress,System.Boolean)">setTdlsEnabled(InetAddress,boolean)</see>,
-            <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabledWithMacAddress(System.String,System.Boolean)">setTdlsEnabledWithMacAddress(String,boolean)</see>,
-            <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabled(Java.Net.InetAddress,System.Boolean,Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)">setTdlsEnabled(InetAddress,boolean,Executor,Consumer)</see> and
-            <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabledWithMacAddress(System.String,System.Boolean,Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)">setTdlsEnabledWithMacAddress(String,boolean,Executor,Consumer)</see></para>
+            <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabled(Java.Net.InetAddress,System.Boolean)" />,
+            <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabledWithMacAddress(System.String,System.Boolean)" />,
+            <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabled(Java.Net.InetAddress,System.Boolean,Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" /> and
+            <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabledWithMacAddress(System.String,System.Boolean,Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/WifiManager#getNumberOfEnabledTdlsSessions(java.util.concurrent.Executor,%20java.util.function.Consumer%3Cjava.lang.Integer%3E)" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiManager.getNumberOfEnabledTdlsSessions(java.util.concurrent.Executor, java.util.function.Consumer&lt;java.lang.Integer&gt;)</code>.</a>
@@ -2837,7 +2824,6 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.NullPointerException">if the caller provided invalid inputs.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetPerSsidRoamingModes">
@@ -2874,7 +2860,12 @@
         <summary>This API allows a privileged application to get roaming mode policies
             configured using the <see cref="M:Android.Net.Wifi.WifiManager.SetPerSsidRoamingMode(Android.Net.Wifi.WifiSsid,System.Int32)" />.</summary>
         <remarks>
-          <para>This API allows a privileged application to get roaming mode policies configured using the <see cref="M:Android.Net.Wifi.WifiManager.SetPerSsidRoamingMode(Android.Net.Wifi.WifiSsid,System.Int32)">setPerSsidRoamingMode(WifiSsid,int)</see>. Available for Device Owner (DO) and profile owner of an organization owned device. Other apps require <c>android.Manifest.permission#NETWORK_SETTINGS</c> or <c>android.Manifest.permission#MANAGE_WIFI_NETWORK_SELECTION</c> permission.</para>
+          <para>This API allows a privileged application to get roaming mode policies
+            configured using the <see cref="M:Android.Net.Wifi.WifiManager.SetPerSsidRoamingMode(Android.Net.Wifi.WifiSsid,System.Int32)" />.
+            
+            Available for Device Owner (DO) and profile owner of an organization owned device.
+            Other apps require <c>android.Manifest.permission#NETWORK_SETTINGS</c> or
+            <see cref="F:Android.Manifest.Permission.ManageWifiNetworkSelection" /> permission.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/WifiManager#getPerSsidRoamingModes(java.util.concurrent.Executor,%20java.util.function.Consumer%3Cjava.util.Map%3Cjava.lang.String,%20java.lang.Integer%3E%3E)" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiManager.getPerSsidRoamingModes(java.util.concurrent.Executor, java.util.function.Consumer&lt;java.util.Map&lt;java.lang.String, java.lang.Integer&gt;&gt;)</code>.</a>
@@ -2886,8 +2877,6 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.SecurityException">if caller does not have the required permission.</exception>
-        <exception cref="T:Java.Lang.UnsupportedOperationException">if the API is not supported on this SDK version.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetUsableChannels">
@@ -2976,8 +2965,6 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.UnsupportedOperationException">- if this API is not supported on this device or IllegalArgumentException - if the band specified is not one among the list of bands mentioned above.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="band" /> is not one of the listed bands.</exception>
       </Docs>
     </Member>
     <Member MemberName="Is24GHzBandSupported">
@@ -4167,7 +4154,7 @@
       </Parameters>
       <Docs>
         <param name="executor">The executor on which callback will be invoked.</param>
-        <param name="resultsCallback">An asynchronous callback that will return <see cref="T:Java.Lang.Boolean" /> indicating
+        <param name="resultsCallback">An asynchronous callback that will return <c>Boolean</c> indicating
                                    whether a TDLS session can be established at this time.
                                    <c>true</c> for available, <c>false</c> for not available.</param>
         <summary>Check if a TDLS session can be established at this time via
@@ -4180,10 +4167,10 @@
             the number of TDLS sessions available in driver/firmware.</summary>
         <remarks>
           <para>Check if a TDLS session can be established at this time via
-            <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabled(Java.Net.InetAddress,System.Boolean)">setTdlsEnabled(InetAddress,boolean)</see> or
-            <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabledWithMacAddress(System.String,System.Boolean)">setTdlsEnabledWithMacAddress(String,boolean)</see> or
-            <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabled(Java.Net.InetAddress,System.Boolean,Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)">setTdlsEnabled(InetAddress,boolean,Executor,Consumer)</see> or
-            <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabledWithMacAddress(System.String,System.Boolean,Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)">setTdlsEnabledWithMacAddress(String,boolean,Executor,Consumer)</see>
+            <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabled(Java.Net.InetAddress,System.Boolean)" /> or
+            <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabledWithMacAddress(System.String,System.Boolean)" /> or
+            <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabled(Java.Net.InetAddress,System.Boolean,Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" /> or
+            <see cref="M:Android.Net.Wifi.WifiManager.SetTdlsEnabledWithMacAddress(System.String,System.Boolean,Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" />
             
             Internally framework checks the STA connected state, device support for TDLS and
             the number of TDLS sessions available in driver/firmware.</para>
@@ -4198,7 +4185,6 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.NullPointerException">if the caller provided invalid inputs.</exception>
       </Docs>
     </Member>
     <Member MemberName="IsTdlsSupported">
@@ -5279,7 +5265,7 @@
       </Parameters>
       <Docs>
         <param name="executor">The executor on which callback will be invoked.</param>
-        <param name="resultsCallback">An asynchronous callback that will return <see cref="T:Java.Lang.Boolean" /> indicating
+        <param name="resultsCallback">An asynchronous callback that will return <c>Boolean</c> indicating
                                    whether auto-join global is enabled/disabled.</param>
         <summary>Query whether or not auto-join global is enabled/disabled</summary>
         <remarks>
@@ -5295,8 +5281,6 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.NullPointerException">if the caller provided invalid inputs.</exception>
-        <exception cref="T:Java.Lang.SecurityException">if the caller does not have permission.</exception>
       </Docs>
     </Member>
     <Member MemberName="QuerySendDhcpHostnameRestriction">
@@ -5332,7 +5316,7 @@
                                    <c>SendDhcpHostnameRestriction</c>.</param>
         <summary>Query the global restriction on which networks to send the device hostname to during DHCP.</summary>
         <remarks>
-          <para>Query the global restriction on which networks to send the device hostname to during DHCP. Requires <c>android.Manifest.permission#NETWORK_SETTINGS</c> or <c>android.Manifest.permission#NETWORK_SETUP_WIZARD</c></para>
+          <para>Query the global restriction on which networks to send the device hostname to during DHCP.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/WifiManager#querySendDhcpHostnameRestriction(java.util.concurrent.Executor,%20java.util.function.IntConsumer)" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiManager.querySendDhcpHostnameRestriction(java.util.concurrent.Executor, java.util.function.IntConsumer)</code>.</a>
@@ -5344,7 +5328,6 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.SecurityException">if the calling app is not a Device Owner (DO), or a privileged app that has one of the permissions required by this API.</exception>
       </Docs>
     </Member>
     <Member MemberName="Reassociate">
@@ -5697,8 +5680,17 @@
             values. Any matching suggestions are removed from the device and will not be considered for
             any further connection attempts.</returns>
         <remarks>
-          <para>Remove some or all of the network suggestions that were previously provided by the app. If one of the suggestions being removed was used to establish connection to the current network, then the device will immediately disconnect from that network. This method is same as <see cref="M:Android.Net.Wifi.WifiManager.RemoveNetworkSuggestions(System.Collections.Generic.IList{Android.Net.Wifi.WifiNetworkSuggestion},System.Int32)">removeNetworkSuggestions(List,int)</see> with <see cref="F:Android.Net.Wifi.ActionRemoveSuggestionType.Disconnect">ACTION_REMOVE_SUGGESTION_DISCONNECT</see> See <see cref="T:Android.Net.Wifi.WifiNetworkSuggestion" /> for a detailed explanation of the parameters. See <c>WifiNetworkSuggestion.equals(Object)</c> for the equivalence evaluation used.</para>
-          <para>Note: Use <see cref="M:Android.Net.Wifi.WifiManager.RemoveNetworkSuggestions(System.Collections.Generic.IList{Android.Net.Wifi.WifiNetworkSuggestion},System.Int32)">removeNetworkSuggestions(List,int)</see>. An <c>action</c> of <see cref="F:Android.Net.Wifi.ActionRemoveSuggestionType.Disconnect">ACTION_REMOVE_SUGGESTION_DISCONNECT</see> is equivalent to the current behavior. Requires <see cref="F:Android.Manifest.Permission.ChangeWifiState">Manifest.permission.CHANGE_WIFI_STATE</see></para>
+          <para>Remove some or all of the network suggestions that were previously provided by the app.
+            If one of the suggestions being removed was used to establish connection to the current
+            network, then the device will immediately disconnect from that network. This method is same
+            as <see cref="M:Android.Net.Wifi.WifiManager.RemoveNetworkSuggestions(System.Collections.Generic.IList{Android.Net.Wifi.WifiNetworkSuggestion},System.Int32)" /> with
+            <see cref="F:Android.Net.Wifi.ActionRemoveSuggestionType.Disconnect" />
+            
+            See <c>WifiNetworkSuggestion</c> for a detailed explanation of the parameters.
+            See <c>WifiNetworkSuggestion#equals(Object)</c> for the equivalence evaluation used.</para>
+          <para>&lt;/
+            Note: Use <see cref="M:Android.Net.Wifi.WifiManager.RemoveNetworkSuggestions(System.Collections.Generic.IList{Android.Net.Wifi.WifiNetworkSuggestion},System.Int32)" />. An <c>action</c> of
+            <see cref="F:Android.Net.Wifi.ActionRemoveSuggestionType.Disconnect" /> is equivalent to the current behavior.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/WifiManager#removeNetworkSuggestions(java.util.List%3Candroid.net.wifi.WifiNetworkSuggestion%3E)" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiManager.removeNetworkSuggestions(java.util.List&lt;android.net.wifi.WifiNetworkSuggestion&gt;)</code>.</a>
@@ -5872,8 +5864,11 @@
         <summary>Remove the Passpoint configuration identified by its FQDN (Fully Qualified Domain Name) added
             by the caller.</summary>
         <remarks>
-          <para>Remove the Passpoint configuration identified by its FQDN (Fully Qualified Domain Name) added by the caller.</para>
-          <para>This member is deprecated. This will be non-functional in a future release. Requires <c>android.Manifest.permission.NETWORK_SETTINGS</c> or <c>android.Manifest.permission.NETWORK_CARRIER_PROVISIONING</c>.</para>
+          <para>Remove the Passpoint configuration identified by its FQDN (Fully Qualified Domain Name) added
+            by the caller.</para>
+          <para>This member is deprecated. This will be non-functional in a future release.</para>
+          <para>Requires <c>android.Manifest.permission.NETWORK_SETTINGS</c> or
+            <c>android.Manifest.permission.NETWORK_CARRIER_PROVISIONING</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/WifiManager#removePasspointConfiguration(java.lang.String)" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiManager.removePasspointConfiguration(java.lang.String)</code>.</a>
@@ -5885,7 +5880,6 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if no configuration is associated with the given FQDN or Passpoint is not enabled on the device.</exception>
       </Docs>
     </Member>
     <Member MemberName="RemovePerSsidRoamingMode">
@@ -5919,7 +5913,12 @@
         <summary>This API allows a privileged application to remove roaming mode policy
             configured using the <see cref="M:Android.Net.Wifi.WifiManager.SetPerSsidRoamingMode(Android.Net.Wifi.WifiSsid,System.Int32)" />.</summary>
         <remarks>
-          <para>This API allows a privileged application to remove roaming mode policy configured using the <see cref="M:Android.Net.Wifi.WifiManager.SetPerSsidRoamingMode(Android.Net.Wifi.WifiSsid,System.Int32)">setPerSsidRoamingMode(WifiSsid,int)</see>. Available for Device Owner (DO) and profile owner of an organization owned device. Other apps require <c>android.Manifest.permission#NETWORK_SETTINGS</c> or <c>android.Manifest.permission#MANAGE_WIFI_NETWORK_SELECTION</c> permission.</para>
+          <para>This API allows a privileged application to remove roaming mode policy
+            configured using the <see cref="M:Android.Net.Wifi.WifiManager.SetPerSsidRoamingMode(Android.Net.Wifi.WifiSsid,System.Int32)" />.
+            
+            Available for Device Owner (DO) and profile owner of an organization owned device.
+            Other apps require <c>android.Manifest.permission#NETWORK_SETTINGS</c> or
+            <see cref="F:Android.Manifest.Permission.ManageWifiNetworkSelection" /> permission.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/WifiManager#removePerSsidRoamingMode(android.net.wifi.WifiSsid)" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiManager.removePerSsidRoamingMode(android.net.wifi.WifiSsid)</code>.</a>
@@ -5931,9 +5930,6 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.NullPointerException">if the caller provided a null input.</exception>
-        <exception cref="T:Java.Lang.SecurityException">if caller does not have the required permission.</exception>
-        <exception cref="T:Java.Lang.UnsupportedOperationException">if the API is not supported on this SDK version.</exception>
       </Docs>
     </Member>
     <Member MemberName="RemoveSuggestionConnectionStatusListener">
@@ -6007,7 +6003,7 @@
         <Parameter Name="listener" Type="Android.Net.Wifi.WifiManager+ISuggestionUserApprovalStatusListener" />
       </Parameters>
       <Docs>
-        <param name="listener">The previously registered listener whose approval-status notifications are to be removed. This value cannot be null.</param>
+        <param name="listener">The previously registered listener whose approval-status notifications are to be removed.</param>
         <summary>Allow callers to remove a previously registered listener using <see cref="M:Android.Net.Wifi.WifiManager.AddSuggestionUserApprovalStatusListener(Java.Util.Concurrent.IExecutor,Android.Net.Wifi.WifiManager.ISuggestionUserApprovalStatusListener)" />.</summary>
         <remarks>
           <para>Allow callers to remove a previously registered listener using <see cref="M:Android.Net.Wifi.WifiManager.AddSuggestionUserApprovalStatusListener(Java.Util.Concurrent.IExecutor,Android.Net.Wifi.WifiManager.ISuggestionUserApprovalStatusListener)" />. After calling this method, applications will no longer receive network suggestion user approval status change through that listener. Requires Manifest.permission.ACCESS_WIFI_STATE</para>
@@ -6508,7 +6504,11 @@
         <param name="roamingMode">One of the <c>ROAMING_MODE_</c> values.</param>
         <summary>This API allows a privileged application to set roaming mode per SSID.</summary>
         <remarks>
-          <para>This API allows a privileged application to set roaming mode per SSID. Available for Device Owner (DO) and profile owner of an organization owned device. Other apps require <c>android.Manifest.permission#NETWORK_SETTINGS</c> or <c>android.Manifest.permission#MANAGE_WIFI_NETWORK_SELECTION</c> permission.</para>
+          <para>This API allows a privileged application to set roaming mode per SSID.
+            
+            Available for Device Owner (DO) and profile owner of an organization owned device.
+            Other apps require <c>android.Manifest.permission#NETWORK_SETTINGS</c> or
+            <see cref="F:Android.Manifest.Permission.ManageWifiNetworkSelection" /> permission.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/WifiManager#setPerSsidRoamingMode(android.net.wifi.WifiSsid,%20int)" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiManager.setPerSsidRoamingMode(android.net.wifi.WifiSsid, int)</code>.</a>
@@ -6520,10 +6520,6 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if input is invalid.</exception>
-        <exception cref="T:Java.Lang.NullPointerException">if the caller provided a null input.</exception>
-        <exception cref="T:Java.Lang.SecurityException">if caller does not have the required permission.</exception>
-        <exception cref="T:Java.Lang.UnsupportedOperationException">if the API is not supported on this SDK version or <see cref="P:Android.Net.Wifi.WifiManager.IsAggressiveRoamingModeSupported">isAggressiveRoamingModeSupported()</see> returns false, but input roaming mode is <c>ROAMING_MODE_AGGRESSIVE</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetSendDhcpHostnameRestriction">
@@ -6564,7 +6560,7 @@
                                restriction.</param>
         <summary>Sets the global restrictions on which networks to send the device hostname to during DHCP.</summary>
         <remarks>
-          <para>Sets the global restrictions on which networks to send the device hostname to during DHCP. Requires <c>android.Manifest.permission#NETWORK_SETTINGS</c> or <c>android.Manifest.permission#NETWORK_SETUP_WIZARD</c></para>
+          <para>Sets the global restrictions on which networks to send the device hostname to during DHCP.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/WifiManager#setSendDhcpHostnameRestriction(int)" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiManager.setSendDhcpHostnameRestriction(int)</code>.</a>
@@ -6576,8 +6572,6 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if input is invalid</exception>
-        <exception cref="T:Java.Lang.SecurityException">if the calling app is not a Device Owner (DO), or a privileged app that has one of the permissions required by this API.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetTdlsEnabled">
@@ -6668,7 +6662,7 @@
         <param name="remoteIPAddress">IP address of the endpoint to setup TDLS with</param>
         <param name="enable">true = setup and false = tear down TDLS</param>
         <param name="executor">The executor on which callback will be invoked.</param>
-        <param name="resultsCallback">An asynchronous callback that will return <see cref="T:Java.Lang.Boolean" /> indicating
+        <param name="resultsCallback">An asynchronous callback that will return <c>Boolean</c> indicating
                                    whether TDLS was successfully enabled or disabled.
                                    <c>true</c> for success, <c>false</c> for failure.</param>
         <summary>Enable/Disable TDLS on a specific local route.</summary>
@@ -6688,7 +6682,6 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.NullPointerException">if the caller provided invalid inputs.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetTdlsEnabledWithMacAddress">
@@ -6772,7 +6765,7 @@
         <param name="remoteMacAddress">Mac address of the endpoint to setup TDLS with</param>
         <param name="enable">true = setup and false = tear down TDLS</param>
         <param name="executor">The executor on which callback will be invoked.</param>
-        <param name="resultsCallback">An asynchronous callback that will return <see cref="T:Java.Lang.Boolean" /> indicating
+        <param name="resultsCallback">An asynchronous callback that will return <c>Boolean</c> indicating
                                    whether TDLS was successfully enabled or disabled.
                                    <c>true</c> for success, <c>false</c> for failure.</param>
         <summary>Enable/Disable TDLS with a specific peer Mac Address.</summary>
@@ -6792,7 +6785,6 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.NullPointerException">if the caller provided invalid inputs.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetWifiEnabled">
@@ -6835,8 +6827,8 @@
           <para>This member is deprecated. Starting with <see cref="F:Android.OS.BuildVersionCodes.Q" />, applications are not allowed to
             enable/disable Wi-Fi.
             <b>Compatibility Note:</b> For applications targeting
-            <see cref="F:Android.OS.BuildVersionCodes.Q">Build.VERSION_CODES.Q</see> or above, this API will always fail and return
-            <c>false</c>. If apps are targeting an older SDK (<see cref="F:Android.OS.BuildVersionCodes.P">Build.VERSION_CODES.P</see>
+            <see cref="F:Android.OS.BuildVersionCodes.Q" /> or above, this API will always fail and return
+            <c>false</c>. If apps are targeting an older SDK (<see cref="F:Android.OS.BuildVersionCodes.P" />
             or below), they can continue to use this API.</para>
           <para>Deprecation Exemptions:</para>
           <list type="bullet">
@@ -6844,7 +6836,7 @@
               <description>Device Owner (DO), Profile Owner (PO) and system apps.</description>
             </item>
           </list>
-          <para>Starting with <see cref="F:Android.OS.BuildVersionCodes.Tiramisu">Build.VERSION_CODES.TIRAMISU</see>, DO and a profile owner of
+          <para>Starting with <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />, DO and a profile owner of
             an organization owned device may set a user restriction (DISALLOW_CHANGE_WIFI_STATE)
             to only allow DO/PO to use this API.</para>
           <para>
@@ -6858,7 +6850,6 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.SecurityException">if the caller is missing required permissions.</exception>
         <since version="Added in API level 1" />
       </Docs>
     </Member>
@@ -7041,22 +7032,17 @@
             of the results is made known later by means of an asynchronous event sent
             on completion of the scan.</para>
           <para>To initiate a Wi-Fi scan, declare the
-            <see cref="F:Android.Manifest.Permission.ChangeWifiState">Manifest.permission.CHANGE_WIFI_STATE</see>
+            <see cref="F:Android.Manifest.Permission.ChangeWifiState" />
             permission in the manifest, and perform these steps:</para>
-          <list type="number">
-            <item>
-              <description>Invoke the following method:
-                <c>((WifiManager) getSystemService(WIFI_SERVICE)).startScan()</c></description>
-            </item>
-            <item>
-              <description>Register a BroadcastReceiver to listen to
-                <c>SCAN_RESULTS_AVAILABLE_ACTION</c>.</description>
-            </item>
-            <item>
-              <description>When a broadcast is received, call:
-                <c>((WifiManager) getSystemService(WIFI_SERVICE)).getScanResults()</c></description>
-            </item>
-          </list>
+          <para>&lt;ol style="1"&gt;
+            &lt;li&gt;Invoke the following method:
+            <c>((WifiManager) getSystemService(WIFI_SERVICE)).startScan()</c>&lt;/li&gt;
+            &lt;li&gt;
+            Register a BroadcastReceiver to listen to
+            <c>SCAN_RESULTS_AVAILABLE_ACTION</c>.&lt;/li&gt;
+            &lt;li&gt;When a broadcast is received, call:
+            <c>((WifiManager) getSystemService(WIFI_SERVICE)).getScanResults()</c>&lt;/li&gt;
+            &lt;/ol&gt;</para>
           <para>This member is deprecated. The ability for apps to trigger scan requests will be removed in a future
             release.</para>
           <para>
@@ -7107,10 +7093,8 @@
       <Docs>
         <param name="config">WPS configuration (does not support <see cref="F:Android.Net.Wifi.WpsInfo.Label" />)</param>
         <param name="listener">for callbacks on success or failure. Can be null.</param>
-        <summary>This API is deprecated.</summary>
+        <summary>Start Wi-fi Protected Setup</summary>
         <remarks>
-          <para>WPS suport has been deprecated from Client mode and this method will immediately trigger
-            <see cref="M:Android.Net.Wifi.WifiManager.WpsCallback.OnFailed(Android.Net.Wifi.WpsFailureReason)" /> with a generic error.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.IllegalStateException">if the WifiManager instance needs to be
@@ -8582,12 +8566,17 @@
         <param name="config">the set of variables that describe the configuration,
                        contained in a <c>WifiConfiguration</c> object. It may
                        be sparse, so that only the items that are being changed
-                       are non-<c>null</c>. The <see cref="P:Android.Net.Wifi.WifiConfiguration.NetworkId">networkId</see> field
+                       are non-<c>null</c>. The <c>networkId</c> field
                        must be set to the ID of the existing network being updated.
                        If the <c>WifiConfiguration</c> has an Http Proxy set
-                       the calling app must be System, or be provisioned as the Profile or Device Owner. This value cannot be null.</param>
+                       the calling app must be System, or be provisioned as the Profile or Device Owner.</param>
         <summary>Update the network description of an existing configured network.</summary>
-        <returns>Returns the <c>networkId</c> of the supplied <c>WifiConfiguration</c> on success. Returns <c>-1</c> on failure, including when the <c>networkId</c> field of the <c>WifiConfiguration</c> does not refer to an existing network.</returns>
+        <returns>Returns the <c>networkId</c> of the supplied
+                    <c>WifiConfiguration</c> on success.
+                    &lt;br/&gt;
+                    Returns <c>-1</c> on failure, including when the <c>networkId</c>
+                    field of the <c>WifiConfiguration</c> does not refer to an
+                    existing network.</returns>
         <remarks>
           <para>Update the network description of an existing configured network.</para>
           <para>This member is deprecated. a) See <see cref="M:Android.Net.Wifi.WifiNetworkSpecifier.Builder.Build" /> for new

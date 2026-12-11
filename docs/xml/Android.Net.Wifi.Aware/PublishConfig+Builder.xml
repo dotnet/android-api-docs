@@ -178,20 +178,11 @@
         <Parameter Name="securityConfig" Type="Android.Net.Wifi.Aware.WifiAwareDataPathSecurityConfig" />
       </Parameters>
       <Docs>
-        <param name="securityConfig">The (optional) security config to be used to create security context Identifier. This value cannot be <see langword="null" />.</param>
+        <param name="securityConfig">The security configuration used to create the security context identifier. This value cannot be null.</param>
         <summary>Configure security config for the Wi-Fi Aware publish session.</summary>
         <returns>the current Builder builder, enabling chaining of builder methods. This value cannot be null.</returns>
         <remarks>
-          <para>Configure security config for the Wi-Fi Aware publish session. The security config set
-            here must be the same as the one used to request Wi-Fi Aware data-path connection using
-            <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetDataPathSecurityConfig(Android.Net.Wifi.Aware.WifiAwareDataPathSecurityConfig)" />.
-            This security config will create a security identifier (SCID) which contains a PMKID and
-            transmitted in the publish message. The device which subscribe this session can get
-            this info by <see cref="M:Android.Net.Wifi.Aware.ServiceDiscoveryInfo.GetScid" /></para>
-          <para>This method is optional - if not called, then no security context identifier will be
-            passed in the publish message, then no security context identifier will be provided in
-            the <see cref="T:Android.Net.Wifi.Aware.ServiceDiscoveryInfo" /> on the subscriber.
-            Security can still be negotiated using out-of-band (OOB) mechanisms.</para>
+          <para>Configure security for the Wi-Fi Aware publish session. The configuration must match the one used to request a data path with <see cref="M:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder.SetDataPathSecurityConfig(Android.Net.Wifi.Aware.WifiAwareDataPathSecurityConfig)" />. The security context identifier (SCID), which contains a PMKID, is transmitted in the publish message. The subscriber can obtain it with <see cref="M:Android.Net.Wifi.Aware.ServiceDiscoveryInfo.GetScid" />. This method is optional. If it is not called, no SCID is passed in the publish message or provided to the subscriber. Security can still be negotiated using out-of-band mechanisms.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/aware/PublishConfig.Builder#setDataPathSecurityConfig(android.net.wifi.aware.WifiAwareDataPathSecurityConfig)" title="Reference documentation">Android reference for <code>android.net.wifi.aware.PublishConfig.Builder.setDataPathSecurityConfig</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -265,13 +256,12 @@
       </Parameters>
       <Docs>
         <param name="enabled">true for enable instant communication mode, default is false.</param>
-        <param name="band">When setting to <see cref="F:Android.Net.Wifi.WifiBand.Band5Ghz">ScanResult.WIFI_BAND_5_GHZ</see>, device will try to enable instant communication mode on 5Ghz, but may fall back to 2.4Ghz due to regulatory requirements. Value is one of the following: <see cref="F:Android.Net.Wifi.WifiBand.Band24Ghz">ScanResult.WIFI_BAND_24_GHZ</see>, <see cref="F:Android.Net.Wifi.WifiBand.Band5Ghz">ScanResult.WIFI_BAND_5_GHZ</see></param>
+        <param name="band">The integer value of <see cref="F:Android.Net.Wifi.WifiBand.Band24Ghz" /> or <see cref="F:Android.Net.Wifi.WifiBand.Band5Ghz" />. If 5 GHz is selected, the device may fall back to 2.4 GHz due to regulatory requirements.</param>
         <summary>Configure whether to enable and use instant communication for this publish session.</summary>
         <returns>the current Builder builder, enabling chaining of builder methods. This value cannot be null.</returns>
         <remarks>
           <para>Configure whether to enable and use instant communication for this publish session. Instant communication will speed up service discovery and any data-path set up as part of this session. Use <see cref="P:Android.Net.Wifi.Aware.Characteristics.IsInstantCommunicationModeSupported" /> to check if the device supports this feature.</para>
-          <para>Note: due to increased power requirements of this mode - it will only remain enabled
-            for 30 seconds from the time the discovery session is started.</para>
+          <para>Because instant mode uses more power, a session's request is time-limited (30 seconds by default). Updating a session can restart the limit. Other sessions can also keep instant mode enabled.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/aware/PublishConfig.Builder#setInstantCommunicationModeEnabled(boolean,%20int)" title="Reference documentation">Android reference for <code>android.net.wifi.aware.PublishConfig.Builder.setInstantCommunicationModeEnabled</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -360,16 +350,11 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="config">The pairing config set to the peer. Only valid when
-            <see cref="P:Android.Net.Wifi.Aware.Characteristics.IsAwarePairingSupported" /> is <see langword="true" />.
-            This value may be <see langword="null" />.</param>
-        <summary>Set the <see cref="T:Android.Net.Wifi.Aware.AwarePairingConfig" /> for this publish session, the peer can use this info to
-            determine the config of the following bootstrapping, pairing setup/verification request.</summary>
+        <param name="config">The pairing configuration advertised to the peer, or <see langword="null" />. A non-null configuration requires <see cref="P:Android.Net.Wifi.Aware.Characteristics.IsAwarePairingSupported" /> to be <see langword="true" />.</param>
+        <summary>Sets the pairing configuration for this publish session.</summary>
         <returns>the current Builder builder, enabling chaining of builder methods. This value cannot be null.</returns>
         <remarks>
-          <para>Set the <see cref="T:Android.Net.Wifi.Aware.AwarePairingConfig" /> for this publish session, the peer can use this info to
-            determine the config of the following bootstrapping, pairing setup/verification request.</para>
-          <para>See also: <see cref="T:Android.Net.Wifi.Aware.AwarePairingConfig" /></para>
+          <para>The peer can use this information to choose the configuration for later bootstrapping, pairing setup, or pairing verification requests.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/aware/PublishConfig.Builder#setPairingConfig(android.net.wifi.aware.AwarePairingConfig)" title="Reference documentation">Android reference for <code>android.net.wifi.aware.PublishConfig.Builder.setPairingConfig</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -414,10 +399,7 @@
       </Parameters>
       <Docs>
         <param name="publishType">Publish session type: <see cref="F:Android.Net.Wifi.Aware.PublishType.Solicited" /> or <see cref="F:Android.Net.Wifi.Aware.PublishType.Unsolicited" /> (the default). Value is one of the following: <see cref="F:Android.Net.Wifi.Aware.PublishType.Unsolicited" />; <see cref="F:Android.Net.Wifi.Aware.PublishType.Solicited" /></param>
-        <summary>Specify the type of the publish session: solicited (aka active - publish packets are
-            transmitted over-the-air), or unsolicited (aka passive - no publish packets are
-            transmitted, a match is made against an active subscribe session whose packets are
-            transmitted over-the-air).</summary>
+        <summary>Selects unsolicited publication, which broadcasts service advertisements, or solicited publication, which responds to active subscribers.</summary>
         <returns>The builder to facilitate chaining builder.setXXX(..).setXXX(..).</returns>
         <remarks>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/aware/PublishConfig.Builder#setPublishType(int)" title="Reference documentation">Android reference for <code>android.net.wifi.aware.PublishConfig.Builder.setPublishType</code>.</a></format></para>
@@ -460,7 +442,7 @@
         <summary>Configure whether the publish discovery session supports ranging and allows peers to measure distance to it.</summary>
         <returns>The builder to facilitate chaining builder.setXXX(..).setXXX(..).</returns>
         <remarks>
-          <para>Configure whether the publish discovery session supports ranging and allows peers to measure distance to it. This API is used in conjunction with <see cref="M:Android.Net.Wifi.Aware.SubscribeConfig.Builder.SetEgressDistanceMm(System.Int32)" /> and <see cref="M:Android.Net.Wifi.Aware.SubscribeConfig.Builder.SetIngressDistanceMm(System.Int32)" /> to specify a minimum and/or maximum distance at which discovery will be triggered.</para>
+          <para>Configure whether the publish discovery session supports ranging and allows peers to measure distance to it. Use this API with <see cref="M:Android.Net.Wifi.Aware.SubscribeConfig.Builder.SetEgressDistanceMm(System.Int32)" /> and <see cref="M:Android.Net.Wifi.Aware.SubscribeConfig.Builder.SetIngressDistanceMm(System.Int32)" /> to specify a minimum and/or maximum distance at which discovery will be triggered.</para>
           <para>Optional. Disabled by default - i.e. any peer attempt to measure distance to this device will be refused and discovery will proceed without ranging constraints.</para>
           <para>The device must support Wi-Fi RTT for this feature to be used. Feature support is checked as described in android.net.wifi.rtt.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/aware/PublishConfig.Builder#setRangingEnabled(boolean)" title="Reference documentation">Android reference for <code>android.net.wifi.aware.PublishConfig.Builder.setRangingEnabled</code>.</a></format></para>
@@ -507,8 +489,7 @@
         <remarks>
           <para>Specify the service name of the publish session. The actual on-air value is a 6 byte hashed representation of this string.</para>
           <para>The Service Name is a UTF-8 encoded string from 1 to 255 bytes in length. The only acceptable single-byte UTF-8 symbols for a Service Name are alphanumeric values (A-Z, a-z, 0-9), the hyphen ('-'), the period ('.') and the underscore ('_'). All valid multi-byte UTF-8 characters are acceptable in a Service Name.</para>
-          <para>Note: for compatibility with devices running Android 11 or older, avoid using
-            underscore ('_') symbol as a single-byte UTF-8 service name.</para>
+          <para>For compatibility with devices running Android 11 or earlier, avoid underscores in service names.</para>
           <para>Must be called - an empty ServiceName is not valid.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/aware/PublishConfig.Builder#setServiceName(java.lang.String)" title="Reference documentation">Android reference for <code>android.net.wifi.aware.PublishConfig.Builder.setServiceName</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -588,13 +569,11 @@
         <Parameter Name="enable" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="enable">If true the terminate callback will be called when the publish is terminated. Otherwise it will not be called.</param>
-        <summary>Configure whether a publish terminate notification
-            <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnSessionTerminated" /> is reported back to the callback.</summary>
+        <param name="enable">Whether to request discovery termination notifications from the Wi-Fi hardware.</param>
+        <summary>Configures termination notifications for a publish discovery session.</summary>
         <returns>The builder to facilitate chaining builder.setXXX(..).setXXX(..).</returns>
         <remarks>
-          <para>Configure whether a publish terminate notification
-            <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnSessionTerminated" /> is reported back to the callback.</para>
+          <para>When enabled, termination notifications from the Wi-Fi hardware can invoke <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnSessionTerminated" />. On Android 12 through Android 17, closing the discovery session can also invoke this callback when notifications are disabled.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/aware/PublishConfig.Builder#setTerminateNotificationEnabled(boolean)" title="Reference documentation">Android reference for <code>android.net.wifi.aware.PublishConfig.Builder.setTerminateNotificationEnabled</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -631,19 +610,12 @@
         <Parameter Name="ttlSec" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="ttlSec">Lifetime of a publish session in seconds.</param>
-        <summary>Sets the time interval (in seconds) an unsolicited
-            (<see cref="M:Android.Net.Wifi.Aware.PublishConfig.Builder.SetPublishType(Android.Net.Wifi.Aware.PublishType)" />) publish session will be alive - broadcasting a packet.</summary>
+        <param name="ttlSec">Lifetime of a publish session in seconds. In Android 8 through Android 17, only the low 16 bits are sent to the Wi-Fi hardware; 65,536 becomes 0.</param>
+        <summary>Sets the lifetime of a publish session in seconds.</summary>
         <returns>The builder to facilitate chaining builder.setXXX(..).setXXX(..).</returns>
         <remarks>
-          <para>Sets the time interval (in seconds) an unsolicited
-            (<see cref="M:Android.Net.Wifi.Aware.PublishConfig.Builder.SetPublishType(Android.Net.Wifi.Aware.PublishType)" />)
-            publish session will be alive - broadcasting a packet. When the TTL is reached an
-            event will be generated for <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnSessionTerminated" />
-            [unless <see cref="M:Android.Net.Wifi.Aware.PublishConfig.Builder.SetTerminateNotificationEnabled(System.Boolean)" />
-            disables the callback].</para>
-          <para>Optional. 0 by default - indicating the session doesn't terminate on its own.
-            Session will be terminated when <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.Close" /> is called.</para>
+          <para>When the time limit is reached, the session terminates. The <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnSessionTerminated" /> callback is reported unless <see cref="M:Android.Net.Wifi.Aware.PublishConfig.Builder.SetTerminateNotificationEnabled(System.Boolean)" /> disables it.</para>
+          <para>The default value is 0, which sets no time limit. Closing the discovery session also terminates it.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/aware/PublishConfig.Builder#setTtlSec(int)" title="Reference documentation">Android reference for <code>android.net.wifi.aware.PublishConfig.Builder.setTtlSec</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
