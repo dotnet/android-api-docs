@@ -130,8 +130,7 @@
             to control a one-shot action serving a variable number of parties.
             The typical idiom is for the method setting this up to first
             register, then start all the actions, then deregister, as in:</para>
-      <code lang="text/java">{@code
-            void runTasks(List&lt;Runnable&gt; tasks) {
+      <code lang="text/java">            void runTasks(List&lt;Runnable&gt; tasks) {
               Phaser startingGate = new Phaser(1); // "1" to register self
               // create and start threads
               for (Runnable task : tasks) {
@@ -144,11 +143,10 @@
             
               // deregister self to allow threads to proceed
               startingGate.arriveAndDeregister();
-            }}</code>
+            }</code>
       <para>One way to cause a set of threads to repeatedly perform actions
             for a given number of iterations is to override <c>onAdvance</c>:</para>
-      <code lang="text/java">{@code
-            void startTasks(List&lt;Runnable&gt; tasks, int iterations) {
+      <code lang="text/java">            void startTasks(List&lt;Runnable&gt; tasks, int iterations) {
               Phaser phaser = new Phaser() {
                 protected boolean onAdvance(int phase, int registeredParties) {
                   return phase &gt;= iterations - 1 || registeredParties == 0;
@@ -166,19 +164,17 @@
               }
               // allow threads to proceed; don't wait for them
               phaser.arriveAndDeregister();
-            }}</code>
+            }</code>
       <para>If the main task must later await termination, it
             may re-register and then execute a similar loop:</para>
-      <code lang="text/java">{@code
-              // ...
+      <code lang="text/java">              // ...
               phaser.register();
               while (!phaser.isTerminated())
-                phaser.arriveAndAwaitAdvance();}</code>
+                phaser.arriveAndAwaitAdvance();</code>
       <para>Related constructions may be used to await particular phase numbers
             in contexts where you are sure that the phase will never wrap around
             <c>Integer.MAX_VALUE</c>. For example:</para>
-      <code lang="text/java">{@code
-            void awaitPhase(Phaser phaser, int phase) {
+      <code lang="text/java">            void awaitPhase(Phaser phaser, int phase) {
               int p = phaser.register(); // assumes caller not already registered
               while (p &lt; phase) {
                 if (phaser.isTerminated())
@@ -187,15 +183,14 @@
                   p = phaser.arriveAndAwaitAdvance();
               }
               phaser.arriveAndDeregister();
-            }}</code>
+            }</code>
       <para>To create a set of <c>n</c> tasks using a tree of phasers, you
             could use code of the following form, assuming a Task class with a
             constructor accepting a <c>Phaser</c> that it registers with upon
             construction. After invocation of <c>build(new Task[n], 0, n,
             new Phaser())</c>, these tasks could then be started, for example by
             submitting to a pool:</para>
-      <code lang="text/java">{@code
-            void build(Task[] tasks, int lo, int hi, Phaser ph) {
+      <code lang="text/java">            void build(Task[] tasks, int lo, int hi, Phaser ph) {
               if (hi - lo &gt; TASKS_PER_PHASER) {
                 for (int i = lo; i &lt; hi; i += TASKS_PER_PHASER) {
                   int j = Math.min(i + TASKS_PER_PHASER, hi);
@@ -206,7 +201,7 @@
                   tasks[i] = new Task(ph);
                   // assumes new Task(ph) performs ph.register()
               }
-            }}</code>
+            }</code>
       <para>The best value of <c>TASKS_PER_PHASER</c> depends mainly on
             expected synchronization rates. A value as low as four may
             be appropriate for extremely small per-phase task bodies (thus
@@ -990,10 +985,9 @@
             this behavior, thus enabling continuation upon future
             registrations, by overriding this method to always return
             <c>false</c>:</para>
-          <code lang="text/java">{@code
-            Phaser phaser = new Phaser() {
+          <code lang="text/java">            Phaser phaser = new Phaser() {
               protected boolean onAdvance(int phase, int parties) { return false; }
-            };}</code>
+            };</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/Phaser#onAdvance(int,%20int)" title="Reference documentation">Java documentation for <code>java.util.concurrent.Phaser.onAdvance(int, int)</code>.</a>

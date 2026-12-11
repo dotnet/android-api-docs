@@ -34,7 +34,6 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <param name="&lt;T&gt;&lt;T&gt;">the type of the result of the completer</param>
     <summary>A <c>ForkJoinTask</c> with a completion action performed when
             triggered and there are no remaining pending actions.</summary>
     <remarks>
@@ -124,8 +123,7 @@
             implicitly using the <see cref="M:Java.Util.Concurrent.ForkJoinPool.CommonPool" />).  It is
             straightforward and reliable (but not optimal) to always set the
             pending count to the number of child tasks and call <see cref="M:Java.Util.Concurrent.CountedCompleter.TryComplete" /> immediately before returning.</para>
-      <code lang="text/java">{@code
-            public static &lt;E&gt; void forEach(E[] array, Consumer&lt;E&gt; action) {
+      <code lang="text/java">            public static &lt;E&gt; void forEach(E[] array, Consumer&lt;E&gt; action) {
               class Task extends CountedCompleter&lt;Void&gt; {
                 final int lo, hi;
                 Task(Task parent, int lo, int hi) {
@@ -146,15 +144,14 @@
                 }
               }
               new Task(null, 0, array.length).invoke();
-            }}</code>
+            }</code>
       <para>This design can be improved by noticing that in the recursive case,
             the task has nothing to do after forking its right task, so can
             directly invoke its left task before returning. (This is an analog
             of tail recursion removal.)  Also, when the last action in a task
             is to fork or invoke a subtask (a "tail call"), the call to <see cref="M:Java.Util.Concurrent.CountedCompleter.TryComplete" /> can be optimized away, at the cost of making the
             pending count look "off by one".</para>
-      <code lang="text/java">{@code
-                public void compute() {
+      <code lang="text/java">                public void compute() {
                   if (hi - lo &gt;= 2) {
                     int mid = (lo + hi) &gt;&gt;&gt; 1;
                     setPendingCount(1); // looks off by one, but correct!
@@ -165,14 +162,13 @@
                       action.accept(array[lo]);
                     tryComplete();
                   }
-                }}</code>
+                }</code>
       <para>As a further optimization, notice that the left task need not even exist.
             Instead of creating a new one, we can continue using the original task,
             and add a pending count for each fork.  Additionally, because no task
             in this tree implements an <see cref="M:Java.Util.Concurrent.CountedCompleter.OnCompletion(Java.Util.Concurrent.CountedCompleter)" /> method,
             <c>tryComplete</c> can be replaced with <see cref="M:Java.Util.Concurrent.CountedCompleter.PropagateCompletion" />.</para>
-      <code lang="text/java">{@code
-                public void compute() {
+      <code lang="text/java">                public void compute() {
                   int n = hi - lo;
                   for (; n &gt;= 2; n /= 2) {
                     addToPendingCount(1);
@@ -181,11 +177,10 @@
                   if (n &gt; 0)
                     action.accept(array[lo]);
                   propagateCompletion();
-                }}</code>
+                }</code>
       <para>When pending counts can be precomputed, they can be established in
             the constructor:</para>
-      <code lang="text/java">{@code
-            public static &lt;E&gt; void forEach(E[] array, Consumer&lt;E&gt; action) {
+      <code lang="text/java">            public static &lt;E&gt; void forEach(E[] array, Consumer&lt;E&gt; action) {
               class Task extends CountedCompleter&lt;Void&gt; {
                 final int lo, hi;
                 Task(Task parent, int lo, int hi) {
@@ -202,7 +197,7 @@
               }
               if (array.length &gt; 0)
                 new Task(null, 0, array.length).invoke();
-            }}</code>
+            }</code>
       <para>Additional optimizations of such classes might entail specializing
             classes for leaf steps, subdividing by say, four, instead of two
             per iteration, and using an adaptive threshold instead of always
@@ -217,8 +212,7 @@
             further processing.)  Illustrating again with an array using full
             partitioning (again, in practice, leaf tasks will almost always
             process more than one element):</para>
-      <code lang="text/java">{@code
-            class Searcher&lt;E&gt; extends CountedCompleter&lt;E&gt; {
+      <code lang="text/java">            class Searcher&lt;E&gt; extends CountedCompleter&lt;E&gt; {
               final E[] array; final AtomicReference&lt;E&gt; result; final int lo, hi;
               Searcher(CountedCompleter&lt;?&gt; p, E[] array, AtomicReference&lt;E&gt; result, int lo, int hi) {
                 super(p);
@@ -248,7 +242,7 @@
               public static &lt;E&gt; E search(E[] array) {
                   return new Searcher&lt;E&gt;(null, array, new AtomicReference&lt;E&gt;(), 0, array.length).invoke();
               }
-            }}</code>
+            }</code>
       <para>In this example, as well as others in which tasks have no other
             effects except to <c>compareAndSet</c> a common result, the
             trailing unconditional invocation of <c>tryComplete</c> could be
@@ -266,8 +260,7 @@
             combining left and right results does not matter; ordered
             reductions require explicit left/right designations.  Variants of
             other streamlinings seen in the above examples may also apply.</para>
-      <code lang="text/java">{@code
-            class MyMapper&lt;E&gt; { E apply(E v) {  ...  } }
+      <code lang="text/java">            class MyMapper&lt;E&gt; { E apply(E v) {  ...  } }
             class MyReducer&lt;E&gt; { E apply(E x, E y) {  ...  } }
             class MapReducer&lt;E&gt; extends CountedCompleter&lt;E&gt; {
               final E[] array; final MyMapper&lt;E&gt; mapper;
@@ -313,7 +306,7 @@
                 return new MapReducer&lt;E&gt;(null, array, mapper, reducer,
                                          0, array.length).invoke();
               }
-            }}</code>
+            }</code>
       <para>Here, method <c>onCompletion</c> takes a form common to many
             completion designs that combine results. This callback-style method
             is triggered once per task, in either of the two different contexts
@@ -335,8 +328,7 @@
             splits out right-hand tasks in the form of the third ForEach
             example, the completions must cooperatively reduce along
             unexhausted subtask links, which can be done as follows:</para>
-      <code lang="text/java">{@code
-            class MapReducer&lt;E&gt; extends CountedCompleter&lt;E&gt; { // version 2
+      <code lang="text/java">            class MapReducer&lt;E&gt; extends CountedCompleter&lt;E&gt; { // version 2
               final E[] array; final MyMapper&lt;E&gt; mapper;
               final MyReducer&lt;E&gt; reducer; final int lo, hi;
               MapReducer&lt;E&gt; forks, next; // record subtask forks in list
@@ -370,13 +362,12 @@
                 return new MapReducer&lt;E&gt;(null, array, mapper, reducer,
                                          0, array.length, null).invoke();
               }
-            }}</code>
+            }</code>
       <para><b>Triggers.</b> Some CountedCompleters are themselves never
             forked, but instead serve as bits of plumbing in other designs;
             including those in which the completion of one or more async tasks
             triggers another async task. For example:</para>
-      <code lang="text/java">{@code
-            class HeaderBuilder extends CountedCompleter&lt;...&gt; { ... }
+      <code lang="text/java">            class HeaderBuilder extends CountedCompleter&lt;...&gt; { ... }
             class BodyBuilder extends CountedCompleter&lt;...&gt; { ... }
             class PacketSender extends CountedCompleter&lt;...&gt; {
               PacketSender(...) { super(null, 1); ... } // trigger on second completion
@@ -386,7 +377,7 @@
             // sample use:
             PacketSender p = new PacketSender();
             new HeaderBuilder(p, ...).fork();
-            new BodyBuilder(p, ...).fork();}</code>
+            new BodyBuilder(p, ...).fork();</code>
       <para>Added in 1.8.</para>
       <para>
         <format type="text/html">
@@ -1035,12 +1026,11 @@
             pending count and returns <c>null</c>.  Otherwise, returns the
             completer.  This method can be used as part of a completion
             traversal loop for homogeneous task hierarchies:</para>
-          <code lang="text/java">{@code
-            for (CountedCompleter&lt;?&gt; c = firstComplete();
+          <code lang="text/java">            for (CountedCompleter&lt;?&gt; c = firstComplete();
                  c != null;
                  c = c.nextComplete()) {
               // ... process c ...
-            }}</code>
+            }</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/CountedCompleter#nextComplete()" title="Reference documentation">Java documentation for <code>java.util.concurrent.CountedCompleter.nextComplete()</code>.</a>
