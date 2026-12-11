@@ -867,6 +867,7 @@
         var filter = new Android.Content.IntentFilter();
         filter.AddAction(Android.Content.Intent.ActionMediaMounted);
         filter.AddAction(Android.Content.Intent.ActionMediaRemoved);
+        filter.AddDataScheme("file");
         RegisterReceiver(mExternalStorageReceiver, filter);
         UpdateExternalStorageState();
     }
@@ -1013,11 +1014,11 @@
         // no error checking, and assumes the picture is small (does not
         // try to copy it in chunks).  Note that if external storage is
         // not currently mounted this will silently fail.
-        System.IO.Stream input = Resources.OpenRawResource(Resource.Drawable.balloons);
-        System.IO.Stream output = System.IO.File.Create(file.AbsolutePath);
-        input.CopyTo(output);
-        input.Close();
-        output.Close();
+        using (System.IO.Stream input = Resources.OpenRawResource(Resource.Drawable.balloons))
+        using (System.IO.Stream output = System.IO.File.Create(file.AbsolutePath))
+        {
+            input.CopyTo(output);
+        }
 
         // Tell the media scanner about the new file so that it is
         // immediately available to the user.
