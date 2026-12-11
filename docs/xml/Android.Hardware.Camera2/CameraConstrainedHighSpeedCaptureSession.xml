@@ -30,11 +30,11 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>A constrained high speed capture session for a <c>CameraDevice</c>, used for capturing high
-            speed images from the <c>CameraDevice</c> for high speed video recording use case.</summary>
+    <summary>A constrained high speed capture session for a <see cref="T:Android.Hardware.Camera2.CameraDevice" />, used for capturing high
+            speed images from the <see cref="T:Android.Hardware.Camera2.CameraDevice" /> for high speed video recording use case.</summary>
     <remarks>
-      <para>A constrained high speed capture session for a <c>CameraDevice</c>, used for capturing high
-            speed images from the <c>CameraDevice</c> for high speed video recording use case.</para>
+      <para>A constrained high speed capture session for a <see cref="T:Android.Hardware.Camera2.CameraDevice" />, used for capturing high
+            speed images from the <see cref="T:Android.Hardware.Camera2.CameraDevice" /> for high speed video recording use case.</para>
       <para>A CameraConstrainedHighSpeedCaptureSession is created by providing a session configuration to
             <see cref="M:Android.Hardware.Camera2.CameraDevice.CreateCaptureSession(Android.Hardware.Camera2.Params.SessionConfiguration)" /> with a type of
             <see cref="F:Android.Hardware.Camera2.Params.SessionType.HighSpeed" />. The
@@ -46,8 +46,8 @@
             capability (i.e., <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.RequestAvailableCapabilities" /> contains
             <see cref="F:Android.Hardware.Camera2.RequestAvailableCapabilities.ConstrainedHighSpeedVideo" />). It only
             accepts request lists created via <see cref="M:Android.Hardware.Camera2.CameraConstrainedHighSpeedCaptureSession.CreateHighSpeedRequestList(Android.Hardware.Camera2.CaptureRequest)" />, and the request list can
-            only be submitted to this session via <c>CameraCaptureSession#captureBurst captureBurst</c>, or
-            <c>CameraCaptureSession#setRepeatingBurst setRepeatingBurst</c>. See
+            only be submitted to this session via <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)">CaptureBurst</see>, or
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)">SetRepeatingBurst</see>. See
             <see cref="M:Android.Hardware.Camera2.CameraDevice.CreateCaptureSession(Android.Hardware.Camera2.Params.SessionConfiguration)" />
             for more details of the limitations.</para>
       <para>Creating a session is an expensive operation and can take several hundred milliseconds, since it
@@ -59,7 +59,7 @@
             completed, then the <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnConfigureFailed(Android.Hardware.Camera2.CameraCaptureSession)" /> is called, and
             the session will not become active.</para>
       <para>If a new session is created by the camera device, then the previous session is closed, and its
-            associated <c>CameraCaptureSession.StateCallback#onClosed onClosed</c> callback will be
+            associated <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnClosed(Android.Hardware.Camera2.CameraCaptureSession)">OnClosed</see> callback will be
             invoked. All of the session methods will throw an IllegalStateException if called once the
             session is closed.</para>
       <para>A closed session clears any repeating requests (as if <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StopRepeating" /> had been called),
@@ -160,6 +160,14 @@
             session streaming.</summary>
         <returns>A unmodifiable CaptureRequest list that is suitable for constrained high speed
                     capture.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the set of output Surfaces in the request do not meet the high speed
+                    video capability requirements, or the camera device doesn't support high speed
+                    video capability, or the request doesn't meet the high speed video
+                    capability requirements, or the request doesn't contain the required controls
+                    for high speed capture.</exception>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is no longer connected or has
+                    encountered a fatal error</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if the camera device has been closed</exception>
         <remarks>
           <para>Create a unmodifiable list of requests that is suitable for constrained high speed capture
             session streaming.</para>
@@ -168,24 +176,24 @@
             multiple frames together. This means requests must be sent in batched groups, with all
             requests sharing the same settings. This method takes the list of output target
             Surfaces (subject to the output Surface requirements specified by the constrained high speed
-            session) and a <c>CaptureRequest request</c>, and generates a request list that has the same
-            controls for each request. The input <c>CaptureRequest request</c> must contain the target
+            session) and a <see cref="T:Android.Hardware.Camera2.CaptureRequest">request</see>, and generates a request list that has the same
+            controls for each request. The input <see cref="T:Android.Hardware.Camera2.CaptureRequest">request</see> must contain the target
             output Surfaces and target high speed FPS range that is one of the
             <see cref="M:Android.Hardware.Camera2.Params.StreamConfigurationMap.GetHighSpeedVideoFpsRangesFor(Android.Util.Size)" /> for the Surface size.</para>
           <para>If both preview and recording Surfaces are specified in the <c>request</c>, the
-            <c>CaptureRequest#CONTROL_AE_TARGET_FPS_RANGE target FPS range</c> in the input
-            <c>CaptureRequest request</c> must be a fixed frame rate FPS range, where the
-            <c>android.util.Range#getLower minimal FPS</c> ==
-            <c>android.util.Range#getUpper() maximum FPS</c>. The created request list will contain
+            <see cref="P:Android.Hardware.Camera2.CaptureRequest.ControlAeTargetFpsRange">target FPS range</see> in the input
+            <see cref="T:Android.Hardware.Camera2.CaptureRequest">request</see> must be a fixed frame rate FPS range, where the
+            <see cref="P:Android.Util.Range.Lower">minimal FPS</see> ==
+            <see cref="P:Android.Util.Range.Upper">maximum FPS</see>. The created request list will contain
             a interleaved request pattern such that the preview output FPS is at least 30fps, the
-            recording output FPS is <c>android.util.Range#getUpper() maximum FPS</c> of the requested
+            recording output FPS is <see cref="P:Android.Util.Range.Upper">maximum FPS</see> of the requested
             FPS range. The application can submit this request list directly to an active high speed
             capture session to achieve high speed video recording. When only preview or recording
             Surface is specified, this method will return a list of request that have the same controls
             and output targets for all requests.</para>
           <para>Submitting a request list created by this method to a normal capture session will result
-            in an <c>IllegalArgumentException</c> if the high speed
-            <c>CaptureRequest#CONTROL_AE_TARGET_FPS_RANGE FPS range</c> is not supported by
+            in an <see cref="T:Java.Lang.IllegalArgumentException" /> if the high speed
+            <see cref="P:Android.Hardware.Camera2.CaptureRequest.ControlAeTargetFpsRange">FPS range</see> is not supported by
             <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.ControlAeAvailableTargetFpsRanges" />.</para>
           <para>
             <format type="text/html">
