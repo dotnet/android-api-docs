@@ -104,14 +104,16 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="lookup">A lookup context. This parameter is ignored.</param>
+        <param name="lookup">A lookup context. This parameter is ignored, but must not be <see langword="null" /> on Android 16 and later.</param>
         <param name="methodName">The name of the method to generate: <c>equals</c>, <c>hashCode</c>, or <c>toString</c>.</param>
         <param name="type">The descriptor for the method or dynamic constant being linked.</param>
         <param name="recordClass">The record class that declares the record components.</param>
         <param name="names">the list of component names, joined into a string
                 separated by ";", or the empty string if there are no
                 components. Maybe be null, if the <c>methodName</c>
-                is <c>"equals"</c> or <c>"hashCode"</c>.</param>
+                is <c>"equals"</c> or <c>"hashCode"</c>.
+                This allowance applies to the original Android 14 and 15 releases.
+                On Android 16 and later, this argument must not be <see langword="null" />.</param>
         <param name="getters">Method handles for the component accessor methods.</param>
         <summary>Generates core object methods for a record class from its component names and accessors.</summary>
         <returns>A call site for an <c>invokedynamic</c> call site, or a method handle for a dynamic constant-pool entry.</returns>
@@ -137,7 +139,7 @@
           </para>
         </remarks>
         <exception cref="T:Java.Lang.IllegalArgumentException">The bootstrap arguments are invalid or inconsistent.</exception>
-        <exception cref="T:Java.Lang.NullPointerException">An argument or an element of <paramref name="getters" /> is <see langword="null" />, except that in the original Android 14 and 15 releases, <paramref name="names" /> may be <see langword="null" /> for <c>equals</c> and <c>hashCode</c>.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">On Android 16 and later, an argument or an element of <paramref name="getters" /> is <see langword="null" />. On the original Android 14 and 15 releases, <paramref name="methodName" />, <paramref name="type" />, <paramref name="recordClass" />, <paramref name="getters" />, or an element of <paramref name="getters" /> is <see langword="null" />, or <paramref name="names" /> is <see langword="null" /> for <c>toString</c>.</exception>
         <exception cref="T:Java.Lang.Throwable">An exception was thrown while constructing the call site.</exception>
       </Docs>
     </Member>
