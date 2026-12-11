@@ -287,12 +287,7 @@
         <summary>Write a compressed version of the bitmap to the specified outputstream.</summary>
         <returns>true if successfully compressed to the specified stream.</returns>
         <remarks>
-          <para>Write a compressed version of the bitmap to the specified output stream. If this returns
-            <see langword="true" />, the bitmap can be reconstructed by passing a corresponding input stream
-            to <c>BitmapFactory.DecodeStream</c>. Note: not all Formats support all bitmap configs directly,
-            so it is possible that the returned bitmap from BitmapFactory could be in a different bitdepth,
-            and/or may have lost per-pixel alpha (e.g. <see cref="P:Android.Graphics.Bitmap.CompressFormat.Jpeg">JPEG</see>
-            only supports opaque pixels).</para>
+          <para>Write a compressed version of the bitmap to the specified outputstream. If this returns true, the bitmap can be reconstructed by passing a corresponding inputstream to BitmapFactory.decodeStream(). Note: not all Formats support all bitmap configs directly, so it is possible that the returned bitmap from BitmapFactory could be in a different bitdepth, and/or may have lost per-pixel alpha (e.g. JPEG only supports opaque pixels).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#compress(android.graphics.CompressFormat,%20int,%20java.io.OutputStream)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.compress(android.graphics.CompressFormat, int, java.io.OutputStream)</code>.</a>
@@ -374,13 +369,7 @@
             this bitmap's pixels into the new bitmap.</summary>
         <returns>the new bitmap, or null if the copy could not be made.</returns>
         <remarks>
-          <para>Tries to make a new bitmap based on the dimensions of this bitmap, setting the new
-            bitmap's config to the one specified, and then copying this bitmap's pixels into the new bitmap.
-            If the conversion is not supported, or the allocator fails, then this returns <see langword="null" />.
-            The returned bitmap has the same density and color space as the original, except in the following cases.
-            When copying to <see cref="P:Android.Graphics.Bitmap.Config.Alpha8" />, the color space is dropped.
-            When copying to or from <see cref="P:Android.Graphics.Bitmap.Config.RgbaF16" />, EXTENDED or non-EXTENDED
-            variants may be adjusted as appropriate.</para>
+          <para>Tries to make a new bitmap based on the dimensions of this bitmap, setting the new bitmap's config to the one specified, and then copying this bitmap's pixels into the new bitmap. If the conversion is not supported, or the allocator fails, then this returns NULL. The returned bitmap has the same density and color space as the original, except in the following cases. When copying to <see cref="P:Android.Graphics.Bitmap.Config.Alpha8" />, the color space is dropped. When copying to or from <see cref="P:Android.Graphics.Bitmap.Config.RgbaF16" />, EXTENDED or non-EXTENDED variants may be adjusted as appropriate.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#copy(android.graphics.Config,%20boolean)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.copy(android.graphics.Config, boolean)</code>.</a>
@@ -627,7 +616,7 @@
       </Parameters>
       <Docs>
         <param name="source">The recorded <see cref="T:Android.Graphics.Picture" /> of drawing commands that will be drawn into the returned Bitmap.</param>
-        <summary>Creates an immutable hardware bitmap from a picture's recorded drawing commands.</summary>
+        <summary>Creates a Bitmap from the given <see cref="T:Android.Graphics.Picture" /> source of recorded drawing commands.</summary>
         <returns>An immutable bitmap with a <see cref="P:Android.Graphics.Bitmap.Config.Hardware" /> config whose contents are created from the recorded drawing commands in the Picture source.</returns>
         <remarks>
           <para>Creates a Bitmap from the given <see cref="T:Android.Graphics.Picture" /> source of recorded drawing commands.
@@ -724,10 +713,10 @@
         <param name="width">The width of the bitmap to create. The picture's width will be scaled to match if necessary.</param>
         <param name="height">The height of the bitmap to create. The picture's height will be scaled to match if necessary.</param>
         <param name="config">The <see cref="T:Android.Graphics.Bitmap.Config" /> of the created bitmap. This value cannot be <see langword="null" />.</param>
-        <summary>Creates a bitmap from the recorded drawing commands in the specified picture.</summary>
+        <summary>Creates a Bitmap from the given <see cref="T:Android.Graphics.Picture" /> source of recorded drawing commands.</summary>
         <returns>An immutable bitmap with a configuration specified by the config parameter</returns>
         <remarks>
-          <para>The bitmap is immutable and has the specified width and height. If either dimension differs from the picture's corresponding dimension, the picture is scaled to fit.</para>
+          <para>Creates a Bitmap from the given <see cref="T:Android.Graphics.Picture" /> source of recorded drawing commands. The bitmap will be immutable with the given width and height. If the width and height are not the same as the Picture's width &amp; height, the Picture will be scaled to fit the given width and height.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#createBitmap(android.graphics.Picture,%20int,%20int,%20android.graphics.Bitmap.Config)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.createBitmap(android.graphics.Picture, int, int, android.graphics.Bitmap.Config)</code>.</a>
@@ -831,7 +820,7 @@
         <summary>Returns a mutable bitmap with the specified width and height.</summary>
         <returns>A bitmap. This value cannot be <see langword="null" />.</returns>
         <remarks>
-          <para>The bitmap starts with the default bitmap density. The default color space is sRGB. For <see cref="P:Android.Graphics.Bitmap.Config.RgbaF16" />, Android 8 through 9 use linear extended sRGB; starting with Android 10, the bitmap reports extended sRGB. Starting with Android 10, <see cref="P:Android.Graphics.Bitmap.Config.Alpha8" /> bitmaps have no color space.</para>
+          <para>Returns a mutable bitmap with the specified width and height. Its initial density is as per <see cref="P:Android.Graphics.Bitmap.Density" />. The newly created bitmap is in the <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> color space.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#createBitmap(int,%20int,%20android.graphics.Bitmap.Config,%20boolean)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.createBitmap(int, int, android.graphics.Bitmap.Config, boolean)</code>.</a>
@@ -1001,10 +990,7 @@
         <summary>Returns a mutable bitmap with the specified width and height.</summary>
         <returns>A bitmap. This value cannot be <see langword="null" />.</returns>
         <remarks>
-          <para>If <paramref name="display" /> is not <see langword="null" />, its density sets the initial bitmap density. Otherwise, the default bitmap density is used.</para>
-          <para>It uses the same default color space as
-            <see cref="M:Android.Graphics.Bitmap.CreateBitmap(System.Int32,System.Int32,Android.Graphics.Bitmap.Config,System.Boolean)" />
-            for the specified configuration.</para>
+          <para>Returns a mutable bitmap with the specified width and height. Its initial density is determined from the given <see cref="T:Android.Util.DisplayMetrics" />. The newly created bitmap is in the <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> color space.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#createBitmap(android.util.DisplayMetrics,%20int,%20int,%20android.graphics.Bitmap.Config,%20boolean)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.createBitmap(android.util.DisplayMetrics, int, int, android.graphics.Bitmap.Config, boolean)</code>.</a>
@@ -1113,7 +1099,7 @@
         <summary>Returns a mutable bitmap with the specified width and height.</summary>
         <returns>A bitmap. This value cannot be <see langword="null" />.</returns>
         <remarks>
-          <para>The bitmap starts with the default bitmap density.</para>
+          <para>Returns a mutable bitmap with the specified width and height. Its initial density is as per <see cref="P:Android.Graphics.Bitmap.Density" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#createBitmap(int,%20int,%20android.graphics.Bitmap.Config,%20boolean,%20android.graphics.ColorSpace)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.createBitmap(int, int, android.graphics.Bitmap.Config, boolean, android.graphics.ColorSpace)</code>.</a>
@@ -1176,7 +1162,7 @@
         <summary>Returns a mutable bitmap with the specified width and height.</summary>
         <returns>A bitmap. This value cannot be <see langword="null" />.</returns>
         <remarks>
-          <para>If <paramref name="display" /> is not <see langword="null" />, its density sets the initial bitmap density. Otherwise, the default bitmap density is used.</para>
+          <para>Returns a mutable bitmap with the specified width and height. Its initial density is determined from the given <see cref="T:Android.Util.DisplayMetrics" />. The newly created bitmap is in the <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> color space.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#createBitmap(android.util.DisplayMetrics,%20int,%20int,%20android.graphics.Bitmap.Config,%20boolean,%20android.graphics.ColorSpace)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.createBitmap(android.util.DisplayMetrics, int, int, android.graphics.Bitmap.Config, boolean, android.graphics.ColorSpace)</code>.</a>
@@ -1646,9 +1632,9 @@
       </Parameters>
       <Docs>
         <param name="c">The packed ARGB sRGB color used to fill the bitmap.</param>
-        <summary>Fills the bitmap with the specified packed ARGB color.</summary>
+        <summary>Fills the bitmap's pixels with the specified <see cref="T:Android.Graphics.ColorObject" />.</summary>
         <remarks>
-          <para>Use an sRGB color value, such as a packed <see cref="T:Android.Graphics.Color" />.</para>
+          <para>Fills the bitmap's pixels with the specified <see cref="T:Android.Graphics.ColorObject" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#eraseColor(int)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.eraseColor(int)</code>.</a>
@@ -1692,9 +1678,10 @@
         <Parameter Name="color" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="color">The color to fill as packed by the <see cref="T:Android.Graphics.Color" /> class.</param>
-        <summary>Fills the bitmap with the specified 64-bit packed color.</summary>
+        <param name="color">The color to fill as packed by the <see cref="T:Android.Graphics.ColorObject" /> class.</param>
+        <summary>Fills the bitmap's pixels with the specified <c>ColorLong</c>.</summary>
         <remarks>
+          <para>Fills the bitmap's pixels with the specified <c>ColorLong</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#eraseColor(long)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.eraseColor(long)</code>.</a>
@@ -1707,7 +1694,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.IllegalStateException">If the bitmap is not mutable.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">If the encoded color space is invalid or unknown.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the color space encoded in the <c>ColorLong</c> is invalid or unknown.</exception>
       </Docs>
     </Member>
     <Member MemberName="ExtractAlpha">
@@ -1983,11 +1970,10 @@
       <Docs>
         <param name="x">The x coordinate (0...width-1) of the pixel to return</param>
         <param name="y">The y coordinate (0...height-1) of the pixel to return</param>
-        <summary>Gets the <see cref="T:Android.Graphics.ColorObject" /> at the specified location.</summary>
+        <summary>Returns the <see cref="T:Android.Graphics.ColorObject" /> at the specified location.</summary>
         <returns>The <see cref="T:Android.Graphics.ColorObject" /> at the specified coordinate</returns>
         <remarks>
-          <para>Unlike <see cref="M:Android.Graphics.Bitmap.GetPixel(System.Int32,System.Int32)" />,
-            which returns a packed sRGB color, this method returns a color object with color-space information.</para>
+          <para>Returns the <see cref="T:Android.Graphics.ColorObject" /> at the specified location. Throws an exception if x or y are out of bounds (negative or &gt;= to the width or height respectively).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#getColor(int,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.getColor(int, int)</code>.</a>
@@ -3011,17 +2997,8 @@
         <summary>Builds caches associated with the bitmap that are used for drawing it.</summary>
         <remarks>
           <para>Builds caches associated with the bitmap that are used for drawing it.</para>
-          <para>Starting in Android 7.0 (API 24), this call starts an asynchronous GPU upload if needed. With hardware
-            Acceleration, Bitmaps must be uploaded to the GPU in order to be rendered. This is done by
-            default the first time a Bitmap is drawn, but the process can take several milliseconds,
-            depending on the size of the Bitmap. Each time a Bitmap is modified and drawn again, it must
-            be re-uploaded.</para>
-          <para>Calling this method in advance can save time in the first frame it's used. For example, it
-            is recommended to call this on an image decoding worker thread when a decoded Bitmap is about
-            to be displayed. It is recommended to make any pre-draw modifications to the Bitmap before
-            calling this method, so the cached, uploaded copy may be reused without re-uploading.</para>
-          <para>In <see cref="F:Android.OS.BuildVersionCodes.Kitkat" /> and below, for purgeable bitmaps, this call
-            would attempt to ensure that the pixels have been decoded.</para>
+          <para>Starting in <see cref="F:Android.OS.BuildVersionCodes.N" />, this call initiates an asynchronous upload to the GPU on RenderThread, if the Bitmap is not already uploaded. With Hardware Acceleration, Bitmaps must be uploaded to the GPU in order to be rendered. This is done by default the first time a Bitmap is drawn, but the process can take several milliseconds, depending on the size of the Bitmap. Each time a Bitmap is modified and drawn again, it must be re-uploaded.</para>
+          <para>Calling this method in advance can save time in the first frame it's used. For example, it is recommended to call this on an image decoding worker thread when a decoded Bitmap is about to be displayed. It is recommended to make any pre-draw modifications to the Bitmap before calling this method, so the cached, uploaded copy may be reused without re-uploading. In <see cref="F:Android.OS.BuildVersionCodes.Kitkat" /> and below, for purgeable bitmaps, this call would attempt to ensure that the pixels have been decoded.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#prepareToDraw()" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.prepareToDraw()</code>.</a>
@@ -3122,19 +3099,12 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Releases this bitmap's reference to its pixel data and marks it as recycled.</summary>
+        <summary>Immediately releases the pixel data associated with this Bitmap.</summary>
         <remarks>
-          <para>Releases this bitmap's reference to its pixel data and marks it as recycled.</para>
-          <para>Call this method to release a Bitmap that is certainly no longer needed, such as with a
-            Bitmap that was created as an intermediate buffer in a transformation. Other references
-            can keep the pixel memory alive.</para>
-          <para>Avoid calling this method on Bitmaps that were used in a View or that may be referenced
-            elsewhere, as it may be unsafe.</para>
-          <para>After calling this method,
-            <see cref="M:Android.Graphics.Bitmap.GetPixels(System.Int32[],System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" />
-            and <see cref="M:Android.Graphics.Bitmap.SetPixels(System.Int32[],System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" />
-            throw an exception.
-            Drawing the recycled bitmap can also throw an exception. This operation cannot be reversed.</para>
+          <para>Immediately releases the pixel data associated with this Bitmap.</para>
+          <para>Call this method to release a Bitmap that is certainly no longer needed, such as with a Bitmap that was created as an intermediate buffer in a transformation. Calling this method will release the pixel memory immediately, rather than wait for a future Garbage Collection.</para>
+          <para>Avoid calling this method on Bitmaps that were used in a View or that may be referenced elsewhere, as it may be unsafe.</para>
+          <para>After calling this method, any subsequent attempt to access the bitmap's pixel data (e.g., using <see cref="M:Android.Graphics.Bitmap.GetPixels(System.Int32[],System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" /> or <see cref="M:Android.Graphics.Bitmap.SetPixels(System.Int32[],System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" />) will throw an exception, and the bitmap will draw nothing. This operation cannot be reversed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#recycle()" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.recycle()</code>.</a>
@@ -3435,17 +3405,9 @@
         <summary>Sets whether the bitmap should treat its data as pre-multiplied.</summary>
         <remarks>
           <para>Sets whether the bitmap should treat its data as pre-multiplied.</para>
-          <para>Bitmaps are always treated as pre-multiplied by the view system and
-            <see cref="T:Android.Graphics.Canvas" /> for performance reasons. Storing un-pre-multiplied data in
-            a bitmap (through <see cref="M:Android.Graphics.Bitmap.SetPixel(System.Int32,System.Int32,Android.Graphics.Color)" />, <see cref="M:Android.Graphics.Bitmap.SetPixels(System.Int32[],System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" />, or <see cref="P:Android.Graphics.BitmapFactory.Options.InPremultiplied" />)
-            can lead to incorrect blending if drawn by the framework.</para>
-          <para>This method will not affect the behavior of a bitmap without an alpha
-            channel, or if <see cref="P:Android.Graphics.Bitmap.HasAlpha" /> returns false.</para>
-          <para>Calling <c>CreateBitmap</c> or
-            <see cref="M:Android.Graphics.Bitmap.CreateScaledBitmap(Android.Graphics.Bitmap,System.Int32,System.Int32,System.Boolean)" />
-            with a source Bitmap whose colors are not pre-multiplied may result in a
-            <see cref="T:Java.Lang.RuntimeException" />, since those functions require drawing the source,
-            which is not supported for un-pre-multiplied Bitmaps.</para>
+          <para>Bitmaps are always treated as pre-multiplied by the view system and <see cref="T:Android.Graphics.Canvas" /> for performance reasons. Storing un-pre-multiplied data in a Bitmap (through <see cref="M:Android.Graphics.Bitmap.SetPixel(System.Int32,System.Int32,Android.Graphics.Color)" />, <see cref="M:Android.Graphics.Bitmap.SetPixels(System.Int32[],System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" />, or <see cref="P:Android.Graphics.BitmapFactory.Options.InPremultiplied">BitmapFactory.Options.inPremultiplied</see>) can lead to incorrect blending if drawn by the framework.</para>
+          <para>This method will not affect the behavior of a bitmap without an alpha channel, or if <see cref="P:Android.Graphics.Bitmap.HasAlpha" /> returns false.</para>
+          <para>Calling <c>createBitmap</c> or <see cref="M:Android.Graphics.Bitmap.CreateScaledBitmap(Android.Graphics.Bitmap,System.Int32,System.Int32,System.Boolean)" /> with a source Bitmap whose colors are not pre-multiplied may result in a RuntimeException, since those functions require drawing the source, which is not supported for un-pre-multiplied Bitmaps.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#setPremultiplied(boolean)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.setPremultiplied(boolean)</code>.</a>
@@ -3640,7 +3602,7 @@
         <param name="hardwareBuffer">The <see cref="T:Android.Hardware.HardwareBuffer" /> to wrap.</param>
         <param name="colorSpace">The color space of the bitmap. Must be a <see cref="T:Android.Graphics.ColorSpace.Rgb" />
           colorspace. If <see langword="null" />, <see cref="P:Android.Graphics.ColorSpace.Named.Srgb" /> is assumed.</param>
-        <summary>Creates a hardware bitmap backed by the specified buffer.</summary>
+        <summary>Create a hardware bitmap backed by a <see cref="T:Android.Hardware.HardwareBuffer" />.</summary>
         <returns>A bitmap wrapping the buffer, or <see langword="null" /> if there was a problem creating the bitmap.</returns>
         <remarks>
           <para>Create a hardware bitmap backed by a <see cref="T:Android.Hardware.HardwareBuffer" />.</para>
@@ -3703,12 +3665,7 @@
         <param name="p">Parcel object to write the bitmap data into</param>
         <summary>Write the bitmap and its pixels to the parcel.</summary>
         <remarks>
-          <para>To reconstruct the bitmap, call
-            <see cref="M:Android.OS.IParcelableCreator.CreateFromParcel(Android.OS.Parcel)" />
-            on <see cref="P:Android.Graphics.Bitmap.Creator" />.</para>
-          <para>If this bitmap uses the <see cref="P:Android.Graphics.Bitmap.Config.Hardware" /> configuration,
-            the reconstructed bitmap may use a different pixel format, such as RGB 565 or ARGB 8888.
-            It preserves the contents at the best quality the new format permits.</para>
+          <para>Write the bitmap and its pixels to the parcel. The bitmap can be rebuilt from the parcel by calling CREATOR.<see cref="M:Android.OS.IParcelableCreator.CreateFromParcel(Android.OS.Parcel)" />. If this bitmap is <see cref="P:Android.Graphics.Bitmap.Config.Hardware" />, it may be unparceled with a different pixel format (e.g. 565, 8888), but the content will be preserved to the best quality permitted by the final pixel format</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#writeToParcel(android.os.Parcel,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.writeToParcel(android.os.Parcel, int)</code>.</a>

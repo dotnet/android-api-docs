@@ -578,7 +578,7 @@
         <param name="path">The path to operate on the current clip</param>
         <param name="op">How the clip is modified</param>
         <summary>Modify the current clip with the specified path.</summary>
-        <returns>true if the resulting clip is non-empty</returns>
+        <returns>true if the resulting is non-empty</returns>
         <remarks>
           <para>This overload is deprecated. Use <see cref="M:Android.Graphics.Canvas.ClipPath(Android.Graphics.Path)" />
             to intersect the clip or <see cref="M:Android.Graphics.Canvas.ClipOutPath(Android.Graphics.Path)" />
@@ -1203,10 +1203,7 @@
         <param name="m">The 4x4 matrix to preconcatenate with the current matrix</param>
         <summary>Preconcat the current matrix with the specified matrix.</summary>
         <remarks>
-          <para>Preconcat the current matrix with the specified matrix. If the specified
-            matrix is null, this method does nothing. If the canvas's matrix is changed in the z-axis
-            through this function, the deprecated <see cref="P:Android.Graphics.Canvas.Matrix" /> property returns a 3-by-3 matrix with
-            z-axis info stripped away.</para>
+          <para>Preconcat the current matrix with the specified matrix. If the specified matrix is null, this method does nothing. If the canvas's matrix is changed in the z-axis through this function, the deprecated <see cref="P:Android.Graphics.Canvas.Matrix" /> method will return a 3x3 with z-axis info stripped away.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#concat(android.graphics.Matrix44)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.concat(android.graphics.Matrix44)</code>.</a>
@@ -2103,10 +2100,10 @@
         <Parameter Name="color" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="color">the <c>ColorLong</c> to draw onto the canvas. See the <see cref="T:Android.Graphics.Color" /> class for details about <c>ColorLong</c>s.</param>
-        <summary>Fill the entire canvas' bitmap (restricted to the current clip) with the specified color, using <see cref="P:Android.Graphics.PorterDuff.Mode.SrcOver" /> porter-duff mode.</summary>
+        <param name="color">the <c>ColorLong</c> to draw onto the canvas. See the <see cref="T:Android.Graphics.ColorObject" /> class for details about <c>ColorLong</c>s.</param>
+        <summary>Fill the entire canvas' bitmap (restricted to the current clip) with the specified color, using srcover porterduff mode.</summary>
         <remarks>
-          <para>Fill the entire canvas' bitmap (restricted to the current clip) with the specified color, using <see cref="P:Android.Graphics.PorterDuff.Mode.SrcOver" /> porter-duff mode.</para>
+          <para>Fill the entire canvas' bitmap (restricted to the current clip) with the specified color, using srcover porterduff mode.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawColor(long)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawColor(long)</code>.</a>
@@ -2242,7 +2239,7 @@
         <Parameter Name="mode" Type="Android.Graphics.BlendMode" />
       </Parameters>
       <Docs>
-        <param name="color">the <c>ColorLong</c> to draw onto the canvas. See the <see cref="T:Android.Graphics.Color" /> class for details about <c>ColorLong</c>s.</param>
+        <param name="color">the <c>ColorLong</c> to draw onto the canvas. See the <see cref="T:Android.Graphics.ColorObject" /> class for details about <c>ColorLong</c>s.</param>
         <param name="mode">the blendmode to apply to the color</param>
         <summary>Fill the entire canvas' bitmap (restricted to the current clip) with the specified color and blendmode.</summary>
         <remarks>
@@ -2621,10 +2618,7 @@
         <param name="paint">The paint used to draw the points</param>
         <summary>Draw a series of lines.</summary>
         <remarks>
-          <para>Draw a series of lines. Each line is taken from 4 consecutive values in the <paramref name="pts" /> array. Thus
-            to draw 1 line, the array must contain at least 4 values. This is logically the same as
-            drawing the array as follows: <c>DrawLine(pts[offset], pts[offset + 1], pts[offset + 2], pts[offset + 3], paint)</c> followed by
-            <c>DrawLine(pts[offset + 4], pts[offset + 5], pts[offset + 6], pts[offset + 7], paint)</c> and so on.</para>
+          <para>Draw a series of lines. Each line is taken from 4 consecutive values in the pts array. Thus to draw 1 line, the array must contain at least 4 values. This is logically the same as drawing the array as follows: drawLine(pts[0], pts[1], pts[2], pts[3]) followed by drawLine(pts[4], pts[5], pts[6], pts[7]) and so on.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawLines(float[],%20int,%20int,%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawLines(float[], int, int, android.graphics.Paint)</code>.</a>
@@ -3010,11 +3004,8 @@
         <param name="picture">The picture to be drawn</param>
         <summary>Save the canvas state, draw the picture, and restore the canvas state.</summary>
         <remarks>
-          <para>Save the canvas state, draw the picture, and restore the canvas state.
-            <see cref="M:Android.Graphics.Picture.Draw(Android.Graphics.Canvas)" /> draws the
-            picture without saving or restoring the canvas state.</para>
-          <para><b>Note:</b> This forces the picture to internally call
-            <see cref="M:Android.Graphics.Picture.EndRecording" /> in order to prepare for playback.</para>
+          <para>Save the canvas state, draw the picture, and restore the canvas state. This differs from picture.draw(canvas), which does not perform any save/restore.</para>
+          <para><b>Note:</b> This forces the picture to internally call <see cref="M:Android.Graphics.Picture.EndRecording" /> in order to prepare for playback.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawPicture(android.graphics.Picture)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawPicture(android.graphics.Picture)</code>.</a>
@@ -3584,11 +3575,7 @@
         <param name="renderNode">The RenderNode to draw, must be non-null.</param>
         <summary>Draws the given RenderNode.</summary>
         <remarks>
-          <para>Draws the given RenderNode. This is only supported in hardware rendering, which can be
-            verified by asserting that <see cref="P:Android.Graphics.Canvas.IsHardwareAccelerated" /> is true. If
-            <see cref="P:Android.Graphics.Canvas.IsHardwareAccelerated" /> is false then this throws an exception.
-
-            See <see cref="T:Android.Graphics.RenderNode" /> for more information.</para>
+          <para>Draws the given RenderNode. This is only supported in hardware rendering, which can be verified by asserting that <see cref="P:Android.Graphics.Canvas.IsHardwareAccelerated" /> is true. If <see cref="P:Android.Graphics.Canvas.IsHardwareAccelerated" /> is false then this throws an exception. See <see cref="T:Android.Graphics.RenderNode" /> for more information on what a RenderNode is and how to use it.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawRenderNode(android.graphics.RenderNode)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawRenderNode(android.graphics.RenderNode)</code>.</a>
@@ -3989,8 +3976,7 @@
         <param name="paint">The paint used for the text (e.g. color, size, style)</param>
         <summary>Draw the text, with origin at (x,y), using the specified paint, along the specified path.</summary>
         <remarks>
-          <para>Draw the text, with origin at (x,y), using the specified paint, along the specified path. The
-            paint's <see cref="P:Android.Graphics.Paint.TextAlign" /> setting determines where along the path to start the text.</para>
+          <para>Draw the text, with origin at (x,y), using the specified paint, along the specified path. The paint's Align setting determines where along the path to start the text.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawTextOnPath(java.lang.String,%20android.graphics.Path,%20float,%20float,%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawTextOnPath(java.lang.String, android.graphics.Path, float, float, android.graphics.Paint)</code>.</a>
@@ -4043,8 +4029,7 @@
         <param name="paint">The paint used for the text (e.g. color, size, style)</param>
         <summary>Draw the text, with origin at (x,y), using the specified paint, along the specified path.</summary>
         <remarks>
-          <para>Draw the text, with origin at (x,y), using the specified paint, along the specified path. The
-            paint's <see cref="P:Android.Graphics.Paint.TextAlign" /> setting determines where along the path to start the text.</para>
+          <para>Draw the text, with origin at (x,y), using the specified paint, along the specified path. The paint's Align setting determines where along the path to start the text.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawTextOnPath(char[],%20int,%20int,%20android.graphics.Path,%20float,%20float,%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawTextOnPath(char[], int, int, android.graphics.Path, float, float, android.graphics.Paint)</code>.</a>
@@ -4108,11 +4093,8 @@
         <summary>Draw a run of text, all in a single direction, with optional context for complex text
             shaping.</summary>
         <remarks>
-          <para>Draw a run of text, all in a single direction, with optional context for complex text
-            shaping.</para>
-          <para>See <see cref="M:Android.Graphics.Canvas.DrawTextRun(Java.Lang.ICharSequence,System.Int32,System.Int32,System.Int32,System.Int32,System.Single,System.Single,System.Boolean,Android.Graphics.Paint)" /> for
-            more details. This overload takes <see cref="T:Android.Graphics.Text.MeasuredText" />
-            instead of <see cref="T:Java.Lang.ICharSequence" />.</para>
+          <para>Draw a run of text, all in a single direction, with optional context for complex text shaping.</para>
+          <para>See <see cref="M:Android.Graphics.Canvas.DrawTextRun(Java.Lang.ICharSequence,System.Int32,System.Int32,System.Int32,System.Int32,System.Single,System.Single,System.Boolean,Android.Graphics.Paint)" /> for more details. This method uses a <see cref="T:Android.Graphics.Text.MeasuredText" /> rather than CharSequence to represent the string.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawTextRun(android.graphics.text.MeasuredText,%20int,%20int,%20int,%20int,%20float,%20float,%20boolean,%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawTextRun(android.graphics.text.MeasuredText, int, int, int, int, float, float, boolean, android.graphics.Paint)</code>.</a>
@@ -4175,21 +4157,11 @@
         <summary>Draw a run of text, all in a single direction, with optional context for complex text
             shaping.</summary>
         <remarks>
-          <para>Draw a run of text, all in a single direction, with optional context for complex text
-            shaping.</para>
-          <para>The run of text includes the characters from <c>start</c> to <c>end</c> in the text. In
-            addition, the range <c>contextStart</c> to <c>contextEnd</c> is used as context for the
-            purpose of complex text shaping, such as Arabic text potentially shaped differently based on
-            the text next to it.</para>
-          <para>All text outside the range <c>contextStart..contextEnd</c> is ignored. The text between
-            <c>start</c> and <c>end</c> will be laid out and drawn. The context range is useful for
-            contextual shaping, e.g. Kerning, Arabic contextural form.</para>
-          <para>The direction of the run is explicitly specified by <c>isRtl</c>. Thus, this method is
-            suitable only for runs of a single direction. Alignment of the text is as determined by the
-            paint's <see cref="P:Android.Graphics.Paint.TextAlign" />. The indices must satisfy
-            <c>0 &lt;= contextStart &lt;= start &lt;= end &lt;= contextEnd &lt;= text.Length()</c>.</para>
-          <para>Also see <c>Paint.GetRunAdvance</c> for a corresponding method to measure
-            the text; the advance width of the text drawn matches the value obtained from that method.</para>
+          <para>Draw a run of text, all in a single direction, with optional context for complex text shaping.</para>
+          <para>The run of text includes the characters from <paramref name="start" /> to <paramref name="end" /> in the text. In addition, the range <paramref name="contextStart" /> to <paramref name="contextEnd" /> is used as context for the purpose of complex text shaping, such as Arabic text potentially shaped differently based on the text next to it.</para>
+          <para>All text outside the range <c>contextStart..contextEnd</c> is ignored. The text between <paramref name="start" /> and <paramref name="end" /> will be laid out and drawn. The context range is useful for contextual shaping, e.g. Kerning, Arabic contextural form.</para>
+          <para>The direction of the run is explicitly specified by <paramref name="isRtl" />. Thus, this method is suitable only for runs of a single direction. Alignment of the text is as determined by the Paint's TextAlign value. Further, <c>0 &lt;= contextStart &lt;= start &lt;= end &lt;= contextEnd &lt;= text.length</c> must hold on entry.</para>
+          <para>Also see <c>android.graphics.Paint.getRunAdvance</c> for a corresponding method to measure the text; the advance width of the text drawn matches the value obtained from that method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawTextRun(java.lang.CharSequence,%20int,%20int,%20int,%20int,%20float,%20float,%20boolean,%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawTextRun(java.lang.CharSequence, int, int, int, int, float, float, boolean, android.graphics.Paint)</code>.</a>
@@ -4251,14 +4223,8 @@
         <summary>Draw a run of text, all in a single direction, with optional context for complex text
             shaping.</summary>
         <remarks>
-          <para>Draw a run of text, all in a single direction, with optional context for complex text
-            shaping.</para>
-          <para>See <see cref="M:Android.Graphics.Canvas.DrawTextRun(Java.Lang.ICharSequence,System.Int32,System.Int32,System.Int32,System.Int32,System.Single,System.Single,System.Boolean,Android.Graphics.Paint)" /> for
-            more details. This method uses a character array rather than <see cref="T:Java.Lang.ICharSequence" /> to represent the
-            string. Also, to be consistent with the pattern established in <c>DrawText</c>, in this
-            method <paramref name="count" /> and <paramref name="contextCount" /> are used rather than offsets of the end
-            position; <c>count = end - start, contextCount = contextEnd -
-            contextStart</c>.</para>
+          <para>Draw a run of text, all in a single direction, with optional context for complex text shaping.</para>
+          <para>See <see cref="M:Android.Graphics.Canvas.DrawTextRun(Java.Lang.ICharSequence,System.Int32,System.Int32,System.Int32,System.Int32,System.Single,System.Single,System.Boolean,Android.Graphics.Paint)" /> for more details. This method uses a character array rather than CharSequence to represent the string. Also, to be consistent with the pattern established in <c>drawText</c>, in this method <paramref name="count" /> and <paramref name="contextCount" /> are used rather than offsets of the end position; <c>count = end - start, contextCount = contextEnd - contextStart</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawTextRun(char[],%20int,%20int,%20int,%20int,%20float,%20float,%20boolean,%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawTextRun(char[], int, int, int, int, float, float, boolean, android.graphics.Paint)</code>.</a>
@@ -4317,21 +4283,11 @@
         <summary>Draw a run of text, all in a single direction, with optional context for complex text
             shaping.</summary>
         <remarks>
-          <para>Draw a run of text, all in a single direction, with optional context for complex text
-            shaping.</para>
-          <para>The run of text includes the characters from <c>start</c> to <c>end</c> in the text. In
-            addition, the range <c>contextStart</c> to <c>contextEnd</c> is used as context for the
-            purpose of complex text shaping, such as Arabic text potentially shaped differently based on
-            the text next to it.</para>
-          <para>All text outside the range <c>contextStart..contextEnd</c> is ignored. The text between
-            <c>start</c> and <c>end</c> will be laid out and drawn. The context range is useful for
-            contextual shaping, e.g. Kerning, Arabic contextural form.</para>
-          <para>The direction of the run is explicitly specified by <c>isRtl</c>. Thus, this method is
-            suitable only for runs of a single direction. Alignment of the text is as determined by the
-            paint's <see cref="P:Android.Graphics.Paint.TextAlign" />. The indices must satisfy
-            <c>0 &lt;= contextStart &lt;= start &lt;= end &lt;= contextEnd &lt;= text.Length</c>.</para>
-          <para>Use <see cref="M:Android.Graphics.Paint.GetRunAdvance(System.String,System.Int32,System.Int32,System.Int32,System.Int32,System.Boolean,System.Int32)" />
-            to measure the advance width of the same text run.</para>
+          <para>Draw a run of text, all in a single direction, with optional context for complex text shaping.</para>
+          <para>The run of text includes the characters from <paramref name="start" /> to <paramref name="end" /> in the text. In addition, the range <paramref name="contextStart" /> to <paramref name="contextEnd" /> is used as context for the purpose of complex text shaping, such as Arabic text potentially shaped differently based on the text next to it.</para>
+          <para>All text outside the range <c>contextStart..contextEnd</c> is ignored. The text between <paramref name="start" /> and <paramref name="end" /> will be laid out and drawn. The context range is useful for contextual shaping, e.g. Kerning, Arabic contextural form.</para>
+          <para>The direction of the run is explicitly specified by <paramref name="isRtl" />. Thus, this method is suitable only for runs of a single direction. Alignment of the text is as determined by the Paint's TextAlign value. Further, <c>0 &lt;= contextStart &lt;= start &lt;= end &lt;= contextEnd &lt;= text.length</c> must hold on entry.</para>
+          <para>Also see <see cref="M:Android.Graphics.Paint.GetRunAdvance(System.String,System.Int32,System.Int32,System.Int32,System.Int32,System.Boolean,System.Int32)" /> for a corresponding method to measure the text; the advance width of the text drawn matches the value obtained from that method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawTextRun(java.lang.CharSequence,%20int,%20int,%20int,%20int,%20float,%20float,%20boolean,%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawTextRun(java.lang.CharSequence, int, int, int, int, float, float, boolean, android.graphics.Paint)</code>.</a>
@@ -4417,15 +4373,7 @@
         <param name="paint">Specifies the shader to use if the texs array is non-null. Antialiasing is not supported.</param>
         <summary>Draw the array of vertices, interpreted as triangles (based on mode).</summary>
         <remarks>
-          <para>Draw the array of vertices, interpreted as triangles (based on <paramref name="mode" />).
-            The <paramref name="verts" /> array is required, and specifies the x,y pairs for each vertex.
-            If <paramref name="texs" /> is non-null, then it is used to specify the coordinate in shader coordinates
-            to use at each vertex (the paint must have a shader in this case). If there is no <paramref name="texs" />
-            array, but there is a color array, then each color is interpolated across its corresponding triangle in a gradient.
-            If both <paramref name="texs" /> and <paramref name="colors" /> arrays are present, then they behave as before,
-            but the resulting color at each pixels is the result of multiplying the colors from the shader and the
-            color-gradient together. The <paramref name="indices" /> array is optional, but if it is present, then it is
-            used to specify the index of each triangle, rather than just walking through the arrays in order.</para>
+          <para>Draw the array of vertices, interpreted as triangles (based on mode). The verts array is required, and specifies the x,y pairs for each vertex. If texs is non-null, then it is used to specify the coordinate in shader coordinates to use at each vertex (the paint must have a shader in this case). If there is no texs array, but there is a color array, then each color is interpolated across its corresponding triangle in a gradient. If both texs and colors arrays are present, then they behave as before, but the resulting color at each pixels is the result of multiplying the colors from the shader and the color-gradient together. The indices array is optional, but if it is present, then it is used to specify the index of each triangle, rather than just walking through the arrays in order.</para>
           <para>Note: antialiasing is not supported, therefore <see cref="P:Android.Graphics.Paint.AntiAlias" /> is ignored.</para>
           <para>
             <format type="text/html">
@@ -5337,9 +5285,7 @@ canvas.DrawText("I'm on top of everything!", 0, -paint.Ascent(), paint);</code>
         <summary>This call balances a previous call to <see cref="M:Android.Graphics.Canvas.Save" />, and is used to remove all
             modifications to the matrix/clip state since the last save call.</summary>
         <remarks>
-          <para>This call balances a previous call to <see cref="M:Android.Graphics.Canvas.Save" />, and is used to remove all
-            modifications to the matrix/clip state since the last save call. It is
-            an error to restore more states than have been saved.</para>
+          <para>This call balances a previous call to <see cref="M:Android.Graphics.Canvas.Save" />, and is used to remove all modifications to the matrix/clip state since the last save call. It is an error to call restore() more times than <see cref="M:Android.Graphics.Canvas.Save" /> was called.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#restore()" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.restore()</code>.</a>
@@ -5668,22 +5614,10 @@ canvas.RestoreToCount(count);
             redirects drawing to an offscreen rendering target.</summary>
         <returns>value to pass to <see cref="M:Android.Graphics.Canvas.RestoreToCount(System.Int32)" /> to balance this <c>Save</c></returns>
         <remarks>
-          <para>This behaves the same as <see cref="M:Android.Graphics.Canvas.Save" />, but in addition it allocates and
-            redirects drawing to an offscreen rendering target.</para>
-          <para><b>Note:</b> this method is very expensive,
-            incurring more than double rendering cost for contained content. Avoid
-            using this method when possible and instead use a
-            <see cref="F:Android.Views.LayerType.Hardware">hardware layer</see> on a view
-            to apply an xfermode, color filter, or alpha, as it will perform much
-            better than this method.</para>
-          <para>All drawing calls are directed to a newly allocated offscreen rendering target.
-            Only when the balancing call to <see cref="M:Android.Graphics.Canvas.Restore" /> is made, is that offscreen
-            buffer drawn back to the current target of the Canvas (which can potentially be a previous
-            layer if these calls are nested).</para>
-          <para>The paint's <see cref="P:Android.Graphics.Paint.Alpha" />,
-            <see cref="P:Android.Graphics.Paint.Xfermode" />, and
-            <see cref="P:Android.Graphics.Paint.ColorFilter" /> are applied when the
-            offscreen rendering target is drawn back when <see cref="M:Android.Graphics.Canvas.Restore" /> is called.</para>
+          <para>This behaves the same as <see cref="M:Android.Graphics.Canvas.Save" />, but in addition it allocates and redirects drawing to an offscreen rendering target.</para>
+          <para><b>Note:</b> this method is very expensive, incurring more than double rendering cost for contained content. Avoid using this method when possible and instead use a hardware layer on a View to apply an xfermode, color filter, or alpha, as it will perform much better than this method.</para>
+          <para>All drawing calls are directed to a newly allocated offscreen rendering target. Only when the balancing call to <see cref="M:Android.Graphics.Canvas.Restore" /> is made, is that offscreen buffer drawn back to the current target of the Canvas (which can potentially be a previous layer if these calls are nested).</para>
+          <para>Attributes of the Paint - <see cref="P:Android.Graphics.Paint.Alpha">alpha</see>, <see cref="P:Android.Graphics.Paint.Xfermode">Xfermode</see>, and <see cref="P:Android.Graphics.Paint.ColorFilter">ColorFilter</see> are applied when the offscreen rendering target is drawn back when <see cref="M:Android.Graphics.Canvas.Restore" /> is called.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#saveLayer(android.graphics.RectF,%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.saveLayer(android.graphics.RectF, android.graphics.Paint)</code>.</a>
@@ -5745,27 +5679,10 @@ canvas.RestoreToCount(count);
             redirects drawing to an offscreen bitmap.</summary>
         <returns>value to pass to <see cref="M:Android.Graphics.Canvas.RestoreToCount(System.Int32)" /> to balance this <c>Save</c></returns>
         <remarks>
-          <para>This behaves the same as <see cref="M:Android.Graphics.Canvas.Save" />, but in addition it allocates and
-            redirects drawing to an offscreen bitmap.</para>
-          <para><b>Note:</b> this method is very expensive,
-            incurring more than double rendering cost for contained content. Avoid
-            using this method, especially if the bounds provided are large. It is
-            recommended to use a <see cref="F:Android.Views.LayerType.Hardware">hardware layer</see> on a view
-            to apply an xfermode, color filter, or alpha, as it will perform much
-            better than this method.</para>
-          <para>All drawing calls are directed to a newly allocated offscreen bitmap.
-            Only when the balancing call to <see cref="M:Android.Graphics.Canvas.Restore" /> is made, is that offscreen
-            buffer drawn back to the current target of the Canvas (either the
-            screen, it's target Bitmap, or the previous layer).</para>
-          <para>The paint's <see cref="P:Android.Graphics.Paint.Alpha" />,
-            <see cref="P:Android.Graphics.Paint.Xfermode" />, and
-            <see cref="P:Android.Graphics.Paint.ColorFilter" /> are applied when the
-            offscreen bitmap is drawn back when <see cref="M:Android.Graphics.Canvas.Restore" /> is called.
-
-            On API level 28 and later, for applications that target API level 28 or later,
-            the base implementation throws <see cref="T:Java.Lang.IllegalArgumentException" />
-            if <c>saveFlags</c> is not <see cref="F:Android.Graphics.SaveFlags.All" />. For applications that target an
-            earlier API level, the base implementation ignores the flags.</para>
+          <para>This behaves the same as <see cref="M:Android.Graphics.Canvas.Save" />, but in addition it allocates and redirects drawing to an offscreen bitmap.</para>
+          <para><b>Note:</b> this method is very expensive, incurring more than double rendering cost for contained content. Avoid using this method, especially if the bounds provided are large. It is recommended to use a hardware layer on a View to apply an xfermode, color filter, or alpha, as it will perform much better than this method.</para>
+          <para>All drawing calls are directed to a newly allocated offscreen bitmap. Only when the balancing call to <see cref="M:Android.Graphics.Canvas.Restore" /> is made, is that offscreen buffer drawn back to the current target of the Canvas (either the screen, it's target Bitmap, or the previous layer).</para>
+          <para>Attributes of the Paint - <see cref="P:Android.Graphics.Paint.Alpha">alpha</see>, <see cref="P:Android.Graphics.Paint.Xfermode">Xfermode</see>, and <see cref="P:Android.Graphics.Paint.ColorFilter">ColorFilter</see> are applied when the offscreen bitmap is drawn back when <see cref="M:Android.Graphics.Canvas.Restore" /> is called. As of API Level API level <see cref="F:Android.OS.BuildVersionCodes.P" /> the only valid <paramref name="saveFlags" /> is <see cref="M:Android.Graphics.Canvas.Save" />. All other flags are ignored.</para>
           <para>This member is deprecated. Use <see cref="M:Android.Graphics.Canvas.SaveLayer(Android.Graphics.RectF,Android.Graphics.Paint)" /> instead.</para>
           <para>
             <format type="text/html">
@@ -5888,10 +5805,7 @@ canvas.RestoreToCount(count);
         <summary>Helper version of <c>SaveLayer</c> that takes 4 values rather than a <see cref="T:Android.Graphics.RectF" />.</summary>
         <returns>The save count to pass to <see cref="M:Android.Graphics.Canvas.RestoreToCount(System.Int32)" /> when restoring the previous state.</returns>
         <remarks>
-          <para>This overload takes four coordinates instead of a <see cref="T:Android.Graphics.RectF" />.
-            On Android 9 (API 28) and later, if your app targets API 28 or later,
-            <paramref name="saveFlags" /> must be <see cref="F:Android.Graphics.SaveFlags.All" />.
-            For apps that target an earlier API level, Android 9 and later ignore the flags.</para>
+          <para>Helper version of <see cref="M:Android.Graphics.Canvas.SaveLayer(System.Single,System.Single,System.Single,System.Single,Android.Graphics.Paint)" /> that takes 4 values rather than a RectF. As of API Level API level <see cref="F:Android.OS.BuildVersionCodes.P" /> the only valid <paramref name="saveFlags" /> is <c>ALL_SAVE_FLAG</c>. All other flags are ignored.</para>
           <para>This member is deprecated. Use <see cref="M:Android.Graphics.Canvas.SaveLayer(System.Single,System.Single,System.Single,System.Single,Android.Graphics.Paint)" /> instead.</para>
           <para>
             <format type="text/html">
@@ -6006,25 +5920,10 @@ canvas.RestoreToCount(count);
             redirects drawing to an offscreen bitmap.</summary>
         <returns>value to pass to <see cref="M:Android.Graphics.Canvas.RestoreToCount(System.Int32)" /> to balance this call</returns>
         <remarks>
-          <para>This behaves the same as <see cref="M:Android.Graphics.Canvas.Save" />, but in addition it allocates and
-            redirects drawing to an offscreen bitmap.</para>
-          <para><b>Note:</b> this method is very expensive,
-            incurring more than double rendering cost for contained content. Avoid
-            using this method, especially if the bounds provided are large. It is
-            recommended to use a <see cref="F:Android.Views.LayerType.Hardware">hardware layer</see> on a view
-            to apply an xfermode, color filter, or alpha, as it will perform much
-            better than this method.</para>
-          <para>All drawing calls are directed to a newly allocated offscreen bitmap.
-            Only when the balancing call to <see cref="M:Android.Graphics.Canvas.Restore" /> is made, is that offscreen
-            buffer drawn back to the current target of the Canvas (either the
-            screen, it's target Bitmap, or the previous layer).</para>
-          <para>The <c>alpha</c> parameter is applied when the offscreen bitmap is
-            drawn back when <see cref="M:Android.Graphics.Canvas.Restore" /> is called.
-
-            On API level 28 and later, for applications that target API level 28 or later,
-            the base implementation throws <see cref="T:Java.Lang.IllegalArgumentException" />
-            if <c>saveFlags</c> is not <see cref="F:Android.Graphics.SaveFlags.All" />. For applications that target an
-            earlier API level, the base implementation ignores the flags.</para>
+          <para>This behaves the same as <see cref="M:Android.Graphics.Canvas.Save" />, but in addition it allocates and redirects drawing to an offscreen bitmap.</para>
+          <para><b>Note:</b> this method is very expensive, incurring more than double rendering cost for contained content. Avoid using this method, especially if the bounds provided are large. It is recommended to use a hardware layer on a View to apply an xfermode, color filter, or alpha, as it will perform much better than this method.</para>
+          <para>All drawing calls are directed to a newly allocated offscreen bitmap. Only when the balancing call to <see cref="M:Android.Graphics.Canvas.Restore" /> is made, is that offscreen buffer drawn back to the current target of the Canvas (either the screen, it's target Bitmap, or the previous layer).</para>
+          <para>The <paramref name="alpha" /> parameter is applied when the offscreen bitmap is drawn back when <see cref="M:Android.Graphics.Canvas.Restore" /> is called. As of API Level API level <see cref="F:Android.OS.BuildVersionCodes.P" /> the only valid <paramref name="saveFlags" /> is <see cref="M:Android.Graphics.Canvas.Save" />. All other flags are ignored.</para>
           <para>This member is deprecated. Use <see cref="M:Android.Graphics.Canvas.SaveLayerAlpha(Android.Graphics.RectF,System.Int32)" /> instead.</para>
           <para>
             <format type="text/html">
@@ -6139,10 +6038,7 @@ canvas.RestoreToCount(count);
         <summary>Helper for <c>SaveLayerAlpha</c> that takes 4 values instead of a <see cref="T:Android.Graphics.RectF" />.</summary>
         <returns>The save count to pass to <see cref="M:Android.Graphics.Canvas.RestoreToCount(System.Int32)" /> when restoring the previous state.</returns>
         <remarks>
-          <para>This overload takes four coordinates instead of a <see cref="T:Android.Graphics.RectF" />.
-            On Android 9 (API 28) and later, if your app targets API 28 or later,
-            <paramref name="saveFlags" /> must be <see cref="F:Android.Graphics.SaveFlags.All" />.
-            For apps that target an earlier API level, Android 9 and later ignore the flags.</para>
+          <para>Helper for <see cref="M:Android.Graphics.Canvas.SaveLayerAlpha(System.Single,System.Single,System.Single,System.Single,System.Int32)" /> that takes 4 values instead of a RectF. As of API Level API level <see cref="F:Android.OS.BuildVersionCodes.P" /> the only valid <paramref name="saveFlags" /> is <c>ALL_SAVE_FLAG</c>. All other flags are ignored.</para>
           <para>This member is deprecated. Use <see cref="M:Android.Graphics.Canvas.SaveLayerAlpha(System.Single,System.Single,System.Single,System.Single,System.Int32)" /> instead.</para>
           <para>
             <format type="text/html">
