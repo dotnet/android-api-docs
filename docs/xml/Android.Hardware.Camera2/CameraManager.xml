@@ -667,6 +667,19 @@
                         the current thread's <c>android.os.Looper looper</c>.</param>
         <summary>Register a callback to be notified about camera device availability.</summary>
         <remarks>
+          <para>Registering the same callback again will replace the handler with the new one provided.</para>
+          <para>The first time a callback is registered, it is immediately called with the availability
+            status of all currently known camera devices.</para>
+          <para><see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnCameraUnavailable(System.String)" />
+            will be called whenever a camera device is opened by any camera API client. As of API level 23,
+            other camera API clients may still be able to open such a camera device, evicting the existing
+            client if they have higher priority than the existing client of a camera device. See open() for
+            more details.</para>
+          <para>Since this callback will be registered with the camera service, remember to unregister it
+            once it is no longer needed; otherwise the callback will continue to receive events indefinitely
+            and it may prevent other resources from being released. Specifically, the callbacks will be invoked
+            independently of the general activity lifecycle and independently of the state of individual
+            CameraManager instances.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraManager#registerAvailabilityCallback(android.hardware.camera2.AvailabilityCallback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraManager.registerAvailabilityCallback(android.hardware.camera2.AvailabilityCallback, android.os.Handler)</code>.</a>
@@ -767,6 +780,14 @@
                         the current thread's <c>android.os.Looper looper</c>.</param>
         <summary>Register a callback to be notified about torch mode status.</summary>
         <remarks>
+          <para>Registering the same callback again will replace the handler with the new one provided.</para>
+          <para>The first time a callback is registered, it is immediately called with the torch mode status
+            of all currently known camera devices with a flash unit.</para>
+          <para>Since this callback will be registered with the camera service, remember to unregister it
+            once it is no longer needed; otherwise the callback will continue to receive events indefinitely
+            and it may prevent other resources from being released. Specifically, the callbacks will be invoked
+            independently of the general activity lifecycle and independently of the state of individual
+            CameraManager instances.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraManager#registerTorchCallback(android.hardware.camera2.TorchCallback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraManager.registerTorchCallback(android.hardware.camera2.TorchCallback, android.os.Handler)</code>.</a>
@@ -1090,6 +1111,7 @@
         <summary>Remove a previously-added callback; the callback will no longer receive torch mode status
             callbacks.</summary>
         <remarks>
+          <para>Removing a callback that isn't registered has no effect.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraManager#unregisterTorchCallback(android.hardware.camera2.TorchCallback)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraManager.unregisterTorchCallback(android.hardware.camera2.TorchCallback)</code>.</a>
