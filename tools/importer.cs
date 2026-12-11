@@ -36498,6 +36498,7 @@ static partial class ImporterProgram
         public List<string> RepairPatterns { get; } = [];
         public string? ProtectLinesPath { get; private set; }
         public string? BaselinePath { get; private set; }
+        public string? ApiVersionsPath { get; private set; }
         public bool Help { get; private set; }
         public int MaxChanges { get; private set; } = 25;
         public int Concurrency { get; private set; } = 4;
@@ -36567,6 +36568,9 @@ static partial class ImporterProgram
                     case "--baseline":
                         options.BaselinePath = Value();
                         break;
+                    case "--api-versions":
+                        options.ApiVersionsPath = Value();
+                        break;
                     case "--path":
                         options.Paths.Add(Value());
                         break;
@@ -36612,6 +36616,11 @@ static partial class ImporterProgram
             if (options.BaselinePath is null &&
                 options.RepairPatterns.FirstOrDefault(BaselineRepairPatterns.Contains) is { } needsBaseline)
                 throw new ArgumentException($"--pattern {needsBaseline} requires --baseline.");
+            var repairingSince = options.RepairDocs && options.RepairPatterns.Contains(ApiVersionsSincePattern);
+            if (repairingSince && options.ApiVersionsPath is null)
+                throw new ArgumentException($"--pattern {ApiVersionsSincePattern} requires --api-versions <file>.");
+            if (options.ApiVersionsPath is not null && !repairingSince)
+                throw new ArgumentException($"--api-versions requires --repair-docs --pattern {ApiVersionsSincePattern}.");
             return options;
         }
 
@@ -36653,6 +36662,7 @@ static partial class ImporterProgram
               --pattern <name>       Repair pattern for --repair-docs; repeatable (default: all)
               --protect-lines <file> Skip repairs on <path>:<first>-<last> line spans listed in the file
               --baseline <directory> Pre-AI docs/xml copy for the baseline repair patterns
+              --api-versions <file>   Explicit platform api-versions.xml for opt-in api-versions-since
               --cache <directory>    Cache official pages by URL hash
               --report <path>        Write deterministic JSON and adjacent text reports
 
@@ -40445,7 +40455,14 @@ static partial class ImporterProgram
         AltmemberDocIdsPattern,
         OrphanEventParamsPattern,
         NestedConstructorAnchorsPattern,
+        NestedParameterAnchorsPattern,
         JavaConstantCrefsPattern,
+        JavaTypeParamEntriesPattern,
+        JavadocCodeWrappersPattern,
+        DocRootDoubleSlashPattern,
+        UnicodeEscapesPattern,
+        MonoReferenceLinksPattern,
+        ApiVersionsSincePattern,
     ];
     // These patterns compare each file with a pre-AI copy of docs/xml (commit 86f7744a1).
     static readonly string[] BaselineRepairPatterns =
@@ -40528,6 +40545,7 @@ static partial class ImporterProgram
     {
         // Ordinal of the channel inside its Docs block; stable when a repair changes a cref attribute.
         public int Channel { get; init; } = -1;
+        public string SourceUrl { get; init; } = "";
     }
 
     sealed record RawElementSpan(int Start, int ContentStart, int ContentEnd, int End);
@@ -40759,6 +40777,9 @@ static partial class ImporterProgram
                     .ToHashSet(StringComparer.Ordinal)
                 : options.RepairPatterns.ToHashSet(StringComparer.Ordinal);
             var baselineRoot = options.BaselinePath is null ? null : ResolvePath(repositoryRoot, options.BaselinePath);
+            var apiVersions = patterns.Contains(ApiVersionsSincePattern)
+                ? ApiVersionsIndex.Load(ResolvePath(repositoryRoot, options.ApiVersionsPath!))
+                : null;
             if (baselineRoot is not null && !Directory.Exists(baselineRoot))
                 throw new ArgumentException($"--baseline directory does not exist: {options.BaselinePath}");
             var protectedSpans = LoadProtectedSpans(repositoryRoot, options.ProtectLinesPath);
@@ -40802,7 +40823,7 @@ static partial class ImporterProgram
                     }
                 }
                 var candidates = FindDocumentationRepairs(
-                    file, lineStarts, index, patterns, options.Member, report, baseline);
+                    file, lineStarts, index, patterns, options.Member, report, baseline, apiVersions);
                 var accepted = new List<DocumentationRepairEdit>();
                 var lastEnd = -1;
                 foreach (var edit in candidates.OrderBy(edit => edit.Start).ThenBy(edit => edit.End))
@@ -40830,7 +40851,8 @@ static partial class ImporterProgram
                     if (skip is not null)
                     {
                         report.Entries.Add(ReportEntry.Skipped(
-                            file.RelativePath, edit.Member, edit.Target, $"{edit.Pattern}:{skip}", detail));
+                            file.RelativePath, edit.Member, edit.Target, $"{edit.Pattern}:{skip}",
+                            edit.SourceUrl.Length == 0 ? detail : $"{detail} {edit.Detail}", edit.SourceUrl));
                         continue;
                     }
                     accepted.Add(edit);
@@ -40849,7 +40871,7 @@ static partial class ImporterProgram
                 }
                 builder.Append(file.Text, position, file.Text.Length - position);
                 var text = builder.ToString();
-                var failure = VerifyDocumentationRepairs(file, text, accepted, candidates, index, patterns, baseline);
+                var failure = VerifyDocumentationRepairs(file, text, accepted, candidates, index, patterns, baseline, apiVersions);
                 if (failure is not null)
                 {
                     remaining += accepted.Count;
@@ -40860,7 +40882,7 @@ static partial class ImporterProgram
                 foreach (var edit in accepted)
                 {
                     report.Entries.Add(ReportEntry.Changed(
-                        "would_apply", file.RelativePath, edit.Member, edit.Target, "",
+                        "would_apply", file.RelativePath, edit.Member, edit.Target, edit.SourceUrl,
                         $"{edit.Pattern}:{edit.Reason}", edit.Detail));
                 }
                 changedFiles.Add((file, text));
@@ -40943,7 +40965,8 @@ static partial class ImporterProgram
         HashSet<string> patterns,
         string? memberFilter,
         ImportReport report,
-        RepairBaseline? baseline)
+        RepairBaseline? baseline,
+        ApiVersionsIndex? apiVersions = null)
     {
         var edits = new List<DocumentationRepairEdit>();
         var text = file.Text;
@@ -40958,7 +40981,9 @@ static partial class ImporterProgram
                 $"{typeName}.{(string?)member.Attribute("MemberName")}")) ?? []);
 
         void Skip(string id, string target, string pattern, string reason, string detail) =>
-            report.Entries.Add(ReportEntry.Skipped(file.RelativePath, id, target, $"{pattern}:{reason}", detail));
+            report.Entries.Add(ReportEntry.Skipped(file.RelativePath, id, target, $"{pattern}:{reason}",
+                pattern == ApiVersionsSincePattern && apiVersions is not null ? $"{detail} {apiVersions.Detail}" : detail,
+                pattern == ApiVersionsSincePattern ? apiVersions?.Source ?? "" : ""));
 
         foreach (var (owner, id) in owners)
         {
@@ -40982,6 +41007,13 @@ static partial class ImporterProgram
                 }
                 var content = text[span.ContentStart..span.ContentEnd];
 
+                if (patterns.Contains(ApiVersionsSincePattern))
+                    foreach (var nested in channel.Descendants("since"))
+                        Skip(id, "since", ApiVersionsSincePattern, "nested_since",
+                            $"A since element inside {target} at line {((IXmlLineInfo)nested).LineNumber} is preserved; " +
+                            "it is not a direct Docs channel.");
+                if (patterns.Contains(ApiVersionsSincePattern) && channel.Name == "since" && apiVersions is not null)
+                    FindApiVersionsSinceRepair(file.Root, owner, id, channel, ordinal, span, text, apiVersions, edits, Skip);
                 if (patterns.Contains(EnumValueListsPattern))
                     FindEnumValueListRepair(owner, id, channel, target, span, content, index, edits, Skip);
                 if (patterns.Contains(TruncatedSummariesPattern) && channel.Name == "summary")
@@ -41079,6 +41111,8 @@ static partial class ImporterProgram
                     FindConstructorCrefRepairs(text, id, target, span, index, edits, Skip);
                 if (patterns.Contains(NestedConstructorAnchorsPattern))
                     FindNestedConstructorAnchorRepairs(id, target, span, text, edits, Skip);
+                if (patterns.Contains(NestedParameterAnchorsPattern))
+                    FindNestedParameterAnchorRepairs(file.Root, owner, id, channel, target, span, content, edits, Skip);
                 if (patterns.Contains(AltmemberDocIdsPattern) && channel.Name == "altmember")
                     FindAltmemberDocIdRepairs(id, target, span, text, index, edits, Skip);
                 if (patterns.Contains(OrphanEventParamsPattern) && channel.Name == "param" &&
@@ -41086,6 +41120,16 @@ static partial class ImporterProgram
                     FindOrphanEventParamRepairs(text, owner, docs, id, target, span, edits, Skip);
                 if (patterns.Contains(JavaConstantCrefsPattern))
                     FindJavaConstantCrefRepairs(file.Root, owner, id, channel, target, span, text, index, edits, Skip);
+                if (patterns.Contains(JavaTypeParamEntriesPattern) && channel.Name == "param")
+                    FindJavaTypeParamEntryRepairs(text, file.Root, owner, docs, channel, id, target, span, edits, Skip);
+                if (patterns.Contains(JavadocCodeWrappersPattern))
+                    FindJavadocCodeWrapperRepairs(text, lineStarts, channel, id, target, edits, Skip);
+                if (patterns.Contains(DocRootDoubleSlashPattern))
+                    FindDocRootDoubleSlashRepairs(text, id, target, span, edits, Skip);
+                if (patterns.Contains(UnicodeEscapesPattern))
+                    FindUnicodeEscapeRepairs(id, target, span, content, edits, Skip);
+                if (patterns.Contains(MonoReferenceLinksPattern) && channel.Name == "remarks")
+                    FindMonoReferenceLinkRepairs(text, id, span, content, edits, Skip);
                 if (patterns.Contains(JavaMemberCrefsPattern))
                     FindJavaMemberCrefRepairs(file.Root, owner, id, channel, target, span, content, index, edits, Skip);
                 if (patterns.Contains(ManagedAttributionPattern))
@@ -41805,7 +41849,8 @@ static partial class ImporterProgram
         IReadOnlyList<DocumentationRepairEdit> candidates,
         DocumentationRepairIndex index,
         HashSet<string> patterns,
-        RepairBaseline? baseline)
+        RepairBaseline? baseline,
+        ApiVersionsIndex? apiVersions = null)
     {
         XDocument updated;
         try
@@ -41832,19 +41877,9 @@ static partial class ImporterProgram
         // restore-altmember may only append altmember channels to a Docs block that has none.
         var restoring = edits.Any(edit => edit.Pattern == RestoreAltmemberPattern);
         var removingEvent = edits.Any(edit => edit.Pattern == OrphanEventParamsPattern);
-        bool SameChannels(XElement before, XElement after)
-        {
-            var first = before.Elements().Select(ChannelKey).ToList();
-            var second = after.Elements().Select(ChannelKey).ToList();
-            if (first.SequenceEqual(second))
-                return true;
-            // orphan-event-params may only remove <param name="event"> channels.
-            if (removingEvent && first.Where(key => key != "param:event").SequenceEqual(second))
-                return true;
-            return restoring && !first.Contains("altmember:") && second.Count > first.Count &&
-                second.Take(first.Count).SequenceEqual(first) &&
-                second.Skip(first.Count).All(key => key == "altmember:");
-        }
+        bool SameChannels(XElement before, XElement after) => SameDocsChannels(
+            before.Elements().Select(ChannelKey).ToList(), after.Elements().Select(ChannelKey).ToList(),
+            removingEvent, restoring, edits.Any(edit => edit.Pattern == JavaTypeParamEntriesPattern));
         if (originalDocs.Count != updatedDocs.Count ||
             originalDocs.Zip(updatedDocs).Any(pair => !SameChannels(pair.First, pair.Second)))
             return "The Docs channel structure changed.";
@@ -41865,10 +41900,14 @@ static partial class ImporterProgram
             Root = updated.Root!,
         };
         var scratch = new ImportReport { Mode = "verify", Offline = true, MaxChanges = 0 };
-        var again = FindDocumentationRepairs(repeated, LineStarts(text), index, patterns, null, scratch, baseline);
+        var again = FindDocumentationRepairs(repeated, LineStarts(text), index, patterns, null, scratch, baseline, apiVersions);
         static (string, string, int) Key(DocumentationRepairEdit edit) => (edit.Pattern, edit.Member, edit.Channel);
-        var deferred = candidates.Except(edits).GroupBy(Key).ToDictionary(group => group.Key, group => group.Count());
-        foreach (var group in again.GroupBy(Key).Where(group => edits.Any(edit => Key(edit) == group.Key)))
+        // Removing a type-parameter channel moves the later channels of that member, so compare those members as a whole.
+        var moved = edits.Where(edit => edit.Pattern == JavaTypeParamEntriesPattern).Select(edit => edit.Member).ToHashSet();
+        (string, string, int) StableKey(DocumentationRepairEdit edit) =>
+            moved.Contains(edit.Member) ? (edit.Pattern, edit.Member, -1) : Key(edit);
+        var deferred = candidates.Except(edits).GroupBy(StableKey).ToDictionary(group => group.Key, group => group.Count());
+        foreach (var group in again.GroupBy(StableKey).Where(group => edits.Any(edit => StableKey(edit) == group.Key)))
         {
             if (group.Count() > deferred.GetValueOrDefault(group.Key))
                 return $"The {group.Key.Item1} repair for {group.Key.Item2} {group.First().Target} is not idempotent.";
@@ -41899,7 +41938,7 @@ static partial class ImporterProgram
         @"^\[(?:(?:get|set): )?Android\.Runtime\.Register\(""(?<name>[^""]+)""(?:, ""(?<signature>[^""]*)"", ""[^""]*"")?",
         RegexOptions.CultureInvariant);
     static readonly Regex EscapedInlineTagRegex = new(
-        @"&lt;(?<tag>strong|b|em|i|code|var)&gt;(?<body>(?:[^<>&]|&(?:amp|quot|apos|#[0-9]+|#x[0-9A-Fa-f]+);){1,200}?)&lt;/\k<tag>&gt;",
+        @"&lt;(?<tag>strong|b|em|i|code|var|cite|sup|sub)&gt;(?<body>(?:[^<>&]|&(?:amp|quot|apos|#[0-9]+|#x[0-9A-Fa-f]+);){1,200}?)&lt;/\k<tag>&gt;",
         RegexOptions.CultureInvariant);
     static readonly Regex InlineElementEndRegex = new(
         @"(?:</(?:c|b|i|see|paramref|typeparamref|a)>|<(?:see|paramref|typeparamref)\b[^<>]*/>)$", RegexOptions.CultureInvariant);
@@ -41907,7 +41946,19 @@ static partial class ImporterProgram
         @"^<(?:c|b|i|see|paramref|typeparamref|a)\b", RegexOptions.CultureInvariant);
     static readonly Regex MarkupTagRegex = new(@"<[^<>]*>", RegexOptions.CultureInvariant);
     static readonly Regex DoubleEscapedEntityRegex = new(
-        @"&amp;(?<entity>lt|gt|quot|apos|amp|#[1-9][0-9]{0,6}|#x[0-9A-Fa-f]{1,6});", RegexOptions.CultureInvariant);
+        @"&amp;(?<entity>lt|gt|quot|apos|amp|#[1-9][0-9]{0,6}|#x[0-9A-Fa-f]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});", RegexOptions.CultureInvariant);
+
+    // XML has only five named entities, so another HTML named entity such as &amp;nbsp; becomes a character reference
+    // (&#160;). Returns null for a name that is not an HTML entity.
+    static string? DecodedEntity(string entity)
+    {
+        if (entity is "lt" or "gt" or "quot" or "apos" or "amp" || entity.StartsWith('#'))
+            return $"&{entity};";
+        var decoded = WebUtility.HtmlDecode($"&{entity};");
+        if (decoded == $"&{entity};" || decoded.Length is 0 or > 2 || decoded.Length == 2 && !char.IsSurrogatePair(decoded, 0))
+            return null;
+        return $"&#{char.ConvertToUtf32(decoded, 0)};";
+    }
     static readonly Regex MultipleEscapedEntityRegex = new(
         @"&amp;amp;(?:amp;)*[A-Za-z#][A-Za-z0-9]*;", RegexOptions.CultureInvariant);
     static readonly Regex UnsupportedEscapedEntityRegex = new(
@@ -42315,6 +42366,14 @@ static partial class ImporterProgram
             (DoubleEscapedEntityRegex.IsMatch(content) || UnsupportedEscapedEntityRegex.IsMatch(content));
         if (inline.Count == 0 && !hasDouble)
             return;
+        // Comments, CDATA sections and processing instructions are not rendered text, so their content must stay as it is.
+        if (content.Contains("<!--", StringComparison.Ordinal) || content.Contains("<![CDATA[", StringComparison.Ordinal) ||
+            content.Contains("<?", StringComparison.Ordinal))
+        {
+            skip(id, target, EscapedHtmlPattern, "comment_or_cdata",
+                "The channel has an XML comment, CDATA section or processing instruction; fix it manually.");
+            return;
+        }
         if (EscapingDiscussionRegex.IsMatch(channel.Value))
         {
             skip(id, target, EscapedHtmlPattern, "discusses_escaping",
@@ -42334,28 +42393,41 @@ static partial class ImporterProgram
         }
         bool Inside(List<(int Start, int End)> spans, int start, int end) =>
             spans.Any(range => start < range.End && range.Start < end);
+        // Escaped markup in an attribute value is not rendered text, and a new tag there would make the XML invalid.
+        var plain = PlainTextCharacters(content);
 
         foreach (Match match in inline)
         {
             var start = span.ContentStart + match.Index;
             var end = start + match.Length;
-            if (Inside(formatted, start, end) || Inside(code, start, end))
+            if (Inside(formatted, start, end) || Inside(code, start, end) || !plain[match.Index])
                 continue;
             var before = match.Index == 0 ? ' ' : content[match.Index - 1];
             var after = match.Index + match.Length >= content.Length ? ' ' : content[match.Index + match.Length];
-            if (!(char.IsWhiteSpace(before) || before is '>' or '('))
+            // A superscript or subscript is written directly next to its base, as in 10&lt;sup&gt;3&lt;/sup&gt;.
+            var attached = match.Groups["tag"].Value is "sup" or "sub";
+            // Text inside an escaped table or list renders as literal markup, so a new tag there stays for a block repair.
+            if (match.Groups["tag"].Value is "sup" or "sub" or "cite" && IsInsideEscapedBlock(content[..match.Index]))
+            {
+                skip(id, target, EscapedHtmlPattern, "inside_escaped_block",
+                    $"&lt;{match.Groups["tag"].Value}&gt; is inside an escaped table, list or other block.");
                 continue;
-            if (!(char.IsWhiteSpace(after) || after is '<' or '.' or ',' or ';' or ':' or '!' or '?' or ')'))
+            }
+            if (!attached && !(char.IsWhiteSpace(before) || before is '>' or '('))
+                continue;
+            if (!attached && !(char.IsWhiteSpace(after) || after is '<' or '.' or ',' or ';' or ':' or '!' or '?' or ')'))
                 continue;
             var tag = match.Groups["tag"].Value switch
             {
                 "strong" or "b" => "b",
                 "code" => "c",
+                "sup" => "sup",
+                "sub" => "sub",
                 _ => "i",
             };
             // An escaped tag renders as text, so a converted element next to another inline element can join two words.
             var body = WebUtility.HtmlDecode(match.Groups["body"].Value);
-            var wordy = body.Any(char.IsLetterOrDigit);
+            var wordy = !attached && body.Any(char.IsLetterOrDigit);
             var prefix = content[..match.Index];
             var suffix = content[(match.Index + match.Length)..];
             var leading = wordy && InlineElementEndRegex.Match(prefix) is { Success: true } endTag &&
@@ -42375,12 +42447,15 @@ static partial class ImporterProgram
                 "The text has more than two escape levels; fix it manually.");
             return;
         }
-        if (UnsupportedEscapedEntityRegex.Match(content) is { Success: true } unsupported)
+        if (UnsupportedEscapedEntityRegex.Matches(content).FirstOrDefault(match => DecodedEntity(match.Value[5..^1]) is null)
+            is { } unsupported)
         {
             skip(id, target, EscapedHtmlPattern, "unsupported_entity",
                 $"{unsupported.Value} has no XML equivalent; fix it manually.");
+            return;
         }
-        var decodedContent = DoubleEscapedEntityRegex.Replace(content, match => $"&{match.Groups["entity"].Value};");
+        var decodedContent = DoubleEscapedEntityRegex.Replace(content,
+            match => DecodedEntity(match.Groups["entity"].Value) ?? match.Value);
         if (EscapedInlineTagRegex.Matches(decodedContent).Count > inline.Count)
         {
             skip(id, target, EscapedHtmlPattern, "would_create_inline_tag",
@@ -42406,9 +42481,11 @@ static partial class ImporterProgram
         foreach (Match match in DoubleEscapedEntityRegex.Matches(content))
         {
             var start = span.ContentStart + match.Index;
+            if (DecodedEntity(match.Groups["entity"].Value) is not { } decoded || !plain[match.Index])
+                continue;
             edits.Add(new DocumentationRepairEdit(
-                start, start + match.Length, $"&{match.Groups["entity"].Value};", EscapedHtmlPattern, id, target,
-                "double_escaped_entity", $"{match.Value} -> &{match.Groups["entity"].Value};", []));
+                start, start + match.Length, decoded, EscapedHtmlPattern, id, target,
+                "double_escaped_entity", $"{match.Value} -> {decoded}", []));
         }
     }
 
@@ -43085,8 +43162,737 @@ static partial class ImporterProgram
 
 static partial class ImporterProgram
 {
+    const string ApiVersionsSincePattern = "api-versions-since";
+    static readonly Regex ApiVersionNumberRegex = new(@"^[0-9]+(?:\.[0-9]+)?$", RegexOptions.CultureInvariant);
+    static readonly Regex SinceVersionValueRegex = new(
+        @"^\s*(?:Added in API level )?(?<number>[0-9]+(?:\.[0-9]+)?)(?:Deprecated since API level [0-9]+(?:\.[0-9]+)?)?\s*$",
+        RegexOptions.CultureInvariant);
+    static readonly Regex ApiVersionRegisterRegex = new(
+        """^\[(?:(?<accessor>get|set):\s*)?Android\.Runtime\.Register(?:Attribute)?\(\s*"(?<name>[^"]+)"(?:\s*,\s*"(?<signature>[^"]*)"\s*,\s*"[^"]*")?(?:\s*,\s*[A-Za-z_]\w*\s*=\s*(?:"[^"]*"|true|false|[0-9]+(?:\.[0-9]+)?))*\s*\)\]$""",
+        RegexOptions.CultureInvariant);
+    static readonly Regex ApiVersionDescriptorRegex = new(
+        @"^\((?:\[*[BCDFIJSZ]|\[*L[^;()[\s]+;)*\)(?:V|\[*[BCDFIJSZ]|\[*L[^;()[\s]+;)$",
+        RegexOptions.CultureInvariant);
+    // The API 37.2 metadata tracks these covariant return descriptors later than the
+    // official reference's clone() introduction. Do not overwrite that reference value.
+    static readonly Dictionary<string, (decimal Platform, decimal Reference)> ApiVersionCloneConflicts = new(StringComparer.Ordinal)
+    {
+        ["android/app/Notification"] = (9, 1),
+        ["android/appwidget/AppWidgetProviderInfo"] = (17, 3),
+        ["android/content/ComponentName"] = (8, 1),
+        ["android/graphics/drawable/shapes/Shape"] = (3, 1),
+        ["android/util/SparseArray"] = (14, 1),
+        ["android/util/SparseBooleanArray"] = (14, 1),
+        ["android/util/SparseIntArray"] = (14, 1),
+        ["android/widget/RemoteViews"] = (9, 1),
+    };
+
+    static bool TryApiVersion(string value, out decimal number) =>
+        decimal.TryParse(value, System.Globalization.NumberStyles.AllowDecimalPoint,
+            System.Globalization.CultureInfo.InvariantCulture, out number) &&
+        ApiVersionNumberRegex.IsMatch(value) && number > 0;
+
+    sealed class ApiVersionsIndex
+    {
+        public required string Source { get; init; }
+        public required string Detail { get; init; }
+        public required Dictionary<string, XElement[]> Classes { get; init; }
+
+        public static ApiVersionsIndex Load(string path)
+        {
+            var bytes = File.ReadAllBytes(path);
+            XDocument document;
+            try
+            {
+                using var stream = new MemoryStream(bytes, writable: false);
+                using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit });
+                document = XDocument.Load(reader);
+            }
+            catch (XmlException error)
+            {
+                throw new ArgumentException($"Invalid --api-versions XML: {error.Message}", error);
+            }
+            if (document.Root?.Name != "api" || !document.Root.Elements("class").Any())
+                throw new ArgumentException("--api-versions must contain an <api> root with <class> entries.");
+            return new ApiVersionsIndex
+            {
+                Source = path,
+                Detail = $"Source: {path}; SHA256: {Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant()}.",
+                Classes = document.Root.Elements("class")
+                    .GroupBy(element => (string?)element.Attribute("name") ?? "", StringComparer.Ordinal)
+                    .ToDictionary(group => group.Key, group => group.ToArray(), StringComparer.Ordinal),
+            };
+        }
+    }
+
+    static void FindApiVersionsSinceRepair(
+        XElement type, XElement owner, string id, XElement channel, int ordinal, RawElementSpan span,
+        string text, ApiVersionsIndex source, List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        var firstEdit = edits.Count;
+        var skipped = new List<(string Id, string Target, string Pattern, string Reason, string Detail)>();
+        FindApiVersionsSinceRepairCore(type, owner, id, channel, ordinal, span, text, source, edits,
+            (member, target, pattern, reason, detail) => skipped.Add((member, target, pattern, reason, detail)),
+            out var allRegistrationsMissing);
+
+        var version = (string?)channel.Attribute("version");
+        var current = version is null ? Match.Empty : SinceVersionValueRegex.Match(version);
+        var registrations = type.Elements("Attributes").Descendants("AttributeName")
+            .Where(attribute => (string?)attribute.Attribute("Language") == "C#" &&
+                Regex.IsMatch(attribute.Value, @"Android\.Runtime\.Register(?:Attribute)?\s*\(", RegexOptions.CultureInvariant))
+            .Select(attribute => ApiVersionRegisterRegex.Match(attribute.Value)).ToArray();
+        if (owner != type && current.Success &&
+            TryApiVersion(current.Groups["number"].Value, out var currentNumber) &&
+            registrations.Length == 1 && registrations[0].Success &&
+            registrations[0].Groups["signature"].Value.Length == 0 &&
+            !registrations[0].Groups["accessor"].Success &&
+            source.Classes.TryGetValue(registrations[0].Groups["name"].Value, out var classes) &&
+            classes.Length == 1 && classes[0].Attribute("removed") is null &&
+            (string?)classes[0].Attribute("since") is { } floorValue && TryApiVersion(floorValue, out var floor))
+        {
+            var finalNumber = currentNumber;
+            if (edits.Count > firstEdit)
+                TryApiVersion(edits[firstEdit].Replacement, out finalNumber);
+            if (finalNumber < floor)
+            {
+                if (edits.Count == firstEdit && skipped.Count == 1 && skipped[0].Reason == "no_match" &&
+                    allRegistrationsMissing)
+                {
+                    AddApiVersionsSinceEdit(id, channel, ordinal, span, text, source, edits,
+                        floorValue, "type_floor",
+                        $"{registrations[0].Groups["name"].Value}: member {currentNumber} -> type floor {floorValue}; " +
+                        "no exact own member entry.", skip);
+                    return;
+                }
+                // A floor is not authority to bypass an ambiguous, removed or protected lookup.
+                edits.RemoveRange(firstEdit, edits.Count - firstEdit);
+                skip(id, "since", ApiVersionsSincePattern, "below_type",
+                    $"Member final since {finalNumber} (current {currentNumber}) is below containing type since {floorValue}; " +
+                    $"preserved because the own lookup was {string.Join(", ", skipped.Select(entry => entry.Reason).DefaultIfEmpty("matched"))}.");
+            }
+        }
+        foreach (var entry in skipped)
+            skip(entry.Id, entry.Target, entry.Pattern, entry.Reason, entry.Detail);
+    }
+
+    static void FindApiVersionsSinceRepairCore(
+        XElement type, XElement owner, string id, XElement channel, int ordinal, RawElementSpan span,
+        string text, ApiVersionsIndex source, List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip, out bool allRegistrationsMissing)
+    {
+        allRegistrationsMissing = false;
+        void Skip(string reason, string detail) => skip(id, "since", ApiVersionsSincePattern, reason, detail);
+        if (owner.Element("Docs")!.Elements("since").Count() != 1)
+        {
+            Skip("ambiguous", "The owner has more than one since channel.");
+            return;
+        }
+        var version = (string?)channel.Attribute("version");
+        if (version?.TrimStart().StartsWith("Deprecated", StringComparison.Ordinal) == true)
+        {
+            Skip("deprecated_only", "A deprecation-only since value is not an introduction version.");
+            return;
+        }
+        if (channel.HasElements || channel.Nodes().Any() ||
+            channel.Attributes().Any(attribute => attribute.Name != "version") || version is null)
+        {
+            Skip("unsupported_layout", "Only an empty since element with one version attribute is supported.");
+            return;
+        }
+        var valueMatch = SinceVersionValueRegex.Match(version);
+        if (!valueMatch.Success || !TryApiVersion(valueMatch.Groups["number"].Value, out var oldNumber))
+        {
+            Skip("invalid_since", "The existing introduction is not a finite positive numeric API version.");
+            return;
+        }
+
+        static string[] Registrations(XElement element) => element.Elements("Attributes").Descendants("AttributeName")
+            .Where(attribute => (string?)attribute.Attribute("Language") == "C#" &&
+                Regex.IsMatch(attribute.Value, @"Android\.Runtime\.Register(?:Attribute)?\s*\(", RegexOptions.CultureInvariant))
+            .Select(attribute => attribute.Value).ToArray();
+        var typeRegisters = Registrations(type);
+        if (typeRegisters.Length != 1)
+        {
+            Skip(typeRegisters.Length == 0 ? "no_register" : "ambiguous", "A unique containing-type Register is required.");
+            return;
+        }
+        var typeRegister = ApiVersionRegisterRegex.Match(typeRegisters[0]);
+        if (!typeRegister.Success || typeRegister.Groups["signature"].Value.Length != 0 || typeRegister.Groups["accessor"].Success)
+        {
+            Skip("unsupported_register", "The containing type does not have a supported class Register.");
+            return;
+        }
+        var javaClass = typeRegister.Groups["name"].Value;
+        if (!source.Classes.TryGetValue(javaClass, out var classes))
+        {
+            Skip("no_match", $"No exact platform class {javaClass}.");
+            return;
+        }
+        if (classes.Length != 1)
+        {
+            Skip("ambiguous", $"More than one platform class {javaClass}.");
+            return;
+        }
+        var nativeClass = classes[0];
+        if (nativeClass.Attribute("removed") is not null)
+        {
+            Skip("removed", $"Platform class {javaClass} is marked removed.");
+            return;
+        }
+        var entries = new List<XElement>();
+        var identities = new List<string>();
+        if (owner == type)
+        {
+            entries.Add(nativeClass);
+            identities.Add(javaClass);
+        }
+        else
+        {
+            var kind = (string?)owner.Element("MemberType");
+            var name = (string?)owner.Attribute("MemberName");
+            var parameters = owner.Element("Parameters")?.Elements("Parameter").ToArray() ?? [];
+            var managedOnly = kind == "Property" && name is "JniPeerMembers" or "ThresholdClass" or "ThresholdType" ||
+                kind == "Constructor" && parameters.Length == 2 &&
+                    (string?)parameters[0].Attribute("Type") == "System.IntPtr" &&
+                    (string?)parameters[1].Attribute("Type") == "Android.Runtime.JniHandleOwnership";
+            if (managedOnly)
+            {
+                Skip("managed_only", "A managed binding/runtime member has no platform introduction to copy.");
+                return;
+            }
+            var registers = Registrations(owner);
+            if (registers.Length == 0)
+            {
+                Skip("no_register", "No member Register; managed names and availability attributes are not lookup keys.");
+                return;
+            }
+            var accessors = new HashSet<string>(StringComparer.Ordinal);
+            var missingKeys = new List<string>();
+            foreach (var raw in registers)
+            {
+                var register = ApiVersionRegisterRegex.Match(raw);
+                var accessor = register.Groups["accessor"].Value;
+                var jniName = register.Groups["name"].Value;
+                var descriptor = register.Groups["signature"].Value;
+                var isField = !register.Groups["signature"].Success;
+                if (!register.Success ||
+                    kind is not ("Method" or "Constructor" or "Field" or "Property") ||
+                    kind != "Property" && accessor.Length != 0 ||
+                    isField && (kind is not ("Field" or "Property") || accessor.Length != 0) ||
+                    !isField && (kind == "Field" || !ApiVersionDescriptorRegex.IsMatch(descriptor)) ||
+                    kind == "Constructor" && (jniName is not (".ctor" or "<init>") || !descriptor.EndsWith(")V", StringComparison.Ordinal)) ||
+                    kind == "Method" && jniName is ".ctor" or "<init>" ||
+                    kind == "Property" && !isField && accessor.Length == 0)
+                {
+                    Skip("unsupported_register", "The Register does not exactly identify the declared member kind.");
+                    return;
+                }
+                if (!accessors.Add(accessor) || registers.Length > 1 && (kind != "Property" || isField))
+                {
+                    Skip("ambiguous", "Duplicate or conflicting member registrations.");
+                    return;
+                }
+                var key = isField ? jniName : (kind == "Constructor" ? "<init>" : jniName) + descriptor;
+                var matches = nativeClass.Elements(isField ? "field" : "method")
+                    .Where(entry => (string?)entry.Attribute("name") == key).ToArray();
+                if (matches.Length > 1)
+                {
+                    Skip("ambiguous", $"Expected one exact {javaClass}#{key} entry.");
+                    return;
+                }
+                if (matches.Length == 0)
+                {
+                    missingKeys.Add($"{javaClass}#{key}");
+                    continue;
+                }
+                entries.Add(matches[0]);
+                identities.Add($"{javaClass}#{key}");
+            }
+            if (missingKeys.Count > 0)
+            {
+                allRegistrationsMissing = missingKeys.Count == registers.Length;
+                Skip("no_match", $"No exact own entry for {string.Join(", ", missingKeys)}.");
+                return;
+            }
+        }
+        if (entries.Any(entry => entry.Attribute("removed") is not null))
+        {
+            Skip("removed", "An exact platform member is marked removed.");
+            return;
+        }
+        var versions = entries.Select(entry => (string?)entry.Attribute("since") ?? (string?)nativeClass.Attribute("since")).ToArray();
+        var numbers = new List<decimal>();
+        foreach (var value in versions)
+        {
+            if (value is null || !TryApiVersion(value, out var number))
+            {
+                Skip("invalid_source_since", "No finite positive own/class since; deprecated and SDK-extension metadata are not substitutes.");
+                return;
+            }
+            numbers.Add(number);
+        }
+        if (numbers.Distinct().Count() != 1)
+        {
+            Skip("ambiguous", "The property's exact getter and setter have different introduction versions.");
+            return;
+        }
+        if (numbers[0] == oldNumber)
+            return;
+        if ((string?)owner.Element("MemberType") == "Method" && identities.Count == 1 &&
+            identities[0] == $"{javaClass}#clone()L{javaClass};" &&
+            ApiVersionCloneConflicts.TryGetValue(javaClass, out var conflict) && numbers[0] == conflict.Platform)
+        {
+            Skip("reference_conflict",
+                $"{identities[0]}: the official reference marks clone() API {conflict.Reference}, " +
+                $"but platform metadata marks this covariant return descriptor API {conflict.Platform}. " +
+                "The existing value is preserved until the sources agree.");
+            return;
+        }
+
+        AddApiVersionsSinceEdit(id, channel, ordinal, span, text, source, edits, versions[0]!, "platform_since",
+            $"{string.Join(", ", identities)}: {valueMatch.Groups["number"].Value} -> {versions[0]}; " +
+            "own since, otherwise class since.", skip);
+    }
+
+    static void AddApiVersionsSinceEdit(
+        string id, XElement channel, int ordinal, RawElementSpan span, string text, ApiVersionsIndex source,
+        List<DocumentationRepairEdit> edits, string replacement, string reason, string detail,
+        Action<string, string, string, string, string> skip)
+    {
+        var version = (string)channel.Attribute("version")!;
+        var valueMatch = SinceVersionValueRegex.Match(version);
+        // Locate the actual attribute rather than matching version-like text in XML trivia.
+        var tagEnd = FindTagEnd(text, span.Start + 1);
+        var tag = text[span.Start..(tagEnd + 1)];
+        var attributes = ConstructorCrefRegex.Matches(tag, "<since".Length).Cast<Match>()
+            .Where(match => match.Groups["name"].Value == "version").ToArray();
+        if (attributes.Length != 1 || attributes[0].Groups["value"].Value != version)
+        {
+            skip(id, "since", ApiVersionsSincePattern, "unsupported_layout",
+                "The raw version attribute cannot be located without changing its lexical representation.");
+            return;
+        }
+        var start = span.Start + attributes[0].Groups["value"].Index + valueMatch.Groups["number"].Index;
+        edits.Add(new DocumentationRepairEdit(start, start + valueMatch.Groups["number"].Length,
+            replacement, ApiVersionsSincePattern, id, "since", reason, $"{detail} {source.Detail}", [])
+        {
+            Channel = ordinal,
+            SourceUrl = source.Source,
+        });
+    }
+
+    static void TestApiVersionsSinceRepairs(string repositoryRoot)
+    {
+        var directory = Path.Combine(repositoryRoot, "docs", "xml", ".since-repair-test-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var previousIndex = RepairIndexOverride;
+        RepairIndexOverride = new DocumentationRepairIndex();
+        try
+        {
+            var path = Path.Combine(directory, "Sample.xml");
+            var sourcePath = Path.Combine(directory, "api-versions.xml");
+            var reportPath = Path.Combine(directory, "reports", "since.json");
+            const string Source = """
+                <api version="4">
+                  <class name="fixture/Outer$Inner" since="8">
+                    <method name="run(I)V" since="13" />
+                    <method name="&lt;init>()V" since="11" />
+                    <method name="getValue()I" since="17" />
+                    <method name="setValue(I)V" since="17" />
+                    <method name="getMismatch()I" since="18" />
+                    <method name="fallback()V" deprecated="16" />
+                    <method name="unchanged()V" since="1" />
+                    <method name="removed()V" since="20" removed="21" />
+                    <method name="duplicate()V" since="23" />
+                    <method name="duplicate()V" since="23" />
+                    <method name="bad()V" since="NaN" />
+                    <field name="VALUE" since="37.0" />
+                  </class>
+                </api>
+                """;
+            static string Attribute(string value) =>
+                $"<Attribute><AttributeName Language=\"C#\">{SecurityElementEscape(value)}</AttributeName></Attribute>";
+            static string Register(string name, string? signature = null, string accessor = "") =>
+                $"[{accessor}Android.Runtime.Register(\"{name}\"" +
+                (signature is null ? "" : $", \"{signature}\", \"\"") + ")]";
+            static string Member(string name, string kind, string attributes, string since = "Added in API level 1",
+                string parameters = "", string? docs = null) =>
+                $"""
+                    <Member MemberName="{name}">
+                      <MemberSignature Language="DocId" Value="M:Fixture.Since.Sample.{name}" />
+                      <MemberType>{kind}</MemberType><Attributes>{attributes}</Attributes>
+                      <Parameters>{parameters}</Parameters>
+                      <Docs><summary>Keep authored &amp; text.</summary>{docs ?? $"<since version=\"{since}\" />"}</Docs>
+                    </Member>
+                """;
+            static string Fixture(string members, string? register = null) => $$"""
+                <Type Name="Sample" FullName="Fixture.Since.Sample">
+                  <TypeSignature Language="DocId" Value="T:Fixture.Since.Sample" />
+                  <Attributes>{{register ?? Attribute(Register("fixture/Outer$Inner"))}}</Attributes>
+                  <Docs><summary>Keep this type.</summary><since version="Added in API level 1" /></Docs>
+                  <Members>{{members}}</Members>
+                </Type>
+                """;
+            var members = string.Join("\n", new[]
+            {
+                Member("Run", "Method", Attribute(Register("run", "(I)V"))),
+                Member(".ctor", "Constructor", Attribute(Register(".ctor", "()V"))),
+                Member("Field", "Field", Attribute(Register("VALUE")), "1"),
+                Member("Getter", "Property", Attribute(Register("getValue", "()I", "get: "))),
+                Member("Setter", "Property", Attribute(Register("setValue", "(I)V", "set: "))),
+                Member("Both", "Property", Attribute(Register("getValue", "()I", "get: ")) +
+                    Attribute(Register("setValue", "(I)V", "set: "))),
+                Member("FieldProperty", "Property", Attribute(Register("VALUE"))),
+                Member("Fallback", "Method", Attribute(Register("fallback", "()V"))),
+                Member("Combined", "Method", Attribute(Register("run", "(I)V")), "Added in API level 1Deprecated since API level 3"),
+                Member("Unchanged", "Method", Attribute(Register("unchanged", "()V")), "1.0"),
+                Member("Missing", "Method", ""),
+                Member("NoMatch", "Method", Attribute(Register("run", "()V")), "Added in API level 8"),
+                Member("Removed", "Method", Attribute(Register("removed", "()V"))),
+                Member("Duplicate", "Method", Attribute(Register("duplicate", "()V"))),
+                Member("DuplicateRegister", "Method", Attribute(Register("run", "(I)V")) + Attribute(Register("run", "(I)V"))),
+                Member("Mismatch", "Property", Attribute(Register("getMismatch", "()I", "get: ")) +
+                    Attribute(Register("setValue", "(I)V", "set: "))),
+                Member("ThresholdClass", "Property", ""),
+                Member("PeerCtor", "Constructor", "", parameters:
+                    "<Parameter Name=\"handle\" Type=\"System.IntPtr\" /><Parameter Name=\"transfer\" Type=\"Android.Runtime.JniHandleOwnership\" />"),
+                Member("Deprecated", "Method", Attribute(Register("run", "(I)V")), "Deprecated since API level 3"),
+                Member("Empty", "Method", Attribute(Register("run", "(I)V")), ""),
+                Member("Zero", "Method", Attribute(Register("run", "(I)V")), "0"),
+                Member("Infinity", "Method", Attribute(Register("run", "(I)V")), "Infinity"),
+                Member("Overflow", "Method", Attribute(Register("run", "(I)V")), new string('9', 90)),
+                Member("BadSource", "Method", Attribute(Register("bad", "()V"))),
+                Member("NoSince", "Method", Attribute(Register("run", "(I)V")), docs: "<remarks>Preserve; no since.</remarks>"),
+                Member("Nested", "Method", Attribute(Register("run", "(I)V")),
+                    docs: "<remarks><since version=\"Added in API level 1\" /></remarks>"),
+                Member("Comment", "Method", Attribute(Register("run", "(I)V")),
+                    docs: "<since version=\"1\"><!-- preserve --></since>"),
+                Member("DuplicateSince", "Method", Attribute(Register("run", "(I)V")),
+                    docs: "<since version=\"1\" /><since version=\"2\" />"),
+            });
+            var input = Fixture(members).ReplaceLineEndings("\n");
+            var expected = input;
+            // Build expected output independently by the fixture's managed identities.
+            var expectedDocument = XDocument.Parse(expected, LoadOptions.PreserveWhitespace);
+            var expectedVersions = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["Run"] = "13", [".ctor"] = "11", ["Field"] = "37.0", ["Getter"] = "17", ["Setter"] = "17",
+                ["Both"] = "17", ["FieldProperty"] = "37.0", ["Fallback"] = "8",
+                ["Combined"] = "13Deprecated since API level 3",
+            };
+            foreach (var member in expectedDocument.Root!.Element("Members")!.Elements("Member"))
+            {
+                if (!expectedVersions.TryGetValue((string)member.Attribute("MemberName")!, out var value))
+                    continue;
+                var before = input.Substring(FindMemberStart(input, (string)member.Attribute("MemberName")!));
+                var marker = before[..before.IndexOf("</Member>", StringComparison.Ordinal)];
+                var old = member.Element("Docs")!.Element("since")!.Attribute("version")!.Value;
+                var replacement = value;
+                if (old.StartsWith("Added in API level ", StringComparison.Ordinal))
+                    replacement = "Added in API level " + replacement;
+                expected = expected.Replace(marker, marker.Replace($"version=\"{old}\"", $"version=\"{replacement}\"", StringComparison.Ordinal),
+                    StringComparison.Ordinal);
+            }
+            expected = expected.Replace("<summary>Keep this type.</summary><since version=\"Added in API level 1\"",
+                "<summary>Keep this type.</summary><since version=\"Added in API level 8\"", StringComparison.Ordinal);
+            File.WriteAllText(sourcePath, Source);
+            var hash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(sourcePath))).ToLowerInvariant();
+            (int Code, JsonElement Report) Run(params string[] extra)
+            {
+                var output = Console.Out;
+                var error = Console.Error;
+                using var captured = new StringWriter();
+                try
+                {
+                    Console.SetOut(captured);
+                    Console.SetError(captured);
+                    var code = RunAsync(["--repair-docs", "--pattern", ApiVersionsSincePattern, "--api-versions", sourcePath,
+                        "--path", path, "--max-changes", "100", "--report", reportPath, .. extra]).GetAwaiter().GetResult();
+                    using var report = JsonDocument.Parse(File.ReadAllText(reportPath));
+                    return (code, report.RootElement.Clone());
+                }
+                finally
+                {
+                    Console.SetOut(output);
+                    Console.SetError(error);
+                }
+            }
+            static int Count(JsonElement report, string property) => report.GetProperty(property).GetInt32();
+            static bool Reason(JsonElement report, string reason) => report.GetProperty("entries").EnumerateArray()
+                .Any(entry => entry.GetProperty("reason").GetString() == $"{ApiVersionsSincePattern}:{reason}");
+
+            foreach (var newline in new[] { "\n", "\r\n" })
+            foreach (var bom in new[] { false, true })
+            {
+                File.WriteAllText(path, input.ReplaceLineEndings(newline), new UTF8Encoding(bom));
+                var bytes = File.ReadAllBytes(path);
+                var preview = Run();
+                Assert(preview.Code == 0 && Count(preview.Report, "wouldApplyCount") == 10 &&
+                    bytes.SequenceEqual(File.ReadAllBytes(path)), "since repair dry run finds exact nested JNI identities without writing");
+                foreach (var reason in new[] { "no_register", "no_match", "removed", "ambiguous", "managed_only",
+                    "deprecated_only", "invalid_since", "invalid_source_since", "nested_since", "unsupported_layout" })
+                    Assert(Reason(preview.Report, reason), $"since repair reports {reason}");
+                Assert(preview.Report.GetProperty("entries").EnumerateArray().All(entry =>
+                    entry.GetProperty("sourceUrl").GetString() == sourcePath &&
+                    entry.GetProperty("detail").GetString()!.Contains(hash, StringComparison.Ordinal)),
+                    "since repair reports explicit source path and hash for changes and skips");
+                var bounded = Run("--apply", "--max-changes", "1");
+                Assert(bounded.Code == 0 && Count(bounded.Report, "appliedCount") == 1 &&
+                    Reason(bounded.Report, "max_changes_reached"), "since repair respects one-change bound");
+                var remaining = Run("--apply");
+                var expectedBytes = (bom ? Encoding.UTF8.Preamble.ToArray() : [])
+                    .Concat(Encoding.UTF8.GetBytes(expected.ReplaceLineEndings(newline))).ToArray();
+                Assert(remaining.Code == 0 && Count(remaining.Report, "appliedCount") == 9 &&
+                    expectedBytes.SequenceEqual(File.ReadAllBytes(path)),
+                    "since repair changes only introduction number bytes, retaining suffixes, authored text, BOM and newlines");
+                XDocument.Load(path);
+                var repeat = Run("--apply");
+                Assert(repeat.Code == 0 && Count(repeat.Report, "appliedCount") == 0 &&
+                    expectedBytes.SequenceEqual(File.ReadAllBytes(path)), "since repair persisted repeat is byte-identical");
+            }
+            var floorInput = Fixture(string.Join("\n", new[]
+            {
+                Member("Close", "Method", Attribute(Register("close", "()V")), "Added in API level 13"),
+                Member("Equal", "Method", Attribute(Register("equal", "()V")), "Added in API level 14"),
+                Member("Above", "Method", Attribute(Register("above", "()V")), "Added in API level 15"),
+                Member("Own", "Method", Attribute(Register("own", "()V")), "Added in API level 16"),
+                Member("Ambiguous", "Method", Attribute(Register("ambiguous", "()V")), "Added in API level 13"),
+                Member("Removed", "Method", Attribute(Register("removed", "()V")), "Added in API level 13"),
+            }), Attribute(Register("android/net/http/HttpResponseCache")))
+                .Replace("<summary>Keep this type.</summary><since version=\"Added in API level 1\"",
+                    "<summary>Keep this type.</summary><since version=\"Added in API level 14\"", StringComparison.Ordinal);
+            File.WriteAllText(sourcePath, """
+                <api version="4"><class name="android/net/http/HttpResponseCache" since="14">
+                  <method name="own()V" since="16" />
+                  <method name="ambiguous()V" since="16" />
+                  <method name="ambiguous()V" since="16" />
+                  <method name="removed()V" since="16" removed="20" />
+                </class></api>
+                """);
+            File.WriteAllText(path, floorInput);
+            var floorBytes = File.ReadAllBytes(path);
+            var floorPreview = Run();
+            Assert(floorPreview.Code == 0 && Count(floorPreview.Report, "wouldApplyCount") == 1 &&
+                Reason(floorPreview.Report, "type_floor") &&
+                floorBytes.SequenceEqual(File.ReadAllBytes(path)),
+                "since type floor previews only the inherited no-match method below its exact class introduction");
+            foreach (var memberName in new[] { "Ambiguous", "Removed" })
+                Assert(floorPreview.Report.GetProperty("entries").EnumerateArray().Any(entry =>
+                    entry.GetProperty("member").GetString() == $"M:Fixture.Since.Sample.{memberName}" &&
+                    entry.GetProperty("reason").GetString() == $"{ApiVersionsSincePattern}:below_type" &&
+                    entry.GetProperty("detail").GetString()!.Contains("13", StringComparison.Ordinal) &&
+                    entry.GetProperty("detail").GetString()!.Contains("14", StringComparison.Ordinal)),
+                    $"since type floor reports below_type without overriding the {memberName} lookup");
+            var floorApply = Run("--apply");
+            var expectedFloor = floorInput.Replace(
+                "<summary>Keep authored &amp; text.</summary><since version=\"Added in API level 13\"",
+                "<summary>Keep authored &amp; text.</summary><since version=\"Added in API level 14\"",
+                StringComparison.Ordinal);
+            // Ambiguous and removed members retain their original below-floor values.
+            foreach (var memberName in new[] { "Ambiguous", "Removed" })
+            {
+                var start = FindMemberStart(expectedFloor, memberName);
+                var end = expectedFloor.IndexOf("</Member>", start, StringComparison.Ordinal);
+                var memberText = expectedFloor[start..end];
+                expectedFloor = expectedFloor[..start] +
+                    memberText.Replace("Added in API level 14", "Added in API level 13", StringComparison.Ordinal) +
+                    expectedFloor[end..];
+            }
+            Assert(floorApply.Code == 0 && Count(floorApply.Report, "appliedCount") == 1 &&
+                File.ReadAllText(path) == expectedFloor,
+                "since type floor raises close()V only; equal/above, own-entry, ambiguous and removed members are untouched");
+            var repairedFloorBytes = File.ReadAllBytes(path);
+            var floorRepeat = Run("--apply");
+            Assert(floorRepeat.Code == 0 && Count(floorRepeat.Report, "appliedCount") == 0 &&
+                Reason(floorRepeat.Report, "below_type") &&
+                repairedFloorBytes.SequenceEqual(File.ReadAllBytes(path)),
+                "since type floor and below_type skips persist byte-identically on repeat");
+            foreach (var scenario in new[] { "both_missing", "setter_matched", "setter_ambiguous", "setter_removed", "setter_invalid" })
+            {
+                var propertyInput = Fixture(Member("Value", "Property",
+                    Attribute(Register("getValue", "()I", "get: ")) +
+                    Attribute(Register("setValue", scenario == "setter_invalid" ? "invalid" : "(I)V", "set: ")),
+                    "Added in API level 13"))
+                    .Replace("<summary>Keep this type.</summary><since version=\"Added in API level 1\"",
+                        "<summary>Keep this type.</summary><since version=\"Added in API level 14\"", StringComparison.Ordinal);
+                var setterEntry = scenario switch
+                {
+                    "setter_matched" => """<method name="setValue(I)V" since="16" />""",
+                    "setter_ambiguous" => """<method name="setValue(I)V" since="16" /><method name="setValue(I)V" since="16" />""",
+                    "setter_removed" => """<method name="setValue(I)V" since="16" removed="20" />""",
+                    _ => "",
+                };
+                File.WriteAllText(path, propertyInput);
+                File.WriteAllText(sourcePath,
+                    $"""<api version="4"><class name="fixture/Outer$Inner" since="14">{setterEntry}</class></api>""");
+                var propertyBytes = File.ReadAllBytes(path);
+                var eligible = scenario == "both_missing";
+                var propertyPreview = Run();
+                Assert(propertyPreview.Code == 0 &&
+                    Count(propertyPreview.Report, "wouldApplyCount") == (eligible ? 1 : 0) &&
+                    Reason(propertyPreview.Report, eligible ? "type_floor" : "below_type") &&
+                    !Reason(propertyPreview.Report, eligible ? "below_type" : "type_floor") &&
+                    propertyBytes.SequenceEqual(File.ReadAllBytes(path)),
+                    $"since property floor preview requires all valid accessor registrations to be missing: {scenario}");
+                var propertyApply = Run("--apply");
+                var expectedProperty = eligible
+                    ? Encoding.UTF8.GetBytes(propertyInput.Replace("Added in API level 13", "Added in API level 14", StringComparison.Ordinal))
+                    : propertyBytes;
+                Assert(propertyApply.Code == 0 && Count(propertyApply.Report, "appliedCount") == (eligible ? 1 : 0) &&
+                    expectedProperty.SequenceEqual(File.ReadAllBytes(path)),
+                    $"since property floor apply preserves mixed, ambiguous, removed and invalid lookups: {scenario}");
+                var propertyRepeat = Run("--apply");
+                Assert(propertyRepeat.Code == 0 && Count(propertyRepeat.Report, "appliedCount") == 0 &&
+                    (eligible || Reason(propertyRepeat.Report, "below_type")) &&
+                    expectedProperty.SequenceEqual(File.ReadAllBytes(path)),
+                    $"since property floor persisted repeat is byte-identical: {scenario}");
+            }
+            var interfaceInput = Fixture(
+                Member("GetInterpolation", "Method", Attribute(Register("getInterpolation", "(F)F"))),
+                Attribute("""[Android.Runtime.Register("android/animation/TimeInterpolator", "", "Android.Animation.ITimeInterpolatorInvoker")]"""));
+            File.WriteAllText(path, interfaceInput);
+            File.WriteAllText(sourcePath, """
+                <api version="4"><class name="android/animation/TimeInterpolator" since="11">
+                  <method name="getInterpolation(F)F" />
+                </class></api>
+                """);
+            var interfacePreview = Run();
+            Assert(interfacePreview.Code == 0 && Count(interfacePreview.Report, "wouldApplyCount") == 2 &&
+                File.ReadAllText(path) == interfaceInput,
+                "since repair recognizes the three-argument interface owner Register with an empty descriptor");
+            var interfaceApply = Run("--apply");
+            var interfaceBytes = File.ReadAllBytes(path);
+            Assert(interfaceApply.Code == 0 && Count(interfaceApply.Report, "appliedCount") == 2 &&
+                File.ReadAllText(path) == interfaceInput.Replace("Added in API level 1", "Added in API level 11", StringComparison.Ordinal),
+                "since repair applies exact interface class and method introductions using the complete JNI descriptor");
+            var interfaceRepeat = Run("--apply");
+            Assert(interfaceRepeat.Code == 0 && Count(interfaceRepeat.Report, "appliedCount") == 0 &&
+                interfaceBytes.SequenceEqual(File.ReadAllBytes(path)),
+                "since repair interface-owner persisted repeat is byte-identical");
+            foreach (var (javaClass, platform, reference) in new[]
+            {
+                ("android/app/Notification", "9", "1"),
+                ("android/appwidget/AppWidgetProviderInfo", "17", "3"),
+                ("android/content/ComponentName", "8", "1"),
+                ("android/graphics/drawable/shapes/Shape", "3", "1"),
+                ("android/util/SparseArray", "14", "1"),
+                ("android/util/SparseBooleanArray", "14", "1"),
+                ("android/util/SparseIntArray", "14", "1"),
+                ("android/widget/RemoteViews", "9", "1"),
+            })
+            {
+                var descriptor = $"()L{javaClass};";
+                var cloneInput = Fixture(Member("Clone", "Method", Attribute(Register("clone", descriptor)),
+                    $"Added in API level {reference}"), Attribute(Register(javaClass)));
+                var cloneSource = $"<api><class name=\"{javaClass}\" since=\"{reference}\">" +
+                    $"<method name=\"clone{descriptor}\" since=\"{platform}\" /></class></api>";
+                File.WriteAllText(path, cloneInput);
+                File.WriteAllText(sourcePath, cloneSource);
+                var cloneBytes = File.ReadAllBytes(path);
+                var clonePreview = Run("--member", "Clone");
+                var cloneApply = Run("--apply", "--member", "Clone");
+                var cloneRepeat = Run("--apply", "--member", "Clone");
+                Assert(clonePreview.Code == 0 && cloneApply.Code == 0 && cloneRepeat.Code == 0 &&
+                    Count(clonePreview.Report, "wouldApplyCount") == 0 &&
+                    Count(cloneApply.Report, "appliedCount") == 0 && Count(cloneRepeat.Report, "appliedCount") == 0 &&
+                    Reason(clonePreview.Report, "reference_conflict") && Reason(cloneApply.Report, "reference_conflict") &&
+                    Reason(cloneRepeat.Report, "reference_conflict") && cloneBytes.SequenceEqual(File.ReadAllBytes(path)),
+                    $"since repair preserves the {javaClass} reference without external protection, including persisted repeats");
+                File.WriteAllText(sourcePath, cloneSource.Replace($"since=\"{platform}\"", $"since=\"{reference}\"",
+                    StringComparison.Ordinal));
+                var corrected = Run("--apply", "--member", "Clone");
+                Assert(corrected.Code == 0 && Count(corrected.Report, "appliedCount") == 0 &&
+                    !Reason(corrected.Report, "reference_conflict") && cloneBytes.SequenceEqual(File.ReadAllBytes(path)),
+                    "since repair accepts agreement with future corrected source");
+                File.WriteAllText(sourcePath, cloneSource.Replace($"since=\"{platform}\"", "since=\"37.2\"",
+                    StringComparison.Ordinal));
+                var differentVersion = Run("--apply", "--member", "Clone");
+                Assert(differentVersion.Code == 0 && Count(differentVersion.Report, "appliedCount") == 1 &&
+                    !Reason(differentVersion.Report, "reference_conflict"),
+                    "since repair conflict exception requires the exact observed platform version");
+                var otherDescriptor = "()Ljava/lang/Object;";
+                File.WriteAllText(path, cloneInput.Replace(descriptor, otherDescriptor, StringComparison.Ordinal));
+                File.WriteAllText(sourcePath, cloneSource.Replace(descriptor, otherDescriptor, StringComparison.Ordinal));
+                var otherReturn = Run("--apply", "--member", "Clone");
+                Assert(otherReturn.Code == 0 && Count(otherReturn.Report, "appliedCount") == 1 &&
+                    !Reason(otherReturn.Report, "reference_conflict"),
+                    "since repair conflict exception requires the exact covariant JNI return descriptor");
+            }
+            var single = Fixture(Member("Run", "Method", Attribute(Register("run", "(I)V"))));
+            foreach (var (fixture, native, reason) in new[]
+            {
+                (Fixture("", ""), Source, "no_register"),
+                (Fixture("", Attribute(Register("fixture/Other"))), Source, "no_match"),
+                (Fixture("", Attribute(Register("fixture/Outer$Inner", "()V"))), Source, "unsupported_register"),
+                (single, Source.Replace("<class name=", "<class removed=\"30\" name=", StringComparison.Ordinal), "removed"),
+                (single, Source.Replace("</api>", "<class name=\"fixture/Outer$Inner\" since=\"8\" /></api>", StringComparison.Ordinal), "ambiguous"),
+                (single, Source.Replace("since=\"8\"", "deprecated=\"8\"", StringComparison.Ordinal)
+                    .Replace("since=\"13\"", "deprecated=\"13\"", StringComparison.Ordinal), "invalid_source_since"),
+            })
+            {
+                File.WriteAllText(path, fixture);
+                File.WriteAllText(sourcePath, native);
+                var bytes = File.ReadAllBytes(path);
+                var result = Run("--apply");
+                Assert(result.Code == 0 && Count(result.Report, "appliedCount") == 0 && Reason(result.Report, reason) &&
+                    bytes.SequenceEqual(File.ReadAllBytes(path)), $"since repair preserves attached {reason} negative");
+            }
+            File.WriteAllText(sourcePath, Source);
+            File.WriteAllText(path, single);
+            var protect = Path.Combine(directory, "protected.txt");
+            File.WriteAllText(protect, $"{Relative(repositoryRoot, path)}:1-1000");
+            Assert(Count(Run("--apply", "--protect-lines", protect).Report, "appliedCount") == 0,
+                "since repair honors protected spans");
+            foreach (var args in new[]
+            {
+                new[] { "--repair-docs", "--pattern", ApiVersionsSincePattern },
+                new[] { "--api-versions", sourcePath },
+                new[] { "--repair-docs", "--api-versions", sourcePath },
+            })
+            {
+                var rejected = false;
+                try { Options.Parse(args); }
+                catch (ArgumentException) { rejected = true; }
+                Assert(rejected, "since repair requires both explicit pattern and explicit platform source; never default fallthrough");
+            }
+            Assert(!Options.Parse(["--repair-docs"]).RepairPatterns.Contains(ApiVersionsSincePattern) &&
+                OptInRepairPatterns.Contains(ApiVersionsSincePattern), "since repair is opt-in in default repair mode");
+            {
+                var output = Console.Out;
+                var error = Console.Error;
+                using var captured = new StringWriter();
+                var bytes = File.ReadAllBytes(path);
+                try
+                {
+                    Console.SetOut(captured);
+                    Console.SetError(captured);
+                    var result = RunAsync(["--repair-docs", "--path", path, "--apply", "--max-changes", "1",
+                        "--report", reportPath]).GetAwaiter().GetResult();
+                    using var report = JsonDocument.Parse(File.ReadAllText(reportPath));
+                    Assert(result == 0 && Count(report.RootElement, "appliedCount") == 0 &&
+                        bytes.SequenceEqual(File.ReadAllBytes(path)), "default production repair mode never changes since metadata");
+                }
+                finally
+                {
+                    Console.SetOut(output);
+                    Console.SetError(error);
+                }
+            }
+        }
+        finally
+        {
+            RepairIndexOverride = previousIndex;
+            Directory.Delete(directory, recursive: true);
+        }
+
+        static int FindMemberStart(string text, string name) =>
+            text.IndexOf($"<Member MemberName=\"{name}\">", StringComparison.Ordinal);
+    }
+
     static void TestDocumentationRepairs(string repositoryRoot)
     {
+        TestApiVersionsSinceRepairs(repositoryRoot);
 
         static string Member(string name, string signature, string docId, string register, string returnType,
             string parameters, string docs) => $$"""
@@ -44236,7 +45042,9 @@ static partial class ImporterProgram
     const string JavaMemberCrefsPattern = "java-member-crefs";
     // Patterns that run only when --pattern names them.
     static readonly string[] OptInRepairPatterns =
-        [JavaMemberCrefsPattern, AltmemberDocIdsPattern, OrphanEventParamsPattern, NestedConstructorAnchorsPattern, JavaConstantCrefsPattern];
+        [JavaMemberCrefsPattern, AltmemberDocIdsPattern, OrphanEventParamsPattern, NestedConstructorAnchorsPattern, NestedParameterAnchorsPattern, JavaConstantCrefsPattern,
+            JavaTypeParamEntriesPattern, JavadocCodeWrappersPattern, DocRootDoubleSlashPattern, UnicodeEscapesPattern, MonoReferenceLinksPattern,
+            ApiVersionsSincePattern];
     static readonly HashSet<string> JavaMemberCrefChannels = new(StringComparer.Ordinal)
     {
         "summary", "remarks", "param", "returns", "value", "exception",
@@ -45772,7 +46580,9 @@ static partial class ImporterProgram
             Directory.Delete(directory, true);
         }
         TestNestedConstructorAnchorRepairs(repositoryRoot);
+        TestNestedParameterAnchorRepairs(repositoryRoot);
         TestJavaConstantCrefRepairs(repositoryRoot);
+        TestImportLeftoverRepairs(repositoryRoot);
     }
 
     static void TestJavaConstantCrefRepairs(string repositoryRoot)
@@ -46216,7 +47026,212 @@ static partial class ImporterProgram
         }
     }
 
+    static void TestNestedParameterAnchorRepairs(string repositoryRoot)
+    {
+        const string page = "https://developer.android.com/reference/fixture/npa/Widget";
+        const string oldFragment = "adapt(fixture.npa.Mode[], float[][])";
+        const string newFragment = "adapt(fixture.npa.Outer.Inner.Mode[], float[][])";
+        static string Link(string fragment, string? label = null, string prefix = "Java documentation") =>
+            $"<a href=\"{page}#{fragment.Replace(" ", "%20", StringComparison.Ordinal)}\" title=\"Reference documentation\">{prefix} for <code>fixture.npa.Widget.{label ?? fragment}</code>.</a>";
+        static string Member(string memberName, string link, string signature = "([Lfixture/npa/Outer$Inner$Mode;[[F)V",
+            string javaName = "adapt", string kind = "Method") => $$"""
+            <Member MemberName="{{memberName}}">
+              <MemberSignature Language="DocId" Value="M:Fixture.Npa.Widget.{{memberName}}" />
+              <MemberType>{{kind}}</MemberType>
+              <Attributes><Attribute><AttributeName Language="C#">[Android.Runtime.Register("{{javaName}}", "{{signature}}", "")]</AttributeName></Attribute></Attributes>
+              <Docs><summary>Keep this prose.</summary><remarks><para>{{link}}</para></remarks></Docs>
+            </Member>
+            """;
+        var type = $$"""
+            <Type Name="Widget" FullName="Fixture.Npa.Widget">
+              <TypeSignature Language="DocId" Value="T:Fixture.Npa.Widget" />
+              <Attributes><Attribute><AttributeName Language="C#">[Android.Runtime.Register("fixture/npa/Widget")]</AttributeName></Attribute></Attributes>
+              <Docs><summary>Keep this type.</summary></Docs><Members>
+            {{Member("Good", Link(oldFragment))}}
+            {{Member("Reference", Link(oldFragment, prefix: "Android reference"))}}
+            {{Member("Constructor", Link(oldFragment.Replace("adapt(", "Widget(")), javaName: ".ctor", kind: "Constructor")}}
+            {{Member("Property", Link(oldFragment), kind: "Property")}}
+            {{Member("Missing", Link("missing(fixture.npa.Mode[], float[][])"), javaName: "missing")}}
+            {{Member("Changed", Link("adapt(fixture.npa.Mode[], int[][])"))}}
+            {{Member("Label", Link(oldFragment, "another label"))}}
+            {{Member("Name", Link(oldFragment), javaName: "other")}}
+            {{Member("Foreign", Link(oldFragment).Replace("/Widget#", "/Other#"))}}
+            {{Member("Protected", "<!--" + Link(oldFragment) + "-->")}}
+            {{Member("Example", "<example>" + Link(oldFragment) + "</example>")}}
+            {{Member("Multiple", Link(oldFragment) + Link(oldFragment))}}
+            {{Member("Unregistered", Link(oldFragment)).Replace("Android.Runtime.Register", "Fixture.Register")}}
+            {{Member("Correct", Link(newFragment))}}
+              </Members></Type>
+            """;
+        var directory = Path.Combine(repositoryRoot, "docs", "xml", ".nested-parameter-self-test-" + Guid.NewGuid().ToString("N"));
+        var cache = Path.Combine(directory, "cache");
+        Directory.CreateDirectory(cache);
+        try
+        {
+            File.WriteAllText(Path.Combine(cache, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(page))).ToLowerInvariant() + ".html"),
+                $"<h3 id=\"{newFragment}\">adapt</h3><h3 id=\"{newFragment.Replace("adapt(", "Widget(")}\">Widget</h3>" +
+                "<div data-id=\"missing(fixture.npa.Outer.Inner.Mode[], float[][])\">Not an anchor</div>");
+            var path = Path.Combine(directory, "Widget.xml");
+            var reportPath = Path.Combine(directory, "report.json");
+            RepairIndexOverride = DocumentationRepairIndex.Load(directory);
+            JsonElement Run(params string[] extra)
+            {
+                var output = Console.Out;
+                var errors = Console.Error;
+                using var captured = new StringWriter();
+                try
+                {
+                    Console.SetOut(captured);
+                    Console.SetError(captured);
+                    var result = RunAsync(["--repair-docs", "--pattern", NestedParameterAnchorsPattern,
+                        "--path", path, "--cache", cache, "--offline", "--max-changes", "1",
+                        "--report", reportPath, .. extra]).GetAwaiter().GetResult();
+                    Assert(result == 0, "nested parameter repair succeeds: " + captured);
+                }
+                finally
+                {
+                    Console.SetOut(output);
+                    Console.SetError(errors);
+                }
+                using var report = JsonDocument.Parse(File.ReadAllText(reportPath));
+                return report.RootElement.Clone();
+            }
+            foreach (var newline in new[] { "\n", "\r\n" })
+            foreach (var bom in new[] { false, true })
+            {
+                var original = type.Replace("\r\n", "\n").Replace("\n", newline);
+                File.WriteAllText(path, original, new UTF8Encoding(bom));
+                var originalBytes = File.ReadAllBytes(path);
+                var preview = Run();
+                Assert(preview.GetProperty("errorCount").GetInt32() == 0 &&
+                    originalBytes.SequenceEqual(File.ReadAllBytes(path)), "nested parameter dry run preserves bytes");
+                var reasons = preview.GetProperty("entries").EnumerateArray()
+                    .Select(entry => entry.GetProperty("reason").GetString()).ToHashSet();
+                foreach (var reason in new[] { "anchor_missing", "parameter_mismatch", "code_text_mismatch",
+                    "name_mismatch", "other_type", "protected_content", "multiple_links", "no_single_registration" })
+                    Assert(reasons.Contains(NestedParameterAnchorsPattern + ":" + reason), "nested parameter guard: " + reason);
+                Assert(Run("--apply").GetProperty("appliedCount").GetInt32() == 1, "nested parameter bounded apply");
+                // Only Good can change: the protected copies and the multiple-link channel must stay untouched.
+                var expected = original.Replace(Member("Good", Link(oldFragment)).Replace("\r\n", "\n").Replace("\n", newline),
+                    Member("Good", Link(newFragment)).Replace("\r\n", "\n").Replace("\n", newline), StringComparison.Ordinal);
+                Assert(File.ReadAllText(path) == expected, "nested parameter changes only the verified href and label");
+                Assert(Run("--max-changes", "10", "--apply").GetProperty("appliedCount").GetInt32() == 3,
+                    "Android reference labels, constructors and properties are supported");
+                var bytes = File.ReadAllBytes(path);
+                Assert(Run("--apply").GetProperty("appliedCount").GetInt32() == 0 &&
+                    bytes.SequenceEqual(File.ReadAllBytes(path)) &&
+                    (bytes.Length >= 3 && bytes[0] == 0xef && bytes[1] == 0xbb && bytes[2] == 0xbf) == bom,
+                    "nested parameter persisted repeat and BOM preservation");
+            }
+            var uncached = Path.Combine(directory, "uncached");
+            Assert(Run("--cache", uncached).GetProperty("entries").EnumerateArray().Any(entry =>
+                entry.GetProperty("reason").GetString() == NestedParameterAnchorsPattern + ":page_not_cached"),
+                "nested parameter uncached page is reported");
+        }
+        finally
+        {
+            RepairIndexOverride = null;
+            Directory.Delete(directory, true);
+        }
+    }
+
     const string NestedConstructorAnchorsPattern = "nested-constructor-anchors";
+    const string NestedParameterAnchorsPattern = "nested-parameter-anchors";
+
+    static readonly Regex NestedParameterReferenceRegex = new(
+        """<a href="(?<href>[^"]+)" title="Reference documentation">(?:Java documentation|Android reference) for <code>(?<code>[^<]*)</code>\.</a>""",
+        RegexOptions.CultureInvariant);
+
+    static void FindNestedParameterAnchorRepairs(
+        XElement root, XElement owner, string id, XElement channel, string target,
+        RawElementSpan span, string content, List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        if (owner == root || owner.Element("MemberType")?.Value is not ("Method" or "Constructor" or "Property"))
+            return;
+        var links = NestedParameterReferenceRegex.Matches(content);
+        if (links.Count == 0)
+            return;
+        void Skip(string reason, string detail) => skip(id, target, NestedParameterAnchorsPattern, reason, detail);
+        if (content.Contains("<!--", StringComparison.Ordinal) || content.Contains("<![CDATA[", StringComparison.Ordinal) ||
+            content.Contains("<?", StringComparison.Ordinal) || content.Contains("<example", StringComparison.Ordinal) ||
+            channel.Name.LocalName is "example" or "code" or "c")
+        {
+            Skip("protected_content", "The channel contains an example, comment, CDATA or processing instruction.");
+            return;
+        }
+        var typeRegisters = CSharpAttributes(root).Select(attribute => RegisterAttributeRegex.Match(attribute))
+            .Where(match => match.Success).ToList();
+        var registers = CSharpAttributes(owner).Select(attribute => MemberRegisterRegex.Match(attribute))
+            .Where(match => match.Success && match.Groups["signature"].Success).ToList();
+        if (typeRegisters.Count != 1 || registers.Count != 1)
+        {
+            Skip("no_single_registration", "A unique declaring type and member JNI registration are required.");
+            return;
+        }
+        if (links.Count != 1)
+        {
+            Skip("multiple_links", "The channel has more than one reference link.");
+            return;
+        }
+        var register = StripMonoInternal(typeRegisters[0].Groups["name"].Value);
+        var signature = registers[0].Groups["signature"].Value;
+        var parameters = JniParameterTypes(signature);
+        if (parameters is null || !parameters.Any(parameter => parameter.Full != parameter.Short))
+            return;
+        var link = links[0];
+        var href = DecodeXmlAttribute(link.Groups["href"].Value);
+        var hash = href.IndexOf('#');
+        var page = AndroidReference + register.Replace('$', '.');
+        if (hash < 0 || href[..hash] != page)
+        {
+            Skip("other_type", $"The link does not name the registered page {page}.");
+            return;
+        }
+        var fragment = Uri.UnescapeDataString(href[(hash + 1)..]);
+        var open = fragment.IndexOf('(');
+        var name = registers[0].Groups["name"].Value;
+        var expectedName = name == ".ctor" ? register[(register.LastIndexOfAny(['/', '$']) + 1)..] : name;
+        if (open < 0 || !fragment.EndsWith(')') || fragment[..open] != expectedName)
+        {
+            Skip("name_mismatch", $"The anchor must name {expectedName}.");
+            return;
+        }
+        var actual = fragment[(open + 1)..^1].Split(',', StringSplitOptions.TrimEntries);
+        if (actual.SequenceEqual(parameters.Select(parameter => parameter.Full)))
+            return;
+        if (actual.Length != parameters.Count ||
+            !actual.Zip(parameters).All(pair => pair.First == pair.Second.Full || pair.First == pair.Second.Short))
+        {
+            Skip("parameter_mismatch", $"The anchor differs from {signature} by more than missing enclosing types.");
+            return;
+        }
+        var qualifiedType = register.Replace('/', '.').Replace('$', '.');
+        var code = link.Groups["code"].Value;
+        if (DecodeXmlAttribute(code) != qualifiedType + "." + fragment)
+        {
+            Skip("code_text_mismatch", "The code label does not match the current href.");
+            return;
+        }
+        var newFragment = $"{expectedName}({string.Join(", ", parameters.Select(parameter => parameter.Full))})";
+        if (CachedReferencePage(page) is not { } html)
+        {
+            Skip("page_not_cached", $"{page} is not in the cache; fetch it before this repair.");
+            return;
+        }
+        if (!ReferencePageAnchors(page, html).Contains(newFragment))
+        {
+            Skip("anchor_missing", $"{page} has no id=\"{newFragment}\" anchor.");
+            return;
+        }
+        var newHref = page + "#" + newFragment.Replace(" ", "%20", StringComparison.Ordinal);
+        var replacement = link.Value
+            .Replace($"href=\"{link.Groups["href"].Value}\"", $"href=\"{SecurityElementEscape(newHref)}\"", StringComparison.Ordinal)
+            .Replace($"<code>{code}</code>", $"<code>{SecurityElementEscape(qualifiedType + "." + newFragment)}</code>", StringComparison.Ordinal);
+        edits.Add(new DocumentationRepairEdit(span.ContentStart + link.Index, span.ContentStart + link.Index + link.Length,
+            replacement, NestedParameterAnchorsPattern, id, target, "nested_parameters",
+            $"{page}#{fragment} -> #{newFragment}", []));
+    }
 
     // Set by RunDocumentationRepairs; developer.android.com pages are read from this cache only.
     static string? RepairCacheDirectory;
@@ -46248,7 +47263,7 @@ static partial class ImporterProgram
 
     static HashSet<string> ReferencePageAnchors(string page, string html) =>
         ReferencePageAnchorSets.GetOrAdd(RepairCacheDirectory + "|" + page, _ =>
-            Regex.Matches(html, "\\bid=\"(?<id>[^\"]*)\"").Select(match => DecodeAnchor(match.Groups["id"].Value))
+            Regex.Matches(html, "(?<![\\w:-])id=\"(?<id>[^\"]*)\"").Select(match => DecodeAnchor(match.Groups["id"].Value))
                 .ToHashSet(StringComparer.Ordinal));
 
     static void FindNestedConstructorAnchorRepairs(
@@ -46355,5 +47370,703 @@ static partial class ImporterProgram
         edits.Add(new DocumentationRepairEdit(
             lines.Start, lines.End, "", OrphanEventParamsPattern, id, target, "orphan_param",
             "Removed a param for the Java name 'event'; the managed parameter 'e' is documented.", []));
+    }
+}
+// Opt-in repairs for mechanical leftovers of the original Javadoc import.
+static partial class ImporterProgram
+{
+    const string JavaTypeParamEntriesPattern = "java-type-param-entries";
+    const string JavadocCodeWrappersPattern = "javadoc-code-wrappers";
+    const string DocRootDoubleSlashPattern = "docroot-double-slash";
+    const string UnicodeEscapesPattern = "unicode-escapes";
+    const string MonoReferenceLinksPattern = "mono-reference-links";
+
+    // The import wrote a Javadoc "@param <T>" tag as <param name="<T><T>">.
+    static readonly Regex JavaTypeParamNameRegex = new(@"^<(?<name>[A-Za-z_][A-Za-z0-9_]*)><\k<name>>$", RegexOptions.CultureInvariant);
+    static readonly Regex JavaTypeParametersAttributeRegex = new(
+        @"^\[Java\.Interop\.JavaTypeParameters\(new System\.String\[\] \{(?<names>[^}]*)\}\)\]$", RegexOptions.CultureInvariant);
+    static readonly Regex JavaTypeParameterDeclarationRegex = new(
+        @"""\s*(?<name>[A-Za-z_][A-Za-z0-9_]*)(?:\s+extends\s[^""]*)?\s*""", RegexOptions.CultureInvariant);
+
+    // Exact developer.android.com hrefs that an unresolved Javadoc {@docRoot} wrote with "//", and the official page
+    // for each one. Each page and anchor was checked on developer.android.com on 2026-12-10. Other "//" hrefs name
+    // OpenJDK pages that have no developer.android.com page, so they are reported and not changed.
+    static readonly Dictionary<string, string> DocRootDoubleSlashRepairs = new(StringComparer.Ordinal)
+    {
+        ["https://developer.android.com//develop/connectivity/nfc/hce#polling-loop-filters"] =
+            "https://developer.android.com/develop/connectivity/nfc/hce#polling-loop-filters",
+        ["https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework"] =
+            "https://developer.android.com/reference/java/util/package-summary#CollectionsFramework",
+        ["https://developer.android.com//java.base/java/lang/Character.html#unicode"] =
+            "https://developer.android.com/reference/java/lang/Character#unicode",
+    };
+    static readonly Regex DocRootDoubleSlashHrefRegex = new(
+        @"\shref=""(?<href>https?://developer\.android\.com//[^""]*)""", RegexOptions.CultureInvariant);
+
+    // Java source writes a backslash as the Unicode escape \u005C so that javac does not read "\uXXXX" in a comment.
+    static readonly Regex UnicodeBackslashEscapeRegex = new(@"\\u005[Cc]", RegexOptions.CultureInvariant);
+
+    // A link to a generated "mono" Java callable wrapper page. developer.android.com has no such pages.
+    static readonly Regex MonoReferenceParagraphRegex = new(
+        @"(?<=^|\n|\r)[ \t]*<para>\s*<format type=""text/html"">\s*<a href=""(?<href>https://developer\.android\.com/reference/mono/[^""]*)"" title=""Reference documentation"">Android platform documentation</a>\s*</format>\s*</para>[ \t]*(?:\r\n|\n|\r)",
+        RegexOptions.CultureInvariant);
+    static readonly Regex AnyMonoReferenceRegex = new(@"developer\.android\.com/reference/mono/", RegexOptions.CultureInvariant);
+
+    static HashSet<string> JavaTypeParameterNames(XElement owner)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var attribute in CSharpAttributes(owner))
+        {
+            var match = JavaTypeParametersAttributeRegex.Match(NormalizeWhitespace(attribute));
+            if (!match.Success)
+                continue;
+            foreach (Match declaration in JavaTypeParameterDeclarationRegex.Matches(match.Groups["names"].Value))
+                names.Add(declaration.Groups["name"].Value);
+        }
+        return names;
+    }
+
+    // Compares the channel keys of one Docs block before and after a repair run. The allowed structural changes of
+    // several patterns can occur in the same block, so each allowance is applied before the final comparison.
+    static bool SameDocsChannels(List<string> first, List<string> second, bool removingEvent, bool restoring, bool typeParams)
+    {
+        if (first.SequenceEqual(second))
+            return true;
+        // orphan-event-params may only remove <param name="event"> channels; another member in the file can keep its entry.
+        if (removingEvent && !second.Contains("param:event"))
+            first = first.Where(key => key != "param:event").ToList();
+        // restore-altmember may only append altmember channels to a Docs block that has none.
+        if (restoring && !first.Contains("altmember:"))
+        {
+            var count = second.Count;
+            while (count > 0 && second[count - 1] == "altmember:")
+                count--;
+            second = second.Take(count).ToList();
+        }
+        // java-type-param-entries may only remove a <param name="<T><T>"> channel or rename it to <typeparam name="T">.
+        return first.SequenceEqual(second) || typeParams && SameChannelsWithoutJavaTypeParams(first, second);
+    }
+
+    static bool SameChannelsWithoutJavaTypeParams(List<string> before, List<string> after)
+    {
+        // Each <param name="<X><X>"> may stay, be removed, or become a new <typeparam name="X"> in its place.
+        var next = 0;
+        foreach (var key in before)
+        {
+            if (next < after.Count && after[next] == key)
+            {
+                next++;
+                continue;
+            }
+            var match = key.StartsWith("param:", StringComparison.Ordinal) ? JavaTypeParamNameRegex.Match(key["param:".Length..]) : Match.Empty;
+            if (!match.Success)
+                return false;
+            var renamed = "typeparam:" + match.Groups["name"].Value;
+            if (next < after.Count && after[next] == renamed && !before.Contains(renamed))
+                next++;
+        }
+        return next == after.Count;
+    }
+
+    static void FindJavaTypeParamEntryRepairs(
+        string text,
+        XElement type,
+        XElement owner,
+        XElement docs,
+        XElement channel,
+        string id,
+        string target,
+        RawElementSpan span,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        var raw = (string?)channel.Attribute("name") ?? "";
+        var match = JavaTypeParamNameRegex.Match(raw);
+        if (!match.Success)
+            return;
+        var name = match.Groups["name"].Value;
+        var parameters = owner.Element("Parameters")?.Elements("Parameter")
+            .Select(parameter => (string?)parameter.Attribute("Name")).ToList() ?? [];
+        if (parameters.Contains(raw) || parameters.Contains(name))
+        {
+            skip(id, target, JavaTypeParamEntriesPattern, "managed_parameter",
+                $"The managed signature has a parameter named {name}, so the entry may describe it.");
+            return;
+        }
+        var managedTypeParameter = owner.Element("TypeParameters")?.Elements("TypeParameter")
+            .Any(parameter => (string?)parameter.Attribute("Name") == name) == true;
+        if (!managedTypeParameter && !JavaTypeParameterNames(owner).Contains(name))
+        {
+            skip(id, target, JavaTypeParamEntriesPattern, "no_java_type_parameter",
+                $"Neither the managed signature nor the JavaTypeParameters attribute of the owner declares {name}.");
+            return;
+        }
+        if (docs.Elements("param").Count(param => (string?)param.Attribute("name") == raw) != 1)
+        {
+            skip(id, target, JavaTypeParamEntriesPattern, "duplicate_entry", $"The Docs block has more than one entry for {raw}.");
+            return;
+        }
+        var startTag = text.IndexOf('>', span.Start) + 1;
+        if (startTag != span.ContentStart || !text.AsSpan(span.ContentEnd, span.End - span.ContentEnd).SequenceEqual("</param>"))
+        {
+            skip(id, target, JavaTypeParamEntriesPattern, "layout_unsupported", "The param tags have an unexpected form.");
+            return;
+        }
+        static string Content(XElement element) => NormalizeWhitespace(string.Concat(element.Nodes())).TrimEnd('.');
+        var typeparams = docs.Elements("typeparam").Where(element => (string?)element.Attribute("name") == name).ToList();
+        if (managedTypeParameter && typeparams.Count == 0)
+        {
+            // The managed member has this type parameter but no typeparam entry: rename the tags and keep the text.
+            // One edit replaces the whole element, so a --max-changes limit cannot apply only one of the two tags.
+            edits.Add(new DocumentationRepairEdit(
+                span.Start, span.End,
+                $"<typeparam name=\"{name}\">{text[span.ContentStart..span.ContentEnd]}</typeparam>",
+                JavaTypeParamEntriesPattern, id, target,
+                "renamed_to_typeparam", $"<param name=\"{raw}\"> -> <typeparam name=\"{name}\">", []));
+            return;
+        }
+        if (typeparams.Count > 0 && typeparams.Any(element => Content(element) != Content(channel)))
+        {
+            skip(id, target, JavaTypeParamEntriesPattern, "different_typeparam_text",
+                $"The typeparam {name} has other text; merge the two descriptions by hand.");
+            return;
+        }
+        if (WholeLines(text, span.Start, span.End) is not { } lines)
+        {
+            skip(id, target, JavaTypeParamEntriesPattern, "layout_unsupported", "The entry shares a line with other content.");
+            return;
+        }
+        edits.Add(new DocumentationRepairEdit(
+            lines.Start, lines.End, "", JavaTypeParamEntriesPattern, id, target,
+            typeparams.Count > 0 ? "duplicate_typeparam" : "erased_type_parameter",
+            typeparams.Count > 0
+                ? $"Removed a copy of the typeparam {name} text."
+                : $"Removed the Javadoc text for the Java type parameter {name}; the managed API has no parameter {name}.",
+            []));
+    }
+
+    static void FindJavadocCodeWrapperRepairs(
+        string text,
+        int[] lineStarts,
+        XElement channel,
+        string id,
+        string target,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        foreach (var code in channel.Descendants("code"))
+        {
+            if (code.FirstNode is not XText first || first is XCData ||
+                !first.Value.StartsWith("{@code", StringComparison.Ordinal))
+                continue;
+            if (FindRawElementSpan(text, lineStarts, code) is not { } span)
+            {
+                skip(id, target, JavadocCodeWrappersPattern, "raw_layout_mismatch", "The code element could not be located.");
+                continue;
+            }
+            var content = text[span.ContentStart..span.ContentEnd];
+            if (!content.StartsWith("{@code", StringComparison.Ordinal))
+                continue;
+            if (content.Contains('<'))
+            {
+                skip(id, target, JavadocCodeWrappersPattern, "nested_markup",
+                    "The code element has child elements, comments or CDATA; fix it manually.");
+                continue;
+            }
+            const int Open = 6;
+            if (Open < content.Length && !char.IsWhiteSpace(content[Open]))
+            {
+                skip(id, target, JavadocCodeWrappersPattern, "not_inline_tag", "The text starts with a longer tag name than {@code.");
+                continue;
+            }
+            // Javadoc ends {@code ...} at the brace that balances the opening brace.
+            var depth = 0;
+            var closer = -1;
+            for (var index = Open; index < content.Length && closer < 0; index++)
+            {
+                if (content[index] == '{')
+                    depth++;
+                else if (content[index] == '}' && depth-- == 0)
+                    closer = index;
+            }
+            if (closer < 0)
+            {
+                skip(id, target, JavadocCodeWrappersPattern, "unclosed_tag", "The {@code tag has no closing brace.");
+                continue;
+            }
+            if (!string.IsNullOrWhiteSpace(content[(closer + 1)..]))
+            {
+                skip(id, target, JavadocCodeWrappersPattern, "text_after_tag",
+                    "Text follows the closing brace of the {@code tag; fix it manually.");
+                continue;
+            }
+            // Remove "{@code" and the spaces after it, and its line break when the code starts on the next line.
+            var bodyStart = Open;
+            while (bodyStart < closer && content[bodyStart] is ' ' or '\t')
+                bodyStart++;
+            if (bodyStart + 1 < closer && content[bodyStart] == '\r' && content[bodyStart + 1] == '\n')
+                bodyStart += 2;
+            else if (bodyStart < closer && content[bodyStart] is '\n' or '\r')
+                bodyStart++;
+            // Also remove blank lines before the first line of code.
+            for (var lineEnd = content.IndexOf('\n', bodyStart);
+                lineEnd >= 0 && lineEnd < closer && string.IsNullOrWhiteSpace(content[bodyStart..lineEnd]);
+                lineEnd = content.IndexOf('\n', bodyStart))
+                bodyStart = lineEnd + 1;
+            // Remove the closing brace, and its line and blank lines before it when the brace is the only text on that line.
+            var bodyEnd = closer;
+            while (bodyEnd > bodyStart && char.IsWhiteSpace(content[bodyEnd - 1]))
+            {
+                var lineStart = content.LastIndexOf('\n', bodyEnd - 1);
+                if (lineStart < bodyStart || !string.IsNullOrWhiteSpace(content[lineStart..bodyEnd]))
+                {
+                    while (bodyEnd > bodyStart && content[bodyEnd - 1] is ' ' or '\t')
+                        bodyEnd--;
+                    break;
+                }
+                bodyEnd = lineStart > bodyStart && content[lineStart - 1] == '\r' ? lineStart - 1 : lineStart;
+            }
+            var body = content[bodyStart..bodyEnd];
+            if (string.IsNullOrWhiteSpace(body))
+            {
+                skip(id, target, JavadocCodeWrappersPattern, "empty_code", "The {@code tag has no code text.");
+                continue;
+            }
+            edits.Add(new DocumentationRepairEdit(
+                span.ContentStart, span.ContentEnd, body, JavadocCodeWrappersPattern, id, target, "code_tag_unwrapped",
+                $"Removed the {{@code ...}} wrapper around: {NormalizeWhitespace(body)[..Math.Min(80, NormalizeWhitespace(body).Length)]}", []));
+        }
+    }
+
+    static void FindDocRootDoubleSlashRepairs(
+        string text,
+        string id,
+        string target,
+        RawElementSpan span,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        var whole = text[span.Start..span.End];
+        if (!whole.Contains("developer.android.com//", StringComparison.Ordinal))
+            return;
+        if (whole.Contains("<!--", StringComparison.Ordinal) || whole.Contains("<![CDATA[", StringComparison.Ordinal) ||
+            whole.Contains("<?", StringComparison.Ordinal))
+        {
+            skip(id, target, DocRootDoubleSlashPattern, "layout_unsupported",
+                "The channel has a comment, CDATA section or processing instruction.");
+            return;
+        }
+        var tags = ScanRawXml(whole).Tags;
+        foreach (Match match in DocRootDoubleSlashHrefRegex.Matches(whole))
+        {
+            var href = match.Groups["href"];
+            // Only the href of a real a or see element is a link; escaped markup and code examples stay as written.
+            if (!tags.Any(tag => tag.Start < match.Index && match.Index < tag.End && tag.Name is "a" or "see" && !tag.InCode))
+            {
+                skip(id, target, DocRootDoubleSlashPattern, "not_link",
+                    $"{href.Value} is not the href of a link element outside code.");
+                continue;
+            }
+            if (!DocRootDoubleSlashRepairs.TryGetValue(href.Value, out var official))
+            {
+                skip(id, target, DocRootDoubleSlashPattern, "no_official_page",
+                    $"{href.Value} has no official developer.android.com page in the verified table.");
+                continue;
+            }
+            edits.Add(new DocumentationRepairEdit(
+                span.Start + href.Index, span.Start + href.Index + href.Length, official, DocRootDoubleSlashPattern, id, target,
+                "official_page", $"{href.Value} -> {official}", []));
+        }
+    }
+
+    static void FindUnicodeEscapeRepairs(
+        string id,
+        string target,
+        RawElementSpan span,
+        string content,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        var matches = UnicodeBackslashEscapeRegex.Matches(content);
+        if (matches.Count == 0)
+            return;
+        if (content.Contains("<!--", StringComparison.Ordinal) || content.Contains("<![CDATA[", StringComparison.Ordinal))
+        {
+            skip(id, target, UnicodeEscapesPattern, "layout_unsupported", "The channel has a comment or CDATA section.");
+            return;
+        }
+        var text = PlainTextCharacters(content);
+        // Adjacent escapes depend on each other ("\u005C\u005C" is "\\"), so each run of them is one edit.
+        var runs = new List<List<Match>>();
+        foreach (Match match in matches)
+        {
+            if (runs.Count > 0 && runs[^1][^1] is var last && last.Index + last.Length == match.Index)
+                runs[^1].Add(match);
+            else
+                runs.Add([match]);
+        }
+        foreach (var run in runs)
+        {
+            var first = run[0];
+            var runStart = first.Index;
+            var runEnd = run[^1].Index + run[^1].Length;
+            var start = span.ContentStart + runStart;
+            // Only text nodes outside format elements are read: an escape inside a tag is part of an attribute.
+            if (!text[runStart])
+            {
+                skip(id, target, UnicodeEscapesPattern, "inside_tag", "The escape is inside a tag or a format element.");
+                continue;
+            }
+            // Java reads a backslash after an odd number of backslashes as text, so "\\u005C" is not an escape.
+            var backslashes = 0;
+            while (runStart - backslashes > 0 && content[runStart - backslashes - 1] == '\\')
+                backslashes++;
+            if (backslashes % 2 == 1)
+            {
+                skip(id, target, UnicodeEscapesPattern, "escaped_backslash", "The backslash is escaped, so the text is not a Unicode escape.");
+                continue;
+            }
+            // "\u005C\\u005C": after this run is decoded, the escape after the literal backslash would become eligible.
+            if (runEnd < content.Length && content[runEnd] == '\\')
+            {
+                skip(id, target, UnicodeEscapesPattern, "next_to_backslash",
+                    "A backslash follows the escape, so decoding it would change how the next backslash is read.");
+                continue;
+            }
+            // "\u005Cu005C" would become a new escape, so a second run would change it again.
+            if (content.Length > runEnd + 4 &&
+                UnicodeBackslashEscapeRegex.IsMatch("\\" + content.Substring(runEnd, 5)))
+            {
+                skip(id, target, UnicodeEscapesPattern, "nested_escape", "Decoding would create another \\u005C escape.");
+                continue;
+            }
+            edits.Add(new DocumentationRepairEdit(
+                start, span.ContentStart + runEnd, new string('\\', run.Count), UnicodeEscapesPattern, id, target, "backslash_escape",
+                $"{content[runStart..runEnd]} -> {new string('\\', run.Count)} in: " +
+                NormalizeWhitespace(content.Substring(runStart, Math.Min(runEnd - runStart + 10, content.Length - runStart))), []));
+        }
+    }
+
+    // Marks the characters of raw XML content that are text outside tags and outside format elements.
+    static bool[] PlainTextCharacters(string content) => ScanRawXml(content).Text;
+
+    static readonly Regex RawTagNameRegex = new(@"^</?(?<name>[A-Za-z_][A-Za-z0-9_.:-]*)", RegexOptions.CultureInvariant);
+
+    // Reads raw XML content once. Text marks the characters of text nodes outside format elements. Tags lists the
+    // real start and end tags; InCode is true inside c, code, pre or format. Comments, CDATA sections and processing
+    // instructions are neither text nor tags. Quoted attribute values can contain '>', so a tag ends only at a '>'
+    // outside quotes.
+    static (bool[] Text, List<(int Start, int End, string Name, bool InCode)> Tags) ScanRawXml(string content)
+    {
+        var text = new bool[content.Length];
+        var tags = new List<(int Start, int End, string Name, bool InCode)>();
+        var formatDepth = 0;
+        var codeDepth = 0;
+        var i = 0;
+        while (i < content.Length)
+        {
+            if (content[i] != '<')
+            {
+                text[i] = formatDepth == 0;
+                i++;
+                continue;
+            }
+            string? opaqueEnd = content.AsSpan(i).StartsWith("<!--") ? "-->"
+                : content.AsSpan(i).StartsWith("<![CDATA[") ? "]]>"
+                : content.AsSpan(i).StartsWith("<?") ? "?>"
+                : null;
+            if (opaqueEnd is not null)
+            {
+                var close = content.IndexOf(opaqueEnd, i + 2, StringComparison.Ordinal);
+                i = close < 0 ? content.Length : close + opaqueEnd.Length;
+                continue;
+            }
+            var end = i + 1;
+            var quote = '\0';
+            while (end < content.Length && (quote != '\0' || content[end] != '>'))
+            {
+                if (quote == '\0' && content[end] is '"' or '\'')
+                    quote = content[end];
+                else if (content[end] == quote)
+                    quote = '\0';
+                end++;
+            }
+            var tag = content[i..Math.Min(end + 1, content.Length)];
+            var name = RawTagNameRegex.Match(tag).Groups["name"].Value;
+            var closing = tag.StartsWith("</", StringComparison.Ordinal);
+            var empty = tag.EndsWith("/>", StringComparison.Ordinal);
+            var code = name is "c" or "code" or "pre" or "format";
+            if (closing && code)
+                codeDepth = Math.Max(0, codeDepth - 1);
+            if (closing && name == "format")
+                formatDepth = Math.Max(0, formatDepth - 1);
+            tags.Add((i, Math.Min(end + 1, content.Length), name, codeDepth > 0));
+            if (!closing && !empty && code)
+                codeDepth++;
+            if (!closing && !empty && name == "format")
+                formatDepth++;
+            i = end + 1;
+        }
+        return (text, tags);
+    }
+
+    static void FindMonoReferenceLinkRepairs(
+        string text,
+        string id,
+        RawElementSpan span,
+        string content,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        if (!AnyMonoReferenceRegex.IsMatch(content))
+            return;
+        var paragraphs = MonoReferenceParagraphRegex.Matches(content);
+        if (paragraphs.Count != AnyMonoReferenceRegex.Matches(content).Count)
+        {
+            skip(id, "remarks", MonoReferenceLinksPattern, "layout_unsupported",
+                "A mono reference link is not the only content of its own paragraph line.");
+            return;
+        }
+        var topLevel = TopLevelElementStarts(content);
+        var remaining = content;
+        foreach (Match paragraph in paragraphs)
+        {
+            if (topLevel is null || !topLevel.Contains(paragraph.Index + paragraph.Value.IndexOf('<')))
+            {
+                skip(id, "remarks", MonoReferenceLinksPattern, "layout_unsupported", "The link paragraph is not a top-level paragraph.");
+                return;
+            }
+            remaining = remaining.Replace(paragraph.Value, "", StringComparison.Ordinal);
+        }
+        if (string.IsNullOrWhiteSpace(remaining))
+        {
+            skip(id, "remarks", MonoReferenceLinksPattern, "only_content", "The link paragraph is the only content of the remarks.");
+            return;
+        }
+        foreach (Match paragraph in paragraphs)
+        {
+            var start = span.ContentStart + paragraph.Index;
+            if (start > 0 && text[start - 1] is not ('\n' or '\r'))
+            {
+                skip(id, "remarks", MonoReferenceLinksPattern, "layout_unsupported", "The link paragraph shares a line with other content.");
+                continue;
+            }
+            edits.Add(new DocumentationRepairEdit(
+                start, start + paragraph.Length, "", MonoReferenceLinksPattern, id, "remarks", "mono_page",
+                $"Removed a link to {paragraph.Groups["href"].Value}; developer.android.com has no page for generated mono types.", []));
+        }
+    }
+}
+static partial class ImporterProgram
+{
+    static void TestImportLeftoverRepairs(string repositoryRoot)
+    {
+        static string Attribute(string value) =>
+            $"        <Attributes><Attribute><AttributeName Language=\"C#\">{value}</AttributeName></Attribute></Attributes>";
+        static string Member(string name, string docId, string head, string docs) => $$"""
+                <Member MemberName="{{name}}">
+                  <MemberSignature Language="DocId" Value="{{docId}}" />
+                  <MemberType>Method</MemberType>
+            {{head}}
+                  <Docs>
+            {{docs}}
+                  </Docs>
+                </Member>
+            """;
+        const string M = "M:Fixture.Leftover.Box.";
+        const string Generic = "        <TypeParameters><TypeParameter Name=\"T\" /></TypeParameters>";
+        const string JavaKV = "[Java.Interop.JavaTypeParameters(new System.String[] { \"K\", \"V\" })]";
+        const string JavaT = "[Java.Interop.JavaTypeParameters(new System.String[] { \"T extends java.lang.Object\" })]";
+        const string Mono = "<para>\n          <format type=\"text/html\">\n            <a href=\"https://developer.android.com/reference/mono/fixture/Box\" title=\"Reference documentation\">Android platform documentation</a>\n          </format>\n        </para>\n";
+        var members = string.Join("\n",
+            Member("Get", $"{M}Get``1", Generic,
+                "        <param name=\"&lt;T&gt;&lt;T&gt;\">The value type.</param>\n        <summary>Gets.</summary>"),
+            Member("Put", $"{M}Put``1", Generic,
+                "        <typeparam name=\"T\">The value type.</typeparam>\n        <param name=\"&lt;T&gt;&lt;T&gt;\">The value type</param>\n        <summary>Puts.</summary>"),
+            Member("Take", $"{M}Take``1", Generic,
+                "        <typeparam name=\"T\">A type.</typeparam>\n        <param name=\"&lt;T&gt;&lt;T&gt;\">Another text.</param>\n        <summary>Takes.</summary>"),
+            Member("Erased", $"{M}Erased", Attribute(JavaT),
+                "        <param name=\"&lt;T&gt;&lt;T&gt;\">The erased\n          type.</param>\n        <summary>Erased.</summary>"),
+            Member("Code", $"{M}Code", "", string.Join("\n",
+                "        <summary>Code.</summary>",
+                "        <remarks>",
+                "          <code lang=\"text/java\">{@code",
+                "            ",
+                "            int x = 1;",
+                "            if (x) { y(); }",
+                "",
+                "            }</code>",
+                "          <code lang=\"text/java\">{@code a.b();}</code>",
+                "          <code lang=\"text/java\">{@code x } tail</code>",
+                "          <code lang=\"text/java\">{@code open {</code>",
+                "          <code lang=\"text/java\">{@codes x}</code>",
+                "          <para>See the <see href=\"https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework\">Java Collections Framework</see> and <see href=\"https://developer.android.com//../specs/jar/jar.html\">JAR</see>.</para>",
+                "          <code lang=\"text/java\">&lt;a href=\"https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework\"&gt;</code>",
+                "          <para>The euro <c>'\\u005Cu20AC'</c>, <c>\\u005C\\u005C</c>, <c>'\\u005cu0000'</c> and <c>\\u005Cu005C</c>.</para>",
+                "          <para>Keep <c>\"\\\\u005C\"</c>, <c>\\u005C\\\\u005C</c>, <see cref=\"T:Fixture.Leftover.Box\" title=\"1 > \\u005Cu0041\" /> and <format type=\"text/html\"><b>\\u005Cu0041</b></format>.</para>",
+                "          <para>In g/m&lt;sup&gt;3&lt;/sup&gt; with x&lt;sub&gt;i&lt;/sub&gt;; see &lt;cite&gt;RFC 1&lt;/cite&gt; now; a&amp;nbsp;b&amp;mdash;c <c>&lt;sup&gt;</c> <see cref=\"T:Fixture.Leftover.Box\" title=\"m&lt;sup&gt;2&lt;/sup&gt; a&amp;nbsp;b\" />.</para>",
+                "          <para>&lt;table&gt;&lt;tr&gt;&lt;td&gt;m&lt;sup&gt;2&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</para>",
+                "        </remarks>")),
+            Member("Linked", $"{M}Linked", "", "        <summary>Linked a&amp;nbsp;b &amp;bogus;.</summary>\n        <remarks>\n        " + Mono + "        <para>Keep.</para>\n        </remarks>"),
+            Member("Only", $"{M}Only", "", "        <summary>Only.</summary>\n        <remarks>\n        " + Mono + "        </remarks>"),
+            Member("Comment", $"{M}Comment", "", "        <summary>m&lt;sup&gt;2&lt;/sup&gt; <!-- &lt;sup&gt;3&lt;/sup&gt; a&amp;nbsp;b --></summary>\n        <remarks><![CDATA[a&amp;nbsp;b]]> m&lt;sup&gt;2&lt;/sup&gt;</remarks>"),
+            Member("Pi", $"{M}Pi", "", "        <summary>m&lt;sup&gt;2&lt;/sup&gt; <?x a&amp;nbsp;b?> <a href=\"https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework\">C</a></summary>"),
+            Member("Pair", $"{M}Pair", Attribute(JavaKV),
+                "        <param name=\"&lt;K&gt;&lt;K&gt;\">The key type.</param>\n        <param name=\"&lt;V&gt;&lt;V&gt;\">The value type.</param>\n        <summary>Pair.</summary>"));
+        var box = $$"""
+            <Type Name="Box" FullName="Fixture.Leftover.Box">
+              <TypeSignature Language="DocId" Value="T:Fixture.Leftover.Box" />
+            {{Attribute(JavaT)}}
+              <Docs>
+                <param name="&lt;T&gt;&lt;T&gt;">The element type.</param>
+                <param name="&lt;Q&gt;&lt;Q&gt;">Unknown.</param>
+                <summary>Fixture.</summary>
+              </Docs>
+              <Members>
+            {{members}}
+              </Members>
+            </Type>
+            """.ReplaceLineEndings("\r\n");
+        static string Remove(string text, string line) => text.Replace(line.ReplaceLineEndings("\r\n") + "\r\n", "", StringComparison.Ordinal);
+        var expected = Remove(box, "    <param name=\"&lt;T&gt;&lt;T&gt;\">The element type.</param>");
+        expected = expected.Replace("<param name=\"&lt;T&gt;&lt;T&gt;\">The value type.</param>",
+            "<typeparam name=\"T\">The value type.</typeparam>", StringComparison.Ordinal);
+        expected = Remove(expected, "        <param name=\"&lt;T&gt;&lt;T&gt;\">The value type</param>");
+        expected = Remove(expected, "        <param name=\"&lt;T&gt;&lt;T&gt;\">The erased\n          type.</param>");
+        expected = Remove(expected, "        <param name=\"&lt;K&gt;&lt;K&gt;\">The key type.</param>");
+        expected = Remove(expected, "        <param name=\"&lt;V&gt;&lt;V&gt;\">The value type.</param>");
+        expected = expected
+            .Replace("<code lang=\"text/java\">{@code\r\n            \r\n            int x = 1;\r\n            if (x) { y(); }\r\n\r\n            }</code>",
+                "<code lang=\"text/java\">            int x = 1;\r\n            if (x) { y(); }</code>", StringComparison.Ordinal)
+            .Replace("{@code a.b();}", "a.b();", StringComparison.Ordinal)
+            .Replace("<see href=\"https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework\"",
+                "<see href=\"https://developer.android.com/reference/java/util/package-summary#CollectionsFramework\"", StringComparison.Ordinal)
+            .Replace("'\\u005Cu20AC'", "'\\u20AC'", StringComparison.Ordinal)
+            .Replace("<c>\\u005C\\u005C</c>", "<c>\\\\</c>", StringComparison.Ordinal)
+            .Replace("'\\u005cu0000'", "'\\u0000'", StringComparison.Ordinal)
+            .Replace("g/m&lt;sup&gt;3&lt;/sup&gt; with x&lt;sub&gt;i&lt;/sub&gt;; see &lt;cite&gt;RFC 1&lt;/cite&gt; now; a&amp;nbsp;b&amp;mdash;c",
+                "g/m<sup>3</sup> with x<sub>i</sub>; see <i>RFC 1</i> now; a&#160;b&#8212;c", StringComparison.Ordinal);
+        var linked = expected.IndexOf("MemberName=\"Linked\"", StringComparison.Ordinal);
+        var mono = "        " + Mono.ReplaceLineEndings("\r\n");
+        expected = expected[..linked] + expected[linked..].Remove(expected.IndexOf(mono, linked, StringComparison.Ordinal) - linked, mono.Length);
+
+        // Structural allowances of several patterns can occur in one Docs block.
+        Assert(SameDocsChannels(["param:<T><T>", "summary:"], ["summary:", "altmember:"], false, true, true) &&
+            SameDocsChannels(["param:<T><T>", "param:event", "summary:"], ["summary:"], true, false, true) &&
+            !SameDocsChannels(["param:<T><T>", "summary:"], ["summary:", "altmember:"], false, false, true) &&
+            SameDocsChannels(["param:event", "summary:"], ["param:event", "summary:", "altmember:"], true, true, false) &&
+            !SameDocsChannels(["summary:", "remarks:"], ["summary:", "altmember:"], false, true, true),
+            "import leftover type-param removal composes with restore-altmember and orphan-event-params");
+        var directory = Path.Combine(repositoryRoot, "docs", "xml", ".import-leftover-self-test-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var path = Path.Combine(directory, "Box.xml");
+            File.WriteAllText(path, box);
+            var reportPath = Path.Combine(directory, "report", "repair.json");
+            RepairIndexOverride = DocumentationRepairIndex.Load(directory);
+            JsonElement Run(params string[] extra)
+            {
+                var output = Console.Out;
+                var errorOutput = Console.Error;
+                using var captured = new StringWriter();
+                try
+                {
+                    Console.SetOut(captured);
+                    Console.SetError(captured);
+                    RunAsync(["--repair-docs", "--path", directory, "--max-changes", "100",
+                        "--report", reportPath, .. extra]).GetAwaiter().GetResult();
+                }
+                finally
+                {
+                    Console.SetOut(output);
+                    Console.SetError(errorOutput);
+                }
+                using var report = JsonDocument.Parse(File.ReadAllText(reportPath));
+                return report.RootElement.Clone();
+            }
+            static int Count(JsonElement report, string status, string reason) =>
+                report.GetProperty("entries").EnumerateArray().Count(entry =>
+                    entry.GetProperty("status").GetString() == status &&
+                    entry.GetProperty("reason").GetString() == reason);
+            string[] patterns = ["--pattern", JavaTypeParamEntriesPattern, "--pattern", JavadocCodeWrappersPattern,
+                "--pattern", DocRootDoubleSlashPattern, "--pattern", UnicodeEscapesPattern, "--pattern", MonoReferenceLinksPattern,
+                "--pattern", EscapedHtmlPattern];
+
+            var defaults = Run();
+            Assert(new[] { JavaTypeParamEntriesPattern, JavadocCodeWrappersPattern, DocRootDoubleSlashPattern, UnicodeEscapesPattern,
+                    MonoReferenceLinksPattern }
+                .All(pattern => !defaults.GetProperty("entries").EnumerateArray().Any(entry =>
+                    entry.GetProperty("reason").GetString()!.StartsWith(pattern + ":", StringComparison.Ordinal))),
+                "import leftover patterns run only when --pattern names them");
+            // A rename is one edit, so a change limit that ends at the rename cannot leave mismatched tags.
+            var bounded = Run(["--pattern", JavaTypeParamEntriesPattern, "--max-changes", "2", "--apply"]);
+            Assert(bounded.GetProperty("errorCount").GetInt32() == 0 && bounded.GetProperty("appliedCount").GetInt32() == 2 &&
+                File.ReadAllText(path).Contains("<typeparam name=\"T\">The value type.</typeparam>", StringComparison.Ordinal),
+                "import leftover type-param rename applies as one change");
+            File.WriteAllText(path, box);
+            // Adjacent escapes are one edit, so a change limit cannot leave "\\u005C" that later runs read as text.
+            bounded = Run(["--pattern", UnicodeEscapesPattern, "--max-changes", "2", "--apply"]);
+            Assert(bounded.GetProperty("errorCount").GetInt32() == 0 &&
+                File.ReadAllText(path).Contains("<c>\\\\</c>", StringComparison.Ordinal),
+                "import leftover adjacent Unicode escapes apply as one change");
+            File.WriteAllText(path, box);
+            // Removing the first of two entries moves the second one; the deferred entry is not a new repair.
+            bounded = Run(["--pattern", JavaTypeParamEntriesPattern, "--max-changes", "5", "--apply"]);
+            Assert(bounded.GetProperty("errorCount").GetInt32() == 0 && bounded.GetProperty("appliedCount").GetInt32() == 5 &&
+                !File.ReadAllText(path).Contains("The key type.", StringComparison.Ordinal) &&
+                File.ReadAllText(path).Contains("The value type.</param>", StringComparison.Ordinal),
+                "import leftover type-param removal with a deferred entry in the same Docs block");
+            File.WriteAllText(path, box);
+            var preview = Run(patterns);
+            foreach (var (status, reason, count) in new[]
+            {
+                ("would_apply", JavaTypeParamEntriesPattern + ":erased_type_parameter", 4),
+                ("would_apply", JavaTypeParamEntriesPattern + ":renamed_to_typeparam", 1),
+                ("would_apply", JavaTypeParamEntriesPattern + ":duplicate_typeparam", 1),
+                ("skipped", JavaTypeParamEntriesPattern + ":different_typeparam_text", 1),
+                ("skipped", JavaTypeParamEntriesPattern + ":no_java_type_parameter", 1),
+                ("would_apply", JavadocCodeWrappersPattern + ":code_tag_unwrapped", 2),
+                ("skipped", JavadocCodeWrappersPattern + ":text_after_tag", 1),
+                ("skipped", JavadocCodeWrappersPattern + ":unclosed_tag", 1),
+                ("skipped", JavadocCodeWrappersPattern + ":not_inline_tag", 1),
+                ("would_apply", DocRootDoubleSlashPattern + ":official_page", 1),
+                ("skipped", DocRootDoubleSlashPattern + ":no_official_page", 1),
+                ("skipped", DocRootDoubleSlashPattern + ":not_link", 1),
+                ("skipped", DocRootDoubleSlashPattern + ":layout_unsupported", 1),
+                ("would_apply", UnicodeEscapesPattern + ":backslash_escape", 3),
+                ("skipped", UnicodeEscapesPattern + ":nested_escape", 1),
+                ("skipped", UnicodeEscapesPattern + ":inside_tag", 2),
+                ("skipped", UnicodeEscapesPattern + ":escaped_backslash", 2),
+                ("skipped", UnicodeEscapesPattern + ":next_to_backslash", 1),
+                ("would_apply", MonoReferenceLinksPattern + ":mono_page", 1),
+                ("skipped", MonoReferenceLinksPattern + ":only_content", 1),
+                ("would_apply", EscapedHtmlPattern + ":escaped_inline_tag", 3),
+                ("would_apply", EscapedHtmlPattern + ":double_escaped_entity", 2),
+                ("skipped", EscapedHtmlPattern + ":unsupported_entity", 1),
+                ("skipped", EscapedHtmlPattern + ":inside_escaped_block", 1),
+                ("skipped", EscapedHtmlPattern + ":comment_or_cdata", 3),
+            })
+            {
+                Assert(Count(preview, status, reason) == count,
+                    $"import leftover report records {status} {reason} ({Count(preview, status, reason)}; expected {count}); report: " +
+                    string.Join(", ", preview.GetProperty("entries").EnumerateArray()
+                        .Select(entry => entry.GetProperty("reason").GetString() + " " + entry.GetProperty("detail").GetString())));
+            }
+            Assert(preview.GetProperty("errorCount").GetInt32() == 0 && File.ReadAllText(path) == box,
+                "import leftover dry run does not write");
+            var applied = Run([.. patterns, "--apply"]);
+            var actual = File.ReadAllText(path);
+            Assert(applied.GetProperty("errorCount").GetInt32() == 0 && actual == expected,
+                "import leftover patterns change only the exact leftovers and keep CRLF line endings");
+            XDocument.Parse(actual);
+            Assert(Run([.. patterns, "--apply"]).GetProperty("appliedCount").GetInt32() == 0,
+                "import leftover repeat run makes no change");
+        }
+        finally
+        {
+            RepairIndexOverride = null;
+            Directory.Delete(directory, true);
+        }
     }
 }

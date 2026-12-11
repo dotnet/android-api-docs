@@ -29,6 +29,8 @@
     <summary>Constants for the stream_item_photos table, which contains photos associated with
             social stream updates.</summary>
     <remarks>
+      <para>This member is deprecated. - Do not use. This will not be supported in the future. In the future,
+            cursors returned from related queries will be empty.</para>
       <para>Constants for the stream_item_photos table, which contains photos associated with
             social stream updates.</para>
       <para>Access to social stream photos requires additional permissions beyond the read/write
@@ -40,18 +42,11 @@
             information matching that of the owning raw contact as query parameters, namely
             <c>RawContacts#ACCOUNT_TYPE</c> and <c>RawContacts#ACCOUNT_NAME</c>.
             <c>RawContacts#DATA_SET</c> isn't required.</para>
-      <para>&lt;h3&gt;Operations&lt;/h3&gt;
-            &lt;dl&gt;
-            &lt;dt&gt;&lt;b&gt;Insert&lt;/b&gt;&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <para><b>Operations</b></para>
+      <para><b>Insert</b></para>
       <para>Social stream photo entries are associated with a social stream item.  Photos
-            can be inserted into a social stream item in a couple of ways:
-            &lt;dl&gt;
-            &lt;dt&gt;
-            Via the <c>StreamItems.StreamItemPhotos#CONTENT_DIRECTORY</c> sub-path of a
-            stream item:
-            &lt;/dt&gt;
-            &lt;dd&gt;</para>
+            can be inserted into a social stream item in a couple of ways:</para>
+      <para><b>Via the <c>StreamItems.StreamItemPhotos#CONTENT_DIRECTORY</c> sub-path of a stream item:</b></para>
       <code lang="text/java">ContentValues values = new ContentValues();
             values.put(StreamItemPhotos.SORT_INDEX, 1);
             values.put(StreamItemPhotos.PHOTO, photoData);
@@ -63,9 +58,7 @@
             Uri photoUri = getContentResolver().insert(builder.build(), values);
             long photoId = ContentUris.parseId(photoUri);
             </code>
-      <para>&lt;/dd&gt;
-            &lt;dt&gt;Via the <c>ContactsContract.StreamItems#CONTENT_PHOTO_URI</c> URI:&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <para><b>Via the <c>ContactsContract.StreamItems#CONTENT_PHOTO_URI</c> URI:</b></para>
       <code lang="text/java">ContentValues values = new ContentValues();
             values.put(StreamItemPhotos.STREAM_ITEM_ID, streamItemId);
             values.put(StreamItemPhotos.SORT_INDEX, 1);
@@ -76,20 +69,11 @@
             Uri photoUri = getContentResolver().insert(builder.build(), values);
             long photoId = ContentUris.parseId(photoUri);
             </code>
-      <para>&lt;/dd&gt;
-            &lt;/dl&gt;
-            &lt;/p&gt;
-            &lt;/dd&gt;
-            &lt;dt&gt;&lt;b&gt;Update&lt;/b&gt;&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <para><b>Update</b></para>
       <para>Updates can only be made against a specific <c>StreamItemPhotos</c> entry,
             identified by both the stream item ID it belongs to and the stream item photo ID.
-            This can be specified in two ways.
-            &lt;dl&gt;
-            &lt;dt&gt;Via the <c>StreamItems.StreamItemPhotos#CONTENT_DIRECTORY</c> sub-path of a
-            stream item:
-            &lt;/dt&gt;
-            &lt;dd&gt;</para>
+            This can be specified in two ways.</para>
+      <para><b>Via the <c>StreamItems.StreamItemPhotos#CONTENT_DIRECTORY</c> sub-path of a stream item:</b></para>
       <code lang="text/java">ContentValues values = new ContentValues();
             values.put(StreamItemPhotos.PHOTO, newPhotoData);
             Uri.Builder builder = StreamItems.CONTENT_URI.buildUpon();
@@ -100,30 +84,21 @@
             builder.appendQueryParameter(RawContacts.ACCOUNT_TYPE, accountType);
             getContentResolver().update(builder.build(), values, null, null);
             </code>
-      <para>&lt;/dd&gt;
-            &lt;dt&gt;Via the <c>ContactsContract.StreamItems#CONTENT_PHOTO_URI</c> URI:&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <para><b>Via the <c>ContactsContract.StreamItems#CONTENT_PHOTO_URI</c> URI:</b></para>
       <code lang="text/java">ContentValues values = new ContentValues();
-            values.put(StreamItemPhotos.STREAM_ITEM_ID, streamItemId);
             values.put(StreamItemPhotos.PHOTO, newPhotoData);
             Uri.Builder builder = StreamItems.CONTENT_PHOTO_URI.buildUpon();
             builder.appendQueryParameter(RawContacts.ACCOUNT_NAME, accountName);
             builder.appendQueryParameter(RawContacts.ACCOUNT_TYPE, accountType);
-            getContentResolver().update(builder.build(), values);
+            getContentResolver().update(builder.build(), values,
+                    StreamItemPhotos._ID + "=? AND " + StreamItemPhotos.STREAM_ITEM_ID + "=?",
+                    new String[] {String.valueOf(streamItemPhotoId), String.valueOf(streamItemId)});
             </code>
-      <para>&lt;/dd&gt;
-            &lt;/dl&gt;
-            &lt;/p&gt;
-            &lt;/dd&gt;
-            &lt;dt&gt;&lt;b&gt;Delete&lt;/b&gt;&lt;/dt&gt;
-            &lt;dd&gt;Deletes can be made against either a specific photo item in a stream item, or
+      <para><b>Delete</b></para>
+      <para>Deletes can be made against either a specific photo item in a stream item, or
             against all or a selected subset of photo items under a stream item.
-            For example:
-            &lt;dl&gt;
-            &lt;dt&gt;Deleting a single photo via the
-            <c>StreamItems.StreamItemPhotos#CONTENT_DIRECTORY</c> sub-path of a stream item:
-            &lt;/dt&gt;
-            &lt;dd&gt;</para>
+            For example:</para>
+      <para><b>Deleting a single photo via the <c>StreamItems.StreamItemPhotos#CONTENT_DIRECTORY</c> sub-path of a stream item:</b></para>
       <code lang="text/java">Uri.Builder builder = StreamItems.CONTENT_URI.buildUpon();
             ContentUris.appendId(builder, streamItemId);
             builder.appendEncodedPath(StreamItems.StreamItemPhotos.CONTENT_DIRECTORY);
@@ -132,9 +107,7 @@
             builder.appendQueryParameter(RawContacts.ACCOUNT_TYPE, accountType);
             getContentResolver().delete(builder.build(), null, null);
             </code>
-      <para>&lt;/dd&gt;
-            &lt;dt&gt;Deleting all photos under a stream item&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <para><b>Deleting all photos under a stream item</b></para>
       <code lang="text/java">Uri.Builder builder = StreamItems.CONTENT_URI.buildUpon();
             ContentUris.appendId(builder, streamItemId);
             builder.appendEncodedPath(StreamItems.StreamItemPhotos.CONTENT_DIRECTORY);
@@ -142,36 +115,28 @@
             builder.appendQueryParameter(RawContacts.ACCOUNT_TYPE, accountType);
             getContentResolver().delete(builder.build(), null, null);
             </code>
-      <para>&lt;/dd&gt;
-            &lt;/dl&gt;
-            &lt;/dd&gt;
-            &lt;dt&gt;&lt;b&gt;Query&lt;/b&gt;&lt;/dt&gt;
-            &lt;dl&gt;
-            &lt;dt&gt;Querying for a specific photo in a stream item&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <para><b>Query</b></para>
+      <para><b>Querying for a specific photo in a stream item</b></para>
       <code lang="text/java">Cursor c = getContentResolver().query(
                 ContentUris.withAppendedId(
                     Uri.withAppendedPath(
-                        ContentUris.withAppendedId(StreamItems.CONTENT_URI, streamItemId)
-                        StreamItems.StreamItemPhotos#CONTENT_DIRECTORY),
+                        ContentUris.withAppendedId(StreamItems.CONTENT_URI, streamItemId),
+                        StreamItems.StreamItemPhotos.CONTENT_DIRECTORY),
                     streamItemPhotoId), null, null, null, null);
             </code>
-      <para>&lt;/dd&gt;
-            &lt;dt&gt;Querying for all photos in a stream item&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <para><b>Querying for all photos in a stream item</b></para>
       <code lang="text/java">Cursor c = getContentResolver().query(
                 Uri.withAppendedPath(
-                    ContentUris.withAppendedId(StreamItems.CONTENT_URI, streamItemId)
-                    StreamItems.StreamItemPhotos#CONTENT_DIRECTORY),
+                    ContentUris.withAppendedId(StreamItems.CONTENT_URI, streamItemId),
+                    StreamItems.StreamItemPhotos.CONTENT_DIRECTORY),
                 null, null, null, StreamItemPhotos.SORT_INDEX);
             </code>
-      <para>&lt;/dl&gt;
-            The record will contain both a <c>StreamItemPhotos#PHOTO_FILE_ID</c> and a
+      <para>The record will contain both a <c>StreamItemPhotos#PHOTO_FILE_ID</c> and a
             <c>StreamItemPhotos#PHOTO_URI</c>.  The <c>StreamItemPhotos#PHOTO_FILE_ID</c>
             can be used in conjunction with the <c>ContactsContract.DisplayPhoto</c> API to
             retrieve photo content, or you can open the <c>StreamItemPhotos#PHOTO_URI</c> as
             an asset file, as follows:</para>
-      <code lang="text/java">public InputStream openDisplayPhoto(String photoUri) {
+      <code lang="text/java">public InputStream openDisplayPhoto(Uri photoUri) {
                 try {
                     AssetFileDescriptor fd = getContentResolver().openAssetFileDescriptor(photoUri, "r");
                     return fd.createInputStream();
@@ -179,13 +144,7 @@
                     return null;
                 }
             }
-            &lt;pre&gt;
-            &lt;/dd&gt;
-            &lt;/dl&gt;
-            
-            @deprecated - Do not use. This will not be supported in the future. In the future,
-            cursors returned from related queries will be empty.
-            @removed</code>
+            </code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/provider/ContactsContract.StreamItemPhotos" title="Reference documentation">Java documentation for <code>android.provider.ContactsContract.StreamItemPhotos</code>.</a>

@@ -22,8 +22,41 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>Defines the full-size-photo subdirectory beneath a raw-contact URI.</summary>
+    <summary>A sub-directory of a single raw contact that represents its primary
+            display photo.</summary>
     <remarks>
+      <para>To access this directory append
+            <see cref="F:Android.Provider.ContactsContract.RawContacts.DisplayPhoto.ContentDirectory" /> to the raw contact URI.
+            The resulting URI represents an image file, and should be interacted with
+            using <c>ContentResolver.OpenAssetFileDescriptor</c>.</para>
+      <para>Note that this sub-directory also supports opening the photo as an asset file
+            in write mode.  Callers can create or replace the primary photo associated
+            with this raw contact by opening the asset file and writing the full-size
+            photo contents into it.  When the file is closed, the image will be parsed,
+            sized down if necessary for the full-size display photo and thumbnail
+            dimensions, and stored.</para>
+      <para>Usage example:</para>
+      <code lang="csharp"><![CDATA[
+static void WriteDisplayPhoto(Android.Content.ContentResolver resolver, long rawContactId, byte[] photo)
+{
+    var rawContactUri = Android.Content.ContentUris.WithAppendedId(
+        Android.Provider.ContactsContract.RawContacts.ContentUri!, rawContactId);
+    var photoUri = Android.Net.Uri.WithAppendedPath(
+        rawContactUri, Android.Provider.ContactsContract.RawContacts.DisplayPhoto.ContentDirectory)!;
+    using var descriptor = resolver.OpenAssetFileDescriptor(photoUri, "rw")
+        ?? throw new System.IO.IOException("The photo descriptor is unavailable.");
+    try
+    {
+        using var output = descriptor.CreateOutputStream()
+            ?? throw new System.IO.IOException("The photo stream is unavailable.");
+        output.Write(photo, 0, photo.Length);
+    }
+    finally
+    {
+        descriptor.Close();
+    }
+}
+]]></code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/provider/ContactsContract$RawContacts$DisplayPhoto" title="Reference documentation">Android platform documentation</a>

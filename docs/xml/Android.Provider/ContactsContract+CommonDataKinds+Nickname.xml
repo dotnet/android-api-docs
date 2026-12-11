@@ -24,6 +24,50 @@
   <Docs>
     <summary ToolPath="Untrimmed" tool="FirstSentenceInLongSummaries">A data kind representing the contact's nickname.</summary>
     <remarks>
+      <para>A data kind representing the contact's nickname. For example, for Bob Parr ("Mr. Incredible"):</para>
+      <code lang="csharp"><![CDATA[
+var name = ContentProviderOperation.NewInsert(Data.ContentUri!)
+    .WithValue(IDataColumns.RawContactId, new Java.Lang.Long(rawContactId))
+    .WithValue(IDataColumns.Mimetype, new Java.Lang.String(CommonDataKinds.StructuredName.ContentItemType))
+    .WithValue(CommonDataKinds.StructuredName.DisplayName, new Java.Lang.String("Bob Parr"))
+    .Build();
+
+var nickname = ContentProviderOperation.NewInsert(Data.ContentUri!)
+    .WithValue(IDataColumns.RawContactId, new Java.Lang.Long(rawContactId))
+    .WithValue(IDataColumns.Mimetype, new Java.Lang.String(CommonDataKinds.Nickname.ContentItemType))
+    .WithValue(CommonDataKinds.Nickname.Name, new Java.Lang.String("Mr. Incredible"))
+    .WithValue(CommonDataKinds.ICommonColumns.Type, new Java.Lang.Integer((int)NicknameDataKind.Custom))
+    .WithValue(CommonDataKinds.ICommonColumns.Label, new Java.Lang.String("Superhero"))
+    .Build();
+
+resolver.ApplyBatch(ContactsContract.Authority, new[] { name, nickname });
+]]></code>
+      <para>You can use all columns defined for <see cref="T:Android.Provider.ContactsContract.Data" /> as well as the following aliases.</para>
+      <list type="table">
+        <listheader><term>Alias</term><description>Data column</description></listheader>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.CommonDataKinds.Nickname.Name" /></term>
+          <description><c>String</c>; <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data1" />.</description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.CommonDataKinds.ICommonColumns.Type" /></term>
+          <description>
+            <para><c>int</c>; <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data2" />. Allowed values are:</para>
+            <list type="bullet">
+              <item><description><see cref="F:Android.Provider.NicknameDataKind.Custom" />. Put the actual type in <see cref="F:Android.Provider.ContactsContract.CommonDataKinds.ICommonColumns.Label" />.</description></item>
+              <item><description><see cref="F:Android.Provider.NicknameDataKind.Default" /></description></item>
+              <item><description><see cref="F:Android.Provider.NicknameDataKind.OtherName" /></description></item>
+              <item><description><see cref="F:Android.Provider.NicknameDataKind.MaidenName" /></description></item>
+              <item><description><see cref="F:Android.Provider.NicknameDataKind.ShortName" /></description></item>
+              <item><description><see cref="F:Android.Provider.NicknameDataKind.Initials" /></description></item>
+            </list>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.CommonDataKinds.ICommonColumns.Label" /></term>
+          <description><c>String</c>; <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data3" />.</description>
+        </item>
+      </list>
       <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/ContactsContract.CommonDataKinds.Nickname" title="Reference documentation">Android reference for <code>android.provider.ContactsContract.CommonDataKinds.Nickname</code>.</a></format></para>
       <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
     </remarks>
