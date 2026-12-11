@@ -248,9 +248,9 @@
         <summary>A camera device has been physically removed or is no longer available to the system.</summary>
         <remarks>
           <para>A camera device has been physically removed or is no longer available to the system.</para>
-          <para>This callback is invoked when a previously available camera, such as a removable external camera, is disconnected. The camera ID will no longer be included in the list returned by <see cref="M:Android.Hardware.Camera2.CameraManager.GetCameraIdList" /> and any attempt to open it will result in an IllegalArgumentException.</para>
-          <para>If an application has an active CameraDevice instance for the removed camera that the client did not close, <see cref="M:Android.Hardware.Camera2.CameraDevice.StateCallback.OnDisconnected(Android.Hardware.Camera2.CameraDevice)" /> is called.</para>
-          <para>When a camera is removed, the notification for <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnCameraUnavailable(System.String)" /> is submitted for the given <paramref name="cameraId" /> before the notification for this callback. An executor may invoke the callbacks in a different order.</para>
+          <para>This callback is invoked when a previously available camera, such as a removable external camera, is disconnected. The camera ID will no longer be included in the list returned by <see cref="M:Android.Hardware.Camera2.CameraManager.GetCameraIdList" /> and any attempt to open it will result in an <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
+          <para>If an application has an active <see cref="T:Android.Hardware.Camera2.CameraDevice" /> instance for the removed camera that the client did not <see cref="M:Android.Hardware.Camera2.CameraDevice.Close">close</see>, then the application will receive a <see cref="M:Android.Hardware.Camera2.CameraDevice.StateCallback.OnDisconnected(Android.Hardware.Camera2.CameraDevice)">disconnection error</see>.</para>
+          <para>When a camera is removed, <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnCameraUnavailable(System.String)" /> will be invoked for the given <paramref name="cameraId" /> before this callback is triggered.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/camera2/CameraManager.AvailabilityCallback#onCameraRemoved(java.lang.String)" title="Reference documentation">Android reference for <code>android.hardware.camera2.CameraManager.AvailabilityCallback.onCameraRemoved</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -285,7 +285,7 @@
           <para>A previously-available camera has become unavailable for use.</para>
           <para>If an application had an active CameraDevice instance for the
             now-disconnected camera, that application will receive a
-            <c>CameraDevice.StateCallback#onDisconnected disconnection error</c>.</para>
+            <see cref="M:Android.Hardware.Camera2.CameraDevice.StateCallback.OnDisconnected(Android.Hardware.Camera2.CameraDevice)">disconnection error</see>.</para>
           <para>The default implementation of this method does nothing.</para>
           <para>
             <format type="text/html">
@@ -328,20 +328,20 @@
         <Parameter Name="physicalCameraId" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="cameraId">The unique identifier of the logical multi-camera.</param>
-        <param name="physicalCameraId">The unique identifier of the physical camera.</param>
+        <param name="cameraId">The unique identifier of the logical multi-camera. This value cannot be <see langword="null" />.</param>
+        <param name="physicalCameraId">The unique identifier of the physical camera. This value cannot be <see langword="null" />.</param>
         <summary>A physical camera has become available for use again.</summary>
         <remarks>
           <para>A physical camera has become available for use again.</para>
           <para>By default, all of the physical cameras of a logical multi-camera are
-            available, so <c>#onPhysicalCameraAvailable</c> is not called for any of the physical
+            available, so <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraAvailable(System.String,System.String)" /> is not called for any of the physical
             cameras of a logical multi-camera, when <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnCameraAvailable(System.String)" /> for the logical
             multi-camera is invoked. However, if some specific physical cameras are unavailable
             to begin with, <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraUnavailable(System.String,System.String)" /> may be invoked after
             <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnCameraAvailable(System.String)" />.</para>
-          <para>If <c>android.content.pm.ApplicationInfo#targetSdkVersion targetSdkVersion</c>
+          <para>If <see cref="P:Android.Content.PM.ApplicationInfo.TargetSdkVersion" />
             &lt; <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" />, opening a logical camera
-            disables the <c>#onPhysicalCameraAvailable</c> and <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraUnavailable(System.String,System.String)" />
+            disables the <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraAvailable(System.String,System.String)" /> and <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraUnavailable(System.String,System.String)" />
             callbacks for its physical cameras. For example, if app A opens the camera device:</para>
           <list type="bullet">
             <item>
@@ -349,15 +349,15 @@
             </item>
             <item>
               <description>No app (including app A) subscribing to ActivityCallback gets
-            <c>#onPhysicalCameraAvailable</c> or <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraUnavailable(System.String,System.String)" />, because
+            <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraAvailable(System.String,System.String)" /> or <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraUnavailable(System.String,System.String)" />, because
             the logical camera is unavailable (some app is using it).</description>
             </item>
           </list>
-          <para>If <c>android.content.pm.ApplicationInfo#targetSdkVersion targetSdkVersion</c>
-            &amp;ge; <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" />:</para>
+          <para>If <see cref="P:Android.Content.PM.ApplicationInfo.TargetSdkVersion" />
+            &#8805; <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" />:</para>
           <list type="bullet">
             <item>
-              <description>A physical camera status change will trigger <c>#onPhysicalCameraAvailable</c>
+              <description>A physical camera status change will trigger <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraAvailable(System.String,System.String)" />
             or <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraUnavailable(System.String,System.String)" /> even after the logical camera becomes
             unavailable. A <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnCameraUnavailable(System.String)" /> call for a logical camera doesn't reset the
             physical cameras' availability status. This makes it possible for an application opening
@@ -365,13 +365,13 @@
             to use.</description>
             </item>
             <item>
-              <description>Similar to <c>android.os.Build.VERSION_CODES#TIRAMISU Android 13</c> and earlier,
+              <description>Similar to <see cref="F:Android.OS.BuildVersionCodes.Tiramisu">Android 13</see> and earlier,
             the logical camera's <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnCameraAvailable(System.String)" /> callback implies all of its physical
             cameras' status become available. <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraUnavailable(System.String,System.String)" /> will be called
             for any unavailable physical cameras upon the logical camera becoming available.</description>
             </item>
           </list>
-          <para>Given the pipeline nature of the camera capture through <c>android.hardware.camera2.CaptureRequest</c>, there may be frame drops if the application
+          <para>Given the pipeline nature of the camera capture through <see cref="T:Android.Hardware.Camera2.CaptureRequest" />, there may be frame drops if the application
             requests images from a physical camera of a logical multi-camera and that physical camera
             becomes unavailable. The application should stop requesting directly from an unavailable
             physical camera as soon as <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraUnavailable(System.String,System.String)" /> is received, and also be
@@ -419,17 +419,19 @@
         <Parameter Name="physicalCameraId" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="cameraId">The unique identifier of the logical multi-camera.</param>
-        <param name="physicalCameraId">The unique identifier of the physical camera.</param>
+        <param name="cameraId">The unique identifier of the logical multi-camera. This value cannot be <see langword="null" />.</param>
+        <param name="physicalCameraId">The unique identifier of the physical camera. This value cannot be <see langword="null" />.</param>
         <summary>A previously-available physical camera has become unavailable for use.</summary>
         <remarks>
           <para>A previously-available physical camera has become unavailable for use.</para>
-          <para>For apps targeting earlier than Android 14, the physical cameras of an
-            unavailable logical camera are treated as unavailable, and their availability
-            callbacks are disabled while the logical camera is unavailable.</para>
-          <para>If <c>android.content.pm.ApplicationInfo#targetSdkVersion targetSdkVersion</c>
+          <para>By default, all of the physical cameras of a logical multi-camera are
+            unavailable if the logical camera itself is unavailable.
+            No availability callbacks will be called for any of the physical
+            cameras of its parent logical multi-camera, when <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnCameraUnavailable(System.String)" /> for
+            the logical multi-camera is invoked.</para>
+          <para>If <see cref="P:Android.Content.PM.ApplicationInfo.TargetSdkVersion" />
             &lt; <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" />, opening a logical camera
-            disables the <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraAvailable(System.String,System.String)" /> and <c>#onPhysicalCameraUnavailable</c>
+            disables the <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraAvailable(System.String,System.String)" /> and <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraUnavailable(System.String,System.String)" />
             callbacks for its physical cameras. For example, if app A opens the camera device:</para>
           <list type="bullet">
             <item>
@@ -437,32 +439,32 @@
             </item>
             <item>
               <description>No app (including app A) subscribing to ActivityCallback gets
-            <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraAvailable(System.String,System.String)" /> or <c>#onPhysicalCameraUnavailable</c>, because
+            <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraAvailable(System.String,System.String)" /> or <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraUnavailable(System.String,System.String)" />, because
             the logical camera is unavailable (some app is using it).</description>
             </item>
           </list>
-          <para>If <c>android.content.pm.ApplicationInfo#targetSdkVersion targetSdkVersion</c>
-            &amp;ge; <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" />:</para>
+          <para>If <see cref="P:Android.Content.PM.ApplicationInfo.TargetSdkVersion" />
+            &#8805; <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" />:</para>
           <list type="bullet">
             <item>
               <description>A physical camera status change will trigger <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraAvailable(System.String,System.String)" />
-            or <c>#onPhysicalCameraUnavailable</c> even after the logical camera becomes
+            or <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraUnavailable(System.String,System.String)" /> even after the logical camera becomes
             unavailable. A <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnCameraUnavailable(System.String)" /> call for a logical camera doesn't reset the
             physical cameras' availability status. This makes it possible for an application opening
             the logical camera device to know which physical camera becomes unavailable or available
             to use.</description>
             </item>
             <item>
-              <description>Similar to <c>android.os.Build.VERSION_CODES#TIRAMISU Android 13</c> and earlier,
+              <description>Similar to <see cref="F:Android.OS.BuildVersionCodes.Tiramisu">Android 13</see> and earlier,
             the logical camera's <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnCameraAvailable(System.String)" /> callback implies all of its physical
-            cameras' status become available. <c>#onPhysicalCameraUnavailable</c> will be called
+            cameras' status become available. <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraUnavailable(System.String,System.String)" /> will be called
             for any unavailable physical cameras upon the logical camera becoming available.</description>
             </item>
           </list>
-          <para>Given the pipeline nature of the camera capture through <c>android.hardware.camera2.CaptureRequest</c>, there may be frame drops if the application
+          <para>Given the pipeline nature of the camera capture through <see cref="T:Android.Hardware.Camera2.CaptureRequest" />, there may be frame drops if the application
             requests images from a physical camera of a logical multi-camera and that physical camera
             becomes unavailable. The application should stop requesting directly from an unavailable
-            physical camera as soon as <c>#onPhysicalCameraUnavailable</c> is received, and also be
+            physical camera as soon as <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraUnavailable(System.String,System.String)" /> is received, and also be
             ready to robustly handle frame drop errors for requests targeting physical cameras,
             since those errors may arrive before the unavailability callback.</para>
           <para>The default implementation of this method does nothing.</para>

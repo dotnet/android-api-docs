@@ -39,15 +39,15 @@
     </Attribute>
   </Attributes>
   <Docs since="21">
-    <summary>A configured capture session for a <c>CameraDevice</c>, used for capturing images from the
+    <summary>A configured capture session for a <see cref="T:Android.Hardware.Camera2.CameraDevice" />, used for capturing images from the
             camera or reprocessing images captured from the camera in the same session previously.</summary>
     <remarks>
-      <para>A configured capture session for a <c>CameraDevice</c>, used for capturing images from the
+      <para>A configured capture session for a <see cref="T:Android.Hardware.Camera2.CameraDevice" />, used for capturing images from the
             camera or reprocessing images captured from the camera in the same session previously.</para>
       <para>A CameraCaptureSession is created by providing a set of target output surfaces to
-            <c>CameraDevice#createCaptureSession createCaptureSession</c>, or by providing an
-            <c>android.hardware.camera2.params.InputConfiguration</c> and a set of target output surfaces to
-            <c>CameraDevice#createReprocessableCaptureSession createReprocessableCaptureSession</c> for a
+            <c>CameraDevice.CreateCaptureSession</c>, or by providing an
+            <see cref="T:Android.Hardware.Camera2.Params.InputConfiguration" /> and a set of target output surfaces to
+            <see cref="M:Android.Hardware.Camera2.CameraDevice.CreateReprocessableCaptureSession(Android.Hardware.Camera2.Params.InputConfiguration,System.Collections.Generic.IList{Android.Views.Surface},Android.Hardware.Camera2.CameraCaptureSession.StateCallback,Android.OS.Handler)" /> for a
             reprocessable capture session. Once created, the session is active until a new session is
             created by the camera device, or the camera device is closed.</para>
       <para>All capture sessions can be used for capturing images from the camera but only reprocessable
@@ -55,21 +55,15 @@
       <para>Creating a session is an expensive operation and can take several hundred milliseconds, since
             it requires configuring the camera device's internal pipelines and allocating memory buffers for
             sending images to the desired targets. Therefore the setup is done asynchronously, and
-            <c>CameraDevice#createCaptureSession createCaptureSession</c> and
-            <c>CameraDevice#createReprocessableCaptureSession createReprocessableCaptureSession</c> will
+            <c>CameraDevice.CreateCaptureSession</c> and
+            <see cref="M:Android.Hardware.Camera2.CameraDevice.CreateReprocessableCaptureSession(Android.Hardware.Camera2.Params.InputConfiguration,System.Collections.Generic.IList{Android.Views.Surface},Android.Hardware.Camera2.CameraCaptureSession.StateCallback,Android.OS.Handler)" /> will
             send the ready-to-use CameraCaptureSession to the provided listener's
-            <c>CameraCaptureSession.StateCallback#onConfigured onConfigured</c> callback. If configuration
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnConfigured(Android.Hardware.Camera2.CameraCaptureSession)">OnConfigured</see> callback. If configuration
             cannot be completed, then the
-            <c>CameraCaptureSession.StateCallback#onConfigureFailed onConfigureFailed</c> is called, and the
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnConfigureFailed(Android.Hardware.Camera2.CameraCaptureSession)">OnConfigureFailed</see> is called, and the
             session will not become active.</para>
-      <para>&lt;!--</para>
-      <para>Any capture requests (repeating or non-repeating) submitted before the session is ready will
-            be queued up and will begin capture once the session becomes ready. In case the session cannot be
-            configured and <c>StateCallback#onConfigureFailed onConfigureFailed</c> is called, all queued
-            capture requests are discarded.</para>
-      <para>--&gt;</para>
       <para>If a new session is created by the camera device, then the previous session is closed, and its
-            associated <c>StateCallback#onClosed onClosed</c> callback will be invoked.  All
+            associated <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnClosed(Android.Hardware.Camera2.CameraCaptureSession)">OnClosed</see> callback will be invoked.  All
             of the session methods will throw an IllegalStateException if called once the session is
             closed.</para>
       <para>A closed session clears any repeating requests (as if <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StopRepeating" /> had been called),
@@ -126,8 +120,8 @@
         <Parameter Name="transfer" Type="Android.Runtime.JniHandleOwnership" />
       </Parameters>
       <Docs>
-        <param name="javaReference">A <see cref="T:System.IntPtr" />containing a Java Native Interface (JNI) object reference.</param>
-        <param name="transfer">A <see cref="T:Android.Runtime.JniHandleOwnership" />indicating how to handle <paramref name="javaReference" /></param>
+        <param name="javaReference">A <see cref="T:System.IntPtr" /> containing a Java Native Interface (JNI) object reference.</param>
+        <param name="transfer">A <see cref="T:Android.Runtime.JniHandleOwnership" /> indicating how to handle <paramref name="javaReference" /></param>
         <summary>A constructor used when creating managed representations of JNI objects; called by the runtime.</summary>
         <remarks>
         </remarks>
@@ -162,7 +156,7 @@
             others will trigger their <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback.OnCaptureFailed(Android.Hardware.Camera2.CameraCaptureSession,Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CaptureFailure)" /> callbacks. If a repeating
             request or a repeating burst is set, it will be cleared.</para>
           <para>This method is the fastest way to switch the camera device to a new session with
-            <c>CameraDevice#createCaptureSession</c> or
+            <c>CameraDevice.CreateCaptureSession</c> or
             <see cref="M:Android.Hardware.Camera2.CameraDevice.CreateReprocessableCaptureSession(Android.Hardware.Camera2.Params.InputConfiguration,System.Collections.Generic.IList{Android.Views.Surface},Android.Hardware.Camera2.CameraCaptureSession.StateCallback,Android.OS.Handler)" />, at the cost of discarding in-progress
             work. It must be called before the new session is created. Once all pending requests are
             either completed or thrown away, the <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnReady(Android.Hardware.Camera2.CameraCaptureSession)" /> callback will be called,
@@ -171,7 +165,7 @@
           <para>Cancelling will introduce at least a brief pause in the stream of data from the camera
             device, since once the camera device is emptied, the first new request has to make it through
             the entire camera pipeline before new output buffers are produced.</para>
-          <para>This means that using <c>abortCaptures()</c> to simply remove pending requests is not
+          <para>This means that using <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.AbortCaptures">AbortCaptures()</see> to simply remove pending requests is not
             recommended; it's best used for quickly switching output configurations, or for cancelling
             long in-progress requests (such as a multi-second capture).</para>
           <para>
@@ -234,8 +228,7 @@
             processed. If null, no metadata will be produced for this capture,
             although image data will still be produced.</param>
         <param name="handler">the handler on which the listener should be invoked, or
-            <c>null</c> to use the current thread's <c>android.os.Looper
-            looper</c>.</param>
+            <c>null</c> to use the current thread's <see cref="T:Android.OS.Looper">looper</see>.</param>
         <summary>Submit a request for an image to be captured by the camera device.</summary>
         <returns>int A unique capture sequence ID used by
                         <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback.OnCaptureSequenceCompleted(Android.Hardware.Camera2.CameraCaptureSession,System.Int32,System.Int64)" />.</returns>
@@ -245,6 +238,33 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#capture(android.hardware.camera2.CaptureRequest,%20android.hardware.camera2.CaptureCallback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.capture(android.hardware.camera2.CaptureRequest, android.hardware.camera2.CaptureCallback, android.os.Handler)</code>.</a>
             </format>
           </para>
+          <para>Submit a request for an image to be captured by the camera device.</para>
+          <para>The request defines all the parameters for capturing the single image, including
+            sensor, lens, flash, and post-processing settings.</para>
+          <para>Each request will produce one <see cref="T:Android.Hardware.Camera2.CaptureResult" />
+            and produce new frames for one or more target Surfaces, set with the CaptureRequest builder's
+            <see cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.AddTarget(Android.Views.Surface)" /> method.
+            The target surfaces (set with <see cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.AddTarget(Android.Views.Surface)" />)
+            must be a subset of the surfaces provided when this capture session was created.</para>
+          <para>Multiple regular and reprocess requests can be in progress at once. If there are only
+            regular requests or reprocess requests in progress, they are processed in first-in, first-out order.
+            If there are both regular and reprocess requests in progress, regular requests are processed
+            in first-in, first-out order and reprocess requests are processed in first-in, first-out order,
+            respectively. However, the processing order of a regular request and a reprocess request in
+            progress is not specified. In other words, a regular request will always be processed before
+            regular requests that are submitted later. A reprocess request will always be processed before
+            reprocess requests that are submitted later. However, a regular request may not be processed
+            before reprocess requests that are submitted later.</para>
+          <para>Requests submitted through this method have higher priority than those submitted through
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingRequest(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />
+            or <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            and will be processed as soon as the current repeat/repeatBurst processing completes.</para>
+          <para>All capture sessions can be used for capturing images from the camera but only capture sessions created by
+            <see cref="M:Android.Hardware.Camera2.CameraDevice.CreateReprocessableCaptureSession(Android.Hardware.Camera2.Params.InputConfiguration,System.Collections.Generic.IList{Android.Views.Surface},Android.Hardware.Camera2.CameraCaptureSession.StateCallback,Android.OS.Handler)" />
+            can submit reprocess capture requests. Submitting a reprocess request to a regular capture session
+            will result in an <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
+          <para>Submitting a request that targets Surfaces with an unsupported dynamic range combination
+            will result in an <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -264,9 +284,9 @@
                                   non-reprocessable capture session; or the reprocess capture
                                   request was created with a <see cref="T:Android.Hardware.Camera2.TotalCaptureResult" /> from
                                   a different session; or the capture targets a Surface in
-                                  the middle of being <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)" />; or the
+                                  the middle of being <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)">prepared</see>; or the
                                   handler is null, the listener is not null, and the calling
-                                  thread has no looper.</exception>
+                                  thread has no looper; or the request targets Surfaces with an unsupported dynamic range combination</exception>
         <altmember cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingRequest(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />
         <altmember cref="M:Android.Hardware.Camera2.CameraCaptureSession.AbortCaptures" />
       </Docs>
@@ -313,9 +333,11 @@
             produced for any requests in this burst, although image data will still
             be produced.</param>
         <param name="handler">the handler on which the listener should be invoked, or
-            <c>null</c> to use the current thread's <c>android.os.Looper
-            looper</c>.</param>
+            <c>null</c> to use the current thread's <see cref="T:Android.OS.Looper">looper</see>.</param>
         <summary>Submit a list of requests to be captured in sequence as a burst.</summary>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is no longer connected or has encountered a fatal error</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this session is no longer active, either because the session was explicitly closed, a new session has been created or the camera device has been closed.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the requests target no Surfaces, or the requests target Surfaces not currently configured as outputs; or one of the requests targets a set of Surfaces that cannot be submitted simultaneously in a reprocessable capture session; or a reprocess capture request is submitted in a non-reprocessable capture session; or one of the reprocess capture requests was created with a <see cref="T:Android.Hardware.Camera2.TotalCaptureResult" /> from a different session; or one of the captures targets a Surface in the middle of being <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)">prepared</see>; or if the handler is null, the listener is not null, and the calling thread has no looper; or the request targets Surfaces with an unsupported dynamic range combination.</exception>
         <returns>int A unique capture sequence ID used by
                         <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback.OnCaptureSequenceCompleted(Android.Hardware.Camera2.CameraCaptureSession,System.Int32,System.Int64)" />.</returns>
         <remarks>
@@ -324,6 +346,25 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#captureBurst(java.util.List,%20android.hardware.camera2.CaptureCallback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.captureBurst(java.util.List, android.hardware.camera2.CaptureCallback, android.os.Handler)</code>.</a>
             </format>
           </para>
+          <para>Submit a list of requests to be captured in sequence as a burst. The
+            burst will be captured in the minimum amount of time possible, and will
+            not be interleaved with requests submitted by other capture or repeat calls.</para>
+          <para>Regular and reprocess requests can be mixed together in a single burst.
+            Regular requests will be captured in order and reprocess requests will be processed in order,
+            respectively. However, the processing order between a regular request and a reprocess request
+            is not specified. Each capture produces one <see cref="T:Android.Hardware.Camera2.CaptureResult" />
+            and image buffers for one or more target <see cref="T:Android.Views.Surface">surfaces</see>.
+            The target surfaces (set with <see cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.AddTarget(Android.Views.Surface)" />)
+            must be a subset of the surfaces provided when this capture session was created.</para>
+          <para>The main difference between this method and simply calling
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Capture(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />
+            repeatedly is that this method guarantees that no other requests will be interspersed with the burst.</para>
+          <para>All capture sessions can be used for capturing images from the camera but only capture sessions created by
+            <see cref="M:Android.Hardware.Camera2.CameraDevice.CreateReprocessableCaptureSession(Android.Hardware.Camera2.Params.InputConfiguration,System.Collections.Generic.IList{Android.Views.Surface},Android.Hardware.Camera2.CameraCaptureSession.StateCallback,Android.OS.Handler)" />
+            can submit reprocess capture requests. Submitting a reprocess request to a regular capture session
+            will result in an <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
+          <para>Submitting a request that targets Surfaces with an unsupported dynamic range combination
+            will result in an <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -366,6 +407,9 @@
         <param name="listener">The callback object to notify each time one of the
             requests in the burst has been processed.</param>
         <summary>Submit a list of requests to be captured in sequence as a burst.</summary>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is no longer connected or has encountered a fatal error</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this session is no longer active, either because the session was explicitly closed, a new session has been created or the camera device has been closed.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the requests target no Surfaces, or the requests target Surfaces not currently configured as outputs; or one of the requests targets a set of Surfaces that cannot be submitted simultaneously in a reprocessable capture session; or a reprocess capture request is submitted in a non-reprocessable capture session; or one of the reprocess capture requests was created with a <see cref="T:Android.Hardware.Camera2.TotalCaptureResult" /> from a different session; or one of the captures targets a Surface in the middle of being <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)">prepared</see>; or if the executor is null; or if the listener is null; or the request targets Surfaces with an unsupported dynamic range combination.</exception>
         <returns>int A unique capture sequence ID used by
                         <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback.OnCaptureSequenceCompleted(Android.Hardware.Camera2.CameraCaptureSession,System.Int32,System.Int64)" />.</returns>
         <remarks>
@@ -374,6 +418,13 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#captureBurstRequests(java.util.List,%20java.util.concurrent.Executor,%20android.hardware.camera2.CaptureCallback)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.captureBurstRequests(java.util.List, java.util.concurrent.Executor, android.hardware.camera2.CaptureCallback)</code>.</a>
             </format>
           </para>
+          <para>Submit a list of requests to be captured in sequence as a burst. The
+            burst will be captured in the minimum amount of time possible, and will
+            not be interleaved with requests submitted by other capture or repeat calls.</para>
+          <para>The behavior of this method matches that of
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            except that it uses <see cref="T:Java.Util.Concurrent.IExecutor" /> as an argument
+            instead of <see cref="T:Android.OS.Handler" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -416,6 +467,9 @@
         <param name="listener">The callback object to notify once this request has been
             processed.</param>
         <summary>Submit a request for an image to be captured by the camera device.</summary>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is no longer connected or has encountered a fatal error</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this session is no longer active, either because the session was explicitly closed, a new session has been created or the camera device has been closed.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the request targets no Surfaces or Surfaces that are not configured as outputs for this session; or the request targets a set of Surfaces that cannot be submitted simultaneously in a reprocessable capture session; or a reprocess capture request is submitted in a non-reprocessable capture session; or the reprocess capture request was created with a <see cref="T:Android.Hardware.Camera2.TotalCaptureResult" /> from a different session; or the capture targets a Surface in the middle of being <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)">prepared</see>; or the executor is null, or the listener is not null; or the request targets Surfaces with an unsupported dynamic range combination;</exception>
         <returns>int A unique capture sequence ID used by
                         <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback.OnCaptureSequenceCompleted(Android.Hardware.Camera2.CameraCaptureSession,System.Int32,System.Int64)" />.</returns>
         <remarks>
@@ -424,6 +478,11 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#captureSingleRequest(android.hardware.camera2.CaptureRequest,%20java.util.concurrent.Executor,%20android.hardware.camera2.CaptureCallback)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.captureSingleRequest(android.hardware.camera2.CaptureRequest, java.util.concurrent.Executor, android.hardware.camera2.CaptureCallback)</code>.</a>
             </format>
           </para>
+          <para>Submit a request for an image to be captured by the camera device.</para>
+          <para>The behavior of this method matches that of
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Capture(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            except that it uses <see cref="T:Java.Util.Concurrent.IExecutor" /> as an argument
+            instead of <see cref="T:Android.OS.Handler" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -465,9 +524,9 @@
             device, it is faster to call respective APIs directly (see below for more details) without
             calling into this method. This API is only useful when application wants to unconfigure the
             camera but keep the device open for later use.</para>
-          <para>Creating a new capture session with <c>CameraDevice#createCaptureSession</c>
+          <para>Creating a new capture session with <c>CameraDevice.CreateCaptureSession</c>
             will close any existing capture session automatically, and call the older session listener's
-            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnClosed(Android.Hardware.Camera2.CameraCaptureSession)" /> callback. Using <c>CameraDevice#createCaptureSession</c>
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnClosed(Android.Hardware.Camera2.CameraCaptureSession)" /> callback. Using <c>CameraDevice.CreateCaptureSession</c>
             directly without closing is the recommended approach for quickly switching to a new session,
             since unchanged target outputs can be reused more efficiently.</para>
           <para>Closing the device with <see cref="M:Android.Hardware.Camera2.CameraDevice.Close" /> directly without calling this API is
@@ -554,23 +613,26 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="outputConfigs">a list of <c>OutputConfiguration OutputConfigurations</c> that
-                       have had <c>OutputConfiguration#addSurface addSurface</c> invoked with a valid
+        <param name="outputConfigs">a list of <see cref="T:Android.Hardware.Camera2.Params.OutputConfiguration">OutputConfigurations</see> that
+                       have had <see cref="M:Android.Hardware.Camera2.Params.OutputConfiguration.AddSurface(Android.Views.Surface)">AddSurface</see> invoked with a valid
                        output Surface after <see cref="M:Android.Hardware.Camera2.CameraDevice.CreateCaptureSessionByOutputConfigurations(System.Collections.Generic.IList{Android.Hardware.Camera2.Params.OutputConfiguration},Android.Hardware.Camera2.CameraCaptureSession.StateCallback,Android.OS.Handler)" />.</param>
         <summary>Finalize the output configurations that now have their deferred and/or extra Surfaces
             included.</summary>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is no longer connected or has encountered a fatal error.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this session is no longer active, either because the session was explicitly closed, a new session has been created, or the camera device has been closed.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">for invalid output configurations, including ones where the source of the Surface is no longer valid or the Surface is from a unsupported source. Or if one of the output configuration was already finished with an included surface in a prior call.</exception>
         <remarks>
           <para>Finalize the output configurations that now have their deferred and/or extra Surfaces
             included.</para>
           <para>For camera use cases where a preview and other output configurations need to be
             configured, it can take some time for the preview Surface to be ready. For example, if the
-            preview Surface is obtained from <c>android.view.SurfaceView</c>, the SurfaceView will only
+            preview Surface is obtained from <see cref="T:Android.Views.SurfaceView" />, the SurfaceView will only
             be ready after the UI layout is done, potentially delaying camera startup.</para>
           <para>To speed up camera startup time, the application can configure the
-            <c>CameraCaptureSession</c> with the eventual preview size (via
-            <c>OutputConfiguration#OutputConfiguration(Size,Class) a deferred OutputConfiguration</c>),
+            <see cref="T:Android.Hardware.Camera2.CameraCaptureSession" /> with the eventual preview size (via
+            <see cref="M:Android.Hardware.Camera2.Params.OutputConfiguration.#ctor(Android.Util.Size,Java.Lang.Class)">a deferred OutputConfiguration</see>),
             and defer the preview output configuration until the Surface is ready. After the
-            <c>CameraCaptureSession</c> is created successfully with this deferred output and other
+            <see cref="T:Android.Hardware.Camera2.CameraCaptureSession" /> is created successfully with this deferred output and other
             normal outputs, the application can start submitting requests as long as they do not include
             deferred output Surfaces. Once a deferred Surface is ready, the application can add the
             Surface to the deferred output configuration with the
@@ -578,7 +640,7 @@
             configuration via this method, before it can submit capture requests with this output
             target.</para>
           <para>This function can also be called in case where multiple surfaces share the same
-            OutputConfiguration, and one of the surfaces becomes available after the <c>CameraCaptureSession</c> is created. In that case, the application must first create the
+            OutputConfiguration, and one of the surfaces becomes available after the <see cref="T:Android.Hardware.Camera2.CameraCaptureSession" /> is created. In that case, the application must first create the
             OutputConfiguration with the available Surface, then enable further surface sharing via
             <see cref="M:Android.Hardware.Camera2.Params.OutputConfiguration.EnableSurfaceSharing" />, before creating the CameraCaptureSession.
             After the CameraCaptureSession is created, and once the extra Surface becomes available, the
@@ -587,11 +649,12 @@
           <para>If the provided OutputConfigurations are unchanged from session creation, this function
             call has no effect. This function must only be called once for a particular output
             configuration.</para>
+          <para>Starting with <see cref="F:Android.OS.BuildVersionCodes.CinnamonBun">Android C</see> deferred Surfaces can be dynamically updated by calling <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.UpdateOutputConfigurations(System.Collections.Generic.IList{Android.Hardware.Camera2.Params.OutputConfiguration})" />. Using deferred surface updates, clients will no longer be limited to finalizing surfaces a single time and will be enabled to switch to and from deferred surface state at any time.</para>
           <para>The output Surfaces included by this list of
-            <c>OutputConfiguration OutputConfigurations</c> can be used as <c>CaptureRequest</c>
+            <see cref="T:Android.Hardware.Camera2.Params.OutputConfiguration">OutputConfigurations</see> can be used as <see cref="T:Android.Hardware.Camera2.CaptureRequest" />
             targets as soon as this call returns.</para>
           <para>This method is not supported by
-            <c>CameraCharacteristics#INFO_SUPPORTED_HARDWARE_LEVEL_LEGACY LEGACY</c>-level devices.</para>
+            <see cref="F:Android.Hardware.Camera2.InfoSupportedHardwareLevel.Legacy">LEGACY</see>-level devices.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#finalizeOutputConfigurations(java.util.List%3Candroid.hardware.camera2.params.OutputConfiguration%3E)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.finalizeOutputConfigurations(java.util.List&lt;android.hardware.camera2.params.OutputConfiguration&gt;)</code>.</a>
@@ -767,6 +830,9 @@
         <param name="surface">the output Surface for which buffers should be pre-allocated. Must be one of
             the output Surfaces used to create this session.</param>
         <summary>Pre-allocate all buffers for an output Surface.</summary>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is no longer connected or has encountered a fatal error</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this session is no longer active, either because the session was explicitly closed, a new session has been created or the camera device has been closed.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the Surface is invalid, not part of this Session, or has already been used as a target of a CaptureRequest in this session or immediately prior sessions.</exception>
         <remarks>
           <para>Pre-allocate all buffers for an output Surface.</para>
           <para>Normally, the image buffers for a given output Surface are allocated on-demand,
@@ -776,33 +842,33 @@
             may take some time to allocate, which can result in delays in submitting requests until
             sufficient buffers are allocated to reach steady-state behavior. Such delays can cause
             bursts to take longer than desired, or cause skips or stutters in preview output.</para>
-          <para>The prepare() method can be used to perform this preallocation. It may only be called for
+          <para>The <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)">Prepare()</see> method can be used to perform this preallocation. It may only be called for
             a given output Surface before that Surface is used as a target for a request. The number of
             buffers allocated is the sum of the count needed by the consumer providing the output
             Surface, and the maximum number needed by the camera device to fill its pipeline. Since this
             may be a larger number than what is actually required for steady-state operation, using
-            prepare may result in higher memory consumption than the normal on-demand behavior results
-            in. Prepare() will also delay the time to first output to a given Surface, in exchange for
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)">Prepare</see> may result in higher memory consumption than the normal on-demand behavior results
+            in. <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)">Prepare()</see> will also delay the time to first output to a given Surface, in exchange for
             smoother frame rate once the allocation is complete.</para>
           <para>For example, an application that creates an
-            <c>android.media.ImageReader#newInstance ImageReader</c> with a maxImages argument of 10,
+            <c>ImageReader</c> with a maxImages argument of 10,
             but only uses 3 simultaneous Images at once would normally only cause those 3 images to be
             allocated (plus what is needed by the camera device for smooth operation).  But using
-            prepare() on the ImageReader Surface will result in all 10 Images being allocated. So
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)">Prepare()</see> on the ImageReader Surface will result in all 10 Images being allocated. So
             applications using this method should take care to request only the number of buffers
             actually necessary for their application.</para>
           <para>If the same output Surface is used in consecutive sessions (without closing the first
             session explicitly), then its already-allocated buffers are carried over, and if it was
-            used as a target of a capture request in the first session, prepare cannot be called on it
+            used as a target of a capture request in the first session, <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)">Prepare</see> cannot be called on it
             in the second session.</para>
           <para>Once allocation is complete, <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnSurfacePrepared(Android.Hardware.Camera2.CameraCaptureSession,Android.Views.Surface)" /> will be invoked with
-            the Surface provided to this method. Between the prepare call and the onSurfacePrepared call,
-            the Surface provided to prepare must not be used as a target of a CaptureRequest submitted
+            the Surface provided to this method. Between the <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)">Prepare</see> call and the <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnSurfacePrepared(Android.Hardware.Camera2.CameraCaptureSession,Android.Views.Surface)">OnSurfacePrepared</see> call,
+            the Surface provided to <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)">Prepare</see> must not be used as a target of a CaptureRequest submitted
             to this session.</para>
           <para>Note that if 2 surfaces share the same stream via <see cref="M:Android.Hardware.Camera2.Params.OutputConfiguration.EnableSurfaceSharing" /> and <see cref="M:Android.Hardware.Camera2.Params.OutputConfiguration.AddSurface(Android.Views.Surface)" />,
-            prepare() only needs to be called on one surface, and <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnSurfacePrepared(Android.Hardware.Camera2.CameraCaptureSession,Android.Views.Surface)" /> will be triggered for both surfaces.</para>
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)">Prepare()</see> only needs to be called on one surface, and <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnSurfacePrepared(Android.Hardware.Camera2.CameraCaptureSession,Android.Views.Surface)" /> will be triggered for both surfaces.</para>
           <para>
-            <c>android.hardware.camera2.CameraCharacteristics#INFO_SUPPORTED_HARDWARE_LEVEL_LEGACY LEGACY</c>
+            <see cref="F:Android.Hardware.Camera2.InfoSupportedHardwareLevel.Legacy">LEGACY</see>
             devices cannot pre-allocate output buffers; for those devices,
             <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnSurfacePrepared(Android.Hardware.Camera2.CameraCaptureSession,Android.Views.Surface)" /> will be immediately called, and no preallocation is
             done.</para>
@@ -861,10 +927,12 @@
             metadata will be produced for this stream of requests, although image
             data will still be produced.</param>
         <param name="handler">the handler on which the listener should be invoked, or
-            <c>null</c> to use the current thread's <c>android.os.Looper
-            looper</c>.</param>
+            <c>null</c> to use the current thread's <see cref="T:Android.OS.Looper">looper</see>.</param>
         <summary>Request endlessly repeating capture of a sequence of images by this
             capture session.</summary>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is no longer connected or has encountered a fatal error</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this session is no longer active, either because the session was explicitly closed, a new session has been created or the camera device has been closed.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the requests reference no Surfaces or reference Surfaces not currently configured as outputs; or one of the requests is a reprocess capture request; or one of the captures targets a Surface in the middle of being <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)">prepared</see>; or the handler is null, the listener is not null, and the calling thread has no looper; or no requests were passed in; or the request targets Surfaces with an unsupported dynamic range combination.</exception>
         <returns>int A unique capture sequence ID used by
                         <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback.OnCaptureSequenceCompleted(Android.Hardware.Camera2.CameraCaptureSession,System.Int32,System.Int64)" />.</returns>
         <remarks>
@@ -873,6 +941,38 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#setRepeatingBurst(java.util.List,%20android.hardware.camera2.CaptureCallback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.setRepeatingBurst(java.util.List, android.hardware.camera2.CaptureCallback, android.os.Handler)</code>.</a>
             </format>
           </para>
+          <para>Request endlessly repeating capture of a sequence of images by this capture session.</para>
+          <para>With this method, the camera device will continually capture images, cycling through
+            the settings in the provided list of <see cref="T:Android.Hardware.Camera2.CaptureRequest">CaptureRequests</see>,
+            at the maximum rate possible.</para>
+          <para>If a request is submitted through
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Capture(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" /> or
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            the current repetition of the request list will be completed before the higher-priority
+            request is handled. This guarantees that the application always receives a complete repeat
+            burst captured in minimal time, instead of bursts interleaved with higher-priority captures,
+            or incomplete captures.</para>
+          <para>Repeating burst requests are a simple way for an application to maintain a preview or
+            other continuous stream of frames where each request is different in a predictable way,
+            without having to continually submit requests through
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />.</para>
+          <para>To stop the repeating capture, call <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StopRepeating" />.
+            Any ongoing burst will still be completed, however. Calling
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.AbortCaptures" /> will also clear the request.</para>
+          <para>Calling this method will replace a previously-set repeating request or burst set up by this
+            method or <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingRequest(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            although any in-progress burst will be completed before the new repeat burst will be used.</para>
+          <para>This method does not support reprocess capture requests because each reprocess
+            <see cref="T:Android.Hardware.Camera2.CaptureRequest" /> must be created from the
+            <see cref="T:Android.Hardware.Camera2.TotalCaptureResult" /> that matches the input image to be reprocessed.
+            This is either the <see cref="T:Android.Hardware.Camera2.TotalCaptureResult" /> of capture
+            that is sent for reprocessing, or one of the
+            <see cref="T:Android.Hardware.Camera2.TotalCaptureResult">TotalCaptureResults</see> of a set of captures,
+            when data from the whole set is combined by the application into a single reprocess input image.
+            The request must be capturing images from the camera. If a reprocess capture request is submitted,
+            this method will throw <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
+          <para>Submitting a request that targets Surfaces with an unsupported dynamic range combination
+            will result in an <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -916,6 +1016,9 @@
             requests in the repeating bursts has finished processing.</param>
         <summary>Request endlessly repeating capture of a sequence of images by this
             capture session.</summary>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is no longer connected or has encountered a fatal error</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this session is no longer active, either because the session was explicitly closed, a new session has been created or the camera device has been closed.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the requests reference no Surfaces or reference Surfaces not currently configured as outputs; or one of the requests is a reprocess capture request; or one of the captures targets a Surface in the middle of being <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)">prepared</see>; or the executor is null; or the listener is null; or the request targets Surfaces with an unsupported dynamic range combination.</exception>
         <returns>int A unique capture sequence ID used by
                         <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback.OnCaptureSequenceCompleted(Android.Hardware.Camera2.CameraCaptureSession,System.Int32,System.Int64)" />.</returns>
         <remarks>
@@ -924,6 +1027,11 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#setRepeatingBurstRequests(java.util.List,%20java.util.concurrent.Executor,%20android.hardware.camera2.CaptureCallback)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.setRepeatingBurstRequests(java.util.List, java.util.concurrent.Executor, android.hardware.camera2.CaptureCallback)</code>.</a>
             </format>
           </para>
+          <para>Request endlessly repeating capture of a sequence of images by this capture session.</para>
+          <para>The behavior of this method matches that of
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            except that it uses <see cref="T:Java.Util.Concurrent.IExecutor" /> as an argument
+            instead of <see cref="T:Android.OS.Handler" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -974,8 +1082,7 @@
             produced for this stream of requests, although image data will
             still be produced.</param>
         <param name="handler">the handler on which the listener should be invoked, or
-            <c>null</c> to use the current thread's <c>android.os.Looper
-            looper</c>.</param>
+            <c>null</c> to use the current thread's <see cref="T:Android.OS.Looper">looper</see>.</param>
         <summary>Request endlessly repeating capture of images by this capture session.</summary>
         <returns>int A unique capture sequence ID used by
                         <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback.OnCaptureSequenceCompleted(Android.Hardware.Camera2.CameraCaptureSession,System.Int32,System.Int64)" />.</returns>
@@ -985,6 +1092,33 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#setRepeatingRequest(android.hardware.camera2.CaptureRequest,%20android.hardware.camera2.CaptureCallback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.setRepeatingRequest(android.hardware.camera2.CaptureRequest, android.hardware.camera2.CaptureCallback, android.os.Handler)</code>.</a>
             </format>
           </para>
+          <para>Request endlessly repeating capture of images by this capture session.</para>
+          <para>With this method, the camera device will continually capture images using the settings
+            in the provided <see cref="T:Android.Hardware.Camera2.CaptureRequest" />, at the maximum rate possible.</para>
+          <para>Repeating requests are a simple way for an application to maintain a preview or other
+            continuous stream of frames, without having to continually submit identical requests through
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Capture(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />.</para>
+          <para>Repeat requests have lower priority than those submitted through
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Capture(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" /> or
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            so if <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Capture(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" /> is called when a repeating request is active,
+            the capture request will be processed before any further repeating requests are processed.</para>
+          <para>To stop the repeating capture, call <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StopRepeating" />.
+            Calling <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.AbortCaptures" /> will also clear the request.</para>
+          <para>Calling this method will replace any earlier repeating request or burst set up by this
+            method or <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            although any in-progress burst will be completed before the new repeat request will be used.</para>
+          <para>This method does not support reprocess capture requests because each reprocess
+            <see cref="T:Android.Hardware.Camera2.CaptureRequest" /> must be created from the
+            <see cref="T:Android.Hardware.Camera2.TotalCaptureResult" /> that matches the input image to be reprocessed.
+            This is either the <see cref="T:Android.Hardware.Camera2.TotalCaptureResult" /> of capture
+            that is sent for reprocessing, or one of the
+            <see cref="T:Android.Hardware.Camera2.TotalCaptureResult">TotalCaptureResults</see> of a set of captures,
+            when data from the whole set is combined by the application into a single reprocess input image.
+            The request must be capturing images from the camera. If a reprocess capture request is submitted,
+            this method will throw <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
+          <para>Submitting a request that targets Surfaces with an unsupported dynamic range combination
+            will result in an <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -999,9 +1133,9 @@
         <exception cref="T:Java.Lang.IllegalArgumentException">If the request references no Surfaces or references Surfaces
                                   that are not currently configured as outputs; or the request
                                   is a reprocess capture request; or the capture targets a
-                                  Surface in the middle of being <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)" />; or
+                                  Surface in the middle of being <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)">prepared</see>; or
                                   the handler is null, the listener is not null, and the
-                                  calling thread has no looper; or no requests were passed in.</exception>
+                                  calling thread has no looper; or no requests were passed in; or the request targets Surfaces with an unsupported dynamic range combination.</exception>
         <altmember cref="M:Android.Hardware.Camera2.CameraCaptureSession.Capture(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />
         <altmember cref="M:Android.Hardware.Camera2.CameraCaptureSession.StopRepeating" />
         <altmember cref="M:Android.Hardware.Camera2.CameraCaptureSession.AbortCaptures" />
@@ -1041,6 +1175,9 @@
         <param name="listener">The callback object to notify every time the
             request finishes processing.</param>
         <summary>Request endlessly repeating capture of images by this capture session.</summary>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is no longer connected or has encountered a fatal error</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this session is no longer active, either because the session was explicitly closed, a new session has been created or the camera device has been closed.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the request references no Surfaces or references Surfaces that are not currently configured as outputs; or the request is a reprocess capture request; or the capture targets a Surface in the middle of being <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Prepare(Android.Views.Surface)">prepared</see>; or the executor is null; or the listener is null; or the request targets Surfaces with an unsupported dynamic range combination.</exception>
         <returns>int A unique capture sequence ID used by
                         <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback.OnCaptureSequenceCompleted(Android.Hardware.Camera2.CameraCaptureSession,System.Int32,System.Int64)" />.</returns>
         <remarks>
@@ -1049,6 +1186,11 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#setSingleRepeatingRequest(android.hardware.camera2.CaptureRequest,%20java.util.concurrent.Executor,%20android.hardware.camera2.CaptureCallback)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.setSingleRepeatingRequest(android.hardware.camera2.CaptureRequest, java.util.concurrent.Executor, android.hardware.camera2.CaptureCallback)</code>.</a>
             </format>
           </para>
+          <para>Request endlessly repeating capture of images by this capture session.</para>
+          <para>The behavior of this method matches that of
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingRequest(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            except that it uses <see cref="T:Java.Util.Concurrent.IExecutor" /> as an argument
+            instead of <see cref="T:Android.OS.Handler" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -1079,13 +1221,13 @@
       <Parameters />
       <Docs>
         <summary>Cancel any ongoing repeating capture set by either
-            <c>#setRepeatingRequest setRepeatingRequest</c> or
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingRequest(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)">SetRepeatingRequest</see> or
             <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />.</summary>
         <remarks>
           <para>Cancel any ongoing repeating capture set by either
-            <c>#setRepeatingRequest setRepeatingRequest</c> or
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingRequest(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)">SetRepeatingRequest</see> or
             <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />. Has no effect on requests submitted through
-            <c>#capture capture</c> or <c>#captureBurst captureBurst</c>.</para>
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Capture(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)">Capture</see> or <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)">CaptureBurst</see>.</para>
           <para>Any currently in-flight captures will still complete, as will any burst that is
             mid-capture. To ensure that the device has finished processing all of its capture requests
             and is in ready state, wait for the <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.StateCallback.OnReady(Android.Hardware.Camera2.CameraCaptureSession)" /> callback after
@@ -1139,6 +1281,8 @@
         <param name="surface">An input/output surface that was used to create this session or the result of
                            <see cref="P:Android.Hardware.Camera2.CameraCaptureSession.InputSurface" />.</param>
         <summary>Query whether a given Surface is able to support offline mode.</summary>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if an attempt was made to pass a <see cref="T:Android.Views.Surface" /> that was not registered with this capture session.</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if an attempt was made to call this method using unsupported camera capture session like <see cref="T:Android.Hardware.Camera2.CameraConstrainedHighSpeedCaptureSession" /> or <see cref="T:Android.Hardware.Camera2.CameraOfflineSession" />.</exception>
         <returns>
           <c>true</c> if the surface can support offline mode and can be passed as argument to
                     <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SwitchToOffline(System.Collections.Generic.ICollection{Android.Views.Surface},Java.Util.Concurrent.IExecutor,Android.Hardware.Camera2.CameraOfflineSession.CameraOfflineSessionCallback)" />. <c>false</c> otherwise.</returns>
@@ -1206,6 +1350,8 @@
         <param name="listener">The callback object to notify for offline session events.</param>
         <summary>Switch the current capture session and a given set of registered camera surfaces
             to offline processing mode.</summary>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if an attempt was made to pass a <see cref="T:Android.Views.Surface" /> that was not registered with this capture session or a shared surface <see cref="M:Android.Hardware.Camera2.Params.OutputConfiguration.EnableSurfaceSharing" /> or surface as part of a surface group. The current capture session will remain valid and active in case of this exception.</exception>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is no longer connected or has encountered a fatal error.</exception>
         <returns>camera offline session which in case of successful offline switch will move in ready
                     state after clients receive <see cref="M:Android.Hardware.Camera2.CameraOfflineSession.CameraOfflineSessionCallback.OnReady(Android.Hardware.Camera2.CameraOfflineSession)" />. In case the
                     offline switch was not successful clients will receive respective
@@ -1216,6 +1362,31 @@
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#switchToOffline(java.util.Collection,%20java.util.concurrent.Executor,%20android.hardware.camera2.CameraOfflineSessionCallback)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.switchToOffline(java.util.Collection, java.util.concurrent.Executor, android.hardware.camera2.CameraOfflineSessionCallback)</code>.</a>
             </format>
           </para>
+          <para>Switch the current capture session and a given set of registered camera surfaces
+            to offline processing mode.</para>
+          <para>Devices support this method will report
+            <see cref="F:Android.Hardware.Camera2.RequestAvailableCapabilities.OfflineProcessing">OFFLINE_PROCESSING</see> capability in
+            <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.RequestAvailableCapabilities" />.
+            When this method is supported, applications can use it to improve the latency of closing
+            camera or recreating capture session without losing the in progress capture request outputs.</para>
+          <para>Offline processing mode and the corresponding <see cref="T:Android.Hardware.Camera2.CameraOfflineSession" />
+            differ from a regular online camera capture session in several ways. Successful offline
+            switches will close the currently active camera capture session. Camera clients are also
+            allowed to call <see cref="M:Android.Hardware.Camera2.CameraDevice.Close" /> while offline processing of selected
+            capture requests is still in progress. Such side effects free device close is only possible
+            when the offline session moves to the ready state. Once this happens, closing the camera
+            device will not affect the pending offline requests and they must complete as normal.</para>
+          <para>Offline processing mode switches may need several hundred milliseconds to complete
+            as the underlying camera implementation must abort all currently active repeating requests
+            as well as all other pending requests not specified by the client. Additionally the switch
+            will be blocked until all requests that continue processing within the offline session acquire
+            their initial input frame from camera sensor. The call to <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SwitchToOffline(System.Collections.Generic.ICollection{Android.Views.Surface},Java.Util.Concurrent.IExecutor,Android.Hardware.Camera2.CameraOfflineSession.CameraOfflineSessionCallback)" /> itself is not
+            blocking and will only trigger the offline switch sequence. Clients will be notified via
+            <see cref="M:Android.Hardware.Camera2.CameraOfflineSession.CameraOfflineSessionCallback.OnReady(Android.Hardware.Camera2.CameraOfflineSession)" />
+            once the entire sequence is complete.</para>
+          <para>Please note that after a successful call to this method the currently active capture
+            session will no longer be valid and clients will begin receiving capture callbacks with a
+            corresponding <see cref="T:Android.Hardware.Camera2.CameraOfflineSession" /> passed as a session argument.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -1316,12 +1487,15 @@
       </Parameters>
       <Docs>
         <param name="config">Modified output configuration.</param>
-        <summary>Update <c>OutputConfiguration</c> after configuration finalization see
+        <summary>Update <see cref="T:Android.Hardware.Camera2.Params.OutputConfiguration" /> after configuration finalization see
             <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.FinalizeOutputConfigurations(System.Collections.Generic.IList{Android.Hardware.Camera2.Params.OutputConfiguration})" />.</summary>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is no longer connected or has encountered a fatal error.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if an attempt was made to add a <see cref="T:Android.Views.Surface" /> already in use by another buffer-producing API, such as MediaCodec or a different camera device or <see cref="T:Android.Hardware.Camera2.Params.OutputConfiguration" />; or new surfaces are not compatible (see <see cref="M:Android.Hardware.Camera2.Params.OutputConfiguration.EnableSurfaceSharing" />); or a <see cref="T:Android.Views.Surface" /> that was removed from the modified <see cref="T:Android.Hardware.Camera2.Params.OutputConfiguration" /> still has pending requests.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this session is no longer active, either because the session was explicitly closed, a new session has been created or the camera device has been closed.</exception>
         <remarks>
-          <para>Update <c>OutputConfiguration</c> after configuration finalization see
+          <para>Update <see cref="T:Android.Hardware.Camera2.Params.OutputConfiguration" /> after configuration finalization see
             <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.FinalizeOutputConfigurations(System.Collections.Generic.IList{Android.Hardware.Camera2.Params.OutputConfiguration})" />.</para>
-          <para>Any <c>OutputConfiguration</c> that has been modified via calls to
+          <para>Any <see cref="T:Android.Hardware.Camera2.Params.OutputConfiguration" /> that has been modified via calls to
             <see cref="M:Android.Hardware.Camera2.Params.OutputConfiguration.AddSurface(Android.Views.Surface)" /> or <see cref="M:Android.Hardware.Camera2.Params.OutputConfiguration.RemoveSurface(Android.Views.Surface)" /> must be
             updated. After the update call returns without throwing exceptions any newly added surfaces
             can be referenced in subsequent capture requests.</para>
@@ -1329,9 +1503,9 @@
             request or have any pending results. Consider updating any repeating requests first via
             <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingRequest(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" /> or <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" /> and then wait for the last frame
             number when the sequence completes <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback.OnCaptureSequenceCompleted(Android.Hardware.Camera2.CameraCaptureSession,System.Int32,System.Int64)" />
-            before calling updateOutputConfiguration to remove a previously active Surface.</para>
+            before calling <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.UpdateOutputConfiguration(Android.Hardware.Camera2.Params.OutputConfiguration)" /> to remove a previously active Surface.</para>
           <para>Surfaces that get added must not be part of any other registered
-            <c>OutputConfiguration</c>.</para>
+            <see cref="T:Android.Hardware.Camera2.Params.OutputConfiguration" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#updateOutputConfiguration(android.hardware.camera2.params.OutputConfiguration)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCaptureSession.updateOutputConfiguration(android.hardware.camera2.params.OutputConfiguration)</code>.</a>
@@ -1372,21 +1546,21 @@
         <Parameter Name="configurations" Type="System.Collections.Generic.IList&lt;Android.Hardware.Camera2.Params.OutputConfiguration&gt;" />
       </Parameters>
       <Docs>
-        <param name="configurations">A list of <c>OutputConfiguration</c> objects with the updated
+        <param name="configurations">A list of <see cref="T:Android.Hardware.Camera2.Params.OutputConfiguration" /> objects with the updated
                                   surface information. The size of this list must be equal to the
                                   number of currently configured outputs.</param>
         <summary>Update the output configurations for this camera session.</summary>
         <remarks>
           <para>Update the output configurations for this camera session.</para>
-          <para>This method allows for updating the surfaces associated with the currently configured output configurations. It is used to replace deferred surfaces with active surface instances or to swap surfaces for seamless transitions between use cases without re-initializing the entire camera session.</para>
+          <para>This method allows for updating the surfaces associated with the currently configured output <see cref="T:Android.Hardware.Camera2.Params.OutputConfiguration">configurations</see>. It is used to <see cref="M:Android.Hardware.Camera2.Params.OutputConfiguration.AddSurface(Android.Views.Surface)">replace</see> <see cref="M:Android.Hardware.Camera2.Params.OutputConfiguration.MakeDeferredAndRemoveSurfaces">deferred</see> surfaces with active surface instances or to swap surfaces for seamless transitions between use cases without re-initializing the entire camera session.</para>
           <para>The number of provided configurations must match the number of currently configured outputs. Each provided OutputConfiguration must correspond to an already existing output configuration passed previously to <see cref="M:Android.Hardware.Camera2.CameraDevice.CreateCaptureSession(Android.Hardware.Camera2.Params.SessionConfiguration)" />. The OutputConfiguration is identified by its properties (size, format, etc.), but can have a new surface associated with it (see <see cref="M:Android.Hardware.Camera2.Params.OutputConfiguration.AddSurface(Android.Views.Surface)" />) or be marked as deferred (see <see cref="M:Android.Hardware.Camera2.Params.OutputConfiguration.MakeDeferredAndRemoveSurfaces" />).</para>
-          <para>This method is not for adding or removing new configurations.</para>
+          <para>This method is not for adding or removing new <see cref="T:Android.Hardware.Camera2.Params.OutputConfiguration">configurations</see>.</para>
           <para>Any active requests that target replaced surfaces will be stopped by this call. When a surface with active capture requests is replaced, the framework will keep track of the old surface to ensure that any in-flight buffers can return successfully before the connection is terminated.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession#updateOutputConfigurations(java.util.List&lt;android.hardware.camera2.params.OutputConfiguration&gt;)" title="Reference documentation">Android reference for <code>android.hardware.camera2.CameraCaptureSession.updateOutputConfigurations</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">The camera device has encountered a fatal error, or the update operation fails.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The list of configurations is invalid, such as when it has the wrong size or contains an unknown configuration.</exception>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device has encountered a fatal error, or if the update operation fails.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the list of configurations is invalid (e.g., wrong size, or contains an unknown configuration).</exception>
         <exception cref="T:Java.Lang.IllegalStateException">The capture session is closed.</exception>
         <exception cref="T:Java.Lang.UnsupportedOperationException">The capture session does not implement this operation.</exception>
       </Docs>

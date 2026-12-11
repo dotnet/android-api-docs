@@ -27,10 +27,10 @@
   </Attributes>
   <Docs since="21">
     <summary>A system service manager for detecting, characterizing, and connecting to
-            <c>CameraDevice CameraDevices</c>.</summary>
+            <see cref="T:Android.Hardware.Camera2.CameraDevice">CameraDevices</see>.</summary>
     <remarks>
       <para>A system service manager for detecting, characterizing, and connecting to
-            <c>CameraDevice CameraDevices</c>.</para>
+            <see cref="T:Android.Hardware.Camera2.CameraDevice">CameraDevices</see>.</para>
       <para>For more details about communicating with camera devices, read the Camera
             developer guide or the <c>android.hardware.camera2 camera2</c>
             package documentation.</para>
@@ -151,7 +151,7 @@
       </Parameters>
       <Docs>
         <param name="cameraId">The id of the camera device to query. This could be either a standalone
-            camera ID which can be directly opened by <c>#openCamera</c>, or a physical camera ID that
+            camera ID which can be directly opened by <c>OpenCamera</c>, or a physical camera ID that
             can only used as part of a logical multi-camera.</param>
         <summary>Query the capabilities of a camera device.</summary>
         <returns>The properties of the given camera</returns>
@@ -160,7 +160,7 @@
             immutable for a given camera.</para>
           <para>From API level 29, this function can also be used to query the capabilities of physical
             cameras that can only be used as part of logical multi-camera. These cameras cannot be
-            opened directly via <c>#openCamera</c></para>
+            opened directly via <c>OpenCamera</c></para>
           <para>Also starting with API level 29, while most basic camera information is still available
             even without the CAMERA permission, some values are not available to apps that do not hold
             that permission. The keys not available are listed by
@@ -211,12 +211,28 @@
         <Parameter Name="cameraId" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="cameraId">The unique identifier of the camera device for which to construct a CameraDevice.CameraDeviceSetup object. This identifier must be present in <see cref="M:Android.Hardware.Camera2.CameraManager.GetCameraIdList" />. This value cannot be null.</param>
-        <summary>Returns a CameraDevice.CameraDeviceSetup object for the given camera ID, which provides limited access to CameraDevice setup and query functionality without opening the camera.</summary>
-        <returns>The CameraDevice.CameraDeviceSetup object corresponding to the provided camera ID. This value cannot be null.</returns>
+        <param name="cameraId">The unique identifier of the camera device for which
+            <see cref="T:Android.Hardware.Camera2.CameraDevice.CameraDeviceSetup" /> object must be constructed. This identifier
+            must be present in <see cref="M:Android.Hardware.Camera2.CameraManager.GetCameraIdList" />. This value cannot be null.</param>
+        <summary>Returns a <see cref="T:Android.Hardware.Camera2.CameraDevice.CameraDeviceSetup" /> object for the given <paramref name="cameraId" />, which
+            provides limited access to <see cref="T:Android.Hardware.Camera2.CameraDevice" /> setup and query functionality without
+            requiring an <c>OpenCamera</c> call.</summary>
+        <returns><see cref="T:Android.Hardware.Camera2.CameraDevice.CameraDeviceSetup" /> object corresponding to the provided <paramref name="cameraId" />. This value cannot be null.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="cameraId" /> is null, or if <paramref name="cameraId" />
+            does not match any device in <see cref="M:Android.Hardware.Camera2.CameraManager.GetCameraIdList" />.</exception>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is not accessible</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if <see cref="T:Android.Hardware.Camera2.CameraDevice.CameraDeviceSetup" /> instance
+            cannot be constructed for the given <paramref name="cameraId" />, i.e.
+            <see cref="M:Android.Hardware.Camera2.CameraManager.IsCameraDeviceSetupSupported(System.String)" /> returns false.</exception>
         <remarks>
-          <para>Returns a CameraDevice.CameraDeviceSetup object for the given camera ID, which provides limited access to CameraDevice setup and query functionality without opening the camera. The CameraDevice can later be obtained by calling <see cref="M:Android.Hardware.Camera2.CameraManager.OpenCamera(System.String,Android.Hardware.Camera2.CameraDevice.StateCallback,Android.OS.Handler)" /> or <see cref="M:Android.Hardware.Camera2.CameraDevice.CameraDeviceSetup.OpenCamera(Java.Util.Concurrent.IExecutor,Android.Hardware.Camera2.CameraDevice.StateCallback)" />.</para>
-          <para>Check support for CameraDevice.CameraDeviceSetup for a given camera ID with <see cref="M:Android.Hardware.Camera2.CameraManager.IsCameraDeviceSetupSupported(System.String)" />. If that method returns false, this method throws an UnsupportedOperationException.</para>
+          <para>Returns a <see cref="T:Android.Hardware.Camera2.CameraDevice.CameraDeviceSetup" /> object for the given <paramref name="cameraId" />, which
+            provides limited access to <see cref="T:Android.Hardware.Camera2.CameraDevice" /> setup and query functionality without
+            requiring an <c>OpenCamera</c> call. The <see cref="T:Android.Hardware.Camera2.CameraDevice" /> can later be obtained
+            either by calling <c>OpenCamera</c>, or <see cref="M:Android.Hardware.Camera2.CameraDevice.CameraDeviceSetup.OpenCamera(Java.Util.Concurrent.IExecutor,Android.Hardware.Camera2.CameraDevice.StateCallback)" />.</para>
+          <para>Support for <see cref="T:Android.Hardware.Camera2.CameraDevice.CameraDeviceSetup" /> for a given <paramref name="cameraId" /> must be checked
+            with <see cref="M:Android.Hardware.Camera2.CameraManager.IsCameraDeviceSetupSupported(System.String)" />. If <c>IsCameraDeviceSetupSupported</c> returns
+            <see langword="false" /> for a <paramref name="cameraId" />, this method will throw an
+            <see cref="T:Java.Lang.UnsupportedOperationException" /></para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/camera2/CameraManager#getCameraDeviceSetup(java.lang.String)" title="Reference documentation">Android reference for <code>android.hardware.camera2.CameraManager.getCameraDeviceSetup</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -250,9 +266,11 @@
       </Parameters>
       <Docs>
         <param name="cameraId">The id of the camera device to query. This must be a standalone
-            camera ID which can be directly opened by <c>#openCamera</c>.</param>
+            camera ID which can be directly opened by <c>OpenCamera</c>.</param>
         <summary>Query the camera extension capabilities of a camera device.</summary>
         <returns>The properties of the given camera</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the cameraId does not match any known camera device.</exception>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device has been disconnected.</exception>
         <remarks>
           <para>Query the camera extension capabilities of a camera device.</para>
           <para>
@@ -349,6 +367,10 @@
                     In this case the return value will be
                     <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.FlashInfoStrengthDefaultLevel" />
                     rather than 0.</returns>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if it failed to access the flash unit.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if cameraId was null, cameraId
+             doesn't match any currently or previously available
+             camera device, or the camera device doesn't have a flash unit.</exception>
         <remarks>
           <para>Returns the brightness level of the flash unit associated with the cameraId.</para>
           <para>
@@ -400,6 +422,9 @@
         <returns>
           <c>true</c> if <c>CameraDevice.CameraDeviceSetup</c> object can be constructed
             for the provided <c>cameraId</c>; <c>false</c> otherwise.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="cameraId" /> is null, or if <paramref name="cameraId" />
+            does not match any device in <see cref="M:Android.Hardware.Camera2.CameraManager.GetCameraIdList" />.</exception>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is not accessible</exception>
         <remarks>
           <para>Checks a Camera Device's characteristics to ensure that a
             <c>CameraDevice.CameraDeviceSetup</c> instance can be constructed for a given
@@ -462,6 +487,7 @@
                                  camera ids are concurrently supported by the camera sub-system,
                     <c>false</c> otherwise OR if the set of camera devices provided is not a subset of
                                   those returned by <see cref="P:Android.Hardware.Camera2.CameraManager.ConcurrentCameraIds" />.</returns>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if one of the camera devices queried is no longer connected.</exception>
         <remarks>
           <para>Checks whether the provided set of camera devices and their corresponding
             <c>SessionConfiguration</c> can be configured concurrently.</para>
@@ -477,8 +503,8 @@
             available mandatory concurrent stream combinations may be obtained by querying
             <see cref="M:Android.Hardware.Camera2.CameraManager.GetCameraCharacteristics(System.String)" /> for the key
             <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.ScalerMandatoryConcurrentStreamCombinations" />.</para>
-          <para>Note that session parameters will be ignored and calls to
-            <c>SessionConfiguration#setSessionParameters</c> are not required.</para>
+          <para>Note that session parameters will be ignored and setting
+            <see cref="P:Android.Hardware.Camera2.Params.SessionConfiguration.SessionParameters" /> is not required.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraManager#isConcurrentSessionConfigurationSupported(java.util.Map%3Cjava.lang.String,%20android.hardware.camera2.params.SessionConfiguration%3E)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraManager.isConcurrentSessionConfigurationSupported(java.util.Map&lt;java.lang.String, android.hardware.camera2.params.SessionConfiguration&gt;)</code>.</a>
@@ -561,24 +587,25 @@
         <param name="cameraId">The unique identifier of the camera device to open</param>
         <param name="callback">The callback which is invoked once the camera is opened</param>
         <param name="handler">The handler on which the callback should be invoked, or
-             <c>null</c> to use the current thread's <see cref="T:Android.OS.Looper" />.</param>
+             <c>null</c> to use the current thread's <see cref="T:Android.OS.Looper">looper</see>.</param>
         <summary>Open a connection to a camera with the given ID.</summary>
         <remarks>
           <para>Open a connection to a camera with the given ID.</para>
-          <para>Use <see cref="M:Android.Hardware.Camera2.CameraManager.GetCameraIdList" /> to get the list of available camera devices. Note that even if an id is listed, open may fail if the device is disconnected between the calls to <see cref="M:Android.Hardware.Camera2.CameraManager.GetCameraIdList" /> and openCamera(String, StateCallback, Handler), or if a higher-priority camera API client begins using the camera device.</para>
+          <para>Use <see cref="M:Android.Hardware.Camera2.CameraManager.GetCameraIdList" /> to get the list of available camera devices. Note that even if an id is listed, open may fail if the device is disconnected between the calls to <see cref="M:Android.Hardware.Camera2.CameraManager.GetCameraIdList" /> and <c>OpenCamera</c>, or if a higher-priority camera API client begins using the camera device.</para>
           <para>As of API level 23, devices for which the <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnCameraUnavailable(System.String)" /> callback has been called due to the device being in use by a lower-priority, background camera API client can still potentially be opened by calling this method when the calling camera API client has a higher priority than the current camera API client using this device. In general, if the top, foreground activity is running within your application process, your process will be given the highest priority when accessing the camera, and this method will succeed even if the camera device is in use by another camera API client. Any lower-priority application that loses control of the camera in this way will receive an <see cref="M:Android.Hardware.Camera2.CameraDevice.StateCallback.OnDisconnected(Android.Hardware.Camera2.CameraDevice)" /> callback. Opening the same camera ID twice in the same application will similarly cause the <see cref="M:Android.Hardware.Camera2.CameraDevice.StateCallback.OnDisconnected(Android.Hardware.Camera2.CameraDevice)" /> callback being fired for the CameraDevice from the first open call and all ongoing tasks being dropped.</para>
-          <para>Once the camera is successfully opened, CameraDevice.StateCallback.onOpened will be invoked with the newly opened CameraDevice. The camera device can then be set up for operation by calling CameraDevice.createCaptureSession and CameraDevice.createCaptureRequest</para>
-          <para>Before API level 30, when the application tries to open multiple CameraDevice of different IDs and the device does not support opening such combination, either the openCamera(String, StateCallback, Handler) will fail and throw a CameraAccessException or one or more of already opened CameraDevice will be disconnected and receive <see cref="M:Android.Hardware.Camera2.CameraDevice.StateCallback.OnDisconnected(Android.Hardware.Camera2.CameraDevice)" /> callback. Which behavior will happen depends on the device implementation and can vary on different devices. Starting in API level 30, if the device does not support the combination of cameras being opened, it is guaranteed the openCamera(String, StateCallback, Handler) call will fail and none of existing CameraDevice will be disconnected.</para>
-          <para>If the camera becomes disconnected during initialization after this function call returns, <see cref="M:Android.Hardware.Camera2.CameraDevice.StateCallback.OnDisconnected(Android.Hardware.Camera2.CameraDevice)" /> is called with the disconnected camera device, and <see cref="M:Android.Hardware.Camera2.CameraDevice.StateCallback.OnOpened(Android.Hardware.Camera2.CameraDevice)" /> is skipped.</para>
-          <para>If opening the camera device fails, the device callback's onError method may be called, and subsequent camera operations can fail with a CameraAccessException. Requires Manifest.permission.CAMERA</para>
+          <para>Once the camera is successfully opened, <see cref="M:Android.Hardware.Camera2.CameraDevice.StateCallback.OnOpened(Android.Hardware.Camera2.CameraDevice)" /> will be invoked with the newly opened <see cref="T:Android.Hardware.Camera2.CameraDevice" />. The camera device can then be set up for operation by calling <c>CameraDevice.CreateCaptureSession</c> and <c>CameraDevice.CreateCaptureRequest</c></para>
+          <para>Before API level 30, when the application tries to open multiple <see cref="T:Android.Hardware.Camera2.CameraDevice" /> of different IDs and the device does not support opening such combination, either the <c>OpenCamera</c> will fail and throw a <see cref="T:Android.Hardware.Camera2.CameraAccessException" /> or one or more of already opened <see cref="T:Android.Hardware.Camera2.CameraDevice" /> will be disconnected and receive <see cref="M:Android.Hardware.Camera2.CameraDevice.StateCallback.OnDisconnected(Android.Hardware.Camera2.CameraDevice)" /> callback. Which behavior will happen depends on the device implementation and can vary on different devices. Starting in API level 30, if the device does not support the combination of cameras being opened, it is guaranteed the <c>OpenCamera</c> call will fail and none of existing <see cref="T:Android.Hardware.Camera2.CameraDevice" /> will be disconnected.</para>
+          <para>If the camera becomes disconnected during initialization after this function call returns, <see cref="M:Android.Hardware.Camera2.CameraDevice.StateCallback.OnDisconnected(Android.Hardware.Camera2.CameraDevice)" /> with a <see cref="T:Android.Hardware.Camera2.CameraDevice" /> in the disconnected state (and <see cref="M:Android.Hardware.Camera2.CameraDevice.StateCallback.OnOpened(Android.Hardware.Camera2.CameraDevice)" /> will be skipped).</para>
+          <para>If opening the camera device fails, then the device callback's <see cref="M:Android.Hardware.Camera2.CameraDevice.StateCallback.OnError(Android.Hardware.Camera2.CameraDevice,Android.Hardware.Camera2.CameraError)">OnError</see> method will be called, and subsequent calls on the camera device will throw a <see cref="T:Android.Hardware.Camera2.CameraAccessException" />. Requires Manifest.permission.CAMERA</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/camera2/CameraManager#openCamera(java.lang.String,%20android.hardware.camera2.CameraDevice.StateCallback,%20android.os.Handler)" title="Reference documentation">Android reference for <code>android.hardware.camera2.CameraManager.openCamera</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera is disabled by device policy,
- has been disconnected, or is being used by a higher-priority camera API client.</exception>
+ has been disconnected, is being used by a higher-priority camera API client, or the device
+ has reached its maximal resource and cannot open this camera device.</exception>
         <exception cref="T:Java.Lang.IllegalArgumentException">if cameraId or the callback was null,
  or the cameraId does not match any currently or previously available
- camera device.</exception>
+ camera device returned by <see cref="M:Android.Hardware.Camera2.CameraManager.GetCameraIdList" />.</exception>
         <exception cref="T:Java.Lang.SecurityException">if the application does not have permission to
  access the camera</exception>
         <altmember cref="M:Android.Hardware.Camera2.CameraManager.GetCameraIdList" />
@@ -622,9 +649,16 @@
         <param name="executor">The executor which will be used when invoking the callback. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
         <param name="callback">The callback which is invoked once the camera is opened. This value cannot be null.</param>
         <summary>Open a connection to a camera with the given ID.</summary>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera is disabled by device policy,
+                    has been disconnected, or is being used by a higher-priority camera API client.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if cameraId, the callback or the executor was null,
+                    or the cameraId does not match any currently or previously available
+                    camera device.</exception>
+        <exception cref="T:Java.Lang.SecurityException">if the application does not have permission to
+                    access the camera</exception>
         <remarks>
           <para>Open a connection to a camera with the given ID.</para>
-          <para>The behavior of this method matches that of <see cref="M:Android.Hardware.Camera2.CameraManager.OpenCamera(System.String,Android.Hardware.Camera2.CameraDevice.StateCallback,Android.OS.Handler)" />, except that it uses an executor instead of a handler.</para>
+          <para>The behavior of this method matches that of <see cref="M:Android.Hardware.Camera2.CameraManager.OpenCamera(System.String,Android.Hardware.Camera2.CameraDevice.StateCallback,Android.OS.Handler)" />, except that it uses <see cref="T:Java.Util.Concurrent.IExecutor" /> as an argument instead of <see cref="T:Android.OS.Handler" />.</para>
           <para>Do note that typically callbacks are expected to be dispatched by the executor in a single thread. If the executor uses two or more threads to dispatch callbacks, then clients must ensure correct synchronization and must also be able to handle potentially different ordering of the incoming callbacks. Requires Manifest.permission.CAMERA</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/camera2/CameraManager#openCamera(java.lang.String,%20java.util.concurrent.Executor,%20android.hardware.camera2.CameraDevice.StateCallback)" title="Reference documentation">Android reference for <code>android.hardware.camera2.CameraManager.openCamera</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -664,9 +698,22 @@
       <Docs>
         <param name="callback">the new callback to send camera availability notices to</param>
         <param name="handler">The handler on which the callback should be invoked, or <c>null</c> to use
-                        the current thread's <c>android.os.Looper looper</c>.</param>
+                        the current thread's <see cref="T:Android.OS.Looper">looper</see>.</param>
         <summary>Register a callback to be notified about camera device availability.</summary>
         <remarks>
+          <para>Registering the same callback again will replace the handler with the new one provided.</para>
+          <para>The first time a callback is registered, it is immediately called with the availability
+            status of all currently known camera devices.</para>
+          <para><see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnCameraUnavailable(System.String)" />
+            will be called whenever a camera device is opened by any camera API client. As of API level 23,
+            other camera API clients may still be able to open such a camera device, evicting the existing
+            client if they have higher priority than the existing client of a camera device. See open() for
+            more details.</para>
+          <para>Since this callback will be registered with the camera service, remember to unregister it
+            once it is no longer needed; otherwise the callback will continue to receive events indefinitely
+            and it may prevent other resources from being released. Specifically, the callbacks will be invoked
+            independently of the general activity lifecycle and independently of the state of individual
+            CameraManager instances.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraManager#registerAvailabilityCallback(android.hardware.camera2.AvailabilityCallback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraManager.registerAvailabilityCallback(android.hardware.camera2.AvailabilityCallback, android.os.Handler)</code>.</a>
@@ -714,10 +761,15 @@
         <param name="executor">The executor which will be used to invoke the callback. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
         <param name="callback">the new callback to send camera availability notices to</param>
         <summary>Register a callback to be notified about camera device availability.</summary>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the executor is <see langword="null" />.</exception>
         <remarks>
           <para>Register a callback to be notified about camera device availability.</para>
-          <para>The behavior of this method matches that of <see cref="M:Android.Hardware.Camera2.CameraManager.RegisterAvailabilityCallback(Android.Hardware.Camera2.CameraManager.AvailabilityCallback,Android.OS.Handler)" />, except that it uses an executor instead of a handler.</para>
-          <para>Note: If the order between some availability callbacks matters, the implementation of the executor should handle those callbacks in the same thread to maintain the callbacks' order.</para>
+          <para>The behavior of this method matches that of <see cref="M:Android.Hardware.Camera2.CameraManager.RegisterAvailabilityCallback(Android.Hardware.Camera2.CameraManager.AvailabilityCallback,Android.OS.Handler)" />, except that it uses <see cref="T:Java.Util.Concurrent.IExecutor" /> as an argument instead of <see cref="T:Android.OS.Handler" />.</para>
+          <para>Note: If the order between some availability callbacks matters, the implementation of the executor should handle those callbacks in the same thread to maintain the callbacks' order. Some examples are:</para>
+          <list type="bullet">
+            <item><description><see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnCameraAvailable(System.String)" /> and <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnCameraUnavailable(System.String)" /> of the same camera ID.</description></item>
+            <item><description><see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnCameraAvailable(System.String)" /> or <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnCameraUnavailable(System.String)" /> of a logical multi-camera, and <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraUnavailable(System.String,System.String)" /> or <see cref="M:Android.Hardware.Camera2.CameraManager.AvailabilityCallback.OnPhysicalCameraAvailable(System.String,System.String)" /> of its physical cameras.</description></item>
+          </list>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/camera2/CameraManager#registerAvailabilityCallback(java.util.concurrent.Executor,%20android.hardware.camera2.CameraManager.AvailabilityCallback)" title="Reference documentation">Android reference for <code>android.hardware.camera2.CameraManager.registerAvailabilityCallback</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -764,9 +816,19 @@
       <Docs>
         <param name="callback">The new callback to send torch mode status to</param>
         <param name="handler">The handler on which the callback should be invoked, or <c>null</c> to use
-                        the current thread's <c>android.os.Looper looper</c>.</param>
+                        the current thread's <see cref="T:Android.OS.Looper">looper</see>.</param>
         <summary>Register a callback to be notified about torch mode status.</summary>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the handler is <see langword="null" /> but the current thread has
+                    no looper.</exception>
         <remarks>
+          <para>Registering the same callback again will replace the handler with the new one provided.</para>
+          <para>The first time a callback is registered, it is immediately called with the torch mode status
+            of all currently known camera devices with a flash unit.</para>
+          <para>Since this callback will be registered with the camera service, remember to unregister it
+            once it is no longer needed; otherwise the callback will continue to receive events indefinitely
+            and it may prevent other resources from being released. Specifically, the callbacks will be invoked
+            independently of the general activity lifecycle and independently of the state of individual
+            CameraManager instances.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraManager#registerTorchCallback(android.hardware.camera2.TorchCallback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraManager.registerTorchCallback(android.hardware.camera2.TorchCallback, android.os.Handler)</code>.</a>
@@ -811,9 +873,10 @@
         <param name="executor">The executor which will be used to invoke the callback. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
         <param name="callback">The new callback to send torch mode status to</param>
         <summary>Register a callback to be notified about torch mode status.</summary>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the executor is <see langword="null" />.</exception>
         <remarks>
           <para>Register a callback to be notified about torch mode status.</para>
-          <para>The behavior of this method matches that of <see cref="M:Android.Hardware.Camera2.CameraManager.RegisterTorchCallback(Android.Hardware.Camera2.CameraManager.TorchCallback,Android.OS.Handler)" />, except that it uses an executor instead of a handler.</para>
+          <para>The behavior of this method matches that of <see cref="M:Android.Hardware.Camera2.CameraManager.RegisterTorchCallback(Android.Hardware.Camera2.CameraManager.TorchCallback,Android.OS.Handler)" />, except that it uses <see cref="T:Java.Util.Concurrent.IExecutor" /> as an argument instead of <see cref="T:Android.OS.Handler" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/camera2/CameraManager#registerTorchCallback(java.util.concurrent.Executor,%20android.hardware.camera2.CameraManager.TorchCallback)" title="Reference documentation">Android reference for <code>android.hardware.camera2.CameraManager.registerTorchCallback</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -857,6 +920,15 @@
                         torch mode.</param>
         <summary>Set the flash unit's torch mode of the camera of the given ID without opening the camera
             device.</summary>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if it failed to access the flash unit.
+            <see cref="F:Android.Hardware.Camera2.CameraAccessErrorType.InUse" /> will be thrown if the camera device
+            is in use. <see cref="F:Android.Hardware.Camera2.CameraAccessErrorType.MaxCamerasInUse" /> will be thrown if
+            other camera resources needed to turn on the torch mode are in use.
+            <see cref="F:Android.Hardware.Camera2.CameraAccessErrorType.Disconnected" /> will be thrown if camera
+            service is not available.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if cameraId was null, cameraId
+             doesn't match any currently or previously available
+             camera device, or the camera device doesn't have a flash unit.</exception>
         <remarks>
           <para>Set the flash unit's torch mode of the camera of the given ID without opening the camera
             device.</para>
@@ -864,14 +936,14 @@
             <see cref="M:Android.Hardware.Camera2.CameraManager.GetCameraCharacteristics(System.String)" /> to check whether the camera device has a flash unit.
             Note that even if a camera device has a flash unit, turning on the torch mode may fail
             if the camera device or other camera resources needed to turn on the torch mode are in use.</para>
-          <para>If <c>#setTorchMode</c> is called to turn on or off the torch mode successfully,
+          <para>If <see cref="M:Android.Hardware.Camera2.CameraManager.SetTorchMode(System.String,System.Boolean)" /> is called to turn on or off the torch mode successfully,
             <see cref="M:Android.Hardware.Camera2.CameraManager.TorchCallback.OnTorchModeChanged(System.String,System.Boolean)" /> will be invoked.
             However, even if turning on the torch mode is successful, the application does not have the
             exclusive ownership of the flash unit or the camera device. The torch mode will be turned
             off and becomes unavailable when the camera device that the flash unit belongs to becomes
             unavailable or when other camera resources to keep the torch on become unavailable (
             <see cref="M:Android.Hardware.Camera2.CameraManager.TorchCallback.OnTorchModeUnavailable(System.String)" /> will be invoked). Also,
-            other applications are free to call <c>#setTorchMode</c> to turn off the torch mode (
+            other applications are free to call <see cref="M:Android.Hardware.Camera2.CameraManager.SetTorchMode(System.String,System.Boolean)" /> to turn off the torch mode (
             <see cref="M:Android.Hardware.Camera2.CameraManager.TorchCallback.OnTorchModeChanged(System.String,System.Boolean)" /> will be invoked). If the latest
             application that turned on the torch mode exits, the torch mode will be turned off.</para>
           <para>
@@ -980,6 +1052,17 @@
                         <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.FlashInfoStrengthMaximumLevel" />.</param>
         <summary>Set the brightness level of the flashlight associated with the given cameraId in torch
             mode.</summary>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if it failed to access the flash unit.
+            <see cref="F:Android.Hardware.Camera2.CameraAccessErrorType.InUse" /> will be thrown if the camera device
+            is in use. <see cref="F:Android.Hardware.Camera2.CameraAccessErrorType.MaxCamerasInUse" /> will be thrown if
+            other camera resources needed to turn on the torch mode are in use.
+            <see cref="F:Android.Hardware.Camera2.CameraAccessErrorType.Disconnected" /> will be thrown if camera
+            service is not available.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if cameraId was null, cameraId
+             doesn't match any currently or previously available
+             camera device, the camera device doesn't have a flash unit or if torchStrength
+             is not within the range i.e. is greater than the maximum level
+             <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.FlashInfoStrengthMaximumLevel" /> or &lt;= 0.</exception>
         <remarks>
           <para>Set the brightness level of the flashlight associated with the given cameraId in torch
             mode. If the torch is OFF and torchStrength is &gt;= 1, torch will turn ON with the
@@ -988,11 +1071,11 @@
             <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.FlashInfoStrengthMaximumLevel" />
             to check whether the camera device supports flash unit strength control or not. If this value
             is greater than 1, applications can call this API to control the flashlight brightness level.</para>
-          <para>If <c>#turnOnTorchWithStrengthLevel</c> is called to change the brightness level of the
+          <para>If <see cref="M:Android.Hardware.Camera2.CameraManager.TurnOnTorchWithStrengthLevel(System.String,System.Int32)" /> is called to change the brightness level of the
             flash unit <see cref="M:Android.Hardware.Camera2.CameraManager.TorchCallback.OnTorchStrengthLevelChanged(System.String,System.Int32)" /> will be invoked.
             If the new desired strength level is same as previously set level, then this callback will
             not be invoked.
-            If the torch is OFF and <c>#turnOnTorchWithStrengthLevel</c> is called with level &gt;= 1,
+            If the torch is OFF and <see cref="M:Android.Hardware.Camera2.CameraManager.TurnOnTorchWithStrengthLevel(System.String,System.Int32)" /> is called with level &gt;= 1,
             the torch will be turned ON with that brightness level. In this case
             <see cref="M:Android.Hardware.Camera2.CameraManager.TorchCallback.OnTorchModeChanged(System.String,System.Boolean)" /> will also be invoked.</para>
           <para>When the torch is turned OFF via <see cref="M:Android.Hardware.Camera2.CameraManager.SetTorchMode(System.String,System.Boolean)" />, the flashlight brightness level
@@ -1001,7 +1084,7 @@
             In this case the <see cref="M:Android.Hardware.Camera2.CameraManager.TorchCallback.OnTorchStrengthLevelChanged(System.String,System.Int32)" /> will not be
             invoked.</para>
           <para>If torch is enabled via <see cref="M:Android.Hardware.Camera2.CameraManager.SetTorchMode(System.String,System.Boolean)" /> after calling
-            <c>#turnOnTorchWithStrengthLevel</c> with level N then the flash unit will have the
+            <see cref="M:Android.Hardware.Camera2.CameraManager.TurnOnTorchWithStrengthLevel(System.String,System.Int32)" /> with level N then the flash unit will have the
             brightness level N.
             Since multiple applications are free to call <see cref="M:Android.Hardware.Camera2.CameraManager.SetTorchMode(System.String,System.Boolean)" />, when the latest
             application that turned ON the torch mode exits, the torch mode will be turned OFF
@@ -1046,6 +1129,9 @@
         <summary>Remove a previously-added callback; the callback will no longer receive connection and
             disconnection callbacks.</summary>
         <remarks>
+          <para>Remove a previously-added callback; the callback will no longer receive connection and
+            disconnection callbacks.</para>
+          <para>Removing a callback that isn't registered has no effect.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraManager#unregisterAvailabilityCallback(android.hardware.camera2.AvailabilityCallback)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraManager.unregisterAvailabilityCallback(android.hardware.camera2.AvailabilityCallback)</code>.</a>
@@ -1090,6 +1176,7 @@
         <summary>Remove a previously-added callback; the callback will no longer receive torch mode status
             callbacks.</summary>
         <remarks>
+          <para>Removing a callback that isn't registered has no effect.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraManager#unregisterTorchCallback(android.hardware.camera2.TorchCallback)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraManager.unregisterTorchCallback(android.hardware.camera2.TorchCallback)</code>.</a>

@@ -30,10 +30,10 @@
     <remarks>
       <para>A builder for capture requests.</para>
       <para>To obtain a builder instance, use the
-            <c>CameraDevice#createCaptureRequest</c> or
+            <c>CameraDevice.CreateCaptureRequest</c> or
             <see cref="M:Android.Hardware.Camera2.CameraDevice.CameraDeviceSetup.CreateCaptureRequest(System.Int32)" /> method, which
             initializes the request fields to one of the templates defined in
-            <c>CameraDevice</c>.</para>
+            <see cref="T:Android.Hardware.Camera2.CameraDevice" />.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/hardware/camera2/CaptureRequest.Builder" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CaptureRequest.Builder</code>.</a>
@@ -75,7 +75,7 @@
         <remarks>
           <para>Add a surface to the list of targets for this request</para>
           <para>The Surface added must be one of the surfaces included in the most
-            recent call to <c>CameraDevice#createCaptureSession</c>, when the
+            recent call to <c>CameraDevice.CreateCaptureSession</c>, when the
             request is given to the camera device.</para>
           <para>Adding a target more than once has no effect.</para>
           <para>
@@ -118,11 +118,11 @@
         <remarks>
           <para>Build a request using the current target Surfaces and settings.</para>
           <para>Note that, although it is possible to create a <c>CaptureRequest</c> with no target
-            <c>Surface</c>s, passing such a request into <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Capture(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
+            <see cref="T:Android.Views.Surface" />s, passing such a request into <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.Capture(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
             <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />,
             <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingBurst(System.Collections.Generic.IList{Android.Hardware.Camera2.CaptureRequest},Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" />, or
             <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.SetRepeatingRequest(Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback,Android.OS.Handler)" /> will cause that method to throw an
-            <c>IllegalArgumentException</c>.</para>
+            <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/CaptureRequest.Builder#build()" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CaptureRequest.Builder.build()</code>.</a>
@@ -170,8 +170,9 @@
         <param name="key">The metadata field to read.</param>
         <summary>Get a capture request field value.</summary>
         <returns>The value of that key, or null if the field is not set.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the key was not valid</exception>
         <remarks>
-          <para>Get a capture request field value. The field definitions can be found in CaptureRequest.</para>
+          <para>Get a capture request field value. The field definitions can be found in <see cref="T:Android.Hardware.Camera2.CaptureRequest" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/camera2/CaptureRequest.Builder#get(android.hardware.camera2.CaptureRequest.Key&lt;T&gt;)" title="Reference documentation">Android reference for <code>android.hardware.camera2.CaptureRequest.Builder.get</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -221,12 +222,17 @@
       </Parameters>
       <Docs>
         <param name="key">The metadata field to read.</param>
-        <param name="physicalCameraId">A valid physical camera ID from <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.PhysicalCameraIds" />. This value cannot be null.</param>
+        <param name="physicalCameraId">A valid physical camera Id. The valid camera Ids can be obtained via calls to <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.PhysicalCameraIds" />. This value cannot be null.</param>
         <summary>Get a capture request field value for a specific physical camera Id.</summary>
         <returns>The value of that key, or null if the field is not set.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the key or physical camera id were not valid</exception>
         <remarks>
-          <para>Get a capture request field value for a specific physical camera Id. The field definitions can be found in CaptureRequest.</para>
-          <para>This method can be called for logical camera devices, which have the <see cref="F:Android.Hardware.Camera2.RequestAvailableCapabilities.LogicalMultiCamera" /> capability and a non-empty <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.PhysicalCameraIds" /> collection of physical devices that back the logical camera. The camera ID in <paramref name="physicalCameraId" /> selects an individual physical device and returns its specific capture request field.</para>
+          <para>Get a capture request field value for a specific physical camera Id. The field definitions can be found in <see cref="T:Android.Hardware.Camera2.CaptureRequest" />.</para>
+          <para>This method can be called for logical camera devices, which are devices that have
+            <see cref="F:Android.Hardware.Camera2.RequestAvailableCapabilities.LogicalMultiCamera" /> capability and calls to
+            <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.PhysicalCameraIds" /> return a non-empty list of physical devices that are backing the
+            logical camera. The camera Id included in the '<paramref name="physicalCameraId" />' argument selects
+            an individual physical device and returns its specific capture request field.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/camera2/CaptureRequest.Builder#getPhysicalCameraKey(android.hardware.camera2.CaptureRequest.Key&lt;T&gt;,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.hardware.camera2.CaptureRequest.Builder.getPhysicalCameraKey</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -342,7 +348,7 @@
         <param name="value">The value to set the field to, which must be of a matching type to the key.</param>
         <summary>Set a capture request field to a value.</summary>
         <remarks>
-          <para>Set a capture request field to a value. The field definitions can be found in CaptureRequest.</para>
+          <para>Set a capture request field to a value. The field definitions can be found in <see cref="T:Android.Hardware.Camera2.CaptureRequest" />.</para>
           <para>Setting a field to null will remove that field from the capture request. Unless the field is optional, removing it will likely produce an error from the camera device when the request is submitted.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/camera2/CaptureRequest.Builder#set(android.hardware.camera2.CaptureRequest.Key&lt;T&gt;,%20T)" title="Reference documentation">Android reference for <code>android.hardware.camera2.CaptureRequest.Builder.set</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -397,13 +403,18 @@
       <Docs>
         <param name="key">The metadata field to write. This value cannot be null.</param>
         <param name="value">The value to set the field to, which must be of a matching type to the key.</param>
-        <param name="physicalCameraId">A valid physical camera ID from <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.PhysicalCameraIds" />. This value cannot be null.</param>
+        <param name="physicalCameraId">A valid physical camera Id. The valid camera Ids can be obtained via calls to <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.PhysicalCameraIds" />. This value cannot be null.</param>
         <summary>Set a capture request field to a value.</summary>
         <returns>The builder object.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the physical camera id is not valid</exception>
         <remarks>
-          <para>Set a capture request field to a value. The field definitions can be found in CaptureRequest.</para>
+          <para>Set a capture request field to a value. The field definitions can be found in <see cref="T:Android.Hardware.Camera2.CaptureRequest" />.</para>
           <para>Setting a field to null will remove that field from the capture request. Unless the field is optional, removing it will likely produce an error from the camera device when the request is submitted.</para>
-          <para>This method can be called for logical camera devices, which have the <see cref="F:Android.Hardware.Camera2.RequestAvailableCapabilities.LogicalMultiCamera" /> capability and a non-empty <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.PhysicalCameraIds" /> collection of physical devices that back the logical camera. The camera ID in <paramref name="physicalCameraId" /> selects an individual physical device that will receive the customized capture request field.</para>
+          <para>This method can be called for logical camera devices, which are devices that have
+            <see cref="F:Android.Hardware.Camera2.RequestAvailableCapabilities.LogicalMultiCamera" /> capability and calls to
+            <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.PhysicalCameraIds" /> return a non-empty set of physical devices that are backing the
+            logical camera. The camera Id included in the '<paramref name="physicalCameraId" />' argument selects
+            an individual physical device that will receive the customized capture request field.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/camera2/CaptureRequest.Builder#setPhysicalCameraKey(android.hardware.camera2.CaptureRequest.Key&lt;T&gt;,%20T,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.hardware.camera2.CaptureRequest.Builder.setPhysicalCameraKey</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -443,7 +454,7 @@
           <para>This tag is not used for anything by the camera device, but can be
             used by an application to easily identify a CaptureRequest when it is
             returned by
-            <c>CameraCaptureSession.CaptureCallback#onCaptureCompleted CaptureCallback.onCaptureCompleted</c>.</para>
+            <see cref="M:Android.Hardware.Camera2.CameraCaptureSession.CaptureCallback.OnCaptureCompleted(Android.Hardware.Camera2.CameraCaptureSession,Android.Hardware.Camera2.CaptureRequest,Android.Hardware.Camera2.TotalCaptureResult)">CaptureCallback.OnCaptureCompleted</see>.</para>
           <para>If the application overrides the tag object's <see cref="M:Java.Lang.Object.ToString" /> function, the
             returned string must not contain personal identifiable information.</para>
           <para>

@@ -43,14 +43,14 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>The MultiResolutionImageReader class wraps a group of <c>ImageReader ImageReaders</c> with
+    <summary>The MultiResolutionImageReader class wraps a group of <see cref="T:Android.Media.ImageReader">ImageReaders</see> with
             the same format and different sizes, source camera Id, or camera sensor modes.</summary>
     <remarks>
-      <para>The MultiResolutionImageReader class wraps a group of <c>ImageReader ImageReaders</c> with
+      <para>The MultiResolutionImageReader class wraps a group of <see cref="T:Android.Media.ImageReader">ImageReaders</see> with
             the same format and different sizes, source camera Id, or camera sensor modes.</para>
       <para>The main use case of this class is for a
-            <c>CameraCharacteristics#REQUEST_AVAILABLE_CAPABILITIES_LOGICAL_MULTI_CAMERA logical
-            multi-camera</c> or an ultra high resolution sensor camera to output variable-size images. For a
+            <see cref="F:Android.Hardware.Camera2.RequestAvailableCapabilities.LogicalMultiCamera">logical
+            multi-camera</see> or an ultra high resolution sensor camera to output variable-size images. For a
             logical multi-camera which implements optical zoom, different physical cameras may have different
             maximum resolutions. As a result, when the camera device switches between physical cameras
             depending on zoom ratio, the maximum resolution for a particular format may change. For an
@@ -66,6 +66,12 @@
             must not use the <c>ImageReader</c> passed by an <see cref="M:Android.Media.ImageReader.IOnImageAvailableListener.OnImageAvailable(Android.Media.ImageReader)" /> callback to acquire future images
             because future images may originate from a different <c>ImageReader</c> contained within the
             <c>MultiResolutionImageReader</c>.</para>
+      <para>Note that by default, for a MultiResolutionImageReader, each capture request produces
+            only one output buffer from one internal reader. Some devices also support producing
+            from multiple readers for a single CaptureRequest (for example, by running multiple
+            sensors at the same time). Support for this can be queried by
+            <see cref="M:Android.Hardware.Camera2.Params.MultiResolutionStreamConfigurationMap.IsConcurrentReadersSupported(System.Int32)" /> and
+            enabled by using <see cref="M:Android.Hardware.Camera2.MultiResolutionImageReader.Builder.SetConcurrentOutputsEnabled(System.Boolean)" />.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/hardware/camera2/MultiResolutionImageReader" title="Reference documentation">Java documentation for <code>android.hardware.camera2.MultiResolutionImageReader</code>.</a>
@@ -137,6 +143,11 @@
         <remarks>
           <para>Create a new multi-resolution reader based on a group of camera stream properties returned
             by a camera device.</para>
+          <para>This constructor is the equivalent of
+            <see cref="M:Android.Hardware.Camera2.MultiResolutionImageReader.#ctor(System.Collections.Generic.ICollection{Android.Hardware.Camera2.Params.MultiResolutionStreamInfo},Android.Graphics.ImageFormatType,System.Int32,System.Int64)" />
+            without specifying <c>usage</c>.</para>
+          <para>See <see cref="M:Android.Hardware.Camera2.MultiResolutionImageReader.#ctor(System.Collections.Generic.ICollection{Android.Hardware.Camera2.Params.MultiResolutionStreamInfo},Android.Graphics.ImageFormatType,System.Int32,System.Int64)" />
+            for full details.</para>
           <para>The valid size and formats depend on the camera characteristics.
             <c>MultiResolutionImageReader</c> for an image format is supported by the camera device if
             the format is in the supported multi-resolution output stream formats returned by
@@ -151,14 +162,14 @@
             application is strongly recommended to acquire no more than <c>maxImages</c> images
             from all of the internal ImageReader objects combined. By keeping track of the number of
             acquired images for the MultiResolutionImageReader, the application doesn't need to do the
-            bookkeeping for each internal ImageReader returned from <c>ImageReader.OnImageAvailableListener#onImageAvailable onImageAvailable</c> callback.</para>
+            bookkeeping for each internal ImageReader returned from <see cref="M:Android.Media.ImageReader.IOnImageAvailableListener.OnImageAvailable(Android.Media.ImageReader)">OnImageAvailable</see> callback.</para>
           <para>Unlike the normal ImageReader, the MultiResolutionImageReader has a more complex
             configuration sequence. Instead of passing the same surface to OutputConfiguration and
             CaptureRequest, the
-            <c>android.hardware.camera2.params.OutputConfiguration#createInstancesForMultiResolutionOutput</c>
+            <c>OutputConfiguration.CreateInstancesForMultiResolutionOutput</c>
             call needs to be used to create the OutputConfigurations for session creation, and then
-            <see cref="P:Android.Hardware.Camera2.MultiResolutionImageReader.Surface" /> is used to get <c>CaptureRequest.Builder#addTarget the target for
-            CaptureRequest</c>.</para>
+            <see cref="P:Android.Hardware.Camera2.MultiResolutionImageReader.Surface" /> is used to get <see cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.AddTarget(Android.Views.Surface)">the target for
+            CaptureRequest</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/MultiResolutionImageReader#MultiResolutionImageReader(java.util.Collection%3Candroid.hardware.camera2.params.MultiResolutionStreamInfo%3E,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.MultiResolutionImageReader.MultiResolutionImageReader(java.util.Collection&lt;android.hardware.camera2.params.MultiResolutionStreamInfo&gt;, int, int)</code>.</a>
@@ -210,8 +221,8 @@
                        a multi-resolution reader containing a number of ImageReader objects. Each
                        ImageReader object represents a multi-resolution stream in the group.</param>
         <param name="format">The format of the Image that this multi-resolution reader will produce.
-                       This must be one of the <c>android.graphics.ImageFormat</c> or
-                       <c>android.graphics.PixelFormat</c> constants. Note that not all formats are
+                       This must be one of the <see cref="T:Android.Graphics.ImageFormatType" /> or
+                       <see cref="T:Android.Graphics.Format" /> constants. Note that not all formats are
                        supported, like ImageFormat.NV21. The supported multi-resolution
                        reader format can be queried by <see cref="M:Android.Hardware.Camera2.Params.MultiResolutionStreamConfigurationMap.GetOutputFormats" />.</param>
         <param name="maxImages">The maximum number of images the user will want to
@@ -222,10 +233,10 @@
                        <see cref="M:Android.Media.ImageReader.AcquireLatestImage" /> or
                        <see cref="M:Android.Media.ImageReader.AcquireNextImage" />. Must be greater than 0.</param>
         <param name="usage">The intended usage of the images produced by the internal ImageReader.
-                         See the usages on <c>HardwareBuffer</c> for a list of valid usage bits. See
+                         See the usages on <see cref="T:Android.Hardware.HardwareBufferUsage" /> for a list of valid usage bits. See
                          also <see cref="M:Android.Hardware.HardwareBuffer.IsSupported(System.Int32,System.Int32,Android.Hardware.HardwareBufferFormat,System.Int32,System.Int64)" /> for checking
                          if a combination is supported. If it's not supported this will throw
-                         an <c>IllegalArgumentException</c>.</param>
+                         an <see cref="T:Java.Lang.IllegalArgumentException" />.</param>
         <summary>Create a new multi-resolution reader based on a group of camera stream properties returned
             by a camera device, and the desired format, maximum buffer capacity and consumer usage flag.</summary>
         <remarks>
@@ -245,14 +256,14 @@
             application is strongly recommended to acquire no more than <c>maxImages</c> images
             from all of the internal ImageReader objects combined. By keeping track of the number of
             acquired images for the MultiResolutionImageReader, the application doesn't need to do the
-            bookkeeping for each internal ImageReader returned from <c>ImageReader.OnImageAvailableListener#onImageAvailable onImageAvailable</c> callback.</para>
+            bookkeeping for each internal ImageReader returned from <see cref="M:Android.Media.ImageReader.IOnImageAvailableListener.OnImageAvailable(Android.Media.ImageReader)">OnImageAvailable</see> callback.</para>
           <para>Unlike the normal ImageReader, the MultiResolutionImageReader has a more complex
             configuration sequence. Instead of passing the same surface to OutputConfiguration and
             CaptureRequest, the
-            <c>android.hardware.camera2.params.OutputConfiguration#createInstancesForMultiResolutionOutput</c>
+            <c>OutputConfiguration.CreateInstancesForMultiResolutionOutput</c>
             call needs to be used to create the OutputConfigurations for session creation, and then
-            <see cref="P:Android.Hardware.Camera2.MultiResolutionImageReader.Surface" /> is used to get <c>CaptureRequest.Builder#addTarget the target for
-            CaptureRequest</c>.</para>
+            <see cref="P:Android.Hardware.Camera2.MultiResolutionImageReader.Surface" /> is used to get <see cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.AddTarget(Android.Views.Surface)">the target for
+            CaptureRequest</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/MultiResolutionImageReader#MultiResolutionImageReader(java.util.Collection%3Candroid.hardware.camera2.params.MultiResolutionStreamInfo%3E,%20int,%20int,%20long)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.MultiResolutionImageReader.MultiResolutionImageReader(java.util.Collection&lt;android.hardware.camera2.params.MultiResolutionStreamInfo&gt;, int, int, long)</code>.</a>
@@ -331,7 +342,7 @@
         <remarks>
           <para>Flush pending images from all internal ImageReaders</para>
           <para>Acquire and close pending images from all internal ImageReaders. This has the same
-            effect as calling acquireLatestImage() on all internal ImageReaders, and closing all
+            effect as calling <see cref="M:Android.Media.ImageReader.AcquireLatestImage" /> on all internal ImageReaders, and closing all
             latest images.</para>
           <para>
             <format type="text/html">
@@ -379,7 +390,7 @@
         <remarks>
           <para>Get the MultiResolutionStreamInfo describing the ImageReader an image originates from</para>
           <para>An image from a <c>MultiResolutionImageReader</c> is produced from one of the underlying
-            <c>ImageReader</c>s. This function returns the <c>MultiResolutionStreamInfo</c> to describe
+            <c>ImageReader</c>s. This function returns the <see cref="T:Android.Hardware.Camera2.Params.MultiResolutionStreamInfo" /> to describe
             the property for that <c>ImageReader</c>, such as width, height, and physical camera Id.</para>
           <para>
             <format type="text/html">
@@ -526,12 +537,12 @@
         <summary>Register a listener to be notified of active output surfaces for a concurrency-enabled MultiResolutionImageReader.</summary>
         <remarks>
           <para>Register a listener to be notified of active output surfaces for a concurrency-enabled MultiResolutionImageReader.</para>
-          <para>See OnActiveOutputSurfacesListener.onActiveOutputSurfaces for more details.</para>
+          <para>See <see cref="M:Android.Hardware.Camera2.MultiResolutionImageReader.IOnActiveOutputSurfacesListener.OnActiveOutputSurfaces(System.Collections.Generic.IList{Android.Views.Surface},System.Int64,System.Int64)" /> for more details.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/camera2/MultiResolutionImageReader#setOnActiveOutputSurfacesListener(java.util.concurrent.Executor,%20android.hardware.camera2.MultiResolutionImageReader.OnActiveOutputSurfacesListener)" title="Reference documentation">Android reference for <code>android.hardware.camera2.MultiResolutionImageReader.setOnActiveOutputSurfacesListener</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="executor" /> or <paramref name="listener" /> is null.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">The reader was created without enabling concurrency.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the executor or listener is null.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">If the MultiResolutionImageReader is created without enabling concurrency.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetOnImageAvailableListener">
@@ -568,8 +579,14 @@
       <Docs>
         <param name="listener">The listener that will be run.</param>
         <param name="executor">The executor which will be used when invoking the callback.</param>
-        <summary>Set onImageAvailableListener callback.</summary>
+        <summary>Set <see cref="T:Android.Media.ImageReader.IOnImageAvailableListener" /> callback.</summary>
         <remarks>
+          <para>This function sets the <see cref="T:Android.Media.ImageReader.IOnImageAvailableListener" />
+            for all the internal <see cref="T:Android.Media.ImageReader" /> objects.</para>
+          <para>For a multi-resolution ImageReader, the timestamps of images acquired in
+            <see cref="M:Android.Media.ImageReader.IOnImageAvailableListener.OnImageAvailable(Android.Media.ImageReader)" />
+            callback from different internal ImageReaders may become out-of-order due to the
+            asynchronous callbacks between the different resolution image queues.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/MultiResolutionImageReader#setOnImageAvailableListener(android.media.OnImageAvailableListener,%20java.util.concurrent.Executor)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.MultiResolutionImageReader.setOnImageAvailableListener(android.media.OnImageAvailableListener, java.util.concurrent.Executor)</code>.</a>

@@ -27,12 +27,12 @@
   </Attributes>
   <Docs since="21">
     <summary>The properties describing a
-            <c>CameraDevice CameraDevice</c>.</summary>
+            <see cref="T:Android.Hardware.Camera2.CameraDevice" />.</summary>
     <remarks>
       <para>The properties describing a
-            <c>CameraDevice CameraDevice</c>.</para>
+            <see cref="T:Android.Hardware.Camera2.CameraDevice" />.</para>
       <para>These properties are primarily fixed for a given CameraDevice, and can be queried
-            through the <c>CameraManager CameraManager</c>
+            through the <see cref="T:Android.Hardware.Camera2.CameraManager" />
             interface with <see cref="M:Android.Hardware.Camera2.CameraManager.GetCameraCharacteristics(System.String)" />. Beginning with API level 32, some
             properties such as <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.SensorOrientation" /> may change dynamically based on the state of the
             device. For information on whether a specific value is fixed, see the documentation for its key.</para>
@@ -1969,8 +1969,11 @@
       <Docs>
         <param name="key">The characteristics field to read.</param>
         <summary>Get a camera characteristics field value.</summary>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the key was not valid</exception>
         <returns>The value of that key, or <c>null</c> if the field is not set.</returns>
         <remarks>
+          <para>Get a camera characteristics field value.</para>
+          <para>The field definitions can be found in <see cref="T:Android.Hardware.Camera2.CameraCharacteristics" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraCharacteristics#get(android.hardware.camera2.Key)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraCharacteristics.get(android.hardware.camera2.Key)</code>.</a>
@@ -2020,13 +2023,14 @@
       <Docs>
         <param name="usecase">Use case id.</param>
         <summary>Retrieve camera device recommended stream configuration map
-            <c>RecommendedStreamConfigurationMap</c> for a given use case.</summary>
-        <returns>Valid <c>RecommendedStreamConfigurationMap</c> or null in case the camera device
+            <see cref="T:Android.Hardware.Camera2.Params.RecommendedStreamConfigurationMap" /> for a given use case.</summary>
+        <exception cref="T:Java.Lang.IllegalArgumentException">In case the use case argument is invalid.</exception>
+        <returns>Valid <see cref="T:Android.Hardware.Camera2.Params.RecommendedStreamConfigurationMap" /> or null in case the camera device
                     doesn't have any recommendation for this use case or the recommended configurations
                     are invalid.</returns>
         <remarks>
           <para>Retrieve camera device recommended stream configuration map
-            <c>RecommendedStreamConfigurationMap</c> for a given use case.</para>
+            <see cref="T:Android.Hardware.Camera2.Params.RecommendedStreamConfigurationMap" /> for a given use case.</para>
           <para>The stream configurations advertised here are efficient in terms of power and performance
             for common use cases like preview, video, snapshot, etc. The recommended maps are usually
             only small subsets of the exhaustive list provided in
@@ -2058,47 +2062,17 @@
           </list>
           <para>For example on how this can be used by camera clients to find out the maximum recommended
             preview and snapshot resolution, consider the following pseudo-code:</para>
-          <code lang="text/java">&lt;code&gt;
-            public static Size getMaxSize(Size... sizes) {
-                if (sizes == null || sizes.length == 0) {
-                    throw new IllegalArgumentException("sizes was empty");
-                }
-            
-                Size sz = sizes[0];
-                for (Size size : sizes) {
-                    if (size.getWidth() * size.getHeight() &gt; sz.getWidth() * sz.getHeight()) {
-                        sz = size;
-                    }
-                }
-            
-                return sz;
-            }
-            
-            CameraCharacteristics characteristics =
-                    cameraManager.getCameraCharacteristics(cameraId);
-            RecommendedStreamConfigurationMap previewConfig =
-                    characteristics.getRecommendedStreamConfigurationMap(
-                             RecommendedStreamConfigurationMap.USECASE_PREVIEW);
-            RecommendedStreamConfigurationMap snapshotConfig =
-                    characteristics.getRecommendedStreamConfigurationMap(
-                             RecommendedStreamConfigurationMap.USECASE_SNAPSHOT);
-            
-            if ((previewConfig != null) &amp;&amp; (snapshotConfig != null)) {
-            
-                 Set&lt;Size&gt; snapshotSizeSet = snapshotConfig.getOutputSizes(
-                         ImageFormat.JPEG);
-                 Size[] snapshotSizes = new Size[snapshotSizeSet.size()];
-                 snapshotSizes = snapshotSizeSet.toArray(snapshotSizes);
-                 Size suggestedMaxJpegSize = getMaxSize(snapshotSizes);
-            
-                 Set&lt;Size&gt; previewSizeSet = previewConfig.getOutputSizes(
-                         ImageFormat.PRIVATE);
-                 Size[] previewSizes = new Size[previewSizeSet.size()];
-                 previewSizes = previewSizeSet.toArray(previewSizes);
-                 Size suggestedMaxPreviewSize = getMaxSize(previewSizes);
-            }
-            
-            &lt;/code&gt;</code>
+          <code lang="csharp">CameraCharacteristics characteristics = cameraManager.GetCameraCharacteristics(cameraId);
+var previewConfig = characteristics.GetRecommendedStreamConfigurationMap(UsecaseMode.Preview);
+var snapshotConfig = characteristics.GetRecommendedStreamConfigurationMap(UsecaseMode.Snapshot);
+
+var snapshotSizes = snapshotConfig?.GetOutputSizes((int)ImageFormatType.Jpeg);
+var previewSizes = previewConfig?.GetOutputSizes((int)ImageFormatType.Private);
+if (snapshotSizes is { Count: &gt; 0 } &amp;&amp; previewSizes is { Count: &gt; 0 })
+{
+    Size? suggestedMaxJpegSize = snapshotSizes.MaxBy(size => (long)size.Width * size.Height);
+    Size? suggestedMaxPreviewSize = previewSizes.MaxBy(size => (long)size.Width * size.Height);
+}</code>
           <para>Similar logic can be used for other use cases as well.</para>
           <para>Support for recommended stream configurations is optional. In case there a no
             suggested configurations for the particular use case, please refer to
