@@ -57,7 +57,7 @@
             features such as capture settings will not be supported as the device-specific
             Extension is allowed to override all capture parameters.</para>
       <para>Information about support for specific device-specific extensions can be queried
-            from <see cref="T:Android.Hardware.Camera2.CameraExtensionCharacteristics" />.</para>
+            from <c>CameraExtensionCharacteristics</c>.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/hardware/camera2/CameraExtensionSession" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraExtensionSession</code>.</a>
@@ -132,40 +132,7 @@
             from the camera device, to produce a single high-quality output result.</summary>
         <returns>int A unique capture sequence ID used by
             <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.ExtensionCaptureCallback.OnCaptureSequenceCompleted(Android.Hardware.Camera2.CameraExtensionSession,System.Int32)" />.</returns>
-        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is no longer connected or has
-                    encountered a fatal error</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this session is no longer active, either because the
-                    session was explicitly closed, a new session has been created or the camera device
-                    has been closed.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the request targets no Surfaces or Surfaces that are
-                    not configured as outputs for this session; or the request targets a set of
-                    Surfaces that cannot be submitted simultaneously.</exception>
         <remarks>
-          <para>Submit a request for device-specific processing using input
-            from the camera device, to produce a single high-quality output result.</para>
-          <para>Note that single capture requests currently do not support client parameters except
-            for controls advertised in <see cref="M:Android.Hardware.Camera2.CameraExtensionCharacteristics.GetAvailableCaptureRequestKeys(System.Int32)" />.
-            The rest of the settings included in the request will be entirely overridden by the
-            device-specific extension.</para>
-          <para>If <see cref="M:Android.Hardware.Camera2.CameraExtensionCharacteristics.IsPostviewAvailable(Android.Hardware.Camera2.CameraExtensionTypes)" /> returns false,
-            the <see cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.AddTarget(Android.Views.Surface)" /> will support only one ImageFormat.YUV_420_888 or
-            ImageFormat.JPEG target surface. <see cref="T:Android.Hardware.Camera2.CaptureRequest" /> arguments that include further
-            targets will cause IllegalArgumentException to be thrown. If postview is available,
-            <see cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.AddTarget(Android.Views.Surface)" /> will support up to two ImageFormat.YUV_420_888 or
-            ImageFormat.JPEG target surfaces for the still capture and postview. IllegalArgumentException
-            will be thrown if a postview target is added without a still capture target,
-            if more than two target surfaces are added, or if the surface formats for postview and capture are not equivalent.</para>
-          <para>Starting with Android <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" /> single capture
-            requests will also support the preview <see cref="F:Android.Graphics.ImageFormatType.Private" /> target
-            surface. These can typically be used for enabling AF/AE triggers. Do note, that single
-            capture requests referencing both output surfaces remain unsupported.</para>
-          <para>Each request will produce one new frame for one target Surface, set with the
-            CaptureRequest builder's <see cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.AddTarget(Android.Views.Surface)" /> method.</para>
-          <para>Multiple requests can be in progress at once. Requests are processed in
-            first-in, first-out order.</para>
-          <para>Requests submitted through this method have higher priority than those submitted
-            through <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.SetRepeatingRequest(Android.Hardware.Camera2.CaptureRequest,Java.Util.Concurrent.IExecutor,Android.Hardware.Camera2.CameraExtensionSession.ExtensionCaptureCallback)" />, and will be processed as soon as the current
-            repeat processing completes.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraExtensionSession#capture(android.hardware.camera2.CaptureRequest,%20java.util.concurrent.Executor,%20android.hardware.camera2.ExtensionCaptureCallback)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraExtensionSession.capture(android.hardware.camera2.CaptureRequest, java.util.concurrent.Executor, android.hardware.camera2.ExtensionCaptureCallback)</code>.</a>
@@ -214,12 +181,12 @@
             for reuse with either a new session, or to other APIs that can draw
             to Surfaces.</para>
           <para>Note that creating a new capture session with
-            <c>CameraDevice.CreateCaptureSession</c> or
+            <c>android.hardware.camera2.CameraDevice#createCaptureSession</c> or
             <see cref="M:Android.Hardware.Camera2.CameraDevice.CreateExtensionSession(Android.Hardware.Camera2.Params.ExtensionSessionConfiguration)" />
             will close any existing capture session automatically, and call the
             older session listener's <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.StateCallback.OnClosed(Android.Hardware.Camera2.CameraExtensionSession)" /> callback.
             Using
-            <c>CameraDevice.CreateCaptureSession</c> or
+            <c>android.hardware.camera2.CameraDevice#createCaptureSession</c> or
             <see cref="M:Android.Hardware.Camera2.CameraDevice.CreateExtensionSession(Android.Hardware.Camera2.Params.ExtensionSessionConfiguration)" />
             directly without closing is the recommended approach for quickly
             switching to a new session, since unchanged target outputs can be
@@ -421,31 +388,7 @@
             camera images.</summary>
         <returns>int A unique capture sequence ID used by
             <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.ExtensionCaptureCallback.OnCaptureSequenceCompleted(Android.Hardware.Camera2.CameraExtensionSession,System.Int32)" />.</returns>
-        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is no longer connected or has
-                    encountered a fatal error</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this session is no longer active, either because the
-                    session was explicitly closed, a new session has been created or the camera device
-                    has been closed.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">If the request references no Surfaces or references
-                    Surfaces that are not currently configured as outputs.</exception>
         <remarks>
-          <para>Request endlessly repeating device-specific extension processing of camera images.</para>
-          <para>With this method, the camera device will continually capture images and process
-            them using the device-specific extension at the maximum rate possible.</para>
-          <para>Note that repeating capture requests currently do not support client parameters except
-            for controls advertised in <see cref="M:Android.Hardware.Camera2.CameraExtensionCharacteristics.GetAvailableCaptureRequestKeys(System.Int32)" />.
-            The rest of the settings included in the request will be entirely overridden by the
-            device-specific extension.</para>
-          <para>The <see cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.AddTarget(Android.Views.Surface)" /> supports only one target surface.
-            <see cref="T:Android.Hardware.Camera2.CaptureRequest" /> arguments that include further targets will cause IllegalArgumentException to
-            be thrown.</para>
-          <para>Repeating requests are a simple way for an application to maintain a preview or
-            other continuous stream of frames.</para>
-          <para>Repeat requests have lower priority than those submitted through <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.Capture(Android.Hardware.Camera2.CaptureRequest,Java.Util.Concurrent.IExecutor,Android.Hardware.Camera2.CameraExtensionSession.ExtensionCaptureCallback)" />,
-            so if <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.Capture(Android.Hardware.Camera2.CaptureRequest,Java.Util.Concurrent.IExecutor,Android.Hardware.Camera2.CameraExtensionSession.ExtensionCaptureCallback)" /> is called when a repeating request is active, the capture
-            request will be processed before any further repeating requests are processed.</para>
-          <para>To stop the repeating capture, call <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.StopRepeating" />.</para>
-          <para>Calling this method will replace any earlier repeating request.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraExtensionSession#setRepeatingRequest(android.hardware.camera2.CaptureRequest,%20java.util.concurrent.Executor,%20android.hardware.camera2.ExtensionCaptureCallback)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraExtensionSession.setRepeatingRequest(android.hardware.camera2.CaptureRequest, java.util.concurrent.Executor, android.hardware.camera2.ExtensionCaptureCallback)</code>.</a>
@@ -485,16 +428,11 @@
       <Parameters />
       <Docs>
         <summary>Cancel any ongoing repeating capture set by
-            <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.SetRepeatingRequest(Android.Hardware.Camera2.CaptureRequest,Java.Util.Concurrent.IExecutor,Android.Hardware.Camera2.CameraExtensionSession.ExtensionCaptureCallback)">SetRepeatingRequest</see>.</summary>
-        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is no longer connected or has
-                    encountered a fatal error</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this session is no longer active, either because the
-                    session was explicitly closed, a new session has been created or the camera device
-                    has been closed.</exception>
+            <c>#setRepeatingRequest setRepeatingRequest</c>.</summary>
         <remarks>
           <para>Cancel any ongoing repeating capture set by
-            <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.SetRepeatingRequest(Android.Hardware.Camera2.CaptureRequest,Java.Util.Concurrent.IExecutor,Android.Hardware.Camera2.CameraExtensionSession.ExtensionCaptureCallback)">SetRepeatingRequest</see>. Has no effect on
-            requests submitted through <see cref="M:Android.Hardware.Camera2.CameraExtensionSession.Capture(Android.Hardware.Camera2.CaptureRequest,Java.Util.Concurrent.IExecutor,Android.Hardware.Camera2.CameraExtensionSession.ExtensionCaptureCallback)">Capture</see>.</para>
+            <c>#setRepeatingRequest setRepeatingRequest</c>. Has no effect on
+            requests submitted through <c>#capture capture</c>.</para>
           <para>Any currently in-flight captures will still complete.</para>
           <para>
             <format type="text/html">
