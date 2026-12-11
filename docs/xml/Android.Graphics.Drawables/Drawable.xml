@@ -858,7 +858,8 @@
             value to determine density information.</summary>
         <returns>The decoded drawable, or null when no drawable is produced.</returns>
         <remarks>
-          <para>Use <see cref="M:Android.Graphics.Drawables.Drawable.CreateFromResourceStream(Android.Content.Res.Resources,Android.Util.TypedValue,System.IO.Stream,System.String)" /> instead of this deprecated overload.</para>
+          <para>Create a drawable from an inputstream, using the given resources and value to determine density information.</para>
+          <para>This member is deprecated. Prefer the version without an Options object.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/drawable/Drawable#createFromResourceStream(android.content.res.Resources,%20android.util.TypedValue,%20java.io.InputStream,%20java.lang.String,%20android.graphics.BitmapFactory.Options)" title="Reference documentation">Java documentation for <code>android.graphics.drawable.Drawable.createFromResourceStream(android.content.res.Resources, android.util.TypedValue, java.io.InputStream, java.lang.String, android.graphics.BitmapFactory.Options)</code>.</a>
@@ -1134,8 +1135,7 @@
         <summary>Create a drawable from an XML document using an optional <see cref="T:Android.Content.Res.Resources.Theme" />.</summary>
         <returns>The drawable created from the XML document.</returns>
         <remarks>
-          <para>For information on how to create resources in XML, see
-            <see href="https://developer.android.com/guide/topics/resources/drawable-resource.html">Drawable Resources</see>.</para>
+          <para>Create a drawable from an XML document using an optional <see cref="T:Android.Content.Res.Resources.Theme" />. For more information on how to create resources in XML, see <see href="https://developer.android.com/guide/topics/resources/drawable-resource.html">Drawable Resources</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/drawable/Drawable#createFromXml(android.content.res.Resources,%20org.xmlpull.v1.XmlPullParser,%20android.content.res.Resources.Theme)" title="Reference documentation">Java documentation for <code>android.graphics.drawable.Drawable.createFromXml(android.content.res.Resources, org.xmlpull.v1.XmlPullParser, android.content.res.Resources.Theme)</code>.</a>
@@ -1245,9 +1245,7 @@
         <summary>Create from inside an XML document.</summary>
         <returns>The drawable created from the current XML element.</returns>
         <remarks>
-          <para>Create from inside an XML document.  Called on a parser positioned at
-            a tag in an XML document, tries to create a Drawable from that tag.
-            Throws an exception if the tag cannot be resolved to a drawable.</para>
+          <para>Create from inside an XML document.  Called on a parser positioned at a tag in an XML document, tries to create a Drawable from that tag. Returns null if the tag is not a valid drawable.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/drawable/Drawable#createFromXmlInner(android.content.res.Resources,%20org.xmlpull.v1.XmlPullParser,%20android.util.AttributeSet)" title="Reference documentation">Java documentation for <code>android.graphics.drawable.Drawable.createFromXmlInner(android.content.res.Resources, org.xmlpull.v1.XmlPullParser, android.util.AttributeSet)</code>.</a>
@@ -1304,7 +1302,7 @@
         <summary>Create a drawable from inside an XML document using an optional <see cref="T:Android.Content.Res.Resources.Theme" />.</summary>
         <returns>The drawable created from the current XML element.</returns>
         <remarks>
-          <para>Position <paramref name="parser" /> at the drawable's start element before calling this method.</para>
+          <para>Create a drawable from inside an XML document using an optional <see cref="T:Android.Content.Res.Resources.Theme" />. Called on a parser positioned at a tag in an XML document, tries to create a Drawable from that tag. Returns <c>null</c> if the tag is not a valid drawable.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/drawable/Drawable#createFromXmlInner(android.content.res.Resources,%20org.xmlpull.v1.XmlPullParser,%20android.util.AttributeSet,%20android.content.res.Resources.Theme)" title="Reference documentation">Java documentation for <code>android.graphics.drawable.Drawable.createFromXmlInner(android.content.res.Resources, org.xmlpull.v1.XmlPullParser, android.util.AttributeSet, android.content.res.Resources.Theme)</code>.</a>
@@ -1798,6 +1796,7 @@
         <param name="theme">Theme to apply, may be null</param>
         <summary>Inflate this Drawable from an XML resource optionally styled by a theme.</summary>
         <remarks>
+          <para>Inflate this Drawable from an XML resource optionally styled by a theme. This can't be called more than once for each Drawable. Note that framework may have called this once to create the Drawable instance from XML resource.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/drawable/Drawable#inflate(android.content.res.Resources,%20org.xmlpull.v1.XmlPullParser,%20android.util.AttributeSet,%20android.content.res.Resources.Theme)" title="Reference documentation">Java documentation for <code>android.graphics.drawable.Drawable.inflate(android.content.res.Resources, org.xmlpull.v1.XmlPullParser, android.util.AttributeSet, android.content.res.Resources.Theme)</code>.</a>
@@ -2752,11 +2751,10 @@
         <summary>Return the appropriate opacity value for two source opacities.</summary>
         <returns>int The combined opacity value.</returns>
         <remarks>
-          <para>If the values are equal, this method returns that value. Otherwise, it checks both
-            inputs for <see cref="F:Android.Graphics.Format.Unknown" />, then
-            <see cref="F:Android.Graphics.Format.Translucent" />, then
-            <see cref="F:Android.Graphics.Format.Transparent" />, and returns the first match.
-            If neither input matches, it returns <see cref="F:Android.Graphics.Format.Opaque" />.</para>
+          <para>Return the appropriate opacity value for two source opacities.  If
+            either is UNKNOWN, that is returned; else, if either is TRANSLUCENT,
+            that is returned; else, if either is TRANSPARENT, that is returned;
+            else, OPAQUE is returned.</para>
           <para>This is to help in implementing <see cref="P:Android.Graphics.Drawables.Drawable.Opacity" />.</para>
           <para>
             <format type="text/html">
@@ -3069,8 +3067,7 @@
             which constructs a <see cref="T:Android.Graphics.PorterDuffColorFilter" />.</para>
           <para><b>Note:</b> Setting a color filter disables
             <see cref="M:Android.Graphics.Drawables.Drawable.SetTintList(Android.Content.Res.ColorStateList)">tint</see>.</para>
-          <para>Use <see cref="M:Android.Graphics.Drawables.Drawable.SetColorFilter(Android.Graphics.ColorFilter)" />
-            with a <see cref="T:Android.Graphics.BlendModeColorFilter" /> instead of this deprecated overload.</para>
+          <para>This member is deprecated. use <see cref="M:Android.Graphics.Drawables.Drawable.SetColorFilter(Android.Graphics.ColorFilter)" /> with an instance of <see cref="T:Android.Graphics.BlendModeColorFilter" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/drawable/Drawable#setColorFilter(int,%20android.graphics.PorterDuff.Mode)" title="Reference documentation">Java documentation for <code>android.graphics.drawable.Drawable.setColorFilter(int, android.graphics.PorterDuff.Mode)</code>.</a>

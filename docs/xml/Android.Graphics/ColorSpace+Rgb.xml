@@ -293,7 +293,12 @@
         <summary>Creates a new RGB color space using a specified set of primaries and a specified white point.</summary>
         <remarks>
           <para>Creates a new RGB color space using a specified set of primaries and a specified white point.</para>
-          <para>The primaries and white point can be specified in the CIE xyY space or in CIE XYZ. For xyY, the primaries array has 6 values and the white point array has 2. For XYZ, the primaries array has 9 values and the white point array has 3.</para>
+          <para>The primaries and white point can be specified in the CIE xyY space or in CIE XYZ. The length of the arrays depends on the chosen space:</para>
+          <list type="table">
+            <listheader><term>Space</term><description>Primaries length, White point length</description></listheader>
+            <item><term>xyY</term><description>6, 2</description></item>
+            <item><term>XYZ</term><description>9, 3</description></item>
+          </list>
           <para>When the primaries and/or white point are specified in xyY, the Y component does not need to be specified and is assumed to be 1.0. Only the xy components are required.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ColorSpace.Rgb#Rgb(java.lang.String,%20float[],%20float[],%20android.graphics.ColorSpace.Rgb.TransferParameters)" title="Reference documentation">Android reference for <code>android.graphics.ColorSpace.Rgb.Rgb</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -559,12 +564,8 @@
             "gamma space".</summary>
         <returns>A new array of 3 floats containing non-linear RGB values</returns>
         <remarks>
-          <para>Encodes an RGB value from linear space to this color space's
-            "gamma space". This is achieved by applying this color space's
-            opto-electronic transfer function to the supplied values.</para>
-          <para>Refer to the documentation of <c>ColorSpace.Rgb</c> for
-            more information about transfer functions and their use for
-            encoding and decoding RGB values.</para>
+          <para>Encodes an RGB value from linear space to this color space's "gamma space". This is achieved by applying this color space's opto-electronic transfer function to the supplied values.</para>
+          <para>Refer to the documentation of <see cref="T:Android.Graphics.ColorSpace.Rgb" /> for more information about transfer functions and their use for encoding and decoding RGB values.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/ColorSpace.Rgb#fromLinear(float,%20float,%20float)" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.Rgb.fromLinear(float, float, float)</code>.</a>
@@ -605,12 +606,15 @@
         <Parameter Name="v" Type="System.Single[]" />
       </Parameters>
       <Docs>
-        <param name="v">An array whose first three entries contain X, Y, and Z, in that order.</param>
-        <summary>Converts CIE XYZ values to components in this RGB color space.</summary>
+        <param name="v">An array of color components containing the XYZ values
+                     to convert from, and large enough to hold the number
+                     of components of this color space's model</param>
+        <summary>Converts tristimulus values from the CIE XYZ space to this color
+            space's color model.</summary>
         <returns>A new array containing the same values as <paramref name="v" /> after conversion.</returns>
         <remarks>
-          <para>The XYZ values use the same white point as this RGB color space. The conversion
-            writes the resulting red, green, and blue values into the first three entries of <paramref name="v" />.</para>
+          <para>Converts tristimulus values from the CIE XYZ space to this color space's color model. The resulting value is passed back in the specified array.</para>
+          <para>The specified array's length must be at least equal to to the number of color components as returned by <see cref="P:Android.Graphics.ColorSpace.Model.ComponentCount" />, and its first 3 values must be the XYZ components to convert from.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ColorSpace.Rgb#fromXyz(float[])" title="Reference documentation">Android reference for <code>android.graphics.ColorSpace.Rgb.fromXyz</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -743,8 +747,8 @@
         <Parameter Name="component" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="component">The RGB component index: 0 for red, 1 for green, or 2 for blue.</param>
-        <summary>Returns the maximum valid value for the RGB component.</summary>
+        <param name="component">The index of the component. Value is between 0 and 3 inclusive</param>
+        <summary>Returns the maximum valid value for the specified component of this color space's color model.</summary>
         <returns>A floating point value greater than <see cref="M:Android.Graphics.ColorSpace.Rgb.GetMinValue(System.Int32)" /></returns>
         <remarks>
           <para>Returns the maximum valid value for the specified component of this color space's color model.</para>
@@ -780,8 +784,8 @@
         <Parameter Name="component" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="component">The RGB component index: 0 for red, 1 for green, or 2 for blue.</param>
-        <summary>Returns the minimum valid value for the RGB component.</summary>
+        <param name="component">The index of the component. Value is between 0 and 3 inclusive</param>
+        <summary>Returns the minimum valid value for the specified component of this color space's color model.</summary>
         <returns>A floating point value less than <see cref="M:Android.Graphics.ColorSpace.Rgb.GetMaxValue(System.Int32)" /></returns>
         <remarks>
           <para>Returns the minimum valid value for the specified component of this color space's color model.</para>
@@ -1388,12 +1392,8 @@
         <summary>Decodes an RGB value to linear space.</summary>
         <returns>A new array of 3 floats containing linear RGB values</returns>
         <remarks>
-          <para>Decodes an RGB value to linear space. This is achieved by
-            applying this color space's electro-optical transfer function
-            to the supplied values.</para>
-          <para>Refer to the documentation of <c>ColorSpace.Rgb</c> for
-            more information about transfer functions and their use for
-            encoding and decoding RGB values.</para>
+          <para>Decodes an RGB value to linear space. This is achieved by applying this color space's electro-optical transfer function to the supplied values.</para>
+          <para>Refer to the documentation of <see cref="T:Android.Graphics.ColorSpace.Rgb" /> for more information about transfer functions and their use for encoding and decoding RGB values.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/ColorSpace.Rgb#toLinear(float,%20float,%20float)" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.Rgb.toLinear(float, float, float)</code>.</a>
@@ -1434,12 +1434,15 @@
         <Parameter Name="v" Type="System.Single[]" />
       </Parameters>
       <Docs>
-        <param name="v">An array whose first three entries contain red, green, and blue, in that order.</param>
-        <summary>Converts components in this RGB color space to CIE XYZ values.</summary>
+        <param name="v">An array of color components containing the color space's
+                     color value to convert to XYZ, and large enough to hold
+                     the resulting tristimulus XYZ values</param>
+        <summary>Converts a color value from this color space's model to
+            tristimulus CIE XYZ values.</summary>
         <returns>A new array containing the same values as <paramref name="v" /> after conversion.</returns>
         <remarks>
-          <para>The XYZ values use the same white point as this RGB color space. The conversion
-            writes the resulting X, Y, and Z values into the first three entries of <paramref name="v" />.</para>
+          <para>Converts a color value from this color space's model to tristimulus CIE XYZ values. If the color model of this color space is not <see cref="P:Android.Graphics.ColorSpace.Model.Rgb">RGB</see>, it is assumed that the target CIE XYZ space uses a <see cref="P:Android.Graphics.ColorSpace.IlluminantD50">D50</see> standard illuminant.</para>
+          <para>The specified array's length must be at least equal to to the number of color components as returned by <see cref="P:Android.Graphics.ColorSpace.Model.ComponentCount" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ColorSpace.Rgb#toXyz(float[])" title="Reference documentation">Android reference for <code>android.graphics.ColorSpace.Rgb.toXyz</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
