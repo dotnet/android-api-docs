@@ -35,7 +35,6 @@
     </Attribute>
   </Attributes>
   <Docs since="9">
-    <param name="&lt;S&gt;&lt;S&gt;">The type of the service to be loaded by this loader</param>
     <summary>A facility to load implementations of a service.</summary>
     <remarks>
       <para>A facility to load implementations of a service.</para>
@@ -64,39 +63,33 @@
             that can be inspected and filtered without instantiating them.</para>
       <para>As an example, suppose the service is <c>com.example.CodecFactory</c>, an
             interface that defines methods for producing encoders and decoders:</para>
-      <code lang="text/java">{@code
-                package com.example;
+      <code lang="text/java">                package com.example;
                 public interface CodecFactory {
                     Encoder getEncoder(String encodingName);
                     Decoder getDecoder(String encodingName);
-                }
-            }</code>
+                }</code>
       <para>The following code obtains a service loader for the <c>CodecFactory</c>
             service, then uses its iterator (created automatically by the enhanced-for
             loop) to yield instances of the service providers that are located:</para>
-      <code lang="text/java">{@code
-                ServiceLoader&lt;CodecFactory&gt; loader = ServiceLoader.load(CodecFactory.class);
+      <code lang="text/java">                ServiceLoader&lt;CodecFactory&gt; loader = ServiceLoader.load(CodecFactory.class);
                 for (CodecFactory factory : loader) {
                     Encoder enc = factory.getEncoder("PNG");
                     if (enc != null)
                         ... use enc to encode a PNG file
                         break;
-                    }
-            }</code>
+                    }</code>
       <para>Sometimes an application may wish to inspect a service provider before
             instantiating it, in order to determine if an instance of that service
             provider would be useful. For example, a service provider for <c>CodecFactory</c> that is capable of producing a "PNG" encoder may be annotated
             with <c>@PNG</c>. The following code uses service loader's <c>stream</c>
             method to yield instances of <c>Provider&lt;CodecFactory&gt;</c> in contrast to
             how the iterator yields instances of <c>CodecFactory</c>:</para>
-      <code lang="text/java">{@code
-                ServiceLoader&lt;CodecFactory&gt; loader = ServiceLoader.load(CodecFactory.class);
+      <code lang="text/java">                ServiceLoader&lt;CodecFactory&gt; loader = ServiceLoader.load(CodecFactory.class);
                 Set&lt;CodecFactory&gt; pngFactories = loader
                        .stream()                                              // Note a below
                        .filter(p -&gt; p.type().isAnnotationPresent(PNG.class))  // Note b
                        .map(Provider::get)                                    // Note c
-                       .collect(Collectors.toSet());
-            }</code>
+                       .collect(Collectors.toSet());</code>
       <para>&lt;ol type="a"&gt;
               &lt;li&gt; A stream of <c>Provider&lt;CodecFactory&gt;</c> objects &lt;/li&gt;
               &lt;li&gt; <c>p.type()</c> yields a <c>Class&lt;CodecFactory&gt;</c>&lt;/li&gt;
@@ -279,11 +272,9 @@
             otherwise attempts to load and instantiate the first provider.</para>
           <para>The following example loads the first available service provider. If
             no service providers are located then it uses a default implementation.</para>
-          <code lang="text/java">{@code
-               CodecFactory factory = ServiceLoader.load(CodecFactory.class)
+          <code lang="text/java">               CodecFactory factory = ServiceLoader.load(CodecFactory.class)
                                                    .findFirst()
-                                                   .orElse(DEFAULT_CODECSET_FACTORY);
-            }</code>
+                                                   .orElse(DEFAULT_CODECSET_FACTORY);</code>
           <para>Added in 9.</para>
           <para>
             <format type="text/html">
