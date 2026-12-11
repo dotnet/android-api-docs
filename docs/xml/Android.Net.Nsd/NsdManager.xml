@@ -28,13 +28,291 @@
   <Docs since="16">
     <summary>Provides APIs for discovering and advertising network services on the local network.</summary>
     <remarks>
-      <para>Network Service Discovery (NSD) uses multicast DNS to find local services, such as printers or other players in a game. It follows DNS Service Discovery (DNS-SD), described in RFC 6763.</para>
-      <para>Requests are asynchronous. Listeners and callbacks receive the results. When a method accepts an executor, that executor runs its callbacks. Check the SDK extension version to determine whether newer NSD features are available.</para>
-      <para>Starting with T SDK extension version 22, register a service-info callback with a <see cref="T:Android.Net.Nsd.DiscoveryRequest" /> to discover services and monitor changes to their addresses, attributes, and availability. To select which services to monitor, call <c>DiscoverServices</c> first, then register a service-info callback for each service of interest.</para>
-      <para>To advertise a service, call <c>RegisterService</c> with service information that specifies the service name, type, and port. For example, an HTTP service can advertise the type <c>_http._tcp</c>.</para>
-      <para>Before T SDK extension version 7, acquire a <see cref="T:Android.Net.Wifi.WifiManager.MulticastLock" /> to receive multicast DNS packets over Wi-Fi. Starting with that extension version, the system manages multicast reception for foreground apps. Background apps should avoid taking the lock unless necessary.</para>
-      <para>Apps that target Android 17 (API level 37) or later generally need <c>android.permission.ACCESS_LOCAL_NETWORK</c> to communicate with local devices. To request access to a service without that permission, use <see cref="F:Android.Net.Nsd.DiscoveryRequest.FlagShowPicker" /> in a discovery request so the user can select the service.</para>
-      <para>Approval lets the app connect to the selected service through its <see cref="P:Android.Net.Nsd.NsdServiceInfo.HostAddresses" /> on its <see cref="P:Android.Net.Nsd.NsdServiceInfo.Network" />. The approval persists across reboots. If the network reconnects or an address changes, use <see cref="M:Android.Net.Nsd.NsdManager.RegisterServiceInfoCallback(Android.Net.Nsd.NsdServiceInfo,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IServiceInfoCallback)" /> to get current addresses with the approval applied. To rediscover approved services without showing the picker, use <see cref="F:Android.Net.Nsd.DiscoveryRequest.FlagUserApprovedOnly" />.</para>
+      <para>Provides APIs for discovering and advertising network services on the local network.</para>
+      <para>Network Service Discovery (NSD) allows applications to find other devices on a local network that support the services the application is interested in. For example, a game can find other players on the same local network, or a document viewer can find printers.</para>
+      <para>The implementation is based on DNS Service Discovery (DNS-SD) as described in <see href="http://www.ietf.org/rfc/rfc6763.txt">RFC 6763</see>, and operates over Multicast DNS (mDNS).</para>
+      <para><b>SDK Extensions</b></para>
+      <para>The <c>NsdManager</c> API is updated via <c>SDK extensions</c>. This allows newer features and APIs to be available on devices running older versions of Android. Applications should generally use SDK extension version checks instead of SDK version (<see cref="T:Android.OS.Build.VERSION" />) checks when interacting with <c>NsdManager</c>.</para>
+      <para><b>Usage Patterns</b></para>
+      <para>The API is asynchronous. Requests are made to the system, and results are returned through listener or callback interfaces.</para>
+      <para><b>Discovering and Tracking Services</b></para>
+      <para>The easiest way to find and maintain an up-to-date list of services is to use <see cref="M:Android.Net.Nsd.NsdManager.RegisterServiceInfoCallback(Android.Net.Nsd.DiscoveryRequest,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IServiceInfoCallback)">registerServiceInfoCallback(DiscoveryRequest,Executor,ServiceInfoCallback)</see>. This API, available starting from "T extensions 22" (which covers all Android 14+ devices), combines discovery and resolution into a single operation. It automatically notifies the app when a service is found, when its properties (like IP addresses or TXT records) change, and when it becomes unavailable.</para>
+      <para>On older devices, or if an app needs fine-grained control over which services to resolve, use overloads of <see cref="M:Android.Net.Nsd.NsdManager.DiscoverServices(Android.Net.Nsd.DiscoveryRequest,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IDiscoveryListener)">discoverServices(DiscoveryRequest, Executor, DiscoveryListener)</see> with a <see cref="T:Android.Net.Nsd.NsdManager.IDiscoveryListener">DiscoveryListener</see>, then call <see cref="M:Android.Net.Nsd.NsdManager.RegisterServiceInfoCallback(Android.Net.Nsd.NsdServiceInfo,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IServiceInfoCallback)">registerServiceInfoCallback(NsdServiceInfo,Executor,ServiceInfoCallback)</see> or <see cref="M:Android.Net.Nsd.NsdManager.ResolveService(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdManager.IResolveListener)">resolveService(NsdServiceInfo, ResolveListener)</see> for the specific services of interest.</para>
+      <para><b>Advertising Services</b></para>
+      <para>To make a service on the current device discoverable by others, use <see cref="M:Android.Net.Nsd.NsdManager.RegisterService(Android.Net.Nsd.AdvertisingRequest,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IRegistrationListener)">registerService(AdvertisingRequest, Executor, RegistrationListener)</see>. The app provides an <see cref="T:Android.Net.Nsd.NsdServiceInfo" /> containing the service name, type, and port.</para>
+      <para><b>Wi-Fi Multicast Lock</b></para>
+      <para>Performing mDNS operations on Wi-Fi requires the device to receive multicast packets.</para>
+      <list type="bullet">
+        <item>
+          <description><b>Before T extensions 7</b> (Android 12 and below devices, and Android 13 devices that have not received the T extensions 7 update): Apps must manually acquire a <see cref="T:Android.Net.Wifi.WifiManager.MulticastLock" /> to receive mDNS packets, even when the app is in the foreground.</description>
+        </item>
+        <item>
+          <description><b>Starting from T extensions 7</b>: The system automatically manages multicast reception for apps in the foreground. Background apps should still avoid taking the lock unless absolutely necessary to minimize battery impact.</description>
+        </item>
+      </list>
+      <para><b>Local network permission (Android 17+)</b></para>
+      <para>Starting with API 37, access to the local network is restricted.</para>
+      <para>Applications targeting API 37 or higher generally require the <see cref="F:Android.Manifest.Permission.AccessLocalNetwork">Manifest.permission.ACCESS_LOCAL_NETWORK</see> permission to communicate with local devices. However, <c>NsdManager</c> provides a way to gain access to specific services without this broad permission:</para>
+      <list type="number">
+        <item>
+          <description>An app calls <see cref="M:Android.Net.Nsd.NsdManager.DiscoverServices(Android.Net.Nsd.DiscoveryRequest,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IDiscoveryListener)">discoverServices(DiscoveryRequest, Executor, DiscoveryListener)</see> or <see cref="M:Android.Net.Nsd.NsdManager.RegisterServiceInfoCallback(Android.Net.Nsd.DiscoveryRequest,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IServiceInfoCallback)">registerServiceInfoCallback(DiscoveryRequest, Executor, ServiceInfoCallback)</see> with the <see cref="F:Android.Net.Nsd.DiscoveryRequest.FlagShowPicker">DiscoveryRequest.FLAG_SHOW_PICKER</see> flag. This triggers a system-provided UI allowing the user to choose a specific service.</description>
+        </item>
+        <item>
+          <description>Once the user selects a service, the app is granted permission to communicate with that specific device through <see cref="P:Android.Net.Nsd.NsdServiceInfo.HostAddresses">NsdServiceInfo.getHostAddresses()</see> on <see cref="P:Android.Net.Nsd.NsdServiceInfo.Network">NsdServiceInfo.getNetwork()</see>. The app can also receive updates for that service without requiring the <c>ACCESS_LOCAL_NETWORK</c> permission by calling <see cref="M:Android.Net.Nsd.NsdManager.RegisterServiceInfoCallback(Android.Net.Nsd.NsdServiceInfo,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IServiceInfoCallback)">registerServiceInfoCallback(NsdServiceInfo,Executor,ServiceInfoCallback)</see>. This grant persists across reboots.</description>
+        </item>
+        <item>
+          <description>If the <see cref="T:Android.Net.Network" /> reconnects or the service changes addresses, apps must use <see cref="M:Android.Net.Nsd.NsdManager.RegisterServiceInfoCallback(Android.Net.Nsd.NsdServiceInfo,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IServiceInfoCallback)">registerServiceInfoCallback(NsdServiceInfo,Executor,ServiceInfoCallback)</see> to obtain up-to-date IP addresses with the grant applied. Apps should avoid storing service IP addresses as they can change over time.</description>
+        </item>
+        <item>
+          <description>Apps can use <see cref="M:Android.Net.Nsd.NsdManager.CheckPermissionForService(System.String,System.String,Java.Util.Concurrent.IExecutor,Java.Util.Functions.IIntConsumer)">checkPermissionForService(String, String, Executor, IntConsumer)</see> to verify if they still have access to a previously selected service.</description>
+        </item>
+        <item>
+          <description>To rediscover previously approved services without showing the UI again, apps can use <see cref="F:Android.Net.Nsd.DiscoveryRequest.FlagUserApprovedOnly">DiscoveryRequest.FLAG_USER_APPROVED_ONLY</see>.</description>
+        </item>
+      </list>
+      <para><b>Example finding and resolving a single service</b></para>
+      <code lang="text/java">// Discover a service for a given service type, with an optional name filter. Consider
+// calling in a withTimeout block.
+suspend fun findService(serviceType: String, nameFilter: PatternMatcher?): NsdServiceInfo? {
+    if (SdkExtensions.getExtensionVersion(Build.VERSION_CODES.TIRAMISU) &lt; 22) {
+        return findServiceLegacy(serviceType, nameFilter)
+    }
+    // Note the Wi-Fi multicast lock is not necessary for foreground discovery in recent SDKs
+    // Using kotlinx-coroutines-core
+    return suspendCancellableCoroutine { cont -&gt;
+        val request = DiscoveryRequest.Builder(serviceType)
+            .setServiceNameFilter(nameFilter)
+            .setFlags(DiscoveryRequest.FLAG_SHOW_PICKER)
+            .build()
+            
+        val listener = object : NsdManager.ServiceInfoCallback {
+            override fun onServiceUpdated(serviceInfo: NsdServiceInfo) {
+                if (cont.isActive) cont.resume(serviceInfo)
+                // With FLAG_SHOW_PICKER only the selected service is returned, the
+                // listener is then unregistered automatically
+            }
+            
+            override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) {
+                cont.resumeWithException(DiscoveryException(errorCode))
+            }
+
+            override fun onServiceInfoCallbackUnregistered() {
+                // This will be called if the user dismisses the picker without selecting
+                if (cont.isActive) cont.resume(null)
+            }
+        }
+
+        nsdManager.registerServiceInfoCallback(request, Runnable::run, listener)
+        cont.invokeOnCancellation {
+            // unregistration is safe to call multiple times on SDK Ext 22+
+            nsdManager.unregisterServiceInfoCallback(listener)
+        }
+    }
+}
+
+private suspend fun findServiceLegacy(
+    serviceType: String, nameFilter: PatternMatcher?): NsdServiceInfo? {
+    val tiramisuExt = SdkExtensions.getExtensionVersion(Build.VERSION_CODES.TIRAMISU)
+    val lock = if (tiramisuExt &lt; 7) {
+        getSystemService(WifiManager::class.java)
+            .createMulticastLock("MyAppTag").apply { acquire() }
+    } else {
+        null
+    }
+
+    try {
+        val discoveredService = suspendCancellableCoroutine { cont -&gt;
+            val discoveryListener = object : NsdManager.DiscoveryListener {
+                override fun onServiceFound(info: NsdServiceInfo) {
+                    // onServiceFound may be called multiple times
+                    if (!cont.isActive) return
+                    // Apps implement their own logic to select which discovered service
+                    // to use. They may show a UI selector to the user, or have some
+                    // custom name filtering to identify the service as assumed here.
+                    if (nameFilter?.match(info.serviceName) == false) return
+                    try {
+                        // This may throw IllegalArgumentException on older SDKs if
+                        // discovery was stopped already
+                        nsdManager.stopServiceDiscovery(this)
+                    } catch (_: IllegalArgumentException) {}
+                    cont.resume(info)
+                }
+                override fun onStartDiscoveryFailed(type: String, err: Int) {
+                    cont.resumeWithException(DiscoveryException(err))
+                }
+                override fun onDiscoveryStarted(type: String) {}
+                override fun onDiscoveryStopped(type: String) {}
+                override fun onServiceLost(info: NsdServiceInfo) {}
+                override fun onStopDiscoveryFailed(type: String, err: Int) {}
+            }
+            nsdManager.discoverServices(
+                serviceType, NsdManager.PROTOCOL_DNS_SD, discoveryListener)
+            cont.invokeOnCancellation {
+                try {
+                    nsdManager.stopServiceDiscovery(discoveryListener)
+                } catch (_: IllegalArgumentException) {}
+            }
+        }
+
+        return suspendCancellableCoroutine { cont -&gt;
+            val resolveListener = object : NsdManager.ResolveListener {
+                override fun onServiceResolved(info: NsdServiceInfo) {
+                    cont.resume(info)
+                }
+                override fun onResolveFailed(info: NsdServiceInfo, err: Int) {
+                    cont.resumeWithException(DiscoveryException(err))
+                }
+            }
+            nsdManager.resolveService(discoveredService, resolveListener)
+            cont.invokeOnCancellation {
+                if (tiramisuExt &gt;= 7) {
+                    try {
+                        nsdManager.stopServiceResolution(resolveListener)
+                    } catch (_: IllegalArgumentException) {}
+                }
+            }
+        }
+    } finally {
+        lock?.release()
+    }
+}</code>
+      <para><b>Example re-finding a previously discovered service</b></para>
+      <code lang="text/java">// Fetch the latest service information (such as IP addresses) for a service that was
+// previously discovered and saved in the app. This should typically be used before
+// each connection to the service to fetch up-to-date NsdServiceInfo#getHostAddresses()
+// and NsdServiceInfo#getNetwork(). Consider calling in a withTimeout block.
+suspend fun findKnownService(serviceType: String, serviceName: String): NsdServiceInfo? {
+    if (SdkExtensions.getExtensionVersion(Build.VERSION_CODES.TIRAMISU) &lt; 22) {
+        return findKnownServiceLegacy(serviceType, serviceName)
+    }
+    val hasPermission = if (Build.VERSION.SDK_INT &lt; Build.VERSION_CODES.CINNAMON_BUN) {
+        true
+    } else suspendCancellableCoroutine { cont -&gt;
+        nsdManager.checkPermissionForService(serviceName, serviceType, Runnable::run) {
+            cont.resume(it == NsdManager.SERVICE_PERMISSION_GRANTED)
+        }
+    }
+    if (!hasPermission) {
+        // Trigger FLAG_SHOW_PICKER flow for the user to reselect the service
+        return findService(serviceType,
+            PatternMatcher(serviceName, PatternMatcher.PATTERN_LITERAL))
+    }
+
+    return suspendCancellableCoroutine { cont -&gt;
+        val listener = object : NsdManager.ServiceInfoCallback {
+            override fun onServiceUpdated(serviceInfo: NsdServiceInfo) {
+                if (!cont.isActive) return // onServiceUpdated may be called multiple times
+                cont.resume(serviceInfo)
+                nsdManager.unregisterServiceInfoCallback(this)
+            }
+
+            override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) {
+                cont.resumeWithException(DiscoveryException(errorCode))
+            }
+
+            override fun onServiceInfoCallbackUnregistered() {}
+        }
+
+        val serviceToFind = NsdServiceInfo().apply {
+            this.serviceName = serviceName
+            this.serviceType = serviceType
+            // Set to find on specific Networks, see ConnectivityManager#requestNetwork
+            // this.network = network
+        }
+        nsdManager.registerServiceInfoCallback(
+            serviceToFind, Runnable::run, listener)
+        cont.invokeOnCancellation {
+            nsdManager.unregisterServiceInfoCallback(listener)
+        }
+    }
+}
+
+private suspend fun findKnownServiceLegacy(
+    serviceType: String, serviceName: String): NsdServiceInfo? {
+    val tiramisuExt = SdkExtensions.getExtensionVersion(Build.VERSION_CODES.TIRAMISU)
+    return suspendCancellableCoroutine { cont -&gt;
+        val lock = if (tiramisuExt &lt; 7) {
+            getSystemService(WifiManager::class.java)
+                .createMulticastLock("MyAppTag").apply { acquire() }
+        } else {
+            null
+        }
+        try {
+            val listener = object : NsdManager.ResolveListener {
+                override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
+                    cont.resumeWithException(DiscoveryException(errorCode))
+                }
+
+                override fun onServiceResolved(serviceInfo: NsdServiceInfo) {
+                    if (cont.isActive) cont.resume(serviceInfo)
+                }
+            }
+            val serviceToFind = NsdServiceInfo().apply {
+                this.serviceName = serviceName
+                this.serviceType = serviceType
+            }
+            nsdManager.resolveService(serviceToFind, listener)
+            cont.invokeOnCancellation {
+                if (SdkExtensions.getExtensionVersion(Build.VERSION_CODES.TIRAMISU) &gt;= 7) {
+                    try {
+                        nsdManager.stopServiceResolution(listener)
+                    } catch (_: IllegalArgumentException) {
+                    }
+                }
+            }
+        } finally {
+            lock?.release()
+        }
+    }
+}</code>
+      <para><b>Example advertising a service</b></para>
+      <code lang="text/java">// Advertise a service for other devices to connect to the current device. This should be called
+// after opening a listening socket to handle connections from other devices, on a dynamic port
+// to avoid conflicts. Note this always requires the ACCESS_LOCAL_NETWORK permission.
+fun advertiseService(portNumber: Int): Pair&lt;NsdManager.RegistrationListener, MulticastLock?&gt; {
+    // The Wi-Fi multicast lock is not necessary for advertising on Wi-Fi while in the
+    // foreground since SDK extension 7
+    val lock = if (SdkExtensions.getExtensionVersion(Build.VERSION_CODES.TIRAMISU) &lt; 7) {
+        getSystemService(WifiManager::class.java).createMulticastLock("MyAppTag").apply {
+            acquire()
+        }
+    } else null
+
+    val service = NsdServiceInfo().apply {
+        serviceName = "My service name"
+        serviceType = "_servicetype._tcp"
+        port = portNumber
+    }
+    val listener = object : NsdManager.RegistrationListener {
+        override fun onRegistrationFailed(serviceType: NsdServiceInfo, errorCode: Int) {}
+        override fun onServiceRegistered(serviceInfo: NsdServiceInfo) {}
+        override fun onUnregistrationFailed(serviceType: NsdServiceInfo, errorCode: Int) {}
+        override fun onServiceUnregistered(serviceType: NsdServiceInfo) {}
+    }
+    nsdManager.registerService(service, NsdManager.PROTOCOL_DNS_SD, listener)
+    return Pair(listener, lock)
+}
+
+fun stopAdvertisingService(listener: NsdManager.RegistrationListener, lock: MulticastLock?) {
+    lock?.release()
+    // unregisterService may throw IllegalArgumentException on T SDK extension &lt; 22 if the
+    // listener was already unregistered or failed to register
+    try {
+        nsdManager.unregisterService(listener)
+    } catch (_: IllegalArgumentException) {}
+}</code>
+      <para><b>See also:</b></para>
+      <list type="bullet">
+        <item>
+          <description><see cref="T:Android.Net.Nsd.NsdServiceInfo" /></description>
+        </item>
+        <item>
+          <description><see cref="T:Android.Net.Nsd.DiscoveryRequest" /></description>
+        </item>
+        <item>
+          <description><see cref="T:Android.Net.Nsd.AdvertisingRequest" /></description>
+        </item>
+      </list>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/net/nsd/NsdManager" title="Reference documentation">Java documentation for <code>android.net.nsd.NsdManager</code>.</a>
@@ -123,13 +401,13 @@
         <param name="serviceName">Instance name of the service. This value cannot be null.</param>
         <param name="serviceType">Type of the service, e.g. _ipp._tcp. This value cannot be null.</param>
         <param name="executor">The <see cref="T:Java.Util.Concurrent.IExecutor">Executor</see> on which to invoke the receiver. This value cannot be null.</param>
-        <param name="resultReceiver">The <see cref="T:Java.Util.Functions.IIntConsumer">IntConsumer</see> to receive the permission check result code; will be either <see cref="F:Android.Net.Nsd.NsdManager.ServicePermissionGranted">SERVICE_PERMISSION_GRANTED</see> or <see cref="F:Android.Net.Nsd.NsdManager.ServicePermissionDenied">SERVICE_PERMISSION_DENIED</see>. This value cannot be null.</param>
-        <summary>Checks whether the caller has stored approval for a service.</summary>
+        <param name="resultReceiver">The <see cref="T:Java.Util.Functions.IIntConsumer">IntConsumer</see> to receive the permission check result code; will be either <see cref="F:Android.Net.Nsd.PermissionCheckCode.Granted">SERVICE_PERMISSION_GRANTED</see> or <see cref="F:Android.Net.Nsd.PermissionCheckCode.Denied">SERVICE_PERMISSION_DENIED</see>. This value cannot be null.</param>
+        <summary>Check whether the caller can register service info callbacks or resolve a service.</summary>
         <remarks>
-          <para>Checks whether the caller has stored approval for a service. This does not check all permissions that can allow access.</para>
-          <para>For apps that target Android 17 (API level 37) or later, unless they have the <c>android.permission.ACCESS_LOCAL_NETWORK</c> permission, they can only register service info callbacks or resolve services selected in a UI picker, as provided by <see cref="F:Android.Net.Nsd.DiscoveryRequest.FlagShowPicker" />.</para>
+          <para>Check whether the caller can register service info callbacks or resolve a service.</para>
+          <para>Starting from target SDK <see cref="F:Android.OS.BuildVersionCodes.CinnamonBun">Build.VERSION_CODES.CINNAMON_BUN</see>, unless apps have the <see cref="F:Android.Manifest.Permission.AccessLocalNetwork">Manifest.permission.ACCESS_LOCAL_NETWORK</see> permission, they can only register service info callbacks or resolve services that were selected in a UI picker, as per <see cref="F:Android.Net.Nsd.DiscoveryRequest.FlagShowPicker">DiscoveryRequest.FLAG_SHOW_PICKER</see>.</para>
           <para>The system will remember whether a user has selected a service in the past, but access may be revoked for storage reasons or by the user. This method allows checking whether access to the service was granted in the picker and not revoked.</para>
-          <para>The receiver is called using the provided executor with the integer value of <see cref="F:Android.Net.Nsd.PermissionCheckCode.Granted" /> or <see cref="F:Android.Net.Nsd.PermissionCheckCode.Denied" />.</para>
+          <para>The <c>resultReceiver</c> will be called using the provided <see cref="T:Java.Util.Concurrent.IExecutor">Executor</see> with either <see cref="F:Android.Net.Nsd.PermissionCheckCode.Granted">SERVICE_PERMISSION_GRANTED</see> or <see cref="F:Android.Net.Nsd.PermissionCheckCode.Denied">SERVICE_PERMISSION_DENIED</see>.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/nsd/NsdManager#checkPermissionForService(java.lang.String,%20java.lang.String,%20java.util.concurrent.Executor,%20java.util.function.IntConsumer)" title="Reference documentation">Android reference for <code>android.net.nsd.NsdManager.checkPermissionForService</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -166,14 +444,14 @@
       <Docs>
         <param name="discoveryRequest">the DiscoveryRequest object which specifies the discovery parameters such as service type, subtype and network. This value cannot be null.</param>
         <param name="executor">Executor to run listener callbacks with. This value cannot be null.</param>
-        <param name="listener">The listener for discovery callbacks. Pass it to <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)" /> to stop discovery. This value cannot be null.</param>
+        <param name="listener">The listener notifies of a successful discovery and is used to stop discovery on this serviceType through a call on <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)">stopServiceDiscovery(DiscoveryListener)</see>. This value cannot be null.</param>
         <summary>Initiates service discovery to browse for instances of a service type.</summary>
         <remarks>
-          <para>Service discovery consumes network bandwidth and continues until the application calls <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)" />.</para>
-          <para>The call returns after sending a request to start discovery. The listener receives <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnDiscoveryStarted(System.String)" /> on success or <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnStartDiscoveryFailed(System.String,Android.Net.Nsd.NsdFailure)" /> on failure.</para>
-          <para>After discovery starts, the listener receives <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceFound(Android.Net.Nsd.NsdServiceInfo)" /> when a service is found and <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceLost(Android.Net.Nsd.NsdServiceInfo)" /> when a service is lost.</para>
-          <para>If discovery fails to start, it is not active and does not need to be stopped.</para>
-          <para>Stop discovery when it is no longer required, or when the application is paused or stopped.</para>
+          <para>Initiates service discovery to browse for instances of a service type. Service discovery consumes network bandwidth and will continue until the application calls <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)">stopServiceDiscovery(DiscoveryListener)</see>.</para>
+          <para>The function call immediately returns after sending a request to start service discovery to the framework. The application is notified of a success to initiate discovery through the callback <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnDiscoveryStarted(System.String)">DiscoveryListener.onDiscoveryStarted</see> or a failure through <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnStartDiscoveryFailed(System.String,Android.Net.Nsd.NsdFailure)">DiscoveryListener.onStartDiscoveryFailed</see>.</para>
+          <para>Upon successful start, application is notified when a service is found with <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceFound(Android.Net.Nsd.NsdServiceInfo)">DiscoveryListener.onServiceFound</see> or when a service is lost with <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceLost(Android.Net.Nsd.NsdServiceInfo)">DiscoveryListener.onServiceLost</see>.</para>
+          <para>Upon failure to start, service discovery is not active and application does not need to invoke <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)">stopServiceDiscovery(DiscoveryListener)</see></para>
+          <para>The application should call <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)">stopServiceDiscovery(DiscoveryListener)</see> when discovery of this service type is no longer required, and/or whenever the application is paused or stopped.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/nsd/NsdManager#discoverServices(android.net.nsd.DiscoveryRequest,%20java.util.concurrent.Executor,%20android.net.nsd.NsdManager.DiscoveryListener)" title="Reference documentation">Android reference for <code>android.net.nsd.NsdManager.discoverServices</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -291,14 +569,14 @@
         <param name="protocolType">The service discovery protocol</param>
         <param name="network">Network to discover services on, or null to discover on all available networks</param>
         <param name="executor">Executor to run listener callbacks with. This value cannot be null.</param>
-        <param name="listener">The listener for discovery callbacks. Pass it to <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)" /> to stop discovery. This value cannot be null.</param>
+        <param name="listener">The listener notifies of a successful discovery and is used to stop discovery on this serviceType through a call on <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)">stopServiceDiscovery(DiscoveryListener)</see>. This value cannot be null.</param>
         <summary>Initiate service discovery to browse for instances of a service type.</summary>
         <remarks>
-          <para>Service discovery consumes network bandwidth and continues until the application calls <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)" />.</para>
-          <para>The call returns after sending a request to start discovery. The listener receives <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnDiscoveryStarted(System.String)" /> on success or <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnStartDiscoveryFailed(System.String,Android.Net.Nsd.NsdFailure)" /> on failure.</para>
-          <para>After discovery starts, the listener receives <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceFound(Android.Net.Nsd.NsdServiceInfo)" /> when a service is found and <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceLost(Android.Net.Nsd.NsdServiceInfo)" /> when a service is lost.</para>
-          <para>If discovery fails to start, it is not active and does not need to be stopped.</para>
-          <para>Stop discovery when it is no longer required, or when the application is paused or stopped.</para>
+          <para>Initiate service discovery to browse for instances of a service type. Service discovery consumes network bandwidth and will continue until the application calls <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)">stopServiceDiscovery(DiscoveryListener)</see>.</para>
+          <para>The function call immediately returns after sending a request to start service discovery to the framework. The application is notified of a success to initiate discovery through the callback <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnDiscoveryStarted(System.String)">DiscoveryListener.onDiscoveryStarted</see> or a failure through <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnStartDiscoveryFailed(System.String,Android.Net.Nsd.NsdFailure)">DiscoveryListener.onStartDiscoveryFailed</see>.</para>
+          <para>Upon successful start, application is notified when a service is found with <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceFound(Android.Net.Nsd.NsdServiceInfo)">DiscoveryListener.onServiceFound</see> or when a service is lost with <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceLost(Android.Net.Nsd.NsdServiceInfo)">DiscoveryListener.onServiceLost</see>.</para>
+          <para>Upon failure to start, service discovery is not active and application does not need to invoke <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)">stopServiceDiscovery(DiscoveryListener)</see></para>
+          <para>The application should call <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)">stopServiceDiscovery(DiscoveryListener)</see> when discovery of this service type is no longer required, and/or whenever the application is paused or stopped.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/nsd/NsdManager#discoverServices(java.lang.String,%20int,%20android.net.Network,%20java.util.concurrent.Executor,%20android.net.nsd.NsdManager.DiscoveryListener)" title="Reference documentation">Android reference for <code>android.net.nsd.NsdManager.discoverServices</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -350,15 +628,15 @@
         <param name="protocolType">The service discovery protocol</param>
         <param name="networkRequest">Request specifying networks that should be considered when discovering. This value cannot be null.</param>
         <param name="executor">Executor to run listener callbacks with. This value cannot be null.</param>
-        <param name="listener">The listener for discovery callbacks. Pass it to <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)" /> to stop discovery. This value cannot be null.</param>
+        <param name="listener">The listener notifies of a successful discovery and is used to stop discovery on this serviceType through a call on <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)">stopServiceDiscovery(DiscoveryListener)</see>. This value cannot be null.</param>
         <summary>Initiate service discovery to browse for instances of a service type.</summary>
         <remarks>
-          <para>Service discovery consumes network bandwidth and continues until the application calls <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)" />.</para>
-          <para>The call returns after sending a request to start discovery. The listener receives <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnDiscoveryStarted(System.String)" /> on success or <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnStartDiscoveryFailed(System.String,Android.Net.Nsd.NsdFailure)" /> on failure.</para>
-          <para>After discovery starts, the listener receives <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceFound(Android.Net.Nsd.NsdServiceInfo)" /> when a service is found and <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceLost(Android.Net.Nsd.NsdServiceInfo)" /> when a service is lost.</para>
-          <para>If discovery fails to start, it is not active and does not need to be stopped.</para>
-          <para>Stop discovery when it is no longer required, or when the application is paused or stopped.</para>
-          <para>During discovery, networks can connect or disconnect. If a network disconnects, the listener receives <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceLost(Android.Net.Nsd.NsdServiceInfo)" /> for services found on it. If a network that matches the request connects, the listener receives <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceFound(Android.Net.Nsd.NsdServiceInfo)" /> for services found on that network. This overload lets applications track service availability as networks change. It requires the <c>android.permission.ACCESS_NETWORK_STATE</c> permission.</para>
+          <para>Initiate service discovery to browse for instances of a service type. Service discovery consumes network bandwidth and will continue until the application calls <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)">stopServiceDiscovery(DiscoveryListener)</see>.</para>
+          <para>The function call immediately returns after sending a request to start service discovery to the framework. The application is notified of a success to initiate discovery through the callback <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnDiscoveryStarted(System.String)">DiscoveryListener.onDiscoveryStarted</see> or a failure through <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnStartDiscoveryFailed(System.String,Android.Net.Nsd.NsdFailure)">DiscoveryListener.onStartDiscoveryFailed</see>.</para>
+          <para>Upon successful start, application is notified when a service is found with <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceFound(Android.Net.Nsd.NsdServiceInfo)">DiscoveryListener.onServiceFound</see> or when a service is lost with <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceLost(Android.Net.Nsd.NsdServiceInfo)">DiscoveryListener.onServiceLost</see>.</para>
+          <para>Upon failure to start, service discovery is not active and application does not need to invoke <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)">stopServiceDiscovery(DiscoveryListener)</see></para>
+          <para>The application should call <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)">stopServiceDiscovery(DiscoveryListener)</see> when discovery of this service type is no longer required, and/or whenever the application is paused or stopped.</para>
+          <para>During discovery, new networks may connect or existing networks may disconnect - for example if wifi is reconnected. When a service was found on a network that disconnects, <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceLost(Android.Net.Nsd.NsdServiceInfo)">DiscoveryListener.onServiceLost</see> will be called. If a new network connects that matches the <see cref="T:Android.Net.NetworkRequest" />, <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnServiceFound(Android.Net.Nsd.NsdServiceInfo)">DiscoveryListener.onServiceFound</see> will be called for services found on that network. Applications that do not want to track networks themselves are encouraged to use this method instead of other overloads of <c>discoverServices</c>, as they will receive proper notifications when a service becomes available or unavailable due to network changes. Requires <see cref="F:Android.Manifest.Permission.AccessNetworkState">Manifest.permission.ACCESS_NETWORK_STATE</see></para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/nsd/NsdManager#discoverServices(java.lang.String,%20int,%20android.net.NetworkRequest,%20java.util.concurrent.Executor,%20android.net.nsd.NsdManager.DiscoveryListener)" title="Reference documentation">Android reference for <code>android.net.nsd.NsdManager.discoverServices</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -853,12 +1131,12 @@
       <Docs>
         <param name="advertisingRequest">service being registered. This value cannot be null.</param>
         <param name="executor">Executor to run listener callbacks with. This value cannot be null.</param>
-        <param name="listener">The listener for registration callbacks. Pass it to <see cref="M:Android.Net.Nsd.NsdManager.UnregisterService(Android.Net.Nsd.NsdManager.IRegistrationListener)" /> to unregister the service. This value cannot be null.</param>
+        <param name="listener">The listener notifies of a successful registration and is used to unregister this service through a call on <see cref="M:Android.Net.Nsd.NsdManager.UnregisterService(Android.Net.Nsd.NsdManager.IRegistrationListener)">unregisterService(RegistrationListener)</see>. Cannot be null.</param>
         <summary>Register a service to be discovered by other services.</summary>
         <remarks>
           <para>Register a service to be discovered by other services.</para>
-          <para>The call returns after sending a registration request. The listener receives <see cref="M:Android.Net.Nsd.NsdManager.IRegistrationListener.OnServiceRegistered(Android.Net.Nsd.NsdServiceInfo)" /> on success or <see cref="M:Android.Net.Nsd.NsdManager.IRegistrationListener.OnRegistrationFailed(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdFailure)" /> on failure.</para>
-          <para>Call <see cref="M:Android.Net.Nsd.NsdManager.UnregisterService(Android.Net.Nsd.NsdManager.IRegistrationListener)" /> when registration is no longer required or when the application is stopped.</para>
+          <para>The function call immediately returns after sending a request to register service to the framework. The application is notified of a successful registration through the callback <see cref="M:Android.Net.Nsd.NsdManager.IRegistrationListener.OnServiceRegistered(Android.Net.Nsd.NsdServiceInfo)">RegistrationListener.onServiceRegistered</see> or a failure through <see cref="M:Android.Net.Nsd.NsdManager.IRegistrationListener.OnRegistrationFailed(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdFailure)">RegistrationListener.onRegistrationFailed</see>.</para>
+          <para>The application should call <see cref="M:Android.Net.Nsd.NsdManager.UnregisterService(Android.Net.Nsd.NsdManager.IRegistrationListener)">unregisterService(RegistrationListener)</see> when the service registration is no longer required, and/or whenever the application is stopped.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/nsd/NsdManager#registerService(android.net.nsd.AdvertisingRequest,%20java.util.concurrent.Executor,%20android.net.nsd.NsdManager.RegistrationListener)" title="Reference documentation">Android reference for <code>android.net.nsd.NsdManager.registerService</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -964,12 +1242,12 @@
         <param name="serviceInfo">The service being registered. This value cannot be null.</param>
         <param name="protocolType">The service discovery protocol</param>
         <param name="executor">Executor to run listener callbacks with. This value cannot be null.</param>
-        <param name="listener">The listener for registration callbacks. Pass it to <see cref="M:Android.Net.Nsd.NsdManager.UnregisterService(Android.Net.Nsd.NsdManager.IRegistrationListener)" /> to unregister the service. This value cannot be null.</param>
+        <param name="listener">The listener notifies of a successful registration and is used to unregister this service through a call on <see cref="M:Android.Net.Nsd.NsdManager.UnregisterService(Android.Net.Nsd.NsdManager.IRegistrationListener)">unregisterService(RegistrationListener)</see>. Cannot be null.</param>
         <summary>Register a service to be discovered by other services.</summary>
         <remarks>
           <para>Register a service to be discovered by other services.</para>
-          <para>The call returns after sending a registration request. The listener receives <see cref="M:Android.Net.Nsd.NsdManager.IRegistrationListener.OnServiceRegistered(Android.Net.Nsd.NsdServiceInfo)" /> on success or <see cref="M:Android.Net.Nsd.NsdManager.IRegistrationListener.OnRegistrationFailed(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdFailure)" /> on failure.</para>
-          <para>Call <see cref="M:Android.Net.Nsd.NsdManager.UnregisterService(Android.Net.Nsd.NsdManager.IRegistrationListener)" /> when registration is no longer required or when the application is stopped.</para>
+          <para>The function call immediately returns after sending a request to register service to the framework. The application is notified of a successful registration through the callback <see cref="M:Android.Net.Nsd.NsdManager.IRegistrationListener.OnServiceRegistered(Android.Net.Nsd.NsdServiceInfo)">RegistrationListener.onServiceRegistered</see> or a failure through <see cref="M:Android.Net.Nsd.NsdManager.IRegistrationListener.OnRegistrationFailed(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdFailure)">RegistrationListener.onRegistrationFailed</see>.</para>
+          <para>The application should call <see cref="M:Android.Net.Nsd.NsdManager.UnregisterService(Android.Net.Nsd.NsdManager.IRegistrationListener)">unregisterService(RegistrationListener)</see> when the service registration is no longer required, and/or whenever the application is stopped.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/nsd/NsdManager#registerService(android.net.nsd.NsdServiceInfo,%20int,%20java.util.concurrent.Executor,%20android.net.nsd.NsdManager.RegistrationListener)" title="Reference documentation">Android reference for <code>android.net.nsd.NsdManager.registerService</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1010,9 +1288,9 @@
         <summary>Register a callback to discover and track updates of services.</summary>
         <remarks>
           <para>Register a callback to discover and track updates of services.</para>
-          <para>This method combines <see cref="M:Android.Net.Nsd.NsdManager.DiscoverServices(Android.Net.Nsd.DiscoveryRequest,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IDiscoveryListener)" /> and <see cref="M:Android.Net.Nsd.NsdManager.RegisterServiceInfoCallback(Android.Net.Nsd.NsdServiceInfo,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IServiceInfoCallback)" />. It finds services as specified by the request and continuously monitors their availability and properties.</para>
-          <para>This API automatically queries information for all discovered services, so it can cause more network traffic than discovery followed by callbacks for selected services. Most mDNS advertisers return full service information in one discovery reply; in that case, there is no additional traffic and this API avoids registering multiple listeners for discovery and resolution.</para>
-          <para>Cancel the registration before registering the same callback instance again. If the callback is already in use, this method throws <see cref="T:Java.Lang.IllegalArgumentException" />. Other registration failures are reported through <see cref="M:Android.Net.Nsd.NsdManager.IServiceInfoCallback.OnServiceInfoCallbackRegistrationFailed(Android.Net.Nsd.NsdFailure)" />.</para>
+          <para>This method combines <see cref="M:Android.Net.Nsd.NsdManager.DiscoverServices(Android.Net.Nsd.DiscoveryRequest,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IDiscoveryListener)">discoverServices(DiscoveryRequest,Executor,DiscoveryListener)</see> and <see cref="M:Android.Net.Nsd.NsdManager.RegisterServiceInfoCallback(Android.Net.Nsd.NsdServiceInfo,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IServiceInfoCallback)">registerServiceInfoCallback(NsdServiceInfo,Executor,ServiceInfoCallback)</see> by finding services as per the provided <see cref="T:Android.Net.Nsd.DiscoveryRequest" />, and continuously monitoring availability and properties of the discovered services.</para>
+          <para>This API may cause more network traffic than using <see cref="M:Android.Net.Nsd.NsdManager.DiscoverServices(Android.Net.Nsd.DiscoveryRequest,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IDiscoveryListener)">discoverServices(DiscoveryRequest,Executor,DiscoveryListener)</see> and only calling <see cref="M:Android.Net.Nsd.NsdManager.RegisterServiceInfoCallback(Android.Net.Nsd.NsdServiceInfo,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IServiceInfoCallback)">registerServiceInfoCallback(NsdServiceInfo,Executor,ServiceInfoCallback)</see> for select services, because it automatically queries all service information for all discovered services. However most mDNS advertisers reply with their full service information in one discovery reply, in which case there is no additional traffic, and this API saves the cost of registering multiple listeners for discovering and resolving services.</para>
+          <para>Applications need to cancel the registration before registering the same callback instance again. Upon failure to register a callback, the application is notified through <see cref="M:Android.Net.Nsd.NsdManager.IServiceInfoCallback.OnServiceInfoCallbackRegistrationFailed(Android.Net.Nsd.NsdFailure)">ServiceInfoCallback.onServiceInfoCallbackRegistrationFailed</see>.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/nsd/NsdManager#registerServiceInfoCallback(android.net.nsd.DiscoveryRequest,%20java.util.concurrent.Executor,%20android.net.nsd.NsdManager.ServiceInfoCallback)" title="Reference documentation">Android reference for <code>android.net.nsd.NsdManager.registerServiceInfoCallback</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1053,7 +1331,7 @@
         <summary>Register a callback to listen for updates to a service.</summary>
         <remarks>
           <para>Register a callback to listen for updates to a service. An application can listen to a service to continuously monitor availability of given service. The callback methods will be called on the passed executor. And service updates are sent with continuous calls to <see cref="M:Android.Net.Nsd.NsdManager.IServiceInfoCallback.OnServiceUpdated(Android.Net.Nsd.NsdServiceInfo)">ServiceInfoCallback.onServiceUpdated</see>. This is different from <see cref="M:Android.Net.Nsd.NsdManager.ResolveService(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdManager.IResolveListener)">resolveService(NsdServiceInfo, ResolveListener)</see> which provides one shot service information.</para>
-          <para>This API listens to updates for one service at a time. Applications need to cancel the registration before registering the same callback instance again. Upon failure to register a callback for example if it's a duplicated registration, the application is notified through <see cref="M:Android.Net.Nsd.NsdManager.IServiceInfoCallback.OnServiceInfoCallbackRegistrationFailed(Android.Net.Nsd.NsdFailure)">ServiceInfoCallback.onServiceInfoCallbackRegistrationFailed</see> with <see cref="F:Android.Net.Nsd.NsdManager.FailureBadParameters">FAILURE_BAD_PARAMETERS</see>.</para>
+          <para>This API listens to updates for one service at a time. Applications need to cancel the registration before registering the same callback instance again. Upon failure to register a callback for example if it's a duplicated registration, the application is notified through <see cref="M:Android.Net.Nsd.NsdManager.IServiceInfoCallback.OnServiceInfoCallbackRegistrationFailed(Android.Net.Nsd.NsdFailure)">ServiceInfoCallback.onServiceInfoCallbackRegistrationFailed</see> with <see cref="F:Android.Net.Nsd.NsdFailure.BadParameters">FAILURE_BAD_PARAMETERS</see>.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/nsd/NsdManager#registerServiceInfoCallback(android.net.nsd.NsdServiceInfo,%20java.util.concurrent.Executor,%20android.net.nsd.NsdManager.ServiceInfoCallback)" title="Reference documentation">Android reference for <code>android.net.nsd.NsdManager.registerServiceInfoCallback</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1301,8 +1579,9 @@
         <param name="listener">The listener passed to <c>ResolveService</c>. It identifies the resolution that should be stopped and notifies of a successful or unsuccessful stop. This value cannot be null.</param>
         <summary>Stop service resolution initiated with <c>ResolveService</c>.</summary>
         <remarks>
-          <para>A successful stop is reported through <see cref="M:Android.Net.Nsd.NsdManager.IResolveListener.OnResolutionStopped(Android.Net.Nsd.NsdServiceInfo)" />. If a stop request reaches the service but resolution is no longer running, the listener can receive <see cref="M:Android.Net.Nsd.NsdManager.IResolveListener.OnStopResolutionFailed(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdFailure)" /> with <see cref="F:Android.Net.Nsd.NsdFailure.OperationNotRunning" />.</para>
-          <para>If the listener is no longer registered, the call may return without a callback. On devices with T SDK extension &lt; 22, it throws <see cref="T:Java.Lang.IllegalArgumentException" /> instead.</para>
+          <para>Stop service resolution initiated with <see cref="M:Android.Net.Nsd.NsdManager.ResolveService(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdManager.IResolveListener)">resolveService(NsdServiceInfo, ResolveListener)</see>. A successful stop is notified with a call to <see cref="M:Android.Net.Nsd.NsdManager.IResolveListener.OnResolutionStopped(Android.Net.Nsd.NsdServiceInfo)">ResolveListener.onResolutionStopped</see>.</para>
+          <para>Upon failure to stop service resolution for example if resolution is done or the requester stops resolution repeatedly, the application is notified <see cref="M:Android.Net.Nsd.NsdManager.IResolveListener.OnStopResolutionFailed(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdFailure)">ResolveListener.onStopResolutionFailed</see> with <see cref="F:Android.Net.Nsd.NsdFailure.OperationNotRunning">FAILURE_OPERATION_NOT_RUNNING</see></para>
+          <para>If the listener is not already registered, for apps running on devices with T SDK extension &lt; 22, this will throw with <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/nsd/NsdManager#stopServiceResolution(android.net.nsd.NsdManager.ResolveListener)" title="Reference documentation">Android reference for <code>android.net.nsd.NsdManager.stopServiceResolution</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1431,11 +1710,11 @@
         <Parameter Name="listener" Type="Android.Net.Nsd.NsdManager+IServiceInfoCallback" />
       </Parameters>
       <Docs>
-        <param name="listener">The listener passed to <c>RegisterServiceInfoCallback</c>. It identifies the registration to unregister and receives notification of a successful unregistration. This value cannot be null.</param>
+        <param name="listener">This should be a listener object that was passed to <see cref="M:Android.Net.Nsd.NsdManager.RegisterServiceInfoCallback(Android.Net.Nsd.DiscoveryRequest,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IServiceInfoCallback)">registerServiceInfoCallback(DiscoveryRequest, Executor, ServiceInfoCallback)</see>. It identifies the registration that should be unregistered and notifies of a successful or unsuccessful stop. This value cannot be null.</param>
         <summary>Unregister a callback registered with <c>RegisterServiceInfoCallback</c>.</summary>
         <remarks>
-          <para>A successful unregistration is reported through <see cref="M:Android.Net.Nsd.NsdManager.IServiceInfoCallback.OnServiceInfoCallbackUnregistered" />. After successful registration, wait for that callback before reusing the listener. If registration fails, the listener can be reused after <see cref="M:Android.Net.Nsd.NsdManager.IServiceInfoCallback.OnServiceInfoCallbackRegistrationFailed(Android.Net.Nsd.NsdFailure)" />.</para>
-          <para>If the listener is no longer registered, the call may return without a callback. On devices with T SDK extension &lt; 22, it throws <see cref="T:Java.Lang.IllegalArgumentException" /> instead.</para>
+          <para>Unregister a callback registered with <see cref="M:Android.Net.Nsd.NsdManager.RegisterServiceInfoCallback(Android.Net.Nsd.DiscoveryRequest,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IServiceInfoCallback)">registerServiceInfoCallback(DiscoveryRequest, Executor, ServiceInfoCallback)</see>. A successful unregistration is notified with a call to <see cref="M:Android.Net.Nsd.NsdManager.IServiceInfoCallback.OnServiceInfoCallbackUnregistered">ServiceInfoCallback.onServiceInfoCallbackUnregistered</see>. The same callback can only be reused after this is called.</para>
+          <para>If the listener is not already registered, for apps running on devices with T SDK extension &lt; 22, this will throw with <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/nsd/NsdManager#unregisterServiceInfoCallback(android.net.nsd.NsdManager.ServiceInfoCallback)" title="Reference documentation">Android reference for <code>android.net.nsd.NsdManager.unregisterServiceInfoCallback</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>

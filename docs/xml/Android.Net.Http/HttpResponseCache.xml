@@ -35,56 +35,45 @@
             saving time and bandwidth.</summary>
     <remarks>
       <para>Caches HTTP and HTTPS responses to the filesystem so they may be reused,
-            saving time and bandwidth. This class supports <c>java.net.HttpURLConnection</c> and <c>javax.net.ssl.HttpsURLConnection</c>;
+            saving time and bandwidth. This class supports <see cref="T:Java.Net.HttpURLConnection" /> and <see cref="T:Javax.Net.Ssl.HttpsURLConnection" />;
             there is no platform-provided cache for <c>DefaultHttpClient</c> or
             <c>AndroidHttpClient</c>. Installation and instances are thread
             safe.</para>
       <para><b>Installing an HTTP response cache</b></para>
-      <para>Enable caching for your application's <see cref="T:Java.Net.HttpURLConnection" /> and
-            <see cref="T:Javax.Net.Ssl.HttpsURLConnection" /> requests by installing the
+      <para>Enable caching of all of your application's HTTP requests by installing the
             cache at application startup. For example, this code installs a 10 MiB cache
-            in the application-specific <see cref="P:Android.Content.Context.CacheDir" /> directory:</para>
-      <code lang="csharp">using Android.App;
-using Android.Net.Http;
-using Android.OS;
-using Android.Util;
-
-public class CacheActivity : Activity
-{
-    protected override void OnCreate(Bundle? savedInstanceState)
-    {
-        base.OnCreate(savedInstanceState);
-        if (CacheDir is not { } cacheDir)
-            return;
-
-        try
-        {
-            var httpCacheDir = new Java.IO.File(cacheDir, "http");
-            HttpResponseCache.Install(httpCacheDir, 10 * 1024 * 1024);
-        }
-        catch (Java.IO.IOException e)
-        {
-            Log.Info(nameof(CacheActivity), "HTTP response cache installation failed: " + e);
-        }
-    }
-
-    protected override void OnStop()
-    {
-        base.OnStop();
-        HttpResponseCache.Installed?.Flush();
-    }
-}</code>
+            in the <see cref="P:Android.Content.Context.CacheDir">application-specific
+            cache directory</see> of the filesystem}:</para>
+      <code lang="text/java">protected void onCreate(Bundle savedInstanceState) {
+                  ...
+            
+                  try {
+                      File httpCacheDir = new File(context.getCacheDir(), "http");
+                      long httpCacheSize = 10 * 1024 * 1024; // 10 MiB
+                      HttpResponseCache.install(httpCacheDir, httpCacheSize);
+                  } catch (IOException e) {
+                      Log.i(TAG, "HTTP response cache installation failed:" + e);
+                  }
+              }
+            
+              protected void onStop() {
+                  ...
+            
+                  HttpResponseCache cache = HttpResponseCache.getInstalled();
+                  if (cache != null) {
+                      cache.flush();
+                  }
+              }</code>
       <para>This cache will evict entries as necessary to keep its size from exceeding
             10 MiB. The best cache size is application specific and depends on the size
             and frequency of the files being downloaded. Increasing the limit may improve
             the hit rate, but it may also just waste filesystem space!</para>
       <para>For some applications it may be preferable to create the cache in the
-            external storage directory. <b>Access to app-specific external storage depends on
-            the Android version, permissions, and scoped-storage settings. On Android 9 and lower,
-            other apps with the required permissions can access these files. Use internal storage
-            for sensitive cached data.</b> Although it often has more free space,
+            external storage directory. <b>There are no access controls on the
+            external storage directory so it should not be used for caches that could
+            contain private data.</b> Although it often has more free space,
             external storage is optional and&#8212;even if available&#8212;can disappear
-            during use. Retrieve the external cache directory using <see cref="P:Android.Content.Context.ExternalCacheDir" />. If this method returns null,
+            during use. Retrieve the external cache directory using <see cref="P:Android.Content.Context.ExternalCacheDir">Context.getExternalCacheDir()</see>. If this method returns null,
             your application should fall back to either not caching or caching on
             non-external storage. If the external storage is removed during use, the
             cache hit rate will drop to zero and ongoing cache reads will fail.</para>
@@ -95,15 +84,15 @@ public class CacheActivity : Activity
       <para>To measure cache effectiveness, this class tracks three statistics:</para>
       <list type="bullet">
         <item>
-          <description><see cref="P:Android.Net.Http.HttpResponseCache.RequestCount" />: the number
+          <description><b><see cref="P:Android.Net.Http.HttpResponseCache.RequestCount">Request Count:</see></b> the number
                     of HTTP requests issued since this cache was created.</description>
         </item>
         <item>
-          <description><see cref="P:Android.Net.Http.HttpResponseCache.NetworkCount" />: the
+          <description><b><see cref="P:Android.Net.Http.HttpResponseCache.NetworkCount">Network Count:</see></b> the
                     number of those requests that required network use.</description>
         </item>
         <item>
-          <description><see cref="P:Android.Net.Http.HttpResponseCache.HitCount" />: the number of
+          <description><b><see cref="P:Android.Net.Http.HttpResponseCache.HitCount">Hit Count:</see></b> the number of
                     those requests whose responses were served by the cache.</description>
         </item>
       </list>
@@ -119,33 +108,41 @@ public class CacheActivity : Activity
       <para>In some situations, such as after a user clicks a 'refresh' button, it may be
             necessary to skip the cache, and fetch data directly from the server. To force
             a full refresh, add the <c>no-cache</c> directive:</para>
-      <code lang="csharp">connection.AddRequestProperty("Cache-Control", "no-cache");</code>
+      <code lang="text/java">connection.addRequestProperty("Cache-Control", "no-cache");
+            </code>
       <para>If it is only necessary to force a cached response to be validated by the
             server, use the more efficient <c>max-age=0</c> instead:</para>
-      <code lang="csharp">connection.AddRequestProperty("Cache-Control", "max-age=0");</code>
+      <code lang="text/java">connection.addRequestProperty("Cache-Control", "max-age=0");
+            </code>
       <para><b>Force a Cache Response</b></para>
       <para>Sometimes you'll want to show resources if they are available immediately,
             but not otherwise. This can be used so your application can show
             <i>something</i> while waiting for the latest data to be downloaded. To
             restrict a request to locally-cached resources, add the <c>only-if-cached</c> directive:</para>
-      <code lang="csharp">try
-{
-    connection.AddRequestProperty("Cache-Control", "only-if-cached");
-    using var cached = connection.InputStream;
-    // Read the cached response.
-}
-catch (Java.IO.FileNotFoundException)
-{
-    // The response was not cached.
-}</code>
+      <code lang="text/java">try {
+                    connection.addRequestProperty("Cache-Control", "only-if-cached");
+                    InputStream cached = connection.getInputStream();
+                    // the resource was cached! show it
+                } catch (FileNotFoundException e) {
+                    // the resource was not cached
+                }
+            </code>
       <para>This technique works even better in situations where a stale response is
             better than no response. To permit stale cached responses, use the <c>max-stale</c> directive with the maximum staleness in seconds:</para>
-      <code lang="csharp">const int maxStale = 60 * 60 * 24 * 28; // Four weeks in seconds.
-connection.AddRequestProperty("Cache-Control", "max-stale=" + maxStale);</code>
+      <code lang="text/java">int maxStale = 60 * 60 * 24 * 28; // tolerate 4-weeks stale
+                    connection.addRequestProperty("Cache-Control", "max-stale=" + maxStale);
+            </code>
       <para><b>Working With Earlier Releases</b></para>
-      <para>This class was added in Android 4.0 (Ice Cream Sandwich, API level 14).
-            .NET for Android apps can call <see cref="M:Android.Net.Http.HttpResponseCache.Install(Java.IO.File,System.Int64)" />
-            directly on supported Android versions.</para>
+      <para>This class was added in Android 4.0 (Ice Cream Sandwich). Use reflection to
+            enable the response cache without impacting earlier releases:</para>
+      <code lang="text/java">try {
+                      File httpCacheDir = new File(context.getCacheDir(), "http");
+                      long httpCacheSize = 10 * 1024 * 1024; // 10 MiB
+                      Class.forName("android.net.http.HttpResponseCache")
+                              .getMethod("install", File.class, long.class)
+                              .invoke(null, httpCacheDir, httpCacheSize);
+                  } catch (Exception httpResponseCacheNotAvailable) {
+                  }</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/net/http/HttpResponseCache" title="Reference documentation">Java documentation for <code>android.net.http.HttpResponseCache</code>.</a>

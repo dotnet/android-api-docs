@@ -33,70 +33,29 @@
     <summary>This class provides the primary API for managing Wi-Fi Aware operations:
             discovery and peer-to-peer data connections.</summary>
     <remarks>
-      <para>This class provides the primary API for managing Wi-Fi Aware operations:
-            discovery and peer-to-peer data connections.</para>
+      <para>This class provides the primary API for managing Wi-Fi Aware operations: discovery and peer-to-peer data connections.</para>
       <para>The class provides access to:</para>
       <list type="bullet">
         <item>
-          <description>Initialize a Aware cluster (peer-to-peer synchronization). Refer to
-            <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.Attach(Android.Net.Wifi.Aware.AttachCallback,Android.OS.Handler)" />.</description>
+          <description>Initialize a Aware cluster (peer-to-peer synchronization). Refer to <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.Attach(Android.Net.Wifi.Aware.AttachCallback,Android.OS.Handler)">attach(AttachCallback,Handler)</see>.</description>
         </item>
         <item>
-          <description>Create discovery sessions (publish or subscribe sessions). Refer to
-            <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Publish(Android.Net.Wifi.Aware.PublishConfig,Android.Net.Wifi.Aware.DiscoverySessionCallback,Android.OS.Handler)" /> and
-            <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Subscribe(Android.Net.Wifi.Aware.SubscribeConfig,Android.Net.Wifi.Aware.DiscoverySessionCallback,Android.OS.Handler)" />.</description>
+          <description>Create discovery sessions (publish or subscribe sessions). Refer to <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Publish(Android.Net.Wifi.Aware.PublishConfig,Android.Net.Wifi.Aware.DiscoverySessionCallback,Android.OS.Handler)">WifiAwareSession.publish(PublishConfig,DiscoverySessionCallback,Handler)</see> and <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Subscribe(Android.Net.Wifi.Aware.SubscribeConfig,Android.Net.Wifi.Aware.DiscoverySessionCallback,Android.OS.Handler)">WifiAwareSession.subscribe(SubscribeConfig,DiscoverySessionCallback,Handler)</see>.</description>
         </item>
         <item>
-          <description>Create a Aware network specifier to be used with
-            <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)" />
-            to set-up a Aware connection with a peer. Refer to <see cref="T:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder" />.</description>
+          <description>Create a Aware network specifier to be used with <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)">ConnectivityManager.requestNetwork(NetworkRequest,ConnectivityManager.NetworkCallback)</see> to set-up a Aware connection with a peer. Refer to <see cref="T:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder" />.</description>
         </item>
       </list>
-      <para>Aware may not be usable when Wi-Fi is disabled (and other conditions). To validate that
-                the functionality is available use the <see cref="P:Android.Net.Wifi.Aware.WifiAwareManager.IsAvailable" /> property. To track
-                changes in Aware usability register for the <see cref="F:Android.Net.Wifi.Aware.WifiAwareManager.ActionWifiAwareStateChanged" />
-                broadcast. Note that this broadcast is not sticky - you should register for it and then
-                check the above API to avoid a race condition.</para>
-      <para>An application must use <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.Attach(Android.Net.Wifi.Aware.AttachCallback,Android.OS.Handler)" /> to initialize a
-                Aware cluster - before making any other Aware operation. Aware cluster membership is a
-                device-wide operation - the API guarantees that the device is in a cluster or joins a
-                Aware cluster (or starts one if none can be found). Information about attach success (or
-                failure) are returned in callbacks of <c>AttachCallback</c>. Proceed with Aware
-                discovery or connection setup only after receiving confirmation that Aware attach
-                succeeded - <see cref="M:Android.Net.Wifi.Aware.AttachCallback.OnAttached(Android.Net.Wifi.Aware.WifiAwareSession)" />. When an
-                application is finished using Aware it <b>must</b> use the
-                <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Close" /> API to indicate to the Aware service that the device
-                may detach from the Aware cluster. The device will actually disable Aware once the last
-                application detaches.</para>
-      <para>Once a Aware attach is confirmed use the
-                <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Publish(Android.Net.Wifi.Aware.PublishConfig,Android.Net.Wifi.Aware.DiscoverySessionCallback,Android.OS.Handler)" />
-                or
-                <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Subscribe(Android.Net.Wifi.Aware.SubscribeConfig,Android.Net.Wifi.Aware.DiscoverySessionCallback,Android.OS.Handler)" />
-                to create publish or subscribe Aware discovery sessions. Events are called on the
-                provided callback object <c>DiscoverySessionCallback</c>. Specifically, the
-                <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnPublishStarted(Android.Net.Wifi.Aware.PublishDiscoverySession)" />
-                and
-                <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnSubscribeStarted(Android.Net.Wifi.Aware.SubscribeDiscoverySession)" />
-                return <c>PublishDiscoverySession</c> and
-                <c>SubscribeDiscoverySession</c>
-                objects respectively on which additional session operations can be performed, e.g. updating
-                the session <see cref="M:Android.Net.Wifi.Aware.PublishDiscoverySession.UpdatePublish(Android.Net.Wifi.Aware.PublishConfig)" /> and
-                <see cref="M:Android.Net.Wifi.Aware.SubscribeDiscoverySession.UpdateSubscribe(Android.Net.Wifi.Aware.SubscribeConfig)" />. Sessions can
-                also be used to send messages using the
-                <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.SendMessage(Android.Net.Wifi.Aware.PeerHandle,System.Int32,System.Byte[])" /> APIs. When an
-                application is finished with a discovery session it <b>must</b> terminate it using the
-                <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.Close" /> API.</para>
-      <para>Creating connections between Aware devices is managed by the standard
-               <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)" />.
-               The <c>NetworkRequest</c> object should be constructed with:</para>
+      <para>Aware may not be usable when Wi-Fi is disabled (and other conditions). To validate that the functionality is available use the <see cref="P:Android.Net.Wifi.Aware.WifiAwareManager.IsAvailable">isAvailable()</see> function. To track changes in Aware usability register for the <see cref="F:Android.Net.Wifi.Aware.WifiAwareManager.ActionWifiAwareStateChanged">ACTION_WIFI_AWARE_STATE_CHANGED</see> broadcast. Note that this broadcast is not sticky - you should register for it and then check the above API to avoid a race condition.</para>
+      <para>An application must use <see cref="M:Android.Net.Wifi.Aware.WifiAwareManager.Attach(Android.Net.Wifi.Aware.AttachCallback,Android.OS.Handler)">attach(AttachCallback,Handler)</see> to initialize a Aware cluster - before making any other Aware operation. Aware cluster membership is a device-wide operation - the API guarantees that the device is in a cluster or joins a Aware cluster (or starts one if none can be found). Information about attach success (or failure) are returned in callbacks of <see cref="T:Android.Net.Wifi.Aware.AttachCallback" />. Proceed with Aware discovery or connection setup only after receiving confirmation that Aware attach succeeded - <see cref="M:Android.Net.Wifi.Aware.AttachCallback.OnAttached(Android.Net.Wifi.Aware.WifiAwareSession)">AttachCallback.onAttached(WifiAwareSession)</see>. When an application is finished using Aware it <b>must</b> use the <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Close">WifiAwareSession.close()</see> API to indicate to the Aware service that the device may detach from the Aware cluster. The device will actually disable Aware once the last application detaches.</para>
+      <para>Once a Aware attach is confirmed use the <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Publish(Android.Net.Wifi.Aware.PublishConfig,Android.Net.Wifi.Aware.DiscoverySessionCallback,Android.OS.Handler)">WifiAwareSession.publish(PublishConfig,DiscoverySessionCallback,Handler)</see> or <see cref="M:Android.Net.Wifi.Aware.WifiAwareSession.Subscribe(Android.Net.Wifi.Aware.SubscribeConfig,Android.Net.Wifi.Aware.DiscoverySessionCallback,Android.OS.Handler)">WifiAwareSession.subscribe(SubscribeConfig,DiscoverySessionCallback,Handler)</see> to create publish or subscribe Aware discovery sessions. Events are called on the provided callback object <see cref="T:Android.Net.Wifi.Aware.DiscoverySessionCallback" />. Specifically, the <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnPublishStarted(Android.Net.Wifi.Aware.PublishDiscoverySession)">DiscoverySessionCallback.onPublishStarted(PublishDiscoverySession)</see> and <see cref="M:Android.Net.Wifi.Aware.DiscoverySessionCallback.OnSubscribeStarted(Android.Net.Wifi.Aware.SubscribeDiscoverySession)">DiscoverySessionCallback.onSubscribeStarted(SubscribeDiscoverySession)</see> return <see cref="T:Android.Net.Wifi.Aware.PublishDiscoverySession" /> and <see cref="T:Android.Net.Wifi.Aware.SubscribeDiscoverySession" /> objects respectively on which additional session operations can be performed, e.g. updating the session <see cref="M:Android.Net.Wifi.Aware.PublishDiscoverySession.UpdatePublish(Android.Net.Wifi.Aware.PublishConfig)">PublishDiscoverySession.updatePublish(PublishConfig)</see> and <see cref="M:Android.Net.Wifi.Aware.SubscribeDiscoverySession.UpdateSubscribe(Android.Net.Wifi.Aware.SubscribeConfig)">SubscribeDiscoverySession.updateSubscribe(SubscribeConfig)</see>. Sessions can also be used to send messages using the <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.SendMessage(Android.Net.Wifi.Aware.PeerHandle,System.Int32,System.Byte[])">DiscoverySession.sendMessage(PeerHandle,int,byte[])</see> APIs. When an application is finished with a discovery session it <b>must</b> terminate it using the <see cref="M:Android.Net.Wifi.Aware.DiscoverySession.Close">DiscoverySession.close()</see> API.</para>
+      <para>Creating connections between Aware devices is managed by the standard <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)">ConnectivityManager.requestNetwork(NetworkRequest,ConnectivityManager.NetworkCallback)</see>. The <see cref="T:Android.Net.NetworkRequest" /> object should be constructed with:</para>
       <list type="bullet">
         <item>
-          <description><see cref="M:Android.Net.NetworkRequest.Builder.AddTransportType(Android.Net.TransportType)" /> of
-                   <see cref="F:Android.Net.TransportType.WifiAware" />.</description>
+          <description><see cref="M:Android.Net.NetworkRequest.Builder.AddTransportType(Android.Net.TransportType)">NetworkRequest.Builder.addTransportType(int)</see> of <see cref="F:Android.Net.TransportType.WifiAware">NetworkCapabilities.TRANSPORT_WIFI_AWARE</see>.</description>
         </item>
         <item>
-          <description><see cref="M:Android.Net.NetworkRequest.Builder.SetNetworkSpecifier(Android.Net.NetworkSpecifier)" /> using
-                   <see cref="T:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder" />.</description>
+          <description><see cref="M:Android.Net.NetworkRequest.Builder.SetNetworkSpecifier(System.String)">NetworkRequest.Builder.setNetworkSpecifier(String)</see> using <see cref="T:Android.Net.Wifi.Aware.WifiAwareNetworkSpecifier.Builder" />.</description>
         </item>
       </list>
       <para>Restricted for SDK Runtime environment in API level 34.</para>

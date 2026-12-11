@@ -29,34 +29,25 @@
     <summary>This class provides the primary API for managing all aspects of Wi-Fi
             connectivity.</summary>
     <remarks>
-      <para>This class provides the primary API for managing all aspects of Wi-Fi
-            connectivity.</para>
-      <para>On releases before <see cref="F:Android.OS.BuildVersionCodes.N" />, this object
-            should only be obtained from an <see cref="P:Android.Content.Context.ApplicationContext">application context</see>, and not from any other derived context to avoid memory
-            leaks within the calling process.</para>
+      <para>This class provides the primary API for managing all aspects of Wi-Fi connectivity.</para>
+      <para>On releases before <see cref="F:Android.OS.BuildVersionCodes.N">Build.VERSION_CODES.N</see>, this object should only be obtained from an <see cref="P:Android.Content.Context.ApplicationContext">application context</see>, and not from any other derived context to avoid memory leaks within the calling process.</para>
       <para>It deals with several categories of items:</para>
       <list type="bullet">
         <item>
-          <description>The list of configured networks. The list can be viewed and updated, and
-            attributes of individual entries can be modified.</description>
+          <description>The list of configured networks. The list can be viewed and updated, and attributes of individual entries can be modified.</description>
         </item>
         <item>
-          <description>The currently active Wi-Fi network, if any. Connectivity can be
-            established or torn down, and dynamic information about the state of the
-            network can be queried.</description>
+          <description>The currently active Wi-Fi network, if any. Connectivity can be established or torn down, and dynamic information about the state of the network can be queried.</description>
         </item>
         <item>
-          <description>Results of access point scans, containing enough information to make
-            decisions about what access point to connect to.</description>
+          <description>Results of access point scans, containing enough information to make decisions about what access point to connect to.</description>
         </item>
         <item>
-          <description>It defines the names of various Intent actions that are broadcast upon
-            any sort of change in Wi-Fi state.</description>
+          <description>It defines the names of various Intent actions that are broadcast upon any sort of change in Wi-Fi state.</description>
         </item>
       </list>
-      <para>This is the API to use when performing Wi-Fi specific operations. To perform
-            operations that pertain to network connectivity at an abstract level, use
-            <c>android.net.ConnectivityManager</c>.</para>
+      <para>This is the API to use when performing Wi-Fi specific operations. To perform operations that pertain to network connectivity at an abstract level, use <see cref="T:Android.Net.ConnectivityManager" />.</para>
+      <para>Restricted for SDK Runtime environment in API level 34.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/net/wifi/WifiManager" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiManager</code>.</a>
@@ -561,7 +552,7 @@
         <summary>Provide a list of network suggestions to the device.</summary>
         <returns>Status code for the operation. One of the STATUS_NETWORK_SUGGESTIONS_ values.</returns>
         <remarks>
-          <para>See <see cref="T:Android.Net.Wifi.WifiNetworkSuggestion" />
+          <para>Provide a list of network suggestions to the device. See <see cref="T:Android.Net.Wifi.WifiNetworkSuggestion" />
             for a detailed explanation of the parameters.
             When the device decides to connect to one of the provided network suggestions, platform sends
             a directed broadcast <see cref="F:Android.Net.Wifi.WifiManager.ActionWifiNetworkSuggestionPostConnection">ACTION_WIFI_NETWORK_SUGGESTION_POST_CONNECTION</see> to the app if
@@ -569,20 +560,48 @@
             <see cref="M:Android.Net.Wifi.WifiNetworkSuggestion.Builder.SetIsAppInteractionRequired(System.Boolean)">WifiNetworkSuggestion.Builder.setIsAppInteractionRequired(boolean)</see> flag set and the
             app holds <see cref="F:Android.Manifest.Permission.AccessFineLocation">ACCESS_FINE_LOCATION</see>
             permission.</para>
-          <para>The platform chooses which network the device connects to. If the app is uninstalled or
-            disabled, the platform discards all of its suggestions and disconnects from any removed
-            suggestion that the device is using. A network settings reset discards all suggestions.
-            Use <see cref="P:Android.Net.Wifi.WifiManager.NetworkSuggestions">getNetworkSuggestions()</see> to check which
-            suggestions remain on the device.</para>
-          <para>New suggestions that match the app's existing suggestions update them in place. If an
-            update marks a connected network as metered when it was previously unmetered, the device
-            disconnects to prevent traffic from continuing on a metered network. The system
-            immediately reevaluates all network candidates and may reconnect to the same suggestion.</para>
-          <para>On Android 13 (API level 33) and later, if an update changes a connected network from
-            trusted to untrusted, the device disconnects and the system immediately reevaluates all
-            network candidates. This prevents the device from staying connected to an untrusted
-            network without a corresponding <see cref="T:Android.Net.NetworkRequest" />.</para>
-          <para>Requires <see cref="F:Android.Manifest.Permission.ChangeWifiState">Manifest.permission.CHANGE_WIFI_STATE</see>.</para>
+          <para>NOTE:</para>
+          <list type="bullet">
+            <item>
+              <description>These networks are just a suggestion to the platform. The platform will ultimately
+                decide on which network the device connects to.</description>
+            </item>
+            <item>
+              <description>When an app is uninstalled or disabled, all its suggested networks are discarded.
+                If the device is currently connected to a suggested network which is being removed then the
+                device will disconnect from that network.</description>
+            </item>
+            <item>
+              <description>If user reset network settings, all added suggestions will be discarded. Apps can use
+                <see cref="P:Android.Net.Wifi.WifiManager.NetworkSuggestions">getNetworkSuggestions()</see> to check if their suggestions are in the device.</description>
+            </item>
+            <item>
+              <description>In-place modification of existing suggestions are allowed.
+                <list type="bullet">
+                  <item>
+                    <description>If the provided suggestions include any previously provided suggestions by the app,
+                      previous suggestions will be updated.</description>
+                  </item>
+                  <item>
+                    <description>If one of the provided suggestions marks a previously unmetered suggestion as metered and
+                      the device is currently connected to that suggested network, then the device will disconnect
+                      from that network. The system will immediately re-evaluate all the network candidates
+                      and possibly reconnect back to the same suggestion. This disconnect is to make sure that any
+                      traffic flowing over unmetered networks isn't accidentally continued over a metered network.</description>
+                  </item>
+                  <item>
+                    <description>On <see cref="F:Android.OS.BuildVersionCodes.Tiramisu">Build.VERSION_CODES.TIRAMISU</see> or above If one of the provided
+                      suggestions marks a previously trusted suggestion as untrusted and the device is currently
+                      connected to that suggested network, then the device will disconnect from that network. The
+                      system will immediately re-evaluate all the network candidates. This disconnect is to make
+                      sure device will not remain connected to an untrusted network without a related
+                      <see cref="T:Android.Net.NetworkRequest" />.</description>
+                  </item>
+                </list>
+              </description>
+            </item>
+          </list>
+          <para>Requires <see cref="F:Android.Manifest.Permission.ChangeWifiState">Manifest.permission.CHANGE_WIFI_STATE</see></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/WifiManager#addNetworkSuggestions(java.util.List%3Candroid.net.wifi.WifiNetworkSuggestion%3E)" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiManager.addNetworkSuggestions(java.util.List&lt;android.net.wifi.WifiNetworkSuggestion&gt;)</code>.</a>
@@ -5678,8 +5697,8 @@
             values. Any matching suggestions are removed from the device and will not be considered for
             any further connection attempts.</returns>
         <remarks>
-          <para>Remove some or all of the network suggestions that were previously provided by the app. If one of the suggestions being removed was used to establish connection to the current network, then the device will immediately disconnect from that network. This method is same as <see cref="M:Android.Net.Wifi.WifiManager.RemoveNetworkSuggestions(System.Collections.Generic.IList{Android.Net.Wifi.WifiNetworkSuggestion},System.Int32)">removeNetworkSuggestions(List,int)</see> with <see cref="F:Android.Net.Wifi.WifiManager.ActionRemoveSuggestionDisconnect">ACTION_REMOVE_SUGGESTION_DISCONNECT</see> See <see cref="T:Android.Net.Wifi.WifiNetworkSuggestion" /> for a detailed explanation of the parameters. See <c>WifiNetworkSuggestion.equals(Object)</c> for the equivalence evaluation used.</para>
-          <para>Note: Use <see cref="M:Android.Net.Wifi.WifiManager.RemoveNetworkSuggestions(System.Collections.Generic.IList{Android.Net.Wifi.WifiNetworkSuggestion},System.Int32)">removeNetworkSuggestions(List,int)</see>. An <c>action</c> of <see cref="F:Android.Net.Wifi.WifiManager.ActionRemoveSuggestionDisconnect">ACTION_REMOVE_SUGGESTION_DISCONNECT</see> is equivalent to the current behavior. Requires <see cref="F:Android.Manifest.Permission.ChangeWifiState">Manifest.permission.CHANGE_WIFI_STATE</see></para>
+          <para>Remove some or all of the network suggestions that were previously provided by the app. If one of the suggestions being removed was used to establish connection to the current network, then the device will immediately disconnect from that network. This method is same as <see cref="M:Android.Net.Wifi.WifiManager.RemoveNetworkSuggestions(System.Collections.Generic.IList{Android.Net.Wifi.WifiNetworkSuggestion},System.Int32)">removeNetworkSuggestions(List,int)</see> with <see cref="F:Android.Net.Wifi.ActionRemoveSuggestionType.Disconnect">ACTION_REMOVE_SUGGESTION_DISCONNECT</see> See <see cref="T:Android.Net.Wifi.WifiNetworkSuggestion" /> for a detailed explanation of the parameters. See <c>WifiNetworkSuggestion.equals(Object)</c> for the equivalence evaluation used.</para>
+          <para>Note: Use <see cref="M:Android.Net.Wifi.WifiManager.RemoveNetworkSuggestions(System.Collections.Generic.IList{Android.Net.Wifi.WifiNetworkSuggestion},System.Int32)">removeNetworkSuggestions(List,int)</see>. An <c>action</c> of <see cref="F:Android.Net.Wifi.ActionRemoveSuggestionType.Disconnect">ACTION_REMOVE_SUGGESTION_DISCONNECT</see> is equivalent to the current behavior. Requires <see cref="F:Android.Manifest.Permission.ChangeWifiState">Manifest.permission.CHANGE_WIFI_STATE</see></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/WifiManager#removeNetworkSuggestions(java.util.List%3Candroid.net.wifi.WifiNetworkSuggestion%3E)" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiManager.removeNetworkSuggestions(java.util.List&lt;android.net.wifi.WifiNetworkSuggestion&gt;)</code>.</a>
@@ -6826,7 +6845,7 @@
             </item>
           </list>
           <para>Starting with <see cref="F:Android.OS.BuildVersionCodes.Tiramisu">Build.VERSION_CODES.TIRAMISU</see>, DO and a profile owner of
-            an organization owned device may set a user restriction (<see cref="F:Android.OS.UserManager.DisallowChangeWifiState" />)
+            an organization owned device may set a user restriction (DISALLOW_CHANGE_WIFI_STATE)
             to only allow DO/PO to use this API.</para>
           <para>
             <format type="text/html">
@@ -7021,13 +7040,23 @@
           <para>Request a scan for access points. Returns immediately. The availability
             of the results is made known later by means of an asynchronous event sent
             on completion of the scan.</para>
-          <para>Declare <see cref="F:Android.Manifest.Permission.ChangeWifiState">Manifest.permission.CHANGE_WIFI_STATE</see> in the manifest.
-            Register a <see cref="T:Android.Content.BroadcastReceiver" /> for
-            <see cref="F:Android.Net.Wifi.WifiManager.ScanResultsAvailableAction" />.
-            Get the <see cref="T:Android.Net.Wifi.WifiManager" /> from
-            <see cref="M:Android.Content.Context.GetSystemService(System.String)" /> with
-            <see cref="F:Android.Content.Context.WifiService" />, then call <c>StartScan</c>.
-            Read <see cref="P:Android.Net.Wifi.WifiManager.ScanResults" /> when the broadcast arrives.</para>
+          <para>To initiate a Wi-Fi scan, declare the
+            <see cref="F:Android.Manifest.Permission.ChangeWifiState">Manifest.permission.CHANGE_WIFI_STATE</see>
+            permission in the manifest, and perform these steps:</para>
+          <list type="number">
+            <item>
+              <description>Invoke the following method:
+                <c>((WifiManager) getSystemService(WIFI_SERVICE)).startScan()</c></description>
+            </item>
+            <item>
+              <description>Register a BroadcastReceiver to listen to
+                <c>SCAN_RESULTS_AVAILABLE_ACTION</c>.</description>
+            </item>
+            <item>
+              <description>When a broadcast is received, call:
+                <c>((WifiManager) getSystemService(WIFI_SERVICE)).getScanResults()</c></description>
+            </item>
+          </list>
           <para>This member is deprecated. The ability for apps to trigger scan requests will be removed in a future
             release.</para>
           <para>

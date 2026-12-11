@@ -33,26 +33,12 @@
     <summary>VcnManager publishes APIs for applications to configure and manage Virtual Carrier Networks.</summary>
     <remarks>
       <para>VcnManager publishes APIs for applications to configure and manage Virtual Carrier Networks.</para>
-      <para>A VCN creates a virtualization layer to allow carriers to aggregate heterogeneous physical
-            networks, unifying them as a single carrier network. This enables infrastructure flexibility on
-            the part of carriers without impacting user connectivity, abstracting the physical network
-            technologies as an implementation detail of their public network.</para>
-      <para>Each VCN virtualizes a carrier's network by building tunnels to a carrier's core network over
-            carrier-managed physical links and supports a IP mobility layer to ensure seamless transitions
-            between the underlying networks. Each VCN is configured based on a subscription group (see <see cref="T:Android.Telephony.SubscriptionManager" />) and aggregates all networks that are brought up based on
-            a profile or suggestion in the specified Subscription Group.</para>
-      <para>The VCN can be configured to expose one or more <see cref="T:Android.Net.Network" /> objects, each with
-            different capabilities, allowing for APN virtualization.</para>
-      <para>If a tunnel fails to connect, or otherwise encounters a fatal error, the VCN will attempt to
-            reestablish the connection. If the tunnel still has not reconnected after a system-determined
-            timeout, the VCN Safe Mode (see below) will be entered.</para>
-      <para>The VCN Safe Mode ensures that users (and carriers) have a fallback to restore system
-            connectivity to update profiles, diagnose issues, contact support, or perform other remediation
-            tasks. In Safe Mode, the system will allow underlying cellular networks to be used as default.
-            Additionally, during Safe Mode, the VCN will continue to retry the connections, and will
-            automatically exit Safe Mode if all active tunnels connect successfully.</para>
-      <para>Apps targeting Android 15 or newer should check the existence of <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonySubscription" /> before querying the service. If the feature is
-            absent, <c>GetSystemService</c> may return <see langword="null" />.</para>
+      <para>A VCN creates a virtualization layer to allow carriers to aggregate heterogeneous physical networks, unifying them as a single carrier network. This enables infrastructure flexibility on the part of carriers without impacting user connectivity, abstracting the physical network technologies as an implementation detail of their public network.</para>
+      <para>Each VCN virtualizes a carrier's network by building tunnels to a carrier's core network over carrier-managed physical links and supports a IP mobility layer to ensure seamless transitions between the underlying networks. Each VCN is configured based on a Subscription Group (see <see cref="T:Android.Telephony.SubscriptionManager" />) and aggregates all networks that are brought up based on a profile or suggestion in the specified Subscription Group.</para>
+      <para>The VCN can be configured to expose one or more <see cref="T:Android.Net.Network" />(s), each with different capabilities, allowing for APN virtualization.</para>
+      <para>If a tunnel fails to connect, or otherwise encounters a fatal error, the VCN will attempt to reestablish the connection. If the tunnel still has not reconnected after a system-determined timeout, the VCN Safe Mode (see below) will be entered.</para>
+      <para>The VCN Safe Mode ensures that users (and carriers) have a fallback to restore system connectivity to update profiles, diagnose issues, contact support, or perform other remediation tasks. In Safe Mode, the system will allow underlying cellular networks to be used as default. Additionally, during Safe Mode, the VCN will continue to retry the connections, and will automatically exit Safe Mode if all active tunnels connect successfully.</para>
+      <para>Apps targeting Android 15 or newer should check the existence of <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonySubscription">PackageManager.FEATURE_TELEPHONY_SUBSCRIPTION</see> before querying the service. If the feature is absent, <see cref="M:Android.Content.Context.GetSystemService(Java.Lang.Class)">Context.getSystemService</see> may return null. Requires the <see cref="F:Android.Content.PM.PackageManager.FeatureTelephonySubscription">PackageManager#FEATURE_TELEPHONY_SUBSCRIPTION</see> feature which can be detected using <see cref="M:Android.Content.PM.PackageManager.HasSystemFeature(System.String)">PackageManager.hasSystemFeature(String)</see>.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/net/vcn/VcnManager" title="Reference documentation">Java documentation for <code>android.net.vcn.VcnManager</code>.</a>
@@ -124,7 +110,7 @@
         <summary>Clears the VCN configuration for a given subscription group.</summary>
         <remarks>
           <para>Clears the VCN configuration for a given subscription group.</para>
-          <para>An app that has carrier privileges for any of the subscriptions in the given group may
+          <para>An app that is carrier privileged for any of the subscriptions in the given group may
             clear a VCN configuration. This API is ONLY permitted for callers running as the primary
             user. Any active VCN associated with this configuration will be torn down.</para>
           <para>
@@ -262,7 +248,7 @@
           <para>A <see cref="T:Android.Net.Vcn.VcnManager.VcnStatusCallback" /> may only be registered for one subscription at a time. <see cref="T:Android.Net.Vcn.VcnManager.VcnStatusCallback" />s may be reused once unregistered.</para>
           <para>A <see cref="T:Android.Net.Vcn.VcnManager.VcnStatusCallback" /> will only be invoked if the registering package has carrier privileges for the specified subscription at the time of invocation.</para>
           <para>A <see cref="T:Android.Net.Vcn.VcnManager.VcnStatusCallback" /> is eligible to begin receiving callbacks once it is registered and there is a VCN active for its specified subscription group (this may happen after the callback is registered).</para>
-          <para><see cref="M:Android.Net.Vcn.VcnManager.VcnStatusCallback.OnStatusChanged(System.Int32)">VcnStatusCallback.onStatusChanged(int)</see> will be invoked on registration with the current status for the specified subscription group's VCN. If the registrant is not privileged for this subscription group, <see cref="F:Android.Net.Vcn.VcnManager.VcnStatusCodeNotConfigured">VCN_STATUS_CODE_NOT_CONFIGURED</see> will be returned.</para>
+          <para><see cref="M:Android.Net.Vcn.VcnManager.VcnStatusCallback.OnStatusChanged(System.Int32)">VcnStatusCallback.onStatusChanged(int)</see> will be invoked on registration with the current status for the specified subscription group's VCN. If the registrant is not privileged for this subscription group, <see cref="F:Android.Net.Vcn.VcnStatusCode.NotConfigured">VCN_STATUS_CODE_NOT_CONFIGURED</see> will be returned.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/vcn/VcnManager#registerVcnStatusCallback(android.os.ParcelUuid,%20java.util.concurrent.Executor,%20android.net.vcn.VcnStatusCallback)" title="Reference documentation">Java documentation for <code>android.net.vcn.VcnManager.registerVcnStatusCallback(android.os.ParcelUuid, java.util.concurrent.Executor, android.net.vcn.VcnStatusCallback)</code>.</a>
@@ -314,7 +300,7 @@
         <summary>Sets the VCN configuration for a given subscription group.</summary>
         <remarks>
           <para>Sets the VCN configuration for a given subscription group.</para>
-          <para>An app that has carrier privileges for any of the subscriptions in the given group may set
+          <para>An app that is carrier privileged for any of the subscriptions in the given group may set
             a VCN configuration. If a configuration already exists for the given subscription group, it
             will be overridden. Any active VCN(s) may be forced to restart to use the new configuration.</para>
           <para>This API is ONLY permitted for callers running as the primary user.</para>

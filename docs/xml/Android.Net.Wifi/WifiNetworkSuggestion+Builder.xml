@@ -107,24 +107,39 @@
             the platform.</para>
           <para>For example:
             To provide credentials for one open, one WPA2, one WPA3 network with their
-            corresponding SSIDs and one with a valid Passpoint configuration:</para>
-          <code lang="csharp">using System.Collections.Generic;
-using Android.Content;
-using Android.Net.Wifi;
-
-static void AddSuggestions(Context context, Android.Net.Wifi.Hotspot2.PasspointConfiguration passpointConfig)
-{
-    var suggestions = new List&lt;WifiNetworkSuggestion&gt;
-    {
-        new WifiNetworkSuggestion.Builder().SetSsid("test111111").Build(),
-        new WifiNetworkSuggestion.Builder().SetSsid("test222222").SetWpa2Passphrase("test123456").Build(),
-        new WifiNetworkSuggestion.Builder().SetSsid("test333333").SetWpa3Passphrase("test6789").Build(),
-        new WifiNetworkSuggestion.Builder().SetPasspointConfig(passpointConfig).Build(),
-    };
-
-    if (context.GetSystemService(Context.WifiService) is WifiManager wifiManager)
-        wifiManager.AddNetworkSuggestions(suggestions);
-}</code>
+            corresponding SSID's and one with Passpoint config:</para>
+          <code lang="text/java">final WifiNetworkSuggestion suggestion1 =
+                 new Builder()
+                 .setSsid("test111111")
+                 .build();
+            final WifiNetworkSuggestion suggestion2 =
+                 new Builder()
+                 .setSsid("test222222")
+                 .setWpa2Passphrase("test123456")
+                 .build();
+            final WifiNetworkSuggestion suggestion3 =
+                 new Builder()
+                 .setSsid("test333333")
+                 .setWpa3Passphrase("test6789")
+                 .build();
+            final PasspointConfiguration passpointConfig= new PasspointConfiguration();
+            // configure passpointConfig to include a valid Passpoint configuration
+            final WifiNetworkSuggestion suggestion4 =
+                 new Builder()
+                 .setPasspointConfig(passpointConfig)
+                 .build();
+            final List&lt;WifiNetworkSuggestion&gt; suggestionsList =
+                 new ArrayList&lt;WifiNetworkSuggestion&gt; { {
+                     add(suggestion1);
+                     add(suggestion2);
+                     add(suggestion3);
+                     add(suggestion4);
+                 } };
+            final WifiManager wifiManager =
+                 context.getSystemService(Context.WIFI_SERVICE);
+            wifiManager.addNetworkSuggestions(suggestionsList);
+            // ...
+            </code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/WifiNetworkSuggestion.Builder#build()" title="Reference documentation">Java documentation for <code>android.net.wifi.WifiNetworkSuggestion.Builder.build()</code>.</a>
@@ -579,12 +594,12 @@ static void AddSuggestions(Context context, Android.Net.Wifi.Hotspot2.PasspointC
         <Parameter Name="macRandomizationSetting" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="macRandomizationSetting">- one of RANDOMIZATION_* values. Value is one of the following: <see cref="F:Android.Net.Wifi.WifiNetworkSuggestion.RandomizationPersistent" />, <see cref="F:Android.Net.Wifi.WifiNetworkSuggestion.RandomizationNonPersistent" />.</param>
+        <param name="macRandomizationSetting">- one of RANDOMIZATION_* values. Value is one of the following: <see cref="F:Android.Net.Wifi.WifiNetworkSuggestionRandomization.Persistent" />, <see cref="F:Android.Net.Wifi.WifiNetworkSuggestionRandomization.NonPersistent" />.</param>
         <summary>Specifies the MAC randomization method.</summary>
         <returns>Instance of Builder to enable chaining of the builder method. This value cannot be null.</returns>
         <remarks>
           <para>Specifies the MAC randomization method.</para>
-          <para>Suggested networks will never use the device (factory) MAC address to associate to the network - instead they use a locally generated random MAC address. This method controls the strategy for generating the random MAC address. If not set, defaults to <see cref="F:Android.Net.Wifi.WifiNetworkSuggestion.RandomizationPersistent" />.</para>
+          <para>Suggested networks will never use the device (factory) MAC address to associate to the network - instead they use a locally generated random MAC address. This method controls the strategy for generating the random MAC address. If not set, defaults to <see cref="F:Android.Net.Wifi.WifiNetworkSuggestionRandomization.Persistent" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/wifi/WifiNetworkSuggestion.Builder#setMacRandomizationSetting(int)" title="Reference documentation">Android reference for <code>android.net.wifi.WifiNetworkSuggestion.Builder.setMacRandomizationSetting</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>

@@ -29,30 +29,36 @@
     <summary>Sanitizes the Query portion of a URL.</summary>
     <remarks>
       <para>Sanitizes the Query portion of a URL. Simple example:</para>
-      <code lang="csharp">var sanitizer = new UrlQuerySanitizer { AllowUnregisteredParamaters = true };
-sanitizer.ParseUrl("http://example.com/?name=Joe+User");
-string? name = sanitizer.GetValue("name"); // "Joe_User"</code>
+      <code lang="text/java">UrlQuerySanitizer sanitizer = new UrlQuerySanitizer();
+            sanitizer.setAllowUnregisteredParamaters(true);
+            sanitizer.parseUrl("http://example.com/?name=Joe+User");
+            String name = sanitizer.getValue("name"));
+            // name now contains "Joe_User"
+            </code>
       <para>Register ValueSanitizers to customize the way individual
             parameters are sanitized:</para>
-      <code lang="csharp">var sanitizer = new UrlQuerySanitizer();
-sanitizer.RegisterParameter("name", UrlQuerySanitizer.SpaceLegal);
-sanitizer.ParseUrl("http://example.com/?name=Joe+User");
-string? name = sanitizer.GetValue("name"); // "Joe User"</code>
-      <para>Decoding converts <c>+</c> to a space. The default unregistered parameter sanitizer
-        replaces that space with an underscore. The <see cref="P:Android.Net.UrlQuerySanitizer.SpaceLegal" />
-        sanitizer allows the space.</para>
+      <code lang="text/java">UrlQuerySanitizer sanitizer = new UrlQuerySanitizer();
+            sanitizer.registerParamater("name", UrlQuerySanitizer.createSpaceLegal());
+            sanitizer.parseUrl("http://example.com/?name=Joe+User");
+            String name = sanitizer.getValue("name"));
+            // name now contains "Joe User". (The string is first decoded, which
+            // converts the '+' to a ' '. Then the string is sanitized, which
+            // converts the ' ' to an '_'. (The ' ' is converted because the default
+            unregistered parameter sanitizer does not allow any special characters,
+            and ' ' is a special character.)
+            </code>
       <para>There are several ways to create ValueSanitizers. In order of increasing
             sophistication:</para>
       <list type="number">
         <item>
-          <description>Use a built-in value sanitizer property such as <see cref="P:Android.Net.UrlQuerySanitizer.SpaceLegal" />.</description>
+          <description>Call one of the UrlQuerySanitizer.createXXX() methods.</description>
         </item>
         <item>
           <description>Construct your own instance of
-            <see cref="T:Android.Net.UrlQuerySanitizer.IllegalCharacterValueSanitizer" />.</description>
+            UrlQuerySanitizer.IllegalCharacterValueSanitizer.</description>
         </item>
         <item>
-          <description>Implement <see cref="T:Android.Net.UrlQuerySanitizer.IValueSanitizer" /> to define your own value
+          <description>Subclass UrlQuerySanitizer.ValueSanitizer to define your own value
             sanitizer.</description>
         </item>
       </list>
@@ -137,8 +143,12 @@ string? name = sanitizer.GetValue("name"); // "Joe User"</code>
             default parsing behavior is acceptable.</para>
           <para>Because the URL is parsed before the constructor returns, there isn't
             a chance to configure the sanitizer to change the parsing behavior.</para>
-          <code lang="csharp">var sanitizer = new UrlQuerySanitizer("http://example.com/?name=Joe+User");
-string? name = sanitizer.GetValue("name");</code>
+          <para>
+            <c>
+            UrlQuerySanitizer sanitizer = new UrlQuerySanitizer(myUrl);
+            String name = sanitizer.getValue("name");
+            </c>
+          </para>
           <para>Defaults:</para>
           <list type="bullet">
             <item><description>unregistered parameters <i>are</i> allowed.</description></item>
