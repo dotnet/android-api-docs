@@ -22,18 +22,18 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>A status update is linked to a <c>ContactsContract.Data</c> row and captures the user's latest status update via the corresponding source, e.g. "Having lunch" via "Google Talk".</summary>
+    <summary>A status update is linked to a <see cref="T:Android.Provider.ContactsContract.Data" /> row and captures the user's latest status update via the corresponding source, e.g. "Having lunch" via "Google Talk".</summary>
     <remarks>
-      <para>A status update is linked to a <c>ContactsContract.Data</c> row and captures
+      <para>A status update is linked to a <see cref="T:Android.Provider.ContactsContract.Data" /> row and captures
             the user's latest status update via the corresponding source, e.g.
             "Having lunch" via "Google Talk".</para>
       <para>There are two ways a status update can be inserted: by explicitly linking
-            it to a Data row using <c>#DATA_ID</c> or indirectly linking it to a data row
-            using a combination of <c>#PROTOCOL</c> (or <c>#CUSTOM_PROTOCOL</c>) and
-            <c>#IM_HANDLE</c>.  There is no difference between insert and update, you can use
+            it to a Data row using <see cref="F:Android.Provider.ContactsContract.IPresenceColumns.DataId" /> or indirectly linking it to a data row
+            using a combination of <see cref="F:Android.Provider.ContactsContract.IPresenceColumns.Protocol" /> (or <see cref="F:Android.Provider.ContactsContract.IPresenceColumns.CustomProtocol" />) and
+            <see cref="F:Android.Provider.ContactsContract.IPresenceColumns.ImHandle" />.  There is no difference between insert and update, you can use
             either.</para>
       <para>Inserting or updating a status update for the user's profile requires either using
-            the <c>#DATA_ID</c> to identify the data row to attach the update to, or
+            the <see cref="F:Android.Provider.ContactsContract.IPresenceColumns.DataId" /> to identify the data row to attach the update to, or
             <see cref="P:Android.Provider.ContactsContract.StatusUpdates.ProfileContentUri" /> to ensure that the change is scoped to the
             profile.</para>
       <para>You cannot use <c>ContentResolver#update</c> to change a status, but
@@ -41,120 +41,97 @@
             exists.</para>
       <para>Use <see cref="M:Android.Content.ContentResolver.BulkInsert(Android.Net.Uri,Android.Content.ContentValues[])" /> to insert/update statuses
             for multiple contacts at once.</para>
-      <para>&lt;h3&gt;Columns&lt;/h3&gt;
-            &lt;table class="jd-sumtable"&gt;
-            &lt;tr&gt;
-            &lt;th colspan='4'&gt;StatusUpdates&lt;/th&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;long&lt;/td&gt;
-            &lt;td&gt;<c>#DATA_ID</c>&lt;/td&gt;
-            &lt;td&gt;read/write&lt;/td&gt;
-            &lt;td&gt;Reference to the <c>Data#_ID</c> entry that owns this presence. If this
-            field is <i>not</i> specified, the provider will attempt to find a data row
-            that matches the <c>#PROTOCOL</c> (or <c>#CUSTOM_PROTOCOL</c>) and
-            <c>#IM_HANDLE</c> columns.
-            &lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;long&lt;/td&gt;
-            &lt;td&gt;<c>#PROTOCOL</c>&lt;/td&gt;
-            &lt;td&gt;read/write&lt;/td&gt;
-            &lt;td&gt;See <c>CommonDataKinds.Im</c> for a list of defined protocol constants.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;String&lt;/td&gt;
-            &lt;td&gt;<c>#CUSTOM_PROTOCOL</c>&lt;/td&gt;
-            &lt;td&gt;read/write&lt;/td&gt;
-            &lt;td&gt;Name of the custom protocol.  Should be supplied along with the <c>#PROTOCOL</c> value
-            <see cref="F:Android.Provider.IMProtocolDataKind.Custom" />.  Should be null or
-            omitted if <c>#PROTOCOL</c> value is not
-            <see cref="F:Android.Provider.IMProtocolDataKind.Custom" />.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;String&lt;/td&gt;
-            &lt;td&gt;<c>#IM_HANDLE</c>&lt;/td&gt;
-            &lt;td&gt;read/write&lt;/td&gt;
-            &lt;td&gt; The IM handle the presence item is for. The handle is scoped to
-            <c>#PROTOCOL</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;String&lt;/td&gt;
-            &lt;td&gt;<c>#IM_ACCOUNT</c>&lt;/td&gt;
-            &lt;td&gt;read/write&lt;/td&gt;
-            &lt;td&gt;The IM account for the local user that the presence data came from.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;int&lt;/td&gt;
-            &lt;td&gt;<c>#PRESENCE</c>&lt;/td&gt;
-            &lt;td&gt;read/write&lt;/td&gt;
-            &lt;td&gt;Contact IM presence status. The allowed values are:</para>
-      <para>&lt;ul&gt;
-            &lt;li&gt;<c>#OFFLINE</c>&lt;/li&gt;
-            &lt;li&gt;<c>#INVISIBLE</c>&lt;/li&gt;
-            &lt;li&gt;<c>#AWAY</c>&lt;/li&gt;
-            &lt;li&gt;<c>#IDLE</c>&lt;/li&gt;
-            &lt;li&gt;<c>#DO_NOT_DISTURB</c>&lt;/li&gt;
-            &lt;li&gt;<c>#AVAILABLE</c>&lt;/li&gt;
-            &lt;/ul&gt;</para>
-      <para>Since presence status is inherently volatile, the content provider
-            may choose not to store this field in long-term storage.</para>
-      <para>&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;int&lt;/td&gt;
-            &lt;td&gt;<c>#CHAT_CAPABILITY</c>&lt;/td&gt;
-            &lt;td&gt;read/write&lt;/td&gt;
-            &lt;td&gt;Contact IM chat compatibility value. The allowed values combinations of the following
-            flags. If None of these flags is set, the device can only do text messaging.</para>
-      <para>&lt;ul&gt;
-            &lt;li&gt;<c>#CAPABILITY_HAS_VIDEO</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CAPABILITY_HAS_VOICE</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CAPABILITY_HAS_CAMERA</c>&lt;/li&gt;
-            &lt;/ul&gt;</para>
-      <para>Since chat compatibility is inherently volatile as the contact's availability moves from
-            one device to another, the content provider may choose not to store this field in long-term
-            storage.</para>
-      <para>&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;String&lt;/td&gt;
-            &lt;td&gt;<c>#STATUS</c>&lt;/td&gt;
-            &lt;td&gt;read/write&lt;/td&gt;
-            &lt;td&gt;Contact's latest status update, e.g. "having toast for breakfast"&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;long&lt;/td&gt;
-            &lt;td&gt;<c>#STATUS_TIMESTAMP</c>&lt;/td&gt;
-            &lt;td&gt;read/write&lt;/td&gt;
-            &lt;td&gt;The absolute time in milliseconds when the status was
-            entered by the user. If this value is not provided, the provider will follow
-            this logic: if there was no prior status update, the value will be left as null.
-            If there was a prior status update, the provider will default this field
-            to the current time.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;String&lt;/td&gt;
-            &lt;td&gt;<c>#STATUS_RES_PACKAGE</c>&lt;/td&gt;
-            &lt;td&gt;read/write&lt;/td&gt;
-            &lt;td&gt; The package containing resources for this status: label and icon.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;long&lt;/td&gt;
-            &lt;td&gt;<c>#STATUS_LABEL</c>&lt;/td&gt;
-            &lt;td&gt;read/write&lt;/td&gt;
-            &lt;td&gt;The resource ID of the label describing the source of contact status,
-            e.g. "Google Talk". This resource is scoped by the
-            <c>#STATUS_RES_PACKAGE</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;long&lt;/td&gt;
-            &lt;td&gt;<c>#STATUS_ICON</c>&lt;/td&gt;
-            &lt;td&gt;read/write&lt;/td&gt;
-            &lt;td&gt;The resource ID of the icon for the source of contact status. This
-            resource is scoped by the <c>#STATUS_RES_PACKAGE</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;/table&gt;</para>
+      <para><b>Columns</b></para>
+      <list type="table">
+        <listheader><term>StatusUpdates</term><description>Description</description></listheader>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IPresenceColumns.DataId" /></term>
+          <description>
+            <para>long; read/write. Reference to the <see cref="F:Android.Provider.IBaseColumns.Id" /> entry that owns this presence. If this field is <i>not</i> specified, the provider will attempt to find a data row that matches the <see cref="F:Android.Provider.ContactsContract.IPresenceColumns.Protocol" /> (or <see cref="F:Android.Provider.ContactsContract.IPresenceColumns.CustomProtocol" />) and <see cref="F:Android.Provider.ContactsContract.IPresenceColumns.ImHandle" /> columns.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IPresenceColumns.Protocol" /></term>
+          <description>
+            <para>long; read/write. See <see cref="T:Android.Provider.ContactsContract.CommonDataKinds.Im" /> for a list of defined protocol constants.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IPresenceColumns.CustomProtocol" /></term>
+          <description>
+            <para>String; read/write. Name of the custom protocol. Should be supplied along with the <see cref="F:Android.Provider.ContactsContract.IPresenceColumns.Protocol" /> value <see cref="F:Android.Provider.IMProtocolDataKind.Custom" />. Should be null or omitted if <see cref="F:Android.Provider.ContactsContract.IPresenceColumns.Protocol" /> value is not <see cref="F:Android.Provider.IMProtocolDataKind.Custom" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IPresenceColumns.ImHandle" /></term>
+          <description>
+            <para>String; read/write. The IM handle the presence item is for. The handle is scoped to <see cref="F:Android.Provider.ContactsContract.IPresenceColumns.Protocol" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IPresenceColumns.ImAccount" /></term>
+          <description>
+            <para>String; read/write. The IM account for the local user that the presence data came from.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IStatusColumns.Presence" /></term>
+          <description>
+            <para>int; read/write. Contact IM presence status. The allowed values are:</para>
+            <list type="bullet">
+              <item><description><see cref="F:Android.Provider.StatusPresence.Offline" /></description></item>
+              <item><description><see cref="F:Android.Provider.StatusPresence.Invisible" /></description></item>
+              <item><description><see cref="F:Android.Provider.StatusPresence.Away" /></description></item>
+              <item><description><see cref="F:Android.Provider.StatusPresence.Idle" /></description></item>
+              <item><description><see cref="F:Android.Provider.StatusPresence.DoNotDisturb" /></description></item>
+              <item><description><see cref="F:Android.Provider.StatusPresence.Available" /></description></item>
+            </list>
+            <para>Since presence status is inherently volatile, the content provider may choose not to store this field in long-term storage.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IStatusColumns.ChatCapability" /></term>
+          <description>
+            <para>int; read/write. Contact IM chat compatibility value. The allowed values combinations of the following flags. If None of these flags is set, the device can only do text messaging.</para>
+            <list type="bullet">
+              <item><description><see cref="F:Android.Provider.ChatCapability.HasVideo" /></description></item>
+              <item><description><see cref="F:Android.Provider.ChatCapability.HasVoice" /></description></item>
+              <item><description><see cref="F:Android.Provider.ChatCapability.HasCamera" /></description></item>
+            </list>
+            <para>Since chat compatibility is inherently volatile as the contact's availability moves from one device to another, the content provider may choose not to store this field in long-term storage.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IStatusColumns.Status" /></term>
+          <description>
+            <para>String; read/write. Contact's latest status update, e.g. "having toast for breakfast"</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IStatusColumns.StatusTimestamp" /></term>
+          <description>
+            <para>long; read/write. The absolute time in milliseconds when the status was entered by the user. If this value is not provided, the provider will follow this logic: if there was no prior status update, the value will be left as null. If there was a prior status update, the provider will default this field to the current time.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IStatusColumns.StatusResPackage" /></term>
+          <description>
+            <para>String; read/write. The package containing resources for this status: label and icon.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IStatusColumns.StatusLabel" /></term>
+          <description>
+            <para>long; read/write. The resource ID of the label describing the source of contact status, e.g. "Google Talk". This resource is scoped by the <see cref="F:Android.Provider.ContactsContract.IStatusColumns.StatusResPackage" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IStatusColumns.StatusIcon" /></term>
+          <description>
+            <para>long; read/write. The resource ID of the icon for the source of contact status. This resource is scoped by the <see cref="F:Android.Provider.ContactsContract.IStatusColumns.StatusResPackage" />.</para>
+          </description>
+        </item>
+      </list>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/provider/ContactsContract.StatusUpdates" title="Reference documentation">Java documentation for <code>android.provider.ContactsContract.StatusUpdates</code>.</a>
@@ -184,8 +161,8 @@
         <Parameter Name="transfer" Type="Android.Runtime.JniHandleOwnership" />
       </Parameters>
       <Docs>
-        <param name="javaReference">A <see cref="T:System.IntPtr" />containing a Java Native Interface (JNI) object reference.</param>
-        <param name="transfer">A <see cref="T:Android.Runtime.JniHandleOwnership" />indicating how to handle <paramref name="javaReference" /></param>
+        <param name="javaReference">A <see cref="T:System.IntPtr" /> containing a Java Native Interface (JNI) object reference.</param>
+        <param name="transfer">A <see cref="T:Android.Runtime.JniHandleOwnership" /> indicating how to handle <paramref name="javaReference" />.</param>
         <summary>A constructor used when creating managed representations of JNI objects; called by the runtime.</summary>
         <remarks>
         </remarks>

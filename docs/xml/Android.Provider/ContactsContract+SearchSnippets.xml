@@ -23,34 +23,47 @@
   </Attributes>
   <Docs>
     <summary>Additional column returned by
-            <c>ContactsContract.Contacts#CONTENT_FILTER_URI Contacts.CONTENT_FILTER_URI</c> explaining
+            <see cref="P:Android.Provider.ContactsContract.Contacts.ContentFilterUri" /> explaining
             why the filter matched the contact.</summary>
     <remarks>
       <para>Additional column returned by
-            <c>ContactsContract.Contacts#CONTENT_FILTER_URI Contacts.CONTENT_FILTER_URI</c> explaining
+            <see cref="P:Android.Provider.ContactsContract.Contacts.ContentFilterUri" /> explaining
             why the filter matched the contact. This column will contain extracts from the contact's
-            constituent <c>Data Data</c> items, formatted in a way that indicates the section of the
+            constituent <see cref="T:Android.Provider.ContactsContract.Data" /> items, formatted in a way that indicates the section of the
             snippet that matched the filter.</para>
       <para>The following example searches for all contacts that match the query "presi" and requests
             the snippet column as well.</para>
-      <code lang="text/java">Builder builder = Contacts.CONTENT_FILTER_URI.buildUpon();
-            builder.appendPath("presi");
-            // Defer snippeting to the client side if possible, for performance reasons.
-            builder.appendQueryParameter(SearchSnippets.DEFERRED_SNIPPETING_KEY,"1");
-            
-            Cursor cursor = getContentResolver().query(builder.build());
-            
-            Bundle extras = cursor.getExtras();
-            if (extras.getBoolean(ContactsContract.DEFERRED_SNIPPETING)) {
-                // Do our own snippet formatting.
-                // For a contact with the email address (president@organization.com), the snippet
-                // column will contain the string "president@organization.com".
-            } else {
-                // The snippet has already been pre-formatted, we can display it as is.
-                // For a contact with the email address (president@organization.com), the snippet
-                // column will contain the string "[presi]dent@organization.com".
-            }
-            </code>
+      <code lang="csharp"><![CDATA[
+using var builder = ContactsContract.Contacts.ContentFilterUri!.BuildUpon()!;
+builder.AppendPath("presi");
+// Defer snippeting to the client side if possible, for performance reasons.
+builder.AppendQueryParameter(SearchSnippets.DeferredSnippetingKey, "1");
+
+using var uri = builder.Build()!;
+using var cursor = resolver.Query(uri, new[] { SearchSnippets.Snippet }, null, null, null);
+if (cursor is not null)
+{
+    try
+    {
+        if (cursor.Extras?.GetBoolean(ContactsContract.DeferredSnippeting) == true)
+        {
+            // Do our own snippet formatting.
+            // For a contact with the email address (president@organization.com), the snippet
+            // column will contain the string "president@organization.com".
+        }
+        else
+        {
+            // The snippet has already been pre-formatted, we can display it as is.
+            // For a contact with the email address (president@organization.com), the snippet
+            // column will contain the string "[presi]dent@organization.com".
+        }
+    }
+    finally
+    {
+        cursor.Close();
+    }
+}
+]]></code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/provider/ContactsContract.SearchSnippets" title="Reference documentation">Java documentation for <code>android.provider.ContactsContract.SearchSnippets</code>.</a>
