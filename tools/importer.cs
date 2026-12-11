@@ -47223,8 +47223,8 @@ static partial class ImporterProgram
     {
         if (first.SequenceEqual(second))
             return true;
-        // orphan-event-params may only remove <param name="event"> channels.
-        if (removingEvent)
+        // orphan-event-params may only remove <param name="event"> channels; another member in the file can keep its entry.
+        if (removingEvent && !second.Contains("param:event"))
             first = first.Where(key => key != "param:event").ToList();
         // restore-altmember may only append altmember channels to a Docs block that has none.
         if (restoring && !first.Contains("altmember:"))
@@ -47745,6 +47745,7 @@ static partial class ImporterProgram
         Assert(SameDocsChannels(["param:<T><T>", "summary:"], ["summary:", "altmember:"], false, true, true) &&
             SameDocsChannels(["param:<T><T>", "param:event", "summary:"], ["summary:"], true, false, true) &&
             !SameDocsChannels(["param:<T><T>", "summary:"], ["summary:", "altmember:"], false, false, true) &&
+            SameDocsChannels(["param:event", "summary:"], ["param:event", "summary:", "altmember:"], true, true, false) &&
             !SameDocsChannels(["summary:", "remarks:"], ["summary:", "altmember:"], false, true, true),
             "import leftover type-param removal composes with restore-altmember and orphan-event-params");
         var directory = Path.Combine(repositoryRoot, "docs", "xml", ".import-leftover-self-test-" + Guid.NewGuid().ToString("N"));
