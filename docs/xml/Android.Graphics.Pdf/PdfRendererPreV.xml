@@ -68,14 +68,18 @@ try
         using var page = renderer.OpenPage(i);
         using var builder = new RenderParams.Builder((int)RenderParamsRenderMode.ForDisplay);
         using var renderParams = builder.Build();
+        try
+        {
+            // say we render for showing on the screen
+            page.Render(bitmap, null, null, renderParams);
 
-        // say we render for showing on the screen
-        page.Render(bitmap, null, null, renderParams);
-
-        // do stuff with the bitmap
-
-        // close the page
-        page.Close();
+            // do stuff with the bitmap
+        }
+        finally
+        {
+            // close the page
+            page.Close();
+        }
     }
 }
 finally

@@ -63,14 +63,18 @@ try
     for (int i = 0; i &lt; pageCount; i++)
     {
         using var page = renderer.OpenPage(i);
+        try
+        {
+            // say we render for showing on the screen
+            page.Render(bitmap, null, null, PdfRenderMode.ForDisplay);
 
-        // say we render for showing on the screen
-        page.Render(bitmap, null, null, PdfRenderMode.ForDisplay);
-
-        // do stuff with the bitmap
-
-        // close the page
-        page.Close();
+            // do stuff with the bitmap
+        }
+        finally
+        {
+            // close the page
+            page.Close();
+        }
     }
 }
 finally
