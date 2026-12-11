@@ -42346,6 +42346,13 @@ static partial class ImporterProgram
             (DoubleEscapedEntityRegex.IsMatch(content) || UnsupportedEscapedEntityRegex.IsMatch(content));
         if (inline.Count == 0 && !hasDouble)
             return;
+        // Comments and CDATA sections are not rendered text, so their content must stay as it is.
+        if (content.Contains("<!--", StringComparison.Ordinal) || content.Contains("<![CDATA[", StringComparison.Ordinal))
+        {
+            skip(id, target, EscapedHtmlPattern, "comment_or_cdata",
+                "The channel has an XML comment or CDATA section; fix it manually.");
+            return;
+        }
         if (EscapingDiscussionRegex.IsMatch(channel.Value))
         {
             skip(id, target, EscapedHtmlPattern, "discusses_escaping",
@@ -46699,18 +46706,30 @@ static partial class ImporterProgram
             return;
         }
         var text = PlainTextCharacters(content);
+        // Adjacent escapes depend on each other ("\u005C\u005C" is "\\"), so each run of them is one edit.
+        var runs = new List<List<Match>>();
         foreach (Match match in matches)
         {
-            var start = span.ContentStart + match.Index;
+            if (runs.Count > 0 && runs[^1][^1] is var last && last.Index + last.Length == match.Index)
+                runs[^1].Add(match);
+            else
+                runs.Add([match]);
+        }
+        foreach (var run in runs)
+        {
+            var first = run[0];
+            var runStart = first.Index;
+            var runEnd = run[^1].Index + run[^1].Length;
+            var start = span.ContentStart + runStart;
             // Only text nodes outside format elements are read: an escape inside a tag is part of an attribute.
-            if (!text[match.Index])
+            if (!text[runStart])
             {
                 skip(id, target, UnicodeEscapesPattern, "inside_tag", "The escape is inside a tag or a format element.");
                 continue;
             }
             // Java reads a backslash after an odd number of backslashes as text, so "\\u005C" is not an escape.
             var backslashes = 0;
-            while (match.Index - backslashes > 0 && content[match.Index - backslashes - 1] == '\\')
+            while (runStart - backslashes > 0 && content[runStart - backslashes - 1] == '\\')
                 backslashes++;
             if (backslashes % 2 == 1)
             {
@@ -46718,15 +46737,16 @@ static partial class ImporterProgram
                 continue;
             }
             // "\u005Cu005C" would become a new escape, so a second run would change it again.
-            if (content.Length > match.Index + match.Length + 4 &&
-                UnicodeBackslashEscapeRegex.IsMatch("\\" + content.Substring(match.Index + match.Length, 5)))
+            if (content.Length > runEnd + 4 &&
+                UnicodeBackslashEscapeRegex.IsMatch("\\" + content.Substring(runEnd, 5)))
             {
                 skip(id, target, UnicodeEscapesPattern, "nested_escape", "Decoding would create another \\u005C escape.");
                 continue;
             }
             edits.Add(new DocumentationRepairEdit(
-                start, start + match.Length, "\\", UnicodeEscapesPattern, id, target, "backslash_escape",
-                $"{match.Value} -> \\ in: {NormalizeWhitespace(content.Substring(match.Index, Math.Min(16, content.Length - match.Index)))}", []));
+                start, span.ContentStart + runEnd, new string('\\', run.Count), UnicodeEscapesPattern, id, target, "backslash_escape",
+                $"{content[runStart..runEnd]} -> {new string('\\', run.Count)} in: " +
+                NormalizeWhitespace(content.Substring(runStart, Math.Min(runEnd - runStart + 10, content.Length - runStart))), []));
         }
     }
 
@@ -46864,7 +46884,8 @@ static partial class ImporterProgram
                 "          <para>&lt;table&gt;&lt;tr&gt;&lt;td&gt;m&lt;sup&gt;2&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</para>",
                 "        </remarks>")),
             Member("Linked", $"{M}Linked", "", "        <summary>Linked a&amp;nbsp;b &amp;bogus;.</summary>\n        <remarks>\n        " + Mono + "        <para>Keep.</para>\n        </remarks>"),
-            Member("Only", $"{M}Only", "", "        <summary>Only.</summary>\n        <remarks>\n        " + Mono + "        </remarks>"));
+            Member("Only", $"{M}Only", "", "        <summary>Only.</summary>\n        <remarks>\n        " + Mono + "        </remarks>"),
+            Member("Comment", $"{M}Comment", "", "        <summary>m&lt;sup&gt;2&lt;/sup&gt; <!-- &lt;sup&gt;3&lt;/sup&gt; a&amp;nbsp;b --></summary>\n        <remarks><![CDATA[a&amp;nbsp;b]]> m&lt;sup&gt;2&lt;/sup&gt;</remarks>"));
         var box = $$"""
             <Type Name="Box" FullName="Fixture.Leftover.Box">
               <TypeSignature Language="DocId" Value="T:Fixture.Leftover.Box" />
@@ -46948,6 +46969,12 @@ static partial class ImporterProgram
                 File.ReadAllText(path).Contains("<typeparam name=\"T\">The value type.</typeparam>", StringComparison.Ordinal),
                 "import leftover type-param rename applies as one change");
             File.WriteAllText(path, box);
+            // Adjacent escapes are one edit, so a change limit cannot leave "\\u005C" that later runs read as text.
+            bounded = Run(["--pattern", UnicodeEscapesPattern, "--max-changes", "2", "--apply"]);
+            Assert(bounded.GetProperty("errorCount").GetInt32() == 0 &&
+                File.ReadAllText(path).Contains("<c>\\\\</c>", StringComparison.Ordinal),
+                "import leftover adjacent Unicode escapes apply as one change");
+            File.WriteAllText(path, box);
             var preview = Run(patterns);
             foreach (var (status, reason, count) in new[]
             {
@@ -46962,7 +46989,7 @@ static partial class ImporterProgram
                 ("skipped", JavadocCodeWrappersPattern + ":not_inline_tag", 1),
                 ("would_apply", DocRootDoubleSlashPattern + ":official_page", 1),
                 ("skipped", DocRootDoubleSlashPattern + ":no_official_page", 1),
-                ("would_apply", UnicodeEscapesPattern + ":backslash_escape", 4),
+                ("would_apply", UnicodeEscapesPattern + ":backslash_escape", 3),
                 ("skipped", UnicodeEscapesPattern + ":nested_escape", 1),
                 ("skipped", UnicodeEscapesPattern + ":inside_tag", 2),
                 ("skipped", UnicodeEscapesPattern + ":escaped_backslash", 1),
@@ -46972,6 +46999,7 @@ static partial class ImporterProgram
                 ("would_apply", EscapedHtmlPattern + ":double_escaped_entity", 2),
                 ("skipped", EscapedHtmlPattern + ":unsupported_entity", 1),
                 ("skipped", EscapedHtmlPattern + ":inside_escaped_block", 1),
+                ("skipped", EscapedHtmlPattern + ":comment_or_cdata", 2),
             })
             {
                 Assert(Count(preview, status, reason) == count,
