@@ -28,10 +28,11 @@
   <Docs since="1">
     <summary>The Canvas class holds the "draw" calls.</summary>
     <remarks>
-      <para>To draw into a bitmap, use a <see cref="T:Android.Graphics.Bitmap" /> to hold the pixels
-        and a canvas to draw into it. Provide a shape such as a <see cref="T:Android.Graphics.Rect" />
-        or <see cref="T:Android.Graphics.Path" />, text, or a source bitmap.
-        Use a <see cref="T:Android.Graphics.Paint" /> to set colors and styles.</para>
+      <para>The Canvas class holds the "draw" calls. To draw something, you need 4 basic components:
+        A <see cref="T:Android.Graphics.Bitmap" /> to hold the pixels, a Canvas to host the draw calls
+        (writing into the bitmap), a drawing primitive (e.g. <see cref="T:Android.Graphics.Rect" />,
+        <see cref="T:Android.Graphics.Path" />, text, Bitmap), and a <see cref="T:Android.Graphics.Paint" />
+        (to describe the colors and styles for the drawing).</para>
       <para>For more information about how to use Canvas, read the
             <see href="https://developer.android.com/guide/topics/graphics/2d-graphics.html">
             Canvas and Drawables</see> developer guide.</para>
@@ -2300,8 +2301,11 @@
         <param name="paint">The paint used to draw the double roundRect</param>
         <summary>Draws a double rounded rectangle using the specified paint.</summary>
         <remarks>
-          <para><see cref="P:Android.Graphics.Paint.Style.Fill" /> fills the area between the outer and inner
-            rounded rectangles. <see cref="P:Android.Graphics.Paint.Style.Stroke" /> strokes each rounded rectangle.</para>
+          <para>Draws a double rounded rectangle using the specified paint. The resultant round rect will be filled
+            in the area defined between the outer and inner rectangular bounds if the
+            <see cref="T:Android.Graphics.Paint" /> configured with <see cref="P:Android.Graphics.Paint.Style.Fill" />.
+            Otherwise if <see cref="P:Android.Graphics.Paint.Style.Stroke" /> is used, then 2 rounded rect strokes
+            will be drawn at the outer and inner rounded rectangles</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawDoubleRoundRect(android.graphics.RectF,%20float[],%20android.graphics.RectF,%20float[],%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawDoubleRoundRect(android.graphics.RectF, float[], android.graphics.RectF, float[], android.graphics.Paint)</code>.</a>
@@ -2357,8 +2361,11 @@
         <param name="paint">The paint used to draw the double roundRect</param>
         <summary>Draws a double rounded rectangle using the specified paint.</summary>
         <remarks>
-          <para><see cref="P:Android.Graphics.Paint.Style.Fill" /> fills the area between the outer and inner
-            rounded rectangles. <see cref="P:Android.Graphics.Paint.Style.Stroke" /> strokes each rounded rectangle.</para>
+          <para>Draws a double rounded rectangle using the specified paint. The resultant round rect will be filled
+            in the area defined between the outer and inner rectangular bounds if the
+            <see cref="T:Android.Graphics.Paint" /> configured with <see cref="P:Android.Graphics.Paint.Style.Fill" />.
+            Otherwise if <see cref="P:Android.Graphics.Paint.Style.Stroke" /> is used, then 2 rounded rect strokes
+            will be drawn at the outer and inner rounded rectangles</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawDoubleRoundRect(android.graphics.RectF,%20float,%20float,%20android.graphics.RectF,%20float,%20float,%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawDoubleRoundRect(android.graphics.RectF, float, float, android.graphics.RectF, float, float, android.graphics.Paint)</code>.</a>
@@ -4412,13 +4419,16 @@
         <param name="paint">Provides the shader when <paramref name="texs" /> is supplied. Antialiasing is not supported.</param>
         <summary>Draw the array of vertices, interpreted as triangles (based on mode).</summary>
         <remarks>
-          <para><paramref name="verts" /> supplies the x and y coordinates of each vertex.
-            When you supply <paramref name="texs" />, it specifies where to sample the paint's shader
-            at each vertex, and the paint must have a shader. When you supply <paramref name="colors" />,
-            one color per vertex is interpolated across each triangle. When you supply both arrays,
-            the shader color and the interpolated color are multiplied.</para>
-          <para>Supply <paramref name="indices" /> to select vertices by index instead of reading them
-            in array order. The method ignores <see cref="P:Android.Graphics.Paint.AntiAlias" />.</para>
+          <para>Draw the array of vertices, interpreted as triangles (based on <paramref name="mode" />).
+            The <paramref name="verts" /> array is required, and specifies the x,y pairs for each vertex.
+            If <paramref name="texs" /> is non-null, then it is used to specify the coordinate in shader coordinates
+            to use at each vertex (the paint must have a shader in this case). If there is no <paramref name="texs" />
+            array, but there is a color array, then each color is interpolated across its corresponding triangle in a gradient.
+            If both <paramref name="texs" /> and <paramref name="colors" /> arrays are present, then they behave as before,
+            but the resulting color at each pixels is the result of multiplying the colors from the shader and the
+            color-gradient together. The <paramref name="indices" /> array is optional, but if it is present, then it is
+            used to specify the index of each triangle, rather than just walking through the arrays in order.</para>
+          <para>Note: antialiasing is not supported, therefore <see cref="P:Android.Graphics.Paint.AntiAlias" /> is ignored.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#drawVertices(android.graphics.VertexMode,%20int,%20float[],%20int,%20float[],%20int,%20int[],%20int,%20short[],%20int,%20int,%20android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.drawVertices(android.graphics.VertexMode, int, float[], int, float[], int, int[], int, short[], int, int, android.graphics.Paint)</code>.</a>
@@ -5101,8 +5111,11 @@ canvas.DrawText("Overlay", 0, -paint.Ascent(), paint);</code>
         <summary>Checks whether the transformed path is entirely outside the current clip.</summary>
         <returns><see langword="true" /> if the transformed path is known to be outside the clip; otherwise, <see langword="false" />.</returns>
         <remarks>
-          <para>A <see langword="true" /> result lets you skip drawing the path. This method may return
-            <see langword="false" /> if the path bounds intersect the clip even when the path does not.</para>
+          <para>Return <see langword="true" /> if the specified path, after being transformed by the current matrix,
+            would lie completely outside of the current clip. Call this to check if an area you intend to draw into
+            is clipped out (and therefore you can skip making the draw calls). Note: for speed it may return
+            <see langword="false" /> even if the path itself might not intersect the clip (i.e. the bounds of the path
+            intersects, but the path does not).</para>
           <para>On Android 11 (API 30) and later, use <see cref="M:Android.Graphics.Canvas.QuickReject(Android.Graphics.Path)" /> instead.</para>
           <para>
             <format type="text/html">
@@ -5153,8 +5166,10 @@ canvas.DrawText("Overlay", 0, -paint.Ascent(), paint);</code>
         <returns>true if the rect (transformed by the canvas' matrix)
                                does not intersect with the canvas' clip</returns>
         <remarks>
-          <para>A <see langword="true" /> result lets you skip drawing in the rectangle.
-            On Android 11 (API 30) and later, use <see cref="M:Android.Graphics.Canvas.QuickReject(Android.Graphics.RectF)" /> instead.</para>
+          <para>Return <see langword="true" /> if the specified rectangle, after being transformed by the current matrix,
+            would lie completely outside of the current clip. Call this to check if an area you intend to draw into
+            is clipped out (and therefore you can skip making the draw calls).</para>
+          <para>On Android 11 (API 30) and later, use <see cref="M:Android.Graphics.Canvas.QuickReject(Android.Graphics.RectF)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Canvas#quickReject(android.graphics.RectF,%20android.graphics.Canvas.EdgeType)" title="Reference documentation">Java documentation for <code>android.graphics.Canvas.quickReject(android.graphics.RectF, android.graphics.Canvas.EdgeType)</code>.</a>
@@ -5274,8 +5289,10 @@ canvas.DrawText("Overlay", 0, -paint.Ascent(), paint);</code>
         <returns>true if the rect (transformed by the canvas' matrix)
                                does not intersect with the canvas' clip</returns>
         <remarks>
-          <para>A <see langword="true" /> result lets you skip drawing in the rectangle.
-            On Android 11 (API 30) and later, use
+          <para>Return <see langword="true" /> if the specified rectangle, after being transformed by the current matrix,
+            would lie completely outside of the current clip. Call this to check if an area you intend to draw into
+            is clipped out (and therefore you can skip making the draw calls).</para>
+          <para>On Android 11 (API 30) and later, use
             <see cref="M:Android.Graphics.Canvas.QuickReject(System.Single,System.Single,System.Single,System.Single)" /> instead.</para>
           <para>
             <format type="text/html">

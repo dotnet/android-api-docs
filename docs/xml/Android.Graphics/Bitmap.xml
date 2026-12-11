@@ -372,11 +372,13 @@
             this bitmap's pixels into the new bitmap.</summary>
         <returns>the new bitmap, or null if the copy could not be made.</returns>
         <remarks>
-          <para>This method returns <see langword="null" /> if the conversion is unsupported
-            or allocation fails. The copy keeps the original density and color space, except that
-            <see cref="P:Android.Graphics.Bitmap.Config.Alpha8" /> drops the color space.
-            Copying to or from <see cref="P:Android.Graphics.Bitmap.Config.RgbaF16" /> can change the
-            color space between its extended and non-extended variants.</para>
+          <para>Tries to make a new bitmap based on the dimensions of this bitmap, setting the new
+            bitmap's config to the one specified, and then copying this bitmap's pixels into the new bitmap.
+            If the conversion is not supported, or the allocator fails, then this returns <see langword="null" />.
+            The returned bitmap has the same density and color space as the original, except in the following cases.
+            When copying to <see cref="P:Android.Graphics.Bitmap.Config.Alpha8" />, the color space is dropped.
+            When copying to or from <see cref="P:Android.Graphics.Bitmap.Config.RgbaF16" />, EXTENDED or non-EXTENDED
+            variants may be adjusted as appropriate.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#copy(android.graphics.Config,%20boolean)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.copy(android.graphics.Config, boolean)</code>.</a>
@@ -621,9 +623,11 @@
         <summary>Creates an immutable hardware bitmap from a picture's recorded drawing commands.</summary>
         <returns>An immutable bitmap with a <see cref="P:Android.Graphics.Bitmap.Config.Hardware" /> config whose contents are created from the recorded drawing commands in the Picture source.</returns>
         <remarks>
-          <para>This is equivalent to calling
+          <para>Creates a Bitmap from the given <see cref="T:Android.Graphics.Picture" /> source of recorded drawing commands.
+            Equivalent to calling
             <see cref="M:Android.Graphics.Bitmap.CreateBitmap(Android.Graphics.Picture,System.Int32,System.Int32,Android.Graphics.Bitmap.Config)" />
-            with the picture's width and height and the <see cref="P:Android.Graphics.Bitmap.Config.Hardware" /> configuration.</para>
+            with width and height the same as the Picture's width and height and a
+            <see cref="P:Android.Graphics.Bitmap.Config.Hardware" /> config.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#createBitmap(android.graphics.Picture)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.createBitmap(android.graphics.Picture)</code>.</a>
@@ -2108,7 +2112,10 @@
         <summary>Returns the <see cref="T:Android.Graphics.Color" /> at the specified pixel.</summary>
         <returns>The non-premultiplied ARGB color in sRGB.</returns>
         <remarks>
-          <para>The returned color is in the <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> color space.</para>
+          <para>Returns the <see cref="T:Android.Graphics.Color" /> at the specified location. Throws an exception
+            if <paramref name="x" /> or <paramref name="y" /> are out of bounds (negative or &gt;= to the width or height respectively).
+            The returned color is a non-premultiplied ARGB value in the
+            <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> color space.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#getPixel(int,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.getPixel(int, int)</code>.</a>
@@ -3369,8 +3376,8 @@
         <param name="height">The number of rows to write to the bitmap</param>
         <summary>Replace pixels in the bitmap with the colors in the array.</summary>
         <remarks>
-          <para>Each array element is a packed, non-premultiplied ARGB
-            <see cref="T:Android.Graphics.Color" /> value in the
+          <para>Replace pixels in the bitmap with the colors in the array. Each element in the array is a packed
+            <see langword="int" /> representing a non-premultiplied ARGB <see cref="T:Android.Graphics.Color" /> in the
             <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> color space.</para>
           <para>
             <format type="text/html">
