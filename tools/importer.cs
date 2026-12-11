@@ -40457,6 +40457,11 @@ static partial class ImporterProgram
         NestedConstructorAnchorsPattern,
         NestedParameterAnchorsPattern,
         JavaConstantCrefsPattern,
+        JavaTypeParamEntriesPattern,
+        JavadocCodeWrappersPattern,
+        DocRootDoubleSlashPattern,
+        UnicodeEscapesPattern,
+        MonoReferenceLinksPattern,
         ApiVersionsSincePattern,
     ];
     // These patterns compare each file with a pre-AI copy of docs/xml (commit 86f7744a1).
@@ -41115,6 +41120,16 @@ static partial class ImporterProgram
                     FindOrphanEventParamRepairs(text, owner, docs, id, target, span, edits, Skip);
                 if (patterns.Contains(JavaConstantCrefsPattern))
                     FindJavaConstantCrefRepairs(file.Root, owner, id, channel, target, span, text, index, edits, Skip);
+                if (patterns.Contains(JavaTypeParamEntriesPattern) && channel.Name == "param")
+                    FindJavaTypeParamEntryRepairs(text, file.Root, owner, docs, channel, id, target, span, edits, Skip);
+                if (patterns.Contains(JavadocCodeWrappersPattern))
+                    FindJavadocCodeWrapperRepairs(text, lineStarts, channel, id, target, edits, Skip);
+                if (patterns.Contains(DocRootDoubleSlashPattern))
+                    FindDocRootDoubleSlashRepairs(text, id, target, span, edits, Skip);
+                if (patterns.Contains(UnicodeEscapesPattern))
+                    FindUnicodeEscapeRepairs(id, target, span, content, edits, Skip);
+                if (patterns.Contains(MonoReferenceLinksPattern) && channel.Name == "remarks")
+                    FindMonoReferenceLinkRepairs(text, id, span, content, edits, Skip);
                 if (patterns.Contains(JavaMemberCrefsPattern))
                     FindJavaMemberCrefRepairs(file.Root, owner, id, channel, target, span, content, index, edits, Skip);
                 if (patterns.Contains(ManagedAttributionPattern))
@@ -41862,19 +41877,9 @@ static partial class ImporterProgram
         // restore-altmember may only append altmember channels to a Docs block that has none.
         var restoring = edits.Any(edit => edit.Pattern == RestoreAltmemberPattern);
         var removingEvent = edits.Any(edit => edit.Pattern == OrphanEventParamsPattern);
-        bool SameChannels(XElement before, XElement after)
-        {
-            var first = before.Elements().Select(ChannelKey).ToList();
-            var second = after.Elements().Select(ChannelKey).ToList();
-            if (first.SequenceEqual(second))
-                return true;
-            // orphan-event-params may only remove <param name="event"> channels.
-            if (removingEvent && first.Where(key => key != "param:event").SequenceEqual(second))
-                return true;
-            return restoring && !first.Contains("altmember:") && second.Count > first.Count &&
-                second.Take(first.Count).SequenceEqual(first) &&
-                second.Skip(first.Count).All(key => key == "altmember:");
-        }
+        bool SameChannels(XElement before, XElement after) => SameDocsChannels(
+            before.Elements().Select(ChannelKey).ToList(), after.Elements().Select(ChannelKey).ToList(),
+            removingEvent, restoring, edits.Any(edit => edit.Pattern == JavaTypeParamEntriesPattern));
         if (originalDocs.Count != updatedDocs.Count ||
             originalDocs.Zip(updatedDocs).Any(pair => !SameChannels(pair.First, pair.Second)))
             return "The Docs channel structure changed.";
@@ -41897,8 +41902,12 @@ static partial class ImporterProgram
         var scratch = new ImportReport { Mode = "verify", Offline = true, MaxChanges = 0 };
         var again = FindDocumentationRepairs(repeated, LineStarts(text), index, patterns, null, scratch, baseline, apiVersions);
         static (string, string, int) Key(DocumentationRepairEdit edit) => (edit.Pattern, edit.Member, edit.Channel);
-        var deferred = candidates.Except(edits).GroupBy(Key).ToDictionary(group => group.Key, group => group.Count());
-        foreach (var group in again.GroupBy(Key).Where(group => edits.Any(edit => Key(edit) == group.Key)))
+        // Removing a type-parameter channel moves the later channels of that member, so compare those members as a whole.
+        var moved = edits.Where(edit => edit.Pattern == JavaTypeParamEntriesPattern).Select(edit => edit.Member).ToHashSet();
+        (string, string, int) StableKey(DocumentationRepairEdit edit) =>
+            moved.Contains(edit.Member) ? (edit.Pattern, edit.Member, -1) : Key(edit);
+        var deferred = candidates.Except(edits).GroupBy(StableKey).ToDictionary(group => group.Key, group => group.Count());
+        foreach (var group in again.GroupBy(StableKey).Where(group => edits.Any(edit => StableKey(edit) == group.Key)))
         {
             if (group.Count() > deferred.GetValueOrDefault(group.Key))
                 return $"The {group.Key.Item1} repair for {group.Key.Item2} {group.First().Target} is not idempotent.";
@@ -41929,7 +41938,7 @@ static partial class ImporterProgram
         @"^\[(?:(?:get|set): )?Android\.Runtime\.Register\(""(?<name>[^""]+)""(?:, ""(?<signature>[^""]*)"", ""[^""]*"")?",
         RegexOptions.CultureInvariant);
     static readonly Regex EscapedInlineTagRegex = new(
-        @"&lt;(?<tag>strong|b|em|i|code|var)&gt;(?<body>(?:[^<>&]|&(?:amp|quot|apos|#[0-9]+|#x[0-9A-Fa-f]+);){1,200}?)&lt;/\k<tag>&gt;",
+        @"&lt;(?<tag>strong|b|em|i|code|var|cite|sup|sub)&gt;(?<body>(?:[^<>&]|&(?:amp|quot|apos|#[0-9]+|#x[0-9A-Fa-f]+);){1,200}?)&lt;/\k<tag>&gt;",
         RegexOptions.CultureInvariant);
     static readonly Regex InlineElementEndRegex = new(
         @"(?:</(?:c|b|i|see|paramref|typeparamref|a)>|<(?:see|paramref|typeparamref)\b[^<>]*/>)$", RegexOptions.CultureInvariant);
@@ -41937,7 +41946,19 @@ static partial class ImporterProgram
         @"^<(?:c|b|i|see|paramref|typeparamref|a)\b", RegexOptions.CultureInvariant);
     static readonly Regex MarkupTagRegex = new(@"<[^<>]*>", RegexOptions.CultureInvariant);
     static readonly Regex DoubleEscapedEntityRegex = new(
-        @"&amp;(?<entity>lt|gt|quot|apos|amp|#[1-9][0-9]{0,6}|#x[0-9A-Fa-f]{1,6});", RegexOptions.CultureInvariant);
+        @"&amp;(?<entity>lt|gt|quot|apos|amp|#[1-9][0-9]{0,6}|#x[0-9A-Fa-f]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});", RegexOptions.CultureInvariant);
+
+    // XML has only five named entities, so another HTML named entity such as &amp;nbsp; becomes a character reference
+    // (&#160;). Returns null for a name that is not an HTML entity.
+    static string? DecodedEntity(string entity)
+    {
+        if (entity is "lt" or "gt" or "quot" or "apos" or "amp" || entity.StartsWith('#'))
+            return $"&{entity};";
+        var decoded = WebUtility.HtmlDecode($"&{entity};");
+        if (decoded == $"&{entity};" || decoded.Length is 0 or > 2 || decoded.Length == 2 && !char.IsSurrogatePair(decoded, 0))
+            return null;
+        return $"&#{char.ConvertToUtf32(decoded, 0)};";
+    }
     static readonly Regex MultipleEscapedEntityRegex = new(
         @"&amp;amp;(?:amp;)*[A-Za-z#][A-Za-z0-9]*;", RegexOptions.CultureInvariant);
     static readonly Regex UnsupportedEscapedEntityRegex = new(
@@ -42345,6 +42366,14 @@ static partial class ImporterProgram
             (DoubleEscapedEntityRegex.IsMatch(content) || UnsupportedEscapedEntityRegex.IsMatch(content));
         if (inline.Count == 0 && !hasDouble)
             return;
+        // Comments, CDATA sections and processing instructions are not rendered text, so their content must stay as it is.
+        if (content.Contains("<!--", StringComparison.Ordinal) || content.Contains("<![CDATA[", StringComparison.Ordinal) ||
+            content.Contains("<?", StringComparison.Ordinal))
+        {
+            skip(id, target, EscapedHtmlPattern, "comment_or_cdata",
+                "The channel has an XML comment, CDATA section or processing instruction; fix it manually.");
+            return;
+        }
         if (EscapingDiscussionRegex.IsMatch(channel.Value))
         {
             skip(id, target, EscapedHtmlPattern, "discusses_escaping",
@@ -42364,28 +42393,41 @@ static partial class ImporterProgram
         }
         bool Inside(List<(int Start, int End)> spans, int start, int end) =>
             spans.Any(range => start < range.End && range.Start < end);
+        // Escaped markup in an attribute value is not rendered text, and a new tag there would make the XML invalid.
+        var plain = PlainTextCharacters(content);
 
         foreach (Match match in inline)
         {
             var start = span.ContentStart + match.Index;
             var end = start + match.Length;
-            if (Inside(formatted, start, end) || Inside(code, start, end))
+            if (Inside(formatted, start, end) || Inside(code, start, end) || !plain[match.Index])
                 continue;
             var before = match.Index == 0 ? ' ' : content[match.Index - 1];
             var after = match.Index + match.Length >= content.Length ? ' ' : content[match.Index + match.Length];
-            if (!(char.IsWhiteSpace(before) || before is '>' or '('))
+            // A superscript or subscript is written directly next to its base, as in 10&lt;sup&gt;3&lt;/sup&gt;.
+            var attached = match.Groups["tag"].Value is "sup" or "sub";
+            // Text inside an escaped table or list renders as literal markup, so a new tag there stays for a block repair.
+            if (match.Groups["tag"].Value is "sup" or "sub" or "cite" && IsInsideEscapedBlock(content[..match.Index]))
+            {
+                skip(id, target, EscapedHtmlPattern, "inside_escaped_block",
+                    $"&lt;{match.Groups["tag"].Value}&gt; is inside an escaped table, list or other block.");
                 continue;
-            if (!(char.IsWhiteSpace(after) || after is '<' or '.' or ',' or ';' or ':' or '!' or '?' or ')'))
+            }
+            if (!attached && !(char.IsWhiteSpace(before) || before is '>' or '('))
+                continue;
+            if (!attached && !(char.IsWhiteSpace(after) || after is '<' or '.' or ',' or ';' or ':' or '!' or '?' or ')'))
                 continue;
             var tag = match.Groups["tag"].Value switch
             {
                 "strong" or "b" => "b",
                 "code" => "c",
+                "sup" => "sup",
+                "sub" => "sub",
                 _ => "i",
             };
             // An escaped tag renders as text, so a converted element next to another inline element can join two words.
             var body = WebUtility.HtmlDecode(match.Groups["body"].Value);
-            var wordy = body.Any(char.IsLetterOrDigit);
+            var wordy = !attached && body.Any(char.IsLetterOrDigit);
             var prefix = content[..match.Index];
             var suffix = content[(match.Index + match.Length)..];
             var leading = wordy && InlineElementEndRegex.Match(prefix) is { Success: true } endTag &&
@@ -42405,12 +42447,15 @@ static partial class ImporterProgram
                 "The text has more than two escape levels; fix it manually.");
             return;
         }
-        if (UnsupportedEscapedEntityRegex.Match(content) is { Success: true } unsupported)
+        if (UnsupportedEscapedEntityRegex.Matches(content).FirstOrDefault(match => DecodedEntity(match.Value[5..^1]) is null)
+            is { } unsupported)
         {
             skip(id, target, EscapedHtmlPattern, "unsupported_entity",
                 $"{unsupported.Value} has no XML equivalent; fix it manually.");
+            return;
         }
-        var decodedContent = DoubleEscapedEntityRegex.Replace(content, match => $"&{match.Groups["entity"].Value};");
+        var decodedContent = DoubleEscapedEntityRegex.Replace(content,
+            match => DecodedEntity(match.Groups["entity"].Value) ?? match.Value);
         if (EscapedInlineTagRegex.Matches(decodedContent).Count > inline.Count)
         {
             skip(id, target, EscapedHtmlPattern, "would_create_inline_tag",
@@ -42436,9 +42481,11 @@ static partial class ImporterProgram
         foreach (Match match in DoubleEscapedEntityRegex.Matches(content))
         {
             var start = span.ContentStart + match.Index;
+            if (DecodedEntity(match.Groups["entity"].Value) is not { } decoded || !plain[match.Index])
+                continue;
             edits.Add(new DocumentationRepairEdit(
-                start, start + match.Length, $"&{match.Groups["entity"].Value};", EscapedHtmlPattern, id, target,
-                "double_escaped_entity", $"{match.Value} -> &{match.Groups["entity"].Value};", []));
+                start, start + match.Length, decoded, EscapedHtmlPattern, id, target,
+                "double_escaped_entity", $"{match.Value} -> {decoded}", []));
         }
     }
 
@@ -44995,7 +45042,9 @@ static partial class ImporterProgram
     const string JavaMemberCrefsPattern = "java-member-crefs";
     // Patterns that run only when --pattern names them.
     static readonly string[] OptInRepairPatterns =
-        [JavaMemberCrefsPattern, AltmemberDocIdsPattern, OrphanEventParamsPattern, NestedConstructorAnchorsPattern, NestedParameterAnchorsPattern, JavaConstantCrefsPattern, ApiVersionsSincePattern];
+        [JavaMemberCrefsPattern, AltmemberDocIdsPattern, OrphanEventParamsPattern, NestedConstructorAnchorsPattern, NestedParameterAnchorsPattern, JavaConstantCrefsPattern,
+            JavaTypeParamEntriesPattern, JavadocCodeWrappersPattern, DocRootDoubleSlashPattern, UnicodeEscapesPattern, MonoReferenceLinksPattern,
+            ApiVersionsSincePattern];
     static readonly HashSet<string> JavaMemberCrefChannels = new(StringComparer.Ordinal)
     {
         "summary", "remarks", "param", "returns", "value", "exception",
@@ -46533,6 +46582,7 @@ static partial class ImporterProgram
         TestNestedConstructorAnchorRepairs(repositoryRoot);
         TestNestedParameterAnchorRepairs(repositoryRoot);
         TestJavaConstantCrefRepairs(repositoryRoot);
+        TestImportLeftoverRepairs(repositoryRoot);
     }
 
     static void TestJavaConstantCrefRepairs(string repositoryRoot)
@@ -47320,5 +47370,703 @@ static partial class ImporterProgram
         edits.Add(new DocumentationRepairEdit(
             lines.Start, lines.End, "", OrphanEventParamsPattern, id, target, "orphan_param",
             "Removed a param for the Java name 'event'; the managed parameter 'e' is documented.", []));
+    }
+}
+// Opt-in repairs for mechanical leftovers of the original Javadoc import.
+static partial class ImporterProgram
+{
+    const string JavaTypeParamEntriesPattern = "java-type-param-entries";
+    const string JavadocCodeWrappersPattern = "javadoc-code-wrappers";
+    const string DocRootDoubleSlashPattern = "docroot-double-slash";
+    const string UnicodeEscapesPattern = "unicode-escapes";
+    const string MonoReferenceLinksPattern = "mono-reference-links";
+
+    // The import wrote a Javadoc "@param <T>" tag as <param name="<T><T>">.
+    static readonly Regex JavaTypeParamNameRegex = new(@"^<(?<name>[A-Za-z_][A-Za-z0-9_]*)><\k<name>>$", RegexOptions.CultureInvariant);
+    static readonly Regex JavaTypeParametersAttributeRegex = new(
+        @"^\[Java\.Interop\.JavaTypeParameters\(new System\.String\[\] \{(?<names>[^}]*)\}\)\]$", RegexOptions.CultureInvariant);
+    static readonly Regex JavaTypeParameterDeclarationRegex = new(
+        @"""\s*(?<name>[A-Za-z_][A-Za-z0-9_]*)(?:\s+extends\s[^""]*)?\s*""", RegexOptions.CultureInvariant);
+
+    // Exact developer.android.com hrefs that an unresolved Javadoc {@docRoot} wrote with "//", and the official page
+    // for each one. Each page and anchor was checked on developer.android.com on 2026-12-10. Other "//" hrefs name
+    // OpenJDK pages that have no developer.android.com page, so they are reported and not changed.
+    static readonly Dictionary<string, string> DocRootDoubleSlashRepairs = new(StringComparer.Ordinal)
+    {
+        ["https://developer.android.com//develop/connectivity/nfc/hce#polling-loop-filters"] =
+            "https://developer.android.com/develop/connectivity/nfc/hce#polling-loop-filters",
+        ["https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework"] =
+            "https://developer.android.com/reference/java/util/package-summary#CollectionsFramework",
+        ["https://developer.android.com//java.base/java/lang/Character.html#unicode"] =
+            "https://developer.android.com/reference/java/lang/Character#unicode",
+    };
+    static readonly Regex DocRootDoubleSlashHrefRegex = new(
+        @"\shref=""(?<href>https?://developer\.android\.com//[^""]*)""", RegexOptions.CultureInvariant);
+
+    // Java source writes a backslash as the Unicode escape \u005C so that javac does not read "\uXXXX" in a comment.
+    static readonly Regex UnicodeBackslashEscapeRegex = new(@"\\u005[Cc]", RegexOptions.CultureInvariant);
+
+    // A link to a generated "mono" Java callable wrapper page. developer.android.com has no such pages.
+    static readonly Regex MonoReferenceParagraphRegex = new(
+        @"(?<=^|\n|\r)[ \t]*<para>\s*<format type=""text/html"">\s*<a href=""(?<href>https://developer\.android\.com/reference/mono/[^""]*)"" title=""Reference documentation"">Android platform documentation</a>\s*</format>\s*</para>[ \t]*(?:\r\n|\n|\r)",
+        RegexOptions.CultureInvariant);
+    static readonly Regex AnyMonoReferenceRegex = new(@"developer\.android\.com/reference/mono/", RegexOptions.CultureInvariant);
+
+    static HashSet<string> JavaTypeParameterNames(XElement owner)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var attribute in CSharpAttributes(owner))
+        {
+            var match = JavaTypeParametersAttributeRegex.Match(NormalizeWhitespace(attribute));
+            if (!match.Success)
+                continue;
+            foreach (Match declaration in JavaTypeParameterDeclarationRegex.Matches(match.Groups["names"].Value))
+                names.Add(declaration.Groups["name"].Value);
+        }
+        return names;
+    }
+
+    // Compares the channel keys of one Docs block before and after a repair run. The allowed structural changes of
+    // several patterns can occur in the same block, so each allowance is applied before the final comparison.
+    static bool SameDocsChannels(List<string> first, List<string> second, bool removingEvent, bool restoring, bool typeParams)
+    {
+        if (first.SequenceEqual(second))
+            return true;
+        // orphan-event-params may only remove <param name="event"> channels; another member in the file can keep its entry.
+        if (removingEvent && !second.Contains("param:event"))
+            first = first.Where(key => key != "param:event").ToList();
+        // restore-altmember may only append altmember channels to a Docs block that has none.
+        if (restoring && !first.Contains("altmember:"))
+        {
+            var count = second.Count;
+            while (count > 0 && second[count - 1] == "altmember:")
+                count--;
+            second = second.Take(count).ToList();
+        }
+        // java-type-param-entries may only remove a <param name="<T><T>"> channel or rename it to <typeparam name="T">.
+        return first.SequenceEqual(second) || typeParams && SameChannelsWithoutJavaTypeParams(first, second);
+    }
+
+    static bool SameChannelsWithoutJavaTypeParams(List<string> before, List<string> after)
+    {
+        // Each <param name="<X><X>"> may stay, be removed, or become a new <typeparam name="X"> in its place.
+        var next = 0;
+        foreach (var key in before)
+        {
+            if (next < after.Count && after[next] == key)
+            {
+                next++;
+                continue;
+            }
+            var match = key.StartsWith("param:", StringComparison.Ordinal) ? JavaTypeParamNameRegex.Match(key["param:".Length..]) : Match.Empty;
+            if (!match.Success)
+                return false;
+            var renamed = "typeparam:" + match.Groups["name"].Value;
+            if (next < after.Count && after[next] == renamed && !before.Contains(renamed))
+                next++;
+        }
+        return next == after.Count;
+    }
+
+    static void FindJavaTypeParamEntryRepairs(
+        string text,
+        XElement type,
+        XElement owner,
+        XElement docs,
+        XElement channel,
+        string id,
+        string target,
+        RawElementSpan span,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        var raw = (string?)channel.Attribute("name") ?? "";
+        var match = JavaTypeParamNameRegex.Match(raw);
+        if (!match.Success)
+            return;
+        var name = match.Groups["name"].Value;
+        var parameters = owner.Element("Parameters")?.Elements("Parameter")
+            .Select(parameter => (string?)parameter.Attribute("Name")).ToList() ?? [];
+        if (parameters.Contains(raw) || parameters.Contains(name))
+        {
+            skip(id, target, JavaTypeParamEntriesPattern, "managed_parameter",
+                $"The managed signature has a parameter named {name}, so the entry may describe it.");
+            return;
+        }
+        var managedTypeParameter = owner.Element("TypeParameters")?.Elements("TypeParameter")
+            .Any(parameter => (string?)parameter.Attribute("Name") == name) == true;
+        if (!managedTypeParameter && !JavaTypeParameterNames(owner).Contains(name))
+        {
+            skip(id, target, JavaTypeParamEntriesPattern, "no_java_type_parameter",
+                $"Neither the managed signature nor the JavaTypeParameters attribute of the owner declares {name}.");
+            return;
+        }
+        if (docs.Elements("param").Count(param => (string?)param.Attribute("name") == raw) != 1)
+        {
+            skip(id, target, JavaTypeParamEntriesPattern, "duplicate_entry", $"The Docs block has more than one entry for {raw}.");
+            return;
+        }
+        var startTag = text.IndexOf('>', span.Start) + 1;
+        if (startTag != span.ContentStart || !text.AsSpan(span.ContentEnd, span.End - span.ContentEnd).SequenceEqual("</param>"))
+        {
+            skip(id, target, JavaTypeParamEntriesPattern, "layout_unsupported", "The param tags have an unexpected form.");
+            return;
+        }
+        static string Content(XElement element) => NormalizeWhitespace(string.Concat(element.Nodes())).TrimEnd('.');
+        var typeparams = docs.Elements("typeparam").Where(element => (string?)element.Attribute("name") == name).ToList();
+        if (managedTypeParameter && typeparams.Count == 0)
+        {
+            // The managed member has this type parameter but no typeparam entry: rename the tags and keep the text.
+            // One edit replaces the whole element, so a --max-changes limit cannot apply only one of the two tags.
+            edits.Add(new DocumentationRepairEdit(
+                span.Start, span.End,
+                $"<typeparam name=\"{name}\">{text[span.ContentStart..span.ContentEnd]}</typeparam>",
+                JavaTypeParamEntriesPattern, id, target,
+                "renamed_to_typeparam", $"<param name=\"{raw}\"> -> <typeparam name=\"{name}\">", []));
+            return;
+        }
+        if (typeparams.Count > 0 && typeparams.Any(element => Content(element) != Content(channel)))
+        {
+            skip(id, target, JavaTypeParamEntriesPattern, "different_typeparam_text",
+                $"The typeparam {name} has other text; merge the two descriptions by hand.");
+            return;
+        }
+        if (WholeLines(text, span.Start, span.End) is not { } lines)
+        {
+            skip(id, target, JavaTypeParamEntriesPattern, "layout_unsupported", "The entry shares a line with other content.");
+            return;
+        }
+        edits.Add(new DocumentationRepairEdit(
+            lines.Start, lines.End, "", JavaTypeParamEntriesPattern, id, target,
+            typeparams.Count > 0 ? "duplicate_typeparam" : "erased_type_parameter",
+            typeparams.Count > 0
+                ? $"Removed a copy of the typeparam {name} text."
+                : $"Removed the Javadoc text for the Java type parameter {name}; the managed API has no parameter {name}.",
+            []));
+    }
+
+    static void FindJavadocCodeWrapperRepairs(
+        string text,
+        int[] lineStarts,
+        XElement channel,
+        string id,
+        string target,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        foreach (var code in channel.Descendants("code"))
+        {
+            if (code.FirstNode is not XText first || first is XCData ||
+                !first.Value.StartsWith("{@code", StringComparison.Ordinal))
+                continue;
+            if (FindRawElementSpan(text, lineStarts, code) is not { } span)
+            {
+                skip(id, target, JavadocCodeWrappersPattern, "raw_layout_mismatch", "The code element could not be located.");
+                continue;
+            }
+            var content = text[span.ContentStart..span.ContentEnd];
+            if (!content.StartsWith("{@code", StringComparison.Ordinal))
+                continue;
+            if (content.Contains('<'))
+            {
+                skip(id, target, JavadocCodeWrappersPattern, "nested_markup",
+                    "The code element has child elements, comments or CDATA; fix it manually.");
+                continue;
+            }
+            const int Open = 6;
+            if (Open < content.Length && !char.IsWhiteSpace(content[Open]))
+            {
+                skip(id, target, JavadocCodeWrappersPattern, "not_inline_tag", "The text starts with a longer tag name than {@code.");
+                continue;
+            }
+            // Javadoc ends {@code ...} at the brace that balances the opening brace.
+            var depth = 0;
+            var closer = -1;
+            for (var index = Open; index < content.Length && closer < 0; index++)
+            {
+                if (content[index] == '{')
+                    depth++;
+                else if (content[index] == '}' && depth-- == 0)
+                    closer = index;
+            }
+            if (closer < 0)
+            {
+                skip(id, target, JavadocCodeWrappersPattern, "unclosed_tag", "The {@code tag has no closing brace.");
+                continue;
+            }
+            if (!string.IsNullOrWhiteSpace(content[(closer + 1)..]))
+            {
+                skip(id, target, JavadocCodeWrappersPattern, "text_after_tag",
+                    "Text follows the closing brace of the {@code tag; fix it manually.");
+                continue;
+            }
+            // Remove "{@code" and the spaces after it, and its line break when the code starts on the next line.
+            var bodyStart = Open;
+            while (bodyStart < closer && content[bodyStart] is ' ' or '\t')
+                bodyStart++;
+            if (bodyStart + 1 < closer && content[bodyStart] == '\r' && content[bodyStart + 1] == '\n')
+                bodyStart += 2;
+            else if (bodyStart < closer && content[bodyStart] is '\n' or '\r')
+                bodyStart++;
+            // Also remove blank lines before the first line of code.
+            for (var lineEnd = content.IndexOf('\n', bodyStart);
+                lineEnd >= 0 && lineEnd < closer && string.IsNullOrWhiteSpace(content[bodyStart..lineEnd]);
+                lineEnd = content.IndexOf('\n', bodyStart))
+                bodyStart = lineEnd + 1;
+            // Remove the closing brace, and its line and blank lines before it when the brace is the only text on that line.
+            var bodyEnd = closer;
+            while (bodyEnd > bodyStart && char.IsWhiteSpace(content[bodyEnd - 1]))
+            {
+                var lineStart = content.LastIndexOf('\n', bodyEnd - 1);
+                if (lineStart < bodyStart || !string.IsNullOrWhiteSpace(content[lineStart..bodyEnd]))
+                {
+                    while (bodyEnd > bodyStart && content[bodyEnd - 1] is ' ' or '\t')
+                        bodyEnd--;
+                    break;
+                }
+                bodyEnd = lineStart > bodyStart && content[lineStart - 1] == '\r' ? lineStart - 1 : lineStart;
+            }
+            var body = content[bodyStart..bodyEnd];
+            if (string.IsNullOrWhiteSpace(body))
+            {
+                skip(id, target, JavadocCodeWrappersPattern, "empty_code", "The {@code tag has no code text.");
+                continue;
+            }
+            edits.Add(new DocumentationRepairEdit(
+                span.ContentStart, span.ContentEnd, body, JavadocCodeWrappersPattern, id, target, "code_tag_unwrapped",
+                $"Removed the {{@code ...}} wrapper around: {NormalizeWhitespace(body)[..Math.Min(80, NormalizeWhitespace(body).Length)]}", []));
+        }
+    }
+
+    static void FindDocRootDoubleSlashRepairs(
+        string text,
+        string id,
+        string target,
+        RawElementSpan span,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        var whole = text[span.Start..span.End];
+        if (!whole.Contains("developer.android.com//", StringComparison.Ordinal))
+            return;
+        if (whole.Contains("<!--", StringComparison.Ordinal) || whole.Contains("<![CDATA[", StringComparison.Ordinal) ||
+            whole.Contains("<?", StringComparison.Ordinal))
+        {
+            skip(id, target, DocRootDoubleSlashPattern, "layout_unsupported",
+                "The channel has a comment, CDATA section or processing instruction.");
+            return;
+        }
+        var tags = ScanRawXml(whole).Tags;
+        foreach (Match match in DocRootDoubleSlashHrefRegex.Matches(whole))
+        {
+            var href = match.Groups["href"];
+            // Only the href of a real a or see element is a link; escaped markup and code examples stay as written.
+            if (!tags.Any(tag => tag.Start < match.Index && match.Index < tag.End && tag.Name is "a" or "see" && !tag.InCode))
+            {
+                skip(id, target, DocRootDoubleSlashPattern, "not_link",
+                    $"{href.Value} is not the href of a link element outside code.");
+                continue;
+            }
+            if (!DocRootDoubleSlashRepairs.TryGetValue(href.Value, out var official))
+            {
+                skip(id, target, DocRootDoubleSlashPattern, "no_official_page",
+                    $"{href.Value} has no official developer.android.com page in the verified table.");
+                continue;
+            }
+            edits.Add(new DocumentationRepairEdit(
+                span.Start + href.Index, span.Start + href.Index + href.Length, official, DocRootDoubleSlashPattern, id, target,
+                "official_page", $"{href.Value} -> {official}", []));
+        }
+    }
+
+    static void FindUnicodeEscapeRepairs(
+        string id,
+        string target,
+        RawElementSpan span,
+        string content,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        var matches = UnicodeBackslashEscapeRegex.Matches(content);
+        if (matches.Count == 0)
+            return;
+        if (content.Contains("<!--", StringComparison.Ordinal) || content.Contains("<![CDATA[", StringComparison.Ordinal))
+        {
+            skip(id, target, UnicodeEscapesPattern, "layout_unsupported", "The channel has a comment or CDATA section.");
+            return;
+        }
+        var text = PlainTextCharacters(content);
+        // Adjacent escapes depend on each other ("\u005C\u005C" is "\\"), so each run of them is one edit.
+        var runs = new List<List<Match>>();
+        foreach (Match match in matches)
+        {
+            if (runs.Count > 0 && runs[^1][^1] is var last && last.Index + last.Length == match.Index)
+                runs[^1].Add(match);
+            else
+                runs.Add([match]);
+        }
+        foreach (var run in runs)
+        {
+            var first = run[0];
+            var runStart = first.Index;
+            var runEnd = run[^1].Index + run[^1].Length;
+            var start = span.ContentStart + runStart;
+            // Only text nodes outside format elements are read: an escape inside a tag is part of an attribute.
+            if (!text[runStart])
+            {
+                skip(id, target, UnicodeEscapesPattern, "inside_tag", "The escape is inside a tag or a format element.");
+                continue;
+            }
+            // Java reads a backslash after an odd number of backslashes as text, so "\\u005C" is not an escape.
+            var backslashes = 0;
+            while (runStart - backslashes > 0 && content[runStart - backslashes - 1] == '\\')
+                backslashes++;
+            if (backslashes % 2 == 1)
+            {
+                skip(id, target, UnicodeEscapesPattern, "escaped_backslash", "The backslash is escaped, so the text is not a Unicode escape.");
+                continue;
+            }
+            // "\u005C\\u005C": after this run is decoded, the escape after the literal backslash would become eligible.
+            if (runEnd < content.Length && content[runEnd] == '\\')
+            {
+                skip(id, target, UnicodeEscapesPattern, "next_to_backslash",
+                    "A backslash follows the escape, so decoding it would change how the next backslash is read.");
+                continue;
+            }
+            // "\u005Cu005C" would become a new escape, so a second run would change it again.
+            if (content.Length > runEnd + 4 &&
+                UnicodeBackslashEscapeRegex.IsMatch("\\" + content.Substring(runEnd, 5)))
+            {
+                skip(id, target, UnicodeEscapesPattern, "nested_escape", "Decoding would create another \\u005C escape.");
+                continue;
+            }
+            edits.Add(new DocumentationRepairEdit(
+                start, span.ContentStart + runEnd, new string('\\', run.Count), UnicodeEscapesPattern, id, target, "backslash_escape",
+                $"{content[runStart..runEnd]} -> {new string('\\', run.Count)} in: " +
+                NormalizeWhitespace(content.Substring(runStart, Math.Min(runEnd - runStart + 10, content.Length - runStart))), []));
+        }
+    }
+
+    // Marks the characters of raw XML content that are text outside tags and outside format elements.
+    static bool[] PlainTextCharacters(string content) => ScanRawXml(content).Text;
+
+    static readonly Regex RawTagNameRegex = new(@"^</?(?<name>[A-Za-z_][A-Za-z0-9_.:-]*)", RegexOptions.CultureInvariant);
+
+    // Reads raw XML content once. Text marks the characters of text nodes outside format elements. Tags lists the
+    // real start and end tags; InCode is true inside c, code, pre or format. Comments, CDATA sections and processing
+    // instructions are neither text nor tags. Quoted attribute values can contain '>', so a tag ends only at a '>'
+    // outside quotes.
+    static (bool[] Text, List<(int Start, int End, string Name, bool InCode)> Tags) ScanRawXml(string content)
+    {
+        var text = new bool[content.Length];
+        var tags = new List<(int Start, int End, string Name, bool InCode)>();
+        var formatDepth = 0;
+        var codeDepth = 0;
+        var i = 0;
+        while (i < content.Length)
+        {
+            if (content[i] != '<')
+            {
+                text[i] = formatDepth == 0;
+                i++;
+                continue;
+            }
+            string? opaqueEnd = content.AsSpan(i).StartsWith("<!--") ? "-->"
+                : content.AsSpan(i).StartsWith("<![CDATA[") ? "]]>"
+                : content.AsSpan(i).StartsWith("<?") ? "?>"
+                : null;
+            if (opaqueEnd is not null)
+            {
+                var close = content.IndexOf(opaqueEnd, i + 2, StringComparison.Ordinal);
+                i = close < 0 ? content.Length : close + opaqueEnd.Length;
+                continue;
+            }
+            var end = i + 1;
+            var quote = '\0';
+            while (end < content.Length && (quote != '\0' || content[end] != '>'))
+            {
+                if (quote == '\0' && content[end] is '"' or '\'')
+                    quote = content[end];
+                else if (content[end] == quote)
+                    quote = '\0';
+                end++;
+            }
+            var tag = content[i..Math.Min(end + 1, content.Length)];
+            var name = RawTagNameRegex.Match(tag).Groups["name"].Value;
+            var closing = tag.StartsWith("</", StringComparison.Ordinal);
+            var empty = tag.EndsWith("/>", StringComparison.Ordinal);
+            var code = name is "c" or "code" or "pre" or "format";
+            if (closing && code)
+                codeDepth = Math.Max(0, codeDepth - 1);
+            if (closing && name == "format")
+                formatDepth = Math.Max(0, formatDepth - 1);
+            tags.Add((i, Math.Min(end + 1, content.Length), name, codeDepth > 0));
+            if (!closing && !empty && code)
+                codeDepth++;
+            if (!closing && !empty && name == "format")
+                formatDepth++;
+            i = end + 1;
+        }
+        return (text, tags);
+    }
+
+    static void FindMonoReferenceLinkRepairs(
+        string text,
+        string id,
+        RawElementSpan span,
+        string content,
+        List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        if (!AnyMonoReferenceRegex.IsMatch(content))
+            return;
+        var paragraphs = MonoReferenceParagraphRegex.Matches(content);
+        if (paragraphs.Count != AnyMonoReferenceRegex.Matches(content).Count)
+        {
+            skip(id, "remarks", MonoReferenceLinksPattern, "layout_unsupported",
+                "A mono reference link is not the only content of its own paragraph line.");
+            return;
+        }
+        var topLevel = TopLevelElementStarts(content);
+        var remaining = content;
+        foreach (Match paragraph in paragraphs)
+        {
+            if (topLevel is null || !topLevel.Contains(paragraph.Index + paragraph.Value.IndexOf('<')))
+            {
+                skip(id, "remarks", MonoReferenceLinksPattern, "layout_unsupported", "The link paragraph is not a top-level paragraph.");
+                return;
+            }
+            remaining = remaining.Replace(paragraph.Value, "", StringComparison.Ordinal);
+        }
+        if (string.IsNullOrWhiteSpace(remaining))
+        {
+            skip(id, "remarks", MonoReferenceLinksPattern, "only_content", "The link paragraph is the only content of the remarks.");
+            return;
+        }
+        foreach (Match paragraph in paragraphs)
+        {
+            var start = span.ContentStart + paragraph.Index;
+            if (start > 0 && text[start - 1] is not ('\n' or '\r'))
+            {
+                skip(id, "remarks", MonoReferenceLinksPattern, "layout_unsupported", "The link paragraph shares a line with other content.");
+                continue;
+            }
+            edits.Add(new DocumentationRepairEdit(
+                start, start + paragraph.Length, "", MonoReferenceLinksPattern, id, "remarks", "mono_page",
+                $"Removed a link to {paragraph.Groups["href"].Value}; developer.android.com has no page for generated mono types.", []));
+        }
+    }
+}
+static partial class ImporterProgram
+{
+    static void TestImportLeftoverRepairs(string repositoryRoot)
+    {
+        static string Attribute(string value) =>
+            $"        <Attributes><Attribute><AttributeName Language=\"C#\">{value}</AttributeName></Attribute></Attributes>";
+        static string Member(string name, string docId, string head, string docs) => $$"""
+                <Member MemberName="{{name}}">
+                  <MemberSignature Language="DocId" Value="{{docId}}" />
+                  <MemberType>Method</MemberType>
+            {{head}}
+                  <Docs>
+            {{docs}}
+                  </Docs>
+                </Member>
+            """;
+        const string M = "M:Fixture.Leftover.Box.";
+        const string Generic = "        <TypeParameters><TypeParameter Name=\"T\" /></TypeParameters>";
+        const string JavaKV = "[Java.Interop.JavaTypeParameters(new System.String[] { \"K\", \"V\" })]";
+        const string JavaT = "[Java.Interop.JavaTypeParameters(new System.String[] { \"T extends java.lang.Object\" })]";
+        const string Mono = "<para>\n          <format type=\"text/html\">\n            <a href=\"https://developer.android.com/reference/mono/fixture/Box\" title=\"Reference documentation\">Android platform documentation</a>\n          </format>\n        </para>\n";
+        var members = string.Join("\n",
+            Member("Get", $"{M}Get``1", Generic,
+                "        <param name=\"&lt;T&gt;&lt;T&gt;\">The value type.</param>\n        <summary>Gets.</summary>"),
+            Member("Put", $"{M}Put``1", Generic,
+                "        <typeparam name=\"T\">The value type.</typeparam>\n        <param name=\"&lt;T&gt;&lt;T&gt;\">The value type</param>\n        <summary>Puts.</summary>"),
+            Member("Take", $"{M}Take``1", Generic,
+                "        <typeparam name=\"T\">A type.</typeparam>\n        <param name=\"&lt;T&gt;&lt;T&gt;\">Another text.</param>\n        <summary>Takes.</summary>"),
+            Member("Erased", $"{M}Erased", Attribute(JavaT),
+                "        <param name=\"&lt;T&gt;&lt;T&gt;\">The erased\n          type.</param>\n        <summary>Erased.</summary>"),
+            Member("Code", $"{M}Code", "", string.Join("\n",
+                "        <summary>Code.</summary>",
+                "        <remarks>",
+                "          <code lang=\"text/java\">{@code",
+                "            ",
+                "            int x = 1;",
+                "            if (x) { y(); }",
+                "",
+                "            }</code>",
+                "          <code lang=\"text/java\">{@code a.b();}</code>",
+                "          <code lang=\"text/java\">{@code x } tail</code>",
+                "          <code lang=\"text/java\">{@code open {</code>",
+                "          <code lang=\"text/java\">{@codes x}</code>",
+                "          <para>See the <see href=\"https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework\">Java Collections Framework</see> and <see href=\"https://developer.android.com//../specs/jar/jar.html\">JAR</see>.</para>",
+                "          <code lang=\"text/java\">&lt;a href=\"https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework\"&gt;</code>",
+                "          <para>The euro <c>'\\u005Cu20AC'</c>, <c>\\u005C\\u005C</c>, <c>'\\u005cu0000'</c> and <c>\\u005Cu005C</c>.</para>",
+                "          <para>Keep <c>\"\\\\u005C\"</c>, <c>\\u005C\\\\u005C</c>, <see cref=\"T:Fixture.Leftover.Box\" title=\"1 > \\u005Cu0041\" /> and <format type=\"text/html\"><b>\\u005Cu0041</b></format>.</para>",
+                "          <para>In g/m&lt;sup&gt;3&lt;/sup&gt; with x&lt;sub&gt;i&lt;/sub&gt;; see &lt;cite&gt;RFC 1&lt;/cite&gt; now; a&amp;nbsp;b&amp;mdash;c <c>&lt;sup&gt;</c> <see cref=\"T:Fixture.Leftover.Box\" title=\"m&lt;sup&gt;2&lt;/sup&gt; a&amp;nbsp;b\" />.</para>",
+                "          <para>&lt;table&gt;&lt;tr&gt;&lt;td&gt;m&lt;sup&gt;2&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</para>",
+                "        </remarks>")),
+            Member("Linked", $"{M}Linked", "", "        <summary>Linked a&amp;nbsp;b &amp;bogus;.</summary>\n        <remarks>\n        " + Mono + "        <para>Keep.</para>\n        </remarks>"),
+            Member("Only", $"{M}Only", "", "        <summary>Only.</summary>\n        <remarks>\n        " + Mono + "        </remarks>"),
+            Member("Comment", $"{M}Comment", "", "        <summary>m&lt;sup&gt;2&lt;/sup&gt; <!-- &lt;sup&gt;3&lt;/sup&gt; a&amp;nbsp;b --></summary>\n        <remarks><![CDATA[a&amp;nbsp;b]]> m&lt;sup&gt;2&lt;/sup&gt;</remarks>"),
+            Member("Pi", $"{M}Pi", "", "        <summary>m&lt;sup&gt;2&lt;/sup&gt; <?x a&amp;nbsp;b?> <a href=\"https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework\">C</a></summary>"),
+            Member("Pair", $"{M}Pair", Attribute(JavaKV),
+                "        <param name=\"&lt;K&gt;&lt;K&gt;\">The key type.</param>\n        <param name=\"&lt;V&gt;&lt;V&gt;\">The value type.</param>\n        <summary>Pair.</summary>"));
+        var box = $$"""
+            <Type Name="Box" FullName="Fixture.Leftover.Box">
+              <TypeSignature Language="DocId" Value="T:Fixture.Leftover.Box" />
+            {{Attribute(JavaT)}}
+              <Docs>
+                <param name="&lt;T&gt;&lt;T&gt;">The element type.</param>
+                <param name="&lt;Q&gt;&lt;Q&gt;">Unknown.</param>
+                <summary>Fixture.</summary>
+              </Docs>
+              <Members>
+            {{members}}
+              </Members>
+            </Type>
+            """.ReplaceLineEndings("\r\n");
+        static string Remove(string text, string line) => text.Replace(line.ReplaceLineEndings("\r\n") + "\r\n", "", StringComparison.Ordinal);
+        var expected = Remove(box, "    <param name=\"&lt;T&gt;&lt;T&gt;\">The element type.</param>");
+        expected = expected.Replace("<param name=\"&lt;T&gt;&lt;T&gt;\">The value type.</param>",
+            "<typeparam name=\"T\">The value type.</typeparam>", StringComparison.Ordinal);
+        expected = Remove(expected, "        <param name=\"&lt;T&gt;&lt;T&gt;\">The value type</param>");
+        expected = Remove(expected, "        <param name=\"&lt;T&gt;&lt;T&gt;\">The erased\n          type.</param>");
+        expected = Remove(expected, "        <param name=\"&lt;K&gt;&lt;K&gt;\">The key type.</param>");
+        expected = Remove(expected, "        <param name=\"&lt;V&gt;&lt;V&gt;\">The value type.</param>");
+        expected = expected
+            .Replace("<code lang=\"text/java\">{@code\r\n            \r\n            int x = 1;\r\n            if (x) { y(); }\r\n\r\n            }</code>",
+                "<code lang=\"text/java\">            int x = 1;\r\n            if (x) { y(); }</code>", StringComparison.Ordinal)
+            .Replace("{@code a.b();}", "a.b();", StringComparison.Ordinal)
+            .Replace("<see href=\"https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework\"",
+                "<see href=\"https://developer.android.com/reference/java/util/package-summary#CollectionsFramework\"", StringComparison.Ordinal)
+            .Replace("'\\u005Cu20AC'", "'\\u20AC'", StringComparison.Ordinal)
+            .Replace("<c>\\u005C\\u005C</c>", "<c>\\\\</c>", StringComparison.Ordinal)
+            .Replace("'\\u005cu0000'", "'\\u0000'", StringComparison.Ordinal)
+            .Replace("g/m&lt;sup&gt;3&lt;/sup&gt; with x&lt;sub&gt;i&lt;/sub&gt;; see &lt;cite&gt;RFC 1&lt;/cite&gt; now; a&amp;nbsp;b&amp;mdash;c",
+                "g/m<sup>3</sup> with x<sub>i</sub>; see <i>RFC 1</i> now; a&#160;b&#8212;c", StringComparison.Ordinal);
+        var linked = expected.IndexOf("MemberName=\"Linked\"", StringComparison.Ordinal);
+        var mono = "        " + Mono.ReplaceLineEndings("\r\n");
+        expected = expected[..linked] + expected[linked..].Remove(expected.IndexOf(mono, linked, StringComparison.Ordinal) - linked, mono.Length);
+
+        // Structural allowances of several patterns can occur in one Docs block.
+        Assert(SameDocsChannels(["param:<T><T>", "summary:"], ["summary:", "altmember:"], false, true, true) &&
+            SameDocsChannels(["param:<T><T>", "param:event", "summary:"], ["summary:"], true, false, true) &&
+            !SameDocsChannels(["param:<T><T>", "summary:"], ["summary:", "altmember:"], false, false, true) &&
+            SameDocsChannels(["param:event", "summary:"], ["param:event", "summary:", "altmember:"], true, true, false) &&
+            !SameDocsChannels(["summary:", "remarks:"], ["summary:", "altmember:"], false, true, true),
+            "import leftover type-param removal composes with restore-altmember and orphan-event-params");
+        var directory = Path.Combine(repositoryRoot, "docs", "xml", ".import-leftover-self-test-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var path = Path.Combine(directory, "Box.xml");
+            File.WriteAllText(path, box);
+            var reportPath = Path.Combine(directory, "report", "repair.json");
+            RepairIndexOverride = DocumentationRepairIndex.Load(directory);
+            JsonElement Run(params string[] extra)
+            {
+                var output = Console.Out;
+                var errorOutput = Console.Error;
+                using var captured = new StringWriter();
+                try
+                {
+                    Console.SetOut(captured);
+                    Console.SetError(captured);
+                    RunAsync(["--repair-docs", "--path", directory, "--max-changes", "100",
+                        "--report", reportPath, .. extra]).GetAwaiter().GetResult();
+                }
+                finally
+                {
+                    Console.SetOut(output);
+                    Console.SetError(errorOutput);
+                }
+                using var report = JsonDocument.Parse(File.ReadAllText(reportPath));
+                return report.RootElement.Clone();
+            }
+            static int Count(JsonElement report, string status, string reason) =>
+                report.GetProperty("entries").EnumerateArray().Count(entry =>
+                    entry.GetProperty("status").GetString() == status &&
+                    entry.GetProperty("reason").GetString() == reason);
+            string[] patterns = ["--pattern", JavaTypeParamEntriesPattern, "--pattern", JavadocCodeWrappersPattern,
+                "--pattern", DocRootDoubleSlashPattern, "--pattern", UnicodeEscapesPattern, "--pattern", MonoReferenceLinksPattern,
+                "--pattern", EscapedHtmlPattern];
+
+            var defaults = Run();
+            Assert(new[] { JavaTypeParamEntriesPattern, JavadocCodeWrappersPattern, DocRootDoubleSlashPattern, UnicodeEscapesPattern,
+                    MonoReferenceLinksPattern }
+                .All(pattern => !defaults.GetProperty("entries").EnumerateArray().Any(entry =>
+                    entry.GetProperty("reason").GetString()!.StartsWith(pattern + ":", StringComparison.Ordinal))),
+                "import leftover patterns run only when --pattern names them");
+            // A rename is one edit, so a change limit that ends at the rename cannot leave mismatched tags.
+            var bounded = Run(["--pattern", JavaTypeParamEntriesPattern, "--max-changes", "2", "--apply"]);
+            Assert(bounded.GetProperty("errorCount").GetInt32() == 0 && bounded.GetProperty("appliedCount").GetInt32() == 2 &&
+                File.ReadAllText(path).Contains("<typeparam name=\"T\">The value type.</typeparam>", StringComparison.Ordinal),
+                "import leftover type-param rename applies as one change");
+            File.WriteAllText(path, box);
+            // Adjacent escapes are one edit, so a change limit cannot leave "\\u005C" that later runs read as text.
+            bounded = Run(["--pattern", UnicodeEscapesPattern, "--max-changes", "2", "--apply"]);
+            Assert(bounded.GetProperty("errorCount").GetInt32() == 0 &&
+                File.ReadAllText(path).Contains("<c>\\\\</c>", StringComparison.Ordinal),
+                "import leftover adjacent Unicode escapes apply as one change");
+            File.WriteAllText(path, box);
+            // Removing the first of two entries moves the second one; the deferred entry is not a new repair.
+            bounded = Run(["--pattern", JavaTypeParamEntriesPattern, "--max-changes", "5", "--apply"]);
+            Assert(bounded.GetProperty("errorCount").GetInt32() == 0 && bounded.GetProperty("appliedCount").GetInt32() == 5 &&
+                !File.ReadAllText(path).Contains("The key type.", StringComparison.Ordinal) &&
+                File.ReadAllText(path).Contains("The value type.</param>", StringComparison.Ordinal),
+                "import leftover type-param removal with a deferred entry in the same Docs block");
+            File.WriteAllText(path, box);
+            var preview = Run(patterns);
+            foreach (var (status, reason, count) in new[]
+            {
+                ("would_apply", JavaTypeParamEntriesPattern + ":erased_type_parameter", 4),
+                ("would_apply", JavaTypeParamEntriesPattern + ":renamed_to_typeparam", 1),
+                ("would_apply", JavaTypeParamEntriesPattern + ":duplicate_typeparam", 1),
+                ("skipped", JavaTypeParamEntriesPattern + ":different_typeparam_text", 1),
+                ("skipped", JavaTypeParamEntriesPattern + ":no_java_type_parameter", 1),
+                ("would_apply", JavadocCodeWrappersPattern + ":code_tag_unwrapped", 2),
+                ("skipped", JavadocCodeWrappersPattern + ":text_after_tag", 1),
+                ("skipped", JavadocCodeWrappersPattern + ":unclosed_tag", 1),
+                ("skipped", JavadocCodeWrappersPattern + ":not_inline_tag", 1),
+                ("would_apply", DocRootDoubleSlashPattern + ":official_page", 1),
+                ("skipped", DocRootDoubleSlashPattern + ":no_official_page", 1),
+                ("skipped", DocRootDoubleSlashPattern + ":not_link", 1),
+                ("skipped", DocRootDoubleSlashPattern + ":layout_unsupported", 1),
+                ("would_apply", UnicodeEscapesPattern + ":backslash_escape", 3),
+                ("skipped", UnicodeEscapesPattern + ":nested_escape", 1),
+                ("skipped", UnicodeEscapesPattern + ":inside_tag", 2),
+                ("skipped", UnicodeEscapesPattern + ":escaped_backslash", 2),
+                ("skipped", UnicodeEscapesPattern + ":next_to_backslash", 1),
+                ("would_apply", MonoReferenceLinksPattern + ":mono_page", 1),
+                ("skipped", MonoReferenceLinksPattern + ":only_content", 1),
+                ("would_apply", EscapedHtmlPattern + ":escaped_inline_tag", 3),
+                ("would_apply", EscapedHtmlPattern + ":double_escaped_entity", 2),
+                ("skipped", EscapedHtmlPattern + ":unsupported_entity", 1),
+                ("skipped", EscapedHtmlPattern + ":inside_escaped_block", 1),
+                ("skipped", EscapedHtmlPattern + ":comment_or_cdata", 3),
+            })
+            {
+                Assert(Count(preview, status, reason) == count,
+                    $"import leftover report records {status} {reason} ({Count(preview, status, reason)}; expected {count}); report: " +
+                    string.Join(", ", preview.GetProperty("entries").EnumerateArray()
+                        .Select(entry => entry.GetProperty("reason").GetString() + " " + entry.GetProperty("detail").GetString())));
+            }
+            Assert(preview.GetProperty("errorCount").GetInt32() == 0 && File.ReadAllText(path) == box,
+                "import leftover dry run does not write");
+            var applied = Run([.. patterns, "--apply"]);
+            var actual = File.ReadAllText(path);
+            Assert(applied.GetProperty("errorCount").GetInt32() == 0 && actual == expected,
+                "import leftover patterns change only the exact leftovers and keep CRLF line endings");
+            XDocument.Parse(actual);
+            Assert(Run([.. patterns, "--apply"]).GetProperty("appliedCount").GetInt32() == 0,
+                "import leftover repeat run makes no change");
+        }
+        finally
+        {
+            RepairIndexOverride = null;
+            Directory.Delete(directory, true);
+        }
     }
 }

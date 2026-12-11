@@ -110,24 +110,27 @@
       <para>Before your app can handle incoming or outgoing calls through Telecom it needs to register a
             <c>PhoneAccount</c> with Telecom indicating to the platform that your app is capable of calling.</para>
       <para>Your app should create a new instance of <c>PhoneAccount</c> which meets the following
-            requirements:
-            &lt;ul&gt;
-                &lt;li&gt;Has <see cref="F:Android.Telecom.PhoneAccountCapability.SelfManaged" /> (set using
+            requirements:</para>
+      <list type="bullet">
+        <item>
+          <description>Has <see cref="F:Android.Telecom.PhoneAccountCapability.SelfManaged" /> (set using
                 <see cref="M:Android.Telecom.PhoneAccount.Builder.SetCapabilities(System.Int32)" />).  This indicates to Telecom that your
-                app will report calls but that it provides a primary UI for the calls by itself.&lt;/li&gt;
-                &lt;li&gt;Provide a unique identifier for the <c>PhoneAccount</c> via the
+                app will report calls but that it provides a primary UI for the calls by itself.</description>
+        </item>
+        <item>
+          <description>Provide a unique identifier for the <c>PhoneAccount</c> via the
                 <see cref="P:Android.Telecom.PhoneAccountHandle.Id" /> attribute.  As per the <c>PhoneAccountHandle</c>
                 documentation, you should NOT use an identifier which contains PII or other sensitive
-                information.  A typical choice is a UUID.&lt;/li&gt;
-            &lt;/ul&gt;
-            Your app should register the new <c>PhoneAccount</c> with Telecom using
+                information.  A typical choice is a UUID.</description>
+        </item>
+      </list>
+      <para>Your app should register the new <c>PhoneAccount</c> with Telecom using
             <see cref="M:Android.Telecom.TelecomManager.RegisterPhoneAccount(Android.Telecom.PhoneAccount)" />.  <c>PhoneAccount</c>s persist across
             reboot.  You can use <see cref="P:Android.Telecom.TelecomManager.OwnSelfManagedPhoneAccounts" /> to confirm the
             <c>PhoneAccount</c> you registered.  Your app should generally only register a single
-            <c>PhoneAccount</c>.
-
-            &lt;h2&gt;Implementing ConnectionService&lt;/h2&gt;
-            Your app uses <see cref="M:Android.Telecom.TelecomManager.PlaceCall(Android.Net.Uri,Android.OS.Bundle)" /> to start new outgoing calls and
+            <c>PhoneAccount</c>.</para>
+      <para><b>Implementing ConnectionService</b></para>
+      <para>Your app uses <see cref="M:Android.Telecom.TelecomManager.PlaceCall(Android.Net.Uri,Android.OS.Bundle)" /> to start new outgoing calls and
             <see cref="M:Android.Telecom.TelecomManager.AddNewIncomingCall(Android.Telecom.PhoneAccountHandle,Android.OS.Bundle)" /> to report new incoming
             calls.  Calling these APIs causes the Telecom stack to bind to your app's
             <c>ConnectionService</c> implementation.  Telecom will either inform your app that it cannot
@@ -135,59 +138,76 @@
             means your app is not allowed to handle calls at the current time), or it will ask your app to
             create a new instance of <c>Connection</c> to represent a call in your app.
 
-            Your app should implement the following <c>ConnectionService</c> methods:
-            &lt;ul&gt;
-                &lt;li&gt;<c>ConnectionService#onCreateOutgoingConnection(PhoneAccountHandle,
+            Your app should implement the following <c>ConnectionService</c> methods:</para>
+      <list type="bullet">
+        <item>
+          <description><c>ConnectionService#onCreateOutgoingConnection(PhoneAccountHandle,
                 ConnectionRequest)</c> - called by Telecom to ask your app to make a new <c>Connection</c>
                 to represent an outgoing call your app requested via
-                <see cref="M:Android.Telecom.TelecomManager.PlaceCall(Android.Net.Uri,Android.OS.Bundle)" />.&lt;/li&gt;
-                &lt;li&gt;&lt;<c>ConnectionService#onCreateOutgoingConnectionFailed(PhoneAccountHandle,
+                <see cref="M:Android.Telecom.TelecomManager.PlaceCall(Android.Net.Uri,Android.OS.Bundle)" />.</description>
+        </item>
+        <item>
+          <description>&lt;<c>ConnectionService#onCreateOutgoingConnectionFailed(PhoneAccountHandle,
                 ConnectionRequest)</c> - called by Telecom to inform your app that a call it reported via
                 <see cref="M:Android.Telecom.TelecomManager.PlaceCall(Android.Net.Uri,Android.OS.Bundle)" /> cannot be handled at this time.  Your app
-                should NOT place a call at the current time.&lt;/li&gt;
-                &lt;li&gt;<c>ConnectionService#onCreateIncomingConnection(PhoneAccountHandle,
+                should NOT place a call at the current time.</description>
+        </item>
+        <item>
+          <description><c>ConnectionService#onCreateIncomingConnection(PhoneAccountHandle,
                 ConnectionRequest)</c> - called by Telecom to ask your app to make a new <c>Connection</c>
                 to represent an incoming call your app reported via
-                <see cref="M:Android.Telecom.TelecomManager.AddNewIncomingCall(Android.Telecom.PhoneAccountHandle,Android.OS.Bundle)" />.&lt;/li&gt;
-                &lt;li&gt;<c>ConnectionService#onCreateIncomingConnectionFailed(PhoneAccountHandle,
+                <see cref="M:Android.Telecom.TelecomManager.AddNewIncomingCall(Android.Telecom.PhoneAccountHandle,Android.OS.Bundle)" />.</description>
+        </item>
+        <item>
+          <description><c>ConnectionService#onCreateIncomingConnectionFailed(PhoneAccountHandle,
                 ConnectionRequest)</c> - called by Telecom to inform your app that an incoming call it reported
                 via <see cref="M:Android.Telecom.TelecomManager.AddNewIncomingCall(Android.Telecom.PhoneAccountHandle,Android.OS.Bundle)" /> cannot be handled
                 at this time.  Your app should NOT post a new incoming call notification and should silently
-                reject the call.&lt;/li&gt;
-            &lt;/ul&gt;
-
-            &lt;h2&gt;Implementing a Connection&lt;/h2&gt;
-            Your app should extend the <c>Connection</c> class to represent calls in your app.  When you
+                reject the call.</description>
+        </item>
+      </list>
+      <para><b>Implementing a Connection</b></para>
+      <para>Your app should extend the <c>Connection</c> class to represent calls in your app.  When you
             create new instances of your <c>Connection</c>, you should ensure the following properties are
-            set on the new <c>Connection</c> instance returned by your <c>ConnectionService</c>:
-            &lt;ul&gt;
-                &lt;li&gt;<see cref="M:Android.Telecom.Connection.SetAddress(Android.Net.Uri,Android.Telecom.Presentation)" /> - the identifier for the other party.  For
+            set on the new <c>Connection</c> instance returned by your <c>ConnectionService</c>:</para>
+      <list type="bullet">
+        <item>
+          <description><see cref="M:Android.Telecom.Connection.SetAddress(Android.Net.Uri,Android.Telecom.Presentation)" /> - the identifier for the other party.  For
                 apps that use phone numbers, the <c>Uri</c> can be a <see cref="F:Android.Telecom.PhoneAccount.SchemeTel" /> URI
-                representing the phone number.&lt;/li&gt;
-                &lt;li&gt;<see cref="M:Android.Telecom.Connection.SetCallerDisplayName(System.String,Android.Telecom.Presentation)" /> - the display name of the other
+                representing the phone number.</description>
+        </item>
+        <item>
+          <description><see cref="M:Android.Telecom.Connection.SetCallerDisplayName(System.String,Android.Telecom.Presentation)" /> - the display name of the other
                 party.  This is what will be shown on Bluetooth devices and other calling surfaces such
                 as wearable devices.  This is particularly important for calls that do not use a phone
-                number to identify the caller or called party.&lt;/li&gt;
-                &lt;li&gt;<c>Connection#setConnectionProperties(int)</c> - ensure you set
+                number to identify the caller or called party.</description>
+        </item>
+        <item>
+          <description><c>Connection#setConnectionProperties(int)</c> - ensure you set
                 <see cref="F:Android.Telecom.ConnectionProperties.SelfManaged" /> to identify to the platform that the call is
-                handled by your app.&lt;/li&gt;
-                &lt;li&gt;<c>Connection#setConnectionCapabilities(int)</c> - if your app supports making calls
+                handled by your app.</description>
+        </item>
+        <item>
+          <description><c>Connection#setConnectionCapabilities(int)</c> - if your app supports making calls
                 inactive (i.e. holding calls) you should set <see cref="F:Android.Telecom.ConnectionCapability.SupportHold" /> and
                 <see cref="F:Android.Telecom.ConnectionCapability.Hold" /> to indicate to the platform that your calls can potentially
-                be held for concurrent calling scenarios.&lt;/li&gt;
-                &lt;li&gt;<c>Connection#setAudioModeIsVoip(boolean)</c> - set to <c>true</c> to ensure that the
-                platform knows your call is a VoIP call.&lt;/li&gt;
-                &lt;li&gt;For newly created <c>Connection</c> instances, do NOT change the state of your call
+                be held for concurrent calling scenarios.</description>
+        </item>
+        <item>
+          <description><c>Connection#setAudioModeIsVoip(boolean)</c> - set to <c>true</c> to ensure that the
+                platform knows your call is a VoIP call.</description>
+        </item>
+        <item>
+          <description>For newly created <c>Connection</c> instances, do NOT change the state of your call
                 using <see cref="M:Android.Telecom.Connection.SetActive" />, <see cref="M:Android.Telecom.Connection.SetOnHold" /> until the call is added
                 to Telecom (ie you have returned it via
                 <see cref="M:Android.Telecom.ConnectionService.OnCreateOutgoingConnection(Android.Telecom.PhoneAccountHandle,Android.Telecom.ConnectionRequest)" />
                 or
-                <see cref="M:Android.Telecom.ConnectionService.OnCreateIncomingConnection(Android.Telecom.PhoneAccountHandle,Android.Telecom.ConnectionRequest)" />).
-                &lt;/li&gt;
-            &lt;/ul&gt;
-
-            &lt;h2&gt;How to Place Outgoing Calls&lt;/h2&gt;
-            When your app wants to place an outgoing call it calls
+                <see cref="M:Android.Telecom.ConnectionService.OnCreateIncomingConnection(Android.Telecom.PhoneAccountHandle,Android.Telecom.ConnectionRequest)" />).</description>
+        </item>
+      </list>
+      <para><b>How to Place Outgoing Calls</b></para>
+      <para>When your app wants to place an outgoing call it calls
             <see cref="M:Android.Telecom.TelecomManager.PlaceCall(Android.Net.Uri,Android.OS.Bundle)" />.  You should specify a <c>Uri</c> to identify
             who the call is being placed to, and specify the <c>PhoneAccountHandle</c> associated with the
             <c>PhoneAccount</c> you registered for your app using
@@ -1681,17 +1701,14 @@
             <see cref="M:Android.Telecom.Call.HandoverTo(Android.Telecom.PhoneAccountHandle,Android.Telecom.VideoProfileState,Android.OS.Bundle)" />.</para>
           <para>Implementations of this method should return an instance of <c>Connection</c> which
             represents the handover.  The code below shows an example of how this is done.</para>
-          <code lang="text/java">{@code
-            public Connection onCreateIncomingHandoverConnection(PhoneAccountHandle
+          <code lang="text/java">            public Connection onCreateIncomingHandoverConnection(PhoneAccountHandle
                 fromPhoneAccountHandle, ConnectionRequest request) {
               // Given that your app requested to accept the handover, you should not return null here.
               MyConnection connection = new MyConnection();
               connection.setAddress(request.getAddress(), TelecomManager.PRESENTATION_ALLOWED);
               connection.setVideoState(request.getVideoState());
               return connection;
-            }
-            }
-            </code>
+            }</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/ConnectionService#onCreateIncomingHandoverConnection(android.telecom.PhoneAccountHandle,%20android.telecom.ConnectionRequest)" title="Reference documentation">Java documentation for <code>android.telecom.ConnectionService.onCreateIncomingHandoverConnection(android.telecom.PhoneAccountHandle, android.telecom.ConnectionRequest)</code>.</a>
@@ -2017,8 +2034,7 @@
           <para>Implementations of this method should return an instance of <c>Connection</c> which
             represents the handover.  If your app does not wish to accept a handover to it at this time,
             you can return <c>null</c>.  The code below shows an example of how this is done.</para>
-          <code lang="text/java">{@code
-            public Connection onCreateOutgoingHandoverConnection(PhoneAccountHandle
+          <code lang="text/java">            public Connection onCreateOutgoingHandoverConnection(PhoneAccountHandle
                 fromPhoneAccountHandle, ConnectionRequest request) {
               if (!isHandoverAvailable()) {
                   return null;
@@ -2027,9 +2043,7 @@
               connection.setAddress(request.getAddress(), TelecomManager.PRESENTATION_ALLOWED);
               connection.setVideoState(request.getVideoState());
               return connection;
-            }
-            }
-            </code>
+            }</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/ConnectionService#onCreateOutgoingHandoverConnection(android.telecom.PhoneAccountHandle,%20android.telecom.ConnectionRequest)" title="Reference documentation">Java documentation for <code>android.telecom.ConnectionService.onCreateOutgoingHandoverConnection(android.telecom.PhoneAccountHandle, android.telecom.ConnectionRequest)</code>.</a>
