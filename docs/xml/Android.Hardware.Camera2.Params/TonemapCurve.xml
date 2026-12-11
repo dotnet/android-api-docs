@@ -33,8 +33,7 @@
             use as the tonemapping/contrast/gamma curve when <see cref="P:Android.Hardware.Camera2.CaptureRequest.TonemapMode" /> is
             set to <see cref="F:Android.Hardware.Camera2.TonemapMode.ContrastCurve" />.</para>
       <para>For a camera device with
-            <c>android.hardware.camera2.CameraCharacteristics#REQUEST_AVAILABLE_CAPABILITIES_MONOCHROME
-            MONOCHROME</c> capability, all 3 channels will contain the same set of control points.</para>
+            <see cref="F:Android.Hardware.Camera2.RequestAvailableCapabilities.Monochrome">MONOCHROME</see> capability, all 3 channels will contain the same set of control points.</para>
       <para>The total number of points <c>(Pin, Pout)</c> for each color channel can be no more than
             <see cref="P:Android.Hardware.Camera2.CameraCharacteristics.TonemapMaxCurvePoints" />.</para>
       <para>The coordinate system for each point is within the inclusive range
@@ -143,8 +142,7 @@
         <summary>Copy the color curve for a single color channel from this tonemap curve into the destination.</summary>
         <remarks>
           <para>Copy the color curve for a single color channel from this tonemap curve into the destination.</para>
-          <para>&lt;!--The output is encoded the same as in the constructor --&gt;
-            Values are stored as packed <c>(Pin, Pout</c>) points, and there are a total of
+          <para>Values are stored as packed <c>(Pin, Pout</c>) points, and there are a total of
             <see cref="M:Android.Hardware.Camera2.Params.TonemapCurve.GetPointCount(Android.Graphics.Color)" /> points for that respective channel.</para>
           <para>All returned coordinates are between the range of
             [<see cref="F:Android.Hardware.Camera2.Params.TonemapCurve.LevelBlack" />, <see cref="F:Android.Hardware.Camera2.Params.TonemapCurve.LevelWhite" />].</para>
@@ -189,8 +187,16 @@
         <param name="colorChannel">The channel index: 0 for red, 1 for green, or 2 for blue.</param>
         <param name="destination">The array that receives consecutive input/output coordinate pairs. It must have room for twice the selected channel's point count after <paramref name="offset" />.</param>
         <param name="offset">The non-negative index of the first destination array element to write.</param>
-        <summary>Copies the selected color channel's curve into a destination array as input/output coordinate pairs.</summary>
+        <summary>Copy the color curve for a single color channel from this tonemap curve into the destination.</summary>
+        <exception cref="T:Java.Lang.NullPointerException">If <paramref name="destination" /> was <see langword="null" /></exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If offset was negative</exception>
+        <exception cref="T:Java.Lang.ArrayIndexOutOfBoundsException">If there's not enough room to write the elements at the specified destination and offset.</exception>
         <remarks>
+          <para>Copy the color curve for a single color channel from this tonemap curve into the destination.</para>
+          <para>Values are stored as packed <c>(Pin, Pout</c>) points, and there are a total of
+            <see cref="M:Android.Hardware.Camera2.Params.TonemapCurve.GetPointCount(System.Int32)" /> points for that respective channel.</para>
+          <para>All returned coordinates are between the range of
+            [<see cref="F:Android.Hardware.Camera2.Params.TonemapCurve.LevelBlack" />, <see cref="F:Android.Hardware.Camera2.Params.TonemapCurve.LevelWhite" />].</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -223,9 +229,8 @@
         <Parameter Name="index" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="colorChannel">
-          <see cref="F:Android.Hardware.Camera2.Params.TonemapCurveChannel.Red" />, <see cref="F:Android.Hardware.Camera2.Params.TonemapCurveChannel.Green" />, or <see cref="F:Android.Hardware.Camera2.Params.TonemapCurveChannel.Blue" /></param>
-        <param name="index">at least 0 but no greater than <c>getPointCount(colorChannel)</c></param>
+        <param name="colorChannel">A <see cref="T:Android.Graphics.Color" /> whose packed integer value is the channel index: 0 for red, 1 for green, or 2 for blue.</param>
+        <param name="index">at least 0 but no greater than <c>GetPointCount(colorChannel)</c></param>
         <summary>Get the point for a color channel at a specified index.</summary>
         <returns>the <c>(Pin, Pout)</c> pair mapping the tone for that index</returns>
         <remarks>
@@ -276,10 +281,16 @@
       </Parameters>
       <Docs>
         <param name="colorChannel">The channel index: 0 for red, 1 for green, or 2 for blue.</param>
-        <param name="index">The zero-based point index. It must be less than the point count for the selected channel.</param>
-        <summary>Gets a point from the selected color channel's curve.</summary>
-        <returns>A point whose X coordinate is the input level and whose Y coordinate is the output level. Both levels are between 0 and 1, inclusive.</returns>
+        <param name="index">at least 0 but no greater than <c>GetPointCount(colorChannel)</c></param>
+        <summary>Get the point for a color channel at a specified index.</summary>
+        <returns>the <c>(Pin, Pout)</c> pair mapping the tone for that index</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="colorChannel" /> or <paramref name="index" /> was out of range</exception>
         <remarks>
+          <para>Get the point for a color channel at a specified index.</para>
+          <para>The index must be at least 0 but no greater than <see cref="M:Android.Hardware.Camera2.Params.TonemapCurve.GetPointCount(System.Int32)" /> for
+            that <paramref name="colorChannel" />.</para>
+          <para>All returned coordinates in the point are between the range of
+            [<see cref="F:Android.Hardware.Camera2.Params.TonemapCurve.LevelBlack" />, <see cref="F:Android.Hardware.Camera2.Params.TonemapCurve.LevelWhite" />].</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -307,7 +318,7 @@
         <Parameter Name="colorChannel" Type="Android.Graphics.Color" />
       </Parameters>
       <Docs>
-        <param name="colorChannel">one of <see cref="F:Android.Hardware.Camera2.Params.TonemapCurveChannel.Red" />, <see cref="F:Android.Hardware.Camera2.Params.TonemapCurveChannel.Green" />, <see cref="F:Android.Hardware.Camera2.Params.TonemapCurveChannel.Blue" /></param>
+        <param name="colorChannel">A <see cref="T:Android.Graphics.Color" /> whose packed integer value is the channel index: 0 for red, 1 for green, or 2 for blue.</param>
         <summary>Get the number of points stored in this tonemap curve for the specified color channel.</summary>
         <returns>number of points stored in this tonemap for that color's curve (&gt;= 0)</returns>
         <remarks>
@@ -345,9 +356,11 @@
       </Parameters>
       <Docs>
         <param name="colorChannel">The channel index: 0 for red, 1 for green, or 2 for blue.</param>
-        <summary>Gets the number of points in the selected color channel's curve.</summary>
-        <returns>The number of input/output coordinate pairs in that channel's curve.</returns>
+        <summary>Get the number of points stored in this tonemap curve for the specified color channel.</summary>
+        <returns>number of points stored in this tonemap for that color's curve (&gt;= 0)</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="colorChannel" /> was out of range</exception>
         <remarks>
+          <para>Get the number of points stored in this tonemap curve for the specified color channel.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
