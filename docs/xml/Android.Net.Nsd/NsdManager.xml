@@ -123,7 +123,7 @@
         <param name="serviceName">Instance name of the service. This value cannot be null.</param>
         <param name="serviceType">Type of the service, e.g. _ipp._tcp. This value cannot be null.</param>
         <param name="executor">The <see cref="T:Java.Util.Concurrent.IExecutor" /> on which to invoke the receiver. This value cannot be null.</param>
-        <param name="resultReceiver">The non-null receiver for the integer value of <see cref="F:Android.Net.Nsd.PermissionCheckCode.Granted" /> or <see cref="F:Android.Net.Nsd.PermissionCheckCode.Denied" />.</param>
+        <param name="resultReceiver">The <see cref="T:Java.Util.Functions.IIntConsumer">IntConsumer</see> to receive the permission check result code; will be either <see cref="F:Android.Net.Nsd.NsdManager.ServicePermissionGranted">SERVICE_PERMISSION_GRANTED</see> or <see cref="F:Android.Net.Nsd.NsdManager.ServicePermissionDenied">SERVICE_PERMISSION_DENIED</see>. This value cannot be null.</param>
         <summary>Checks whether the caller has stored approval for a service.</summary>
         <remarks>
           <para>Checks whether the caller has stored approval for a service. This does not check all permissions that can allow access.</para>
@@ -217,7 +217,7 @@
       <Docs>
         <param name="serviceType">The service type being discovered. Examples include "_http._tcp" for
             http services or "_ipp._tcp" for printers</param>
-        <param name="protocolType">The service discovery protocol, <see cref="F:Android.Net.Nsd.NsdProtocol.DnsSd" />.</param>
+        <param name="protocolType">The service discovery protocol</param>
         <param name="listener">The listener notifies of a successful discovery and is used
             to stop discovery on this serviceType through a call on <see cref="M:Android.Net.Nsd.NsdManager.StopServiceDiscovery(Android.Net.Nsd.NsdManager.IDiscoveryListener)" />.
             Cannot be null. Cannot be in use for an active service discovery. This value cannot be null.</param>
@@ -898,7 +898,7 @@
       </Parameters>
       <Docs>
         <param name="serviceInfo">The service being registered</param>
-        <param name="protocolType">The service discovery protocol, <see cref="F:Android.Net.Nsd.NsdProtocol.DnsSd" />.</param>
+        <param name="protocolType">The service discovery protocol</param>
         <param name="listener">The listener notifies of a successful registration and is used to
             unregister this service through a call on <see cref="M:Android.Net.Nsd.NsdManager.UnregisterService(Android.Net.Nsd.NsdManager.IRegistrationListener)" />. Cannot be null.
             Cannot be in use for an active service registration. This value cannot be null.</param>
@@ -1255,7 +1255,7 @@
         <Parameter Name="listener" Type="Android.Net.Nsd.NsdManager+IDiscoveryListener" />
       </Parameters>
       <Docs>
-        <param name="listener">The listener passed to <c>DiscoverServices</c>. It identifies the discovery to stop and receives the result.</param>
+        <param name="listener">This should be the listener object that was passed to <see cref="M:Android.Net.Nsd.NsdManager.DiscoverServices(Android.Net.Nsd.DiscoveryRequest,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IDiscoveryListener)">discoverServices(DiscoveryRequest, Executor, DiscoveryListener)</see>. It identifies the discovery that should be stopped and notifies of a successful or unsuccessful stop. In API versions 20 and above, the listener object may be used for another service discovery once the callback has been called. In API versions</param>
         <summary>Stop service discovery initiated with <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='M:Android Net Nsd NsdManager DiscoverServices(System String,Android Net Nsd NsdProtocol,Android Net Nsd NsdProtocol)';scope=Xamarin" title="M:Android.Net.Nsd.NsdManager.DiscoverServices(System.String,Android.Net.Nsd.NsdProtocol,Android.Net.Nsd.NsdProtocol)">M:Android.Net.Nsd.NsdManager.DiscoverServices(System.String,Android.Net.Nsd.NsdProtocol,Android.Net.Nsd.NsdProtocol)</a></format>.</summary>
         <remarks>
           <para>The application receives <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnDiscoveryStopped(System.String)" /> when discovery stops, or <see cref="M:Android.Net.Nsd.NsdManager.IDiscoveryListener.OnStopDiscoveryFailed(System.String,Android.Net.Nsd.NsdFailure)" /> if the stop fails.</para>
@@ -1390,7 +1390,7 @@
         <Parameter Name="listener" Type="Android.Net.Nsd.NsdManager+IRegistrationListener" />
       </Parameters>
       <Docs>
-        <param name="listener">The listener passed to <c>RegisterService</c>. It identifies the service to unregister and receives the result.</param>
+        <param name="listener">This should be the listener object that was passed to <see cref="M:Android.Net.Nsd.NsdManager.RegisterService(Android.Net.Nsd.AdvertisingRequest,Java.Util.Concurrent.IExecutor,Android.Net.Nsd.NsdManager.IRegistrationListener)">registerService(AdvertisingRequest, Executor, RegistrationListener)</see>. It identifies the service that should be unregistered and notifies of a successful or unsuccessful unregistration via the listener callbacks. In API versions 20 and above, the listener object may be used for another service registration once the callback has been called. In API versions If the listener is not already registered, for apps running on devices with T SDK extension</param>
         <summary>Unregister a service registered through <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='M:Android Net Nsd NsdManager RegisterService(Android Net Nsd NsdServiceInfo,Android Net Nsd NsdProtocol,Android Net Nsd NsdProtocol)';scope=Xamarin" title="M:Android.Net.Nsd.NsdManager.RegisterService(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdProtocol,Android.Net.Nsd.NsdProtocol)">M:Android.Net.Nsd.NsdManager.RegisterService(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdProtocol,Android.Net.Nsd.NsdProtocol)</a></format>.</summary>
         <remarks>
           <para>The application receives <see cref="M:Android.Net.Nsd.NsdManager.IRegistrationListener.OnServiceUnregistered(Android.Net.Nsd.NsdServiceInfo)" /> when the service is unregistered, or <see cref="M:Android.Net.Nsd.NsdManager.IRegistrationListener.OnUnregistrationFailed(Android.Net.Nsd.NsdServiceInfo,Android.Net.Nsd.NsdFailure)" /> if the operation fails.</para>
