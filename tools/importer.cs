@@ -46530,12 +46530,12 @@ static partial class ImporterProgram
         if (managedTypeParameter && typeparams.Count == 0)
         {
             // The managed member has this type parameter but no typeparam entry: rename the tags and keep the text.
+            // One edit replaces the whole element, so a --max-changes limit cannot apply only one of the two tags.
             edits.Add(new DocumentationRepairEdit(
-                span.Start, span.ContentStart, $"<typeparam name=\"{name}\">", JavaTypeParamEntriesPattern, id, target,
+                span.Start, span.End,
+                $"<typeparam name=\"{name}\">{text[span.ContentStart..span.ContentEnd]}</typeparam>",
+                JavaTypeParamEntriesPattern, id, target,
                 "renamed_to_typeparam", $"<param name=\"{raw}\"> -> <typeparam name=\"{name}\">", []));
-            edits.Add(new DocumentationRepairEdit(
-                span.ContentEnd, span.End, "</typeparam>", JavaTypeParamEntriesPattern, id, target,
-                "renamed_to_typeparam", "</param> -> </typeparam>", []));
             return;
         }
         if (typeparams.Count > 0 && typeparams.Any(element => Content(element) != Content(channel)))
@@ -46698,9 +46698,25 @@ static partial class ImporterProgram
             skip(id, target, UnicodeEscapesPattern, "layout_unsupported", "The channel has a comment or CDATA section.");
             return;
         }
+        var text = PlainTextCharacters(content);
         foreach (Match match in matches)
         {
             var start = span.ContentStart + match.Index;
+            // Only text nodes outside format elements are read: an escape inside a tag is part of an attribute.
+            if (!text[match.Index])
+            {
+                skip(id, target, UnicodeEscapesPattern, "inside_tag", "The escape is inside a tag or a format element.");
+                continue;
+            }
+            // Java reads a backslash after an odd number of backslashes as text, so "\\u005C" is not an escape.
+            var backslashes = 0;
+            while (match.Index - backslashes > 0 && content[match.Index - backslashes - 1] == '\\')
+                backslashes++;
+            if (backslashes % 2 == 1)
+            {
+                skip(id, target, UnicodeEscapesPattern, "escaped_backslash", "The backslash is escaped, so the text is not a Unicode escape.");
+                continue;
+            }
             // "\u005Cu005C" would become a new escape, so a second run would change it again.
             if (content.Length > match.Index + match.Length + 4 &&
                 UnicodeBackslashEscapeRegex.IsMatch("\\" + content.Substring(match.Index + match.Length, 5)))
@@ -46708,17 +46724,48 @@ static partial class ImporterProgram
                 skip(id, target, UnicodeEscapesPattern, "nested_escape", "Decoding would create another \\u005C escape.");
                 continue;
             }
-            // Only text nodes are read: an escape inside a tag would be part of an attribute.
-            var tagStart = content.LastIndexOf('<', match.Index);
-            if (tagStart >= 0 && content.LastIndexOf('>', match.Index) < tagStart)
-            {
-                skip(id, target, UnicodeEscapesPattern, "inside_tag", "The escape is inside a tag.");
-                continue;
-            }
             edits.Add(new DocumentationRepairEdit(
                 start, start + match.Length, "\\", UnicodeEscapesPattern, id, target, "backslash_escape",
                 $"{match.Value} -> \\ in: {NormalizeWhitespace(content.Substring(match.Index, Math.Min(16, content.Length - match.Index)))}", []));
         }
+    }
+
+    // Marks the characters of raw XML content that are text outside tags and outside format elements.
+    // Quoted attribute values can contain '>', so a tag ends only at a '>' outside quotes.
+    static bool[] PlainTextCharacters(string content)
+    {
+        var result = new bool[content.Length];
+        var formatDepth = 0;
+        var i = 0;
+        while (i < content.Length)
+        {
+            if (content[i] != '<')
+            {
+                result[i] = formatDepth == 0;
+                i++;
+                continue;
+            }
+            var end = i + 1;
+            var quote = '\0';
+            while (end < content.Length && (quote != '\0' || content[end] != '>'))
+            {
+                if (quote == '\0' && content[end] is '"' or '\'')
+                    quote = content[end];
+                else if (content[end] == quote)
+                    quote = '\0';
+                end++;
+            }
+            var tag = content[i..Math.Min(end + 1, content.Length)];
+            if (Regex.IsMatch(tag, @"^</?format(?![A-Za-z0-9_.:-])", RegexOptions.CultureInvariant))
+            {
+                if (tag.StartsWith("</", StringComparison.Ordinal))
+                    formatDepth = Math.Max(0, formatDepth - 1);
+                else if (!tag.EndsWith("/>", StringComparison.Ordinal))
+                    formatDepth++;
+            }
+            i = end + 1;
+        }
+        return result;
     }
 
     static void FindMonoReferenceLinkRepairs(
@@ -46812,6 +46859,7 @@ static partial class ImporterProgram
                 "          <code lang=\"text/java\">{@codes x}</code>",
                 "          <para>See the <see href=\"https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework\">Java Collections Framework</see> and <see href=\"https://developer.android.com//../specs/jar/jar.html\">JAR</see>.</para>",
                 "          <para>The euro <c>'\\u005Cu20AC'</c>, <c>\\u005C\\u005C</c>, <c>'\\u005cu0000'</c> and <c>\\u005Cu005C</c>.</para>",
+                "          <para>Keep <c>\"\\\\u005C\"</c>, <see cref=\"T:Fixture.Leftover.Box\" title=\"1 > \\u005Cu0041\" /> and <format type=\"text/html\"><b>\\u005Cu0041</b></format>.</para>",
                 "          <para>In g/m&lt;sup&gt;3&lt;/sup&gt; with x&lt;sub&gt;i&lt;/sub&gt;; see &lt;cite&gt;RFC 1&lt;/cite&gt; now; a&amp;nbsp;b&amp;mdash;c <c>&lt;sup&gt;</c>.</para>",
                 "          <para>&lt;table&gt;&lt;tr&gt;&lt;td&gt;m&lt;sup&gt;2&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</para>",
                 "        </remarks>")),
@@ -46894,11 +46942,17 @@ static partial class ImporterProgram
                 .All(pattern => !defaults.GetProperty("entries").EnumerateArray().Any(entry =>
                     entry.GetProperty("reason").GetString()!.StartsWith(pattern + ":", StringComparison.Ordinal))),
                 "import leftover patterns run only when --pattern names them");
+            // A rename is one edit, so a change limit that ends at the rename cannot leave mismatched tags.
+            var bounded = Run(["--pattern", JavaTypeParamEntriesPattern, "--max-changes", "2", "--apply"]);
+            Assert(bounded.GetProperty("errorCount").GetInt32() == 0 && bounded.GetProperty("appliedCount").GetInt32() == 2 &&
+                File.ReadAllText(path).Contains("<typeparam name=\"T\">The value type.</typeparam>", StringComparison.Ordinal),
+                "import leftover type-param rename applies as one change");
+            File.WriteAllText(path, box);
             var preview = Run(patterns);
             foreach (var (status, reason, count) in new[]
             {
                 ("would_apply", JavaTypeParamEntriesPattern + ":erased_type_parameter", 2),
-                ("would_apply", JavaTypeParamEntriesPattern + ":renamed_to_typeparam", 2),
+                ("would_apply", JavaTypeParamEntriesPattern + ":renamed_to_typeparam", 1),
                 ("would_apply", JavaTypeParamEntriesPattern + ":duplicate_typeparam", 1),
                 ("skipped", JavaTypeParamEntriesPattern + ":different_typeparam_text", 1),
                 ("skipped", JavaTypeParamEntriesPattern + ":no_java_type_parameter", 1),
@@ -46910,6 +46964,8 @@ static partial class ImporterProgram
                 ("skipped", DocRootDoubleSlashPattern + ":no_official_page", 1),
                 ("would_apply", UnicodeEscapesPattern + ":backslash_escape", 4),
                 ("skipped", UnicodeEscapesPattern + ":nested_escape", 1),
+                ("skipped", UnicodeEscapesPattern + ":inside_tag", 2),
+                ("skipped", UnicodeEscapesPattern + ":escaped_backslash", 1),
                 ("would_apply", MonoReferenceLinksPattern + ":mono_page", 1),
                 ("skipped", MonoReferenceLinksPattern + ":only_content", 1),
                 ("would_apply", EscapedHtmlPattern + ":escaped_inline_tag", 3),
