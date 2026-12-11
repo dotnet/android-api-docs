@@ -391,18 +391,24 @@
       </Parameters>
       <Docs>
         <param name="templateType">An enumeration selecting the use case for this request. Not all template
-            types are supported on every device. See the documentation for each template type for
+            types are supported on every device. See the documentation for each <see cref="T:Android.Hardware.Camera2.CameraTemplate">template type</see> for
             details.</param>
-        <summary>Create a <c>CaptureRequest.Builder</c> for new capture requests,
+        <summary>Create a <see cref="T:Android.Hardware.Camera2.CaptureRequest.Builder" /> for new capture requests,
             initialized with template for a target use case.</summary>
         <returns>a builder for a capture request, initialized with default
-            settings for that template, and no output streams</returns>
+            settings for that template, and no output streams. This value cannot be <see langword="null" />.</returns>
         <remarks>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/camera2/CameraDevice#createCaptureRequest(int)" title="Reference documentation">Java documentation for <code>android.hardware.camera2.CameraDevice.createCaptureRequest(int)</code>.</a>
             </format>
           </para>
+          <para>Create a <see cref="T:Android.Hardware.Camera2.CaptureRequest.Builder" /> for new capture requests,
+            initialized with template for a target use case. The settings are chosen
+            to be the best options for the specific camera device, so it is not
+            recommended to reuse the same request for a different camera device;
+            create a builder specific for that device and template and override the
+            settings as desired, instead.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -414,6 +420,8 @@
         <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is no longer connected or has
                                encountered a fatal error</exception>
         <exception cref="T:Java.Lang.IllegalStateException">if the camera device has been closed</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if this is not a primary client of a camera opened in
+          shared mode</exception>
       </Docs>
     </Member>
     <Member MemberName="CreateCaptureRequest">
@@ -459,16 +467,26 @@
       </Parameters>
       <Docs>
         <param name="templateType">An enumeration selecting the use case for this request. Not all template
-            types are supported on every device. See the documentation for each template type for
+            types are supported on every device. See the documentation for each <see cref="T:Android.Hardware.Camera2.CameraTemplate">template type</see> for
             details.</param>
         <param name="physicalCameraIdSet">A collection of physical camera IDs that can be used to customize the request for a specific physical camera.</param>
-        <summary>Create a <c>CaptureRequest.Builder</c> for new capture requests,
+        <summary>Create a <see cref="T:Android.Hardware.Camera2.CaptureRequest.Builder" /> for new capture requests,
             initialized with template for a target use case.</summary>
         <returns>a builder for a capture request, initialized with default
-            settings for that template, and no output streams</returns>
+            settings for that template, and no output streams. This value cannot be <see langword="null" />.</returns>
         <remarks>
-          <para>Create a CaptureRequest.Builder for new capture requests, initialized with a template for a target use case. This method allows clients to pass physical camera IDs that can be used to customize the request for a specific physical camera. The settings are chosen to be the best options for the specific logical camera device. If additional physical camera IDs are passed, then they will also use the same settings template. Clients can further modify individual camera settings by calling <see cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.SetPhysicalCameraKey(Android.Hardware.Camera2.CaptureRequest.Key,Java.Lang.Object,System.String)" />.</para>
-          <para>Individual physical camera settings will only be honored for a camera session that was initialized with the corresponding physical camera ID in an output configuration using <see cref="M:Android.Hardware.Camera2.Params.OutputConfiguration.SetPhysicalCameraId(System.String)" />, and when the same output targets are also attached to the request using <see cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.AddTarget(Android.Views.Surface)" />.</para>
+          <para>Create a <see cref="T:Android.Hardware.Camera2.CaptureRequest.Builder" /> for new capture requests,
+            initialized with template for a target use case. This methods allows
+            clients to pass physical camera ids which can be used to customize the
+            request for a specific physical camera. The settings are chosen
+            to be the best options for the specific logical camera device. If
+            additional physical camera ids are passed, then they will also use the
+            same settings template. Clients can further modify individual camera
+            settings by calling <see cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.SetPhysicalCameraKey(Android.Hardware.Camera2.CaptureRequest.Key,Java.Lang.Object,System.String)" />.</para>
+          <para>Individual physical camera settings will only be honored for camera session
+            that was initialized with corresponding physical camera id output configuration
+            <see cref="M:Android.Hardware.Camera2.Params.OutputConfiguration.SetPhysicalCameraId(System.String)" /> and the same output targets are
+            also attached in the request by <see cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.AddTarget(Android.Views.Surface)" />.</para>
           <para>The output is undefined for any logical camera streams in case valid physical camera settings are attached.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/camera2/CameraDevice#createCaptureRequest(int,%20java.util.Set&lt;java.lang.String&gt;)" title="Reference documentation">Android reference for <code>android.hardware.camera2.CameraDevice.createCaptureRequest</code>.</a></format></para>
           <para>
@@ -477,7 +495,15 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalStateException">The camera device has been closed. If <paramref name="physicalCameraIdSet" /> contains the logical camera ID, this exception is thrown on Android 16 and later and may also be thrown on Android 9 through 15.</exception>
+        <exception cref="T:Android.Hardware.Camera2.CameraAccessException">if the camera device is no longer connected or has
+          encountered a fatal error</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the <paramref name="templateType" /> is not supported by
+          this device, or one of the physical id arguments matches with logical camera id.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if the camera device has been closed</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if this is not a primary client of a camera opened in
+          shared mode</exception>
+        <altmember cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.SetPhysicalCameraKey(Android.Hardware.Camera2.CaptureRequest.Key,Java.Lang.Object,System.String)" />
+        <altmember cref="M:Android.Hardware.Camera2.CaptureRequest.Builder.GetPhysicalCameraKey(Android.Hardware.Camera2.CaptureRequest.Key,System.String)" />
       </Docs>
     </Member>
     <Member MemberName="CreateCaptureSession">
