@@ -86,12 +86,13 @@
             </code>
       <para><b>Via the <c>ContactsContract.StreamItems#CONTENT_PHOTO_URI</c> URI:</b></para>
       <code lang="text/java">ContentValues values = new ContentValues();
-            values.put(StreamItemPhotos.STREAM_ITEM_ID, streamItemId);
             values.put(StreamItemPhotos.PHOTO, newPhotoData);
             Uri.Builder builder = StreamItems.CONTENT_PHOTO_URI.buildUpon();
             builder.appendQueryParameter(RawContacts.ACCOUNT_NAME, accountName);
             builder.appendQueryParameter(RawContacts.ACCOUNT_TYPE, accountType);
-            getContentResolver().update(builder.build(), values, null, null);
+            getContentResolver().update(builder.build(), values,
+                    StreamItemPhotos._ID + "=? AND " + StreamItemPhotos.STREAM_ITEM_ID + "=?",
+                    new String[] {String.valueOf(streamItemPhotoId), String.valueOf(streamItemId)});
             </code>
       <para><b>Delete</b></para>
       <para>Deletes can be made against either a specific photo item in a stream item, or

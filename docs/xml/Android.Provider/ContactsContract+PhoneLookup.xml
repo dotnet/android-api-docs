@@ -29,12 +29,14 @@
             example for caller ID. To perform a lookup you must append the number you
             want to find to <see cref="P:Android.Provider.ContactsContract.PhoneLookup.ContentFilterUri" />.  This query is highly
             optimized.</para>
-      <code lang="csharp">var uri = Android.Net.Uri.WithAppendedPath(
+      <code lang="csharp">using var uri = Android.Net.Uri.WithAppendedPath(
                 ContactsContract.PhoneLookup.ContentFilterUri!, Android.Net.Uri.Encode(phoneNumber)!);
             if (uri != null)
             {
-                var cursor = resolver.Query(uri,
+                using var cursor = resolver.Query(uri,
                     new[] { ContactsContract.IContactsColumns.DisplayName }, null, null, null);
+                // Read the matching rows here.
+                cursor?.Close();
             }
             </code>
       <para>&lt;h3&gt;Columns&lt;/h3&gt;
