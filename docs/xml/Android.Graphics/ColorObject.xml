@@ -34,7 +34,9 @@
         <item><description>Color longs</description></item>
         <item><description><c>ColorObject</c> instances</description></item>
       </list>
-      <para><b>Color ints.</b> Color ints are the most common representation of colors on Android and have been used since API level 1.</para>
+      <para>The section below describe each representation in detail.</para>
+      <para><b>Color ints</b></para>
+      <para>Color ints are the most common representation of colors on Android and have been used since API level 1.</para>
       <para>A color int always defines a color in the <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> color space using 4 components packed in a single 32 bit integer value:</para>
       <list type="table">
         <listheader><term>Component</term><description>Name, size, and range</description></listheader>
@@ -44,6 +46,9 @@
         <item><term>B</term><description>Blue, 8 bits, \([0..255]\)</description></item>
       </list>
       <para>The components in this table are listed in encoding order (see below), which is why color ints are called ARGB colors.</para>
+      <para><b>Usage in code</b></para>
+      <para>To avoid confusing color ints with arbitrary integer values, it is a good practice to annotate them with the <c>@ColorInt</c> annotation found in the Android Support Library.</para>
+      <para><b>Encoding</b></para>
       <para>The four components of a color int are encoded in the following way:</para>
       <code lang="csharp">int a = 255, r = 0, g = 0, b = 255;
 int color = ((a &amp; 0xff) &lt;&lt; 24) | ((r &amp; 0xff) &lt;&lt; 16)
@@ -58,6 +63,7 @@ int color = ((a &amp; 0xff) &lt;&lt; 24) | ((r &amp; 0xff) &lt;&lt; 16)
       <para>Color longs (defined below) can be easily converted to color ints by invoking the
         <see cref="M:Android.Graphics.ColorObject.ToArgb(System.Int64)" /> method. This method performs a color space conversion if needed.</para>
       <para>It is also possible to create a color int by invoking the method <see cref="M:Android.Graphics.ColorObject.ToArgb" /> on a color instance.</para>
+      <para><b>Decoding</b></para>
       <para>The four ARGB components can be individually extracted from a color int using the following expressions:</para>
       <code lang="csharp">int color = unchecked((int)0xff0000ff);
 int alpha = (color &gt;&gt; 24) &amp; 0xff;
@@ -71,13 +77,14 @@ int blue = color &amp; 0xff;</code>
         <item><description><see cref="M:Android.Graphics.ColorObject.Green(Android.Graphics.Color)" /> to extract the green component</description></item>
         <item><description><see cref="M:Android.Graphics.ColorObject.Blue(Android.Graphics.Color)" /> to extract the blue component</description></item>
       </list>
-      <para><b>Color longs.</b> Color longs are a representation introduced in Android O (API 26) to store colors in different
+      <para><b>Color longs</b></para>
+      <para>Color longs are a representation introduced in <see cref="F:Android.OS.BuildVersionCodes.O">Android O</see> to store colors in different
         <see cref="T:Android.Graphics.ColorSpace">color spaces</see>, with more precision than color ints.</para>
       <para>A color long always defines a color using 4 components packed in a single 64 bit long value.
         One of these components is always alpha while the other three components depend on the color space's
         <see cref="T:Android.Graphics.ColorSpace.Model">color model</see>. The most common color model is the
         <see cref="P:Android.Graphics.ColorSpace.Model.Rgb">RGB</see> model in which the components represent red, green and blue values.</para>
-      <para><b>Component ranges:</b> the ranges defined in the table below indicate the ranges that can be encoded in a color long.
+      <para><b>Component ranges:</b> the ranges defined in the tables below indicate the ranges that can be encoded in a color long.
         They do not represent the actual ranges as they may differ per color space. For instance, the RGB components of a color in the
         <see cref="P:Android.Graphics.ColorSpace.Named.DisplayP3">Display P3</see> color space use the \([0..1]\) range.
         Please refer to the documentation of the various <see cref="T:Android.Graphics.ColorSpace.Named">color spaces</see> to find their respective ranges.</para>
@@ -85,17 +92,49 @@ int blue = color &amp; 0xff;</code>
         it is converted to and from \([0..1]\) float values when decoding and encoding color longs.</para>
       <para><b>sRGB color space:</b> for compatibility reasons and ease of use, color longs encoding
         <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> colors do not use the same encoding as other color longs.</para>
+      <para><see cref="P:Android.Graphics.ColorSpace.Model.Rgb">RGB</see> color model</para>
       <list type="table">
-        <listheader><term>Color space or model</term><description>Components in encoding order</description></listheader>
-        <item><term><see cref="P:Android.Graphics.ColorSpace.Model.Rgb">RGB</see></term><description>R, G, B: 16 bits each, \([-65504.0, 65504.0]\). A: 10 bits, \([0..1023]\). Color space: 6 bits, \([0..63]\).</description></item>
-        <item><term><see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see></term><description>A, R, G, B: 8 bits each, \([0..255]\). Unused: 32 bits, \(0\).</description></item>
-        <item><term><see cref="P:Android.Graphics.ColorSpace.Model.Xyz">XYZ</see></term><description>X, Y, Z: 16 bits each, \([-65504.0, 65504.0]\). A: 10 bits, \([0..1023]\). Color space: 6 bits, \([0..63]\).</description></item>
-        <item><term><see cref="P:Android.Graphics.ColorSpace.Model.Lab">Lab</see></term><description>L, a, b: 16 bits each, \([-65504.0, 65504.0]\). A: 10 bits, \([0..1023]\). Color space: 6 bits, \([0..63]\).</description></item>
-        <item><term><see cref="P:Android.Graphics.ColorSpace.Model.Cmyk">CMYK</see></term><description>Unsupported</description></item>
+        <listheader><term>Component</term><description>Name, size, and range</description></listheader>
+        <item><term>R</term><description>Red, 16 bits, \([-65504.0, 65504.0]\)</description></item>
+        <item><term>G</term><description>Green, 16 bits, \([-65504.0, 65504.0]\)</description></item>
+        <item><term>B</term><description>Blue, 16 bits, \([-65504.0, 65504.0]\)</description></item>
+        <item><term>A</term><description>Alpha, 10 bits, \([0..1023]\)</description></item>
+        <item><term></term><description>Color space, 6 bits, \([0..63]\)</description></item>
       </list>
+      <para><see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> color space</para>
+      <list type="table">
+        <listheader><term>Component</term><description>Name, size, and range</description></listheader>
+        <item><term>A</term><description>Alpha, 8 bits, \([0..255]\)</description></item>
+        <item><term>R</term><description>Red, 8 bits, \([0..255]\)</description></item>
+        <item><term>G</term><description>Green, 8 bits, \([0..255]\)</description></item>
+        <item><term>B</term><description>Blue, 8 bits, \([0..255]\)</description></item>
+        <item><term>X</term><description>Unused, 32 bits, \(0\)</description></item>
+      </list>
+      <para><see cref="P:Android.Graphics.ColorSpace.Model.Xyz">XYZ</see> color model</para>
+      <list type="table">
+        <listheader><term>Component</term><description>Name, size, and range</description></listheader>
+        <item><term>X</term><description>X, 16 bits, \([-65504.0, 65504.0]\)</description></item>
+        <item><term>Y</term><description>Y, 16 bits, \([-65504.0, 65504.0]\)</description></item>
+        <item><term>Z</term><description>Z, 16 bits, \([-65504.0, 65504.0]\)</description></item>
+        <item><term>A</term><description>Alpha, 10 bits, \([0..1023]\)</description></item>
+        <item><term></term><description>Color space, 6 bits, \([0..63]\)</description></item>
+      </list>
+      <para><see cref="P:Android.Graphics.ColorSpace.Model.Xyz">Lab</see> color model</para>
+      <list type="table">
+        <listheader><term>Component</term><description>Name, size, and range</description></listheader>
+        <item><term>L</term><description>L, 16 bits, \([-65504.0, 65504.0]\)</description></item>
+        <item><term>a</term><description>a, 16 bits, \([-65504.0, 65504.0]\)</description></item>
+        <item><term>b</term><description>b, 16 bits, \([-65504.0, 65504.0]\)</description></item>
+        <item><term>A</term><description>Alpha, 10 bits, \([0..1023]\)</description></item>
+        <item><term></term><description>Color space, 6 bits, \([0..63]\)</description></item>
+      </list>
+      <para><see cref="P:Android.Graphics.ColorSpace.Model.Cmyk">CMYK</see> color model: Unsupported</para>
       <para>The components in this table are listed in encoding order (see below), which is why color longs in the RGB model are called RGBA colors (even if this doesn't quite hold for the special case of sRGB colors).</para>
       <para>The color long encoding relies on half-precision float values (fp16). If you wish to know more about the limitations of half-precision float values,
         please refer to the documentation of the <see cref="T:Android.Util.Half" /> class.</para>
+      <para><b>Usage in code</b></para>
+      <para>To avoid confusing color longs with arbitrary long values, it is a good practice to annotate them with the <c>@ColorLong</c> annotation found in the Android Support Library.</para>
+      <para><b>Encoding</b></para>
       <para>Given the complex nature of color longs, it is strongly encouraged to use the various methods provided by this class to encode them.</para>
       <para>The most flexible way to encode a color long is to use the method <see cref="M:Android.Graphics.ColorObject.Pack(System.Single,System.Single,System.Single,System.Single,Android.Graphics.ColorSpace)" />.
         This method allows you to specify three color components (typically RGB), an alpha component and a color space. To encode sRGB colors,
@@ -105,6 +144,7 @@ int blue = color &amp; 0xff;</code>
         <see cref="M:Android.Graphics.ColorObject.Argb(System.Int32,System.Int32,System.Int32,System.Int32)" /> for color ints.
         If you simply need to convert a color int into a color long, use <see cref="M:Android.Graphics.ColorObject.Pack(Android.Graphics.Color)" />.</para>
       <para>It is also possible to create a color long value by invoking the method <see cref="M:Android.Graphics.ColorObject.Pack" /> on a color instance.</para>
+      <para><b>Decoding</b></para>
       <para>This class offers convenience methods to easily extract the components of a color long:</para>
       <list type="bullet">
         <item><description><see cref="M:Android.Graphics.ColorObject.Alpha(System.Int64)" /> to extract the alpha component</description></item>
@@ -114,7 +154,8 @@ int blue = color &amp; 0xff;</code>
       </list>
       <para>The values returned by these methods depend on the color space encoded in the color long. The values are however typically in the \([0..1]\) range for RGB colors.
         Please refer to the documentation of the various <see cref="T:Android.Graphics.ColorSpace.Named">color spaces</see> for the exact ranges.</para>
-      <para><b>Color instances.</b> Color instances are a representation introduced in Android O (API 26) to store colors in different
+      <para><b>Color instances</b></para>
+      <para>Color instances are a representation introduced in <see cref="F:Android.OS.BuildVersionCodes.O">Android O</see> to store colors in different
         <see cref="T:Android.Graphics.ColorSpace">color spaces</see>, with more precision than both color ints and color longs.
         Color instances also offer the ability to store more than 4 components if necessary.</para>
       <para>Colors instances are immutable and can be created using one of the various <c>ValueOf</c> methods. For instance:</para>
@@ -137,7 +178,8 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <item><description><see cref="M:Android.Graphics.ColorObject.GetComponent(System.Int32)" />, returns a specific component value</description></item>
         <item><description><see cref="M:Android.Graphics.ColorObject.GetComponents" />, returns all component values as an array</description></item>
       </list>
-      <para><b>Color space conversions.</b> You can convert colors from one color space to another using
+      <para><b>Color space conversions</b></para>
+      <para>You can convert colors from one color space to another using
         <see cref="M:Android.Graphics.ColorSpace.Connect(Android.Graphics.ColorSpace,Android.Graphics.ColorSpace)" /> and its variants.
         However, the <c>ColorObject</c> class provides a few convenience methods to simplify the process. Here is a brief description of some of them:</para>
       <list type="bullet">
@@ -147,7 +189,8 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <item><description><see cref="M:Android.Graphics.ColorObject.Convert(Android.Graphics.Color,Android.Graphics.ColorSpace)" /> to convert a color int from sRGB to a destination color space</description></item>
       </list>
       <para>Please refere to the <see cref="T:Android.Graphics.ColorSpace" /> documentation for more information.</para>
-      <para><b>Alpha and transparency.</b> The alpha component of a color defines the level of transparency of a color.
+      <para><b>Alpha and transparency</b></para>
+      <para>The alpha component of a color defines the level of transparency of a color.
         When the alpha component is 0, the color is completely transparent. When the alpha is component is 1 (in the \([0..1]\) range)
         or 255 (in the \([0..255]\) range), the color is completely opaque.</para>
       <para>The color representations described above do not use pre-multiplied color components (a pre-multiplied color component is a color
@@ -1146,7 +1189,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
         <Parameter Name="component" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="component">The component index, from zero to one less than <see cref="P:Android.Graphics.ColorObject.ComponentCount" />.</param>
+        <param name="component">Value is between 0 and 4 inclusive</param>
         <summary>Returns the value of the specified component in the range defined by
             this color's color space (see <see cref="M:Android.Graphics.ColorSpace.GetMinValue(System.Int32)" /> and
             <see cref="M:Android.Graphics.ColorSpace.GetMaxValue(System.Int32)" />).</summary>
@@ -1919,6 +1962,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the this color's color space does not use the <see cref="P:Android.Graphics.ColorSpace.Model.Rgb">RGB</see> color model</exception>
       </Docs>
     </Member>
     <Member MemberName="Luminance">
@@ -2132,6 +2176,7 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If this color's color space has the id <see cref="F:Android.Graphics.ColorSpace.MinId" /> or if this color has more than 4 components</exception>
       </Docs>
     </Member>
     <Member MemberName="Pack">
@@ -2916,10 +2961,10 @@ ColorObject labColor = ColorObject.ValueOf(100.0f, -128.0f, 128.0f, 1.0f, lab);<
       </Parameters>
       <Docs>
         <param name="color">The ARGB color int to create a <c>Color</c> from</param>
-        <summary>Creates a new <see cref="T:Android.Graphics.Color" /> instance from an ARGB color int.</summary>
+        <summary>Creates a new <see cref="T:Android.Graphics.ColorObject" /> instance from an ARGB color int.</summary>
         <returns>A non-null instance of <see cref="T:Android.Graphics.ColorObject" /></returns>
         <remarks>
-          <para>Creates a new <see cref="T:Android.Graphics.Color" /> instance from an ARGB color int. The resulting color is in the <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> color space.</para>
+          <para>Creates a new <see cref="T:Android.Graphics.ColorObject" /> instance from an ARGB color int. The resulting color is in the <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> color space.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Color#valueOf(int)" title="Reference documentation">Java documentation for <code>android.graphics.Color.valueOf(int)</code>.</a>

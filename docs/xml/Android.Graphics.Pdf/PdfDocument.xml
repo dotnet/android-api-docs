@@ -35,28 +35,34 @@
             After a document is closed you should not use it anymore. Note that pages are
             created one by one, i.e. you can have only a single page to which you are
             writing at any given time. This class is not thread safe.</para>
-      <para>To write a view to a page, draw the view on the page's canvas, finish the page, and write the document to a stream.
-            In C#, <c>using</c> calls <see cref="M:Java.Lang.Object.Dispose" />, not
+      <para>A typical use of the APIs looks like this:</para>
+      <para>In C#, <c>using</c> calls <see cref="M:Java.Lang.Object.Dispose" />, not
             <see cref="M:Android.Graphics.Pdf.PdfDocument.Close" />. Call <c>Close</c> on the document explicitly.</para>
-      <code lang="csharp">using var document = new PdfDocument();
+      <code lang="csharp">// create a new document
+using var document = new PdfDocument();
 try
 {
+    // create a page description
     using var builder = new PdfDocument.PageInfo.Builder(100, 100, 1);
     using var pageInfo = builder.Create();
-    using var page = document.StartPage(pageInfo)!;
-    try
-    {
-        content.Draw(page.Canvas!);
-    }
-    finally
-    {
-        document.FinishPage(page);
-    }
 
+    // start a page
+    using var page = document.StartPage(pageInfo)!;
+
+    // draw something on the page
+    content.Draw(page.Canvas!);
+
+    // finish the page
+    document.FinishPage(page);
+    // . . .
+    // add more pages
+    // . . .
+    // write the document content
     document.WriteTo(output);
 }
 finally
 {
+    // close the document
     document.Close();
 }</code>
       <para>

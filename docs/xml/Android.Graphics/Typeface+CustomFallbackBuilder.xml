@@ -36,12 +36,13 @@
       <para>There are two font fallback mechanisms, custom font fallback and system font fallback.
             The custom font fallback is a simple ordered list. The text renderer tries to see if it can
             render a character with the first font and if that font does not support the character, try
-            next one and so on. It will keep trying until the end of the custom fallback chain.
-            See <see cref="P:Android.Graphics.Typeface.CustomFallbackBuilder.MaxCustomFallbackCount" /> for the maximum number of families.
+            next one and so on. It will keep trying until end of the custom fallback chain. The maximum
+            length of the custom fallback chain is 64.
             The system font fallback is a system pre-defined fallback chain. The system fallback is
             processed only when no matching font is found in the custom font fallback.</para>
-      <para>These examples load font files from the app's assets.
-            1) Create a typeface from one TTF file.</para>
+      <para>Examples,
+            1) Create Typeface from single ttf file.</para>
+      <para>These examples load font files from the app's assets.</para>
       <code lang="csharp">using var fontBuilder = new Font.Builder(assets, "your_font_file.ttf");
 using var font = fontBuilder.Build();
 using var familyBuilder = new FontFamily.Builder(font);
@@ -49,7 +50,6 @@ using var family = familyBuilder.Build();
 using var typefaceBuilder = new Typeface.CustomFallbackBuilder(family);
 using var typeface = typefaceBuilder.Build();</code>
       <para>2) Create Typeface from multiple font files and select bold style by default.</para>
-      <para>If the family has no bold font, the system selects the closest style.</para>
       <code lang="csharp">using var regularBuilder = new Font.Builder(assets, "regular.ttf");
 using var boldBuilder = new Font.Builder(assets, "bold.ttf");
 using var regular = regularBuilder.Build();
@@ -58,7 +58,11 @@ using var familyBuilder = new FontFamily.Builder(regular);
 using var family = familyBuilder.AddFont(bold).Build();
 using var style = new FontStyle(FontStyle.FontWeightBold, FontSlant.Upright);
 using var typefaceBuilder = new Typeface.CustomFallbackBuilder(family);
-using var typeface = typefaceBuilder.SetStyle(style).Build();</code>
+using var typeface = typefaceBuilder
+    .SetStyle(style)  // Set bold style as the default style.
+                      // If the font family doesn't have bold style font,
+                      // system will select the closest font.
+    .Build();</code>
       <para>3) Create Typeface from single ttf file and if that font does not have glyph for the
             characters, use "serif" font family instead.</para>
       <code lang="csharp">using var fontBuilder = new Font.Builder(assets, "your_font_file.ttf");
@@ -66,7 +70,9 @@ using var font = fontBuilder.Build();
 using var familyBuilder = new FontFamily.Builder(font);
 using var family = familyBuilder.Build();
 using var typefaceBuilder = new Typeface.CustomFallbackBuilder(family);
-using var typeface = typefaceBuilder.SetSystemFallback("serif").Build();</code>
+using var typeface = typefaceBuilder
+    .SetSystemFallback("serif")  // Set serif font family as the fallback.
+    .Build();</code>
       <para>4) Create Typeface from single ttf file and set another ttf file for the fallback.</para>
       <code lang="csharp">using var englishBuilder = new Font.Builder(assets, "English.ttf");
 using var arabicBuilder = new Font.Builder(assets, "Arabic.ttf");
@@ -78,8 +84,8 @@ using var family = familyBuilder.Build();
 using var fallbackFamily = fallbackBuilder.Build();
 using var typefaceBuilder = new Typeface.CustomFallbackBuilder(family);
 using var typeface = typefaceBuilder
-    .AddCustomFallback(fallbackFamily)
-    .SetSystemFallback("serif")
+    .AddCustomFallback(fallbackFamily)  // Specify fallback family.
+    .SetSystemFallback("serif")  // Set serif font family as the fallback.
     .Build();</code>
       <para>
         <format type="text/html">

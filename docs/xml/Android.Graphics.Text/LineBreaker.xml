@@ -39,26 +39,33 @@ using var bigPaint = new Paint { TextSize = paint.TextSize * 2 };
 const string greeting = "Hello, ";
 const string name = "Android.";
 const string text = greeting + name;
+// Prepare the measured text
 using var textBuilder = new MeasuredText.Builder(text.ToCharArray());
 using var measuredText = textBuilder
-    .AppendStyleRun(paint, greeting.Length, isRtl: false)
-    .AppendStyleRun(bigPaint, name.Length, isRtl: false)
+    .AppendStyleRun(paint, greeting.Length, isRtl: false)  // Use paint for "Hello, "
+    .AppendStyleRun(bigPaint, name.Length, isRtl: false)  // Use bigPaint for "Hello, "
     .Build();
 
 using var breakerBuilder = new LineBreaker.Builder();
 using var breaker = breakerBuilder
+    // Use simple line breaker
     .SetBreakStrategy(BreakStrategy.Simple)
+    // Do not add hyphenation.
     .SetHyphenationFrequency(HyphenationFrequency.None)
+    // Build the LineBreaker
     .Build();
 
 const int width = 240;
 using var constraints = new LineBreaker.ParagraphConstraints { Width = width };
+// Do the line breaking
 using var lines = breaker.ComputeLineBreaks(measuredText, constraints, 0);
 
+// Compute the total height of the text.
 float height = 0;
 for (int i = 0; i &lt; lines.LineCount; i++)
     height += lines.GetLineDescent(i) - lines.GetLineAscent(i);
 
+// Draw text to the canvas
 using var bitmap = Bitmap.CreateBitmap(width, (int)System.Math.Ceiling(height), Bitmap.Config.Argb8888!);
 using var canvas = new Canvas(bitmap);
 float top = 0;

@@ -49,32 +49,33 @@
       <para>This class enables rendering a PDF document and selecting, searching, fast scrolling, annotations, etc
             from Android R till Android U. This class is thread safe and can be called by multiple threads however
             only one thread will be executed at a time as the access is synchronized by internal locking.</para>
-      <para>This managed binding requires Android 15 (API level 35) or later.</para>
       <para>If you want to render a PDF, you will need to create a new instance of renderer for each
             document. To render each page, you open the page using the renderer instance created earlier,
             render it, and close the page. After you are done with rendering, you close the renderer. After
             the renderer is closed it should not be used anymore. Note that the pages are rendered one by
             one, i.e. you can have only a single page opened at any given time.</para>
-      <para>A typical use of the APIs to render a PDF looks like this.
-            In C#, <c>using</c> calls <see cref="M:Java.Lang.Object.Dispose" />, not
-            <see cref="M:Android.Graphics.Pdf.PdfRendererPreV.Close" />. Call <c>Close</c> on each page and on the renderer.</para>
-      <code lang="csharp">using var renderer = new PdfRendererPreV(fileDescriptor, loadParams);
+      <para>A typical use of the APIs to render a PDF looks like this:</para>
+      <para>In C#, <c>using</c> calls <see cref="M:Java.Lang.Object.Dispose" />, not
+            <see cref="M:Android.Graphics.Pdf.PdfRendererPreV.Close" />. Call <c>Close</c> on each page and on the renderer explicitly.</para>
+      <code lang="csharp">// create a new renderer
+using var renderer = new PdfRendererPreV(fileDescriptor, loadParams);
 try
 {
-    using var builder = new RenderParams.Builder((int)RenderParamsRenderMode.ForDisplay);
-    using var renderParams = builder.Build();
-    for (int i = 0; i &lt; renderer.PageCount; i++)
+    // let us just render all pages
+    int pageCount = renderer.PageCount;
+    for (int i = 0; i &lt; pageCount; i++)
     {
         using var page = renderer.OpenPage(i);
-        try
-        {
-            page.Render(bitmap, null, null, renderParams);
-            // Use the bitmap before reusing it for the next page.
-        }
-        finally
-        {
-            page.Close();
-        }
+        using var builder = new RenderParams.Builder((int)RenderParamsRenderMode.ForDisplay);
+        using var renderParams = builder.Build();
+
+        // say we render for showing on the screen
+        page.Render(bitmap, null, null, renderParams);
+
+        // do stuff with the bitmap
+
+        // close the page
+        page.Close();
     }
 }
 finally

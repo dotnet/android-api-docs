@@ -50,21 +50,20 @@
       <para>A class for converting encoded images (like <c>PNG</c>, <c>JPEG</c>,
              <c>WEBP</c>, <c>GIF</c>, or <c>HEIF</c>) into <see cref="T:Android.Graphics.Drawables.Drawable" /> or
              <see cref="T:Android.Graphics.Bitmap" /> objects.</para>
-      <para>Create a <see cref="T:Android.Graphics.ImageDecoder.Source" /> using a <c>CreateSource</c> overload such as
-             <see cref="M:Android.Graphics.ImageDecoder.CreateSource(Java.IO.File)" /> or
-             <see cref="M:Android.Graphics.ImageDecoder.CreateSource(Android.Content.ContentResolver,Android.Net.Uri)" />. Then pass it to
-             <see cref="M:Android.Graphics.ImageDecoder.DecodeDrawable(Android.Graphics.ImageDecoder.Source)" /> or <see cref="M:Android.Graphics.ImageDecoder.DecodeBitmap(Android.Graphics.ImageDecoder.Source)" />.</para>
+      <para>To use it, first create a <see cref="T:Android.Graphics.ImageDecoder.Source" /> using one of the
+             <c>CreateSource</c> overloads. For example, to decode from a <see cref="T:Android.Net.Uri" />, call
+             <see cref="M:Android.Graphics.ImageDecoder.CreateSource(Android.Content.ContentResolver,Android.Net.Uri)" /> and pass the result to
+             <see cref="M:Android.Graphics.ImageDecoder.DecodeDrawable(Android.Graphics.ImageDecoder.Source)" /> or <see cref="M:Android.Graphics.ImageDecoder.DecodeBitmap(Android.Graphics.ImageDecoder.Source)" />:</para>
       <code lang="csharp">using var file = new Java.IO.File("image.png");
 var source = ImageDecoder.CreateSource(file);
 var drawable = ImageDecoder.DecodeDrawable(source);</code>
-      <para>To change the default settings, pass the source and an
+      <para>To change the default settings, pass the <see cref="T:Android.Graphics.ImageDecoder.Source" /> and an
              <see cref="T:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener" /> to
              <see cref="M:Android.Graphics.ImageDecoder.DecodeDrawable(Android.Graphics.ImageDecoder.Source,Android.Graphics.ImageDecoder.IOnHeaderDecodedListener)" /> or
              <see cref="M:Android.Graphics.ImageDecoder.DecodeBitmap(Android.Graphics.ImageDecoder.Source,Android.Graphics.ImageDecoder.IOnHeaderDecodedListener)" />. For example, to
              create a sampled image with half the width and height of the original image,
-             call <see cref="M:Android.Graphics.ImageDecoder.SetTargetSampleSize(System.Int32)" /> with <c>2</c> in
-             <see cref="M:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener.OnHeaderDecoded(Android.Graphics.ImageDecoder,Android.Graphics.ImageDecoder.ImageInfo,Android.Graphics.ImageDecoder.Source)" />.
-             Implement the listener interface in a class. A listener can take a C# lambda and invoke it when the header is decoded:</para>
+             call <see cref="M:Android.Graphics.ImageDecoder.SetTargetSampleSize(System.Int32)">SetTargetSampleSize(2)</see> inside
+             <see cref="M:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener.OnHeaderDecoded(Android.Graphics.ImageDecoder,Android.Graphics.ImageDecoder.ImageInfo,Android.Graphics.ImageDecoder.Source)" />:</para>
       <code lang="csharp">sealed class HeaderListener(System.Action&lt;ImageDecoder&gt; configure)
     : Java.Lang.Object, ImageDecoder.IOnHeaderDecodedListener
 {
@@ -73,27 +72,34 @@ var drawable = ImageDecoder.DecodeDrawable(source);</code>
 }</code>
       <code lang="csharp">using var listener = new HeaderListener(decoder =&gt; decoder.SetTargetSampleSize(2));
 var drawable = ImageDecoder.DecodeDrawable(source, listener);</code>
-      <para>The <see cref="T:Android.Graphics.ImageDecoder.ImageInfo" /> contains information such as the width and height.
-             If you reuse a listener with multiple sources, the <c>source</c> argument identifies the source for that call.</para>
+      <para>The <see cref="T:Android.Graphics.ImageDecoder.ImageInfo" /> contains information about the encoded image, like
+             its width and height, and the <see cref="T:Android.Graphics.ImageDecoder.Source" /> can be used to match to a particular
+             <see cref="T:Android.Graphics.ImageDecoder.Source" /> if a single <see cref="T:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener" />
+             is used with multiple <see cref="T:Android.Graphics.ImageDecoder.Source" /> objects.</para>
+      <para>The <see cref="T:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener" /> can also be implemented
+             as a lambda. In C#, implement the interface in a class, such as the <c>HeaderListener</c> class above, which takes a lambda.</para>
       <para>If the encoded image is an animated <c>GIF</c> or <c>WEBP</c>,
-             <c>DecodeDrawable</c> returns an <see cref="T:Android.Graphics.Drawables.AnimatedImageDrawable" />. To
-             start its animation, call <see cref="M:Android.Graphics.Drawables.AnimatedImageDrawable.Start" />:</para>
+             <c>DecodeDrawable</c> will return an <see cref="T:Android.Graphics.Drawables.AnimatedImageDrawable" />. To
+             start its animation, call <see cref="M:Android.Graphics.Drawables.AnimatedImageDrawable.Start">AnimatedImageDrawable.Start()</see>:</para>
       <code lang="csharp">var drawable = ImageDecoder.DecodeDrawable(source);
 if (drawable is Android.Graphics.Drawables.AnimatedImageDrawable animated)
     animated.Start();</code>
-      <para>By default, a decoded bitmap, including one in a drawable, is immutable
-             (<see cref="P:Android.Graphics.Bitmap.IsMutable" /> is <c>false</c>) and
-             typically uses <see cref="P:Android.Graphics.Bitmap.Config.Hardware" />. These defaults
-             can be changed with <see cref="P:Android.Graphics.ImageDecoder.MutableRequired" />
+      <para>By default, a <see cref="T:Android.Graphics.Bitmap" /> created by <see cref="T:Android.Graphics.ImageDecoder" /> (including
+             one that is inside a <see cref="T:Android.Graphics.Drawables.Drawable" />) will be immutable (i.e.
+             <see cref="P:Android.Graphics.Bitmap.IsMutable">Bitmap.IsMutable</see> returns <c>false</c>), and it
+             will typically have <c>Config</c> <see cref="P:Android.Graphics.Bitmap.Config.Hardware" />. Although
+             these properties can be changed with <see cref="P:Android.Graphics.ImageDecoder.MutableRequired" />
              (which is only compatible with <see cref="M:Android.Graphics.ImageDecoder.DecodeBitmap(Android.Graphics.ImageDecoder.Source)" /> and
-             <see cref="M:Android.Graphics.ImageDecoder.DecodeBitmap(Android.Graphics.ImageDecoder.Source,Android.Graphics.ImageDecoder.IOnHeaderDecodedListener)" />) and <see cref="P:Android.Graphics.ImageDecoder.Allocator" />.
-             To apply effects regardless of the mutability of the result, set
-             <see cref="P:Android.Graphics.ImageDecoder.PostProcessor" /> to an <see cref="T:Android.Graphics.IPostProcessor" />.
-             For example, clear the pixels outside a rounded rectangle:</para>
+             <see cref="M:Android.Graphics.ImageDecoder.DecodeBitmap(Android.Graphics.ImageDecoder.Source,Android.Graphics.ImageDecoder.IOnHeaderDecodedListener)" />) and <see cref="P:Android.Graphics.ImageDecoder.Allocator" />,
+             it is also possible to apply custom effects regardless of the mutability of
+             the final returned object by passing a <see cref="T:Android.Graphics.IPostProcessor" /> to
+             <see cref="P:Android.Graphics.ImageDecoder.PostProcessor" />. A <see cref="T:Android.Graphics.IPostProcessor" /> can also be a lambda.
+             In C#, implement the interface in a class:</para>
       <code lang="csharp">sealed class RoundCorners : Java.Lang.Object, IPostProcessor
 {
     public int OnPostProcess(Canvas canvas)
     {
+        // This will create rounded corners.
         using var path = new Path();
         path.SetFillType(Path.FillType.InverseEvenOdd!);
         path.AddRoundRect(0, 0, canvas.Width, canvas.Height, 20, 20, Path.Direction.Cw!);
@@ -110,11 +116,13 @@ var drawable = ImageDecoder.DecodeDrawable(source, listener);</code>
              <c>Exception</c> occurs during decoding, a <see cref="T:Android.Graphics.ImageDecoder.DecodeException" />
              will be thrown. In some cases, the <c>ImageDecoder</c> may have decoded part of
              the image. In order to display the partial image, an
-             <see cref="T:Android.Graphics.ImageDecoder.IOnPartialImageListener" /> must be set on
-             <see cref="P:Android.Graphics.ImageDecoder.OnPartialImageListener" />. Returning <c>true</c>
-             allows decoding to return the partial image with the remaining lines blank:</para>
+             <see cref="T:Android.Graphics.ImageDecoder.IOnPartialImageListener" /> must be passed to
+             <see cref="P:Android.Graphics.ImageDecoder.OnPartialImageListener" />. For example:</para>
       <code lang="csharp">sealed class AllowPartialImage : Java.Lang.Object, ImageDecoder.IOnPartialImageListener
 {
+    // Returning true indicates to create a Drawable or Bitmap even
+    // if the whole image could not be decoded. Any remaining lines
+    // will be blank.
     public bool OnPartialImage(ImageDecoder.DecodeException exception) =&gt; true;
 }</code>
       <code lang="csharp">using var listener = new HeaderListener(decoder =&gt; decoder.OnPartialImageListener = new AllowPartialImage());

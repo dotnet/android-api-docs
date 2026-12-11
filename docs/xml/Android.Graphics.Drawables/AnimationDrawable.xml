@@ -45,29 +45,35 @@
     <summary>An object used to create frame-by-frame animations, defined by a series of <see cref="T:Android.Graphics.Drawables.Drawable" /> objects, which can be used as a <see cref="T:Android.Views.View" /> object's background.</summary>
     <remarks>
       <para>The simplest way to create a frame-by-frame animation is to define the
-            animation in an XML file, placed in the <c>Resources\drawable\</c> folder, and set it as
-            the background to a <see cref="T:Android.Views.View" /> object. Then, call <see cref="M:Android.Graphics.Drawables.AnimationDrawable.Start" /> to run the
+            animation in an XML file, placed in the res/drawable/ folder, and set it as
+            the background to a View object. Then, call <see cref="M:Android.Graphics.Drawables.AnimationDrawable.Start" /> to run the
             animation.</para>
       <para>An AnimationDrawable defined in XML consists of a single
             <c>&lt;animation-list&gt;</c> element and a series of nested
             <c>&lt;item&gt;</c> tags. Each item defines a frame of the animation. See
             the example below.</para>
-      <para>Save this example as <c>spin_animation.xml</c> next to <c>wheel0.png</c> through <c>wheel5.png</c> in the app's drawable resource folder.</para>
-      <code lang="xml">&lt;animation-list xmlns:android="http://schemas.android.com/apk/res/android"
-                android:oneshot="false"&gt;
-    &lt;item android:drawable="@drawable/wheel0" android:duration="50" /&gt;
-    &lt;item android:drawable="@drawable/wheel1" android:duration="50" /&gt;
-    &lt;item android:drawable="@drawable/wheel2" android:duration="50" /&gt;
-    &lt;item android:drawable="@drawable/wheel3" android:duration="50" /&gt;
-    &lt;item android:drawable="@drawable/wheel4" android:duration="50" /&gt;
-    &lt;item android:drawable="@drawable/wheel5" android:duration="50" /&gt;
+      <para>spin_animation.xml file in res/drawable/ folder:</para>
+      <code lang="xml">&lt;!-- Animation frames are wheel0.png through wheel5.png
+    files inside the res/drawable/ folder --&gt;
+&lt;animation-list android:id="@+id/selected" android:oneshot="false"&gt;
+   &lt;item android:drawable="@drawable/wheel0" android:duration="50" /&gt;
+   &lt;item android:drawable="@drawable/wheel1" android:duration="50" /&gt;
+   &lt;item android:drawable="@drawable/wheel2" android:duration="50" /&gt;
+   &lt;item android:drawable="@drawable/wheel3" android:duration="50" /&gt;
+   &lt;item android:drawable="@drawable/wheel4" android:duration="50" /&gt;
+   &lt;item android:drawable="@drawable/wheel5" android:duration="50" /&gt;
 &lt;/animation-list&gt;</code>
-      <para>After the image view is attached to a window, pass <c>Resource.Drawable.spin_animation</c> as <c>animationResourceId</c> to load and play the animation.</para>
-      <code lang="csharp">imageView.SetBackgroundResource(animationResourceId);
-if (imageView.Background is not AnimationDrawable animation)
-    throw new System.InvalidOperationException("The resource must be an animation list.");
+      <para>Here is the code to load and play this animation.</para>
+      <code lang="csharp">// Load the ImageView that will host the animation and
+// set its background to our AnimationDrawable XML resource.
+ImageView img = FindViewById&lt;ImageView&gt;(Resource.Id.spinning_wheel_image)!;
+img.SetBackgroundResource(Resource.Drawable.spin_animation);
 
-animation.Start();</code>
+// Get the background, which has been compiled to an AnimationDrawable object.
+AnimationDrawable frameAnimation = (AnimationDrawable)img.Background!;
+
+// Start the animation (looped playback by default).
+frameAnimation.Start();</code>
       <para>For more information about animating with <c>AnimationDrawable</c>, read the
             <see href="https://developer.android.com/guide/topics/graphics/drawable-animation.html">Drawable Animation</see>
             developer guide.</para>
@@ -519,7 +525,7 @@ animation.Start();</code>
           <para>Starts the animation from the first frame, looping if necessary. This method has no effect
             if the animation is running.</para>
           <para><b>Note:</b> Do not call this in the
-            <see cref="M:Android.App.Activity.OnCreate(Android.OS.Bundle)" /> method of your activity, because
+            <c>Activity.OnCreate</c> method of your activity, because
             the <c>AnimationDrawable</c> is not yet fully attached to the window.
             If you want to play the animation immediately without requiring
             interaction, then you might want to call it from the

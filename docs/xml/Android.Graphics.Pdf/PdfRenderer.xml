@@ -39,11 +39,11 @@
     </Attribute>
   </Attributes>
   <Docs since="21">
-    <summary>Renders PDF pages and provides additional operations, such as searching, selection, and annotations, on supported Android versions.</summary>
+    <summary>This class enables rendering a PDF document and selecting, searching, fast scrolling,
+            annotations, etc. from Android V.</summary>
     <remarks>
-      <para>This class renders PDF documents and provides additional operations, such as
-            selection, search, fast scrolling, and annotations, on supported Android
-            versions. This class is thread safe and can be called by
+      <para>This class enables rendering a PDF document and selecting, searching, fast scrolling,
+            annotations, etc. from Android V. This class is thread safe and can be called by
             multiple threads however only one thread will be executed at a time as the access is
             synchronized by internal locking.</para>
       <para>If you want to render a PDF, you create a renderer and for every page you want
@@ -51,28 +51,31 @@
             with rendering, you close the renderer. After the renderer is closed it should not
             be used anymore. Note that the pages are rendered one by one, i.e. you can have
             only a single page opened at any given time.</para>
-      <para>To render every page for display, supply a seekable file descriptor and a destination bitmap.
-            In C#, <c>using</c> calls <see cref="M:Java.Lang.Object.Dispose" />, not
-            <see cref="M:Android.Graphics.Pdf.PdfRenderer.Close" />. Call <c>Close</c> on each page and on the renderer.</para>
-      <code lang="csharp">using var renderer = new PdfRenderer(fileDescriptor);
+      <para>A typical use of the APIs to render a PDF looks like this:</para>
+      <para>In C#, <c>using</c> calls <see cref="M:Java.Lang.Object.Dispose" />, not
+            <see cref="M:Android.Graphics.Pdf.PdfRenderer.Close" />. Call <c>Close</c> on each page and on the renderer explicitly.</para>
+      <code lang="csharp">// create a new renderer
+using var renderer = new PdfRenderer(fileDescriptor);
 try
 {
-    for (int i = 0; i &lt; renderer.PageCount; i++)
+    // let us just render all pages
+    int pageCount = renderer.PageCount;
+    for (int i = 0; i &lt; pageCount; i++)
     {
         using var page = renderer.OpenPage(i);
-        try
-        {
-            page.Render(bitmap, null, null, PdfRenderMode.ForDisplay);
-            // Use the bitmap before reusing it for the next page.
-        }
-        finally
-        {
-            page.Close();
-        }
+
+        // say we render for showing on the screen
+        page.Render(bitmap, null, null, PdfRenderMode.ForDisplay);
+
+        // do stuff with the bitmap
+
+        // close the page
+        page.Close();
     }
 }
 finally
 {
+    // close the renderer
     renderer.Close();
 }</code>
       <para><b>Print preview and print output</b></para>

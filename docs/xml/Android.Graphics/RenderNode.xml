@@ -52,11 +52,12 @@
             <see cref="P:Android.Graphics.Canvas.IsHardwareAccelerated" />.</para>
       <para><b>Creating a RenderNode</b></para>
       <code lang="csharp">var renderNode = new RenderNode("myRenderNode");
-renderNode.SetPosition(0, 0, 50, 50);
+renderNode.SetPosition(0, 0, 50, 50); // Set the size to 50x50
 using var paint = new Paint();
 var recordingCanvas = renderNode.BeginRecording();
 try
 {
+    // Draw with the canvas
     recordingCanvas.DrawRect(0, 0, 50, 50, paint);
 }
 finally
@@ -64,30 +65,30 @@ finally
     renderNode.EndRecording();
 }</code>
       <para><b>Drawing a RenderNode in a View</b></para>
-      <para>In the view's <see cref="M:Android.Views.View.OnDraw(Android.Graphics.Canvas)" /> override, draw the node only when the canvas uses hardware acceleration.
-            Use your recording code to supply the display list if the node does not have one.</para>
       <code lang="csharp">static void DrawNode(Canvas canvas, RenderNode renderNode, System.Action&lt;RenderNode&gt; recordDisplayList)
 {
     if (!canvas.IsHardwareAccelerated)
         return;
 
+    // Check that the RenderNode has a display list, re-recording it if it does not.
     if (!renderNode.HasDisplayList)
         recordDisplayList(renderNode);
 
+    // Draw the RenderNode into this canvas.
     canvas.DrawRenderNode(renderNode);
 }</code>
       <para><b>Releasing resources</b></para>
       <para>This step is not mandatory but recommended if you want to release resources
             held by a display list as soon as possible. Most significantly any bitmaps it may contain.</para>
-      <code lang="csharp">renderNode.DiscardDisplayList();</code>
+      <code lang="csharp">// Discards the display list content allowing for any held resources to be released.
+// After calling this
+renderNode.DiscardDisplayList();</code>
       <para><b>Properties</b></para>
       <para>In addition, a RenderNode offers several properties, such as
             <see cref="M:Android.Graphics.RenderNode.SetScaleX(System.Single)" /> or <see cref="M:Android.Graphics.RenderNode.SetTranslationX(System.Single)" />, that can be used to affect all
             the drawing commands recorded within. For instance, these properties can be used
             to move around a large number of images without re-issuing all the individual
-            <see cref="M:Android.Graphics.Canvas.DrawBitmap(Android.Graphics.Bitmap,System.Single,System.Single,Android.Graphics.Paint)" /> calls.
-            Record the bitmaps, then use <c>DrawNode</c> from the previous example to draw them in a view.
-            Change the node's position and invalidate the view to move the bitmaps without recording them again.</para>
+            <c>canvas.drawBitmap()</c> calls.</para>
       <code lang="csharp">static void RecordBitmaps(RenderNode renderNode, int width, int height,
     System.Collections.Generic.IEnumerable&lt;Bitmap&gt; bitmaps)
 {
@@ -109,6 +110,10 @@ finally
 
 static void MoveContentBy(RenderNode renderNode, Android.Views.View owningView, int x)
 {
+    // This will move all the bitmaps recorded inside the display list
+    // by x pixels to the right and redraw this view. All the commands
+    // recorded in RecordBitmaps() won't be re-issued, only OnDraw()
+    // will be invoked and will execute very quickly
     renderNode.OffsetLeftAndRight(x);
     owningView.Invalidate();
 }</code>
