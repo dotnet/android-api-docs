@@ -33,7 +33,7 @@
     <summary>Class for bidirectional sending and receiving of data over HTTP/2 or QUIC connections.</summary>
     <remarks>
       <para>Class for bidirectional sending and receiving of data over HTTP/2 or QUIC connections. Created by
-            <c>Builder</c>.
+            <see cref="T:Android.Net.Http.BidirectionalStream.Builder" />.
             
             Note: There are ordering restrictions on methods of <c>BidirectionalStream</c>;
             please see individual methods for description of restrictions.</para>
@@ -125,14 +125,14 @@
       <Docs>
         <summary>Cancels the stream.</summary>
         <remarks>
-          <para>Cancels the stream. Can be called at any time after <see cref="M:Android.Net.Http.BidirectionalStream.Start" />. <c>Callback#onCanceled onCanceled()</c> will be invoked when cancelation is complete and no further
+          <para>Cancels the stream. Can be called at any time after <see cref="M:Android.Net.Http.BidirectionalStream.Start" />.
+            <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnCanceled(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo)" /> will be invoked when cancelation is complete and no further
             callback methods will be invoked. If the stream has completed or has not started, calling
-            <c>cancel()</c> has no effect and <c>onCanceled()</c> will not be invoked. If the <c>Executor</c> passed in during
-            <c>BidirectionalStream</c> construction runs tasks on a single thread, and <c>cancel()</c>
-            is called on that thread, no listener methods (besides <c>onCanceled()</c>) will be invoked
-            after
-            <c>cancel()</c> is called. Otherwise, at most one callback method may be invoked after
-            <c>cancel()</c> has completed.</para>
+            <see cref="M:Android.Net.Http.BidirectionalStream.Cancel" /> has no effect and <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnCanceled(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo)" /> will not be invoked.
+            If the <see cref="T:Java.Util.Concurrent.IExecutor" /> passed in during <c>BidirectionalStream</c> construction runs tasks on a single thread, and <see cref="M:Android.Net.Http.BidirectionalStream.Cancel" />
+            is called on that thread, no listener methods (besides <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnCanceled(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo)" />) will be invoked after
+            <see cref="M:Android.Net.Http.BidirectionalStream.Cancel" /> is called. Otherwise, at most one callback method may be invoked after
+            <see cref="M:Android.Net.Http.BidirectionalStream.Cancel" /> has completed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/http/BidirectionalStream#cancel()" title="Reference documentation">Java documentation for <code>android.net.http.BidirectionalStream.cancel()</code>.</a>
@@ -208,9 +208,9 @@
       <Docs>
         <summary>Flushes pending writes.</summary>
         <remarks>
-          <para>Flushes pending writes. This method should not be invoked before <c>Callback#onStreamReady onStreamReady()</c>. For previously delayed <c>#write write()</c>s, a
-            corresponding <c>Callback#onWriteCompleted onWriteCompleted()</c> will be invoked when the
-            buffer is sent.</para>
+          <para>Flushes pending writes. This method should not be invoked before <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnStreamReady(Android.Net.Http.BidirectionalStream)" />.
+            For previously delayed calls to <see cref="M:Android.Net.Http.BidirectionalStream.Write(Java.Nio.ByteBuffer,System.Boolean)" />, a corresponding
+            <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnWriteCompleted(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo,Java.Nio.ByteBuffer,System.Boolean)" /> will be invoked when the buffer is sent.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/http/BidirectionalStream#flush()" title="Reference documentation">Java documentation for <code>android.net.http.BidirectionalStream.flush()</code>.</a>
@@ -515,17 +515,22 @@
       <Docs>
         <param name="buffer">the <c>ByteBuffer</c> to read data into. Must be a direct ByteBuffer. The
             embedder must not read or modify buffer's position, limit, or data between its position and
-            limit until <c>Callback#onReadCompleted onReadCompleted()</c>, <c>Callback#onCanceled
-            onCanceled()</c>, or <c>Callback#onFailed onFailed()</c> are invoked.</param>
+            limit until <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnReadCompleted(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo,Java.Nio.ByteBuffer,System.Boolean)" />,
+            <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnCanceled(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo)" />, or
+            <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnFailed(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo,Android.Net.Http.HttpException)" /> are invoked.
+            This value cannot be <see langword="null" />.</param>
         <summary>Reads data from the stream into the provided buffer.</summary>
         <remarks>
           <para>Reads data from the stream into the provided buffer. Can only be called at most once in
-            response to each invocation of the <c>Callback#onStreamReady onStreamReady()</c>/ <c>Callback#onResponseHeadersReceived onResponseHeadersReceived()</c> and <c>Callback#onReadCompleted onReadCompleted()</c> methods of the <c>Callback</c>. Each call will
-            result in an invocation of one of the <c>Callback Callback</c>'s <c>Callback#onReadCompleted onReadCompleted()</c> method if data is read, or its <c>Callback#onFailed onFailed()</c> method if there's an error.
+            response to each invocation of the <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnStreamReady(Android.Net.Http.BidirectionalStream)" />/
+            <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnResponseHeadersReceived(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo)" /> and
+            <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnReadCompleted(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo,Java.Nio.ByteBuffer,System.Boolean)" /> methods of the <see cref="T:Android.Net.Http.BidirectionalStream.ICallback" />.
+            Each call will result in an invocation of the callback's <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnReadCompleted(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo,Java.Nio.ByteBuffer,System.Boolean)" /> method if data is read,
+            or its <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnFailed(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo,Android.Net.Http.HttpException)" /> method if there's an error.
             
-            An attempt to read data into <c>buffer</c> starting at <c>buffer.position()</c> is begun.
-            At most <c>buffer.remaining()</c> bytes are read. <c>buffer.position()</c> is updated upon
-            invocation of <c>Callback#onReadCompleted onReadCompleted()</c> to indicate how much data
+            An attempt to read data into <paramref name="buffer" /> starting at its <see cref="M:Java.Nio.Buffer.Position" /> is begun.
+            At most <see cref="M:Java.Nio.Buffer.Remaining" /> bytes are read. The buffer's position is updated upon
+            invocation of <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnReadCompleted(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo,Java.Nio.ByteBuffer,System.Boolean)" /> to indicate how much data
             was read.</para>
           <para>
             <format type="text/html">
@@ -565,9 +570,9 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Starts the stream, all callbacks go to the <c>callback</c> argument passed to <c>BidirectionalStream.Builder</c>'s constructor.</summary>
+        <summary>Starts the stream, all callbacks go to the <c>callback</c> argument passed to <see cref="M:Android.Net.Http.HttpEngine.NewBidirectionalStreamBuilder(System.String,Java.Util.Concurrent.IExecutor,Android.Net.Http.BidirectionalStream.ICallback)" />.</summary>
         <remarks>
-          <para>Starts the stream, all callbacks go to the <c>callback</c> argument passed to <c>BidirectionalStream.Builder</c>'s constructor. Should only be called once.</para>
+          <para>Starts the stream, all callbacks go to the <c>callback</c> argument passed to <see cref="M:Android.Net.Http.HttpEngine.NewBidirectionalStreamBuilder(System.String,Java.Util.Concurrent.IExecutor,Android.Net.Http.BidirectionalStream.ICallback)" />. Should only be called once.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/http/BidirectionalStream#start()" title="Reference documentation">Java documentation for <code>android.net.http.BidirectionalStream.start()</code>.</a>
@@ -967,22 +972,24 @@
       <Docs>
         <param name="buffer">the <c>ByteBuffer</c> to write data from. Must be a direct ByteBuffer. The
             embedder must not read or modify buffer's position, limit, or data between its position and
-            limit until <c>Callback#onWriteCompleted onWriteCompleted()</c>, <c>Callback#onCanceled
-            onCanceled()</c>, or <c>Callback#onFailed onFailed()</c> are invoked. Can be empty when <c>endOfStream</c> is <c>true</c>.</param>
+            limit until <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnWriteCompleted(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo,Java.Nio.ByteBuffer,System.Boolean)" />,
+            <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnCanceled(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo)" />, or
+            <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnFailed(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo,Android.Net.Http.HttpException)" /> are invoked.
+            Can be empty when <paramref name="endOfStream" /> is <see langword="true" />. This value cannot be <see langword="null" />.</param>
         <param name="endOfStream">if <c>true</c>, then <c>buffer</c> is the last buffer to be written, and
             once written, stream is closed from the client side, resulting in half-closed stream or a
             fully closed stream if the remote side has already closed.</param>
         <summary>Attempts to write data from the provided buffer into the stream.</summary>
         <remarks>
           <para>Attempts to write data from the provided buffer into the stream. If auto flush is disabled,
-            data will be sent only after <c>#flush flush()</c> is called. Each call will result in an
-            invocation of one of the <c>Callback Callback</c>'s <c>Callback#onWriteCompleted
-            onWriteCompleted()</c> method if data is sent, or its <c>Callback#onFailed onFailed()</c>
+            data will be sent only after <see cref="M:Android.Net.Http.BidirectionalStream.Flush" /> is called. Each call will result in an
+            invocation of the callback's <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnWriteCompleted(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo,Java.Nio.ByteBuffer,System.Boolean)" />
+            method if data is sent, or its <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnFailed(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo,Android.Net.Http.HttpException)" />
             method if there's an error.
             
-            An attempt to write data from <c>buffer</c> starting at <c>buffer.position()</c> is begun.
-            <c>buffer.remaining()</c> bytes will be written. <c>Callback#onWriteCompleted
-            onWriteCompleted()</c> will be invoked only when the full ByteBuffer is written.</para>
+            An attempt to write data from <paramref name="buffer" /> starting at its <see cref="M:Java.Nio.Buffer.Position" /> is begun.
+            <see cref="M:Java.Nio.Buffer.Remaining" /> bytes will be written.
+            <see cref="M:Android.Net.Http.BidirectionalStream.ICallback.OnWriteCompleted(Android.Net.Http.BidirectionalStream,Android.Net.Http.UrlResponseInfo,Java.Nio.ByteBuffer,System.Boolean)" /> will be invoked only when the full ByteBuffer is written.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/http/BidirectionalStream#write(java.nio.ByteBuffer,%20boolean)" title="Reference documentation">Java documentation for <code>android.net.http.BidirectionalStream.write(java.nio.ByteBuffer, boolean)</code>.</a>
