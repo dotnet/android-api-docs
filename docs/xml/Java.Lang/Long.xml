@@ -44,6 +44,21 @@
   <Docs since="1">
     <summary>The <c>Long</c> class wraps a value of the primitive type <c>long</c> in an object.</summary>
     <remarks>
+      <para>The <c>Long</c> class wraps a value of the primitive type <c>long</c> in an object. An object of type <c>Long</c> contains a
+            single field whose type is <c>long</c>.</para>
+      <para>In addition, this class provides several methods for converting
+            a <c>long</c> to a <c>String</c> and a <c>String</c> to a <c>long</c>, as well as other constants and methods useful when dealing
+            with a <c>long</c>.</para>
+      <para>This is a <see href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/doc-files/ValueBased.html">value-based</see>
+            class; programmers should treat instances that are
+            <see cref="M:Java.Lang.Object.Equals(Java.Lang.Object)">equal</see> as interchangeable and should not
+            use instances for synchronization, or unpredictable behavior may
+            occur. For example, in a future release, synchronization may fail.</para>
+      <para>Implementation note: The implementations of the "bit twiddling"
+            methods (such as <see cref="M:Java.Lang.Long.HighestOneBit(System.Int64)" /> and
+            <see cref="M:Java.Lang.Long.NumberOfTrailingZeros(System.Int64)" />) are
+            based on material from Henry S. Warren, Jr.'s <i>Hacker's
+            Delight</i>, (Addison Wesley, 2002).</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/java/lang/Long" title="Reference documentation">Java documentation for <code>java.lang.Long</code>.</a>
@@ -87,6 +102,11 @@
         <summary>Constructs a newly allocated <c>Long</c> object that
             represents the specified <c>long</c> argument.</summary>
         <remarks>
+          <para>Constructs a newly allocated <c>Long</c> object that
+            represents the specified <c>long</c> argument.</para>
+          <para>This member is deprecated. It is rarely appropriate to use this constructor. The static factory
+            <see cref="M:Java.Lang.Long.ValueOf(System.Int64)" /> is generally a better choice, as it is
+            likely to yield significantly better space and time performance.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#Long(long)" title="Reference documentation">Java documentation for <code>java.lang.Long.Long(long)</code>.</a>
@@ -131,6 +151,15 @@
             represents the <c>long</c> value indicated by the
             <c>String</c> parameter.</summary>
         <remarks>
+          <para>Constructs a newly allocated <c>Long</c> object that
+            represents the <c>long</c> value indicated by the
+            <c>String</c> parameter. The string is converted to a
+            <c>long</c> value in exactly the manner used by the
+            <c>parseLong</c> method for radix 10.</para>
+          <para>This member is deprecated. It is rarely appropriate to use this constructor.
+            Use <see cref="M:Java.Lang.Long.ParseLong(System.String)" /> to convert a string to a
+            <c>long</c> primitive, or use <see cref="M:Java.Lang.Long.ValueOf(System.String)" />
+            to convert a string to a <c>Long</c> object.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#Long(java.lang.String)" title="Reference documentation">Java documentation for <code>java.lang.Long.Long(java.lang.String)</code>.</a>
@@ -143,7 +172,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>string</c> cannot be parsed as a long value.</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if the <c>String</c> does not
+                contain a parsable <c>long</c>.</exception>
         <altmember cref="M:Java.Lang.Long.ParseLong(System.String)" />
       </Docs>
     </Member>
@@ -176,6 +206,9 @@
         <returns>the number of one-bits in the two's complement binary
                 representation of the specified <c>long</c> value.</returns>
         <remarks>
+          <para>Returns the number of one-bits in the two's complement binary
+            representation of the specified <c>long</c> value.  This function is
+            sometimes referred to as the <i>population count</i>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#bitCount(long)" title="Reference documentation">Java documentation for <code>java.lang.Long.bitCount(long)</code>.</a>
@@ -262,6 +295,9 @@
                     a value less than <c>0</c> if <c>x &lt; y</c>; and
                     a value greater than <c>0</c> if <c>x &gt; y</c></returns>
         <remarks>
+          <para>Compares two <c>long</c> values numerically.
+            The value returned is identical to what would be returned by:</para>
+          <code lang="text/java">Long.valueOf(x).compareTo(Long.valueOf(y))</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#compare(long,%20long)" title="Reference documentation">Java documentation for <code>java.lang.Long.compare(long, long)</code>.</a>
@@ -436,6 +472,31 @@
         <returns>a <c>Long</c> object holding the <c>long</c>
                        value represented by <c>nm</c></returns>
         <remarks>
+          <para>Decodes a <c>String</c> into a <c>Long</c>.
+            Accepts decimal, hexadecimal, and octal numbers given by the
+            following grammar:</para>
+          <para><i>DecodableString:</i>
+            <i>Sign<format type="text/html"><sub>opt</sub></format> DecimalNumeral</i>
+            <i>Sign<format type="text/html"><sub>opt</sub></format></i> <c>0x</c> <i>HexDigits</i>
+            <i>Sign<format type="text/html"><sub>opt</sub></format></i> <c>0X</c> <i>HexDigits</i>
+            <i>Sign<format type="text/html"><sub>opt</sub></format></i> <c>#</c> <i>HexDigits</i>
+            <i>Sign<format type="text/html"><sub>opt</sub></format></i> <c>0</c> <i>OctalDigits</i>
+
+            <i>Sign:</i>
+            <c>-</c>
+            <c>+</c></para>
+          <para><i>DecimalNumeral</i>, <i>HexDigits</i>, and <i>OctalDigits</i>
+            are as defined in section <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.1">3.10.1</a></format> of
+            <i>The Java Language Specification</i>,
+            except that underscores are not accepted between digits.</para>
+          <para>The sequence of characters following an optional
+            sign and/or radix specifier ("<c>0x</c>", "<c>0X</c>",
+            "<c>#</c>", or leading zero) is parsed as by the <c>Long.parseLong</c> method with the indicated radix (10, 16, or 8).
+            This sequence of characters must represent a positive value or
+            a <see cref="T:Java.Lang.NumberFormatException" /> will be thrown.  The result is
+            negated if first character of the specified <c>String</c> is
+            the minus sign.  No whitespace characters are permitted in the
+            <c>String</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#decode(java.lang.String)" title="Reference documentation">Java documentation for <code>java.lang.Long.decode(java.lang.String)</code>.</a>
@@ -448,8 +509,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>string</c> cannot be parsed as a long value.
-</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if the <c>String</c> does not
+                contain a parsable <c>long</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="DivideUnsigned">
@@ -488,6 +549,13 @@
         <returns>the unsigned quotient of the first argument divided by
             the second argument</returns>
         <remarks>
+          <para>Returns the unsigned quotient of dividing the first argument by
+            the second where each argument and the result is interpreted as
+            an unsigned value.</para>
+          <para>Note that in two's complement arithmetic, the three other
+            basic arithmetic operations of add, subtract, and multiply are
+            bit-wise identical if the two operands are regarded as both
+            being signed or both being unsigned.  Therefore separate <c>addUnsigned</c>, etc. methods are not provided.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#divideUnsigned(long,%20long)" title="Reference documentation">Java documentation for <code>java.lang.Long.divideUnsigned(long, long)</code>.</a>
@@ -648,6 +716,19 @@
             with the specified name.</summary>
         <returns>the <c>Long</c> value of the property.</returns>
         <remarks>
+          <para>Determines the <c>long</c> value of the system property
+            with the specified name.</para>
+          <para>The first argument is treated as the name of a system
+            property.  System properties are accessible through the <see cref="M:Java.Lang.JavaSystem.GetProperty(System.String)" /> method. The
+            string value of this property is then interpreted as a <c>long</c> value using the grammar supported by <see cref="M:Java.Lang.Long.Decode(System.String)" />
+            and a <c>Long</c> object representing this value is returned.</para>
+          <para>If there is no property with the specified name, if the
+            specified name is empty or <c>null</c>, or if the property
+            does not have the correct numeric format, then <c>null</c> is
+            returned.</para>
+          <para>In other words, this method returns a <c>Long</c> object
+            equal to the value of:</para>
+          <para><c>getLong(nm, null)</c></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#getLong(java.lang.String)" title="Reference documentation">Java documentation for <code>java.lang.Long.getLong(java.lang.String)</code>.</a>
@@ -660,6 +741,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">for the same reasons as
+                <see cref="M:Java.Lang.JavaSystem.GetProperty(System.String)" /></exception>
       </Docs>
     </Member>
     <Member MemberName="GetLong">
@@ -703,6 +786,42 @@
             the specified name.</summary>
         <returns>the <c>Long</c> value of the property.</returns>
         <remarks>
+          <para>Returns the <c>long</c> value of the system property with
+            the specified name.  The first argument is treated as the name
+            of a system property.  System properties are accessible through
+            the <see cref="M:Java.Lang.JavaSystem.GetProperty(System.String)" />
+            method. The string value of this property is then interpreted
+            as a <c>long</c> value, as per the
+            <see cref="M:Java.Lang.Long.Decode(System.String)" /> method, and a <c>Long</c> object
+            representing this value is returned; in summary:</para>
+          <list type="bullet">
+            <item>
+              <description>If the property value begins with the two ASCII characters
+                <c>0x</c> or the ASCII character <c>#</c>, not followed by
+                a minus sign, then the rest of it is parsed as a hexadecimal integer
+                exactly as for the method <see cref="M:Java.Lang.Long.ValueOf(System.String,System.Int32)" />
+                with radix 16.</description>
+            </item>
+            <item>
+              <description>If the property value begins with the ASCII character
+                <c>0</c> followed by another character, it is parsed as
+                an octal integer exactly as by the method <see cref="M:Java.Lang.Long.ValueOf(System.String,System.Int32)" /> with radix 8.</description>
+            </item>
+            <item>
+              <description>Otherwise the property value is parsed as a decimal
+                integer exactly as by the method
+                <see cref="M:Java.Lang.Long.ValueOf(System.String,System.Int32)" /> with radix 10.</description>
+            </item>
+          </list>
+          <para>Note that, in every case, neither <c>L</c>
+            (<c>'\u004C'</c>) nor <c>l</c>
+            (<c>'\u006C'</c>) is permitted to appear at the end
+            of the property value as a type indicator, as would be
+            permitted in Java programming language source code.</para>
+          <para>The second argument is the default value. The default value is
+            returned if there is no property of the specified name, if the
+            property does not have the correct numeric format, or if the
+            specified name is empty or <c>null</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#getLong(java.lang.String,%20java.lang.Long)" title="Reference documentation">Java documentation for <code>java.lang.Long.getLong(java.lang.String, java.lang.Long)</code>.</a>
@@ -715,6 +834,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">for the same reasons as
+                <see cref="M:Java.Lang.JavaSystem.GetProperty(System.String)" /></exception>
       </Docs>
     </Member>
     <Member MemberName="GetLong">
@@ -753,6 +874,24 @@
             with the specified name.</summary>
         <returns>the <c>Long</c> value of the property.</returns>
         <remarks>
+          <para>Determines the <c>long</c> value of the system property
+            with the specified name.</para>
+          <para>The first argument is treated as the name of a system
+            property.  System properties are accessible through the <see cref="M:Java.Lang.JavaSystem.GetProperty(System.String)" /> method. The
+            string value of this property is then interpreted as a <c>long</c> value using the grammar supported by <see cref="M:Java.Lang.Long.Decode(System.String)" />
+            and a <c>Long</c> object representing this value is returned.</para>
+          <para>The second argument is the default value. A <c>Long</c> object
+            that represents the value of the second argument is returned if there
+            is no property of the specified name, if the property does not have
+            the correct numeric format, or if the specified name is empty or null.</para>
+          <para>In other words, this method returns a <c>Long</c> object equal
+            to the value of:</para>
+          <para><c>getLong(nm, Long.valueOf(val))</c></para>
+          <para>but in practice it may be implemented in a manner such as:</para>
+          <code lang="text/java">Long result = getLong(nm, null);
+return (result == null) ? Long.valueOf(val) : result;</code>
+          <para>to avoid the unnecessary allocation of a <c>Long</c> object when
+            the default value is not needed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#getLong(java.lang.String,%20long)" title="Reference documentation">Java documentation for <code>java.lang.Long.getLong(java.lang.String, long)</code>.</a>
@@ -765,6 +904,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">for the same reasons as
+                <see cref="M:Java.Lang.JavaSystem.GetProperty(System.String)" /></exception>
       </Docs>
     </Member>
     <Member MemberName="HashCode">
@@ -843,6 +984,11 @@
                 of the highest-order one-bit in the specified value, or zero if
                 the specified value is itself equal to zero.</returns>
         <remarks>
+          <para>Returns a <c>long</c> value with at most a single one-bit, in the
+            position of the highest-order ("leftmost") one-bit in the specified
+            <c>long</c> value.  Returns zero if the specified value has no
+            one-bits in its two's complement binary representation, that is, if it
+            is equal to zero.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#highestOneBit(long)" title="Reference documentation">Java documentation for <code>java.lang.Long.highestOneBit(long)</code>.</a>
@@ -1051,6 +1197,11 @@
                 of the lowest-order one-bit in the specified value, or zero if
                 the specified value is itself equal to zero.</returns>
         <remarks>
+          <para>Returns a <c>long</c> value with at most a single one-bit, in the
+            position of the lowest-order ("rightmost") one-bit in the specified
+            <c>long</c> value.  Returns zero if the specified value has no
+            one-bits in its two's complement binary representation, that is, if it
+            is equal to zero.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#lowestOneBit(long)" title="Reference documentation">Java documentation for <code>java.lang.Long.lowestOneBit(long)</code>.</a>
@@ -1096,7 +1247,7 @@
         <param name="a">the first operand</param>
         <param name="b">the second operand</param>
         <summary>Returns the greater of two <c>long</c> values
-            as if by calling <c>Math#max(long, long) Math.max</c>.</summary>
+            as if by calling <see cref="M:Java.Lang.Math.Max(System.Int64,System.Int64)" />.</summary>
         <returns>the greater of <c>a</c> and <c>b</c></returns>
         <remarks>
           <para>
@@ -1181,7 +1332,7 @@
         <param name="a">the first operand</param>
         <param name="b">the second operand</param>
         <summary>Returns the smaller of two <c>long</c> values
-            as if by calling <c>Math#min(long, long) Math.min</c>.</summary>
+            as if by calling <see cref="M:Java.Lang.Math.Min(System.Int64,System.Int64)" />.</summary>
         <returns>the smaller of <c>a</c> and <c>b</c></returns>
         <remarks>
           <para>
@@ -1267,6 +1418,21 @@
                 of the specified <c>long</c> value, or 64 if the value
                 is equal to zero.</returns>
         <remarks>
+          <para>Returns the number of zero bits preceding the highest-order
+            ("leftmost") one-bit in the two's complement binary representation
+            of the specified <c>long</c> value.  Returns 64 if the
+            specified value has no one-bits in its two's complement representation,
+            in other words if it is equal to zero.</para>
+          <para>Note that this method is closely related to the logarithm base 2.
+            For all positive <c>long</c> values x:</para>
+          <list type="bullet">
+            <item>
+              <description>floor(log<format type="text/html"><sub>2</sub></format>(x)) = <c>63 - numberOfLeadingZeros(x)</c></description>
+            </item>
+            <item>
+              <description>ceil(log<format type="text/html"><sub>2</sub></format>(x)) = <c>64 - numberOfLeadingZeros(x - 1)</c></description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#numberOfLeadingZeros(long)" title="Reference documentation">Java documentation for <code>java.lang.Long.numberOfLeadingZeros(long)</code>.</a>
@@ -1313,6 +1479,11 @@
                 specified <c>long</c> value, or 64 if the value is equal
                 to zero.</returns>
         <remarks>
+          <para>Returns the number of zero bits following the lowest-order ("rightmost")
+            one-bit in the two's complement binary representation of the specified
+            <c>long</c> value.  Returns 64 if the specified value has no
+            one-bits in its two's complement representation, in other words if it is
+            equal to zero.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#numberOfTrailingZeros(long)" title="Reference documentation">Java documentation for <code>java.lang.Long.numberOfTrailingZeros(long)</code>.</a>
@@ -1381,6 +1552,19 @@
         <returns>the <c>long</c> represented by the argument in
                         decimal.</returns>
         <remarks>
+          <para>Parses the string argument as a signed decimal <c>long</c>.
+            The characters in the string must all be decimal digits, except
+            that the first character may be an ASCII minus sign <c>'-'</c>
+            (<c>\u002D'</c>) to indicate a negative value or an
+            ASCII plus sign <c>'+'</c> (<c>'\u002B'</c>) to
+            indicate a positive value. The resulting <c>long</c> value is
+            returned, exactly as if the argument and the radix <c>10</c>
+            were given as arguments to the <see cref="M:Java.Lang.Long.ParseLong(System.String,System.Int32)" /> method.</para>
+          <para>Note that neither the character <c>L</c>
+            (<c>'\u004C'</c>) nor <c>l</c>
+            (<c>'\u006C'</c>) is permitted to appear at the end
+            of the string as a type indicator, as would be permitted in
+            Java programming language source code.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#parseLong(java.lang.String)" title="Reference documentation">Java documentation for <code>java.lang.Long.parseLong(java.lang.String)</code>.</a>
@@ -1393,8 +1577,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>string</c> cannot be parsed as a long value.
-</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if the string does not contain a
+                parsable <c>long</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="ParseLong">
@@ -1429,6 +1613,53 @@
         <returns>the <c>long</c> represented by the string argument in
                         the specified radix.</returns>
         <remarks>
+          <para>Parses the string argument as a signed <c>long</c> in the
+            radix specified by the second argument. The characters in the
+            string must all be digits of the specified radix (as determined
+            by whether <see cref="M:Java.Lang.Character.Digit(System.Char,System.Int32)" /> returns
+            a nonnegative value), except that the first character may be an
+            ASCII minus sign <c>'-'</c> (<c>'\u002D'</c>) to
+            indicate a negative value or an ASCII plus sign <c>'+'</c>
+            (<c>'\u002B'</c>) to indicate a positive value. The
+            resulting <c>long</c> value is returned.</para>
+          <para>Note that neither the character <c>L</c>
+            (<c>'\u004C'</c>) nor <c>l</c>
+            (<c>'\u006C'</c>) is permitted to appear at the end
+            of the string as a type indicator, as would be permitted in
+            Java programming language source code - except that either
+            <c>L</c> or <c>l</c> may appear as a digit for a
+            radix greater than or equal to 22.</para>
+          <para>An exception of type <c>NumberFormatException</c> is
+            thrown if any of the following situations occurs:</para>
+          <list type="bullet">
+            <item>
+              <description>The first argument is <c>null</c> or is a string of
+                length zero.</description>
+            </item>
+            <item>
+              <description>The <c>radix</c> is either smaller than <see cref="F:Java.Lang.Character.MinRadix" /> or larger than <see cref="F:Java.Lang.Character.MaxRadix" />.</description>
+            </item>
+            <item>
+              <description>Any character of the string is not a digit of the specified
+                radix, except that the first character may be a minus sign
+                <c>'-'</c> (<c>'\u002d'</c>) or plus sign <c>'+'</c> (<c>'\u002B'</c>) provided that the string is
+                longer than length 1.</description>
+            </item>
+            <item>
+              <description>The value represented by the string is not a value of type
+                <c>long</c>.</description>
+            </item>
+          </list>
+          <para>Examples:</para>
+          <code lang="text/java">parseLong("0", 10) returns 0L
+parseLong("473", 10) returns 473L
+parseLong("+42", 10) returns 42L
+parseLong("-0", 10) returns 0L
+parseLong("-FF", 16) returns -255L
+parseLong("1100110", 2) returns 102L
+parseLong("99", 8) throws a NumberFormatException
+parseLong("Hazelnut", 10) throws a NumberFormatException
+parseLong("Hazelnut", 36) returns 1356099454469L</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#parseLong(java.lang.String,%20int)" title="Reference documentation">Java documentation for <code>java.lang.Long.parseLong(java.lang.String, int)</code>.</a>
@@ -1441,9 +1672,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>string</c> cannot be parsed as a long value, or
-             <c>radix  Character.MAX_RADIX</c>.
-</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if the string does not contain a
+                parsable <c>long</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="ParseLong">
@@ -1487,6 +1717,11 @@
         <returns>the signed <c>long</c> represented by the subsequence in
                         the specified radix.</returns>
         <remarks>
+          <para>Parses the <see cref="T:Java.Lang.ICharSequence" /> argument as a signed <c>long</c> in
+            the specified <c>radix</c>, beginning at the specified
+            <c>beginIndex</c> and extending to <c>endIndex - 1</c>.</para>
+          <para>The method does not take steps to guard against the
+            <c>CharSequence</c> being mutated while parsing.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#parseLong(java.lang.CharSequence,%20int,%20int,%20int)" title="Reference documentation">Java documentation for <code>java.lang.Long.parseLong(java.lang.CharSequence, int, int, int)</code>.</a>
@@ -1498,6 +1733,16 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>s</c> is null.</exception>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>beginIndex</c> is
+                negative, or if <c>beginIndex</c> is greater than
+                <c>endIndex</c> or if <c>endIndex</c> is greater than
+                <c>s.length()</c>.</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if the <c>CharSequence</c> does not
+                contain a parsable <c>long</c> in the specified
+                <c>radix</c>, or if <c>radix</c> is either smaller than
+                <see cref="F:Java.Lang.Character.MinRadix" /> or larger than
+                <see cref="F:Java.Lang.Character.MaxRadix" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="ParseLong">
@@ -1582,6 +1827,11 @@
         <summary>Parses the string argument as an unsigned decimal <c>long</c>.</summary>
         <returns>the unsigned <c>long</c> value represented by the decimal string argument</returns>
         <remarks>
+          <para>Parses the string argument as an unsigned decimal <c>long</c>. The
+            characters in the string must all be decimal digits, except
+            that the first character may be an ASCII plus sign <c>'+'</c> (<c>'\u002B'</c>). The resulting integer value
+            is returned, exactly as if the argument and the radix 10 were
+            given as arguments to the <see cref="M:Java.Lang.Long.ParseUnsignedLong(System.String,System.Int32)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#parseUnsignedLong(java.lang.String)" title="Reference documentation">Java documentation for <code>java.lang.Long.parseUnsignedLong(java.lang.String)</code>.</a>
@@ -1593,6 +1843,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NumberFormatException">if the string does not contain a
+                parsable unsigned integer.</exception>
       </Docs>
     </Member>
     <Member MemberName="ParseUnsignedLong">
@@ -1631,6 +1883,39 @@
         <returns>the unsigned <c>long</c> represented by the string
                         argument in the specified radix.</returns>
         <remarks>
+          <para>Parses the string argument as an unsigned <c>long</c> in the
+            radix specified by the second argument.  An unsigned integer
+            maps the values usually associated with negative numbers to
+            positive numbers larger than <c>MAX_VALUE</c>.
+
+            The characters in the string must all be digits of the
+            specified radix (as determined by whether <see cref="M:Java.Lang.Character.Digit(System.Char,System.Int32)" /> returns a nonnegative
+            value), except that the first character may be an ASCII plus
+            sign <c>'+'</c> (<c>'\u002B'</c>). The resulting
+            integer value is returned.</para>
+          <para>An exception of type <c>NumberFormatException</c> is
+            thrown if any of the following situations occurs:</para>
+          <list type="bullet">
+            <item>
+              <description>The first argument is <c>null</c> or is a string of
+                length zero.</description>
+            </item>
+            <item>
+              <description>The radix is either smaller than
+                <see cref="F:Java.Lang.Character.MinRadix" /> or
+                larger than <see cref="F:Java.Lang.Character.MaxRadix" />.</description>
+            </item>
+            <item>
+              <description>Any character of the string is not a digit of the specified
+                radix, except that the first character may be a plus sign
+                <c>'+'</c> (<c>'\u002B'</c>) provided that the
+                string is longer than length 1.</description>
+            </item>
+            <item>
+              <description>The value represented by the string is larger than the
+                largest unsigned <c>long</c>, 2^64-1.</description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#parseUnsignedLong(java.lang.String,%20int)" title="Reference documentation">Java documentation for <code>java.lang.Long.parseUnsignedLong(java.lang.String, int)</code>.</a>
@@ -1642,6 +1927,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NumberFormatException">if the <c>String</c>
+                does not contain a parsable <c>long</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="ParseUnsignedLong">
@@ -1685,6 +1972,11 @@
         <returns>the unsigned <c>long</c> represented by the subsequence in
                         the specified radix.</returns>
         <remarks>
+          <para>Parses the <see cref="T:Java.Lang.ICharSequence" /> argument as an unsigned <c>long</c> in
+            the specified <c>radix</c>, beginning at the specified
+            <c>beginIndex</c> and extending to <c>endIndex - 1</c>.</para>
+          <para>The method does not take steps to guard against the
+            <c>CharSequence</c> being mutated while parsing.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#parseUnsignedLong(java.lang.CharSequence,%20int,%20int,%20int)" title="Reference documentation">Java documentation for <code>java.lang.Long.parseUnsignedLong(java.lang.CharSequence, int, int, int)</code>.</a>
@@ -1696,6 +1988,16 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>s</c> is null.</exception>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>beginIndex</c> is
+                negative, or if <c>beginIndex</c> is greater than
+                <c>endIndex</c> or if <c>endIndex</c> is greater than
+                <c>s.length()</c>.</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if the <c>CharSequence</c> does not
+                contain a parsable unsigned <c>long</c> in the specified
+                <c>radix</c>, or if <c>radix</c> is either smaller than
+                <see cref="F:Java.Lang.Character.MinRadix" /> or larger than
+                <see cref="F:Java.Lang.Character.MaxRadix" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="ParseUnsignedLong">
@@ -1917,6 +2219,16 @@
                 representation of the specified <c>long</c> value left by the
                 specified number of bits.</returns>
         <remarks>
+          <para>Returns the value obtained by rotating the two's complement binary
+            representation of the specified <c>long</c> value left by the
+            specified number of bits.  (Bits shifted out of the left hand, or
+            high-order, side reenter on the right, or low-order.)</para>
+          <para>Note that left rotation with a negative distance is equivalent to
+            right rotation: <c>rotateLeft(val, -distance) == rotateRight(val,
+            distance)</c>.  Note also that rotation by any multiple of 64 is a
+            no-op, so all but the last six bits of the rotation distance can be
+            ignored, even if the distance is negative: <c>rotateLeft(val,
+            distance) == rotateLeft(val, distance &amp; 0x3F)</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#rotateLeft(long,%20int)" title="Reference documentation">Java documentation for <code>java.lang.Long.rotateLeft(long, int)</code>.</a>
@@ -1964,6 +2276,16 @@
                 representation of the specified <c>long</c> value right by the
                 specified number of bits.</returns>
         <remarks>
+          <para>Returns the value obtained by rotating the two's complement binary
+            representation of the specified <c>long</c> value right by the
+            specified number of bits.  (Bits shifted out of the right hand, or
+            low-order, side reenter on the left, or high-order.)</para>
+          <para>Note that right rotation with a negative distance is equivalent to
+            left rotation: <c>rotateRight(val, -distance) == rotateLeft(val,
+            distance)</c>.  Note also that rotation by any multiple of 64 is a
+            no-op, so all but the last six bits of the rotation distance can be
+            ignored, even if the distance is negative: <c>rotateRight(val,
+            distance) == rotateRight(val, distance &amp; 0x3F)</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#rotateRight(long,%20int)" title="Reference documentation">Java documentation for <code>java.lang.Long.rotateRight(long, int)</code>.</a>
@@ -2005,6 +2327,9 @@
         <summary>Returns the signum function of the specified <c>long</c> value.</summary>
         <returns>the signum function of the specified <c>long</c> value.</returns>
         <remarks>
+          <para>Returns the signum function of the specified <c>long</c> value.  (The
+            return value is -1 if the specified value is negative; 0 if the
+            specified value is zero; and 1 if the specified value is positive.)</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#signum(long)" title="Reference documentation">Java documentation for <code>java.lang.Long.signum(long)</code>.</a>
@@ -2749,6 +3074,21 @@
         <returns>the string representation of the unsigned <c>long</c>
                      value represented by the argument in binary (base&amp;nbsp;2).</returns>
         <remarks>
+          <para>Returns a string representation of the <c>long</c>
+            argument as an unsigned integer in base 2.</para>
+          <para>The unsigned <c>long</c> value is the argument plus
+            2^64 if the argument is negative; otherwise, it is
+            equal to the argument.  This value is converted to a string of
+            ASCII digits in binary (base 2) with no extra leading
+            <c>0</c>s.</para>
+          <para>The value of the argument can be recovered from the returned
+            string <c>s</c> by calling <see cref="M:Java.Lang.Long.ParseUnsignedLong(System.String,System.Int32)">Long.parseUnsignedLong(s,
+            2)</see>.</para>
+          <para>If the unsigned magnitude is zero, it is represented by a
+            single zero character <c>'0'</c> (<c>'\u0030'</c>);
+            otherwise, the first character of the representation of the
+            unsigned magnitude will not be the zero character. The
+            characters <c>'0'</c> (<c>'\u0030'</c>) and <c>'1'</c> (<c>'\u0031'</c>) are used as binary digits.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#toBinaryString(long)" title="Reference documentation">Java documentation for <code>java.lang.Long.toBinaryString(long)</code>.</a>
@@ -2793,6 +3133,28 @@
                      value represented by the argument in hexadecimal
                      (base&amp;nbsp;16).</returns>
         <remarks>
+          <para>Returns a string representation of the <c>long</c>
+            argument as an unsigned integer in base 16.</para>
+          <para>The unsigned <c>long</c> value is the argument plus
+            2^64 if the argument is negative; otherwise, it is
+            equal to the argument.  This value is converted to a string of
+            ASCII digits in hexadecimal (base 16) with no extra
+            leading <c>0</c>s.</para>
+          <para>The value of the argument can be recovered from the returned
+            string <c>s</c> by calling <see cref="M:Java.Lang.Long.ParseUnsignedLong(System.String,System.Int32)">Long.parseUnsignedLong(s,
+            16)</see>.</para>
+          <para>If the unsigned magnitude is zero, it is represented by a
+            single zero character <c>'0'</c> (<c>'\u0030'</c>);
+            otherwise, the first character of the representation of the
+            unsigned magnitude will not be the zero character. The
+            following characters are used as hexadecimal digits:</para>
+          <para><c>0123456789abcdef</c></para>
+          <para>These are the characters <c>'\u0030'</c> through
+            <c>'\u0039'</c> and  <c>'\u0061'</c> through
+            <c>'\u0066'</c>.  If uppercase letters are desired,
+            the <see cref="M:Java.Lang.String.ToUpperCase" /> method may be called
+            on the result:</para>
+          <para><c>Long.toHexString(n).toUpperCase()</c></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#toHexString(long)" title="Reference documentation">Java documentation for <code>java.lang.Long.toHexString(long)</code>.</a>
@@ -2836,6 +3198,24 @@
         <returns>the string representation of the unsigned <c>long</c>
                      value represented by the argument in octal (base&amp;nbsp;8).</returns>
         <remarks>
+          <para>Returns a string representation of the <c>long</c>
+            argument as an unsigned integer in base 8.</para>
+          <para>The unsigned <c>long</c> value is the argument plus
+            2^64 if the argument is negative; otherwise, it is
+            equal to the argument.  This value is converted to a string of
+            ASCII digits in octal (base 8) with no extra leading
+            <c>0</c>s.</para>
+          <para>The value of the argument can be recovered from the returned
+            string <c>s</c> by calling <see cref="M:Java.Lang.Long.ParseUnsignedLong(System.String,System.Int32)">Long.parseUnsignedLong(s,
+            8)</see>.</para>
+          <para>If the unsigned magnitude is zero, it is represented by a
+            single zero character <c>'0'</c> (<c>'\u0030'</c>);
+            otherwise, the first character of the representation of the
+            unsigned magnitude will not be the zero character. The
+            following characters are used as octal digits:</para>
+          <para><c>01234567</c></para>
+          <para>These are the characters <c>'\u0030'</c> through
+            <c>'\u0037'</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#toOctalString(long)" title="Reference documentation">Java documentation for <code>java.lang.Long.toOctalString(long)</code>.</a>
@@ -2878,6 +3258,10 @@
             <c>long</c>.</summary>
         <returns>a string representation of the argument in base&amp;nbsp;10.</returns>
         <remarks>
+          <para>Returns a <c>String</c> object representing the specified
+            <c>long</c>.  The argument is converted to signed decimal
+            representation and returned as a string, exactly as if the
+            argument and the radix 10 were given as arguments to the <see cref="M:Java.Lang.Long.ToString(System.Int64,System.Int32)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#toString(long)" title="Reference documentation">Java documentation for <code>java.lang.Long.toString(long)</code>.</a>
@@ -2922,6 +3306,32 @@
             radix specified by the second argument.</summary>
         <returns>a string representation of the argument in the specified radix.</returns>
         <remarks>
+          <para>Returns a string representation of the first argument in the
+            radix specified by the second argument.</para>
+          <para>If the radix is smaller than <see cref="F:Java.Lang.Character.MinRadix" />
+            or larger than <see cref="F:Java.Lang.Character.MaxRadix" />, then the radix
+            <c>10</c> is used instead.</para>
+          <para>If the first argument is negative, the first element of the
+            result is the ASCII minus sign <c>'-'</c>
+            (<c>'\u002d'</c>). If the first argument is not
+            negative, no sign character appears in the result.</para>
+          <para>The remaining characters of the result represent the magnitude
+            of the first argument. If the magnitude is zero, it is
+            represented by a single zero character <c>'0'</c>
+            (<c>'\u0030'</c>); otherwise, the first character of
+            the representation of the magnitude will not be the zero
+            character.  The following ASCII characters are used as digits:</para>
+          <para><c>0123456789abcdefghijklmnopqrstuvwxyz</c></para>
+          <para>These are <c>'\u0030'</c> through
+            <c>'\u0039'</c> and <c>'\u0061'</c> through
+            <c>'\u007a'</c>. If <c>radix</c> is
+            <i>N</i>, then the first <i>N</i> of these characters
+            are used as radix-<i>N</i> digits in the order shown. Thus,
+            the digits for hexadecimal (radix 16) are
+            <c>0123456789abcdef</c>. If uppercase letters are
+            desired, the <see cref="M:Java.Lang.String.ToUpperCase" /> method may
+            be called on the result:</para>
+          <para><c>Long.toString(n, 16).toUpperCase()</c></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#toString(long,%20int)" title="Reference documentation">Java documentation for <code>java.lang.Long.toString(long, int)</code>.</a>
@@ -2968,6 +3378,12 @@
             decimal value.</summary>
         <returns>an unsigned string representation of the argument.</returns>
         <remarks>
+          <para>Returns a string representation of the argument as an unsigned
+            decimal value.
+
+            The argument is converted to unsigned decimal representation
+            and returned as a string exactly as if the argument and radix
+            10 were given as arguments to the <see cref="M:Java.Lang.Long.ToUnsignedString(System.Int64,System.Int32)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#toUnsignedString(long)" title="Reference documentation">Java documentation for <code>java.lang.Long.toUnsignedString(long)</code>.</a>
@@ -3016,6 +3432,20 @@
             argument.</summary>
         <returns>an unsigned string representation of the argument in the specified radix.</returns>
         <remarks>
+          <para>Returns a string representation of the first argument as an
+            unsigned integer value in the radix specified by the second
+            argument.</para>
+          <para>If the radix is smaller than <see cref="F:Java.Lang.Character.MinRadix" />
+            or larger than <see cref="F:Java.Lang.Character.MaxRadix" />, then the radix
+            <c>10</c> is used instead.</para>
+          <para>Note that since the first argument is treated as an unsigned
+            value, no leading sign character is printed.</para>
+          <para>If the magnitude is zero, it is represented by a single zero
+            character <c>'0'</c> (<c>'\u0030'</c>); otherwise,
+            the first character of the representation of the magnitude will
+            not be the zero character.</para>
+          <para>The behavior of radixes and the characters used as digits
+            are the same as <see cref="M:Java.Lang.Long.ToString(System.Int64,System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#toUnsignedString(long,%20int)" title="Reference documentation">Java documentation for <code>java.lang.Long.toUnsignedString(long, int)</code>.</a>
@@ -3103,6 +3533,16 @@
             <c>long</c> value.</summary>
         <returns>a <c>Long</c> instance representing <c>l</c>.</returns>
         <remarks>
+          <para>Returns a <c>Long</c> instance representing the specified
+            <c>long</c> value.
+            If a new <c>Long</c> instance is not required, this method
+            should generally be used in preference to the constructor
+            <see cref="M:Java.Lang.Long.#ctor(System.Int64)" />, as this method is likely to yield
+            significantly better space and time performance by caching
+            frequently requested values.
+
+            This method will always cache values in the range -128 to 127,
+            inclusive, and may cache other values outside of this range.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#valueOf(long)" title="Reference documentation">Java documentation for <code>java.lang.Long.valueOf(long)</code>.</a>
@@ -3146,6 +3586,15 @@
         <returns>a <c>Long</c> object holding the value
                         represented by the string argument.</returns>
         <remarks>
+          <para>Returns a <c>Long</c> object holding the value
+            of the specified <c>String</c>. The argument is
+            interpreted as representing a signed decimal <c>long</c>,
+            exactly as if the argument were given to the <see cref="M:Java.Lang.Long.ParseLong(System.String)" /> method. The result is a
+            <c>Long</c> object that represents the integer value
+            specified by the string.</para>
+          <para>In other words, this method returns a <c>Long</c> object
+            equal to the value of:</para>
+          <para><c>Long.valueOf(Long.parseLong(s))</c></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#valueOf(java.lang.String)" title="Reference documentation">Java documentation for <code>java.lang.Long.valueOf(java.lang.String)</code>.</a>
@@ -3158,7 +3607,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>string</c> cannot be parsed as a long value.</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">If the string cannot be parsed
+                as a <c>long</c>.</exception>
         <altmember cref="M:Java.Lang.Long.ParseLong(System.String)" />
       </Docs>
     </Member>
@@ -3195,6 +3645,17 @@
                         represented by the string argument in the specified
                         radix.</returns>
         <remarks>
+          <para>Returns a <c>Long</c> object holding the value
+            extracted from the specified <c>String</c> when parsed
+            with the radix given by the second argument.  The first
+            argument is interpreted as representing a signed
+            <c>long</c> in the radix specified by the second
+            argument, exactly as if the arguments were given to the <see cref="M:Java.Lang.Long.ParseLong(System.String,System.Int32)" /> method. The result is a
+            <c>Long</c> object that represents the <c>long</c>
+            value specified by the string.</para>
+          <para>In other words, this method returns a <c>Long</c> object equal
+            to the value of:</para>
+          <para><c>Long.valueOf(Long.parseLong(s, radix))</c></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Long#valueOf(java.lang.String,%20int)" title="Reference documentation">Java documentation for <code>java.lang.Long.valueOf(java.lang.String, int)</code>.</a>
@@ -3207,8 +3668,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>string</c> cannot be parsed as a long value, or
-             <c>radix  Character.MAX_RADIX</c>.</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">If the <c>String</c> does not
+                contain a parsable <c>long</c>.</exception>
         <altmember cref="M:Java.Lang.Long.ParseLong(System.String,System.Int32)" />
       </Docs>
     </Member>

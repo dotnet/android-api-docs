@@ -33,44 +33,35 @@
     <summary>A <c>MutableCallSite</c> is a <c>CallSite</c> whose target variable
             behaves like an ordinary field.</summary>
     <remarks>
-      <para>A <c>MutableCallSite</c> is a <c>CallSite</c> whose target variable
+      <para>A <c>MutableCallSite</c> is a <see cref="T:Java.Lang.Invoke.CallSite" /> whose target variable
             behaves like an ordinary field.
             An <c>invokedynamic</c> instruction linked to a <c>MutableCallSite</c> delegates
             all calls to the site's current target.
-            The CallSite#dynamicInvoker dynamic invoker of a mutable call site
+            The <see cref="M:Java.Lang.Invoke.CallSite.DynamicInvoker">dynamic invoker</see> of a mutable call site
             also delegates each call to the site's current target.</para>
       <para>Here is an example of a mutable call site which introduces a
-            state variable into a method handle chain.
-            &lt;!-- JavaDocExamplesTest.testMutableCallSite --&gt;
-            &lt;blockquote&gt;</para>
-      <code lang="text/java">{@code
-            MutableCallSite name = new MutableCallSite(MethodType.methodType(String.class));
-            MethodHandle MH_name = name.dynamicInvoker();
-            MethodType MT_str1 = MethodType.methodType(String.class);
-            MethodHandle MH_upcase = MethodHandles.lookup()
-                .findVirtual(String.class, "toUpperCase", MT_str1);
-            MethodHandle worker1 = MethodHandles.filterReturnValue(MH_name, MH_upcase);
-            name.setTarget(MethodHandles.constant(String.class, "Rocky"));
-            assertEquals("ROCKY", (String) worker1.invokeExact());
-            name.setTarget(MethodHandles.constant(String.class, "Fred"));
-            assertEquals("FRED", (String) worker1.invokeExact());
-            // (mutation can be continued indefinitely)
-            }</code>
-      <para>&lt;/blockquote&gt;</para>
-      <para>The same call site may be used in several places at once.
-            &lt;blockquote&gt;</para>
-      <code lang="text/java">{@code
-            MethodType MT_str2 = MethodType.methodType(String.class, String.class);
-            MethodHandle MH_cat = lookup().findVirtual(String.class,
-              "concat", methodType(String.class, String.class));
-            MethodHandle MH_dear = MethodHandles.insertArguments(MH_cat, 1, ", dear?");
-            MethodHandle worker2 = MethodHandles.filterReturnValue(MH_name, MH_dear);
-            assertEquals("Fred, dear?", (String) worker2.invokeExact());
-            name.setTarget(MethodHandles.constant(String.class, "Wilma"));
-            assertEquals("WILMA", (String) worker1.invokeExact());
-            assertEquals("Wilma, dear?", (String) worker2.invokeExact());
-            }</code>
-      <para>&lt;/blockquote&gt;</para>
+            state variable into a method handle chain.</para>
+      <code lang="text/java">MutableCallSite name = new MutableCallSite(MethodType.methodType(String.class));
+MethodHandle MH_name = name.dynamicInvoker();
+MethodType MT_str1 = MethodType.methodType(String.class);
+MethodHandle MH_upcase = MethodHandles.lookup()
+    .findVirtual(String.class, "toUpperCase", MT_str1);
+MethodHandle worker1 = MethodHandles.filterReturnValue(MH_name, MH_upcase);
+name.setTarget(MethodHandles.constant(String.class, "Rocky"));
+assertEquals("ROCKY", (String) worker1.invokeExact());
+name.setTarget(MethodHandles.constant(String.class, "Fred"));
+assertEquals("FRED", (String) worker1.invokeExact());
+// (mutation can be continued indefinitely)</code>
+      <para>The same call site may be used in several places at once.</para>
+      <code lang="text/java">MethodType MT_str2 = MethodType.methodType(String.class, String.class);
+MethodHandle MH_cat = lookup().findVirtual(String.class,
+  "concat", methodType(String.class, String.class));
+MethodHandle MH_dear = MethodHandles.insertArguments(MH_cat, 1, ", dear?");
+MethodHandle worker2 = MethodHandles.filterReturnValue(MH_name, MH_dear);
+assertEquals("Fred, dear?", (String) worker2.invokeExact());
+name.setTarget(MethodHandles.constant(String.class, "Wilma"));
+assertEquals("WILMA", (String) worker1.invokeExact());
+assertEquals("Wilma, dear?", (String) worker2.invokeExact());</code>
       <para><i>Non-synchronization of target values:</i>
             A write to a mutable call site's target does not force other threads
             to become aware of the updated value.  Threads which do not perform
@@ -80,7 +71,7 @@
             (This is a normal consequence of the Java Memory Model as applied
             to object fields.)</para>
       <para>For target values which will be frequently updated, consider using
-            a VolatileCallSite volatile call site instead.</para>
+            a <see cref="T:Java.Lang.Invoke.VolatileCallSite">volatile call site</see> instead.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/java/lang/invoke/MutableCallSite" title="Reference documentation">Java documentation for <code>java.lang.invoke.MutableCallSite</code>.</a>
@@ -134,6 +125,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the proposed target is null</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -165,12 +157,12 @@
         <remarks>
           <para>Creates a blank call site object with the given method type.
             The initial target is set to a method handle of the given type
-            which will throw an <c>IllegalStateException</c> if called.</para>
+            which will throw an <see cref="T:Java.Lang.IllegalStateException" /> if called.</para>
           <para>The type of the call site is permanently set to the given type.</para>
           <para>Before this <c>CallSite</c> object is returned from a bootstrap method,
             or invoked in some other manner,
             it is usually provided with a more useful target method,
-            via a call to <c>CallSite#setTarget(MethodHandle) setTarget</c>.</para>
+            via a call to <see cref="P:Java.Lang.Invoke.CallSite.Target" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/invoke/MutableCallSite#MutableCallSite(java.lang.invoke.MethodType)" title="Reference documentation">Java documentation for <code>java.lang.invoke.MutableCallSite.MutableCallSite(java.lang.invoke.MethodType)</code>.</a>
@@ -182,6 +174,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the proposed type is null</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -234,7 +227,13 @@
         <summary>Produces a method handle equivalent to an <c>invokedynamic</c> instruction linked to this call site.</summary>
         <returns>A method handle equivalent to an <c>invokedynamic</c> instruction linked to this call site.</returns>
         <remarks>
-          <para>Each invocation of the returned method handle delegates to this call site's current target.</para>
+          <para>Produces a method handle equivalent to an invokedynamic instruction
+            which has been linked to this call site.</para>
+          <para>This method is equivalent to the following code:</para>
+          <code lang="text/java">MethodHandle getTarget, invoker, result;
+getTarget = MethodHandles.publicLookup().bind(this, "getTarget", MethodType.methodType(MethodHandle.class));
+invoker = MethodHandles.exactInvoker(this.type());
+result = MethodHandles.foldArguments(invoker, getTarget)</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/invoke/MutableCallSite#dynamicInvoker()" title="Reference documentation">Java documentation for <code>java.lang.invoke.MutableCallSite.dynamicInvoker()</code>.</a>

@@ -122,6 +122,11 @@
         <summary>Appends the specified character sequence to this sequence.</summary>
         <returns>a reference to this object.</returns>
         <remarks>
+          <para>Appends the specified character sequence to this <c>Appendable</c>.</para>
+          <para>Depending on which class implements the character sequence
+            <c>csq</c>, the entire sequence may not be appended.  For
+            instance, if <c>csq</c> is a <see cref="T:Java.Nio.CharBuffer" /> then
+            the subsequence to append is defined by the buffer's position and limit.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Appendable#append(java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>java.lang.Appendable.append(java.lang.CharSequence)</code>.</a>
@@ -170,6 +175,14 @@
             argument to this sequence.</summary>
         <returns>a reference to this object.</returns>
         <remarks>
+          <para>Appends the string representation of the <c>char</c>
+            argument to this sequence.</para>
+          <para>The argument is appended to the contents of this sequence.
+            The length of this sequence increases by <c>1</c>.</para>
+          <para>The overall effect is exactly as if the argument were converted
+            to a string by the method <see cref="M:Java.Lang.String.ValueOf(System.Char)" />,
+            and the character in that string were then
+            appended to this character sequence.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Appendable#append(char)" title="Reference documentation">Java documentation for <code>java.lang.Appendable.append(char)</code>.</a>
@@ -261,6 +274,21 @@
         <summary>Appends the specified range of the character sequence to this sequence.</summary>
         <returns>a reference to this object.</returns>
         <remarks>
+          <para>Appends a subsequence of the specified <c>CharSequence</c> to this
+            sequence.</para>
+          <para>Characters of the argument <c>s</c>, starting at
+            index <c>start</c>, are appended, in order, to the contents of
+            this sequence up to the (exclusive) index <c>end</c>. The length
+            of this sequence is increased by the value of <c>end - start</c>.</para>
+          <para>Let <i>n</i> be the length of this character sequence just prior to
+            execution of the <c>append</c> method. Then the character at
+            index <i>k</i> in this character sequence becomes equal to the
+            character at index <i>k</i> in this sequence, if <i>k</i> is less than
+            <i>n</i>; otherwise, it is equal to the character at index
+            <i>k+start-n</i> in the argument <c>s</c>.</para>
+          <para>If <c>s</c> is <c>null</c>, then this method appends
+            characters as if the s parameter was a sequence containing the four
+            characters <c>"null"</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Appendable#append(java.lang.CharSequence,%20int,%20int)" title="Reference documentation">Java documentation for <code>java.lang.Appendable.append(java.lang.CharSequence, int, int)</code>.</a>
@@ -272,6 +300,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if
+                <c>start</c> is negative, or
+                <c>start</c> is greater than <c>end</c> or
+                <c>end</c> is greater than <c>s.length()</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Append">
@@ -397,6 +429,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>index</c> is
+                negative or greater than or equal to <c>length()</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="CodePointAt">
@@ -445,6 +479,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if the <c>index</c>
+                argument is negative or not less than the length of this
+                sequence.</exception>
       </Docs>
     </Member>
     <Member MemberName="CodePointBefore">
@@ -492,6 +529,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if the <c>index</c>
+                argument is less than 1 or greater than the length
+                of this sequence.</exception>
       </Docs>
     </Member>
     <Member MemberName="CodePointCount">
@@ -540,6 +580,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if the
+                <c>beginIndex</c> is negative, or <c>endIndex</c>
+                is larger than the length of this sequence, or
+                <c>beginIndex</c> is larger than <c>endIndex</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="EnsureCapacity">
@@ -709,9 +753,7 @@
           <para>Returns the index within this string of the first occurrence of the
             specified substring.</para>
           <para>The returned index is the smallest value <c>k</c> for which:</para>
-          <code lang="text/java">{@code
-            this.toString().startsWith(str, k)
-            }</code>
+          <code lang="text/java">this.toString().startsWith(str, k)</code>
           <para>If no such value of <c>k</c> exists, then <c>-1</c> is returned.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -756,10 +798,8 @@
           <para>Returns the index within this string of the first occurrence of the
             specified substring, starting at the specified index.</para>
           <para>The returned index is the smallest value <c>k</c> for which:</para>
-          <code lang="text/java">{@code
-                k &gt;= Math.min(fromIndex, this.length()) &amp;&amp;
-                              this.toString().startsWith(str, k)
-            }</code>
+          <code lang="text/java">k &gt;= Math.min(fromIndex, this.length()) &amp;&amp;
+              this.toString().startsWith(str, k)</code>
           <para>If no such value of <c>k</c> exists, then <c>-1</c> is returned.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -867,9 +907,7 @@
             specified substring.  The last occurrence of the empty string "" is
             considered to occur at the index value <c>this.length()</c>.</para>
           <para>The returned index is the largest value <c>k</c> for which:</para>
-          <code lang="text/java">{@code
-            this.toString().startsWith(str, k)
-            }</code>
+          <code lang="text/java">this.toString().startsWith(str, k)</code>
           <para>If no such value of <c>k</c> exists, then <c>-1</c> is returned.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -914,10 +952,8 @@
           <para>Returns the index within this string of the last occurrence of the
             specified substring, searching backward starting at the specified index.</para>
           <para>The returned index is the largest value <c>k</c> for which:</para>
-          <code lang="text/java">{@code
-                k &lt;= Math.min(fromIndex, this.length()) &amp;&amp;
-                              this.toString().startsWith(str, k)
-            }</code>
+          <code lang="text/java">k &lt;= Math.min(fromIndex, this.length()) &amp;&amp;
+              this.toString().startsWith(str, k)</code>
           <para>If no such value of <c>k</c> exists, then <c>-1</c> is returned.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -1006,6 +1042,14 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>index</c>
+                is negative or larger then the length of this sequence,
+                or if <c>codePointOffset</c> is positive and the subsequence
+                starting with <c>index</c> has fewer than
+                <c>codePointOffset</c> code points,
+                or if <c>codePointOffset</c> is negative and the subsequence
+                before <c>index</c> has fewer than the absolute value of
+                <c>codePointOffset</c> code points.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetCharAt">
@@ -1048,6 +1092,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>index</c> is
+                negative or greater than or equal to <c>length()</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetLength">
@@ -1099,6 +1145,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if the
+                <c>newLength</c> argument is negative.</exception>
       </Docs>
     </Member>
     <Member MemberName="SubSequence">
@@ -1175,19 +1223,20 @@
         <remarks>
           <para>Returns a new character sequence that is a subsequence of this sequence.</para>
           <para>An invocation of this method of the form</para>
-          <code lang="text/java">{@code
-            sb.subSequence(begin,&amp;nbsp;end)}</code>
+          <code lang="text/java">sb.subSequence(begin, end)</code>
           <para>behaves in exactly the same way as the invocation</para>
-          <code lang="text/java">{@code
-            sb.substring(begin,&amp;nbsp;end)}</code>
+          <code lang="text/java">sb.substring(begin, end)</code>
           <para>This method is provided so that this class can
-            implement the <c>CharSequence</c> interface.</para>
+            implement the <see cref="T:Java.Lang.ICharSequence" /> interface.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>start</c> or <c>end</c> are negative,
+                if <c>end</c> is greater than <c>length()</c>,
+                or if <c>start</c> is greater than <c>end</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Substring">
@@ -1228,6 +1277,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.StringIndexOutOfBoundsException">if <c>start</c> is
+                less than zero, or greater than the length of this object.</exception>
       </Docs>
     </Member>
     <Member MemberName="Substring">
@@ -1270,6 +1321,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.StringIndexOutOfBoundsException">if <c>start</c>
+                or <c>end</c> are negative or greater than
+                <c>length()</c>, or <c>start</c> is
+                greater than <c>end</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="System.Collections.IEnumerable.GetEnumerator" ExplicitInterfaceMemberName="global::System.Collections.IEnumerable.GetEnumerator">

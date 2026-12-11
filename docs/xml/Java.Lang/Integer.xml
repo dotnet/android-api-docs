@@ -51,18 +51,15 @@
       <para>In addition, this class provides several methods for converting
             an <c>int</c> to a <c>String</c> and a <c>String</c> to an
             <c>int</c>, as well as other constants and methods useful when
-            dealing with an <c>int</c>.
-            
-            &lt;!-- Android-removed: paragraph on ValueBased</para>
-      <para>This is a <see href="https://developer.android.com//java.base/java/lang/doc-files/ValueBased.html">value-based</see>
+            dealing with an <c>int</c>.</para>
+      <para>This is a <see href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/doc-files/ValueBased.html">value-based</see>
             class; programmers should treat instances that are
-            #equals(Object) equal as interchangeable and should not
+            <see cref="M:Java.Lang.Object.Equals(Java.Lang.Object)">equal</see> as interchangeable and should not
             use instances for synchronization, or unpredictable behavior may
-            occur. For example, in a future release, synchronization may fail.
-            --&gt;</para>
+            occur. For example, in a future release, synchronization may fail.</para>
       <para>Implementation note: The implementations of the "bit twiddling"
-            methods (such as <c>#highestOneBit(int) highestOneBit</c> and
-            <c>#numberOfTrailingZeros(int) numberOfTrailingZeros</c>) are
+            methods (such as <see cref="M:Java.Lang.Integer.HighestOneBit(System.Int32)" /> and
+            <see cref="M:Java.Lang.Integer.NumberOfTrailingZeros(System.Int32)" />) are
             based on material from Henry S. Warren, Jr.'s <i>Hacker's
             Delight</i>, (Addison Wesley, 2002).</para>
       <para>Added in 1.0.</para>
@@ -178,7 +175,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>string</c> cannot be parsed as an integer value.</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if the <c>String</c> does not
+                contain a parsable integer.</exception>
         <altmember cref="M:Java.Lang.Integer.ParseInt(System.String)" />
       </Docs>
     </Member>
@@ -513,15 +511,28 @@
         <remarks>
           <para>Decodes a <c>String</c> into an <c>Integer</c>.
             Accepts decimal, hexadecimal, and octal numbers given
-            by the following grammar:
-            
-            &lt;blockquote&gt;
-            &lt;dl&gt;
-            &lt;dt&gt;<i>DecodableString:</i>&lt;dd&gt;<i>Sign&lt;sub&gt;opt&lt;/sub&gt; DecimalNumeral</i>&lt;dd&gt;<i>Sign&lt;sub&gt;opt&lt;/sub&gt;</i><c>0x</c><i>HexDigits</i>&lt;dd&gt;<i>Sign&lt;sub&gt;opt&lt;/sub&gt;</i><c>0X</c><i>HexDigits</i>&lt;dd&gt;<i>Sign&lt;sub&gt;opt&lt;/sub&gt;</i><c>#</c><i>HexDigits</i>&lt;dd&gt;<i>Sign&lt;sub&gt;opt&lt;/sub&gt;</i><c>0</c><i>OctalDigits</i>&lt;dt&gt;<i>Sign:</i>&lt;dd&gt;<c>-</c>&lt;dd&gt;<c>+</c>&lt;/dl&gt;
-            &lt;/blockquote&gt;
-            
-            <i>DecimalNumeral</i>, <i>HexDigits</i>, and <i>OctalDigits</i>
-            are as defined in section {</para>
+            by the following grammar:</para>
+          <para><i>DecodableString:</i>
+            <i>Sign<format type="text/html"><sub>opt</sub></format> DecimalNumeral</i>
+            <i>Sign<format type="text/html"><sub>opt</sub></format></i> <c>0x</c> <i>HexDigits</i>
+            <i>Sign<format type="text/html"><sub>opt</sub></format></i> <c>0X</c> <i>HexDigits</i>
+            <i>Sign<format type="text/html"><sub>opt</sub></format></i> <c>#</c> <i>HexDigits</i>
+            <i>Sign<format type="text/html"><sub>opt</sub></format></i> <c>0</c> <i>OctalDigits</i>
+
+            <i>Sign:</i>
+            <c>-</c>
+            <c>+</c></para>
+          <para><i>DecimalNumeral</i>, <i>HexDigits</i>, and <i>OctalDigits</i>
+            are as defined in section <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.1">3.10.1</a></format> of
+            <i>The Java Language Specification</i>,
+            except that underscores are not accepted between digits.</para>
+          <para>The sequence of characters following an optional
+            sign and/or radix specifier ("<c>0x</c>", "<c>0X</c>",
+            "<c>#</c>", or leading zero) is parsed as by the <c>Integer.parseInt</c> method with the indicated radix (10, 16, or
+            8).  This sequence of characters must represent a positive
+            value or a <see cref="T:Java.Lang.NumberFormatException" /> will be thrown.  The
+            result is negated if first character of the specified <c>String</c> is the minus sign.  No whitespace characters are
+            permitted in the <c>String</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Integer#decode(java.lang.String)" title="Reference documentation">Java documentation for <code>java.lang.Integer.decode(java.lang.String)</code>.</a>
@@ -534,8 +545,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>string</c> cannot be parsed as an integer value.
-</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if the <c>String</c> does not
+                contain a parsable integer.</exception>
       </Docs>
     </Member>
     <Member MemberName="DivideUnsigned">
@@ -773,17 +784,15 @@
           <para>The first argument is treated as the name of a system
             property.  System properties are accessible through the <see cref="M:Java.Lang.JavaSystem.GetProperty(System.String)" /> method. The
             string value of this property is then interpreted as an integer
-            value using the grammar supported by <c>Integer#decode decode</c> and
+            value using the grammar supported by <see cref="M:Java.Lang.Integer.Decode(System.String)" /> and
             an <c>Integer</c> object representing this value is returned.</para>
           <para>If there is no property with the specified name, if the
             specified name is empty or <c>null</c>, or if the property
             does not have the correct numeric format, then <c>null</c> is
             returned.</para>
           <para>In other words, this method returns an <c>Integer</c>
-            object equal to the value of:
-            
-            &lt;blockquote&gt;
-             <c>getInteger(nm, null)</c>&lt;/blockquote&gt;</para>
+            object equal to the value of:</para>
+          <para><c>getInteger(nm, null)</c></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Integer#getInteger(java.lang.String)" title="Reference documentation">Java documentation for <code>java.lang.Integer.getInteger(java.lang.String)</code>.</a>
@@ -796,6 +805,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">for the same reasons as
+                <see cref="M:Java.Lang.JavaSystem.GetProperty(System.String)" /></exception>
       </Docs>
     </Member>
     <Member MemberName="GetInteger">
@@ -844,16 +855,16 @@
             system property.  System properties are accessible through the
             <see cref="M:Java.Lang.JavaSystem.GetProperty(System.String)" /> method.
             The string value of this property is then interpreted as an
-            integer value, as per the <c>Integer#decode decode</c> method,
+            integer value, as per the <see cref="M:Java.Lang.Integer.Decode(System.String)" /> method,
             and an <c>Integer</c> object representing this value is
             returned; in summary:</para>
           <list type="bullet">
             <item>
               <description>If the property value begins with the two ASCII characters
-                    <c>0x</c> or the ASCII character <c>#</c>, not
-                 followed by a minus sign, then the rest of it is parsed as a
-                 hexadecimal integer exactly as by the method
-                 <see cref="M:Java.Lang.Integer.ValueOf(System.String,System.Int32)" /> with radix 16.</description>
+                <c>0x</c> or the ASCII character <c>#</c>, not
+                followed by a minus sign, then the rest of it is parsed as a
+                hexadecimal integer exactly as by the method
+                <see cref="M:Java.Lang.Integer.ValueOf(System.String,System.Int32)" /> with radix 16.</description>
             </item>
             <item>
               <description>If the property value begins with the ASCII character
@@ -863,8 +874,8 @@
             </item>
             <item>
               <description>Otherwise, the property value is parsed as a decimal integer
-            exactly as by the method <see cref="M:Java.Lang.Integer.ValueOf(System.String,System.Int32)" />
-            with radix 10.</description>
+                exactly as by the method <see cref="M:Java.Lang.Integer.ValueOf(System.String,System.Int32)" />
+                with radix 10.</description>
             </item>
           </list>
           <para>The second argument is the default value. The default value is
@@ -883,6 +894,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">for the same reasons as
+                <see cref="M:Java.Lang.JavaSystem.GetProperty(System.String)" /></exception>
       </Docs>
     </Member>
     <Member MemberName="GetInteger">
@@ -926,7 +939,7 @@
           <para>The first argument is treated as the name of a system
             property.  System properties are accessible through the <see cref="M:Java.Lang.JavaSystem.GetProperty(System.String)" /> method. The
             string value of this property is then interpreted as an integer
-            value using the grammar supported by <c>Integer#decode decode</c> and
+            value using the grammar supported by <see cref="M:Java.Lang.Integer.Decode(System.String)" /> and
             an <c>Integer</c> object representing this value is returned.</para>
           <para>The second argument is the default value. An <c>Integer</c> object
             that represents the value of the second argument is returned if there
@@ -934,20 +947,12 @@
             the correct numeric format, or if the specified name is empty or
             <c>null</c>.</para>
           <para>In other words, this method returns an <c>Integer</c> object
-            equal to the value of:
-            
-            &lt;blockquote&gt;
-             <c>getInteger(nm, Integer.valueOf(val))</c>&lt;/blockquote&gt;
-            
-            but in practice it may be implemented in a manner such as:
-            
-            &lt;blockquote&gt;</para>
+            equal to the value of:</para>
+          <para><c>getInteger(nm, Integer.valueOf(val))</c></para>
+          <para>but in practice it may be implemented in a manner such as:</para>
           <code lang="text/java">Integer result = getInteger(nm, null);
-            return (result == null) ? Integer.valueOf(val) : result;
-            </code>
-          <para>&lt;/blockquote&gt;
-            
-            to avoid the unnecessary allocation of an <c>Integer</c>
+return (result == null) ? Integer.valueOf(val) : result;</code>
+          <para>to avoid the unnecessary allocation of an <c>Integer</c>
             object when the default value is not needed.</para>
           <para>
             <format type="text/html">
@@ -961,6 +966,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">for the same reasons as
+                <see cref="M:Java.Lang.JavaSystem.GetProperty(System.String)" /></exception>
       </Docs>
     </Member>
     <Member MemberName="HashCode">
@@ -1311,11 +1318,11 @@
         <param name="a">the first operand</param>
         <param name="b">the second operand</param>
         <summary>Returns the greater of two <c>int</c> values
-            as if by calling <c>Math#max(int, int) Math.max</c>.</summary>
+            as if by calling <see cref="M:Java.Lang.Math.Max(System.Int32,System.Int32)" />.</summary>
         <returns>the greater of <c>a</c> and <c>b</c></returns>
         <remarks>
           <para>Returns the greater of two <c>int</c> values
-            as if by calling <c>Math#max(int, int) Math.max</c>.</para>
+            as if by calling <see cref="M:Java.Lang.Math.Max(System.Int32,System.Int32)" />.</para>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -1401,11 +1408,11 @@
         <param name="a">the first operand</param>
         <param name="b">the second operand</param>
         <summary>Returns the smaller of two <c>int</c> values
-            as if by calling <c>Math#min(int, int) Math.min</c>.</summary>
+            as if by calling <see cref="M:Java.Lang.Math.Min(System.Int32,System.Int32)" />.</summary>
         <returns>the smaller of <c>a</c> and <c>b</c></returns>
         <remarks>
           <para>Returns the smaller of two <c>int</c> values
-            as if by calling <c>Math#min(int, int) Math.min</c>.</para>
+            as if by calling <see cref="M:Java.Lang.Math.Min(System.Int32,System.Int32)" />.</para>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -1630,12 +1637,11 @@
           <para>Parses the string argument as a signed decimal integer. The
             characters in the string must all be decimal digits, except
             that the first character may be an ASCII minus sign <c>'-'</c>
-            (<c>'\u005Cu002D'</c>) to indicate a negative value or an
-            ASCII plus sign <c>'+'</c> (<c>'\u005Cu002B'</c>) to
+            (<c>'\u002D'</c>) to indicate a negative value or an
+            ASCII plus sign <c>'+'</c> (<c>'\u002B'</c>) to
             indicate a positive value. The resulting integer value is
             returned, exactly as if the argument and the radix 10 were
-            given as arguments to the <c>#parseInt(java.lang.String,
-            int)</c> method.</para>
+            given as arguments to the <see cref="M:Java.Lang.Integer.ParseInt(System.String,System.Int32)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Integer#parseInt(java.lang.String)" title="Reference documentation">Java documentation for <code>java.lang.Integer.parseInt(java.lang.String)</code>.</a>
@@ -1648,8 +1654,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>string</c> cannot be parsed as an integer value.
-</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if the string does not contain a
+                parsable integer.</exception>
       </Docs>
     </Member>
     <Member MemberName="ParseInt">
@@ -1745,9 +1751,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>string</c> cannot be parsed as an integer value,
-             or <c>radix  Character.MAX_RADIX</c>.
-</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if the <c>String</c>
+                does not contain a parsable <c>int</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="ParseInt">
@@ -1791,7 +1796,7 @@
         <returns>the signed <c>int</c> represented by the subsequence in
                         the specified radix.</returns>
         <remarks>
-          <para>Parses the <c>CharSequence</c> argument as a signed <c>int</c> in the
+          <para>Parses the <see cref="T:Java.Lang.ICharSequence" /> argument as a signed <c>int</c> in the
             specified <c>radix</c>, beginning at the specified <c>beginIndex</c>
             and extending to <c>endIndex - 1</c>.</para>
           <para>The method does not take steps to guard against the
@@ -1808,6 +1813,16 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>s</c> is null.</exception>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>beginIndex</c> is
+                negative, or if <c>beginIndex</c> is greater than
+                <c>endIndex</c> or if <c>endIndex</c> is greater than
+                <c>s.length()</c>.</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if the <c>CharSequence</c> does not
+                contain a parsable <c>int</c> in the specified
+                <c>radix</c>, or if <c>radix</c> is either smaller than
+                <see cref="F:Java.Lang.Character.MinRadix" /> or larger than
+                <see cref="F:Java.Lang.Character.MaxRadix" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="ParseInt">
@@ -1915,6 +1930,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NumberFormatException">if the string does not contain a
+                parsable unsigned integer.</exception>
       </Docs>
     </Member>
     <Member MemberName="ParseUnsignedInt">
@@ -1998,6 +2015,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NumberFormatException">if the <c>String</c>
+                does not contain a parsable <c>int</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="ParseUnsignedInt">
@@ -2041,7 +2060,7 @@
         <returns>the unsigned <c>int</c> represented by the subsequence in
                         the specified radix.</returns>
         <remarks>
-          <para>Parses the <c>CharSequence</c> argument as an unsigned <c>int</c> in
+          <para>Parses the <see cref="T:Java.Lang.ICharSequence" /> argument as an unsigned <c>int</c> in
             the specified <c>radix</c>, beginning at the specified
             <c>beginIndex</c> and extending to <c>endIndex - 1</c>.</para>
           <para>The method does not take steps to guard against the
@@ -2058,6 +2077,16 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>s</c> is null.</exception>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>beginIndex</c> is
+                negative, or if <c>beginIndex</c> is greater than
+                <c>endIndex</c> or if <c>endIndex</c> is greater than
+                <c>s.length()</c>.</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if the <c>CharSequence</c> does not
+                contain a parsable unsigned <c>int</c> in the specified
+                <c>radix</c>, or if <c>radix</c> is either smaller than
+                <see cref="F:Java.Lang.Character.MinRadix" /> or larger than
+                <see cref="F:Java.Lang.Character.MaxRadix" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="ParseUnsignedInt">
@@ -3160,19 +3189,18 @@
                      represented by the argument in binary (base&amp;nbsp;2).</returns>
         <remarks>
           <para>Returns a string representation of the integer argument as an
-            unsigned integer in base&amp;nbsp;2.</para>
-          <para>The unsigned integer value is the argument plus 2&lt;sup&gt;32&lt;/sup&gt;
+            unsigned integer in base 2.</para>
+          <para>The unsigned integer value is the argument plus 2^32
             if the argument is negative; otherwise it is equal to the
             argument.  This value is converted to a string of ASCII digits
-            in binary (base&amp;nbsp;2) with no extra leading <c>0</c>s.</para>
+            in binary (base 2) with no extra leading <c>0</c>s.</para>
           <para>The value of the argument can be recovered from the returned
-            string <c>s</c> by calling <c>Integer#parseUnsignedInt(String, int)
-            Integer.parseUnsignedInt(s, 2)</c>.</para>
+            string <c>s</c> by calling <see cref="M:Java.Lang.Integer.ParseUnsignedInt(System.String,System.Int32)" />.</para>
           <para>If the unsigned magnitude is zero, it is represented by a
-            single zero character <c>'0'</c> (<c>'\u005Cu0030'</c>);
+            single zero character <c>'0'</c> (<c>'\u0030'</c>);
             otherwise, the first character of the representation of the
             unsigned magnitude will not be the zero character. The
-            characters <c>'0'</c> (<c>'\u005Cu0030'</c>) and <c>'1'</c> (<c>'\u005Cu0031'</c>) are used as binary digits.</para>
+            characters <c>'0'</c> (<c>'\u0030'</c>) and <c>'1'</c> (<c>'\u0031'</c>) are used as binary digits.</para>
           <para>Added in 1.0.2.</para>
           <para>
             <format type="text/html">
@@ -3218,32 +3246,26 @@
                      represented by the argument in hexadecimal (base&amp;nbsp;16).</returns>
         <remarks>
           <para>Returns a string representation of the integer argument as an
-            unsigned integer in base&amp;nbsp;16.</para>
-          <para>The unsigned integer value is the argument plus 2&lt;sup&gt;32&lt;/sup&gt;
+            unsigned integer in base 16.</para>
+          <para>The unsigned integer value is the argument plus 2^32
             if the argument is negative; otherwise, it is equal to the
             argument.  This value is converted to a string of ASCII digits
-            in hexadecimal (base&amp;nbsp;16) with no extra leading
+            in hexadecimal (base 16) with no extra leading
             <c>0</c>s.</para>
           <para>The value of the argument can be recovered from the returned
-            string <c>s</c> by calling <c>Integer#parseUnsignedInt(String, int)
-            Integer.parseUnsignedInt(s, 16)</c>.</para>
+            string <c>s</c> by calling <see cref="M:Java.Lang.Integer.ParseUnsignedInt(System.String,System.Int32)" />.</para>
           <para>If the unsigned magnitude is zero, it is represented by a
-            single zero character <c>'0'</c> (<c>'\u005Cu0030'</c>);
+            single zero character <c>'0'</c> (<c>'\u0030'</c>);
             otherwise, the first character of the representation of the
             unsigned magnitude will not be the zero character. The
-            following characters are used as hexadecimal digits:
-            
-            &lt;blockquote&gt;
-             <c>0123456789abcdef</c>&lt;/blockquote&gt;
-            
-            These are the characters <c>'\u005Cu0030'</c> through
-            <c>'\u005Cu0039'</c> and <c>'\u005Cu0061'</c> through
-            <c>'\u005Cu0066'</c>. If uppercase letters are
+            following characters are used as hexadecimal digits:</para>
+          <para><c>0123456789abcdef</c></para>
+          <para>These are the characters <c>'\u0030'</c> through
+            <c>'\u0039'</c> and <c>'\u0061'</c> through
+            <c>'\u0066'</c>. If uppercase letters are
             desired, the <see cref="M:Java.Lang.String.ToUpperCase" /> method may
-            be called on the result:
-            
-            &lt;blockquote&gt;
-             <c>Integer.toHexString(n).toUpperCase()</c>&lt;/blockquote&gt;</para>
+            be called on the result:</para>
+          <para><c>Integer.toHexString(n).toUpperCase()</c></para>
           <para>Added in 1.0.2.</para>
           <para>
             <format type="text/html">
@@ -3289,25 +3311,21 @@
                      represented by the argument in octal (base&amp;nbsp;8).</returns>
         <remarks>
           <para>Returns a string representation of the integer argument as an
-            unsigned integer in base&amp;nbsp;8.</para>
-          <para>The unsigned integer value is the argument plus 2&lt;sup&gt;32&lt;/sup&gt;
+            unsigned integer in base 8.</para>
+          <para>The unsigned integer value is the argument plus 2^32
             if the argument is negative; otherwise, it is equal to the
             argument.  This value is converted to a string of ASCII digits
-            in octal (base&amp;nbsp;8) with no extra leading <c>0</c>s.</para>
+            in octal (base 8) with no extra leading <c>0</c>s.</para>
           <para>The value of the argument can be recovered from the returned
-            string <c>s</c> by calling <c>Integer#parseUnsignedInt(String, int)
-            Integer.parseUnsignedInt(s, 8)</c>.</para>
+            string <c>s</c> by calling <see cref="M:Java.Lang.Integer.ParseUnsignedInt(System.String,System.Int32)" />.</para>
           <para>If the unsigned magnitude is zero, it is represented by a
-            single zero character <c>'0'</c> (<c>'\u005Cu0030'</c>);
+            single zero character <c>'0'</c> (<c>'\u0030'</c>);
             otherwise, the first character of the representation of the
             unsigned magnitude will not be the zero character. The
-            following characters are used as octal digits:
-            
-            &lt;blockquote&gt;
-            <c>01234567</c>&lt;/blockquote&gt;
-            
-            These are the characters <c>'\u005Cu0030'</c> through
-            <c>'\u005Cu0037'</c>.</para>
+            following characters are used as octal digits:</para>
+          <para><c>01234567</c></para>
+          <para>These are the characters <c>'\u0030'</c> through
+            <c>'\u0037'</c>.</para>
           <para>Added in 1.0.2.</para>
           <para>
             <format type="text/html">
@@ -3401,35 +3419,30 @@
         <remarks>
           <para>Returns a string representation of the first argument in the
             radix specified by the second argument.</para>
-          <para>If the radix is smaller than <c>Character.MIN_RADIX</c>
-            or larger than <c>Character.MAX_RADIX</c>, then the radix
+          <para>If the radix is smaller than <see cref="F:Java.Lang.Character.MinRadix" />
+            or larger than <see cref="F:Java.Lang.Character.MaxRadix" />, then the radix
             <c>10</c> is used instead.</para>
           <para>If the first argument is negative, the first element of the
             result is the ASCII minus character <c>'-'</c>
-            (<c>'\u005Cu002D'</c>). If the first argument is not
+            (<c>'\u002D'</c>). If the first argument is not
             negative, no sign character appears in the result.</para>
           <para>The remaining characters of the result represent the magnitude
             of the first argument. If the magnitude is zero, it is
             represented by a single zero character <c>'0'</c>
-            (<c>'\u005Cu0030'</c>); otherwise, the first character of
+            (<c>'\u0030'</c>); otherwise, the first character of
             the representation of the magnitude will not be the zero
-            character.  The following ASCII characters are used as digits:
-            
-            &lt;blockquote&gt;
-              <c>0123456789abcdefghijklmnopqrstuvwxyz</c>&lt;/blockquote&gt;
-            
-            These are <c>'\u005Cu0030'</c> through
-            <c>'\u005Cu0039'</c> and <c>'\u005Cu0061'</c> through
-            <c>'\u005Cu007A'</c>. If <c>radix</c> is
+            character.  The following ASCII characters are used as digits:</para>
+          <para><c>0123456789abcdefghijklmnopqrstuvwxyz</c></para>
+          <para>These are <c>'\u0030'</c> through
+            <c>'\u0039'</c> and <c>'\u0061'</c> through
+            <c>'\u007A'</c>. If <c>radix</c> is
             <i>N</i>, then the first <i>N</i> of these characters
-            are used as radix-&lt;var&gt;N&lt;/var&gt; digits in the order shown. Thus,
+            are used as radix-<i>N</i> digits in the order shown. Thus,
             the digits for hexadecimal (radix 16) are
             <c>0123456789abcdef</c>. If uppercase letters are
             desired, the <see cref="M:Java.Lang.String.ToUpperCase" /> method may
-            be called on the result:
-            
-            &lt;blockquote&gt;
-             <c>Integer.toString(n, 16).toUpperCase()</c>&lt;/blockquote&gt;</para>
+            be called on the result:</para>
+          <para><c>Integer.toString(n, 16).toUpperCase()</c></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Integer#toString(int,%20int)" title="Reference documentation">Java documentation for <code>java.lang.Integer.toString(int, int)</code>.</a>
@@ -3534,11 +3547,10 @@
         <remarks>
           <para>Returns a string representation of the argument as an unsigned
             decimal value.
-            
+
             The argument is converted to unsigned decimal representation
             and returned as a string exactly as if the argument and radix
-            10 were given as arguments to the <c>#toUnsignedString(int,
-            int)</c> method.</para>
+            10 were given as arguments to the <see cref="M:Java.Lang.Integer.ToUnsignedString(System.Int32,System.Int32)" /> method.</para>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -3591,17 +3603,17 @@
           <para>Returns a string representation of the first argument as an
             unsigned integer value in the radix specified by the second
             argument.</para>
-          <para>If the radix is smaller than <c>Character.MIN_RADIX</c>
-            or larger than <c>Character.MAX_RADIX</c>, then the radix
+          <para>If the radix is smaller than <see cref="F:Java.Lang.Character.MinRadix" />
+            or larger than <see cref="F:Java.Lang.Character.MaxRadix" />, then the radix
             <c>10</c> is used instead.</para>
           <para>Note that since the first argument is treated as an unsigned
             value, no leading sign character is printed.</para>
           <para>If the magnitude is zero, it is represented by a single zero
-            character <c>'0'</c> (<c>'\u005Cu0030'</c>); otherwise,
+            character <c>'0'</c> (<c>'\u0030'</c>); otherwise,
             the first character of the representation of the magnitude will
             not be the zero character.</para>
           <para>The behavior of radixes and the characters used as digits
-            are the same as <c>#toString(int, int) toString</c>.</para>
+            are the same as <see cref="M:Java.Lang.Integer.ToString(System.Int32,System.Int32)" />.</para>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -3769,7 +3781,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>string</c> cannot be parsed as an integer value.</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if the string cannot be parsed
+                as an integer.</exception>
         <altmember cref="M:Java.Lang.Integer.ParseInt(System.String)" />
       </Docs>
     </Member>
@@ -3831,8 +3844,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>string</c> cannot be parsed as an integer value, or
-             <c>radix  Character.MAX_RADIX</c>.</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if the <c>String</c>
+                does not contain a parsable <c>int</c>.</exception>
         <altmember cref="M:Java.Lang.Integer.ParseInt(System.String,System.Int32)" />
       </Docs>
     </Member>

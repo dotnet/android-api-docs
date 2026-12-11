@@ -31,80 +31,73 @@
       <para>This class is used to create operating system processes.</para>
       <para>Each <c>ProcessBuilder</c> instance manages a collection
             of process attributes.  The <see cref="M:Java.Lang.ProcessBuilder.Start" /> method creates a new
-            <c>Process</c> instance with those attributes.  The <see cref="M:Java.Lang.ProcessBuilder.Start" /> method can be invoked repeatedly from the same instance
+            <see cref="T:Java.Lang.Process" /> instance with those attributes.  The <see cref="M:Java.Lang.ProcessBuilder.Start" /> method can be invoked repeatedly from the same instance
             to create new subprocesses with identical or related attributes.</para>
-      <para>Each process builder manages these process attributes:
-            
-            &lt;ul&gt;
-            
-            &lt;li&gt;a <i>command</i>, a list of strings which signifies the
+      <para>Each process builder manages these process attributes:</para>
+      <list type="bullet">
+        <item>
+          <description>a <i>command</i>, a list of strings which signifies the
             external program file to be invoked and its arguments, if any.
             Which string lists represent a valid operating system command is
             system-dependent.  For example, it is common for each conceptual
             argument to be an element in this list, but there are operating
             systems where programs are expected to tokenize command line
             strings themselves - on such a system a Java implementation might
-            require commands to contain exactly two elements.
-            
-            &lt;li&gt;an <i>environment</i>, which is a system-dependent mapping from
+            require commands to contain exactly two elements.</description>
+        </item>
+        <item>
+          <description>an <i>environment</i>, which is a system-dependent mapping from
             <i>variables</i> to <i>values</i>.  The initial value is a copy of
-            the environment of the current process (see <see cref="M:Java.Lang.JavaSystem.Getenv" />).
-            
-            &lt;li&gt;a <i>working directory</i>.  The default value is the current
+            the environment of the current process (see <see cref="M:Java.Lang.JavaSystem.Getenv" />).</description>
+        </item>
+        <item>
+          <description>a <i>working directory</i>.  The default value is the current
             working directory of the current process, usually the directory
-            named by the system property <c>user.dir</c>.
-            
-            &lt;li&gt;"redirect-input"&gt;a source of <i>standard input</i>.
+            named by the system property <c>user.dir</c>.</description>
+        </item>
+        <item>
+          <description>a source of <i>standard input</i>.
             By default, the subprocess reads input from a pipe.  Java code
             can access this pipe via the output stream returned by
             <see cref="P:Java.Lang.Process.OutputStream" />.  However, standard input may
             be redirected to another source using
-            <c>#redirectInput(Redirect) redirectInput</c>.
+            <see cref="M:Java.Lang.ProcessBuilder.RedirectInput(Java.Lang.ProcessBuilder.Redirect)" />.
             In this case, <see cref="P:Java.Lang.Process.OutputStream" /> will return a
-            <i>null output stream</i>, for which:
-            
-            &lt;ul&gt;
-            &lt;li&gt;the <c>OutputStream#write(int) write</c> methods always
-            throw <c>IOException</c>&lt;li&gt;the <c>OutputStream#close() close</c> method does nothing
-            &lt;/ul&gt;
-            
-            &lt;li&gt;"redirect-output"&gt;a destination for <i>standard output</i>
+            <i>null output stream</i>, for which:<list type="bullet"><item><description>the <see cref="M:Java.IO.OutputStream.Write(System.Int32)" /> methods always
+            throw <c>IOException</c></description></item><item><description>the <see cref="M:Java.IO.OutputStream.Close" /> method does nothing</description></item></list></description>
+        </item>
+        <item>
+          <description>a destination for <i>standard output</i>
             and <i>standard error</i>.  By default, the subprocess writes standard
             output and standard error to pipes.  Java code can access these pipes
             via the input streams returned by <see cref="P:Java.Lang.Process.InputStream" /> and
             <see cref="P:Java.Lang.Process.ErrorStream" />.  However, standard output and
             standard error may be redirected to other destinations using
-            <c>#redirectOutput(Redirect) redirectOutput</c> and
-            <c>#redirectError(Redirect) redirectError</c>.
+            <see cref="M:Java.Lang.ProcessBuilder.RedirectOutput(Java.Lang.ProcessBuilder.Redirect)" /> and
+            <see cref="M:Java.Lang.ProcessBuilder.RedirectError(Java.Lang.ProcessBuilder.Redirect)" />.
             In this case, <see cref="P:Java.Lang.Process.InputStream" /> and/or
             <see cref="P:Java.Lang.Process.ErrorStream" /> will return a <i>null input
-            stream</i>, for which:
-            
-            &lt;ul&gt;
-            &lt;li&gt;the <c>InputStream#read() read</c> methods always return
-            <c>-1</c>&lt;li&gt;the <c>InputStream#available() available</c> method always returns
-            <c>0</c>&lt;li&gt;the <c>InputStream#close() close</c> method does nothing
-            &lt;/ul&gt;
-            
-            &lt;li&gt;a <i>redirectErrorStream</i> property.  Initially, this property
+            stream</i>, for which:<list type="bullet"><item><description>the <see cref="M:Java.IO.InputStream.Read" /> methods always return
+            <c>-1</c></description></item><item><description>the <see cref="M:Java.IO.InputStream.Available" /> method always returns
+            <c>0</c></description></item><item><description>the <see cref="M:Java.IO.InputStream.Close" /> method does nothing</description></item></list></description>
+        </item>
+        <item>
+          <description>a <i>redirectErrorStream</i> property.  Initially, this property
             is <c>false</c>, meaning that the standard output and error
             output of a subprocess are sent to two separate streams, which can
-            be accessed using the <see cref="P:Java.Lang.Process.InputStream" /> and <see cref="P:Java.Lang.Process.ErrorStream" /> methods.</para>
-      <para>If the value is set to <c>true</c>, then:
-            
-            &lt;ul&gt;
-            &lt;li&gt;standard error is merged with the standard output and always sent
+            be accessed using the <see cref="P:Java.Lang.Process.InputStream" /> and <see cref="P:Java.Lang.Process.ErrorStream" /> methods.
+
+
+            If the value is set to <c>true</c>, then:<list type="bullet"><item><description>standard error is merged with the standard output and always sent
             to the same destination (this makes it easier to correlate error
-            messages with the corresponding output)
-            &lt;li&gt;the common destination of standard error and standard output can be
+            messages with the corresponding output)</description></item><item><description>the common destination of standard error and standard output can be
             redirected using
-            <c>#redirectOutput(Redirect) redirectOutput</c>&lt;li&gt;any redirection set by the
-            <c>#redirectError(Redirect) redirectError</c>
-            method is ignored when creating a subprocess
-            &lt;li&gt;the stream returned from <see cref="P:Java.Lang.Process.ErrorStream" /> will
-            always be a null input stream&lt;/ul&gt;
-            
-            &lt;/ul&gt;</para>
+            <see cref="M:Java.Lang.ProcessBuilder.RedirectOutput(Java.Lang.ProcessBuilder.Redirect)" /></description></item><item><description>any redirection set by the
+            <see cref="M:Java.Lang.ProcessBuilder.RedirectError(Java.Lang.ProcessBuilder.Redirect)" />
+            method is ignored when creating a subprocess</description></item><item><description>the stream returned from <see cref="P:Java.Lang.Process.ErrorStream" /> will
+            always be a null input stream</description></item></list></description>
+        </item>
+      </list>
       <para>Modifying a process builder's attributes will affect processes
             subsequently started by that object's <see cref="M:Java.Lang.ProcessBuilder.Start" /> method, but
             will never affect previously started processes or the Java process
@@ -119,30 +112,26 @@
             attributes structurally, it <i>must</i> be synchronized externally.</para>
       <para>Starting a new process which uses the default working directory
             and environment is easy:</para>
-      <code lang="text/java">{@code
-            Process p = new ProcessBuilder("myCommand", "myArg").start();
-            }</code>
+      <code lang="text/java">Process p = new ProcessBuilder("myCommand", "myArg").start();</code>
       <para>Here is an example that starts a process with a modified working
             directory and environment, and redirects standard output and error
             to be appended to a log file:</para>
-      <code lang="text/java">{@code
-            ProcessBuilder pb =
-              new ProcessBuilder("myCommand", "myArg1", "myArg2");
-            Map&lt;String, String&gt; env = pb.environment();
-            env.put("VAR1", "myValue");
-            env.remove("OTHERVAR");
-            env.put("VAR2", env.get("VAR1") + "suffix");
-            pb.directory(new File("myDir"));
-            File log = new File("log");
-            pb.redirectErrorStream(true);
-            pb.redirectOutput(Redirect.appendTo(log));
-            Process p = pb.start();
-            assert pb.redirectInput() == Redirect.PIPE;
-            assert pb.redirectOutput().file() == log;
-            assert p.getInputStream().read() == -1;
-            }</code>
+      <code lang="text/java">ProcessBuilder pb =
+  new ProcessBuilder("myCommand", "myArg1", "myArg2");
+Map&lt;String, String&gt; env = pb.environment();
+env.put("VAR1", "myValue");
+env.remove("OTHERVAR");
+env.put("VAR2", env.get("VAR1") + "suffix");
+pb.directory(new File("myDir"));
+File log = new File("log");
+pb.redirectErrorStream(true);
+pb.redirectOutput(Redirect.appendTo(log));
+Process p = pb.start();
+assert pb.redirectInput() == Redirect.PIPE;
+assert pb.redirectOutput().file() == log;
+assert p.getInputStream().read() == -1;</code>
       <para>To start a process with an explicit set of environment
-            variables, first call <c>java.util.Map#clear() Map.clear()</c>
+            variables, first call <see cref="M:Java.Util.IMap.Clear" />
             before adding environment variables.</para>
       <para>Added in 1.5.</para>
       <para>
@@ -208,6 +197,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the argument is null</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -245,6 +235,13 @@
         <summary>Constructs a process builder with the specified operating
             system program and arguments.</summary>
         <remarks>
+          <para>Constructs a process builder with the specified operating
+            system program and arguments.  This is a convenience
+            constructor that sets the process builder's command to a string
+            list containing the same strings as the <c>command</c>
+            array, in the same order.  It is not checked whether
+            <c>command</c> corresponds to a valid operating system
+            command.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ProcessBuilder#ProcessBuilder(java.lang.String[])" title="Reference documentation">Java documentation for <code>java.lang.ProcessBuilder.ProcessBuilder(java.lang.String[])</code>.</a>
@@ -359,6 +356,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the argument is null</exception>
       </Docs>
     </Member>
     <Member MemberName="Command">
@@ -396,10 +394,16 @@
       </Parameters>
       <Docs>
         <param name="command">The command and arguments for the process.</param>
-        <summary>Returns this process builder's operating system program and
+        <summary>Sets this process builder's operating system program and
             arguments.</summary>
         <returns>this process builder's program and its arguments</returns>
         <remarks>
+          <para>Sets this process builder's operating system program and
+            arguments.  This is a convenience method that sets the command
+            to a string list containing the same strings as the
+            <c>command</c> array, in the same order.  It is not
+            checked whether <c>command</c> corresponds to a valid
+            operating system command.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ProcessBuilder#command(java.lang.String[])" title="Reference documentation">Java documentation for <code>java.lang.ProcessBuilder.command(java.lang.String[])</code>.</a>
@@ -537,32 +541,32 @@
         <returns>this process builder's environment</returns>
         <remarks>
           <para>Returns a string map view of this process builder's environment.
-            
+
             Whenever a process builder is created, the environment is
             initialized to a copy of the current process environment (see
             <see cref="M:Java.Lang.JavaSystem.Getenv" />).  Subprocesses subsequently started by
             this object's <see cref="M:Java.Lang.ProcessBuilder.Start" /> method will use this map as
             their environment.</para>
-          <para>The returned object may be modified using ordinary <c>java.util.Map Map</c> operations.  These modifications will be
+          <para>The returned object may be modified using ordinary <see cref="T:Java.Util.IMap" /> operations.  These modifications will be
             visible to subprocesses started via the <see cref="M:Java.Lang.ProcessBuilder.Start" />
             method.  Two <c>ProcessBuilder</c> instances always
             contain independent process environments, so changes to the
             returned map will never be reflected in any other
             <c>ProcessBuilder</c> instance or the values returned by
-            <c>System#getenv System.getenv</c>.</para>
+            System.getenv.</para>
           <para>If the system does not support environment variables, an
             empty map is returned.</para>
           <para>The returned map does not permit null keys or values.
             Attempting to insert or query the presence of a null key or
-            value will throw a <c>NullPointerException</c>.
+            value will throw a <see cref="T:Java.Lang.NullPointerException" />.
             Attempting to query the presence of a key or value which is not
-            of type <c>String</c> will throw a <c>ClassCastException</c>.</para>
+            of type <see cref="T:Java.Lang.String" /> will throw a <see cref="T:Java.Lang.ClassCastException" />.</para>
           <para>The behavior of the returned map is system-dependent.  A
             system may not allow modifications to environment variables or
             may forbid certain variable names or values.  For this reason,
             attempts to modify the map may fail with
-            <c>UnsupportedOperationException</c> or
-            <c>IllegalArgumentException</c>
+            <see cref="T:Java.Lang.UnsupportedOperationException" /> or
+            <see cref="T:Java.Lang.IllegalArgumentException" />
             if the modification is not permitted by the operating system.</para>
           <para>Since the external format of environment variable names and
             values is system-dependent, there may not be a one-to-one
@@ -575,10 +579,10 @@
             <see cref="M:Java.Lang.Object.GetHashCode" /> methods.</para>
           <para>The returned map is typically case-sensitive on all platforms.</para>
           <para>If a security manager exists, its
-            <c>SecurityManager#checkPermission checkPermission</c> method
+            checkPermission method
             is called with a
-            <c>RuntimePermission</c><c>("getenv.*")</c> permission.
-            This may result in a <c>SecurityException</c> being thrown.</para>
+            <see cref="T:Java.Lang.RuntimePermission" /><c>("getenv.*")</c> permission.
+            This may result in a <see cref="T:Java.Lang.SecurityException" /> being thrown.</para>
           <para>When passing information to a Java subprocess,
             system properties
             are generally preferred over environment variables.</para>
@@ -594,6 +598,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and its
+                checkPermission
+                method doesn't allow access to the process environment</exception>
       </Docs>
     </Member>
     <Member MemberName="InheritIO">
@@ -628,15 +635,11 @@
           <para>Sets the source and destination for subprocess standard I/O
             to be the same as those of the current Java process.</para>
           <para>This is a convenience method.  An invocation of the form</para>
-          <code lang="text/java">{@code
-            pb.inheritIO()
-            }</code>
+          <code lang="text/java">pb.inheritIO()</code>
           <para>behaves in exactly the same way as the invocation</para>
-          <code lang="text/java">{@code
-            pb.redirectInput(Redirect.INHERIT)
-              .redirectOutput(Redirect.INHERIT)
-              .redirectError(Redirect.INHERIT)
-            }</code>
+          <code lang="text/java">pb.redirectInput(Redirect.INHERIT)
+  .redirectOutput(Redirect.INHERIT)
+  .redirectError(Redirect.INHERIT)</code>
           <para>This gives behavior equivalent to most operating system
             command interpreters, or the standard C library function
             <c>system()</c>.</para>
@@ -720,6 +723,11 @@
         <summary>Returns this process builder's standard error destination.</summary>
         <returns>this process builder's standard error destination</returns>
         <remarks>
+          <para>Returns this process builder's standard error destination.
+
+            Subprocesses subsequently started by this object's <see cref="M:Java.Lang.ProcessBuilder.Start" />
+            method redirect their standard error to this destination.
+            The initial value is <see cref="P:Java.Lang.ProcessBuilder.Redirect.Pipe" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ProcessBuilder#redirectError()" title="Reference documentation">Java documentation for <code>java.lang.ProcessBuilder.redirectError()</code>.</a>
@@ -768,7 +776,8 @@
           <para>This is a convenience method.  An invocation of the form
             <c>redirectError(file)</c>
             behaves in exactly the same way as the invocation
-            <c>#redirectError(Redirect) redirectError</c><c>(Redirect.to(file))</c>.</para>
+            <see cref="M:Java.Lang.ProcessBuilder.RedirectError(Java.Lang.ProcessBuilder.Redirect)" />
+            <c>(Redirect.to(file))</c>.</para>
           <para>Added in 1.7.</para>
           <para>
             <format type="text/html">
@@ -814,6 +823,19 @@
         <summary>Sets this process builder's standard error destination.</summary>
         <returns>This process builder.</returns>
         <remarks>
+          <para>Sets this process builder's standard error destination.
+
+            Subprocesses subsequently started by this object's <see cref="M:Java.Lang.ProcessBuilder.Start" />
+            method send their standard error to this destination.</para>
+          <para>If the destination is <see cref="P:Java.Lang.ProcessBuilder.Redirect.Pipe" />
+            (the initial value), then the error output of a subprocess
+            can be read using the input stream returned by <see cref="P:Java.Lang.Process.ErrorStream" />.
+            If the destination is set to any other value, then
+            <see cref="P:Java.Lang.Process.ErrorStream" /> will return a
+            null input stream.</para>
+          <para>If the redirectErrorStream
+            attribute has been set <c>true</c>, then the redirection set
+            by this method has no effect.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ProcessBuilder#redirectError(java.lang.ProcessBuilder.Redirect)" title="Reference documentation">Java documentation for <code>java.lang.ProcessBuilder.redirectError(java.lang.ProcessBuilder.Redirect)</code>.</a>
@@ -953,6 +975,11 @@
         <summary>Returns this process builder's standard input source.</summary>
         <returns>this process builder's standard input source</returns>
         <remarks>
+          <para>Returns this process builder's standard input source.
+
+            Subprocesses subsequently started by this object's <see cref="M:Java.Lang.ProcessBuilder.Start" />
+            method obtain their standard input from this source.
+            The initial value is <see cref="P:Java.Lang.ProcessBuilder.Redirect.Pipe" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ProcessBuilder#redirectInput()" title="Reference documentation">Java documentation for <code>java.lang.ProcessBuilder.redirectInput()</code>.</a>
@@ -1001,7 +1028,8 @@
           <para>This is a convenience method.  An invocation of the form
             <c>redirectInput(file)</c>
             behaves in exactly the same way as the invocation
-            <c>#redirectInput(Redirect) redirectInput</c><c>(Redirect.from(file))</c>.</para>
+            <see cref="M:Java.Lang.ProcessBuilder.RedirectInput(Java.Lang.ProcessBuilder.Redirect)" />
+            <c>(Redirect.from(file))</c>.</para>
           <para>Added in 1.7.</para>
           <para>
             <format type="text/html">
@@ -1047,6 +1075,17 @@
         <summary>Sets this process builder's standard input source.</summary>
         <returns>This process builder.</returns>
         <remarks>
+          <para>Sets this process builder's standard input source.
+
+            Subprocesses subsequently started by this object's <see cref="M:Java.Lang.ProcessBuilder.Start" />
+            method obtain their standard input from this source.</para>
+          <para>If the source is <see cref="P:Java.Lang.ProcessBuilder.Redirect.Pipe" />
+            (the initial value), then the standard input of a
+            subprocess can be written to using the output stream
+            returned by <see cref="P:Java.Lang.Process.OutputStream" />.
+            If the source is set to any other value, then
+            <see cref="P:Java.Lang.Process.OutputStream" /> will return a
+            null output stream.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ProcessBuilder#redirectInput(java.lang.ProcessBuilder.Redirect)" title="Reference documentation">Java documentation for <code>java.lang.ProcessBuilder.redirectInput(java.lang.ProcessBuilder.Redirect)</code>.</a>
@@ -1089,6 +1128,11 @@
         <summary>Returns this process builder's standard output destination.</summary>
         <returns>this process builder's standard output destination</returns>
         <remarks>
+          <para>Returns this process builder's standard output destination.
+
+            Subprocesses subsequently started by this object's <see cref="M:Java.Lang.ProcessBuilder.Start" />
+            method redirect their standard output to this destination.
+            The initial value is <see cref="P:Java.Lang.ProcessBuilder.Redirect.Pipe" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ProcessBuilder#redirectOutput()" title="Reference documentation">Java documentation for <code>java.lang.ProcessBuilder.redirectOutput()</code>.</a>
@@ -1137,7 +1181,8 @@
           <para>This is a convenience method.  An invocation of the form
             <c>redirectOutput(file)</c>
             behaves in exactly the same way as the invocation
-            <c>#redirectOutput(Redirect) redirectOutput</c><c>(Redirect.to(file))</c>.</para>
+            <see cref="M:Java.Lang.ProcessBuilder.RedirectOutput(Java.Lang.ProcessBuilder.Redirect)" />
+            <c>(Redirect.to(file))</c>.</para>
           <para>Added in 1.7.</para>
           <para>
             <format type="text/html">
@@ -1183,6 +1228,16 @@
         <summary>Sets this process builder's standard output destination.</summary>
         <returns>This process builder.</returns>
         <remarks>
+          <para>Sets this process builder's standard output destination.
+
+            Subprocesses subsequently started by this object's <see cref="M:Java.Lang.ProcessBuilder.Start" />
+            method send their standard output to this destination.</para>
+          <para>If the destination is <see cref="P:Java.Lang.ProcessBuilder.Redirect.Pipe" />
+            (the initial value), then the standard output of a subprocess
+            can be read using the input stream returned by <see cref="P:Java.Lang.Process.InputStream" />.
+            If the destination is set to any other value, then
+            <see cref="P:Java.Lang.Process.InputStream" /> will return a
+            null input stream.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ProcessBuilder#redirectOutput(java.lang.ProcessBuilder.Redirect)" title="Reference documentation">Java documentation for <code>java.lang.ProcessBuilder.redirectOutput(java.lang.ProcessBuilder.Redirect)</code>.</a>
@@ -1235,10 +1290,10 @@
             As a result, the subprocess may inherit additional environment variable
             settings beyond those in the process builder's <see cref="M:Java.Lang.ProcessBuilder.Environment" />.</para>
           <para>If there is a security manager, its
-            <c>SecurityManager#checkExec checkExec</c>
+            <see cref="M:Java.Lang.SecurityManager.CheckExec(System.String)" />
             method is called with the first component of this object's
             <c>command</c> array as its argument. This may result in
-            a <c>SecurityException</c> being thrown.</para>
+            a <see cref="T:Java.Lang.SecurityException" /> being thrown.</para>
           <para>Starting an operating system process is highly system-dependent.
             Among the many things that can go wrong are:</para>
           <list type="bullet">
@@ -1254,9 +1309,9 @@
           </list>
           <para>In such cases an exception will be thrown.  The exact nature
             of the exception is system-dependent, but it will always be a
-            subclass of <c>IOException</c>.</para>
+            subclass of <see cref="T:Java.IO.IOException" />.</para>
           <para>Subsequent modifications to this process builder will not
-            affect the returned <c>Process</c>.</para>
+            affect the returned <see cref="T:Java.Lang.Process" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ProcessBuilder#start()" title="Reference documentation">Java documentation for <code>java.lang.ProcessBuilder.start()</code>.</a>
@@ -1271,8 +1326,19 @@
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.NullPointerException">if any of the elements of <see cref="M:Java.Lang.ProcessBuilder.Command" /> is <c>null</c>.</exception>
         <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <see cref="M:Java.Lang.ProcessBuilder.Command" /> is empty.</exception>
-        <exception cref="T:Java.IO.IOException">if an I/O error happens.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and<list type="bullet"><item><description>its
+                <see cref="M:Java.Lang.SecurityManager.CheckExec(System.String)" />
+                method doesn't allow creation of the subprocess, or</description></item><item><description>the standard input to the subprocess was
+                redirected from a file
+                and the security manager's
+                checkRead method
+                denies read access to the file, or</description></item><item><description>the standard output or standard error of the
+                subprocess was
+                redirected to a file
+                and the security manager's
+                checkWrite method
+                denies write access to the file</description></item></list></exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">

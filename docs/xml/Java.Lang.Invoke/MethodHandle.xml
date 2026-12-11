@@ -38,23 +38,23 @@
             constructor, field, or similar low-level operation, with optional
             transformations of arguments or return values.
             These transformations are quite general, and include such patterns as
-            <see cref="M:Java.Lang.Invoke.MethodHandle.AsType(Java.Lang.Invoke.MethodType)" /> conversion,
-            <see cref="M:Java.Lang.Invoke.MethodHandle.BindTo(Java.Lang.Object)" /> insertion,
-            java.lang.invoke.MethodHandles#dropArguments deletion,
-            and <see cref="M:Java.Lang.Invoke.MethodHandles.FilterArguments(Java.Lang.Invoke.MethodHandle,System.Int32,Java.Lang.Invoke.MethodHandle[])" /> substitution.</para>
+            <see cref="M:Java.Lang.Invoke.MethodHandle.AsType(Java.Lang.Invoke.MethodType)">conversion</see>,
+            <see cref="M:Java.Lang.Invoke.MethodHandle.BindTo(Java.Lang.Object)">insertion</see>,
+            deletion,
+            and <see cref="M:Java.Lang.Invoke.MethodHandles.FilterArguments(Java.Lang.Invoke.MethodHandle,System.Int32,Java.Lang.Invoke.MethodHandle[])">substitution</see>.</para>
       <para><b>Method handle contents</b></para>
       <para>Method handles are dynamically and strongly typed according to their parameter and return types.
             They are not distinguished by the name or the defining class of their underlying methods.
             A method handle must be invoked using a symbolic type descriptor which matches
-            the method handle's own #type type descriptor.</para>
-      <para>Every method handle reports its type descriptor via the <c>#type type</c> accessor.
-            This type descriptor is a <c>java.lang.invoke.MethodType MethodType</c> object,
+            the method handle's own <see cref="M:Java.Lang.Invoke.MethodHandle.Type">type descriptor</see>.</para>
+      <para>Every method handle reports its type descriptor via the <see cref="M:Java.Lang.Invoke.MethodHandle.Type" /> accessor.
+            This type descriptor is a <see cref="T:Java.Lang.Invoke.MethodType" /> object,
             whose structure is a series of classes, one of which is
             the return type of the method (or <c>void.class</c> if none).</para>
       <para>A method handle's type controls the types of invocations it accepts,
             and the kinds of transformations that apply to it.</para>
       <para>A method handle contains a pair of special invoker methods
-            called <c>#invokeExact invokeExact</c> and <c>#invoke invoke</c>.
+            called <see cref="M:Java.Lang.Invoke.MethodHandle.InvokeExact(Java.Lang.Object[])" /> and <see cref="M:Java.Lang.Invoke.MethodHandle.Invoke(Java.Lang.Object[])" />.
             Both invoker methods provide direct access to the method handle's
             underlying method, constructor, field, or other operation,
             as modified by transformations of arguments and return values.
@@ -69,7 +69,7 @@
             variable in a data race.</para>
       <para>Method handles cannot be subclassed by the user.
             Implementations may (or may not) create internal subclasses of <c>MethodHandle</c>
-            which may be visible via the <c>java.lang.Object#getClass Object.getClass</c>
+            which may be visible via the <see cref="P:Java.Lang.Object.Class" />
             operation.  The programmer should not draw conclusions about a method handle
             from its specific class, as the method handle class hierarchy (if any)
             may change from time to time or across implementations from different vendors.</para>
@@ -120,7 +120,7 @@
             (after resolving symbolic type names) must exactly match the method type
             of the receiving method handle.
             In the case of plain, inexact <c>invoke</c>, the resolved type descriptor
-            must be a valid argument to the receiver's <c>#asType asType</c> method.
+            must be a valid argument to the receiver's <see cref="M:Java.Lang.Invoke.MethodHandle.AsType(Java.Lang.Invoke.MethodType)" /> method.
             Thus, plain <c>invoke</c> is more permissive than <c>invokeExact</c>.</para>
       <para>After type matching, a call to <c>invokeExact</c> directly
             and immediately invoke the method handle's underlying method
@@ -130,7 +130,7 @@
             exactly matches the method handle's own type.
             If there is a type mismatch, <c>invoke</c> attempts
             to adjust the type of the receiving method handle,
-            as if by a call to <c>#asType asType</c>,
+            as if by a call to <see cref="M:Java.Lang.Invoke.MethodHandle.AsType(Java.Lang.Invoke.MethodType)" />,
             to obtain an exactly invokable method handle <c>M2</c>.
             This allows a more powerful negotiation of method type
             between caller and callee.</para>
@@ -138,7 +138,7 @@
             and implementations are therefore not required to materialize it.)</para>
       <para><b>Invocation checking</b></para>
       <para>In typical programs, method handle type matching will usually succeed.
-            But if a match fails, the JVM will throw a <c>WrongMethodTypeException</c>,
+            But if a match fails, the JVM will throw a <see cref="T:Java.Lang.Invoke.WrongMethodTypeException" />,
             either directly (in the case of <c>invokeExact</c>) or indirectly as if
             by a failed call to <c>asType</c> (in the case of <c>invoke</c>).</para>
       <para>Thus, a method type mismatch which might show up as a linkage error
@@ -175,11 +175,11 @@
       <para>Java code can create a method handle that directly accesses
             any method, constructor, or field that is accessible to that code.
             This is done via a reflective, capability-based API called
-            <c>java.lang.invoke.MethodHandles.Lookup MethodHandles.Lookup</c>
+            <see cref="T:Java.Lang.Invoke.MethodHandles.Lookup">MethodHandles.Lookup</see>
             For example, a static method handle can be obtained
-            from <c>java.lang.invoke.MethodHandles.Lookup#findStatic Lookup.findStatic</c>.
+            from <see cref="M:Java.Lang.Invoke.MethodHandles.Lookup.FindStatic(Java.Lang.Class,System.String,Java.Lang.Invoke.MethodType)" />.
             There are also conversion methods from Core Reflection API objects,
-            such as <c>java.lang.invoke.MethodHandles.Lookup#unreflect Lookup.unreflect</c>.</para>
+            such as <see cref="M:Java.Lang.Invoke.MethodHandles.Lookup.Unreflect(Java.Lang.Reflect.Method)" />.</para>
       <para>Like classes and strings, method handles that correspond to accessible
             fields, methods, and constructors can also be represented directly
             in a class file's constant pool as constants to be loaded by <c>ldc</c> bytecodes.
@@ -192,7 +192,7 @@
       <para>Method handles produced by lookups or constant loads from methods or
             constructors with the variable arity modifier bit (<c>0x0080</c>)
             have a corresponding variable arity, as if they were defined with
-            the help of <c>#asVarargsCollector asVarargsCollector</c>.</para>
+            the help of <see cref="M:Java.Lang.Invoke.MethodHandle.AsVarargsCollector(Java.Lang.Class)" />.</para>
       <para>A method reference may refer either to a static or non-static method.
             In the non-static case, the method handle type includes an explicit
             receiver argument, prepended before any other arguments.
@@ -216,59 +216,53 @@
       <para>A non-virtual method handle to a specific virtual method implementation
             can also be created.  These do not perform virtual lookup based on
             receiver type.  Such a method handle simulates the effect of
-            an <c>invokespecial</c> instruction to the same method.
-            
-            &lt;h1&gt;Usage examples&lt;/h1&gt;
-            Here are some examples of usage:
-            &lt;blockquote&gt;</para>
-      <code lang="text/java">{@code
-            Object x, y; String s; int i;
-            MethodType mt; MethodHandle mh;
-            MethodHandles.Lookup lookup = MethodHandles.lookup();
-            // mt is (char,char)String
-            mt = MethodType.methodType(String.class, char.class, char.class);
-            mh = lookup.findVirtual(String.class, "replace", mt);
-            s = (String) mh.invokeExact("daddy",'d','n');
-            // invokeExact(Ljava/lang/String;CC)Ljava/lang/String;
-            assertEquals(s, "nanny");
-            // weakly typed invocation (using MHs.invoke)
-            s = (String) mh.invokeWithArguments("sappy", 'p', 'v');
-            assertEquals(s, "savvy");
-            // mt is (Object[])List
-            mt = MethodType.methodType(java.util.List.class, Object[].class);
-            mh = lookup.findStatic(java.util.Arrays.class, "asList", mt);
-            assert(mh.isVarargsCollector());
-            x = mh.invoke("one", "two");
-            // invoke(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
-            assertEquals(x, java.util.Arrays.asList("one","two"));
-            // mt is (Object,Object,Object)Object
-            mt = MethodType.genericMethodType(3);
-            mh = mh.asType(mt);
-            x = mh.invokeExact((Object)1, (Object)2, (Object)3);
-            // invokeExact(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-            assertEquals(x, java.util.Arrays.asList(1,2,3));
-            // mt is ()int
-            mt = MethodType.methodType(int.class);
-            mh = lookup.findVirtual(java.util.List.class, "size", mt);
-            i = (int) mh.invokeExact(java.util.Arrays.asList(1,2,3));
-            // invokeExact(Ljava/util/List;)I
-            assert(i == 3);
-            mt = MethodType.methodType(void.class, String.class);
-            mh = lookup.findVirtual(java.io.PrintStream.class, "println", mt);
-            mh.invokeExact(System.out, "Hello, world.");
-            // invokeExact(Ljava/io/PrintStream;Ljava/lang/String;)V
-            }</code>
-      <para>&lt;/blockquote&gt;
-            Each of the above calls to <c>invokeExact</c> or plain <c>invoke</c>
+            an <c>invokespecial</c> instruction to the same method.</para>
+      <para><b>Usage examples</b></para>
+      <para>Here are some examples of usage:</para>
+      <code lang="text/java">Object x, y; String s; int i;
+MethodType mt; MethodHandle mh;
+MethodHandles.Lookup lookup = MethodHandles.lookup();
+// mt is (char,char)String
+mt = MethodType.methodType(String.class, char.class, char.class);
+mh = lookup.findVirtual(String.class, "replace", mt);
+s = (String) mh.invokeExact("daddy",'d','n');
+// invokeExact(Ljava/lang/String;CC)Ljava/lang/String;
+assertEquals(s, "nanny");
+// weakly typed invocation (using MHs.invoke)
+s = (String) mh.invokeWithArguments("sappy", 'p', 'v');
+assertEquals(s, "savvy");
+// mt is (Object[])List
+mt = MethodType.methodType(java.util.List.class, Object[].class);
+mh = lookup.findStatic(java.util.Arrays.class, "asList", mt);
+assert(mh.isVarargsCollector());
+x = mh.invoke("one", "two");
+// invoke(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
+assertEquals(x, java.util.Arrays.asList("one","two"));
+// mt is (Object,Object,Object)Object
+mt = MethodType.genericMethodType(3);
+mh = mh.asType(mt);
+x = mh.invokeExact((Object)1, (Object)2, (Object)3);
+// invokeExact(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+assertEquals(x, java.util.Arrays.asList(1,2,3));
+// mt is ()int
+mt = MethodType.methodType(int.class);
+mh = lookup.findVirtual(java.util.List.class, "size", mt);
+i = (int) mh.invokeExact(java.util.Arrays.asList(1,2,3));
+// invokeExact(Ljava/util/List;)I
+assert(i == 3);
+mt = MethodType.methodType(void.class, String.class);
+mh = lookup.findVirtual(java.io.PrintStream.class, "println", mt);
+mh.invokeExact(System.out, "Hello, world.");
+// invokeExact(Ljava/io/PrintStream;Ljava/lang/String;)V</code>
+      <para>Each of the above calls to <c>invokeExact</c> or plain <c>invoke</c>
             generates a single invokevirtual instruction with
             the symbolic type descriptor indicated in the following comment.
             In these examples, the helper method <c>assertEquals</c> is assumed to
-            be a method which calls <c>java.util.Objects#equals(Object,Object) Objects.equals</c>
-            on its arguments, and asserts that the result is true.
-            
-            &lt;h1&gt;Exceptions&lt;/h1&gt;
-            The methods <c>invokeExact</c> and <c>invoke</c> are declared
-            to throw <c>java.lang.Throwable Throwable</c>,
+            be a method which calls <see cref="M:Java.Util.Objects.Equals(Java.Lang.Object,Java.Lang.Object)" />
+            on its arguments, and asserts that the result is true.</para>
+      <para><b>Exceptions</b></para>
+      <para>The methods <c>invokeExact</c> and <c>invoke</c> are declared
+            to throw <see cref="T:Java.Lang.Throwable" />,
             which is to say that there is no static restriction on what a method handle
             can throw.  Since the JVM does not distinguish between checked
             and unchecked exceptions (other than by their class, of course),
@@ -277,10 +271,9 @@
             code, methods which perform method handle calls must either explicitly
             throw <c>Throwable</c>, or else must catch all
             throwables locally, rethrowing only those which are legal in the context,
-            and wrapping ones which are illegal.
-            
-            &lt;h1&gt;"sigpoly"&gt;Signature polymorphism&lt;/h1&gt;
-            The unusual compilation and linkage behavior of
+            and wrapping ones which are illegal.</para>
+      <para><b>Signature polymorphism</b></para>
+      <para>The unusual compilation and linkage behavior of
             <c>invokeExact</c> and plain <c>invoke</c>
             is referenced by the term <i>signature polymorphism</i>.
             As defined in the Java Language Specification,
@@ -301,12 +294,12 @@
             Tools which determine symbolic linkage are required to accept such
             untransformed descriptors, without reporting linkage errors.</para>
       <para><b>Interoperation between method handles and the Core Reflection API</b></para>
-      <para>Using factory methods in the <c>java.lang.invoke.MethodHandles.Lookup Lookup</c> API,
+      <para>Using factory methods in the <see cref="T:Java.Lang.Invoke.MethodHandles.Lookup" /> API,
             any class member represented by a Core Reflection API object
             can be converted to a behaviorally equivalent method handle.
-            For example, a reflective <c>java.lang.reflect.Method Method</c> can
+            For example, a reflective <see cref="T:Java.Lang.Reflect.Method" /> can
             be converted to a method handle using
-            <c>java.lang.invoke.MethodHandles.Lookup#unreflect Lookup.unreflect</c>.
+            <see cref="M:Java.Lang.Invoke.MethodHandles.Lookup.Unreflect(Java.Lang.Reflect.Method)" />.
             The resulting method handles generally provide more direct and efficient
             access to the underlying class members.</para>
       <para>As a special case,
@@ -314,13 +307,13 @@
             methods <c>invokeExact</c> or plain <c>invoke</c> in this class,
             they appear as ordinary non-polymorphic methods.
             Their reflective appearance, as viewed by
-            <c>java.lang.Class#getDeclaredMethod Class.getDeclaredMethod</c>,
+            <see cref="M:Java.Lang.Class.GetDeclaredMethod(System.String,Java.Lang.Class[])" />,
             is unaffected by their special status in this API.
-            For example, <c>java.lang.reflect.Method#getModifiers Method.getModifiers</c>
+            For example, <see cref="P:Java.Lang.Reflect.Method.Modifiers" />
             will report exactly those modifier bits required for any similarly
             declared method, including in this case <c>native</c> and <c>varargs</c> bits.</para>
       <para>As with any reflected method, these methods (when reflected) may be
-            invoked via <c>java.lang.reflect.Method#invoke java.lang.reflect.Method.invoke</c>.
+            invoked via <see cref="M:Java.Lang.Reflect.Method.Invoke(Java.Lang.Object,Java.Lang.Object[])" />.
             However, such reflective calls do not result in method handle invocations.
             Such a call, if passed the required argument
             (a single one, of type <c>Object[]</c>), will ignore the argument and
@@ -331,9 +324,9 @@
             Thus, these two native methods, when reflectively viewed by
             <c>Class.getDeclaredMethod</c>, may be regarded as placeholders only.</para>
       <para>In order to obtain an invoker method for a particular type descriptor,
-            use <c>java.lang.invoke.MethodHandles#exactInvoker MethodHandles.exactInvoker</c>,
-            or <c>java.lang.invoke.MethodHandles#invoker MethodHandles.invoker</c>.
-            The <c>java.lang.invoke.MethodHandles.Lookup#findVirtual Lookup.findVirtual</c>
+            use <see cref="M:Java.Lang.Invoke.MethodHandles.ExactInvoker(Java.Lang.Invoke.MethodType)" />,
+            or <see cref="M:Java.Lang.Invoke.MethodHandles.Invoker(Java.Lang.Invoke.MethodType)" />.
+            The <see cref="M:Java.Lang.Invoke.MethodHandles.Lookup.FindVirtual(Java.Lang.Class,System.String,Java.Lang.Invoke.MethodType)" />
             API is also able to return a method handle
             to call <c>invokeExact</c> or plain <c>invoke</c>,
             for any specified type descriptor .</para>
@@ -350,34 +343,47 @@
       <para>Method handles do not represent
             their function-like types in terms of Java parameterized (generic) types,
             because there are three mismatches between function-like types and parameterized
-            Java types.
-            &lt;ul&gt;
-            &lt;li&gt;Method types range over all possible arities,
+            Java types.</para>
+      <list type="bullet">
+        <item>
+          <description>Method types range over all possible arities,
             from no arguments to up to the  maximum number of allowed arguments.
-            Generics are not variadic, and so cannot represent this.&lt;/li&gt;
-            &lt;li&gt;Method types can specify arguments of primitive types,
-            which Java generic types cannot range over.&lt;/li&gt;
-            &lt;li&gt;Higher order functions over method handles (combinators) are
+            Generics are not variadic, and so cannot represent this.</description>
+        </item>
+        <item>
+          <description>Method types can specify arguments of primitive types,
+            which Java generic types cannot range over.</description>
+        </item>
+        <item>
+          <description>Higher order functions over method handles (combinators) are
             often generic across a wide range of function types, including
             those of multiple arities.  It is impossible to represent such
-            genericity with a Java type parameter.&lt;/li&gt;
-            &lt;/ul&gt;
-            
-            &lt;h1&gt;"maxarity"&gt;Arity limits&lt;/h1&gt;
-            The JVM imposes on all methods and constructors of any kind an absolute
+            genericity with a Java type parameter.</description>
+        </item>
+      </list>
+      <para><b>Arity limits</b></para>
+      <para>The JVM imposes on all methods and constructors of any kind an absolute
             limit of 255 stacked arguments.  This limit can appear more restrictive
-            in certain cases:
-            &lt;ul&gt;
-            &lt;li&gt;A <c>long</c> or <c>double</c> argument counts (for purposes of arity limits) as two argument slots.
-            &lt;li&gt;A non-static method consumes an extra argument for the object on which the method is called.
-            &lt;li&gt;A constructor consumes an extra argument for the object which is being constructed.
-            &lt;li&gt;Since a method handle&amp;rsquo;s <c>invoke</c> method (or other signature-polymorphic method) is non-virtual,
-                it consumes an extra argument for the method handle itself, in addition to any non-virtual receiver object.
-            &lt;/ul&gt;
-            These limits imply that certain method handles cannot be created, solely because of the JVM limit on stacked arguments.
+            in certain cases:</para>
+      <list type="bullet">
+        <item>
+          <description>A <c>long</c> or <c>double</c> argument counts (for purposes of arity limits) as two argument slots.</description>
+        </item>
+        <item>
+          <description>A non-static method consumes an extra argument for the object on which the method is called.</description>
+        </item>
+        <item>
+          <description>A constructor consumes an extra argument for the object which is being constructed.</description>
+        </item>
+        <item>
+          <description>Since a method handle’s <c>invoke</c> method (or other signature-polymorphic method) is non-virtual,
+            it consumes an extra argument for the method handle itself, in addition to any non-virtual receiver object.</description>
+        </item>
+      </list>
+      <para>These limits imply that certain method handles cannot be created, solely because of the JVM limit on stacked arguments.
             For example, if a static JVM method accepts exactly 255 arguments, a method handle cannot be created for it.
-            Attempts to create method handles with impossible method types lead to an <c>IllegalArgumentException</c>.
-            In particular, a method handle&amp;rsquo;s type must not have an arity of the exact maximum 255.</para>
+            Attempts to create method handles with impossible method types lead to an <see cref="T:Java.Lang.IllegalArgumentException" />.
+            In particular, a method handle’s type must not have an arity of the exact maximum 255.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/java/lang/invoke/MethodHandle" title="Reference documentation">Java documentation for <code>java.lang.invoke.MethodHandle</code>.</a>
@@ -457,7 +463,7 @@
             <c>arrayLength</c> parameters whose type is element type of <c>arrayType</c>.</para>
           <para>If the array type differs from the final argument type on the original target,
             the original target is adapted to take the array type directly,
-            as if by a call to <c>#asType asType</c>.</para>
+            as if by a call to <see cref="M:Java.Lang.Invoke.MethodHandle.AsType(Java.Lang.Invoke.MethodType)" />.</para>
           <para>When called, the adapter replaces its trailing <c>arrayLength</c>
             arguments by a single new array of type <c>arrayType</c>, whose elements
             comprise (in order) the replaced arguments.
@@ -469,37 +475,33 @@
             It is an explicit argument for symmetry with <c>asSpreader</c>, and also
             to allow the target to use a simple <c>Object</c> as its last parameter type.)</para>
           <para>In order to create a collecting adapter which is not restricted to a particular
-            number of collected arguments, use <c>#asVarargsCollector asVarargsCollector</c> instead.</para>
-          <para>Here are some examples of array-collecting method handles:
-            &lt;blockquote&gt;</para>
-          <code lang="text/java">{@code
-            MethodHandle deepToString = publicLookup()
-              .findStatic(Arrays.class, "deepToString", methodType(String.class, Object[].class));
-            assertEquals("[won]",   (String) deepToString.invokeExact(new Object[]{"won"}));
-            MethodHandle ts1 = deepToString.asCollector(Object[].class, 1);
-            assertEquals(methodType(String.class, Object.class), ts1.type());
-            //assertEquals("[won]", (String) ts1.invokeExact(         new Object[]{"won"})); //FAIL
-            assertEquals("[[won]]", (String) ts1.invokeExact((Object) new Object[]{"won"}));
-            // arrayType can be a subtype of Object[]
-            MethodHandle ts2 = deepToString.asCollector(String[].class, 2);
-            assertEquals(methodType(String.class, String.class, String.class), ts2.type());
-            assertEquals("[two, too]", (String) ts2.invokeExact("two", "too"));
-            MethodHandle ts0 = deepToString.asCollector(Object[].class, 0);
-            assertEquals("[]", (String) ts0.invokeExact());
-            // collectors can be nested, Lisp-style
-            MethodHandle ts22 = deepToString.asCollector(Object[].class, 3).asCollector(String[].class, 2);
-            assertEquals("[A, B, [C, D]]", ((String) ts22.invokeExact((Object)'A', (Object)"B", "C", "D")));
-            // arrayType can be any primitive array type
-            MethodHandle bytesToString = publicLookup()
-              .findStatic(Arrays.class, "toString", methodType(String.class, byte[].class))
-              .asCollector(byte[].class, 3);
-            assertEquals("[1, 2, 3]", (String) bytesToString.invokeExact((byte)1, (byte)2, (byte)3));
-            MethodHandle longsToString = publicLookup()
-              .findStatic(Arrays.class, "toString", methodType(String.class, long[].class))
-              .asCollector(long[].class, 1);
-            assertEquals("[123]", (String) longsToString.invokeExact((long)123));
-            }</code>
-          <para>&lt;/blockquote&gt;</para>
+            number of collected arguments, use <see cref="M:Java.Lang.Invoke.MethodHandle.AsVarargsCollector(Java.Lang.Class)" /> instead.</para>
+          <para>Here are some examples of array-collecting method handles:</para>
+          <code lang="text/java">MethodHandle deepToString = publicLookup()
+  .findStatic(Arrays.class, "deepToString", methodType(String.class, Object[].class));
+assertEquals("[won]",   (String) deepToString.invokeExact(new Object[]{"won"}));
+MethodHandle ts1 = deepToString.asCollector(Object[].class, 1);
+assertEquals(methodType(String.class, Object.class), ts1.type());
+//assertEquals("[won]", (String) ts1.invokeExact(         new Object[]{"won"})); //FAIL
+assertEquals("[[won]]", (String) ts1.invokeExact((Object) new Object[]{"won"}));
+// arrayType can be a subtype of Object[]
+MethodHandle ts2 = deepToString.asCollector(String[].class, 2);
+assertEquals(methodType(String.class, String.class, String.class), ts2.type());
+assertEquals("[two, too]", (String) ts2.invokeExact("two", "too"));
+MethodHandle ts0 = deepToString.asCollector(Object[].class, 0);
+assertEquals("[]", (String) ts0.invokeExact());
+// collectors can be nested, Lisp-style
+MethodHandle ts22 = deepToString.asCollector(Object[].class, 3).asCollector(String[].class, 2);
+assertEquals("[A, B, [C, D]]", ((String) ts22.invokeExact((Object)'A', (Object)"B", "C", "D")));
+// arrayType can be any primitive array type
+MethodHandle bytesToString = publicLookup()
+  .findStatic(Arrays.class, "toString", methodType(String.class, byte[].class))
+  .asCollector(byte[].class, 3);
+assertEquals("[1, 2, 3]", (String) bytesToString.invokeExact((byte)1, (byte)2, (byte)3));
+MethodHandle longsToString = publicLookup()
+  .findStatic(Arrays.class, "toString", methodType(String.class, long[].class))
+  .asCollector(long[].class, 1);
+assertEquals("[123]", (String) longsToString.invokeExact((long)123));</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/invoke/MethodHandle#asCollector(java.lang.Class%3C?%3E,%20int)" title="Reference documentation">Java documentation for <code>java.lang.invoke.MethodHandle.asCollector(java.lang.Class&lt;?&gt;, int)</code>.</a>
@@ -511,6 +513,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>arrayType</c> is a null reference</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>arrayType</c> is not an array type
+                or <c>arrayType</c> is not assignable to this method handle's trailing parameter type,
+                or <c>arrayLength</c> is not a legal array size,
+                or the resulting method handle's type would have
+                too many parameters</exception>
+        <exception cref="T:Java.Lang.Invoke.WrongMethodTypeException">if the implied <c>asType</c> call fails</exception>
       </Docs>
     </Member>
     <Member MemberName="AsCollector">
@@ -569,6 +578,14 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>arrayType</c> is a null reference</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>arrayType</c> is not an array type
+                or <c>arrayType</c> is not assignable to this method handle's array parameter type,
+                or <c>arrayLength</c> is not a legal array size,
+                or <c>collectArgPos</c> has an illegal value (negative, or greater than the number of arguments),
+                or the resulting method handle's type would have
+                too many parameters</exception>
+        <exception cref="T:Java.Lang.Invoke.WrongMethodTypeException">if the implied <c>asType</c> call fails</exception>
       </Docs>
     </Member>
     <Member MemberName="AsFixedArity">
@@ -603,39 +620,35 @@
           <para>Makes a <i>fixed arity</i> method handle which is otherwise
             equivalent to the current method handle.</para>
           <para>If the current method handle is not of
-            <see cref="M:Java.Lang.Invoke.MethodHandle.AsVarargsCollector(Java.Lang.Class)" /> variable arity,
+            <see cref="M:Java.Lang.Invoke.MethodHandle.AsVarargsCollector(Java.Lang.Class)">variable arity</see>,
             the current method handle is returned.
             This is true even if the current method handle
             could not be a valid input to <c>asVarargsCollector</c>.</para>
           <para>Otherwise, the resulting fixed-arity method handle has the same
             type and behavior of the current method handle,
-            except that <c>#isVarargsCollector isVarargsCollector</c>
+            except that <see cref="P:Java.Lang.Invoke.MethodHandle.IsVarargsCollector" />
             will be false.
             The fixed-arity method handle may (or may not) be the
             a previous argument to <c>asVarargsCollector</c>.</para>
-          <para>Here is an example, of a list-making variable arity method handle:
-            &lt;blockquote&gt;</para>
-          <code lang="text/java">{@code
-            MethodHandle asListVar = publicLookup()
-              .findStatic(Arrays.class, "asList", methodType(List.class, Object[].class))
-              .asVarargsCollector(Object[].class);
-            MethodHandle asListFix = asListVar.asFixedArity();
-            assertEquals("[1]", asListVar.invoke(1).toString());
-            Exception caught = null;
-            try { asListFix.invoke((Object)1); }
-            catch (Exception ex) { caught = ex; }
-            assert(caught instanceof ClassCastException);
-            assertEquals("[two, too]", asListVar.invoke("two", "too").toString());
-            try { asListFix.invoke("two", "too"); }
-            catch (Exception ex) { caught = ex; }
-            assert(caught instanceof WrongMethodTypeException);
-            Object[] argv = { "three", "thee", "tee" };
-            assertEquals("[three, thee, tee]", asListVar.invoke(argv).toString());
-            assertEquals("[three, thee, tee]", asListFix.invoke(argv).toString());
-            assertEquals(1, ((List) asListVar.invoke((Object)argv)).size());
-            assertEquals("[three, thee, tee]", asListFix.invoke((Object)argv).toString());
-            }</code>
-          <para>&lt;/blockquote&gt;</para>
+          <para>Here is an example, of a list-making variable arity method handle:</para>
+          <code lang="text/java">MethodHandle asListVar = publicLookup()
+  .findStatic(Arrays.class, "asList", methodType(List.class, Object[].class))
+  .asVarargsCollector(Object[].class);
+MethodHandle asListFix = asListVar.asFixedArity();
+assertEquals("[1]", asListVar.invoke(1).toString());
+Exception caught = null;
+try { asListFix.invoke((Object)1); }
+catch (Exception ex) { caught = ex; }
+assert(caught instanceof ClassCastException);
+assertEquals("[two, too]", asListVar.invoke("two", "too").toString());
+try { asListFix.invoke("two", "too"); }
+catch (Exception ex) { caught = ex; }
+assert(caught instanceof WrongMethodTypeException);
+Object[] argv = { "three", "thee", "tee" };
+assertEquals("[three, thee, tee]", asListVar.invoke(argv).toString());
+assertEquals("[three, thee, tee]", asListFix.invoke(argv).toString());
+assertEquals(1, ((List) asListVar.invoke((Object)argv)).size());
+assertEquals("[three, thee, tee]", asListFix.invoke((Object)argv).toString());</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/invoke/MethodHandle#asFixedArity()" title="Reference documentation">Java documentation for <code>java.lang.invoke.MethodHandle.asFixedArity()</code>.</a>
@@ -694,7 +707,7 @@
           <para>If the array element type differs from any of the corresponding
             argument types on the original target,
             the original target is adapted to take the array elements directly,
-            as if by a call to <c>#asType asType</c>.</para>
+            as if by a call to <see cref="M:Java.Lang.Invoke.MethodHandle.AsType(Java.Lang.Invoke.MethodType)" />.</para>
           <para>When called, the adapter replaces a trailing array argument
             by the array's elements, each as its own argument to the target.
             (The order of the arguments is preserved.)
@@ -711,54 +724,50 @@
             bytecode. If the adapter accepts a zero-length trailing array argument,
             the supplied <c>array</c> argument can either be a zero-length array or
             <c>null</c>; otherwise, the adapter will throw a <c>NullPointerException</c>
-            if the array is <c>null</c> and throw an <c>IllegalArgumentException</c>
+            if the array is <c>null</c> and throw an <see cref="T:Java.Lang.IllegalArgumentException" />
             if the array does not have the correct number of elements.</para>
-          <para>Here are some simple examples of array-spreading method handles:
-            &lt;blockquote&gt;</para>
-          <code lang="text/java">{@code
-            MethodHandle equals = publicLookup()
-              .findVirtual(String.class, "equals", methodType(boolean.class, Object.class));
-            assert( (boolean) equals.invokeExact("me", (Object)"me"));
-            assert(!(boolean) equals.invokeExact("me", (Object)"thee"));
-            // spread both arguments from a 2-array:
-            MethodHandle eq2 = equals.asSpreader(Object[].class, 2);
-            assert( (boolean) eq2.invokeExact(new Object[]{ "me", "me" }));
-            assert(!(boolean) eq2.invokeExact(new Object[]{ "me", "thee" }));
-            // try to spread from anything but a 2-array:
-            for (int n = 0; n &lt;= 10; n++) {
-              Object[] badArityArgs = (n == 2 ? new Object[0] : new Object[n]);
-              try { assert((boolean) eq2.invokeExact(badArityArgs) &amp;&amp; false); }
-              catch (IllegalArgumentException ex) { } // OK
-            }
-            // spread both arguments from a String array:
-            MethodHandle eq2s = equals.asSpreader(String[].class, 2);
-            assert( (boolean) eq2s.invokeExact(new String[]{ "me", "me" }));
-            assert(!(boolean) eq2s.invokeExact(new String[]{ "me", "thee" }));
-            // spread second arguments from a 1-array:
-            MethodHandle eq1 = equals.asSpreader(Object[].class, 1);
-            assert( (boolean) eq1.invokeExact("me", new Object[]{ "me" }));
-            assert(!(boolean) eq1.invokeExact("me", new Object[]{ "thee" }));
-            // spread no arguments from a 0-array or null:
-            MethodHandle eq0 = equals.asSpreader(Object[].class, 0);
-            assert( (boolean) eq0.invokeExact("me", (Object)"me", new Object[0]));
-            assert(!(boolean) eq0.invokeExact("me", (Object)"thee", (Object[])null));
-            // asSpreader and asCollector are approximate inverses:
-            for (int n = 0; n &lt;= 2; n++) {
-                for (Class&lt;?&gt; a : new Class&lt;?&gt;[]{Object[].class, String[].class, CharSequence[].class}) {
-                    MethodHandle equals2 = equals.asSpreader(a, n).asCollector(a, n);
-                    assert( (boolean) equals2.invokeWithArguments("me", "me"));
-                    assert(!(boolean) equals2.invokeWithArguments("me", "thee"));
-                }
-            }
-            MethodHandle caToString = publicLookup()
-              .findStatic(Arrays.class, "toString", methodType(String.class, char[].class));
-            assertEquals("[A, B, C]", (String) caToString.invokeExact("ABC".toCharArray()));
-            MethodHandle caString3 = caToString.asCollector(char[].class, 3);
-            assertEquals("[A, B, C]", (String) caString3.invokeExact('A', 'B', 'C'));
-            MethodHandle caToString2 = caString3.asSpreader(char[].class, 2);
-            assertEquals("[A, B, C]", (String) caToString2.invokeExact('A', "BC".toCharArray()));
-            }</code>
-          <para>&lt;/blockquote&gt;</para>
+          <para>Here are some simple examples of array-spreading method handles:</para>
+          <code lang="text/java">MethodHandle equals = publicLookup()
+  .findVirtual(String.class, "equals", methodType(boolean.class, Object.class));
+assert( (boolean) equals.invokeExact("me", (Object)"me"));
+assert(!(boolean) equals.invokeExact("me", (Object)"thee"));
+// spread both arguments from a 2-array:
+MethodHandle eq2 = equals.asSpreader(Object[].class, 2);
+assert( (boolean) eq2.invokeExact(new Object[]{ "me", "me" }));
+assert(!(boolean) eq2.invokeExact(new Object[]{ "me", "thee" }));
+// try to spread from anything but a 2-array:
+for (int n = 0; n &lt;= 10; n++) {
+  Object[] badArityArgs = (n == 2 ? new Object[0] : new Object[n]);
+  try { assert((boolean) eq2.invokeExact(badArityArgs) &amp;&amp; false); }
+  catch (IllegalArgumentException ex) { } // OK
+}
+// spread both arguments from a String array:
+MethodHandle eq2s = equals.asSpreader(String[].class, 2);
+assert( (boolean) eq2s.invokeExact(new String[]{ "me", "me" }));
+assert(!(boolean) eq2s.invokeExact(new String[]{ "me", "thee" }));
+// spread second arguments from a 1-array:
+MethodHandle eq1 = equals.asSpreader(Object[].class, 1);
+assert( (boolean) eq1.invokeExact("me", new Object[]{ "me" }));
+assert(!(boolean) eq1.invokeExact("me", new Object[]{ "thee" }));
+// spread no arguments from a 0-array or null:
+MethodHandle eq0 = equals.asSpreader(Object[].class, 0);
+assert( (boolean) eq0.invokeExact("me", (Object)"me", new Object[0]));
+assert(!(boolean) eq0.invokeExact("me", (Object)"thee", (Object[])null));
+// asSpreader and asCollector are approximate inverses:
+for (int n = 0; n &lt;= 2; n++) {
+    for (Class&lt;?&gt; a : new Class&lt;?&gt;[]{Object[].class, String[].class, CharSequence[].class}) {
+        MethodHandle equals2 = equals.asSpreader(a, n).asCollector(a, n);
+        assert( (boolean) equals2.invokeWithArguments("me", "me"));
+        assert(!(boolean) equals2.invokeWithArguments("me", "thee"));
+    }
+}
+MethodHandle caToString = publicLookup()
+  .findStatic(Arrays.class, "toString", methodType(String.class, char[].class));
+assertEquals("[A, B, C]", (String) caToString.invokeExact("ABC".toCharArray()));
+MethodHandle caString3 = caToString.asCollector(char[].class, 3);
+assertEquals("[A, B, C]", (String) caString3.invokeExact('A', 'B', 'C'));
+MethodHandle caToString2 = caString3.asSpreader(char[].class, 2);
+assertEquals("[A, B, C]", (String) caToString2.invokeExact('A', "BC".toCharArray()));</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/invoke/MethodHandle#asSpreader(java.lang.Class%3C?%3E,%20int)" title="Reference documentation">Java documentation for <code>java.lang.invoke.MethodHandle.asSpreader(java.lang.Class&lt;?&gt;, int)</code>.</a>
@@ -770,6 +779,14 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>arrayType</c> is a null reference</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>arrayType</c> is not an array type,
+                or if target does not have at least
+                <c>arrayLength</c> parameter types,
+                or if <c>arrayLength</c> is negative,
+                or if the resulting method handle's type would have
+                too many parameters</exception>
+        <exception cref="T:Java.Lang.Invoke.WrongMethodTypeException">if the implied <c>asType</c> call fails</exception>
       </Docs>
     </Member>
     <Member MemberName="AsSpreader">
@@ -828,6 +845,16 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>arrayType</c> is a null reference</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>arrayType</c> is not an array type,
+                or if target does not have at least
+                <c>arrayLength</c> parameter types,
+                or if <c>arrayLength</c> is negative,
+                or if <c>spreadArgPos</c> has an illegal value (negative, or together with arrayLength exceeding the
+                number of arguments),
+                or if the resulting method handle's type would have
+                too many parameters</exception>
+        <exception cref="T:Java.Lang.Invoke.WrongMethodTypeException">if the implied <c>asType</c> call fails</exception>
       </Docs>
     </Member>
     <Member MemberName="AsType">
@@ -885,16 +912,16 @@
             </item>
           </list>
           <para>This method provides the crucial behavioral difference between
-            <c>#invokeExact invokeExact</c> and plain, inexact <c>#invoke invoke</c>.
+            <see cref="M:Java.Lang.Invoke.MethodHandle.InvokeExact(Java.Lang.Object[])" /> and plain, inexact <see cref="M:Java.Lang.Invoke.MethodHandle.Invoke(Java.Lang.Object[])" />.
             The two methods
             perform the same steps when the caller's type descriptor exactly m atches
-            the callee's, but when the types differ, plain <c>#invoke invoke</c>
+            the callee's, but when the types differ, plain <see cref="M:Java.Lang.Invoke.MethodHandle.Invoke(Java.Lang.Object[])" />
             also calls <c>asType</c> (or some internal equivalent) in order
             to match up the caller's and callee's types.</para>
           <para>If the current method is a variable arity method handle
             argument list conversion may involve the conversion and collection
             of several arguments into an array, as
-            <see cref="M:Java.Lang.Invoke.MethodHandle.AsVarargsCollector(Java.Lang.Class)" /> described elsewhere.
+            <see cref="M:Java.Lang.Invoke.MethodHandle.AsVarargsCollector(Java.Lang.Class)">described elsewhere</see>.
             In every other case, all conversions are applied <i>pairwise</i>,
             which means that each argument or return value is converted to
             exactly one argument or return value (or no return value).
@@ -934,7 +961,7 @@
                 on the primitive value.  (These are the primitive widening conversions.)
                 <i>T0</i> must be a wrapper class or a supertype of one.
                 (In the case where <i>T0</i> is Object, these are the conversions
-                allowed by <c>java.lang.reflect.Method#invoke java.lang.reflect.Method.invoke</c>.)
+                allowed by <see cref="M:Java.Lang.Reflect.Method.Invoke(Java.Lang.Object,Java.Lang.Object[])" />.)
                 The unboxing conversion must have a possibility of success, which means that
                 if <i>T0</i> is not itself a wrapper class, there must exist at least one
                 wrapper class <i>TW</i> which is a subtype of <i>T0</i> and whose unboxed
@@ -959,10 +986,10 @@
           <para>At runtime, the conversions applied to reference arguments
             or return values may require additional runtime checks which can fail.
             An unboxing operation may fail because the original reference is null,
-            causing a <c>java.lang.NullPointerException NullPointerException</c>.
+            causing a <see cref="T:Java.Lang.NullPointerException" />.
             An unboxing operation or a reference cast may also fail on a reference
             to an object of the wrong type,
-            causing a <c>java.lang.ClassCastException ClassCastException</c>.
+            causing a <see cref="T:Java.Lang.ClassCastException" />.
             Although an unboxing operation may accept several kinds of wrappers,
             if none are available, a <c>ClassCastException</c> will be thrown.</para>
           <para>
@@ -976,6 +1003,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>newType</c> is a null reference</exception>
+        <exception cref="T:Java.Lang.Invoke.WrongMethodTypeException">if the conversion cannot be made</exception>
       </Docs>
     </Member>
     <Member MemberName="AsVarargsCollector">
@@ -1021,20 +1050,20 @@
             trailing positional arguments being collected into target's
             trailing parameter.
             Also, the
-            MethodType#lastParameterType last parameter type
+            <see cref="M:Java.Lang.Invoke.MethodType.LastParameterType">last parameter type</see>
             of the adapter will be
             <c>arrayType</c>, even if the target has a different
             last parameter type.</para>
           <para>This transformation may return <c>this</c> if the method handle is
             already of variable arity and its trailing parameter type
             is identical to <c>arrayType</c>.</para>
-          <para>When called with <c>#invokeExact invokeExact</c>, the adapter invokes
+          <para>When called with <see cref="M:Java.Lang.Invoke.MethodHandle.InvokeExact(Java.Lang.Object[])" />, the adapter invokes
             the target with no argument changes.
             (<i>Note:</i> This behavior is different from a
-            #asCollector fixed arity collector,
+            fixed arity collector,
             since it accepts a whole array of indeterminate length,
             rather than a fixed number of arguments.)</para>
-          <para>When called with plain, inexact <c>#invoke invoke</c>, if the caller
+          <para>When called with plain, inexact <see cref="M:Java.Lang.Invoke.MethodHandle.Invoke(Java.Lang.Object[])" />, if the caller
             type is the same as the adapter, the adapter invokes the target as with
             <c>invokeExact</c>.
             (This is the normal behavior for <c>invoke</c> when types match.)</para>
@@ -1042,7 +1071,7 @@
             trailing parameter type of the caller is a reference type identical to
             or assignable to the trailing parameter type of the adapter,
             the arguments and return values are converted pairwise,
-            as if by <c>#asType asType</c> on a fixed arity
+            as if by <see cref="M:Java.Lang.Invoke.MethodHandle.AsType(Java.Lang.Invoke.MethodType)" /> on a fixed arity
             method handle.</para>
           <para>Otherwise, the arities differ, or the adapter's trailing parameter
             type is not assignable from the corresponding caller type.
@@ -1062,7 +1091,7 @@
             may be thrown.</para>
           <para>In all cases, what the target eventually returns is returned unchanged by the adapter.</para>
           <para>In the final case, it is exactly as if the target method handle were
-            temporarily adapted with a #asCollector fixed arity collector
+            temporarily adapted with a fixed arity collector
             to the arity required by the caller type.
             (As with <c>asCollector</c>, if the array length is zero,
             a shared constant may be used instead of a new array.
@@ -1070,7 +1099,7 @@
             an <c>IllegalArgumentException</c> or <c>WrongMethodTypeException</c>,
             the call to the variable arity adapter must throw
             <c>WrongMethodTypeException</c>.)</para>
-          <para>The behavior of <c>#asType asType</c> is also specialized for
+          <para>The behavior of <see cref="M:Java.Lang.Invoke.MethodHandle.AsType(Java.Lang.Invoke.MethodType)" /> is also specialized for
             variable arity adapters, to maintain the invariant that
             plain, inexact <c>invoke</c> is always equivalent to an <c>asType</c>
             call to adjust the target type, followed by <c>invokeExact</c>.
@@ -1088,7 +1117,7 @@
             constant were created by means of a call to <c>asVarargsCollector</c>.</para>
           <para>In order to create a collecting adapter which collects a predetermined
             number of arguments, and whose type reflects this predetermined number,
-            use <c>#asCollector asCollector</c> instead.</para>
+            use asCollector instead.</para>
           <para>No method handle transformations produce new method handles with
             variable arity, unless they are documented as doing so.
             Therefore, besides <c>asVarargsCollector</c> and <c>withVarargs</c>,
@@ -1099,32 +1128,28 @@
           <para>Calling <c>asVarargsCollector</c> on a method handle which is already
             of variable arity will produce a method handle with the same type and behavior.
             It may (or may not) return the original variable arity method handle.</para>
-          <para>Here is an example, of a list-making variable arity method handle:
-            &lt;blockquote&gt;</para>
-          <code lang="text/java">{@code
-            MethodHandle deepToString = publicLookup()
-              .findStatic(Arrays.class, "deepToString", methodType(String.class, Object[].class));
-            MethodHandle ts1 = deepToString.asVarargsCollector(Object[].class);
-            assertEquals("[won]",   (String) ts1.invokeExact(    new Object[]{"won"}));
-            assertEquals("[won]",   (String) ts1.invoke(         new Object[]{"won"}));
-            assertEquals("[won]",   (String) ts1.invoke(                      "won" ));
-            assertEquals("[[won]]", (String) ts1.invoke((Object) new Object[]{"won"}));
-            // findStatic of Arrays.asList(...) produces a variable arity method handle:
-            MethodHandle asList = publicLookup()
-              .findStatic(Arrays.class, "asList", methodType(List.class, Object[].class));
-            assertEquals(methodType(List.class, Object[].class), asList.type());
-            assert(asList.isVarargsCollector());
-            assertEquals("[]", asList.invoke().toString());
-            assertEquals("[1]", asList.invoke(1).toString());
-            assertEquals("[two, too]", asList.invoke("two", "too").toString());
-            String[] argv = { "three", "thee", "tee" };
-            assertEquals("[three, thee, tee]", asList.invoke(argv).toString());
-            assertEquals("[three, thee, tee]", asList.invoke((Object[])argv).toString());
-            List ls = (List) asList.invoke((Object)argv);
-            assertEquals(1, ls.size());
-            assertEquals("[three, thee, tee]", Arrays.toString((Object[])ls.get(0)));
-            }</code>
-          <para>&lt;/blockquote&gt;</para>
+          <para>Here is an example, of a list-making variable arity method handle:</para>
+          <code lang="text/java">MethodHandle deepToString = publicLookup()
+  .findStatic(Arrays.class, "deepToString", methodType(String.class, Object[].class));
+MethodHandle ts1 = deepToString.asVarargsCollector(Object[].class);
+assertEquals("[won]",   (String) ts1.invokeExact(    new Object[]{"won"}));
+assertEquals("[won]",   (String) ts1.invoke(         new Object[]{"won"}));
+assertEquals("[won]",   (String) ts1.invoke(                      "won" ));
+assertEquals("[[won]]", (String) ts1.invoke((Object) new Object[]{"won"}));
+// findStatic of Arrays.asList(...) produces a variable arity method handle:
+MethodHandle asList = publicLookup()
+  .findStatic(Arrays.class, "asList", methodType(List.class, Object[].class));
+assertEquals(methodType(List.class, Object[].class), asList.type());
+assert(asList.isVarargsCollector());
+assertEquals("[]", asList.invoke().toString());
+assertEquals("[1]", asList.invoke(1).toString());
+assertEquals("[two, too]", asList.invoke("two", "too").toString());
+String[] argv = { "three", "thee", "tee" };
+assertEquals("[three, thee, tee]", asList.invoke(argv).toString());
+assertEquals("[three, thee, tee]", asList.invoke((Object[])argv).toString());
+List ls = (List) asList.invoke((Object)argv);
+assertEquals(1, ls.size());
+assertEquals("[three, thee, tee]", Arrays.toString((Object[])ls.get(0)));</code>
           <para><i>Discussion:</i>
             These rules are designed as a dynamically-typed variation
             of the Java rules for variable arity methods.
@@ -1149,6 +1174,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>arrayType</c> is a null reference</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>arrayType</c> is not an array type
+                or <c>arrayType</c> is not assignable to this method handle's trailing parameter type</exception>
       </Docs>
     </Member>
     <Member MemberName="BindTo">
@@ -1208,6 +1236,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the target does not have a
+                leading parameter type that is a reference type</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if <c>x</c> cannot be converted
+                to the leading parameter type of the target</exception>
       </Docs>
     </Member>
     <Member MemberName="Invoke">
@@ -1253,6 +1285,29 @@
             and optionally performing conversions on arguments and return values.</summary>
         <returns>the signature-polymorphic result, statically represented using <c>Object</c></returns>
         <remarks>
+          <para>Invokes the method handle, allowing any caller type descriptor,
+            and optionally performing conversions on arguments and return values.</para>
+          <para>If the call site's symbolic type descriptor exactly matches this method handle's <see cref="M:Java.Lang.Invoke.MethodHandle.Type" />,
+            the call proceeds as if by <see cref="M:Java.Lang.Invoke.MethodHandle.InvokeExact(Java.Lang.Object[])" />.</para>
+          <para>Otherwise, the call proceeds as if this method handle were first
+            adjusted by calling <see cref="M:Java.Lang.Invoke.MethodHandle.AsType(Java.Lang.Invoke.MethodType)" /> to adjust this method handle
+            to the required type, and then the call proceeds as if by
+            <see cref="M:Java.Lang.Invoke.MethodHandle.InvokeExact(Java.Lang.Object[])" /> on the adjusted method handle.</para>
+          <para>There is no guarantee that the <c>asType</c> call is actually made.
+            If the JVM can predict the results of making the call, it may perform
+            adaptations directly on the caller's arguments,
+            and call the target method handle according to its own exact type.</para>
+          <para>The resolved type descriptor at the call site of <c>invoke</c> must
+            be a valid argument to the receivers <c>asType</c> method.
+            In particular, the caller must specify the same argument arity
+            as the callee's type,
+            if the callee is not a <see cref="M:Java.Lang.Invoke.MethodHandle.AsVarargsCollector(Java.Lang.Class)">variable arity collector</see>.</para>
+          <para>When this method is observed via the Core Reflection API,
+            it will appear as a single native method, taking an object array and returning an object.
+            If this native method is invoked directly via
+            <see cref="M:Java.Lang.Reflect.Method.Invoke(Java.Lang.Object,Java.Lang.Object[])" />, via JNI,
+            or indirectly via <see cref="M:Java.Lang.Invoke.MethodHandles.Lookup.Unreflect(Java.Lang.Reflect.Method)" />,
+            it will throw an <c>UnsupportedOperationException</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/invoke/MethodHandle#invoke(java.lang.Object[])" title="Reference documentation">Java documentation for <code>java.lang.invoke.MethodHandle.invoke(java.lang.Object[])</code>.</a>
@@ -1264,6 +1319,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.Invoke.WrongMethodTypeException">if the target's type cannot be adjusted to the caller's symbolic type descriptor</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the target's type can be adjusted to the caller, but a reference cast fails</exception>
+        <exception cref="T:Java.Lang.Throwable">anything thrown by the underlying method propagates unchanged through the method handle call</exception>
       </Docs>
     </Member>
     <Member MemberName="InvokeExact">
@@ -1308,6 +1366,16 @@
         <summary>Invokes the method handle, allowing any caller type descriptor, but requiring an exact type match.</summary>
         <returns>the signature-polymorphic result, statically represented using <c>Object</c></returns>
         <remarks>
+          <para>Invokes the method handle, allowing any caller type descriptor, but requiring an exact type match.
+            The symbolic type descriptor at the call site of <c>invokeExact</c> must
+            exactly match this method handle's <see cref="M:Java.Lang.Invoke.MethodHandle.Type" />.
+            No conversions are allowed on arguments or return values.</para>
+          <para>When this method is observed via the Core Reflection API,
+            it will appear as a single native method, taking an object array and returning an object.
+            If this native method is invoked directly via
+            <see cref="M:Java.Lang.Reflect.Method.Invoke(Java.Lang.Object,Java.Lang.Object[])" />, via JNI,
+            or indirectly via <see cref="M:Java.Lang.Invoke.MethodHandles.Lookup.Unreflect(Java.Lang.Reflect.Method)" />,
+            it will throw an <c>UnsupportedOperationException</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/invoke/MethodHandle#invokeExact(java.lang.Object[])" title="Reference documentation">Java documentation for <code>java.lang.invoke.MethodHandle.invokeExact(java.lang.Object[])</code>.</a>
@@ -1319,6 +1387,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.Invoke.WrongMethodTypeException">if the target's type is not identical with the caller's symbolic type descriptor</exception>
+        <exception cref="T:Java.Lang.Throwable">anything thrown by the underlying method propagates unchanged through the method handle call</exception>
       </Docs>
     </Member>
     <Member MemberName="InvokeWithArguments">
@@ -1361,11 +1431,63 @@
       <Docs>
         <param name="arguments">the arguments to pass to the target</param>
         <summary>Performs a variable arity invocation, passing the arguments in the given list
-            to the method handle, as if via an inexact <c>#invoke invoke</c> from a call site
+            to the method handle, as if via an inexact <see cref="M:Java.Lang.Invoke.MethodHandle.Invoke(Java.Lang.Object[])" /> from a call site
             which mentions only the type <c>Object</c>, and whose arity is the length
             of the argument list.</summary>
         <returns>the result returned by the target</returns>
         <remarks>
+          <para>Performs a variable arity invocation, passing the arguments in the given list
+            to the method handle, as if via an inexact <see cref="M:Java.Lang.Invoke.MethodHandle.Invoke(Java.Lang.Object[])" /> from a call site
+            which mentions only the type <c>Object</c>, and whose arity is the length
+            of the argument list.</para>
+          <para>Specifically, execution proceeds as if by the following steps,
+            although the methods are not guaranteed to be called if the JVM
+            can predict their effects.</para>
+          <list type="bullet">
+            <item>
+              <description>Determine the length of the argument array as <c>N</c>.
+                For a null reference, <c>N=0</c>.</description>
+            </item>
+            <item>
+              <description>Determine the general type <c>TN</c> of <c>N</c> arguments as
+                as <c>TN=MethodType.genericMethodType(N)</c>.</description>
+            </item>
+            <item>
+              <description>Force the original target method handle <c>MH0</c> to the
+                required type, as <c>MH1 = MH0.asType(TN)</c>.</description>
+            </item>
+            <item>
+              <description>Spread the array into <c>N</c> separate arguments <c>A0, ...</c>.</description>
+            </item>
+            <item>
+              <description>Invoke the type-adjusted method handle on the unpacked arguments:
+                MH1.invokeExact(A0, ...).</description>
+            </item>
+            <item>
+              <description>Take the return value as an <c>Object</c> reference.</description>
+            </item>
+          </list>
+          <para>Because of the action of the <c>asType</c> step, the following argument
+            conversions are applied as necessary:</para>
+          <list type="bullet">
+            <item>
+              <description>reference casting</description>
+            </item>
+            <item>
+              <description>unboxing</description>
+            </item>
+            <item>
+              <description>widening primitive conversions</description>
+            </item>
+          </list>
+          <para>The result returned by the call is boxed if it is a primitive,
+            or forced to null if the return type is void.</para>
+          <para>This call is equivalent to the following code:</para>
+          <code lang="text/java">MethodHandle invoker = MethodHandles.spreadInvoker(this.type(), 0);
+Object result = invoker.invokeExact(this, arguments);</code>
+          <para>Unlike the signature polymorphic methods <c>invokeExact</c> and <c>invoke</c>,
+            <c>invokeWithArguments</c> can be accessed normally via the Core Reflection API and JNI.
+            It can therefore be used as a bridge between native or reflective code and method handles.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/invoke/MethodHandle#invokeWithArguments(java.lang.Object[])" title="Reference documentation">Java documentation for <code>java.lang.invoke.MethodHandle.invokeWithArguments(java.lang.Object[])</code>.</a>
@@ -1377,6 +1499,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ClassCastException">if an argument cannot be converted by reference casting</exception>
+        <exception cref="T:Java.Lang.Invoke.WrongMethodTypeException">if the target's type cannot be adjusted to take the given number of <c>Object</c> arguments</exception>
+        <exception cref="T:Java.Lang.Throwable">anything thrown by the target method invocation</exception>
       </Docs>
     </Member>
     <Member MemberName="InvokeWithArguments">
@@ -1415,21 +1540,17 @@
       <Docs>
         <param name="arguments">the arguments to pass to the target</param>
         <summary>Performs a variable arity invocation, passing the arguments in the given array
-            to the method handle, as if via an inexact <c>#invoke invoke</c> from a call site
+            to the method handle, as if via an inexact <see cref="M:Java.Lang.Invoke.MethodHandle.Invoke(Java.Lang.Object[])" /> from a call site
             which mentions only the type <c>Object</c>, and whose arity is the length
             of the argument array.</summary>
         <returns>the result returned by the target</returns>
         <remarks>
           <para>Performs a variable arity invocation, passing the arguments in the given array
-            to the method handle, as if via an inexact <c>#invoke invoke</c> from a call site
+            to the method handle, as if via an inexact <see cref="M:Java.Lang.Invoke.MethodHandle.Invoke(Java.Lang.Object[])" /> from a call site
             which mentions only the type <c>Object</c>, and whose arity is the length
             of the argument array.</para>
-          <para>This method is also equivalent to the following code:
-            &lt;blockquote&gt;</para>
-          <code lang="text/java">{@code
-              invokeWithArguments(arguments.toArray()
-            }</code>
-          <para>&lt;/blockquote&gt;</para>
+          <para>This method is also equivalent to the following code:</para>
+          <code lang="text/java">invokeWithArguments(arguments.toArray()</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/invoke/MethodHandle#invokeWithArguments(java.util.List%3C?%3E)" title="Reference documentation">Java documentation for <code>java.lang.invoke.MethodHandle.invokeWithArguments(java.util.List&lt;?&gt;)</code>.</a>
@@ -1441,6 +1562,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>arguments</c> is a null reference</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if an argument cannot be converted by reference casting</exception>
+        <exception cref="T:Java.Lang.Invoke.WrongMethodTypeException">if the target's type cannot be adjusted to take the given number of <c>Object</c> arguments</exception>
+        <exception cref="T:Java.Lang.Throwable">anything thrown by the target method invocation</exception>
       </Docs>
     </Member>
     <Member MemberName="IsVarargsCollector">
@@ -1677,12 +1802,12 @@
       </Parameters>
       <Docs>
         <param name="makeVarargs">true if the return method handle should have variable arity behavior</param>
-        <summary>Adapts this method handle to be <see cref="M:Java.Lang.Invoke.MethodHandle.AsVarargsCollector(Java.Lang.Class)" /> variable arity
-            if the boolean flag is true, else #asFixedArity fixed arity.</summary>
+        <summary>Adapts this method handle to be <see cref="M:Java.Lang.Invoke.MethodHandle.AsVarargsCollector(Java.Lang.Class)">variable arity</see>
+            if the boolean flag is true, else <see cref="M:Java.Lang.Invoke.MethodHandle.AsFixedArity">fixed arity</see>.</summary>
         <returns>a method handle of the same type, with possibly adjusted variable arity behavior</returns>
         <remarks>
-          <para>Adapts this method handle to be <see cref="M:Java.Lang.Invoke.MethodHandle.AsVarargsCollector(Java.Lang.Class)" /> variable arity
-            if the boolean flag is true, else #asFixedArity fixed arity.
+          <para>Adapts this method handle to be <see cref="M:Java.Lang.Invoke.MethodHandle.AsVarargsCollector(Java.Lang.Class)">variable arity</see>
+            if the boolean flag is true, else <see cref="M:Java.Lang.Invoke.MethodHandle.AsFixedArity">fixed arity</see>.
             If the method handle is already of the proper arity mode, it is returned
             unchanged.</para>
           <para>Added in 9.</para>
@@ -1697,6 +1822,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>makeVarargs</c> is true and
+                this method handle does not have a trailing array parameter</exception>
       </Docs>
     </Member>
   </Members>

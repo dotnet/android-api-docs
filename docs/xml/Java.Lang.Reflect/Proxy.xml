@@ -44,36 +44,32 @@
             classes and instances, and it is also the superclass of all
             dynamic proxy classes created by those methods.</summary>
     <remarks>
-      <para>
-        <c>Proxy</c> provides static methods for creating dynamic proxy
+      <para><c>Proxy</c> provides static methods for creating dynamic proxy
             classes and instances, and it is also the superclass of all
             dynamic proxy classes created by those methods.</para>
       <para>To create a proxy for some interface <c>Foo</c>:</para>
       <code lang="text/java">InvocationHandler handler = new MyInvocationHandler(...);
-                Class&amp;lt;?&amp;gt; proxyClass = Proxy.getProxyClass(Foo.class.getClassLoader(), Foo.class);
-                Foo f = (Foo) proxyClass.getConstructor(InvocationHandler.class).
-                                newInstance(handler);
-            </code>
+Class&lt;?&gt; proxyClass = Proxy.getProxyClass(Foo.class.getClassLoader(), Foo.class);
+Foo f = (Foo) proxyClass.getConstructor(InvocationHandler.class).
+                newInstance(handler);</code>
       <para>or more simply:</para>
       <code lang="text/java">Foo f = (Foo) Proxy.newProxyInstance(Foo.class.getClassLoader(),
-                                                     new Class&amp;lt;?&amp;gt;[] { Foo.class },
-                                                     handler);
-            </code>
+                                     new Class&lt;?&gt;[] { Foo.class },
+                                     handler);</code>
       <para>A <i>dynamic proxy class</i> (simply referred to as a <i>proxy
             class</i> below) is a class that implements a list of interfaces
             specified at runtime when the class is created, with behavior as
             described below.
-            
+
             A <i>proxy interface</i> is such an interface that is implemented
             by a proxy class.
-            
+
             A <i>proxy instance</i> is an instance of a proxy class.
-            
+
             Each proxy instance has an associated <i>invocation handler</i>
-            object, which implements the interface <c>InvocationHandler</c>.
+            object, which implements the interface <see cref="T:Java.Lang.Reflect.IInvocationHandler" />.
             A method invocation on a proxy instance through one of its proxy
-            interfaces will be dispatched to the <c>InvocationHandler#invoke
-            invoke</c> method of the instance's invocation handler, passing the proxy
+            interfaces will be dispatched to the <see cref="M:Java.Lang.Reflect.IInvocationHandler.Invoke(Java.Lang.Object,Java.Lang.Reflect.Method,Java.Lang.Object[])" /> method of the instance's invocation handler, passing the proxy
             instance, a <c>java.lang.reflect.Method</c> object identifying
             the method that was invoked, and an array of type <c>Object</c>
             containing the arguments.  The invocation handler processes the
@@ -83,11 +79,11 @@
       <para>A proxy class has the following properties:</para>
       <list type="bullet">
         <item>
-          <description>Proxy classes are &lt;em&gt;public, final, and not abstract&lt;/em&gt; if
+          <description>Proxy classes are <i>public, final, and not abstract</i> if
             all proxy interfaces are public.</description>
         </item>
         <item>
-          <description>Proxy classes are &lt;em&gt;non-public, final, and not abstract&lt;/em&gt; if
+          <description>Proxy classes are <i>non-public, final, and not abstract</i> if
             any of the proxy interfaces is non-public.</description>
         </item>
         <item>
@@ -122,7 +118,7 @@
             find methods in the proxy interfaces as would be expected.</description>
         </item>
         <item>
-          <description>The <c>Proxy#isProxyClass Proxy.isProxyClass</c> method will
+          <description>The <see cref="M:Java.Lang.Reflect.Proxy.IsProxyClass(Java.Lang.Class)" /> method will
             return true if it is passed a proxy class-- a class returned by
             <c>Proxy.getProxyClass</c> or the class of an object returned by
             <c>Proxy.newProxyInstance</c>-- and false otherwise.</description>
@@ -137,38 +133,39 @@
         </item>
         <item>
           <description>Each proxy class has one public constructor that takes one argument,
-            an implementation of the interface <c>InvocationHandler</c>, to set
+            an implementation of the interface <see cref="T:Java.Lang.Reflect.IInvocationHandler" />, to set
             the invocation handler for a proxy instance.  Rather than having to use
             the reflection API to access the public constructor, a proxy instance
-            can be also be created by calling the <c>Proxy#newProxyInstance
-            Proxy.newProxyInstance</c> method, which combines the actions of calling
-            <c>Proxy#getProxyClass Proxy.getProxyClass</c> with invoking the
+            can be also be created by calling the <see cref="M:Java.Lang.Reflect.Proxy.NewProxyInstance(Java.Lang.ClassLoader,Java.Lang.Class[],Java.Lang.Reflect.IInvocationHandler)" /> method, which combines the actions of calling
+            <see cref="M:Java.Lang.Reflect.Proxy.GetProxyClass(Java.Lang.ClassLoader,Java.Lang.Class[])" /> with invoking the
             constructor with an invocation handler.</description>
         </item>
       </list>
-      <para>A proxy instance has the following properties:
-            
-            &lt;ul&gt;
-            &lt;li&gt;Given a proxy instance <c>proxy</c> and one of the
+      <para>A proxy instance has the following properties:</para>
+      <list type="bullet">
+        <item>
+          <description>Given a proxy instance <c>proxy</c> and one of the
             interfaces implemented by its proxy class <c>Foo</c>, the
-            following expression will return true:</para>
-      <code lang="text/java">{@code proxy instanceof Foo}
-            </code>
-      <para>and the following cast operation will succeed (rather than throwing
-            a <c>ClassCastException</c>):</para>
-      <code lang="text/java">{@code (Foo) proxy}
-            </code>
-      <para>&lt;li&gt;Each proxy instance has an associated invocation handler, the one
+            following expression will return true:
+            <c>proxy instanceof Foo</c>
+            and the following cast operation will succeed (rather than throwing
+            a <c>ClassCastException</c>):
+            <c>(Foo) proxy</c></description>
+        </item>
+        <item>
+          <description>Each proxy instance has an associated invocation handler, the one
             that was passed to its constructor.  The static
-            <c>Proxy#getInvocationHandler Proxy.getInvocationHandler</c> method
+            <see cref="M:Java.Lang.Reflect.Proxy.GetInvocationHandler(Java.Lang.Object)" /> method
             will return the invocation handler associated with the proxy instance
-            passed as its argument.
-            
-            &lt;li&gt;An interface method invocation on a proxy instance will be
-            encoded and dispatched to the invocation handler's <c>InvocationHandler#invoke invoke</c> method as described in the
-            documentation for that method.
-            
-            &lt;li&gt;An invocation of the <c>hashCode</c>,
+            passed as its argument.</description>
+        </item>
+        <item>
+          <description>An interface method invocation on a proxy instance will be
+            encoded and dispatched to the invocation handler's <see cref="M:Java.Lang.Reflect.IInvocationHandler.Invoke(Java.Lang.Object,Java.Lang.Reflect.Method,Java.Lang.Object[])" /> method as described in the
+            documentation for that method.</description>
+        </item>
+        <item>
+          <description>An invocation of the <c>hashCode</c>,
             <c>equals</c>, or <c>toString</c> methods declared in
             <c>java.lang.Object</c> on a proxy instance will be encoded and
             dispatched to the invocation handler's <c>invoke</c> method in
@@ -178,10 +175,10 @@
             <c>java.lang.Object</c>.  Other public methods of a proxy
             instance inherited from <c>java.lang.Object</c> are not
             overridden by a proxy class, so invocations of those methods behave
-            like they do for instances of <c>java.lang.Object</c>.
-            &lt;/ul&gt;
-            
-            &lt;h3&gt;Methods Duplicated in Multiple Proxy Interfaces&lt;/h3&gt;</para>
+            like they do for instances of <c>java.lang.Object</c>.</description>
+        </item>
+      </list>
+      <para><b>Methods Duplicated in Multiple Proxy Interfaces</b></para>
       <para>When two or more interfaces of a proxy class contain a method with
             the same name and parameter signature, the order of the proxy class's
             interfaces becomes significant.  When such a <i>duplicate method</i>
@@ -275,6 +272,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">if the given invocation handler, <c>h</c>,
+                is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -339,8 +338,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the supplied <c>proxy</c> is not a proxy object
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the argument is not a
+                proxy instance</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager, <i>s</i>, is present
+                and the caller's class loader is not the same as or an
+                ancestor of the class loader for the invocation handler
+                and invocation of <see cref="M:Java.Lang.SecurityManager.CheckPackageAccess(System.String)" /> denies access to the invocation
+                handler's class.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetProxyClass">
@@ -389,6 +393,65 @@
         <returns>a proxy class that is defined in the specified class loader
                      and that implements the specified interfaces</returns>
         <remarks>
+          <para>Returns the <c>java.lang.Class</c> object for a proxy class
+            given a class loader and an array of interfaces.  The proxy class
+            will be defined by the specified class loader and will implement
+            all of the supplied interfaces.  If any of the given interfaces
+            is non-public, the proxy class will be non-public. If a proxy class
+            for the same permutation of interfaces has already been defined by the
+            class loader, then the existing proxy class will be returned; otherwise,
+            a proxy class for those interfaces will be generated dynamically
+            and defined by the class loader.</para>
+          <para>There are several restrictions on the parameters that may be
+            passed to <c>Proxy.getProxyClass</c>:</para>
+          <list type="bullet">
+            <item>
+              <description>All of the <c>Class</c> objects in the
+                <c>interfaces</c> array must represent interfaces, not
+                classes or primitive types.</description>
+            </item>
+            <item>
+              <description>No two elements in the <c>interfaces</c> array may
+                refer to identical <c>Class</c> objects.</description>
+            </item>
+            <item>
+              <description>All of the interface types must be visible by name through the
+                specified class loader.  In other words, for class loader
+                <c>cl</c> and every interface <c>i</c>, the following
+                expression must be true:
+                <c>Class.forName(i.getName(), false, cl) == i</c></description>
+            </item>
+            <item>
+              <description>All non-public interfaces must be in the same package;
+                otherwise, it would not be possible for the proxy class to
+                implement all of the interfaces, regardless of what package it is
+                defined in.</description>
+            </item>
+            <item>
+              <description>For any set of member methods of the specified interfaces
+                that have the same signature:<list type="bullet"><item><description>If the return type of any of the methods is a primitive
+                type or void, then all of the methods must have that same
+                return type.</description></item><item><description>Otherwise, one of the methods must have a return type that
+                is assignable to all of the return types of the rest of the
+                methods.</description></item></list></description>
+            </item>
+            <item>
+              <description>The resulting proxy class must not exceed any limits imposed
+                on classes by the virtual machine.  For example, the VM may limit
+                the number of interfaces that a class may implement to 65535; in
+                that case, the size of the <c>interfaces</c> array must not
+                exceed 65535.</description>
+            </item>
+          </list>
+          <para>If any of these restrictions are violated,
+            <c>Proxy.getProxyClass</c> will throw an
+            <c>IllegalArgumentException</c>.  If the <c>interfaces</c>
+            array argument or any of its elements are <c>null</c>, a
+            <c>NullPointerException</c> will be thrown.</para>
+          <para>Note that the order of the specified proxy interfaces is
+            significant: two requests for a proxy class with the same combination
+            of interfaces but in a different order will result in two distinct
+            proxy classes.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/reflect/Proxy#getProxyClass(java.lang.ClassLoader,%20java.lang.Class)" title="Reference documentation">Java documentation for <code>java.lang.reflect.Proxy.getProxyClass(java.lang.ClassLoader, java.lang.Class)</code>.</a>
@@ -400,6 +463,20 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if any of the restrictions on the
+                parameters that may be passed to <c>getProxyClass</c>
+                are violated</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager, <i>s</i>, is present
+                and any of the following conditions is met:<list type="bullet"><item><description>the given <c>loader</c> is <c>null</c> and
+                the caller's class loader is not <c>null</c> and the
+                invocation of s.checkPermission with
+                <c>RuntimePermission("getClassLoader")</c> permission
+                denies access.</description></item><item><description>for each proxy interface, <c>intf</c>,
+                the caller's class loader is not the same as or an
+                ancestor of the class loader for <c>intf</c> and
+                invocation of <see cref="M:Java.Lang.SecurityManager.CheckPackageAccess(System.String)" /> denies access to <c>intf</c>.</description></item></list></exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the <c>interfaces</c> array
+                argument or any of its elements are <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="H">
@@ -500,6 +577,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>cl</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Interop.IJavaPeerable.UnregisterFromRuntime">
@@ -620,6 +698,27 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if any of the restrictions on the
+                parameters that may be passed to <c>getProxyClass</c>
+                are violated</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager, <i>s</i>, is present
+                and any of the following conditions is met:<list type="bullet"><item><description>the given <c>loader</c> is <c>null</c> and
+                the caller's class loader is not <c>null</c> and the
+                invocation of s.checkPermission with
+                <c>RuntimePermission("getClassLoader")</c> permission
+                denies access;</description></item><item><description>for each proxy interface, <c>intf</c>,
+                the caller's class loader is not the same as or an
+                ancestor of the class loader for <c>intf</c> and
+                invocation of <see cref="M:Java.Lang.SecurityManager.CheckPackageAccess(System.String)" /> denies access to <c>intf</c>;</description></item><item><description>any of the given proxy interfaces is non-public and the
+                caller class is not in the same <see cref="T:Java.Lang.Package">runtime package</see>
+                as the non-public interface and the invocation of
+                s.checkPermission with
+                <c>ReflectPermission("newProxyInPackage.{package name}")</c>
+                permission denies access.</description></item></list></exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the <c>interfaces</c> array
+                argument or any of its elements are <c>null</c>, or
+                if the invocation handler, <c>h</c>, is
+                <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">

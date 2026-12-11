@@ -172,6 +172,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the given annotation class is null</exception>
       </Docs>
     </Member>
     <Member MemberName="GetExceptionTypes">
@@ -265,11 +266,14 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.Reflect.GenericSignatureFormatError">if the generic constructor signature is invalid</exception>
-        <exception cref="T:Java.Lang.TypeNotPresentException">if any exception type points to a missing type</exception>
-        <exception cref="T:Java.Lang.Reflect.MalformedParameterizedTypeException">if any exception type points to a type that cannot be
-             instantiated for some reason
-</exception>
+        <exception cref="T:Java.Lang.Reflect.GenericSignatureFormatError">if the generic method signature does not conform to the format
+                specified in
+                <i>The Java™ Virtual Machine Specification</i></exception>
+        <exception cref="T:Java.Lang.TypeNotPresentException">if the underlying executable's
+                <c>throws</c> clause refers to a non-existent type declaration</exception>
+        <exception cref="T:Java.Lang.Reflect.MalformedParameterizedTypeException">if
+                the underlying executable's <c>throws</c> clause refers to a
+                parameterized type that cannot be instantiated for any reason</exception>
       </Docs>
     </Member>
     <Member MemberName="GetGenericParameterTypes">
@@ -317,11 +321,15 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.Reflect.GenericSignatureFormatError">if the generic constructor signature is invalid</exception>
-        <exception cref="T:Java.Lang.TypeNotPresentException">if any parameter type points to a missing type</exception>
-        <exception cref="T:Java.Lang.Reflect.MalformedParameterizedTypeException">if any parameter type points to a type that cannot be
-             instantiated for some reason
-</exception>
+        <exception cref="T:Java.Lang.Reflect.GenericSignatureFormatError">if the generic method signature does not conform to the format
+                specified in
+                <i>The Java™ Virtual Machine Specification</i></exception>
+        <exception cref="T:Java.Lang.TypeNotPresentException">if any of the parameter
+                types of the underlying executable refers to a non-existent type
+                declaration</exception>
+        <exception cref="T:Java.Lang.Reflect.MalformedParameterizedTypeException">if any of
+                the underlying executable's parameter types refer to a parameterized
+                type that cannot be instantiated for any reason</exception>
       </Docs>
     </Member>
     <Member MemberName="GetParameterAnnotations">
@@ -459,6 +467,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.Reflect.GenericSignatureFormatError">if the generic
+                signature of this generic declaration does not conform to
+                the format specified in
+                <i>The Java™ Virtual Machine Specification</i></exception>
       </Docs>
     </Member>
     <Member MemberName="IsAnnotationPresent">
@@ -499,8 +511,16 @@
         <summary>Determines whether an annotation of the specified type is present on this constructor.</summary>
         <returns><see langword="true" /> if an annotation of the specified type is present on this constructor; otherwise, <see langword="false" />.</returns>
         <remarks>
+          <para>Returns true if an annotation for the specified type
+            is <i>present</i> on this element, else false.  This method
+            is designed primarily for convenient access to marker annotations.</para>
+          <para>The truth value returned by this method is equivalent to:
+            <c>getAnnotation(annotationClass) != null</c></para>
+          <para>The body of the default method is specified to be the code
+            above.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the given annotation class is null</exception>
       </Docs>
     </Member>
     <Member MemberName="IsSynthetic">
@@ -762,15 +782,32 @@
       </Parameters>
       <Docs>
         <param name="initargs">array of objects to be passed as arguments to
-            the constructor call; values of primitive types are wrapped in
-            a wrapper object of the appropriate type (e.g. a <c>float</c>
-            in a <c>java.lang.Float Float</c>)</param>
+                the constructor call; values of primitive types are wrapped in
+                a wrapper object of the appropriate type (e.g. a <c>float</c>
+                in a <see cref="T:Java.Lang.Float" />)</param>
         <summary>Uses the constructor represented by this <c>Constructor</c> object to
             create and initialize a new instance of the constructor's
             declaring class, with the specified initialization parameters.</summary>
         <returns>a new object created by calling the constructor
             this object represents</returns>
         <remarks>
+          <para>Uses the constructor represented by this <c>Constructor</c> object to
+            create and initialize a new instance of the constructor's
+            declaring class, with the specified initialization parameters.
+            Individual parameters are automatically unwrapped to match
+            primitive formal parameters, and both primitive and reference
+            parameters are subject to method invocation conversions as necessary.</para>
+          <para>If the number of formal parameters required by the underlying constructor
+            is 0, the supplied <c>initargs</c> array may be of length 0 or null.</para>
+          <para>If the constructor's declaring class is an inner class in a
+            non-static context, the first argument to the constructor needs
+            to be the enclosing instance; see section 15.9.3 of
+            <i>The Java™ Language Specification</i>.</para>
+          <para>If the required access and argument checks succeed and the
+            instantiation will proceed, the constructor's declaring class
+            is initialized if it has not already been initialized.</para>
+          <para>If the constructor completes normally, returns the newly
+            created and initialized instance.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/reflect/Constructor#newInstance(java.lang.Object)" title="Reference documentation">Java documentation for <code>java.lang.reflect.Constructor.newInstance(java.lang.Object)</code>.</a>
@@ -782,6 +819,22 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalAccessException">if this <c>Constructor</c> object
+                is enforcing Java language access control and the underlying
+                constructor is inaccessible.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the number of actual
+                and formal parameters differ; if an unwrapping
+                conversion for primitive arguments fails; or if,
+                after possible unwrapping, a parameter value
+                cannot be converted to the corresponding formal
+                parameter type by a method invocation conversion; if
+                this constructor pertains to an enum type.</exception>
+        <exception cref="T:Java.Lang.InstantiationException">if the class that declares the
+                underlying constructor represents an abstract class.</exception>
+        <exception cref="T:Java.Lang.Reflect.InvocationTargetException">if the underlying constructor
+                throws an exception.</exception>
+        <exception cref="T:Java.Lang.ExceptionInInitializerError">if the initialization provoked
+                by this method fails.</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">
