@@ -110,7 +110,7 @@
       <Parameters />
       <Docs>
         <summary>Builds the <c>SoftApConfiguration</c>.</summary>
-        <returns>A new <c>SoftApConfiguration</c>, as configured by previous method calls.</returns>
+        <returns>A new <c>SoftApConfiguration</c>, as configured by previous method calls. This value cannot be null.</returns>
         <remarks>
           <para>Builds the <c>SoftApConfiguration</c>.</para>
           <para>
@@ -194,7 +194,42 @@
         <param name="bssid">BSSID, or null to have the BSSID chosen by the framework. The caller is responsible for avoiding collisions.</param>
         <summary>Specifies a BSSID for the AP.</summary>
         <returns>Builder for chaining.</returns>
-        <remarks>The builder stores the supplied address after rejecting an all-zero address and any non-unicast address. Passing <see langword="null" /> clears the explicit BSSID setting.</remarks>
+        <remarks>
+          <para>Specifies a BSSID for the AP.</para>
+          <list type="bullet">
+            <item>
+              <description>If not set, defaults to null.</description>
+            </item>
+          </list>
+          <para>When this method is called, the caller needs to configure MAC randomization settings to
+            <c>RANDOMIZATION_NONE</c>. See <c>setMacRandomizationSetting(int)</c> for details.</para>
+          <para>If multiple bands are requested via <c>setBands(int[])</c> or
+            <see cref="M:Android.Net.Wifi.SoftApConfiguration.Builder.SetChannels(Android.Util.SparseIntArray)" />, HAL will derive 2 MAC addresses since framework
+            only sends down 1 MAC address.</para>
+          <para>An example (but different implementation may perform a different mapping):</para>
+          <list type="bullet">
+            <item>
+              <description>MAC address 1: copy value of MAC address,
+            and set byte 1 = (0xFF - BSSID[1])</description>
+            </item>
+            <item>
+              <description>MAC address 2: copy value of MAC address,
+            and set byte 2 = (0xFF - BSSID[2])</description>
+            </item>
+          </list>
+          <para>Example BSSID argument: e2:38:60:c4:0e:b7
+            Derived MAC address 1: e2:c7:60:c4:0e:b7
+            Derived MAC address 2: e2:38:9f:c4:0e:b7</para>
+          <para>Use <c>WifiManager.SoftApCallback#onCapabilityChanged(SoftApCapability)</c> and
+            <c>SoftApCapability#areFeaturesSupported(long)</c>
+            with <c>SoftApCapability#SOFTAP_FEATURE_MAC_ADDRESS_CUSTOMIZATION</c> to determine
+            whether or not this feature is supported.</para>
+          <para>Callers without the listed permissions will not be able to start SoftAP with a non-null
+            BSSID. DO and Carrier apps starting SoftAp with <c>TetheringManager.startTethering</c>
+            are exempted from this permission restriction.</para>
+        </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">when the given BSSID is the all-zero, multicast or
+            broadcast MAC address.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetChannels">
