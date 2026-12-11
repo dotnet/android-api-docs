@@ -99,17 +99,18 @@
         <Parameter Name="destinationAddress" Type="Java.Net.InetAddress" />
       </Parameters>
       <Docs>
-        <param name="destinationAddress">The destination for traffic that bears the SPI. For inbound traffic, the address should currently be assigned on the device.</param>
-        <summary>Reserves a randomly selected security parameter index (SPI).</summary>
-        <returns>The SPI reservation, which remains held until it is closed. After the SPI is used by a transform, it cannot be used for another transform.</returns>
+        <param name="destinationAddress">the destination address for traffic bearing the requested SPI. For inbound traffic, the destination should be an address currently assigned on-device. This value cannot be null.</param>
+        <summary>Reserve a random SPI for traffic bound to or from the specified destination address.</summary>
+        <returns>the reserved <c>SecurityParameterIndex</c>. This value cannot be null.</returns>
         <remarks>
+          <para>If successful, this SPI is guaranteed available until released by a call to <see cref="M:Android.Net.IpSecManager.SecurityParameterIndex.Close">SecurityParameterIndex.close()</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/IpSecManager#allocateSecurityParameterIndex(java.net.InetAddress)" title="Reference documentation">Java documentation for <code>android.net.IpSecManager.allocateSecurityParameterIndex(java.net.InetAddress)</code>.</a>
             </format>
           </para>
         </remarks>
-        <exception cref="T:Android.Net.IpSecManager.ResourceUnavailableException">Thrown when too many SPIs are allocated for the user.</exception>
+        <exception cref="T:Android.Net.IpSecManager.ResourceUnavailableException">indicating that too many SPIs are currently allocated for this user</exception>
       </Docs>
     </Member>
     <Member MemberName="AllocateSecurityParameterIndex">
@@ -140,19 +141,20 @@
         <Parameter Name="requestedSpi" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="destinationAddress">The destination for traffic that bears the SPI. For inbound traffic, the address should currently be assigned on the device.</param>
-        <param name="requestedSpi">The requested SPI. Values 1 through 255 are reserved and cannot be used.</param>
-        <summary>Reserves the requested security parameter index (SPI).</summary>
-        <returns>The SPI reservation, which remains held until it is closed. After the SPI is used by a transform, it cannot be used for another transform.</returns>
+        <param name="destinationAddress">the destination address for traffic bearing the requested SPI. For inbound traffic, the destination should be an address currently assigned on-device. This value cannot be null.</param>
+        <param name="requestedSpi">the requested SPI. The range 1-255 is reserved and may not be used. See RFC 4303 Section 2.1.</param>
+        <summary>Reserve the requested SPI for traffic bound to or from the specified destination address.</summary>
+        <returns>the reserved <c>SecurityParameterIndex</c>. This value cannot be null.</returns>
         <remarks>
+          <para>If successful, this SPI is guaranteed available until released by a call to <see cref="M:Android.Net.IpSecManager.SecurityParameterIndex.Close">SecurityParameterIndex.close()</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/IpSecManager#allocateSecurityParameterIndex(java.net.InetAddress,%20int)" title="Reference documentation">Java documentation for <code>android.net.IpSecManager.allocateSecurityParameterIndex(java.net.InetAddress, int)</code>.</a>
             </format>
           </para>
         </remarks>
-        <exception cref="T:Android.Net.IpSecManager.ResourceUnavailableException">Thrown when too many SPIs are allocated for the user.</exception>
-        <exception cref="T:Android.Net.IpSecManager.SpiUnavailableException">Thrown when the remote-address/SPI pair cannot be reserved.</exception>
+        <exception cref="T:Android.Net.IpSecManager.ResourceUnavailableException">indicating that too many SPIs are currently allocated for this user</exception>
+        <exception cref="T:Android.Net.IpSecManager.SpiUnavailableException">indicating that the requested SPI could not be reserved</exception>
       </Docs>
     </Member>
     <Member MemberName="ApplyTransportModeTransform">
@@ -191,19 +193,19 @@
         <Parameter Name="transform" Type="Android.Net.IpSecTransform" />
       </Parameters>
       <Docs>
-        <param name="socket">a socket file descriptor</param>
+        <param name="socket">a socket file descriptor. This value cannot be null.</param>
         <param name="direction">the direction in which the transform should be applied</param>
-        <param name="transform">a transport mode <c>IpSecTransform</c></param>
+        <param name="transform">a transport mode <c>IpSecTransform</c> This value cannot be null.</param>
         <summary>Apply an IPsec transform to a socket.</summary>
         <remarks>
           <para>This applies transport mode encapsulation to the given socket. Once applied, I/O on the
             socket will be encapsulated according to the parameters of the <c>IpSecTransform</c>. When
-            the transform is removed from the socket by calling <c>#removeTransportModeTransforms</c>,
+            the transform is removed from the socket by calling <see cref="M:Android.Net.IpSecManager.RemoveTransportModeTransforms(Java.IO.FileDescriptor)">removeTransportModeTransforms(FileDescriptor)</see>,
             unprotected traffic can resume on that socket.</para>
           <para>For security reasons, the destination address of any traffic on the socket must match the
             remote <c>InetAddress</c> of the <c>IpSecTransform</c>. Attempts to send traffic to any
             other IP address will result in an IOException. In addition, reads and writes on the socket
-            will throw IOException if the user deactivates the transform (by calling <see cref="M:Android.Net.IpSecTransform.Close" />) without calling <c>#removeTransportModeTransforms</c>.</para>
+            will throw IOException if the user deactivates the transform (by calling <see cref="M:Android.Net.IpSecTransform.Close" />) without calling <see cref="M:Android.Net.IpSecManager.RemoveTransportModeTransforms(Java.IO.FileDescriptor)">removeTransportModeTransforms(FileDescriptor)</see>.</para>
           <para>Note that when applied to TCP sockets, calling <see cref="M:Android.Net.IpSecTransform.Close" /> on an
             applied transform before completion of graceful shutdown may result in the shutdown sequence
             failing to complete. As such, applications requiring graceful shutdown MUST close the socket
@@ -235,6 +237,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">indicating that the transform could not be applied</exception>
       </Docs>
     </Member>
     <Member MemberName="ApplyTransportModeTransform">
@@ -273,19 +276,19 @@
         <Parameter Name="transform" Type="Android.Net.IpSecTransform" />
       </Parameters>
       <Docs>
-        <param name="socket">a datagram socket</param>
+        <param name="socket">a datagram socket. This value cannot be null.</param>
         <param name="direction">the direction in which the transform should be applied</param>
-        <param name="transform">a transport mode <c>IpSecTransform</c></param>
+        <param name="transform">a transport mode <c>IpSecTransform</c> This value cannot be null.</param>
         <summary>Apply an IPsec transform to a datagram socket.</summary>
         <remarks>
           <para>This applies transport mode encapsulation to the given socket. Once applied, I/O on the
             socket will be encapsulated according to the parameters of the <c>IpSecTransform</c>. When
-            the transform is removed from the socket by calling <c>#removeTransportModeTransforms</c>,
+            the transform is removed from the socket by calling <see cref="M:Android.Net.IpSecManager.RemoveTransportModeTransforms(Java.IO.FileDescriptor)">removeTransportModeTransforms(FileDescriptor)</see>,
             unprotected traffic can resume on that socket.</para>
           <para>For security reasons, the destination address of any traffic on the socket must match the
             remote <c>InetAddress</c> of the <c>IpSecTransform</c>. Attempts to send traffic to any
             other IP address will result in an IOException. In addition, reads and writes on the socket
-            will throw IOException if the user deactivates the transform (by calling <see cref="M:Android.Net.IpSecTransform.Close" />) without calling <c>#removeTransportModeTransforms</c>.</para>
+            will throw IOException if the user deactivates the transform (by calling <see cref="M:Android.Net.IpSecTransform.Close" />) without calling <see cref="M:Android.Net.IpSecManager.RemoveTransportModeTransforms(Java.IO.FileDescriptor)">removeTransportModeTransforms(FileDescriptor)</see>.</para>
           <para><b>Rekey Procedure</b></para>
           <para>When applying a new tranform to a socket in the outbound direction, the previous transform
             will be removed and the new transform will take effect immediately, sending all traffic on
@@ -305,6 +308,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">indicating that the transform could not be applied</exception>
       </Docs>
     </Member>
     <Member MemberName="ApplyTransportModeTransform">
@@ -343,19 +347,19 @@
         <Parameter Name="transform" Type="Android.Net.IpSecTransform" />
       </Parameters>
       <Docs>
-        <param name="socket">a stream socket</param>
+        <param name="socket">a stream socket. This value cannot be null.</param>
         <param name="direction">the direction in which the transform should be applied</param>
-        <param name="transform">a transport mode <c>IpSecTransform</c></param>
+        <param name="transform">a transport mode <c>IpSecTransform</c> This value cannot be null.</param>
         <summary>Apply an IPsec transform to a stream socket.</summary>
         <remarks>
           <para>This applies transport mode encapsulation to the given socket. Once applied, I/O on the
             socket will be encapsulated according to the parameters of the <c>IpSecTransform</c>. When
-            the transform is removed from the socket by calling <c>#removeTransportModeTransforms</c>,
+            the transform is removed from the socket by calling <see cref="M:Android.Net.IpSecManager.RemoveTransportModeTransforms(Java.IO.FileDescriptor)">removeTransportModeTransforms(FileDescriptor)</see>,
             unprotected traffic can resume on that socket.</para>
           <para>For security reasons, the destination address of any traffic on the socket must match the
             remote <c>InetAddress</c> of the <c>IpSecTransform</c>. Attempts to send traffic to any
             other IP address will result in an IOException. In addition, reads and writes on the socket
-            will throw IOException if the user deactivates the transform (by calling <see cref="M:Android.Net.IpSecTransform.Close" />) without calling <c>#removeTransportModeTransforms</c>.</para>
+            will throw IOException if the user deactivates the transform (by calling <see cref="M:Android.Net.IpSecTransform.Close" />) without calling <see cref="M:Android.Net.IpSecManager.RemoveTransportModeTransforms(Java.IO.FileDescriptor)">removeTransportModeTransforms(FileDescriptor)</see>.</para>
           <para>Note that when applied to TCP sockets, calling <see cref="M:Android.Net.IpSecTransform.Close" /> on an
             applied transform before completion of graceful shutdown may result in the shutdown sequence
             failing to complete. As such, applications requiring graceful shutdown MUST close the socket
@@ -387,6 +391,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">indicating that the transform could not be applied</exception>
       </Docs>
     </Member>
     <Member MemberName="DirectionIn">
@@ -536,8 +541,10 @@
       <Parameters />
       <Docs>
         <summary>Open a socket for UDP encapsulation.</summary>
-        <returns>a socket that is bound to a local port</returns>
+        <returns>a socket that is bound to a local port. This value cannot be null.</returns>
         <remarks>
+          <para>See <see cref="T:Android.Net.IpSecManager.UdpEncapsulationSocket" /> for the proper way to close the returned socket.</para>
+          <para>The local port of the returned socket can be obtained by calling <see cref="P:Android.Net.IpSecManager.UdpEncapsulationSocket.Port">UdpEncapsulationSocket.getPort()</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/IpSecManager#openUdpEncapsulationSocket()" title="Reference documentation">Java documentation for <code>android.net.IpSecManager.openUdpEncapsulationSocket()</code>.</a>
@@ -549,6 +556,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Net.IpSecManager.ResourceUnavailableException">indicating that too many encapsulation sockets are open</exception>
+        <exception cref="T:Java.IO.IOException">indicating that the socket could not be opened or bound</exception>
       </Docs>
     </Member>
     <Member MemberName="OpenUdpEncapsulationSocket">
@@ -579,9 +588,10 @@
       </Parameters>
       <Docs>
         <param name="port">a local UDP port</param>
-        <summary>Open a socket for UDP encapsulation.</summary>
-        <returns>a socket that is bound to a local port</returns>
+        <summary>Open a socket for UDP encapsulation and bind to the given port.</summary>
+        <returns>a socket that is bound to the given port. This value cannot be null.</returns>
         <remarks>
+          <para>See <see cref="T:Android.Net.IpSecManager.UdpEncapsulationSocket" /> for the proper way to close the returned socket.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/IpSecManager#openUdpEncapsulationSocket(int)" title="Reference documentation">Android reference for <code>android.net.IpSecManager.openUdpEncapsulationSocket</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -589,6 +599,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Net.IpSecManager.ResourceUnavailableException">indicating that too many encapsulation sockets are open</exception>
+        <exception cref="T:Java.IO.IOException">indicating that the socket could not be opened or bound</exception>
       </Docs>
     </Member>
     <Member MemberName="RemoveTransportModeTransforms">
@@ -618,7 +630,7 @@
         <Parameter Name="socket" Type="Java.IO.FileDescriptor" />
       </Parameters>
       <Docs>
-        <param name="socket">a socket that previously had a transform applied to it</param>
+        <param name="socket">a socket that previously had a transform applied to it. This value cannot be null.</param>
         <summary>Remove an IPsec transform from a socket.</summary>
         <remarks>
           <para>Once removed, traffic on the socket will not be encrypted. Removing transforms from a
@@ -637,7 +649,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.IO.IOException">The transform could not be removed from the socket.</exception>
+        <exception cref="T:Java.IO.IOException">indicating that the transform could not be removed from the socket</exception>
       </Docs>
     </Member>
     <Member MemberName="RemoveTransportModeTransforms">
@@ -667,7 +679,7 @@
         <Parameter Name="socket" Type="Java.Net.DatagramSocket" />
       </Parameters>
       <Docs>
-        <param name="socket">a socket that previously had a transform applied to it</param>
+        <param name="socket">a socket that previously had a transform applied to it. This value cannot be null.</param>
         <summary>Remove an IPsec transform from a datagram socket.</summary>
         <remarks>
           <para>Once removed, traffic on the socket will not be encrypted. Removing transforms from a
@@ -686,7 +698,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.IO.IOException">The transform could not be removed from the socket.</exception>
+        <exception cref="T:Java.IO.IOException">indicating that the transform could not be removed from the socket</exception>
       </Docs>
     </Member>
     <Member MemberName="RemoveTransportModeTransforms">
@@ -716,7 +728,7 @@
         <Parameter Name="socket" Type="Java.Net.Socket" />
       </Parameters>
       <Docs>
-        <param name="socket">a socket that previously had a transform applied to it</param>
+        <param name="socket">a socket that previously had a transform applied to it. This value cannot be null.</param>
         <summary>Remove an IPsec transform from a stream socket.</summary>
         <remarks>
           <para>Once removed, traffic on the socket will not be encrypted. Removing transforms from a
@@ -735,7 +747,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.IO.IOException">The transform could not be removed from the socket.</exception>
+        <exception cref="T:Java.IO.IOException">indicating that the transform could not be removed from the socket</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">
