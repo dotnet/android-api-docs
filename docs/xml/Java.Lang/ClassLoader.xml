@@ -68,7 +68,7 @@
             In environments in which the delegation model is not strictly
             hierarchical, class loaders need to be parallel capable, otherwise class
             loading can lead to deadlocks because the loader lock is held for the
-            duration of the class loading process (see loadClass methods).</para>
+            duration of the class loading process (see <c>loadClass</c> methods).</para>
       <para><b>Run-time Built-in Class Loaders</b></para>
       <para>The Java run-time has the following built-in class loaders:</para>
       <list type="bullet">
@@ -97,7 +97,7 @@
             <see cref="M:Java.Lang.Class.NewInstance" />.</para>
       <para>The methods and constructors of objects created by a class loader may
             reference other classes.  To determine the class(es) referred to, the Java
-            virtual machine invokes the loadClass method of
+            virtual machine invokes the <c>loadClass</c> method of
             the class loader that originally created the class.</para>
       <para>For example, an application could create a network class loader to
             download class files from a server.  Sample code might look like:</para>
@@ -106,7 +106,7 @@ Object main = loader.loadClass("Main", true).newInstance();
      . . .</code>
       <para>The network class loader subclass must define the methods <see cref="M:Java.Lang.ClassLoader.FindClass(System.String)" /> and <c>loadClassData</c> to load a class
             from the network.  Once it has downloaded the bytes that make up the class,
-            it should use the method defineClass to
+            it should use the method <c>defineClass</c> to
             create a class instance.  A sample implementation is:</para>
       <code lang="text/java">class NetworkClassLoader extends ClassLoader {
     String host;
@@ -348,7 +348,7 @@ Object main = loader.loadClass("Main", true).newInstance();
           <para>Converts an array of bytes into an instance of class <c>Class</c>.
             Before the <c>Class</c> can be used it must be resolved.  This method
             is deprecated in favor of the version that takes a binary name as its first argument, and is more secure.</para>
-          <para>This member is deprecated. Replaced by <see cref="M:Java.Lang.ClassLoader.DefineClass(System.String,System.Byte[],System.Int32,System.Int32)" /></para>
+          <para>This member is deprecated. Replaced by <see cref="M:Java.Lang.ClassLoader.DefineClass(System.String,System.Byte[],System.Int32,System.Int32)">defineClass(String, byte[], int, int)</see></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ClassLoader#defineClass(byte[],%20int,%20int)" title="Reference documentation">Java documentation for <code>java.lang.ClassLoader.defineClass(byte[], int, int)</code>.</a>
@@ -420,17 +420,10 @@ Object main = loader.loadClass("Main", true).newInstance();
             <i>cl</i><c>.defineClass(</c><i>name</i><c>,</c>
             <i>bBuffer</i><c>,</c> <i>pd</i><c>)</c> yields exactly the same
             result as the statements</para>
-          <para><c>
-            ...
-
-            byte[] temp = new byte[bBuffer.<see cref="M:Java.Nio.Buffer.Remaining" />()];
-
-            bBuffer.<see cref="M:Java.Nio.ByteBuffer.Get(System.Byte[])" />(temp);
-
-            return <see cref="M:Java.Lang.ClassLoader.DefineClass(System.String,System.Byte[],System.Int32,System.Int32,Java.Security.ProtectionDomain)" />(name, temp, 0,
-            temp.length, pd);
-
-            </c></para>
+          <code lang="text/java">...
+byte[] temp = new byte[bBuffer.remaining()];
+bBuffer.get(temp);
+return cl.defineClass(name, temp, 0, temp.length, pd);</code>
           <para>Added in 1.5.</para>
           <para>
             <format type="text/html">
@@ -720,7 +713,7 @@ Object main = loader.loadClass("Main", true).newInstance();
           <para>Finds the class with the specified binary name.
             This method should be overridden by class loader implementations that
             follow the delegation model for loading classes, and will be invoked by
-            the loadClass method after checking the
+            the <c>loadClass</c> method after checking the
             parent class loader for the requested class.</para>
           <para>Added in 1.2.</para>
           <para>
