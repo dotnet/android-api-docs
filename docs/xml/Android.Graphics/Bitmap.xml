@@ -287,10 +287,12 @@
         <summary>Write a compressed version of the bitmap to the specified outputstream.</summary>
         <returns>true if successfully compressed to the specified stream.</returns>
         <remarks>
-          <para>If compression succeeds, use <see cref="M:Android.Graphics.BitmapFactory.DecodeStream(System.IO.Stream)" />
-            with a stream that reads the compressed data. The decoded bitmap can have a different bit depth
-            or lose per-pixel alpha if the format cannot store it. For example,
-            <see cref="P:Android.Graphics.Bitmap.CompressFormat.Jpeg" /> only stores opaque pixels.</para>
+          <para>Write a compressed version of the bitmap to the specified output stream. If this returns
+            <see langword="true" />, the bitmap can be reconstructed by passing a corresponding input stream
+            to <c>BitmapFactory.DecodeStream</c>. Note: not all Formats support all bitmap configs directly,
+            so it is possible that the returned bitmap from BitmapFactory could be in a different bitdepth,
+            and/or may have lost per-pixel alpha (e.g. <see cref="P:Android.Graphics.Bitmap.CompressFormat.Jpeg">JPEG</see>
+            only supports opaque pixels).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#compress(android.graphics.CompressFormat,%20int,%20java.io.OutputStream)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.compress(android.graphics.CompressFormat, int, java.io.OutputStream)</code>.</a>
@@ -422,10 +424,13 @@
         <summary>Copy the pixels from the buffer, beginning at the current position,
             overwriting the bitmap's pixels.</summary>
         <remarks>
-          <para>Copies pixels from the buffer's current position into the bitmap without conversion.
-            The input must already use the bitmap's pixel format and color space.
-            In contrast, <see cref="M:Android.Graphics.Bitmap.SetPixels(System.Int32[],System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" />
-            converts from non-premultiplied 32-bit colors to the bitmap's format.</para>
+          <para>Copy the pixels from the buffer, beginning at the current position, overwriting the bitmap's pixels.
+            The data in the buffer is not changed in any way (unlike
+            <see cref="M:Android.Graphics.Bitmap.SetPixels(System.Int32[],System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" />,
+            which converts from unpremultipled 32bit to whatever the bitmap's native format is.
+            The pixels in the source buffer are assumed to be in the bitmap's color space.</para>
+          <para>The data in the buffer must be packed according to the Bitmap's <see cref="T:Android.Graphics.Bitmap.Config" />.
+            See <see cref="T:Android.Graphics.Bitmap.Config" /> for the packing formulas for each configuration.</para>
           <para>After this method returns, the current position of the buffer is
             updated: the position is incremented by the number of elements read from
             the buffer. If you need to read the bitmap from the buffer again you must
@@ -3065,22 +3070,27 @@
         <param name="config">The requested new storage configuration.</param>
         <summary>Updates how existing bitmap storage is interpreted, using new dimensions and a new configuration.</summary>
         <remarks>
-          <para>This method reuses the allocation without reinitializing the pixels. It does not
-            guarantee how the old pixel data maps to the new configuration. If the allocation is too
-            small, this method throws <see cref="T:Java.Lang.IllegalArgumentException" /> and leaves the bitmap unchanged.</para>
-          <para><see cref="P:Android.Graphics.Bitmap.ByteCount" /> reports the size for the new configuration.
-            <see cref="P:Android.Graphics.Bitmap.AllocationByteCount" /> still reports the size of the original allocation.</para>
-          <para>Changing to <see cref="P:Android.Graphics.Bitmap.Config.Rgb565" /> makes
-            <see cref="P:Android.Graphics.Bitmap.HasAlpha" /> report that the bitmap is opaque. Changing from
-            that configuration makes the bitmap non-opaque and uses the value set by
-            <see cref="M:Android.Graphics.Bitmap.SetPremultiplied(System.Boolean)" />.</para>
-          <para>Do not reconfigure a bitmap while it is in use by the view system, a
-            <see cref="T:Android.Graphics.Canvas" />, or the AndroidBitmap NDK API.
-            The view system does not account for changes to a bitmap while it is in use,
-            such as when it is attached to a drawable.</para>
-          <para>Hardware acceleration caches draw commands. Before you reconfigure a bitmap used by
-            a view, invalidate each view that drew it in the last draw pass and wait for another
-            draw pass. This example removes a bitmap from an image view before reconfiguring it:</para>
+          <para>Modifies the bitmap to have a specified width, height, and <see cref="T:Android.Graphics.Bitmap.Config" />,
+            without affecting the underlying allocation backing the bitmap. Bitmap pixel data is not re-initialized
+            for the new configuration.</para>
+          <para>This method can be used to avoid allocating a new bitmap, instead reusing an existing bitmap's
+            allocation for a new configuration of equal or lesser size. If the Bitmap's allocation isn't large enough
+            to support the new configuration, an <see cref="T:Java.Lang.IllegalArgumentException" /> will be thrown
+            and the bitmap will not be modified.</para>
+          <para>The result of <see cref="P:Android.Graphics.Bitmap.ByteCount" /> will reflect the new configuration,
+            while <see cref="P:Android.Graphics.Bitmap.AllocationByteCount" /> will reflect that of the initial configuration.</para>
+          <para>Note: This may change this result of <see cref="P:Android.Graphics.Bitmap.HasAlpha" />.
+            When converting to <see cref="P:Android.Graphics.Bitmap.Config.Rgb565" />, the new bitmap will always
+            be considered opaque. When converting from 565, the new bitmap will be considered non-opaque, and will
+            respect the value set by <see cref="M:Android.Graphics.Bitmap.SetPremultiplied(System.Boolean)" />.</para>
+          <para>WARNING: This method should NOT be called on a bitmap currently in use by the view system,
+            <see cref="T:Android.Graphics.Canvas" />, or the AndroidBitmap NDK API. It does not make guarantees about how
+            the underlying pixel buffer is remapped to the new config, just that the allocation is reused. Additionally,
+            the view system does not account for bitmap properties being modifying during use, e.g. while attached to drawables.</para>
+          <para>In order to safely ensure that a Bitmap is no longer in use by the View system it is necessary to
+            wait for a draw pass to occur after invalidating any view that had previously drawn the Bitmap in the last
+            draw pass due to hardware acceleration's caching of draw commands. As an example, here is how this can be done
+            for an ImageView:</para>
           <code lang="csharp"><![CDATA[static void ReconfigureAfterUse(Android.Widget.ImageView imageView, Bitmap bitmap,
     int width, int height, Bitmap.Config config)
 {
@@ -3263,9 +3273,12 @@
         <summary>Convenience method for calling <see cref="M:Android.Graphics.Bitmap.Reconfigure(System.Int32,System.Int32,Android.Graphics.Bitmap.Config)" />
             with the current height and width.</summary>
         <remarks>
-          <para>Do not call this method while the bitmap is in use by the view system. See
+          <para>Convenience method for calling
             <see cref="M:Android.Graphics.Bitmap.Reconfigure(System.Int32,System.Int32,Android.Graphics.Bitmap.Config)" />
-            for how to wait until the bitmap is no longer in use.</para>
+            with the current height and width.</para>
+          <para>WARNING: this method should not be used on bitmaps currently used by the view system, see
+            <see cref="M:Android.Graphics.Bitmap.Reconfigure(System.Int32,System.Int32,Android.Graphics.Bitmap.Config)" />
+            for more details.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#setConfig(android.graphics.Config)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.setConfig(android.graphics.Config)</code>.</a>
@@ -3633,10 +3646,12 @@
         <summary>Creates a hardware bitmap backed by the specified buffer.</summary>
         <returns>A bitmap wrapping the buffer, or <see langword="null" /> if there was a problem creating the bitmap.</returns>
         <remarks>
-          <para>The buffer's usage flags must contain
+          <para>Create a hardware bitmap backed by a <see cref="T:Android.Hardware.HardwareBuffer" />.</para>
+          <para>The passed HardwareBuffer's usage flags must contain
             <see cref="F:Android.Hardware.HardwareBuffer.UsageGpuSampledImage" />.</para>
-          <para>The bitmap keeps a reference to the buffer, so you can close the buffer without
-            affecting the bitmap. Do not modify the buffer while the bitmap accesses it. This causes undefined behavior.</para>
+          <para>The bitmap will keep a reference to the buffer so that callers can safely close the HardwareBuffer
+            without affecting the Bitmap. However the HardwareBuffer must not be modified while a wrapped Bitmap
+            is accessing it. Doing so will result in undefined behavior.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Bitmap#wrapHardwareBuffer(android.hardware.HardwareBuffer,%20android.graphics.ColorSpace)" title="Reference documentation">Java documentation for <code>android.graphics.Bitmap.wrapHardwareBuffer(android.hardware.HardwareBuffer, android.graphics.ColorSpace)</code>.</a>
