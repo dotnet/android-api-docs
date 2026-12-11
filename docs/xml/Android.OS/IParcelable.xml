@@ -72,6 +72,16 @@
         mData = @in.ReadInt();
     }
 }</code>
+      <para>In .NET for Android, the nested C# <c>MyParcelableCreator</c> class becomes a separate
+        top-level Java class, so its Java <c>getEnclosingClass()</c> returns null. On Android 13
+        (API level 33), a type-checked read, such as
+        <see cref="M:Android.OS.Parcel.ReadParcelable(Java.Lang.ClassLoader,Java.Lang.Class)" />,
+        <see cref="M:Android.OS.Bundle.GetParcelable(System.String,Java.Lang.Class)" />, or
+        <see cref="M:Android.Content.Intent.GetParcelableExtra(System.String,Java.Lang.Class)" />,
+        can then throw a <see cref="T:Java.Lang.NullPointerException" /> after the creator for that
+        type is cached in the process. On that version, use the overload without the class parameter,
+        such as <see cref="M:Android.OS.Parcel.ReadParcelable(Java.Lang.ClassLoader)" />, and check
+        the type of the returned object.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/os/Parcelable" title="Reference documentation">Java documentation for <code>android.os.Parcelable</code>.</a>
