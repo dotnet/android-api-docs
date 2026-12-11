@@ -65,8 +65,8 @@
         <Parameter Name="context" Type="Android.Content.Context" />
       </Parameters>
       <Docs>
-        <param name="context">current context</param>
-        <summary>Create a new IpSecTransform.</summary>
+        <param name="context">current context. This value cannot be null.</param>
+        <summary>Create a new IpSecTransform.Builder.</summary>
         <remarks>
           <para>Create a new IpSecTransform.Builder.</para>
           <para>
@@ -132,22 +132,23 @@
         <Parameter Name="spi" Type="Android.Net.IpSecManager+SecurityParameterIndex" />
       </Parameters>
       <Docs>
-        <param name="sourceAddress">The source address of traffic on sockets that use the transform. It must belong to the network used by those sockets.</param>
-        <param name="spi">The unique reserved SPI that identifies transformed traffic.</param>
-        <summary>Builds and activates a transport-mode IPsec transform.</summary>
-        <returns>The active transport-mode transform.</returns>
+        <param name="sourceAddress">the source <see cref="T:Java.Net.InetAddress" /> of traffic on sockets that will use this transform; this address must belong to the Network used by all sockets that utilize this transform; if provided, then only traffic originating from the specified source address will be processed. This value cannot be null.</param>
+        <param name="spi">a unique <see cref="T:Android.Net.IpSecManager.SecurityParameterIndex" /> to identify transformed traffic. This value cannot be null.</param>
+        <summary>Build a transport mode <see cref="T:Android.Net.IpSecTransform" />.</summary>
+        <returns>The active transport-mode transform. This value cannot be null.</returns>
         <remarks>
-          <para>Traffic is affected only after the transform is applied to a socket.</para>
+          <para>This builds and activates a transport mode transform. Note that an active transform will not affect any network traffic until it has been applied to one or more sockets.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/IpSecTransform.Builder#buildTransportModeTransform(java.net.InetAddress,%20android.net.IpSecManager.SecurityParameterIndex)" title="Reference documentation">Java documentation for <code>android.net.IpSecTransform.Builder.buildTransportModeTransform(java.net.InetAddress, android.net.IpSecManager.SecurityParameterIndex)</code>.</a>
             </format>
           </para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">Thrown when transform properties are combined invalidly.</exception>
-        <exception cref="T:Android.Net.IpSecManager.ResourceUnavailableException">Thrown when too many transforms are active.</exception>
-        <exception cref="T:Android.Net.IpSecManager.SpiUnavailableException">Thrown when the SPI cannot be used.</exception>
-        <exception cref="T:Java.IO.IOException">Thrown for other IPsec errors.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">indicating that a particular combination of transform properties is invalid</exception>
+        <exception cref="T:Android.Net.IpSecManager.ResourceUnavailableException">indicating that too many transforms are active</exception>
+        <exception cref="T:Android.Net.IpSecManager.SpiUnavailableException">indicating the rare case where an SPI collides with an existing transform</exception>
+        <exception cref="T:Java.IO.IOException">indicating other errors</exception>
+        <altmember cref="M:Android.Net.IpSecManager.ApplyTransportModeTransform(Java.IO.FileDescriptor,Android.Net.IpSecTransportDirection,Android.Net.IpSecTransform)" />
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
@@ -206,10 +207,12 @@
         <Parameter Name="algo" Type="Android.Net.IpSecAlgorithm" />
       </Parameters>
       <Docs>
-        <param name="algo">The combined-mode algorithm. It is mutually exclusive with separate encryption and authentication algorithms.</param>
-        <summary>Sets the authenticated-encryption algorithm.</summary>
-        <returns>This builder.</returns>
+        <param name="algo"><see cref="T:Android.Net.IpSecAlgorithm" /> specifying the authenticated encryption algorithm to be applied. This value cannot be null.</param>
+        <summary>Set the authenticated encryption algorithm.</summary>
+        <returns>This builder. This value cannot be null.</returns>
         <remarks>
+          <para>The Authenticated Encryption (AE) class of algorithms are also known as Authenticated Encryption with Associated Data (AEAD) algorithms, or Combined mode algorithms (as referred to in <see href="https://tools.ietf.org/html/rfc4301">RFC 4301</see>).</para>
+          <para>Authenticated encryption is mutually exclusive with encryption and authentication.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/IpSecTransform.Builder#setAuthenticatedEncryption(android.net.IpSecAlgorithm)" title="Reference documentation">Java documentation for <code>android.net.IpSecTransform.Builder.setAuthenticatedEncryption(android.net.IpSecAlgorithm)</code>.</a>
@@ -245,10 +248,11 @@
         <Parameter Name="algo" Type="Android.Net.IpSecAlgorithm" />
       </Parameters>
       <Docs>
-        <param name="algo">The authentication algorithm. Authentication is mutually exclusive with authenticated encryption.</param>
-        <summary>Sets the authentication or integrity algorithm.</summary>
-        <returns>This builder.</returns>
+        <param name="algo"><see cref="T:Android.Net.IpSecAlgorithm" /> specifying the authentication to be applied. This value cannot be null.</param>
+        <summary>Set the authentication (integrity) algorithm.</summary>
+        <returns>This builder. This value cannot be null.</returns>
         <remarks>
+          <para>Set the authentication (integrity) algorithm. Authentication is mutually exclusive with authenticated encryption.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/IpSecTransform.Builder#setAuthentication(android.net.IpSecAlgorithm)" title="Reference documentation">Java documentation for <code>android.net.IpSecTransform.Builder.setAuthentication(android.net.IpSecAlgorithm)</code>.</a>
@@ -285,10 +289,11 @@
         <Parameter Name="algo" Type="Android.Net.IpSecAlgorithm" />
       </Parameters>
       <Docs>
-        <param name="algo">The encryption algorithm. Encryption is mutually exclusive with authenticated encryption.</param>
-        <summary>Sets the encryption algorithm.</summary>
-        <returns>This builder.</returns>
+        <param name="algo"><see cref="T:Android.Net.IpSecAlgorithm" /> specifying the encryption to be applied. This value cannot be null.</param>
+        <summary>Set the encryption algorithm.</summary>
+        <returns>This builder. This value cannot be null.</returns>
         <remarks>
+          <para>Set the encryption algorithm. Encryption is mutually exclusive with authenticated encryption.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/IpSecTransform.Builder#setEncryption(android.net.IpSecAlgorithm)" title="Reference documentation">Java documentation for <code>android.net.IpSecTransform.Builder.setEncryption(android.net.IpSecAlgorithm)</code>.</a>
@@ -326,11 +331,12 @@
         <Parameter Name="remotePort" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="localSocket">The UDP encapsulation socket.</param>
-        <param name="remotePort">The remote UDP port. IKEv2 conventionally uses port 4500.</param>
-        <summary>Enables IPv4 UDP encapsulation for NAT traversal.</summary>
-        <returns>This builder.</returns>
+        <param name="localSocket">a socket for sending and receiving encapsulated traffic. This value cannot be null.</param>
+        <param name="remotePort">the UDP port number of the remote host that will send and receive encapsulated traffic. In the case of IKEv2, this should be port 4500.</param>
+        <summary>Add UDP encapsulation to an IPv4 transform.</summary>
+        <returns>This builder. This value cannot be null.</returns>
         <remarks>
+          <para>This allows IPsec traffic to pass through a NAT.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/IpSecTransform.Builder#setIpv4Encapsulation(android.net.IpSecManager.UdpEncapsulationSocket,%20int)" title="Reference documentation">Java documentation for <code>android.net.IpSecTransform.Builder.setIpv4Encapsulation(android.net.IpSecManager.UdpEncapsulationSocket, int)</code>.</a>
