@@ -40455,6 +40455,7 @@ static partial class ImporterProgram
         AltmemberDocIdsPattern,
         OrphanEventParamsPattern,
         NestedConstructorAnchorsPattern,
+        NestedParameterAnchorsPattern,
         JavaConstantCrefsPattern,
         JavaTypeParamEntriesPattern,
         JavadocCodeWrappersPattern,
@@ -41110,6 +41111,8 @@ static partial class ImporterProgram
                     FindConstructorCrefRepairs(text, id, target, span, index, edits, Skip);
                 if (patterns.Contains(NestedConstructorAnchorsPattern))
                     FindNestedConstructorAnchorRepairs(id, target, span, text, edits, Skip);
+                if (patterns.Contains(NestedParameterAnchorsPattern))
+                    FindNestedParameterAnchorRepairs(file.Root, owner, id, channel, target, span, content, edits, Skip);
                 if (patterns.Contains(AltmemberDocIdsPattern) && channel.Name == "altmember")
                     FindAltmemberDocIdRepairs(id, target, span, text, index, edits, Skip);
                 if (patterns.Contains(OrphanEventParamsPattern) && channel.Name == "param" &&
@@ -45039,7 +45042,7 @@ static partial class ImporterProgram
     const string JavaMemberCrefsPattern = "java-member-crefs";
     // Patterns that run only when --pattern names them.
     static readonly string[] OptInRepairPatterns =
-        [JavaMemberCrefsPattern, AltmemberDocIdsPattern, OrphanEventParamsPattern, NestedConstructorAnchorsPattern, JavaConstantCrefsPattern,
+        [JavaMemberCrefsPattern, AltmemberDocIdsPattern, OrphanEventParamsPattern, NestedConstructorAnchorsPattern, NestedParameterAnchorsPattern, JavaConstantCrefsPattern,
             JavaTypeParamEntriesPattern, JavadocCodeWrappersPattern, DocRootDoubleSlashPattern, UnicodeEscapesPattern, MonoReferenceLinksPattern,
             ApiVersionsSincePattern];
     static readonly HashSet<string> JavaMemberCrefChannels = new(StringComparer.Ordinal)
@@ -46577,6 +46580,7 @@ static partial class ImporterProgram
             Directory.Delete(directory, true);
         }
         TestNestedConstructorAnchorRepairs(repositoryRoot);
+        TestNestedParameterAnchorRepairs(repositoryRoot);
         TestJavaConstantCrefRepairs(repositoryRoot);
         TestImportLeftoverRepairs(repositoryRoot);
     }
@@ -47022,7 +47026,212 @@ static partial class ImporterProgram
         }
     }
 
+    static void TestNestedParameterAnchorRepairs(string repositoryRoot)
+    {
+        const string page = "https://developer.android.com/reference/fixture/npa/Widget";
+        const string oldFragment = "adapt(fixture.npa.Mode[], float[][])";
+        const string newFragment = "adapt(fixture.npa.Outer.Inner.Mode[], float[][])";
+        static string Link(string fragment, string? label = null, string prefix = "Java documentation") =>
+            $"<a href=\"{page}#{fragment.Replace(" ", "%20", StringComparison.Ordinal)}\" title=\"Reference documentation\">{prefix} for <code>fixture.npa.Widget.{label ?? fragment}</code>.</a>";
+        static string Member(string memberName, string link, string signature = "([Lfixture/npa/Outer$Inner$Mode;[[F)V",
+            string javaName = "adapt", string kind = "Method") => $$"""
+            <Member MemberName="{{memberName}}">
+              <MemberSignature Language="DocId" Value="M:Fixture.Npa.Widget.{{memberName}}" />
+              <MemberType>{{kind}}</MemberType>
+              <Attributes><Attribute><AttributeName Language="C#">[Android.Runtime.Register("{{javaName}}", "{{signature}}", "")]</AttributeName></Attribute></Attributes>
+              <Docs><summary>Keep this prose.</summary><remarks><para>{{link}}</para></remarks></Docs>
+            </Member>
+            """;
+        var type = $$"""
+            <Type Name="Widget" FullName="Fixture.Npa.Widget">
+              <TypeSignature Language="DocId" Value="T:Fixture.Npa.Widget" />
+              <Attributes><Attribute><AttributeName Language="C#">[Android.Runtime.Register("fixture/npa/Widget")]</AttributeName></Attribute></Attributes>
+              <Docs><summary>Keep this type.</summary></Docs><Members>
+            {{Member("Good", Link(oldFragment))}}
+            {{Member("Reference", Link(oldFragment, prefix: "Android reference"))}}
+            {{Member("Constructor", Link(oldFragment.Replace("adapt(", "Widget(")), javaName: ".ctor", kind: "Constructor")}}
+            {{Member("Property", Link(oldFragment), kind: "Property")}}
+            {{Member("Missing", Link("missing(fixture.npa.Mode[], float[][])"), javaName: "missing")}}
+            {{Member("Changed", Link("adapt(fixture.npa.Mode[], int[][])"))}}
+            {{Member("Label", Link(oldFragment, "another label"))}}
+            {{Member("Name", Link(oldFragment), javaName: "other")}}
+            {{Member("Foreign", Link(oldFragment).Replace("/Widget#", "/Other#"))}}
+            {{Member("Protected", "<!--" + Link(oldFragment) + "-->")}}
+            {{Member("Example", "<example>" + Link(oldFragment) + "</example>")}}
+            {{Member("Multiple", Link(oldFragment) + Link(oldFragment))}}
+            {{Member("Unregistered", Link(oldFragment)).Replace("Android.Runtime.Register", "Fixture.Register")}}
+            {{Member("Correct", Link(newFragment))}}
+              </Members></Type>
+            """;
+        var directory = Path.Combine(repositoryRoot, "docs", "xml", ".nested-parameter-self-test-" + Guid.NewGuid().ToString("N"));
+        var cache = Path.Combine(directory, "cache");
+        Directory.CreateDirectory(cache);
+        try
+        {
+            File.WriteAllText(Path.Combine(cache, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(page))).ToLowerInvariant() + ".html"),
+                $"<h3 id=\"{newFragment}\">adapt</h3><h3 id=\"{newFragment.Replace("adapt(", "Widget(")}\">Widget</h3>" +
+                "<div data-id=\"missing(fixture.npa.Outer.Inner.Mode[], float[][])\">Not an anchor</div>");
+            var path = Path.Combine(directory, "Widget.xml");
+            var reportPath = Path.Combine(directory, "report.json");
+            RepairIndexOverride = DocumentationRepairIndex.Load(directory);
+            JsonElement Run(params string[] extra)
+            {
+                var output = Console.Out;
+                var errors = Console.Error;
+                using var captured = new StringWriter();
+                try
+                {
+                    Console.SetOut(captured);
+                    Console.SetError(captured);
+                    var result = RunAsync(["--repair-docs", "--pattern", NestedParameterAnchorsPattern,
+                        "--path", path, "--cache", cache, "--offline", "--max-changes", "1",
+                        "--report", reportPath, .. extra]).GetAwaiter().GetResult();
+                    Assert(result == 0, "nested parameter repair succeeds: " + captured);
+                }
+                finally
+                {
+                    Console.SetOut(output);
+                    Console.SetError(errors);
+                }
+                using var report = JsonDocument.Parse(File.ReadAllText(reportPath));
+                return report.RootElement.Clone();
+            }
+            foreach (var newline in new[] { "\n", "\r\n" })
+            foreach (var bom in new[] { false, true })
+            {
+                var original = type.Replace("\r\n", "\n").Replace("\n", newline);
+                File.WriteAllText(path, original, new UTF8Encoding(bom));
+                var originalBytes = File.ReadAllBytes(path);
+                var preview = Run();
+                Assert(preview.GetProperty("errorCount").GetInt32() == 0 &&
+                    originalBytes.SequenceEqual(File.ReadAllBytes(path)), "nested parameter dry run preserves bytes");
+                var reasons = preview.GetProperty("entries").EnumerateArray()
+                    .Select(entry => entry.GetProperty("reason").GetString()).ToHashSet();
+                foreach (var reason in new[] { "anchor_missing", "parameter_mismatch", "code_text_mismatch",
+                    "name_mismatch", "other_type", "protected_content", "multiple_links", "no_single_registration" })
+                    Assert(reasons.Contains(NestedParameterAnchorsPattern + ":" + reason), "nested parameter guard: " + reason);
+                Assert(Run("--apply").GetProperty("appliedCount").GetInt32() == 1, "nested parameter bounded apply");
+                // Only Good can change: the protected copies and the multiple-link channel must stay untouched.
+                var expected = original.Replace(Member("Good", Link(oldFragment)).Replace("\r\n", "\n").Replace("\n", newline),
+                    Member("Good", Link(newFragment)).Replace("\r\n", "\n").Replace("\n", newline), StringComparison.Ordinal);
+                Assert(File.ReadAllText(path) == expected, "nested parameter changes only the verified href and label");
+                Assert(Run("--max-changes", "10", "--apply").GetProperty("appliedCount").GetInt32() == 3,
+                    "Android reference labels, constructors and properties are supported");
+                var bytes = File.ReadAllBytes(path);
+                Assert(Run("--apply").GetProperty("appliedCount").GetInt32() == 0 &&
+                    bytes.SequenceEqual(File.ReadAllBytes(path)) &&
+                    (bytes.Length >= 3 && bytes[0] == 0xef && bytes[1] == 0xbb && bytes[2] == 0xbf) == bom,
+                    "nested parameter persisted repeat and BOM preservation");
+            }
+            var uncached = Path.Combine(directory, "uncached");
+            Assert(Run("--cache", uncached).GetProperty("entries").EnumerateArray().Any(entry =>
+                entry.GetProperty("reason").GetString() == NestedParameterAnchorsPattern + ":page_not_cached"),
+                "nested parameter uncached page is reported");
+        }
+        finally
+        {
+            RepairIndexOverride = null;
+            Directory.Delete(directory, true);
+        }
+    }
+
     const string NestedConstructorAnchorsPattern = "nested-constructor-anchors";
+    const string NestedParameterAnchorsPattern = "nested-parameter-anchors";
+
+    static readonly Regex NestedParameterReferenceRegex = new(
+        """<a href="(?<href>[^"]+)" title="Reference documentation">(?:Java documentation|Android reference) for <code>(?<code>[^<]*)</code>\.</a>""",
+        RegexOptions.CultureInvariant);
+
+    static void FindNestedParameterAnchorRepairs(
+        XElement root, XElement owner, string id, XElement channel, string target,
+        RawElementSpan span, string content, List<DocumentationRepairEdit> edits,
+        Action<string, string, string, string, string> skip)
+    {
+        if (owner == root || owner.Element("MemberType")?.Value is not ("Method" or "Constructor" or "Property"))
+            return;
+        var links = NestedParameterReferenceRegex.Matches(content);
+        if (links.Count == 0)
+            return;
+        void Skip(string reason, string detail) => skip(id, target, NestedParameterAnchorsPattern, reason, detail);
+        if (content.Contains("<!--", StringComparison.Ordinal) || content.Contains("<![CDATA[", StringComparison.Ordinal) ||
+            content.Contains("<?", StringComparison.Ordinal) || content.Contains("<example", StringComparison.Ordinal) ||
+            channel.Name.LocalName is "example" or "code" or "c")
+        {
+            Skip("protected_content", "The channel contains an example, comment, CDATA or processing instruction.");
+            return;
+        }
+        var typeRegisters = CSharpAttributes(root).Select(attribute => RegisterAttributeRegex.Match(attribute))
+            .Where(match => match.Success).ToList();
+        var registers = CSharpAttributes(owner).Select(attribute => MemberRegisterRegex.Match(attribute))
+            .Where(match => match.Success && match.Groups["signature"].Success).ToList();
+        if (typeRegisters.Count != 1 || registers.Count != 1)
+        {
+            Skip("no_single_registration", "A unique declaring type and member JNI registration are required.");
+            return;
+        }
+        if (links.Count != 1)
+        {
+            Skip("multiple_links", "The channel has more than one reference link.");
+            return;
+        }
+        var register = StripMonoInternal(typeRegisters[0].Groups["name"].Value);
+        var signature = registers[0].Groups["signature"].Value;
+        var parameters = JniParameterTypes(signature);
+        if (parameters is null || !parameters.Any(parameter => parameter.Full != parameter.Short))
+            return;
+        var link = links[0];
+        var href = DecodeXmlAttribute(link.Groups["href"].Value);
+        var hash = href.IndexOf('#');
+        var page = AndroidReference + register.Replace('$', '.');
+        if (hash < 0 || href[..hash] != page)
+        {
+            Skip("other_type", $"The link does not name the registered page {page}.");
+            return;
+        }
+        var fragment = Uri.UnescapeDataString(href[(hash + 1)..]);
+        var open = fragment.IndexOf('(');
+        var name = registers[0].Groups["name"].Value;
+        var expectedName = name == ".ctor" ? register[(register.LastIndexOfAny(['/', '$']) + 1)..] : name;
+        if (open < 0 || !fragment.EndsWith(')') || fragment[..open] != expectedName)
+        {
+            Skip("name_mismatch", $"The anchor must name {expectedName}.");
+            return;
+        }
+        var actual = fragment[(open + 1)..^1].Split(',', StringSplitOptions.TrimEntries);
+        if (actual.SequenceEqual(parameters.Select(parameter => parameter.Full)))
+            return;
+        if (actual.Length != parameters.Count ||
+            !actual.Zip(parameters).All(pair => pair.First == pair.Second.Full || pair.First == pair.Second.Short))
+        {
+            Skip("parameter_mismatch", $"The anchor differs from {signature} by more than missing enclosing types.");
+            return;
+        }
+        var qualifiedType = register.Replace('/', '.').Replace('$', '.');
+        var code = link.Groups["code"].Value;
+        if (DecodeXmlAttribute(code) != qualifiedType + "." + fragment)
+        {
+            Skip("code_text_mismatch", "The code label does not match the current href.");
+            return;
+        }
+        var newFragment = $"{expectedName}({string.Join(", ", parameters.Select(parameter => parameter.Full))})";
+        if (CachedReferencePage(page) is not { } html)
+        {
+            Skip("page_not_cached", $"{page} is not in the cache; fetch it before this repair.");
+            return;
+        }
+        if (!ReferencePageAnchors(page, html).Contains(newFragment))
+        {
+            Skip("anchor_missing", $"{page} has no id=\"{newFragment}\" anchor.");
+            return;
+        }
+        var newHref = page + "#" + newFragment.Replace(" ", "%20", StringComparison.Ordinal);
+        var replacement = link.Value
+            .Replace($"href=\"{link.Groups["href"].Value}\"", $"href=\"{SecurityElementEscape(newHref)}\"", StringComparison.Ordinal)
+            .Replace($"<code>{code}</code>", $"<code>{SecurityElementEscape(qualifiedType + "." + newFragment)}</code>", StringComparison.Ordinal);
+        edits.Add(new DocumentationRepairEdit(span.ContentStart + link.Index, span.ContentStart + link.Index + link.Length,
+            replacement, NestedParameterAnchorsPattern, id, target, "nested_parameters",
+            $"{page}#{fragment} -> #{newFragment}", []));
+    }
 
     // Set by RunDocumentationRepairs; developer.android.com pages are read from this cache only.
     static string? RepairCacheDirectory;
@@ -47054,7 +47263,7 @@ static partial class ImporterProgram
 
     static HashSet<string> ReferencePageAnchors(string page, string html) =>
         ReferencePageAnchorSets.GetOrAdd(RepairCacheDirectory + "|" + page, _ =>
-            Regex.Matches(html, "\\bid=\"(?<id>[^\"]*)\"").Select(match => DecodeAnchor(match.Groups["id"].Value))
+            Regex.Matches(html, "(?<![\\w:-])id=\"(?<id>[^\"]*)\"").Select(match => DecodeAnchor(match.Groups["id"].Value))
                 .ToHashSet(StringComparer.Ordinal));
 
     static void FindNestedConstructorAnchorRepairs(
