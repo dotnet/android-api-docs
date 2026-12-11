@@ -2058,47 +2058,17 @@
           </list>
           <para>For example on how this can be used by camera clients to find out the maximum recommended
             preview and snapshot resolution, consider the following pseudo-code:</para>
-          <code lang="text/java">&lt;code&gt;
-            public static Size getMaxSize(Size... sizes) {
-                if (sizes == null || sizes.length == 0) {
-                    throw new IllegalArgumentException("sizes was empty");
-                }
-            
-                Size sz = sizes[0];
-                for (Size size : sizes) {
-                    if (size.getWidth() * size.getHeight() &gt; sz.getWidth() * sz.getHeight()) {
-                        sz = size;
-                    }
-                }
-            
-                return sz;
-            }
-            
-            CameraCharacteristics characteristics =
-                    cameraManager.getCameraCharacteristics(cameraId);
-            RecommendedStreamConfigurationMap previewConfig =
-                    characteristics.getRecommendedStreamConfigurationMap(
-                             RecommendedStreamConfigurationMap.USECASE_PREVIEW);
-            RecommendedStreamConfigurationMap snapshotConfig =
-                    characteristics.getRecommendedStreamConfigurationMap(
-                             RecommendedStreamConfigurationMap.USECASE_SNAPSHOT);
-            
-            if ((previewConfig != null) &amp;&amp; (snapshotConfig != null)) {
-            
-                 Set&lt;Size&gt; snapshotSizeSet = snapshotConfig.getOutputSizes(
-                         ImageFormat.JPEG);
-                 Size[] snapshotSizes = new Size[snapshotSizeSet.size()];
-                 snapshotSizes = snapshotSizeSet.toArray(snapshotSizes);
-                 Size suggestedMaxJpegSize = getMaxSize(snapshotSizes);
-            
-                 Set&lt;Size&gt; previewSizeSet = previewConfig.getOutputSizes(
-                         ImageFormat.PRIVATE);
-                 Size[] previewSizes = new Size[previewSizeSet.size()];
-                 previewSizes = previewSizeSet.toArray(previewSizes);
-                 Size suggestedMaxPreviewSize = getMaxSize(previewSizes);
-            }
-            
-            &lt;/code&gt;</code>
+          <code lang="csharp">CameraCharacteristics characteristics = cameraManager.GetCameraCharacteristics(cameraId);
+var previewConfig = characteristics.GetRecommendedStreamConfigurationMap(UsecaseMode.Preview);
+var snapshotConfig = characteristics.GetRecommendedStreamConfigurationMap(UsecaseMode.Snapshot);
+
+var snapshotSizes = snapshotConfig?.GetOutputSizes((int)ImageFormatType.Jpeg);
+var previewSizes = previewConfig?.GetOutputSizes((int)ImageFormatType.Private);
+if (snapshotSizes is { Count: &gt; 0 } &amp;&amp; previewSizes is { Count: &gt; 0 })
+{
+    Size? suggestedMaxJpegSize = snapshotSizes.MaxBy(size => (long)size.Width * size.Height);
+    Size? suggestedMaxPreviewSize = previewSizes.MaxBy(size => (long)size.Width * size.Height);
+}</code>
           <para>Similar logic can be used for other use cases as well.</para>
           <para>Support for recommended stream configurations is optional. In case there a no
             suggested configurations for the particular use case, please refer to

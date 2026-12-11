@@ -3202,17 +3202,14 @@
             equations describe the buffer index for the beginning of row
             &lt;var&gt;y&lt;/var&gt; for the Y plane and row &lt;var&gt;c&lt;/var&gt; for the U and V
             planes:</para>
-          <code lang="text/java">{@code
-            yStride   = (int) ceil(width / 16.0) * 16;
-            uvStride  = (int) ceil( (yStride / 2) / 16.0) * 16;
-            ySize     = yStride * height;
-            uvSize    = uvStride * height / 2;
-            yRowIndex = yStride * y;
-            uRowIndex = ySize + uvSize + uvStride * c;
-            vRowIndex = ySize + uvStride * c;
-            size      = ySize + uvSize * 2;
-            }
-            </code>
+          <code lang="csharp">int yStride   = (int)Math.Ceiling(width / 16.0) * 16;
+int uvStride  = (int)Math.Ceiling((yStride / 2) / 16.0) * 16;
+int ySize     = yStride * height;
+int uvSize    = uvStride * height / 2;
+int yRowIndex = yStride * y;
+int uRowIndex = ySize + uvSize + uvStride * c;
+int vRowIndex = ySize + uvStride * c;
+int size      = ySize + uvSize * 2;</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/Camera.Parameters#setPreviewFormat(int)" title="Reference documentation">Java documentation for <code>android.hardware.Camera.Parameters.setPreviewFormat(int)</code>.</a>
@@ -4977,21 +4974,19 @@
             right edge of the display in natural orientation. So the camera
             orientation is 90. The rotation should be set to 0 (270 + 90).</para>
           <para>The reference code is as follows.</para>
-          <code lang="text/java">public void onOrientationChanged(int orientation) {
-                if (orientation == ORIENTATION_UNKNOWN) return;
-                android.hardware.Camera.CameraInfo info =
-                       new android.hardware.Camera.CameraInfo();
-                android.hardware.Camera.getCameraInfo(cameraId, info);
-                orientation = (orientation + 45) / 90 * 90;
-                int rotation = 0;
-                if (info.facing == CameraInfo.CAMERA_FACING_FRONT) {
-                    rotation = (info.orientation - orientation + 360) % 360;
-                } else {  // back-facing camera
-                    rotation = (info.orientation + orientation) % 360;
-                }
-                mParameters.setRotation(rotation);
-            }
-            </code>
+          <code lang="csharp">static void SetPictureRotation(int orientation, int cameraId, Camera.Parameters parameters)
+{
+    if (orientation == OrientationEventListener.OrientationUnknown)
+        return;
+
+    var info = new Camera.CameraInfo();
+    Camera.GetCameraInfo(cameraId, info);
+    orientation = (orientation + 45) / 90 * 90;
+    int rotation = info.Facing == CameraFacing.Front
+        ? (info.Orientation - orientation + 360) % 360
+        : (info.Orientation + orientation) % 360;
+    parameters.SetRotation(rotation);
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/Camera.Parameters#setRotation(int)" title="Reference documentation">Java documentation for <code>android.hardware.Camera.Parameters.setRotation(int)</code>.</a>

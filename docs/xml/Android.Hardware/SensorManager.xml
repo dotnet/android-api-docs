@@ -43,32 +43,34 @@
             for <c>SensorDirectChannel</c>), apps must declare
             the <see cref="F:Android.Manifest.Permission.HighSamplingRateSensors" /> permission
             in their AndroidManifest.xml file.</para>
-      <code lang="text/java">public class SensorActivity extends Activity implements SensorEventListener {
-                private final SensorManager mSensorManager;
-                private final Sensor mAccelerometer;
-            
-                public SensorActivity() {
-                    mSensorManager = (SensorManager)getSystemService(SENSOR_SERVICE);
-                    mAccelerometer = mSensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
-                }
-            
-                protected void onResume() {
-                    super.onResume();
-                    mSensorManager.registerListener(this, mAccelerometer, SensorManager.SENSOR_DELAY_NORMAL);
-                }
-            
-                protected void onPause() {
-                    super.onPause();
-                    mSensorManager.unregisterListener(this);
-                }
-            
-                public void onAccuracyChanged(Sensor sensor, int accuracy) {
-                }
-            
-                public void onSensorChanged(SensorEvent event) {
-                }
-            }
-            </code>
+      <code lang="csharp">public class SensorActivity : Activity, ISensorEventListener
+{
+    private SensorManager? sensorManager;
+    private Sensor? accelerometer;
+
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        base.OnCreate(savedInstanceState);
+        sensorManager = GetSystemService(SensorService) as SensorManager;
+        accelerometer = sensorManager?.GetDefaultSensor(SensorType.Accelerometer);
+    }
+
+    protected override void OnResume()
+    {
+        base.OnResume();
+        if (accelerometer != null)
+            sensorManager?.RegisterListener(this, accelerometer, SensorDelay.Normal);
+    }
+
+    protected override void OnPause()
+    {
+        base.OnPause();
+        sensorManager?.UnregisterListener(this);
+    }
+
+    public void OnAccuracyChanged(Sensor? sensor, SensorStatus accuracy) { }
+    public void OnSensorChanged(SensorEvent? e) { }
+}</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/hardware/SensorManager" title="Reference documentation">Java documentation for <code>android.hardware.SensorManager</code>.</a>
@@ -322,7 +324,7 @@
         </remarks>
         <exception cref="T:Java.Lang.IllegalArgumentException">when listener is null.
 </exception>
-        <altmember cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener, Android.Hardware.Sensor, Android.Hardware.Sensor, Android.Hardware.Sensor)" />
+        <altmember cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay,System.Int32)" />
       </Docs>
       <since version="Added in API level 19" />
     </Member>
@@ -2338,7 +2340,7 @@
         <since version="Added in API level 3" />
         <exception cref="T:Java.Lang.IllegalArgumentException">when sensor is null or a trigger sensor
 </exception>
-        <altmember cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener, Android.Hardware.Sensor, Android.Hardware.Sensor, Android.Hardware.Sensor)" />
+        <altmember cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay,Android.OS.Handler)" />
         <altmember cref="M:Android.Hardware.SensorManager.UnregisterListener(Android.Hardware.ISensorEventListener)" />
         <altmember cref="M:Android.Hardware.SensorManager.UnregisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor)" />
       </Docs>
@@ -2552,7 +2554,7 @@
           <para>When <c>maxReportLatencyUs</c> is 0, the call is equivalent to a call to
             <see cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay)" />, as it requires the events to be
             delivered as soon as possible.</para>
-          <para>When <c>sensor.maxFifoEventCount()</c> is 0, the sensor does not use a FIFO, so the call
+          <para>When <see cref="P:Android.Hardware.Sensor.FifoMaxEventCount" /> is 0, the sensor does not use a FIFO, so the call
             will also be equivalent to <see cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay)" />.</para>
           <para>Setting <c>maxReportLatencyUs</c> to a positive value allows to reduce the number of
             interrupts the AP (Application Processor) receives, hence reducing power consumption, as the
@@ -2650,7 +2652,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <altmember cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener, Android.Hardware.Sensor, Android.Hardware.Sensor, Android.Hardware.Sensor)" />
+        <altmember cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay,System.Int32)" />
       </Docs>
     </Member>
     <Member MemberName="RemapCoordinateSystem">
