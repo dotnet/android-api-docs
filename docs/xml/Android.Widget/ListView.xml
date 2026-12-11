@@ -33,7 +33,7 @@
             immediately below the previous view in the list.  For a more modern, flexible, and performant
             approach to displaying lists, use <c>androidx.recyclerview.widget.RecyclerView</c>.</para>
       <para>To display a list, you can include a list view in your layout XML file:</para>
-      <code lang="xml">&lt;ListView xmlns:android="http://schemas.android.com/apk/res/android"
+      <code lang="xml">&lt;ListView
                  android:id="@+id/list_view"
                  android:layout_width="match_parent"
                  android:layout_height="match_parent" /&gt;</code>
@@ -47,26 +47,23 @@
             <see href="https://developer.android.com/guide/topics/ui/declaring-layout.html#FillingTheLayout">
             Layouts</see> guide.</para>
       <para>To display a more custom view for each item in your dataset, implement a ListAdapter.
-            For example, extend <see cref="T:Android.Widget.BaseAdapter`1" /> and create and configure the view for each data item in
+            For example, extend <see cref="T:Android.Widget.BaseAdapter" /> and create and configure the view for each data item in
             <c>getView(...)</c>:</para>
-      <code lang="csharp">using Android.Views;
-using Android.Widget;
-
-sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;string&gt;
-{
-    public override int Count =&gt; items.Length;
-    public override string this[int position] =&gt; items[position];
-    public override long GetItemId(int position) =&gt; position;
-
-    public override View GetView(int position, View? convertView, ViewGroup? parent)
-    {
-        var row = convertView as TextView
-            ?? (TextView?)inflater.Inflate(Android.Resource.Layout.SimpleListItem1, parent, false)
-            ?? throw new System.InvalidOperationException("Could not inflate the list item.");
-        row.Text = this[position];
-        return row;
-    }
-}</code>
+      <code lang="text/java">private class MyAdapter extends BaseAdapter {
+            
+                 // override other abstract methods here
+            
+                 &#64;Override
+                 public View getView(int position, View convertView, ViewGroup container) {
+                     if (convertView == null) {
+                         convertView = getLayoutInflater().inflate(R.layout.list_item, container, false);
+                     }
+            
+                     ((TextView) convertView.findViewById(android.R.id.text1))
+                             .setText(getItem(position));
+                     return convertView;
+                 }
+             }</code>
       <para>ListView attempts to reuse view objects in order to improve performance and
             avoid a lag in response to user scrolls.  To take advantage of this feature, check if the
             <c>convertView</c> provided to <c>getView(...)</c> is null before creating or inflating a new

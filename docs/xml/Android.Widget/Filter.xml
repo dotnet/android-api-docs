@@ -459,7 +459,9 @@
             constraint.</summary>
         <returns>the results of the filtering operation</returns>
         <remarks>
-          <para>This overload calls <see cref="M:Android.Widget.Filter.PerformFiltering(Java.Lang.ICharSequence)" /> on the calling thread. Override the <see cref="T:Java.Lang.ICharSequence" /> overload to implement filtering. Use <see cref="M:Android.Widget.Filter.InvokeFilter(System.String)" /> to queue an asynchronous filtering request.</para>
+          <para>Invoked in a worker thread to filter the data according to the constraint. Subclasses must implement <see cref="M:Android.Widget.Filter.PerformFiltering(Java.Lang.ICharSequence)" /> to perform the filtering operation. Results computed by the filtering operation must be returned as a <see cref="T:Android.Widget.Filter.FilterResults" /> that will then be published in the UI thread through <c>#publishResults(CharSequence, android.widget.Filter.FilterResults)</c>.</para>
+          <para><b>Contract:</b> When the constraint is null, the original data must be restored.</para>
+          <para>This overload calls <see cref="M:Android.Widget.Filter.PerformFiltering(Java.Lang.ICharSequence)" /> on the calling thread.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/Filter#performFiltering(java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.widget.Filter.performFiltering(java.lang.CharSequence)</code>.</a>
@@ -542,7 +544,8 @@
         <summary>Invoked in the UI thread to publish the filtering results in the
             user interface.</summary>
         <remarks>
-          <para>This overload calls <see cref="M:Android.Widget.Filter.PublishResults(Java.Lang.ICharSequence,Android.Widget.Filter.FilterResults)" /> on the calling thread. Override the <see cref="T:Java.Lang.ICharSequence" /> overload to display the results.</para>
+          <para>Invoked in the UI thread to publish the filtering results in the user interface. Subclasses must implement <see cref="M:Android.Widget.Filter.PublishResults(Java.Lang.ICharSequence,Android.Widget.Filter.FilterResults)" /> to display the results computed in <c>#performFiltering</c>.</para>
+          <para>This overload calls <see cref="M:Android.Widget.Filter.PublishResults(Java.Lang.ICharSequence,Android.Widget.Filter.FilterResults)" /> on the calling thread.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/Filter#publishResults(java.lang.CharSequence,%20android.widget.FilterResults)" title="Reference documentation">Java documentation for <code>android.widget.Filter.publishResults(java.lang.CharSequence, android.widget.FilterResults)</code>.</a>

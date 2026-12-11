@@ -338,16 +338,15 @@
             action view. You should <b>not</b> call
             <see cref="M:Android.App.Activity.InvalidateOptionsMenu" /> from
             <see cref="M:Android.App.Activity.OnCreateOptionsMenu(Android.Views.IMenu)" />.</para>
-          <code lang="csharp">private void UpdateShare(ShareActionProvider provider, Intent intent)
-{
-    if (intent.Type?.StartsWith("image/", StringComparison.Ordinal) == true)
-        provider.SetShareHistoryFileName("image_share_history.xml");
-    else if (intent.Type?.StartsWith("text/", StringComparison.Ordinal) == true)
-        provider.SetShareHistoryFileName("text_share_history.xml");
-
-    provider.SetShareIntent(intent);
-    InvalidateOptionsMenu();
-}</code>
+          <code lang="text/java">private void doShare(Intent intent) {
+                if (IMAGE.equals(intent.getMimeType())) {
+                    mShareActionProvider.setHistoryFileName(SHARE_IMAGE_HISTORY_FILE_NAME);
+                } else if (TEXT.equals(intent.getMimeType())) {
+                    mShareActionProvider.setHistoryFileName(SHARE_TEXT_HISTORY_FILE_NAME);
+                }
+                mShareActionProvider.setIntent(intent);
+                invalidateOptionsMenu();
+            }</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ShareActionProvider#setShareHistoryFileName(java.lang.String)" title="Reference documentation">Java documentation for <code>android.widget.ShareActionProvider.setShareHistoryFileName(java.lang.String)</code>.</a>

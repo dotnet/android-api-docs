@@ -35,45 +35,28 @@
             positions to your view. It's your responsibility to get and apply new
             coordinates at a rate that will make the scrolling animation look smooth.</para>
       <para>Here is a simple example:</para>
-      <code lang="csharp"><![CDATA[
-using Android.Content;
-using Android.Views;
-using Android.Widget;
-
-sealed class ScrollingView : View
+      <code lang="csharp">private Scroller mScroller = new Scroller(context);
+...
+public void ZoomIn()
 {
-    readonly Scroller scroller;
-
-    public ScrollingView(Context context) : base(context)
-    {
-        scroller = new Scroller(context);
-    }
-
-    public void AnimateHorizontalScroll()
-    {
-        scroller.ForceFinished(true);
-        scroller.StartScroll(ScrollX, ScrollY, 100, 0);
-        PostInvalidateOnAnimation();
-    }
-
-    public override void ComputeScroll()
-    {
-        if (scroller.ComputeScrollOffset())
-        {
-            ScrollTo(scroller.CurrX, scroller.CurrY);
-            PostInvalidateOnAnimation();
-        }
-    }
-}
-]]></code>
+    // Revert any animation currently in progress
+    mScroller.ForceFinished(true);
+    // Start scrolling by providing a starting point and
+    // the distance to travel
+    mScroller.StartScroll(0, 0, 100, 0);
+    // Invalidate to request a redraw
+    Invalidate();
+}</code>
       <para>To track the changing positions of the x/y coordinates, use
             <see cref="M:Android.Widget.Scroller.ComputeScrollOffset" />. The method returns a boolean to indicate
             whether the scroller is finished. If it isn't, it means that a fling or
             programmatic pan operation is still in progress. You can use this method to
             find the current offsets of the x and y coordinates, for example:</para>
-      <code lang="csharp">if (scroller.ComputeScrollOffset()) {
-    int currX = scroller.CurrX;
-    int currY = scroller.CurrY;
+      <code lang="csharp">if (mScroller.ComputeScrollOffset()) {
+    // Get current x and y positions
+    int currX = mScroller.CurrX;
+    int currY = mScroller.CurrY;
+   ...
 }</code>
       <para>
         <format type="text/html">
