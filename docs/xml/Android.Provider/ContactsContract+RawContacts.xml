@@ -110,8 +110,17 @@ resolver.ApplyBatch(ContactsContract.Authority, operations);
 using var cursor = resolver.Query(RawContacts.ContentUri!,
     new[] { IBaseColumns.Id }, IRawContactsColumns.ContactId + "=?",
     new[] { contactId.ToString(System.Globalization.CultureInfo.InvariantCulture) }, null);
-// Read the matching rows here.
-cursor?.Close();
+try
+{
+    while (cursor?.MoveToNext() == true)
+    {
+        // Read the matching raw contact here.
+    }
+}
+finally
+{
+    cursor?.Close();
+}
 ]]></code>
       <para>To find raw contacts within a specific account,
             you can either put the account name and type in the selection or pass them as query
@@ -125,13 +134,25 @@ using var rawContactUri = builder.Build()!;
 using (var starred = resolver.Query(rawContactUri, null,
     IContactOptionsColumns.Starred + "<>0", null, null))
 {
-    // Read the starred raw contacts here.
-    starred?.Close();
+    try
+    {
+        // Read the starred raw contacts here.
+    }
+    finally
+    {
+        starred?.Close();
+    }
 }
 using var deleted = resolver.Query(rawContactUri, null,
     IRawContactsColumns.Deleted + "<>0", null, null);
-// Read the deleted raw contacts here.
-deleted?.Close();
+try
+{
+    // Read the deleted raw contacts here.
+}
+finally
+{
+    deleted?.Close();
+}
 ]]></code>
       <para>The best way to read a raw contact along with all the data associated with it is
             by using the <see cref="T:Android.Provider.ContactsContract.RawContacts.Entity" /> directory. If the raw contact has data rows,
