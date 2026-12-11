@@ -257,9 +257,12 @@
         <param name="callback">The VcnStatusCallback to be registered. This value cannot be null.</param>
         <summary>Registers the given callback to receive status updates for the specified subscription.</summary>
         <remarks>
-          <para>You can register before setting a <see cref="T:Android.Net.Vcn.VcnConfig" />. A callback can be registered for only one subscription group at a time. You can reuse it after unregistering it.</para>
-          <para>After registration, a callback can receive updates when the subscription group has an active VCN. The registering package must have carrier privileges for the group at the time of each update.</para>
-          <para>Registration invokes <see cref="M:Android.Net.Vcn.VcnManager.VcnStatusCallback.OnStatusChanged(System.Int32)" /> with the group's current VCN status. If the registering package lacks privileges for that group, the initial status is <see cref="F:Android.Net.Vcn.VcnStatusCode.NotConfigured" />.</para>
+          <para>Registers the given callback to receive status updates for the specified subscription.</para>
+          <para>Callbacks can be registered for a subscription before <see cref="T:Android.Net.Vcn.VcnConfig" />s are set for it.</para>
+          <para>A <see cref="T:Android.Net.Vcn.VcnManager.VcnStatusCallback" /> may only be registered for one subscription at a time. <see cref="T:Android.Net.Vcn.VcnManager.VcnStatusCallback" />s may be reused once unregistered.</para>
+          <para>A <see cref="T:Android.Net.Vcn.VcnManager.VcnStatusCallback" /> will only be invoked if the registering package has carrier privileges for the specified subscription at the time of invocation.</para>
+          <para>A <see cref="T:Android.Net.Vcn.VcnManager.VcnStatusCallback" /> is eligible to begin receiving callbacks once it is registered and there is a VCN active for its specified subscription group (this may happen after the callback is registered).</para>
+          <para><see cref="M:Android.Net.Vcn.VcnManager.VcnStatusCallback.OnStatusChanged(System.Int32)">VcnStatusCallback.onStatusChanged(int)</see> will be invoked on registration with the current status for the specified subscription group's VCN. If the registrant is not privileged for this subscription group, <see cref="F:Android.Net.Vcn.VcnManager.VcnStatusCodeNotConfigured">VCN_STATUS_CODE_NOT_CONFIGURED</see> will be returned.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/vcn/VcnManager#registerVcnStatusCallback(android.os.ParcelUuid,%20java.util.concurrent.Executor,%20android.net.vcn.VcnStatusCallback)" title="Reference documentation">Java documentation for <code>android.net.vcn.VcnManager.registerVcnStatusCallback(android.os.ParcelUuid, java.util.concurrent.Executor, android.net.vcn.VcnStatusCallback)</code>.</a>
@@ -422,7 +425,8 @@
         <param name="callback">The callback to be unregistered. This value cannot be null.</param>
         <summary>Unregisters the given callback.</summary>
         <remarks>
-          <para>After it is unregistered, the callback no longer receives status updates for the subscription group that it was registered for.</para>
+          <para>Unregisters the given callback.</para>
+          <para>Once unregistered, the callback will stop receiving status updates for the subscription it was registered with.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/vcn/VcnManager#unregisterVcnStatusCallback(android.net.vcn.VcnStatusCallback)" title="Reference documentation">Java documentation for <code>android.net.vcn.VcnManager.unregisterVcnStatusCallback(android.net.vcn.VcnStatusCallback)</code>.</a>
