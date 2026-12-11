@@ -29,19 +29,26 @@
     <summary>Displays a vertically-scrollable collection of views, where each view is positioned
             immediately below the previous view in the list.</summary>
     <remarks>
-      <para>For a more flexible and efficient way to display a list, use
-            <see href="https://developer.android.com/reference/androidx/recyclerview/widget/RecyclerView">AndroidX RecyclerView</see>.</para>
+      <para>Displays a vertically-scrollable collection of views, where each view is positioned
+            immediately below the previous view in the list.  For a more modern, flexible, and performant
+            approach to displaying lists, use <c>androidx.recyclerview.widget.RecyclerView</c>.</para>
       <para>To display a list, you can include a list view in your layout XML file:</para>
       <code lang="xml">&lt;ListView xmlns:android="http://schemas.android.com/apk/res/android"
                  android:id="@+id/list_view"
                  android:layout_width="match_parent"
                  android:layout_height="match_parent" /&gt;</code>
-      <para>A list view is an <see cref="T:Android.Widget.AdapterView" />. It requests views on demand from its
-            <see cref="T:Android.Widget.IListAdapter" /> as the user scrolls. Set <see cref="P:Android.Widget.ListView.Adapter" /> to supply
-            those views. See <see href="https://developer.android.com/develop/ui/views/layout/declaring-layout#FillingTheLayout">Fill an adapter view with data</see>.</para>
-      <para>To customize each row, extend <see cref="T:Android.Widget.BaseAdapter`1" />. In
-            <see cref="M:Android.Widget.BaseAdapter.GetView(System.Int32,Android.Views.View,Android.Views.ViewGroup)" />,
-            reuse the supplied view when possible and set its contents to match the current item. This keeps scrolling responsive.</para>
+      <para>A list view is an <see href="https://developer.android.com/guide/topics/ui/declaring-layout.html#AdapterViews">
+            adapter view</see> that does not know the details, such as type and contents, of the views it
+            contains. Instead list view requests views on demand from a <see cref="T:Android.Widget.IListAdapter" /> as needed,
+            such as to display new views as the user scrolls up or down.</para>
+      <para>In order to display items in the list, call <c>#setAdapter(ListAdapter adapter)</c>
+            to associate an adapter with the list.  For a simple example, see the discussion of filling an
+            adapter view with text in the
+            <see href="https://developer.android.com/guide/topics/ui/declaring-layout.html#FillingTheLayout">
+            Layouts</see> guide.</para>
+      <para>To display a more custom view for each item in your dataset, implement a ListAdapter.
+            For example, extend <see cref="T:Android.Widget.BaseAdapter`1" /> and create and configure the view for each data item in
+            <c>getView(...)</c>:</para>
       <code lang="csharp">using Android.Views;
 using Android.Widget;
 
@@ -60,13 +67,26 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
         return row;
     }
 }</code>
-      <para>Handle <see cref="E:Android.Widget.AdapterView.ItemClick" /> to respond when the user clicks an item.</para>
-      <para>To populate the list with a <see cref="T:Android.Widget.CursorAdapter" />, see
-            <see href="https://developer.android.com/develop/ui/views/layout/declaring-layout#FillingTheLayout">Fill an adapter view with data</see>.
-            See the <see href="https://developer.android.com/guide/components/loaders">Android guide to loaders</see>
-            for why to load cursor data without blocking the main thread.</para>
-      <para>Some examples use <c>ListActivity</c> or <c>ListFragment</c>. For more control of the list and its adapter,
-            add the list view directly to an activity or fragment's layout or view hierarchy.</para>
+      <para>ListView attempts to reuse view objects in order to improve performance and
+            avoid a lag in response to user scrolls.  To take advantage of this feature, check if the
+            <c>convertView</c> provided to <c>getView(...)</c> is null before creating or inflating a new
+            view object.</para>
+      <para>To specify an action when a user clicks or taps on a single list item, see
+            <see href="https://developer.android.com/guide/topics/ui/declaring-layout.html#HandlingUserSelections">
+                Handling click events</see>.</para>
+      <para>To learn how to populate a list view with a CursorAdapter, see the discussion of filling an
+            adapter view with text in the
+            <see href="https://developer.android.com/guide/topics/ui/declaring-layout.html#FillingTheLayout">
+            Layouts</see> guide.
+            See <see href="https://developer.android.com/guide/topics/ui/layout/listview.html">
+                Using a Loader</see>
+            to learn how to avoid blocking the main thread when using a cursor.</para>
+      <para>Note, many examples use <c>android.app.ListActivity ListActivity</c>
+            or <c>android.app.ListFragment ListFragment</c>
+            to display a list view. Instead, favor the more flexible approach when writing your own app:
+            use a more generic Activity subclass or Fragment subclass and add a list view to the layout
+            or view hierarchy directly.  This approach gives you more direct control of the
+            list view and adapter.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/ListView" title="Reference documentation">Java documentation for <code>android.widget.ListView</code>.</a>
@@ -102,7 +122,7 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
       </Parameters>
       <Docs>
         <param name="context">The context used to access application resources and services.</param>
-        <summary>Creates a list view with the default style.</summary>
+        <summary>Initializes a new instance.</summary>
         <remarks>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/widget/ListView#ListView(android.content.Context)" title="Reference documentation">Java documentation for <code>android.widget.ListView.ListView(android.content.Context)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -133,7 +153,7 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
       <Docs>
         <param name="context">The context used to access application resources and services.</param>
         <param name="attrs">The attributes supplied from XML.</param>
-        <summary>Creates a list view with the specified XML attributes.</summary>
+        <summary>Initializes a new instance.</summary>
         <remarks>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/widget/ListView#ListView(android.content.Context,%20android.util.AttributeSet)" title="Reference documentation">Java documentation for <code>android.widget.ListView.ListView(android.content.Context, android.util.AttributeSet)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -188,7 +208,7 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
         <param name="context">The context used to access application resources and services.</param>
         <param name="attrs">The attributes supplied from XML.</param>
         <param name="defStyleAttr">An attribute in the current theme that supplies default style values.</param>
-        <summary>Creates a list view with the specified XML attributes and default style attribute.</summary>
+        <summary>Initializes a new instance.</summary>
         <remarks>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/widget/ListView#ListView(android.content.Context,%20android.util.AttributeSet,%20int)" title="Reference documentation">Java documentation for <code>android.widget.ListView.ListView(android.content.Context, android.util.AttributeSet, int)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -222,8 +242,8 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
         <param name="context">The context used to access application resources and services.</param>
         <param name="attrs">The attributes supplied from XML.</param>
         <param name="defStyleAttr">An attribute in the current theme that supplies default style values.</param>
-        <param name="defStyleRes">The resource ID of the default style to use if the theme attribute supplies no style.</param>
-        <summary>Creates a list view with the specified XML attributes, default style attribute, and fallback style resource.</summary>
+        <param name="defStyleRes">A resource that supplies default style values.</param>
+        <summary>Initializes a new instance.</summary>
         <remarks>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/widget/ListView#ListView(android.content.Context,%20android.util.AttributeSet,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.ListView.ListView(android.content.Context, android.util.AttributeSet, int, int)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -316,10 +336,15 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
         <param name="v">The view to add.</param>
         <summary>Add a fixed view to appear at the bottom of the list.</summary>
         <remarks>
-          <para>Footers appear in the order you add them and can take focus.</para>
-          <para>Before Android 4.4 (API level 19), call this method before setting <see cref="P:Android.Widget.ListView.Adapter" />.
-            Starting with API level 19, you can call it at any time. The list wraps the adapter in an
-            <see cref="T:Android.Widget.IWrapperListAdapter" /> if the adapter is not a <see cref="T:Android.Widget.HeaderViewListAdapter" />.</para>
+          <para>Add a fixed view to appear at the bottom of the list. If addFooterView is
+            called more than once, the views will appear in the order they were
+            added. Views added using this call can take focus if they want.</para>
+          <para>Note: When first introduced, this method could only be called before
+            setting the adapter with <c>#setAdapter(ListAdapter)</c>. Starting with
+            <see cref="F:Android.OS.BuildVersionCodes.Kitkat" />, this method may be
+            called at any time. If the ListView's adapter does not extend
+            <see cref="T:Android.Widget.HeaderViewListAdapter" />, it will be wrapped with a supporting
+            instance of <see cref="T:Android.Widget.IWrapperListAdapter" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ListView#addFooterView(android.view.View)" title="Reference documentation">Java documentation for <code>android.widget.ListView.addFooterView(android.view.View)</code>.</a>
@@ -360,14 +385,19 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
       </Parameters>
       <Docs>
         <param name="v">The view to add.</param>
-        <param name="data">The data to associate with the footer view.</param>
-        <param name="isSelectable"><see langword="true" /> if the footer can be selected; otherwise, <see langword="false" />.</param>
+        <param name="data">Data to associate with this view</param>
+        <param name="isSelectable">true if the footer view can be selected</param>
         <summary>Add a fixed view to appear at the bottom of the list.</summary>
         <remarks>
-          <para>Footers appear in the order you add them and can take focus.</para>
-          <para>Before Android 4.4 (API level 19), call this method before setting <see cref="P:Android.Widget.ListView.Adapter" />.
-            Starting with API level 19, you can call it at any time. The list wraps the adapter in an
-            <see cref="T:Android.Widget.IWrapperListAdapter" /> if the adapter is not a <see cref="T:Android.Widget.HeaderViewListAdapter" />.</para>
+          <para>Add a fixed view to appear at the bottom of the list. If addFooterView is
+            called more than once, the views will appear in the order they were
+            added. Views added using this call can take focus if they want.</para>
+          <para>Note: When first introduced, this method could only be called before
+            setting the adapter with <c>#setAdapter(ListAdapter)</c>. Starting with
+            <see cref="F:Android.OS.BuildVersionCodes.Kitkat" />, this method may be
+            called at any time. If the ListView's adapter does not extend
+            <see cref="T:Android.Widget.HeaderViewListAdapter" />, it will be wrapped with a supporting
+            instance of <see cref="T:Android.Widget.IWrapperListAdapter" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ListView#addFooterView(android.view.View,%20java.lang.Object,%20boolean)" title="Reference documentation">Java documentation for <code>android.widget.ListView.addFooterView(android.view.View, java.lang.Object, boolean)</code>.</a>
@@ -408,10 +438,15 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
         <param name="v">The view to add.</param>
         <summary>Add a fixed view to appear at the top of the list.</summary>
         <remarks>
-          <para>Headers appear in the order you add them and can take focus.</para>
-          <para>Before Android 4.4 (API level 19), call this method before setting <see cref="P:Android.Widget.ListView.Adapter" />.
-            Starting with API level 19, you can call it at any time. The list wraps the adapter in an
-            <see cref="T:Android.Widget.IWrapperListAdapter" /> if the adapter is not a <see cref="T:Android.Widget.HeaderViewListAdapter" />.</para>
+          <para>Add a fixed view to appear at the top of the list. If addHeaderView is
+            called more than once, the views will appear in the order they were
+            added. Views added using this call can take focus if they want.</para>
+          <para>Note: When first introduced, this method could only be called before
+            setting the adapter with <c>#setAdapter(ListAdapter)</c>. Starting with
+            <see cref="F:Android.OS.BuildVersionCodes.Kitkat" />, this method may be
+            called at any time. If the ListView's adapter does not extend
+            <see cref="T:Android.Widget.HeaderViewListAdapter" />, it will be wrapped with a supporting
+            instance of <see cref="T:Android.Widget.IWrapperListAdapter" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ListView#addHeaderView(android.view.View)" title="Reference documentation">Java documentation for <code>android.widget.ListView.addHeaderView(android.view.View)</code>.</a>
@@ -452,14 +487,19 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
       </Parameters>
       <Docs>
         <param name="v">The view to add.</param>
-        <param name="data">The data to associate with the header view.</param>
-        <param name="isSelectable"><see langword="true" /> if the header can be selected; otherwise, <see langword="false" />.</param>
+        <param name="data">Data to associate with this view</param>
+        <param name="isSelectable">whether the item is selectable</param>
         <summary>Add a fixed view to appear at the top of the list.</summary>
         <remarks>
-          <para>Headers appear in the order you add them and can take focus.</para>
-          <para>Before Android 4.4 (API level 19), call this method before setting <see cref="P:Android.Widget.ListView.Adapter" />.
-            Starting with API level 19, you can call it at any time. The list wraps the adapter in an
-            <see cref="T:Android.Widget.IWrapperListAdapter" /> if the adapter is not a <see cref="T:Android.Widget.HeaderViewListAdapter" />.</para>
+          <para>Add a fixed view to appear at the top of the list. If this method is
+            called more than once, the views will appear in the order they were
+            added. Views added using this call can take focus if they want.</para>
+          <para>Note: When first introduced, this method could only be called before
+            setting the adapter with <c>#setAdapter(ListAdapter)</c>. Starting with
+            <see cref="F:Android.OS.BuildVersionCodes.Kitkat" />, this method may be
+            called at any time. If the ListView's adapter does not extend
+            <see cref="T:Android.Widget.HeaderViewListAdapter" />, it will be wrapped with a supporting
+            instance of <see cref="T:Android.Widget.IWrapperListAdapter" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ListView#addHeaderView(android.view.View,%20java.lang.Object,%20boolean)" title="Reference documentation">Java documentation for <code>android.widget.ListView.addHeaderView(android.view.View, java.lang.Object, boolean)</code>.</a>
@@ -495,7 +535,7 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Gets whether dividers for footer views are enabled.</summary>
+        <summary>Provides the managed binding for <c>public virtual bool AreFooterDividersEnabled ();</c>.</summary>
         <returns>Whether the drawing of the divider for footer views is enabled</returns>
         <remarks>
           <para>
@@ -534,7 +574,7 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Gets whether dividers for header views are enabled.</summary>
+        <summary>Provides the managed binding for <c>public virtual bool AreHeaderDividersEnabled ();</c>.</summary>
         <returns>Whether the drawing of the divider for header views is enabled</returns>
         <remarks>
           <para>
@@ -762,7 +802,7 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Clears the checked state of all items in the list.</summary>
+        <summary>Performs the clear choices operation.</summary>
         <remarks>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/widget/AbsListView#clearChoices()" title="Reference documentation">Java documentation for <code>android.widget.AbsListView.clearChoices()</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -900,11 +940,12 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
         <Parameter Name="id" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="id">The identifier of the view to find.</param>
-        <summary>Searches for a view by its identifier.</summary>
-        <returns>The matching view, or <see langword="null" /> if there is no match.</returns>
+        <param name="id">the id of the view to be found</param>
+        <summary>Removed as this is for internal use only.</summary>
+        <returns>The result of the find view traversal operation.</returns>
         <remarks>
-          <para>This internal Android API was removed in API level 26. Use <see cref="M:Android.Views.View.FindViewById(System.Int32)" /> instead.</para>
+          <para>This member is deprecated. Removed as this is for internal use only. This should have been hidden.</para>
+          <para>See <see cref="M:Android.Views.View.FindViewById(System.Int32)" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -941,11 +982,12 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
         <Parameter Name="tag" Type="Java.Lang.Object" />
       </Parameters>
       <Docs>
-        <param name="tag">The tag of the view to find.</param>
-        <summary>Searches for a view by its tag.</summary>
-        <returns>The matching view, or <see langword="null" /> if there is no match.</returns>
+        <param name="tag">the tag of the view to be found</param>
+        <summary>Removed as this is for internal use only.</summary>
+        <returns>The result of the find view with tag traversal operation.</returns>
         <remarks>
-          <para>This internal Android API was removed in API level 26. Use <see cref="M:Android.Views.View.FindViewWithTag(Java.Lang.Object)" /> instead.</para>
+          <para>This member is deprecated. Removed as this is for internal use only. This should have been hidden.</para>
+          <para>See <see cref="M:Android.Views.View.FindViewWithTag(Java.Lang.Object)" />.</para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -1004,11 +1046,10 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Gets the IDs of the checked items.</summary>
-        <returns>A new array that contains the ID of each checked item.</returns>
+        <summary>Gets the checked item ids.</summary>
+        <returns>A new array which contains the id of each checked item in the list.</returns>
         <remarks>
-          <para>The result is valid only when <see cref="P:Android.Widget.ListView.ChoiceMode" /> is not <see cref="F:Android.Widget.ChoiceMode.None" />
-            and <see cref="P:Android.Widget.IAdapter.HasStableIds" /> is <see langword="true" /> for the adapter.</para>
+          <para>Returns the set of checked items ids. The result is only valid if the choice mode has not been set to <c>#CHOICE_MODE_NONE</c> and the adapter has stable IDs. (<c>ListAdapter#hasStableIds()</c> == <see langword="true" />)</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/widget/AbsListView#getCheckedItemIds()" title="Reference documentation">Java documentation for <code>android.widget.AbsListView.getCheckedItemIds()</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1112,10 +1153,10 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
       </Parameters>
       <Docs>
         <param name="position">The zero-based item position.</param>
-        <summary>Gets the checked state of the item at the specified position.</summary>
-        <returns><see langword="true" /> if the item is checked; otherwise, <see langword="false" />. Also returns <see langword="false" /> if the choice mode is <see cref="F:Android.Widget.ChoiceMode.None" />.</returns>
+        <summary>Determines whether item checked.</summary>
+        <returns><see langword="true" /> if the item at the specified position is checked; otherwise, <see langword="false" />.</returns>
         <remarks>
-          <para>Use <see cref="P:Android.Widget.ListView.ChoiceMode" /> to set the choice mode.</para>
+          <para>Returns the checked state of the specified position. The result is only valid if the choice mode has been set to <c>#CHOICE_MODE_SINGLE</c> or <c>#CHOICE_MODE_MULTIPLE</c>.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/widget/AbsListView#isItemChecked(int)" title="Reference documentation">Java documentation for <code>android.widget.AbsListView.isItemChecked(int)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1461,7 +1502,7 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
         <Parameter Name="footerDividersEnabled" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="footerDividersEnabled"><see langword="true" /> to draw dividers for footer views; otherwise, <see langword="false" />.</param>
+        <param name="footerDividersEnabled">True to draw the footers, false otherwise.</param>
         <summary>Enables or disables the drawing of the divider for footer views.</summary>
         <remarks>
           <para>Enables or disables the drawing of the divider for footer views.</para>
@@ -1505,7 +1546,7 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
         <Parameter Name="headerDividersEnabled" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="headerDividersEnabled"><see langword="true" /> to draw dividers for header views; otherwise, <see langword="false" />.</param>
+        <param name="headerDividersEnabled">True to draw the headers, false otherwise.</param>
         <summary>Enables or disables the drawing of the divider for header views.</summary>
         <remarks>
           <para>Enables or disables the drawing of the divider for header views.</para>
@@ -1551,10 +1592,10 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
       </Parameters>
       <Docs>
         <param name="position">The zero-based item position.</param>
-        <param name="value">The new checked state of the item.</param>
-        <summary>Sets the checked state of the item at the specified position.</summary>
+        <param name="value">The value to use.</param>
+        <summary>Sets the item checked.</summary>
         <remarks>
-          <para>Use this method with <see cref="F:Android.Widget.ChoiceMode.Single" /> or <see cref="F:Android.Widget.ChoiceMode.Multiple" />.</para>
+          <para>Sets the checked state of the specified position. The is only valid if the choice mode has been set to <c>#CHOICE_MODE_SINGLE</c> or <c>#CHOICE_MODE_MULTIPLE</c>.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/widget/AbsListView#setItemChecked(int,%20boolean)" title="Reference documentation">Java documentation for <code>android.widget.AbsListView.setItemChecked(int, boolean)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1624,8 +1665,11 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Sets the selection to the first list item after the header views.</summary>
+        <summary>setSelectionAfterHeaderView set the selection to be the first list item
+            after the header views.</summary>
         <remarks>
+          <para>setSelectionAfterHeaderView set the selection to be the first list item
+            after the header views.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ListView#setSelectionAfterHeaderView()" title="Reference documentation">Java documentation for <code>android.widget.ListView.setSelectionAfterHeaderView()</code>.</a>
@@ -1665,10 +1709,13 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
       </Parameters>
       <Docs>
         <param name="position">Index (starting at 0) of the data item to be selected.</param>
-        <param name="y">The distance in pixels from the top of the list's content area, inside the top padding.</param>
-        <summary>Sets the selected item and positions it at the specified distance from the top of the list.</summary>
+        <param name="y">The distance from the top edge of the ListView (plus padding) that the
+        item will be positioned.
+</param>
+        <summary>Sets the selected item and positions the selection y pixels from the top edge
+ of the ListView.</summary>
         <remarks>
-          <para>In touch mode, the item moves into position but is not selected.</para>
+          <para>Sets the selected item and positions the selection y pixels from the top edge of the ListView. (If in touch mode, the item will not be selected but it will still be positioned appropriately.)</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/widget/AbsListView#setSelectionFromTop(int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.AbsListView.setSelectionFromTop(int, int)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1698,7 +1745,7 @@ sealed class TextRows(LayoutInflater inflater, string[] items) : BaseAdapter&lt;
         <Parameter Name="offset" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="offset">The scroll offset in adapter positions, not pixels.</param>
+        <param name="offset">The amount to offset from the adapter position to scroll to.</param>
         <summary>Smoothly scroll to the specified adapter position offset.</summary>
         <remarks>
           <para>Smoothly scroll to the specified adapter position offset. The view will

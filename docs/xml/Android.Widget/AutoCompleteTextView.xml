@@ -51,7 +51,7 @@
             key.</para>
       <para>The list of suggestions is obtained from a data adapter and appears
             only after a given number of characters defined by
-            <see cref="P:Android.Widget.AutoCompleteTextView.Threshold" />.</para>
+            <c>#getThreshold() the threshold</c>.</para>
       <para>The following code snippet shows how to create a text view which suggests
             various countries names while the user is typing:</para>
       <code lang="csharp">using Android.App;
@@ -73,7 +73,8 @@ public class CountriesActivity : Activity
         SetContentView(textView);
     }
 }</code>
-      <para>See the <format type="text/html"><a href="https://developer.android.com/develop/ui/views/touch-and-input/keyboard-input/style">guide to specifying the input method type</a></format>.</para>
+      <para>See the <see href="https://developer.android.com/guide/topics/ui/controls/text.html">Text Fields</see>
+            guide.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/AutoCompleteTextView" title="Reference documentation">Java documentation for <code>android.widget.AutoCompleteTextView</code>.</a>
@@ -323,10 +324,10 @@ public class CountriesActivity : Activity
         <param name="context">The Context the view is running in, through which it can
                            access the current theme, resources, etc.</param>
         <param name="attrs">The attributes supplied from XML.</param>
-        <param name="defStyleAttr">The theme attribute that refers to a style resource supplying default values for the view. Use 0 to skip looking up a default style in the theme.</param>
-        <param name="defStyleRes">The default style resource, used only if <paramref name="defStyleAttr" /> is 0 or the theme does not define that attribute. Use 0 to skip this fallback.</param>
-        <param name="popupTheme">The theme used to inflate the completion popup. Use <see langword="null" /> to use the view's theme. A supplied theme overrides the view's <c>android:popupTheme</c> attribute.</param>
-        <summary>Creates an auto-complete text view with the supplied context, XML attributes, default styles, and completion popup theme.</summary>
+        <param name="defStyleAttr">An attribute in the current theme that supplies default style values.</param>
+        <param name="defStyleRes">A resource that supplies default style values.</param>
+        <param name="popupTheme">The theme against which the completion popup window should be inflated. May be null to use the view theme. If set, this will override any value specified by R.styleable.AutoCompleteTextView_popupTheme .</param>
+        <summary>Constructs a new auto-complete text view with the given context's theme.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -524,7 +525,7 @@ public class CountriesActivity : Activity
         <param name="selectedItem">the item selected by the user for completion</param>
         <summary>Converts the selected item from the drop down list into a sequence
             of character that can be used in the edit box.</summary>
-        <returns>The string representation of the selected suggestion.</returns>
+        <returns>a sequence of characters representing the selected suggestion</returns>
         <remarks>
           <para>Converts the selected item from the drop down list into a sequence
             of character that can be used in the edit box.</para>
@@ -567,7 +568,7 @@ public class CountriesActivity : Activity
         <param name="selectedItem">the item selected by the user for completion</param>
         <summary>Converts the selected item from the drop down list into a sequence
             of character that can be used in the edit box.</summary>
-        <returns>The <see cref="T:Java.Lang.ICharSequence" /> representation of the selected suggestion.</returns>
+        <returns>a sequence of characters representing the selected suggestion</returns>
         <remarks>
           <para>Converts the selected item from the drop down list into a sequence
             of character that can be used in the edit box.</para>
@@ -1752,7 +1753,8 @@ public class CountriesActivity : Activity
       </Parameters>
       <Docs>
         <param name="text">the filtering pattern</param>
-        <param name="keyCode">The key code for the last character inserted, or 0 (<see cref="F:Android.Views.Keycode.Unknown" />) when a soft input method adds text without a key event.</param>
+        <param name="keyCode">the last character inserted in the edit box; beware that
+            this will be null when text is being added through a soft input method.</param>
         <summary>Starts filtering the content of the drop down list.</summary>
         <remarks>
           <para>Starts filtering the content of the drop down list. The filtering
@@ -1792,10 +1794,13 @@ public class CountriesActivity : Activity
       </Parameters>
       <Docs>
         <param name="text">the filtering pattern</param>
-        <param name="keyCode">The key code for the last character inserted, or 0 (<see cref="F:Android.Views.Keycode.Unknown" />) when a soft input method adds text without a key event.</param>
+        <param name="keyCode">the last character inserted in the edit box; beware that
+            this will be null when text is being added through a soft input method.</param>
         <summary>Starts filtering the content of the drop down list.</summary>
         <remarks>
-          <para>The filtering pattern is the content of the edit box. To use a different pattern, such as a substring of <paramref name="text" />, override <see cref="M:Android.Widget.AutoCompleteTextView.PerformFiltering(Java.Lang.ICharSequence,System.Int32)" />.</para>
+          <para>Starts filtering the content of the drop down list. The filtering
+            pattern is the content of the edit box. Subclasses should override <see cref="M:Android.Widget.AutoCompleteTextView.PerformFiltering(Java.Lang.ICharSequence,System.Int32)" /> to filter with a different pattern, for instance a substring of
+            <c>text</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/AutoCompleteTextView#performFiltering(java.lang.CharSequence,%20int)" title="Reference documentation">Java documentation for <code>android.widget.AutoCompleteTextView.performFiltering(java.lang.CharSequence, int)</code>.</a>
@@ -1959,7 +1964,9 @@ public class CountriesActivity : Activity
         <summary>Performs the text completion by replacing the current text by the
             selected item.</summary>
         <remarks>
-          <para>To replace only part of the edit box contents during completion, override <see cref="M:Android.Widget.AutoCompleteTextView.ReplaceText(Java.Lang.ICharSequence)" />.</para>
+          <para>Performs the text completion by replacing the current text by the
+            selected item. Subclasses should override <see cref="M:Android.Widget.AutoCompleteTextView.ReplaceText(Java.Lang.ICharSequence)" /> to avoid replacing
+            the whole content of the edit box.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/AutoCompleteTextView#replaceText(java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.widget.AutoCompleteTextView.replaceText(java.lang.CharSequence)</code>.</a>
@@ -1997,9 +2004,12 @@ public class CountriesActivity : Activity
       </Parameters>
       <Docs>
         <param name="hint">the text to be displayed to the user</param>
-        <summary>Sets the optional hint at the bottom of the list of matching items.</summary>
+        <summary>Sets the optional hint text that is displayed at the bottom of the
+            the matching list.</summary>
         <remarks>
-          <para>Use the hint to tell the user how to use the list or to provide more information.</para>
+          <para>Sets the optional hint text that is displayed at the bottom of the
+            the matching list.  This can be used as a cue to the user on how to
+            best use the list, or to provide extra information.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/AutoCompleteTextView#setCompletionHint(java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.widget.AutoCompleteTextView.setCompletionHint(java.lang.CharSequence)</code>.</a>
@@ -2033,9 +2043,12 @@ public class CountriesActivity : Activity
       </Parameters>
       <Docs>
         <param name="hint">the text to be displayed to the user</param>
-        <summary>Sets the optional hint at the bottom of the list of matching items.</summary>
+        <summary>Sets the optional hint text that is displayed at the bottom of the
+            the matching list.</summary>
         <remarks>
-          <para>Use the hint to tell the user how to use the list or to provide more information.</para>
+          <para>Sets the optional hint text that is displayed at the bottom of the
+            the matching list.  This can be used as a cue to the user on how to
+            best use the list, or to provide extra information.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/AutoCompleteTextView#setCompletionHint(java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.widget.AutoCompleteTextView.setCompletionHint(java.lang.CharSequence)</code>.</a>
@@ -2199,8 +2212,9 @@ public class CountriesActivity : Activity
         <param name="text">The text to use.</param>
         <param name="filter">If <c>false</c>, no filtering will be performed
                    as a result of this call.</param>
-        <summary>Sets <see cref="P:Android.Widget.TextView.TextFormatted" /> with an option to skip filtering.</summary>
+        <summary>Like <c>#setText(CharSequence)</c>, except that it can disable filtering.</summary>
         <remarks>
+          <para>Like <c>#setText(CharSequence)</c>, except that it can disable filtering.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/AutoCompleteTextView#setText(java.lang.CharSequence,%20boolean)" title="Reference documentation">Java documentation for <code>android.widget.AutoCompleteTextView.setText(java.lang.CharSequence, boolean)</code>.</a>
@@ -2236,8 +2250,9 @@ public class CountriesActivity : Activity
         <param name="text">The text to use.</param>
         <param name="filter">If <c>false</c>, no filtering will be performed
                    as a result of this call.</param>
-        <summary>Sets <see cref="P:Android.Widget.TextView.Text" /> with an option to skip filtering.</summary>
+        <summary>Like <c>#setText(CharSequence)</c>, except that it can disable filtering.</summary>
         <remarks>
+          <para>Like <c>#setText(CharSequence)</c>, except that it can disable filtering.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/AutoCompleteTextView#setText(java.lang.CharSequence,%20boolean)" title="Reference documentation">Java documentation for <code>android.widget.AutoCompleteTextView.setText(java.lang.CharSequence, boolean)</code>.</a>

@@ -40,12 +40,29 @@
             though, which will be appropriate for the user's locale.</para>
       <para>It is possible to determine whether the system is currently in
             24-hour mode by calling <see cref="M:Android.Widget.TextClock.Is24HourModeEnabled" />.</para>
-      <para>In 24-hour mode, the clock uses <see cref="P:Android.Widget.TextClock.Format24HourFormatted" />
-        first and falls back to <see cref="P:Android.Widget.TextClock.Format12HourFormatted" /> if necessary.
-        In 12-hour mode, it checks those properties in the opposite order. If both are
-        <see langword="null" />, the clock uses a default pattern for the user's locale.</para>
-      <para>To include styling in a custom pattern, assign an <see cref="T:Android.Text.ISpanned" />
-        to one of the formatted properties. Make sure custom patterns are suitable for the user's locale.</para>
+      <para>The rules used by this widget to decide how to format the date and
+            time are the following:</para>
+      <para>&lt;ul&gt;
+                &lt;li&gt;In 24-hour mode:
+                    &lt;ul&gt;
+                        &lt;li&gt;Use the value returned by <see cref="P:Android.Widget.TextClock.Format24HourFormatted" /> when non-null&lt;/li&gt;
+                        &lt;li&gt;Otherwise, use the value returned by <see cref="P:Android.Widget.TextClock.Format12HourFormatted" /> when non-null&lt;/li&gt;
+                        &lt;li&gt;Otherwise, use a default value appropriate for the user's locale, such as <c>h:mm a</c>&lt;/li&gt;
+                    &lt;/ul&gt;
+                &lt;/li&gt;
+                &lt;li&gt;In 12-hour mode:
+                    &lt;ul&gt;
+                        &lt;li&gt;Use the value returned by <see cref="P:Android.Widget.TextClock.Format12HourFormatted" /> when non-null&lt;/li&gt;
+                        &lt;li&gt;Otherwise, use the value returned by <see cref="P:Android.Widget.TextClock.Format24HourFormatted" /> when non-null&lt;/li&gt;
+                        &lt;li&gt;Otherwise, use a default value appropriate for the user's locale, such as <c>HH:mm</c>&lt;/li&gt;
+                    &lt;/ul&gt;
+                &lt;/li&gt;
+            &lt;/ul&gt;</para>
+      <para>The <c>CharSequence</c> instances used as formatting patterns when calling either
+            <c>#setFormat24Hour(CharSequence)</c> or <c>#setFormat12Hour(CharSequence)</c> can
+            contain styling information. To do so, use a <see cref="T:Android.Text.ISpanned" /> object.
+            Note that if you customize these strings, it is your responsibility to supply strings
+            appropriate for formatting dates and/or times in the user's locale.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/TextClock" title="Reference documentation">Java documentation for <code>android.widget.TextClock</code>.</a>
@@ -126,7 +143,7 @@
         <summary>Creates a new clock inflated from XML.</summary>
         <remarks>
           <para>Creates a new clock inflated from XML. This object's properties are
-            initialized from the attributes specified in XML.</para>
+            intialized from the attributes specified in XML.</para>
           <para>This constructor uses a default style of 0, so the only attribute values
             applied are those in the Context's Theme and the given AttributeSet.</para>
           <para>
@@ -196,7 +213,7 @@
         <summary>Creates a new clock inflated from XML.</summary>
         <remarks>
           <para>Creates a new clock inflated from XML. This object's properties are
-            initialized from the attributes specified in XML.</para>
+            intialized from the attributes specified in XML.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/TextClock#TextClock(android.content.Context,%20android.util.AttributeSet,%20int)" title="Reference documentation">Java documentation for <code>android.widget.TextClock.TextClock(android.content.Context, android.util.AttributeSet, int)</code>.</a>
@@ -239,7 +256,7 @@
         <param name="attrs">The attributes supplied from XML.</param>
         <param name="defStyleAttr">An attribute in the current theme that supplies default style values.</param>
         <param name="defStyleRes">A resource that supplies default style values.</param>
-        <summary>Creates a clock from XML attributes, with defaults from a theme attribute or style resource.</summary>
+        <summary>Creates a new clock using the default patterns for the current locale.</summary>
         <remarks>
           <para>
             <format type="text/html">

@@ -29,7 +29,7 @@
             each cell group. The fundamental parameters associated with each cell group are
             gathered into their vertical and horizontal components and stored
             in the <see cref="P:Android.Widget.GridLayout.LayoutParams.RowSpec" /> and <see cref="P:Android.Widget.GridLayout.LayoutParams.ColumnSpec" /> layout parameters.
-            <see cref="T:Android.Widget.GridLayout.Spec" /> instances are immutable
+            <see cref="T:Android.Widget.GridLayout.Spec" /> are immutable structures
             and may be shared between the layout parameters of different children.</para>
       <para>The row and column specs contain the leading and trailing indices along each axis
             and together specify the four grid indices that delimit the cells of this cell group.</para>
@@ -37,8 +37,9 @@
             both aspects of alignment within the cell group. It is also possible to specify a child's
             alignment within its cell group by using the <see cref="M:Android.Widget.GridLayout.LayoutParams.SetGravity(Android.Views.GravityFlags)" />
             method.</para>
-      <para>Each specification also has a weight that determines the view's relative share of extra space along that axis.</para>
-      <para><b>Width and height</b></para>
+      <para>The weight property is also included in Spec and specifies the proportion of any
+            excess space that is due to the associated view.</para>
+      <para><b>WRAP_CONTENT and MATCH_PARENT</b></para>
       <para>Because the default values of the <see cref="P:Android.Views.ViewGroup.LayoutParams.Width" /> and <see cref="P:Android.Views.ViewGroup.LayoutParams.Height" />
             properties are both <see cref="F:Android.Views.ViewGroup.LayoutParams.WrapContent" />, this value never needs to be explicitly
             declared in the layout parameters of GridLayout's children. In addition,
@@ -46,6 +47,10 @@
             <see cref="F:Android.Views.ViewGroup.LayoutParams.WrapContent" />. A component's ability to expand to the size of the parent is
             instead controlled by the principle of <i>flexibility</i>,
             as discussed in <see cref="T:Android.Widget.GridLayout" />.</para>
+      <para><b>Summary</b></para>
+      <para>You should not need to use either of the special size values:
+            <c>WRAP_CONTENT</c> or <c>MATCH_PARENT</c> when configuring the children of
+            a GridLayout.</para>
       <para><b>Default values</b></para>
       <list type="bullet">
         <item>
@@ -55,20 +60,55 @@
           <description><see cref="P:Android.Views.ViewGroup.LayoutParams.Height" /> = <see cref="F:Android.Views.ViewGroup.LayoutParams.WrapContent" /></description>
         </item>
         <item>
-          <description>The top, left, bottom, and right margins are initially <see cref="F:Android.Widget.GridLayout.Undefined" />.
-                     During layout, an undefined margin resolves to zero unless <see cref="P:Android.Widget.GridLayout.UseDefaultMargins" />
-                     is <see langword="true" />, in which case GridLayout calculates the margin.</description>
+          <description><see cref="P:Android.Views.ViewGroup.MarginLayoutParams.TopMargin" /> = 0 when
+                     <c>GridLayout#setUseDefaultMargins(boolean) useDefaultMargins</c> is
+                     <c>false</c>; otherwise <see cref="F:Android.Widget.GridLayout.Undefined" />, to
+                     indicate that a default value should be computed on demand.</description>
         </item>
         <item>
-          <description><see cref="P:Android.Widget.GridLayout.LayoutParams.RowSpec" /> has an undefined starting index, spans one row,
-                     uses <see cref="P:Android.Widget.GridLayout.BaselineAlighment" />, and has zero weight.</description>
+          <description><see cref="P:Android.Views.ViewGroup.MarginLayoutParams.LeftMargin" /> = 0 when
+                     <c>GridLayout#setUseDefaultMargins(boolean) useDefaultMargins</c> is
+                     <c>false</c>; otherwise <see cref="F:Android.Widget.GridLayout.Undefined" />, to
+                     indicate that a default value should be computed on demand.</description>
         </item>
         <item>
-          <description><see cref="P:Android.Widget.GridLayout.LayoutParams.ColumnSpec" /> has an undefined starting index, spans one column,
-                     uses <see cref="P:Android.Widget.GridLayout.Start" />, and has zero weight.</description>
+          <description><see cref="P:Android.Views.ViewGroup.MarginLayoutParams.BottomMargin" /> = 0 when
+                     <c>GridLayout#setUseDefaultMargins(boolean) useDefaultMargins</c> is
+                     <c>false</c>; otherwise <see cref="F:Android.Widget.GridLayout.Undefined" />, to
+                     indicate that a default value should be computed on demand.</description>
+        </item>
+        <item>
+          <description><see cref="P:Android.Views.ViewGroup.MarginLayoutParams.RightMargin" /> = 0 when
+                     <c>GridLayout#setUseDefaultMargins(boolean) useDefaultMargins</c> is
+                     <c>false</c>; otherwise <see cref="F:Android.Widget.GridLayout.Undefined" />, to
+                     indicate that a default value should be computed on demand.</description>
+        </item>
+        <item>
+          <description><c>#rowSpec</c><c>.row</c> = <see cref="F:Android.Widget.GridLayout.Undefined" /></description>
+        </item>
+        <item>
+          <description><c>#rowSpec</c><c>.rowSpan</c> = 1</description>
+        </item>
+        <item>
+          <description><c>#rowSpec</c><c>.alignment</c> = <see cref="P:Android.Widget.GridLayout.BaselineAlighment" /></description>
+        </item>
+        <item>
+          <description><c>#rowSpec</c><c>.weight</c> = 0</description>
+        </item>
+        <item>
+          <description><c>#columnSpec</c><c>.column</c> = <see cref="F:Android.Widget.GridLayout.Undefined" /></description>
+        </item>
+        <item>
+          <description><c>#columnSpec</c><c>.columnSpan</c> = 1</description>
+        </item>
+        <item>
+          <description><c>#columnSpec</c><c>.alignment</c> = <see cref="P:Android.Widget.GridLayout.Start" /></description>
+        </item>
+        <item>
+          <description><c>#columnSpec</c><c>.weight</c> = 0</description>
         </item>
       </list>
-      <para>See <c>GridLayout</c> for a more complete description of the conventions
+      <para>See <see cref="T:Android.Widget.GridLayout" /> for a more complete description of the conventions
             used by GridLayout in the interpretation of the properties of this class.</para>
       <para>
         <format type="text/html">
@@ -101,9 +141,9 @@
       </Attributes>
       <Parameters />
       <Docs>
-        <summary>Creates layout parameters with the default values.</summary>
+        <summary>Constructs a new LayoutParams with default values as defined in <c>LayoutParams</c>.</summary>
         <remarks>
-          <para>See <see cref="T:Android.Widget.GridLayout.LayoutParams" /> for the default values.</para>
+          <para>Constructs a new LayoutParams with default values as defined in <see cref="T:Android.Widget.GridLayout.LayoutParams" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/GridLayout.LayoutParams#LayoutParams()" title="Reference documentation">Java documentation for <code>android.widget.GridLayout.LayoutParams.LayoutParams()</code>.</a>
@@ -138,8 +178,8 @@
         <Parameter Name="params" Type="Android.Views.ViewGroup+LayoutParams" />
       </Parameters>
       <Docs>
-        <param name="params">The layout parameters from which to copy the width and height.</param>
-        <summary>Creates grid layout parameters from basic layout parameters.</summary>
+        <param name="params">ViewGroup.LayoutParams</param>
+        <summary>Initializes a new instance.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -166,8 +206,8 @@
         <Parameter Name="params" Type="Android.Views.ViewGroup+MarginLayoutParams" />
       </Parameters>
       <Docs>
-        <param name="params">The layout parameters from which to copy the width, height, and margins.</param>
-        <summary>Creates grid layout parameters from margin layout parameters.</summary>
+        <param name="params">ViewGroup.MarginLayoutParams</param>
+        <summary>Initializes a new instance.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -195,7 +235,7 @@
       </Parameters>
       <Docs>
         <param name="source">The layout params to copy from.</param>
-        <summary>Copies the width, height, margins, and row and column specifications from the source.</summary>
+        <summary>Copy constructor. Clones the width, height, margin values, row spec, and column spec of the source.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -225,9 +265,10 @@
       <Docs>
         <param name="context">The context used to access application resources and services.</param>
         <param name="attrs">The attributes supplied from XML.</param>
-        <summary>Creates layout parameters from XML attributes.</summary>
+        <summary>Values not defined in the attribute set take the default values defined in <c>LayoutParams</c>.</summary>
         <remarks>
-          <para>Attributes that are not set use the defaults described in <see cref="T:Android.Widget.GridLayout.LayoutParams" />.</para>
+          <para>Initializes layout parameters from XML attributes. Values not defined in the
+            attribute set take the default values defined in <see cref="T:Android.Widget.GridLayout.LayoutParams" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/GridLayout.LayoutParams#LayoutParams(android.content.Context,%20android.util.AttributeSet)" title="Reference documentation">Java documentation for <code>android.widget.GridLayout.LayoutParams.GridLayout$LayoutParams(android.content.Context, android.util.AttributeSet)</code>.</a>
@@ -263,11 +304,12 @@
         <Parameter Name="columnSpec" Type="Android.Widget.GridLayout+Spec" />
       </Parameters>
       <Docs>
-        <param name="rowSpec">The specification for row placement and vertical alignment.</param>
-        <param name="columnSpec">The specification for column placement and horizontal alignment.</param>
-        <summary>Creates layout parameters with the given row and column specifications.</summary>
+        <param name="rowSpec">the rowSpec</param>
+        <param name="columnSpec">the columnSpec</param>
+        <summary>Constructs a new LayoutParams instance for this <c>rowSpec</c>
+ and <c>columnSpec</c>.</summary>
         <remarks>
-          <para>All other values are initialized to the defaults described in <see cref="T:Android.Widget.GridLayout.LayoutParams" />.</para>
+          <para>Constructs a new LayoutParams instance for this <c>rowSpec</c> and <c>columnSpec</c>. All other fields are initialized with default values as defined in <see cref="T:Android.Widget.GridLayout.LayoutParams" />.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 14" />
@@ -421,11 +463,11 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="gravity">The horizontal and vertical alignment flags for the child view.</param>
-        <summary>Sets the child's alignment within its group of cells.</summary>
+        <param name="gravity">the new gravity value</param>
+        <summary>Describes how the child views are positioned.</summary>
         <remarks>
-          <para>The default gravity is <c>LEFT | BASELINE</c>.
-            You can set the alignment in XML with <format type="text/html"><a href="https://developer.android.com/reference/android/widget/GridLayout.LayoutParams#attr_android:layout_gravity">android:layout_gravity</a></format>.</para>
+          <para>Describes how the child views are positioned. Default is <c>LEFT | BASELINE</c>.
+            See <c>Gravity</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/GridLayout.LayoutParams#setGravity(int)" title="Reference documentation">Java documentation for <code>android.widget.GridLayout.LayoutParams.setGravity(int)</code>.</a>

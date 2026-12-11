@@ -25,14 +25,23 @@
     </Attribute>
   </Attributes>
   <Docs since="8">
-    <summary>Lets an <see cref="T:Android.Widget.IExpandableListAdapter" /> describe multiple group and child view types.</summary>
+    <summary>Additional methods that when implemented make an
+            <see cref="T:Android.Widget.IExpandableListAdapter" /> take advantage of the <c>Adapter</c> view type
+            mechanism.</summary>
     <remarks>
-      <para>Without this interface, an <see cref="T:Android.Widget.ExpandableListView" /> assumes one view type for groups and one for children.
-            Implement this interface if the adapter supplies different layouts for groups or for children.</para>
-      <para>View types let the list supply a recyclable view of the correct type to
+      <para>Additional methods that when implemented make an
+            <c>ExpandableListAdapter</c> take advantage of the <c>Adapter</c> view type
+            mechanism.</para>
+      <para>An <c>ExpandableListAdapter</c> declares it has one view type for its group items
+            and one view type for its child items. Although adapted for most <see cref="T:Android.Widget.ExpandableListView" />s,
+            these values should be tuned for heterogeneous <see cref="T:Android.Widget.ExpandableListView" />s.</para>
+      <para>Lists that contain different types of group and/or child item views, should use an adapter that
+            implements this interface. This way, the recycled views that will be provided to
             <see cref="M:Android.Widget.IExpandableListAdapter.GetGroupView(System.Int32,System.Boolean,Android.Views.View,Android.Views.ViewGroup)" />
             and
-            <see cref="M:Android.Widget.IExpandableListAdapter.GetChildView(System.Int32,System.Int32,System.Boolean,Android.Views.View,Android.Views.ViewGroup)" />.</para>
+            <see cref="M:Android.Widget.IExpandableListAdapter.GetChildView(System.Int32,System.Int32,System.Boolean,Android.Views.View,Android.Views.ViewGroup)" />
+            will be of the appropriate group or child type, resulting in a more efficient reuse of the
+            previously created views.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/HeterogeneousExpandableList" title="Reference documentation">Java documentation for <code>android.widget.HeterogeneousExpandableList</code>.</a>
@@ -109,10 +118,18 @@
       <Docs>
         <param name="groupPosition">the position of the group that the child resides in</param>
         <param name="childPosition">the position of the child with respect to other children in the group</param>
-        <summary>Gets the view-type code for the specified child.</summary>
-        <returns>A code from 0 through <see cref="P:Android.Widget.IHeterogeneousExpandableList.ChildTypeCount" /> minus one, or <see cref="F:Android.Widget.IAdapter.IgnoreItemViewType" />.</returns>
+        <summary>Get the type of child View that will be created by
+            <see cref="M:Android.Widget.IExpandableListAdapter.GetChildView(System.Int32,System.Int32,System.Boolean,Android.Views.View,Android.Views.ViewGroup)" />
+            for the specified child item.</summary>
+        <returns>An integer representing the type of child View. Two child views should share the same
+                    type if one can be converted to the other in
+                    <see cref="M:Android.Widget.IExpandableListAdapter.GetChildView(System.Int32,System.Int32,System.Boolean,Android.Views.View,Android.Views.ViewGroup)" />
+                    Note: Integers must be in the range 0 to <see cref="P:Android.Widget.IHeterogeneousExpandableList.ChildTypeCount" /> - 1.
+                    <see cref="F:Android.Widget.IAdapter.IgnoreItemViewType" /> can also be returned.</returns>
         <remarks>
-          <para>Use the same code for child views that <see cref="M:Android.Widget.IExpandableListAdapter.GetChildView(System.Int32,System.Int32,System.Boolean,Android.Views.View,Android.Views.ViewGroup)" /> can reuse for one another.</para>
+          <para>Get the type of child View that will be created by
+            <see cref="M:Android.Widget.IExpandableListAdapter.GetChildView(System.Int32,System.Int32,System.Boolean,Android.Views.View,Android.Views.ViewGroup)" />
+            for the specified child item.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/HeterogeneousExpandableList#getChildType(int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.HeterogeneousExpandableList.getChildType(int, int)</code>.</a>
@@ -153,10 +170,18 @@
       </Parameters>
       <Docs>
         <param name="groupPosition">the position of the group for which the type should be returned.</param>
-        <summary>Gets the view-type code for the specified group.</summary>
-        <returns>A code from 0 through <see cref="P:Android.Widget.IHeterogeneousExpandableList.GroupTypeCount" /> minus one, or <see cref="F:Android.Widget.IAdapter.IgnoreItemViewType" />.</returns>
+        <summary>Get the type of group View that will be created by
+            <see cref="M:Android.Widget.IExpandableListAdapter.GetGroupView(System.Int32,System.Boolean,Android.Views.View,Android.Views.ViewGroup)" />
+            .</summary>
+        <returns>An integer representing the type of group View. Two group views should share the same
+                    type if one can be converted to the other in
+                    <see cref="M:Android.Widget.IExpandableListAdapter.GetGroupView(System.Int32,System.Boolean,Android.Views.View,Android.Views.ViewGroup)" />
+                    . Note: Integers must be in the range 0 to <see cref="P:Android.Widget.IHeterogeneousExpandableList.GroupTypeCount" /> - 1.
+                    <see cref="F:Android.Widget.IAdapter.IgnoreItemViewType" /> can also be returned.</returns>
         <remarks>
-          <para>Use the same code for group views that <see cref="M:Android.Widget.IExpandableListAdapter.GetGroupView(System.Int32,System.Boolean,Android.Views.View,Android.Views.ViewGroup)" /> can reuse for one another.</para>
+          <para>Get the type of group View that will be created by
+            <see cref="M:Android.Widget.IExpandableListAdapter.GetGroupView(System.Int32,System.Boolean,Android.Views.View,Android.Views.ViewGroup)" />
+            . for the specified group item.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/HeterogeneousExpandableList#getGroupType(int)" title="Reference documentation">Java documentation for <code>android.widget.HeterogeneousExpandableList.getGroupType(int)</code>.</a>

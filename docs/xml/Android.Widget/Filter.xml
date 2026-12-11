@@ -123,11 +123,14 @@
         <Parameter Name="resultValue" Type="Java.Lang.Object" />
       </Parameters>
       <Docs>
-        <param name="resultValue">The value from the filtered results to convert.</param>
-        <summary>Converts a filtered value to a managed string.</summary>
-        <returns>A string representation of the value.</returns>
+        <param name="resultValue">the value to convert to a CharSequence</param>
+        <summary>Converts a value from the filtered set into a <see langword="string" />.</summary>
+        <returns>a <see langword="string" /> representing the value</returns>
         <remarks>
-          <para>Calls <see cref="M:Android.Widget.Filter.ConvertResultToStringFormatted(Java.Lang.Object)" /> and converts the result to a string. Override that method to customize the conversion. The default implementation returns an empty string for a <see langword="null" /> value and the value's string representation otherwise.</para>
+          <para>Converts a value from the filtered set into a <see langword="string" />. Subclasses
+            should override <see cref="M:Android.Widget.Filter.ConvertResultToStringFormatted(Java.Lang.Object)" /> to convert their results. The default
+            implementation returns an empty <see langword="string" /> for null values or the default
+            <see langword="string" /> representation of the value.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/Filter#convertResultToString(java.lang.Object)" title="Reference documentation">Java documentation for <code>android.widget.Filter.convertResultToString(java.lang.Object)</code>.</a>
@@ -164,11 +167,14 @@
         <Parameter Name="resultValue" Type="Java.Lang.Object" />
       </Parameters>
       <Docs>
-        <param name="resultValue">The value from the filtered results to convert.</param>
-        <summary>Converts a filtered value to an <see cref="T:Java.Lang.ICharSequence" />.</summary>
-        <returns>An <see cref="T:Java.Lang.ICharSequence" /> that represents the value.</returns>
+        <param name="resultValue">the value to convert to a CharSequence</param>
+        <summary>Converts a value from the filtered set into a CharSequence.</summary>
+        <returns>a CharSequence representing the value</returns>
         <remarks>
-          <para>Override this method to customize the conversion. The default implementation returns an empty sequence for a <see langword="null" /> value and the value's string representation otherwise.</para>
+          <para>Converts a value from the filtered set into a CharSequence. Subclasses
+            should override this method to convert their results. The default
+            implementation returns an empty String for null values or the default
+            String representation of the value.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/Filter#convertResultToString(java.lang.Object)" title="Reference documentation">Java documentation for <code>android.widget.Filter.convertResultToString(java.lang.Object)</code>.</a>
@@ -288,10 +294,11 @@
       </Parameters>
       <Docs>
         <param name="constraint">the constraint used to filter the data</param>
-        <param name="listener">The listener to notify when the operation completes, or <see langword="null" /> for no notification.</param>
+        <param name="listener">a listener notified upon completion of the operation</param>
         <summary>Starts an asynchronous filtering operation.</summary>
         <remarks>
-          <para>This method cancels earlier filtering requests that have not started and queues the new request. If you supply a listener, the filter notifies it when the operation completes.</para>
+          <para>Starts an asynchronous filtering operation. Calling this method cancels all previous non-executed filtering requests and posts a new filtering request that will be executed later.</para>
+          <para>Upon completion, the listener is notified.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/Filter#filter(java.lang.CharSequence,%20android.widget.Filter.FilterListener)" title="Reference documentation">Java documentation for <code>android.widget.Filter.filter(java.lang.CharSequence, android.widget.Filter.FilterListener)</code>.</a>
@@ -328,10 +335,11 @@
       </Parameters>
       <Docs>
         <param name="constraint">the constraint used to filter the data</param>
-        <param name="listener">The listener to notify when the operation completes, or <see langword="null" /> for no notification.</param>
+        <param name="listener">The listener that receives the callback.</param>
         <summary>Starts an asynchronous filtering operation.</summary>
         <remarks>
-          <para>This method cancels earlier filtering requests that have not started and queues the new request. If you supply a listener, the filter notifies it when the operation completes.</para>
+          <para>Starts an asynchronous filtering operation. Calling this method cancels all previous non-executed filtering requests and posts a new filtering request that will be executed later.</para>
+          <para>Upon completion, the listener is notified.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/Filter#filter(java.lang.CharSequence,%20android.widget.Filter.FilterListener)" title="Reference documentation">Java documentation for <code>android.widget.Filter.filter(java.lang.CharSequence, android.widget.Filter.FilterListener)</code>.</a>
@@ -411,7 +419,8 @@
             constraint.</summary>
         <returns>the results of the filtering operation</returns>
         <remarks>
-          <para>Implement this method to filter the data. If <paramref name="constraint" /> is <see langword="null" />, return the original, unfiltered data. Return the data and count as a <see cref="T:Android.Widget.Filter.FilterResults" />. The filter then calls <see cref="M:Android.Widget.Filter.PublishResults(Java.Lang.ICharSequence,Android.Widget.Filter.FilterResults)" /> on the UI thread.</para>
+          <para>Invoked in a worker thread to filter the data according to the constraint. Subclasses must implement this method to perform the filtering operation. Results computed by the filtering operation must be returned as a <see cref="T:Android.Widget.Filter.FilterResults" /> that will then be published in the UI thread through <c>#publishResults(CharSequence, android.widget.Filter.FilterResults)</c>.</para>
+          <para><b>Contract:</b> When the constraint is null, the original data must be restored.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/Filter#performFiltering(java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>android.widget.Filter.performFiltering(java.lang.CharSequence)</code>.</a>
@@ -446,7 +455,8 @@
       </Parameters>
       <Docs>
         <param name="constraint">the constraint used to filter the data</param>
-        <summary>Passes a string constraint to the filtering implementation.</summary>
+        <summary>Invoked in a worker thread to filter the data according to the
+            constraint.</summary>
         <returns>the results of the filtering operation</returns>
         <remarks>
           <para>This overload calls <see cref="M:Android.Widget.Filter.PerformFiltering(Java.Lang.ICharSequence)" /> on the calling thread. Override the <see cref="T:Java.Lang.ICharSequence" /> overload to implement filtering. Use <see cref="M:Android.Widget.Filter.InvokeFilter(System.String)" /> to queue an asynchronous filtering request.</para>
@@ -492,7 +502,7 @@
         <summary>Invoked in the UI thread to publish the filtering results in the
             user interface.</summary>
         <remarks>
-          <para>Implement this method to display the results returned by <c>PerformFiltering</c>.</para>
+          <para>Invoked in the UI thread to publish the filtering results in the user interface. Subclasses must implement this method to display the results computed in <c>#performFiltering</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/Filter#publishResults(java.lang.CharSequence,%20android.widget.FilterResults)" title="Reference documentation">Java documentation for <code>android.widget.Filter.publishResults(java.lang.CharSequence, android.widget.FilterResults)</code>.</a>
@@ -529,7 +539,8 @@
       <Docs>
         <param name="constraint">the constraint used to filter the data</param>
         <param name="results">the results of the filtering operation</param>
-        <summary>Passes a string constraint and its results to the publishing implementation.</summary>
+        <summary>Invoked in the UI thread to publish the filtering results in the
+            user interface.</summary>
         <remarks>
           <para>This overload calls <see cref="M:Android.Widget.Filter.PublishResults(Java.Lang.ICharSequence,Android.Widget.Filter.FilterResults)" /> on the calling thread. Override the <see cref="T:Java.Lang.ICharSequence" /> overload to display the results.</para>
           <para>

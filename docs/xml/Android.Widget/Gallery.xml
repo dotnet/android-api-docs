@@ -46,8 +46,15 @@
     <summary>A view that shows items in a center-locked, horizontally scrolling list.</summary>
     <remarks>
       <para>A view that shows items in a center-locked, horizontally scrolling list.</para>
-      <para>The default settings expect the adapter's item views to use the theme's <see cref="F:Android.Resource.Attribute.GalleryItemBackground" />. If you use another background, you may need to adjust the item spacing. Use <format type="text/html"><a href="https://developer.android.com/reference/android/widget/Gallery.LayoutParams">Gallery.LayoutParams</a></format> for the item views.</para>
-      <para>This widget is deprecated and no longer supported. Alternatives include <see cref="T:Android.Widget.HorizontalScrollView" /> and <format type="text/html"><a href="https://developer.android.com/reference/androidx/viewpager/widget/ViewPager">AndroidX ViewPager</a></format>.</para>
+      <para>The default values for the Gallery assume you will be using
+            <c>android.R.styleable#Theme_galleryItemBackground</c> as the background for
+            each View given to the Gallery from the Adapter. If you are not doing this,
+            you may need to adjust some Gallery properties, such as the spacing.</para>
+      <para>Views given to the Gallery should use <c>Gallery.LayoutParams</c> as their
+            layout parameters type.</para>
+      <para>This member is deprecated. This widget is no longer supported. Other horizontally scrolling
+            widgets include <see cref="T:Android.Widget.HorizontalScrollView" /> and <c>androidx.viewpager.widget.ViewPager</c>
+            from the support library.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/Gallery" title="Reference documentation">Java documentation for <code>android.widget.Gallery</code>.</a>
@@ -178,7 +185,7 @@
       <Docs>
         <param name="context">The context used to access application resources and services.</param>
         <param name="attrs">The attributes supplied from XML.</param>
-        <param name="defStyleAttr">The theme attribute that refers to a default style.</param>
+        <param name="defStyleAttr">An attribute in the current theme that supplies default style values.</param>
         <summary>Initializes a new instance.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -215,8 +222,8 @@
       <Docs>
         <param name="context">The context used to access application resources and services.</param>
         <param name="attrs">The attributes supplied from XML.</param>
-        <param name="defStyleAttr">The theme attribute that refers to a default style.</param>
-        <param name="defStyleRes">The fallback style resource, used only if <paramref name="defStyleAttr" /> is 0 or the theme does not define the attribute.</param>
+        <param name="defStyleAttr">An attribute in the current theme that supplies default style values.</param>
+        <param name="defStyleRes">A resource that supplies default style values.</param>
         <summary>Initializes a new instance.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -320,7 +327,7 @@
       <Docs>
         <param name="e">The down motion event.
 </param>
-        <summary>Called when a touch gesture begins, before the other gesture callbacks.</summary>
+        <summary>Notified when a tap occurs with the down <see cref="T:Android.Views.MotionEvent" /> that triggered it.</summary>
         <returns>
           <see langword="true" /> to consume the event and continue receiving gesture callbacks;
           otherwise, <see langword="false" />.</returns>
@@ -363,13 +370,14 @@
         <Parameter Name="velocityY" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="e1">The initial touch-down event. In a gesture callback, <see langword="null" /> indicates an incomplete or invalid sequence of events.</param>
-        <param name="e2">The touch-up event that triggered the fling.</param>
+        <param name="e1">The first down motion event that started the fling.</param>
+        <param name="e2">The move motion event that triggered the current onFling.</param>
         <param name="velocityX">The velocity of this fling measured in pixels per second
               along the x axis.</param>
         <param name="velocityY">The velocity of this fling measured in pixels per second
               along the y axis.</param>
-        <summary>Called when a touch-up event completes a fling gesture.</summary>
+        <summary>Notified of a fling event when it occurs with the initial on down <see cref="T:Android.Views.MotionEvent" />
+ and the matching up <see cref="T:Android.Views.MotionEvent" />.</summary>
         <returns>
           <see langword="true" /> if the fling was consumed; otherwise,
           <see langword="false" />.</returns>
@@ -415,7 +423,8 @@
       <Docs>
         <param name="e">The initial on down motion event that started the longpress.
 </param>
-        <summary>Called when the gesture detector recognizes a long press.</summary>
+        <summary>Notified when a long press occurs with the initial on down <see cref="T:Android.Views.MotionEvent" />
+ that trigged it.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -455,10 +464,14 @@
         <Parameter Name="distanceY" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="e1">The initial touch-down event. In a gesture callback, <see langword="null" /> indicates an incomplete or invalid sequence of events.</param>
-        <param name="e2">The move event that triggered this scroll callback.</param>
-        <param name="distanceX">The horizontal distance scrolled since the previous callback, not the distance between <paramref name="e1" /> and <paramref name="e2" />.</param>
-        <param name="distanceY">The vertical distance scrolled since the previous callback, not the distance between <paramref name="e1" /> and <paramref name="e2" />.</param>
+        <param name="e1">The first down motion event that started the scrolling.</param>
+        <param name="e2">The move motion event that triggered the current onScroll.</param>
+        <param name="distanceX">The distance along the X axis that has been scrolled since the last
+              call to onScroll. This is NOT the distance between <c>e1</c>
+              and <c>e2</c>.</param>
+        <param name="distanceY">The distance along the Y axis that has been scrolled since the last
+              call to onScroll. This is NOT the distance between <c>e1</c>
+              and <c>e2</c>.</param>
         <summary>Notified when a scroll occurs with the initial on down <see cref="T:Android.Views.MotionEvent" /> and the
  current move <see cref="T:Android.Views.MotionEvent" />.</summary>
         <returns>
@@ -627,10 +640,15 @@
         <Parameter Name="shouldCallback" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="shouldCallback"><see langword="true" /> to report selection changes during a fling; <see langword="false" /> to report only the final selection.</param>
-        <summary>Sets whether to report item selection changes during a fling.</summary>
+        <param name="shouldCallback">Whether or not to callback on the listener while
+                       the items are being flinged.</param>
+        <summary>Whether or not to callback on any <see cref="P:Android.Widget.AdapterView.OnItemSelectedListener" />
+            while the items are being flinged.</summary>
         <remarks>
-          <para>When this option is enabled, the <see cref="P:Android.Widget.AdapterView.OnItemSelectedListener" /> receives callbacks as the selected item changes. When the option is disabled, only the final selected item is reported.</para>
+          <para>Whether or not to callback on any <see cref="P:Android.Widget.AdapterView.OnItemSelectedListener" />
+            while the items are being flinged. If false, only the final selected item
+            will cause the callback. If true, all items between the first and the
+            final will cause callbacks.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/Gallery#setCallbackDuringFling(boolean)" title="Reference documentation">Java documentation for <code>android.widget.Gallery.setCallbackDuringFling(boolean)</code>.</a>
@@ -679,10 +697,10 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="gravity">The vertical alignment for child views: <see cref="F:Android.Views.GravityFlags.Top" />, <see cref="F:Android.Views.GravityFlags.CenterVertical" />, or <see cref="F:Android.Views.GravityFlags.Bottom" />.</param>
-        <summary>Sets the vertical alignment of child views.</summary>
+        <param name="gravity">gravity</param>
+        <summary>Describes how the child views are aligned.</summary>
         <remarks>
-          <para>You can also set this in XML with <format type="text/html"><a href="https://developer.android.com/reference/android/widget/Gallery#attr_android:gravity">android:gravity</a></format>.</para>
+          <para>Describes how the child views are aligned.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/Gallery#setGravity(int)" title="Reference documentation">Java documentation for <code>android.widget.Gallery.setGravity(int)</code>.</a>

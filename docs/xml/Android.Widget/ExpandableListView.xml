@@ -29,14 +29,33 @@
     <summary>A view that shows items in a vertically scrolling two-level list.</summary>
     <remarks>
       <para>A view that shows items in a vertically scrolling two-level list. This
-            differs from <see cref="T:Android.Widget.ListView" /> because each group can expand to show its children. The associated <see cref="T:Android.Widget.IExpandableListAdapter" /> supplies the items.</para>
+            differs from the <see cref="T:Android.Widget.ListView" /> by allowing two levels: groups which can
+            individually be expanded to show its children. The items come from the
+            <see cref="T:Android.Widget.IExpandableListAdapter" /> associated with this view.</para>
       <para>Expandable lists are able to show an indicator beside each item to display
             the item's current state (the states are usually one of expanded group,
             collapsed group, child, or last child). Use
             <see cref="M:Android.Widget.ExpandableListView.SetChildIndicator(Android.Graphics.Drawables.Drawable)" /> or <see cref="M:Android.Widget.ExpandableListView.SetGroupIndicator(Android.Graphics.Drawables.Drawable)" />
-            or the <format type="text/html"><a href="https://developer.android.com/reference/android/widget/ExpandableListView#attr_android:childIndicator">android:childIndicator</a></format> and <format type="text/html"><a href="https://developer.android.com/reference/android/widget/ExpandableListView#attr_android:groupIndicator">android:groupIndicator</a></format> XML attributes to set these indicators. The default style shows indicators beside the item views. The <see cref="F:Android.Resource.Layout.SimpleExpandableListItem1" /> and <see cref="F:Android.Resource.Layout.SimpleExpandableListItem2" /> layouts specify the preferred indicator positions for use with <see cref="T:Android.Widget.SimpleCursorTreeAdapter" />.</para>
-      <para>Context menus for groups and children receive an <see cref="T:Android.Widget.ExpandableListView.ExpandableListContextMenuInfo" /> object. Pass its <see cref="P:Android.Widget.ExpandableListView.ExpandableListContextMenuInfo.PackedPosition" /> to <see cref="M:Android.Widget.ExpandableListView.GetPackedPositionType(System.Int64)" /> to determine whether it refers to a group or a child.</para>
-      <para><b>Note:</b> Use <c>wrap_content</c> for <c>android:layout_height</c> only when the parent has a specified height. For example, an unconstrained <see cref="T:Android.Widget.ScrollView" /> does not provide a fixed height.</para>
+            (or the corresponding XML attributes) to set these indicators (see the docs
+            for each method to see additional state that each Drawable can have). The
+            default style for an <c>ExpandableListView</c> provides indicators which
+            will be shown next to Views given to the <c>ExpandableListView</c>. The
+            layouts android.R.layout.simple_expandable_list_item_1 and
+            android.R.layout.simple_expandable_list_item_2 (which should be used with
+            <see cref="T:Android.Widget.SimpleCursorTreeAdapter" />) contain the preferred position information
+            for indicators.</para>
+      <para>The context menu information set by an <c>ExpandableListView</c> will be a
+            <see cref="T:Android.Widget.ExpandableListView.ExpandableListContextMenuInfo" /> object with
+            <see cref="P:Android.Widget.ExpandableListView.ExpandableListContextMenuInfo.PackedPosition" /> being a packed position
+            that can be used with <see cref="M:Android.Widget.ExpandableListView.GetPackedPositionType(System.Int64)" /> and the other
+            similar methods.</para>
+      <para>&lt;em&gt;&lt;b&gt;Note:&lt;/b&gt;&lt;/em&gt; You cannot use the value <c>wrap_content</c>
+            for the <c>android:layout_height</c> attribute of a
+            ExpandableListView in XML if the parent's size is also not strictly specified
+            (for example, if the parent were ScrollView you could not specify
+            wrap_content since it also can be any length. However, you can use
+            wrap_content if the ExpandableListView parent has a specific size, such as
+            100 pixels.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/ExpandableListView" title="Reference documentation">Java documentation for <code>android.widget.ExpandableListView</code>.</a>
@@ -167,7 +186,7 @@
       <Docs>
         <param name="context">The context used to access application resources and services.</param>
         <param name="attrs">The attributes supplied from XML.</param>
-        <param name="defStyleAttr">The theme attribute that refers to a default style.</param>
+        <param name="defStyleAttr">An attribute in the current theme that supplies default style values.</param>
         <summary>Initializes a new instance.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -204,8 +223,8 @@
       <Docs>
         <param name="context">The context used to access application resources and services.</param>
         <param name="attrs">The attributes supplied from XML.</param>
-        <param name="defStyleAttr">The theme attribute that refers to a default style.</param>
-        <param name="defStyleRes">The fallback style resource, used only if <paramref name="defStyleAttr" /> is 0 or the theme does not define the attribute.</param>
+        <param name="defStyleAttr">An attribute in the current theme that supplies default style values.</param>
+        <param name="defStyleRes">A resource that supplies default style values.</param>
         <summary>Initializes a new instance.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -389,7 +408,7 @@
         <returns>True if the group was expanded, false otherwise (if the group
                     was already expanded, this will return false)</returns>
         <remarks>
-          <para>This overload expands the group without animating it. To request animation, use <see cref="M:Android.Widget.ExpandableListView.ExpandGroup(System.Int32,System.Boolean)" />.</para>
+          <para>Expand a group in the grouped list view</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ExpandableListView#expandGroup(int)" title="Reference documentation">Java documentation for <code>android.widget.ExpandableListView.expandGroup(int)</code>.</a>
@@ -476,13 +495,15 @@
         <summary>Converts a flat list position (the raw position of an item (child or group)
             in the list) to a group and/or child position (represented in a
             packed position).</summary>
-        <returns>The packed group or child position. If the flat position refers to a header or footer, returns <see cref="F:Android.Widget.ExpandableListView.PackedPositionValueNull" />.</returns>
+        <returns>The group and/or child position for the given flat list position
+                    in packed position representation. <see cref="F:Android.Widget.ExpandableListView.PackedPositionValueNull" /> if
+                    the position corresponds to a header or a footer item.</returns>
         <remarks>
           <para>Converts a flat list position (the raw position of an item (child or group)
             in the list) to a group and/or child position (represented in a
             packed position). This is useful in situations where the caller needs to
-            use the underlying <see cref="T:Android.Widget.ListView" /> methods. Use
-            <see cref="M:Android.Widget.ExpandableListView.GetPackedPositionType(System.Int64)" />,
+            use the underlying <see cref="T:Android.Widget.ListView" />'s methods. Use
+            <see cref="M:Android.Widget.ExpandableListView.GetPackedPositionType(System.Int64)" /> ,
             <see cref="M:Android.Widget.ExpandableListView.GetPackedPositionChild(System.Int64)" />,
             <see cref="M:Android.Widget.ExpandableListView.GetPackedPositionGroup(System.Int64)" /> to unpack.</para>
           <para>
@@ -531,7 +552,7 @@
         <remarks>
           <para>Converts a group and/or child position to a flat list position. This is
             useful in situations where the caller needs to use the underlying
-            <see cref="T:Android.Widget.ListView" /> methods.</para>
+            <see cref="T:Android.Widget.ListView" />'s methods.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ExpandableListView#getFlatListPosition(long)" title="Reference documentation">Java documentation for <code>android.widget.ExpandableListView.getFlatListPosition(long)</code>.</a>
@@ -629,7 +650,7 @@
             situations where the position given to/returned from an
             <see cref="T:Android.Widget.IExpandableListAdapter" /> or <see cref="T:Android.Widget.ExpandableListView" /> method can
             either be a child or group. The two positions are packed into a single
-            <see langword="long" /> which can be unpacked using
+            long which can be unpacked using
             <see cref="M:Android.Widget.ExpandableListView.GetPackedPositionChild(System.Int64)" />,
             <see cref="M:Android.Widget.ExpandableListView.GetPackedPositionGroup(System.Int64)" />, and
             <see cref="M:Android.Widget.ExpandableListView.GetPackedPositionType(System.Int64)" />.</para>
@@ -670,7 +691,7 @@
         <Parameter Name="groupPosition" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="groupPosition">The position of the group to pack.</param>
+        <param name="groupPosition">The child's parent group's position.</param>
         <summary>Returns the packed position representation of a group's position.</summary>
         <returns>The packed position representation of the group.</returns>
         <remarks>
@@ -1068,7 +1089,7 @@
         <Parameter Name="adapter" Type="Android.Widget.IExpandableListAdapter" />
       </Parameters>
       <Docs>
-        <param name="adapter">The adapter that supplies the groups and children, or <see langword="null" /> to clear the current adapter.</param>
+        <param name="adapter">The adapter that provides data to this view.</param>
         <summary>Sets the adapter that provides data to this view.</summary>
         <remarks>
           <para>Sets the adapter that provides data to this view.</para>
@@ -1160,7 +1181,9 @@
         <Parameter Name="childIndicator" Type="Android.Graphics.Drawables.Drawable" />
       </Parameters>
       <Docs>
-        <param name="childIndicator">The indicator drawable, or <see langword="null" /> to hide child indicators. For a stateful drawable, the last child in a group sets <see cref="F:Android.Resource.Attribute.StateLast" />.</param>
+        <param name="childIndicator">The drawable to be used as an indicator. If the
+                       child is the last child for a group, the state
+                       <see cref="F:Android.Resource.Attribute.StateLast" /> will be set.</param>
         <summary>Sets the indicator to be drawn next to a child.</summary>
         <remarks>
           <para>Sets the indicator to be drawn next to a child.</para>
@@ -1208,7 +1231,9 @@
                        View) to end the drawing of the indicator.</param>
         <summary>Sets the drawing bounds for the child indicator.</summary>
         <remarks>
-          <para>Pass <see cref="F:Android.Widget.ExpandableListView.ChildIndicatorInherit" /> for either bound to use the corresponding group indicator bound.</para>
+          <para>Sets the drawing bounds for the child indicator. For either, you can
+            specify <see cref="F:Android.Widget.ExpandableListView.ChildIndicatorInherit" /> to use inherit from the general
+            indicator's bounds.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ExpandableListView#setChildIndicatorBounds(int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.ExpandableListView.setChildIndicatorBounds(int, int)</code>.</a>
@@ -1248,11 +1273,15 @@
         <Parameter Name="end" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="start">The indicator's start bound in the view's layout direction.</param>
-        <param name="end">The position where the indicator stops drawing, relative to the view's end edge.</param>
+        <param name="start">The start position (relative to the start bounds of this View)
+                       to start drawing the indicator.</param>
+        <param name="end">The end position (relative to the end bounds of this
+                       View) to end the drawing of the indicator.</param>
         <summary>Sets the relative drawing bounds for the child indicator.</summary>
         <remarks>
-          <para>Pass <see cref="F:Android.Widget.ExpandableListView.ChildIndicatorInherit" /> for either bound to use the corresponding group indicator bound.</para>
+          <para>Sets the relative drawing bounds for the child indicator. For either, you can
+            specify <see cref="F:Android.Widget.ExpandableListView.ChildIndicatorInherit" /> to use inherit from the general
+            indicator's bounds.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ExpandableListView#setChildIndicatorBoundsRelative(int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.ExpandableListView.setChildIndicatorBoundsRelative(int, int)</code>.</a>
@@ -1295,7 +1324,10 @@
         <Parameter Name="groupIndicator" Type="Android.Graphics.Drawables.Drawable" />
       </Parameters>
       <Docs>
-        <param name="groupIndicator">The indicator drawable, or <see langword="null" /> to hide group indicators. For a stateful drawable, an empty group sets <see cref="F:Android.Resource.Attribute.StateEmpty" /> and an expanded group sets <see cref="F:Android.Resource.Attribute.StateExpanded" />.</param>
+        <param name="groupIndicator">The drawable to be used as an indicator. If the
+                       group is empty, the state <see cref="F:Android.Resource.Attribute.StateEmpty" /> will be
+                       set. If the group is expanded, the state
+                       <see cref="F:Android.Resource.Attribute.StateExpanded" /> will be set.</param>
         <summary>Sets the indicator to be drawn next to a group.</summary>
         <remarks>
           <para>Sets the indicator to be drawn next to a group.</para>
@@ -1387,8 +1419,10 @@
         <Parameter Name="end" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="start">The indicator's start bound in the view's layout direction.</param>
-        <param name="end">The position where the indicator stops drawing, relative to the view's end edge.</param>
+        <param name="start">The start position (relative to the start bounds of this View)
+                       to start drawing the indicator.</param>
+        <param name="end">The end position (relative to the end bounds of this
+                       View) to end the drawing of the indicator.</param>
         <summary>Sets the relative drawing bounds for the indicators (at minimum, the group indicator
             is affected by this; the child indicator is affected by this if the
             child indicator bounds are set to inherit).</summary>
@@ -1438,8 +1472,8 @@
         <Parameter Name="onChildClickListener" Type="Android.Widget.ExpandableListView+IOnChildClickListener" />
       </Parameters>
       <Docs>
-        <param name="onChildClickListener">The listener to notify when the user clicks a child, or <see langword="null" /> to remove the listener.</param>
-        <summary>Sets the listener for child clicks.</summary>
+        <param name="onChildClickListener">ExpandableListView.OnChildClickListener</param>
+        <summary>Sets the on child click listener.</summary>
         <remarks>
           <para>In .NET, you can subscribe to the <see cref="E:Android.Widget.ExpandableListView.ChildClick" /> event instead.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -1474,8 +1508,8 @@
         <Parameter Name="onGroupClickListener" Type="Android.Widget.ExpandableListView+IOnGroupClickListener" />
       </Parameters>
       <Docs>
-        <param name="onGroupClickListener">The listener to notify when the user clicks a group, or <see langword="null" /> to remove the listener.</param>
-        <summary>Sets the listener for group clicks.</summary>
+        <param name="onGroupClickListener">ExpandableListView.OnGroupClickListener</param>
+        <summary>Sets the on group click listener.</summary>
         <remarks>
           <para>In .NET, you can subscribe to the <see cref="E:Android.Widget.ExpandableListView.GroupClick" /> event instead.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -1510,8 +1544,8 @@
         <Parameter Name="onGroupCollapseListener" Type="Android.Widget.ExpandableListView+IOnGroupCollapseListener" />
       </Parameters>
       <Docs>
-        <param name="onGroupCollapseListener">The listener to notify when a group collapses, or <see langword="null" /> to remove the listener.</param>
-        <summary>Sets the listener for group collapse notifications.</summary>
+        <param name="onGroupCollapseListener">ExpandableListView.OnGroupCollapseListener</param>
+        <summary>Sets the on group collapse listener.</summary>
         <remarks>
           <para>In .NET, you can subscribe to the <see cref="E:Android.Widget.ExpandableListView.GroupCollapse" /> event instead.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -1546,8 +1580,8 @@
         <Parameter Name="onGroupExpandListener" Type="Android.Widget.ExpandableListView+IOnGroupExpandListener" />
       </Parameters>
       <Docs>
-        <param name="onGroupExpandListener">The listener to notify when a group expands, or <see langword="null" /> to remove the listener.</param>
-        <summary>Sets the listener for group expansion notifications.</summary>
+        <param name="onGroupExpandListener">ExpandableListView.OnGroupExpandListener</param>
+        <summary>Sets the on group expand listener.</summary>
         <remarks>
           <para>In .NET, you can subscribe to the <see cref="E:Android.Widget.ExpandableListView.GroupExpand" /> event instead.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>

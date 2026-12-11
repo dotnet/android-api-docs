@@ -70,7 +70,7 @@
         <Parameter Name="context" Type="Android.Content.Context" />
       </Parameters>
       <Docs>
-        <param name="context">The context of the application.</param>
+        <param name="context">context</param>
         <summary>Creates an OverScroller with a viscous fluid scroll interpolator and flywheel.</summary>
         <remarks>
           <para>Creates an OverScroller with a viscous fluid scroll interpolator and flywheel.</para>
@@ -189,8 +189,11 @@
         <param name="context">The context of this application.</param>
         <param name="interpolator">The scroll interpolator. If null, a default (viscous) interpolator will
             be used.</param>
-        <param name="bounceCoefficientX">An obsolete horizontal bounce coefficient. This value has no effect.</param>
-        <param name="bounceCoefficientY">An obsolete vertical bounce coefficient. This value has no effect.</param>
+        <param name="bounceCoefficientX">A value between 0 and 1 that will determine the proportion of the
+            velocity which is preserved in the bounce when the horizontal edge is reached. A null value
+            means no bounce. This behavior is no longer supported and this coefficient has no effect.</param>
+        <param name="bounceCoefficientY">Same as bounceCoefficientX but for the vertical direction. This
+            behavior is no longer supported and this coefficient has no effect.</param>
         <summary>Creates an OverScroller with flywheel enabled.</summary>
         <remarks>
           <para>Creates an OverScroller with flywheel enabled.</para>
@@ -244,9 +247,12 @@
         <param name="context">The context of this application.</param>
         <param name="interpolator">The scroll interpolator. If null, a default (viscous) interpolator will
             be used.</param>
-        <param name="bounceCoefficientX">An obsolete horizontal bounce coefficient. This value has no effect.</param>
-        <param name="bounceCoefficientY">An obsolete vertical bounce coefficient. This value has no effect.</param>
-        <param name="flywheel"><see langword="true" /> to let successive flings build up speed, or <see langword="false" /> to disable that behavior.</param>
+        <param name="bounceCoefficientX">A value between 0 and 1 that will determine the proportion of the
+            velocity which is preserved in the bounce when the horizontal edge is reached. A null value
+            means no bounce. This behavior is no longer supported and this coefficient has no effect.</param>
+        <param name="bounceCoefficientY">Same as bounceCoefficientX but for the vertical direction. This
+            behavior is no longer supported and this coefficient has no effect.</param>
+        <param name="flywheel">If true, successive fling motions will keep on increasing scroll speed.</param>
         <summary>Creates an OverScroller.</summary>
         <remarks>
           <para>Creates an OverScroller.</para>
@@ -288,7 +294,9 @@
       <Docs>
         <summary>Stops the animation.</summary>
         <remarks>
-          <para>Unlike <see cref="M:Android.Widget.OverScroller.ForceFinished(System.Boolean)" />, this method moves the scroller to the final X and Y positions.</para>
+          <para>Stops the animation. Contrary to <see cref="M:Android.Widget.OverScroller.ForceFinished(System.Boolean)" />,
+            aborting the animating causes the scroller to move to the final x and y
+            positions.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/OverScroller#abortAnimation()" title="Reference documentation">Java documentation for <code>android.widget.OverScroller.abortAnimation()</code>.</a>
@@ -569,13 +577,20 @@
                        second.</param>
         <param name="velocityY">Initial velocity of the fling (Y) measured in pixels per
                        second</param>
-        <param name="minX">The minimum X coordinate of the fling range.</param>
-        <param name="maxX">The maximum X coordinate of the fling range.</param>
-        <param name="minY">The minimum Y coordinate of the fling range.</param>
-        <param name="maxY">The maximum Y coordinate of the fling range.</param>
+        <param name="minX">Minimum X value. The scroller will not scroll past this point
+                       unless overX &gt; 0. If overfling is allowed, it will use minX as
+                       a springback boundary.</param>
+        <param name="maxX">Maximum X value. The scroller will not scroll past this point
+                       unless overX &gt; 0. If overfling is allowed, it will use maxX as
+                       a springback boundary.</param>
+        <param name="minY">Minimum Y value. The scroller will not scroll past this point
+                       unless overY &gt; 0. If overfling is allowed, it will use minY as
+                       a springback boundary.</param>
+        <param name="maxY">Maximum Y value. The scroller will not scroll past this point
+                       unless overY &gt; 0. If overfling is allowed, it will use maxY as
+                       a springback boundary.</param>
         <summary>Start scrolling based on a fling gesture.</summary>
         <remarks>
-          <para>This overload specifies no extra distance beyond the fling bounds. To allow overfling, use <see cref="M:Android.Widget.OverScroller.Fling(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/OverScroller#fling(int,%20int,%20int,%20int,%20int,%20int,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.OverScroller.fling(int, int, int, int, int, int, int, int)</code>.</a>
@@ -685,8 +700,8 @@
         <Parameter Name="finished" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="finished"><see langword="true" /> to mark the scroller as finished, or <see langword="false" /> to clear that state.</param>
-        <summary>Sets whether the scroller is marked as finished.</summary>
+        <param name="finished">The new finished value.</param>
+        <summary>Force the finished field to a particular value.</summary>
         <remarks>
           <para>Force the finished field to a particular value. Contrary to
             <see cref="M:Android.Widget.OverScroller.AbortAnimation" />, forcing the animation to finished
@@ -845,13 +860,18 @@
         <Parameter Name="overX" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="startX">The current X position.</param>
-        <param name="finalX">The target X position.</param>
-        <param name="overX">The maximum overscroll distance from <paramref name="finalX" />. Specify a positive value.</param>
-        <summary>Notifies the scroller that it reached a horizontal boundary.</summary>
+        <param name="startX">Starting/current X position</param>
+        <param name="finalX">Desired final X position</param>
+        <param name="overX">Magnitude of overscroll allowed. This should be the maximum
+                         desired distance from finalX. Absolute value - must be positive.</param>
+        <summary>Notify the scroller that we've reached a horizontal boundary.</summary>
         <remarks>
-          <para>Use this method when you could not specify the horizontal boundary at the start of the animation.
-            It adjusts the current motion to animate from <paramref name="startX" /> to <paramref name="finalX" /> as appropriate.</para>
+          <para>Notify the scroller that we've reached a horizontal boundary.
+            Normally the information to handle this will already be known
+            when the animation is started, such as in a call to one of the
+            fling functions. However there are cases where this cannot be known
+            in advance. This function will transition the current motion and
+            animate from startX to finalX as appropriate.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/OverScroller#notifyHorizontalEdgeReached(int,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.OverScroller.notifyHorizontalEdgeReached(int, int, int)</code>.</a>
@@ -891,13 +911,18 @@
         <Parameter Name="overY" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="startY">The current Y position.</param>
-        <param name="finalY">The target Y position.</param>
-        <param name="overY">The maximum overscroll distance from <paramref name="finalY" />. Specify a positive value.</param>
-        <summary>Notifies the scroller that it reached a vertical boundary.</summary>
+        <param name="startY">Starting/current Y position</param>
+        <param name="finalY">Desired final Y position</param>
+        <param name="overY">Magnitude of overscroll allowed. This should be the maximum
+                         desired distance from finalY. Absolute value - must be positive.</param>
+        <summary>Notify the scroller that we've reached a vertical boundary.</summary>
         <remarks>
-          <para>Use this method when you could not specify the vertical boundary at the start of the animation.
-            The scroller applies a parabolic motion from <paramref name="startY" /> to <paramref name="finalY" />.</para>
+          <para>Notify the scroller that we've reached a vertical boundary.
+            Normally the information to handle this will already be known
+            when the animation is started, such as in a call to one of the
+            fling functions. However there are cases where this cannot be known
+            in advance. This function will animate a parabolic motion from
+            startY to finalY.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/OverScroller#notifyVerticalEdgeReached(int,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.OverScroller.notifyVerticalEdgeReached(int, int, int)</code>.</a>
@@ -989,7 +1014,7 @@
         <param name="maxX">Maximum valid X value</param>
         <param name="minY">Minimum valid Y value</param>
         <param name="maxY">Minimum valid Y value</param>
-        <summary>Starts a spring-back animation if either coordinate is outside its valid range.</summary>
+        <summary>Call this when you want to 'spring back' into a valid coordinate range.</summary>
         <returns>true if a springback was initiated, false if startX and startY were
                      already within the valid range.</returns>
         <remarks>

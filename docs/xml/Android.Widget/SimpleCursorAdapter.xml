@@ -35,17 +35,18 @@
             the appearance of these views.
             
             Binding occurs in two phases. First, if a
-            <see cref="T:Android.Widget.SimpleCursorAdapter.IViewBinder" /> is set,
+            <see cref="T:Android.Widget.SimpleCursorAdapter.IViewBinder" /> is available,
             <see cref="M:Android.Widget.SimpleCursorAdapter.IViewBinder.SetViewValue(Android.Views.View,Android.Database.ICursor,System.Int32)" />
-            is called. A return value of <see langword="true" /> means that the binder handled the value.
-            If no binder is set or it returns <see langword="false" />, the adapter calls
-            <see cref="M:Android.Widget.SimpleCursorAdapter.SetViewText(Android.Widget.TextView,System.String)" />
-            for a text view or <see cref="M:Android.Widget.SimpleCursorAdapter.SetViewImage(Android.Widget.ImageView,System.String)" />
-            for an image view. If the adapter cannot bind the value, it throws
-            <see cref="T:Java.Lang.IllegalStateException" />.</para>
-      <para>If this adapter is used with filtering, for instance in an
+            is invoked. If the returned value is true, binding has occured. If the
+            returned value is false and the view to bind is a TextView,
+            <see cref="M:Android.Widget.SimpleCursorAdapter.SetViewText(Android.Widget.TextView,System.String)" /> is invoked. If the returned value
+            is false and the view to bind is an ImageView,
+            <see cref="M:Android.Widget.SimpleCursorAdapter.SetViewImage(Android.Widget.ImageView,System.String)" /> is invoked. If no appropriate
+            binding can be found, an <see cref="T:Java.Lang.IllegalStateException" /> is thrown.
+            
+            If this adapter is used with filtering, for instance in an
             <see cref="T:Android.Widget.AutoCompleteTextView" />, you can use the
-            <see cref="T:Android.Widget.SimpleCursorAdapter.ICursorToStringConverter" /> and
+            <see cref="T:Android.Widget.SimpleCursorAdapter.ICursorToStringConverter" /> and the
             <see cref="T:Android.Widget.IFilterQueryProvider" /> interfaces
             to get control over the filtering process. You can refer to
             <see cref="M:Android.Widget.CursorAdapter.ConvertToStringFormatted(Android.Database.ICursor)" /> and
@@ -121,16 +122,18 @@
         <Parameter Name="to" Type="System.Int32[]" />
       </Parameters>
       <Docs>
-        <param name="context">The context of the list view that uses the adapter.</param>
-        <param name="layout">The row layout resource ID.</param>
-        <param name="c">The database cursor.</param>
-        <param name="from">The names of the columns to bind.</param>
-        <param name="to">The destination view IDs, in the same order as the column names.</param>
-        <summary>Creates a cursor adapter with automatic requery enabled.</summary>
+        <param name="context">Context</param>
+        <param name="layout">int</param>
+        <param name="c">Cursor</param>
+        <param name="from">String</param>
+        <param name="to">int</param>
+        <summary>Constructor the enables auto-requery.</summary>
         <remarks>
-          <para>This constructor was deprecated in API level 14. Automatic requery runs cursor queries
-            on the UI thread, which can make the app slow or unresponsive. Use <c>LoaderManager</c>
-            with a <c>CursorLoader</c> instead.</para>
+          <para>Constructor the enables auto-requery.</para>
+          <para>This member is deprecated. This option is discouraged, as it results in Cursor queries
+            being performed on the application's UI thread and thus can cause poor
+            responsiveness or even Application Not Responding errors.  As an alternative,
+            use <c>android.app.LoaderManager</c> with a <c>android.content.CursorLoader</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SimpleCursorAdapter#SimpleCursorAdapter(android.content.Context,%20int,%20android.database.Cursor,%20java.lang.String%5B%5D,%20int%5B%5D)" title="Reference documentation">Java documentation for <code>android.widget.SimpleCursorAdapter.SimpleCursorAdapter(android.content.Context, int, android.database.Cursor, java.lang.String[], int[])</code>.</a>
@@ -184,19 +187,23 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="context">The context of the list view that uses this adapter.</param>
-        <param name="layout">The row layout resource ID. The layout should include the
-          views identified by <paramref name="to" />.</param>
+        <param name="context">The context where the ListView associated with this
+                       SimpleListItemFactory is running</param>
+        <param name="layout">resource identifier of a layout file that defines the views
+                       for this list item. The layout file should include at least
+                       those named views defined in "to"</param>
         <param name="c">The database cursor.  Can be null if the cursor is not available yet.</param>
         <param name="from">A list of column names representing the data to bind to the UI.  Can be null 
                        if the cursor is not available yet.</param>
-        <param name="to">The IDs of the <see cref="T:Android.Widget.TextView" /> controls that display
-          values from <paramref name="from" />, in the same order. Can be <see langword="null" />
-          if the cursor is not available yet.</param>
+        <param name="to">The views that should display column in the "from" parameter.
+                       These should all be TextViews. The first N views in this list
+                       are given the values of the first N columns in the from
+                       parameter.  Can be null if the cursor is not available yet.</param>
         <param name="flags">Flags used to determine the behavior of the adapter,
             as per <see cref="M:Android.Widget.CursorAdapter.#ctor(Android.Content.Context,Android.Database.ICursor,Android.Widget.CursorAdapterFlags)" />.</param>
-        <summary>Creates a cursor adapter with the specified row layout, column mapping, and flags.</summary>
+        <summary>Standard constructor.</summary>
         <remarks>
+          <para>Standard constructor.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SimpleCursorAdapter#SimpleCursorAdapter(android.content.Context,%20int,%20android.database.Cursor,%20java.lang.String%5B%5D,%20int%5B%5D,%20int)" title="Reference documentation">Java documentation for <code>android.widget.SimpleCursorAdapter.SimpleCursorAdapter(android.content.Context, int, android.database.Cursor, java.lang.String[], int[], int)</code>.</a>
@@ -236,23 +243,28 @@
         <Parameter Name="cursor" Type="Android.Database.ICursor" />
       </Parameters>
       <Docs>
-        <param name="view">An existing view returned by
-          <see cref="M:Android.Widget.ResourceCursorAdapter.NewView(Android.Content.Context,Android.Database.ICursor,Android.Views.ViewGroup)" />.</param>
+        <param name="view">Existing view, returned earlier by newView</param>
         <param name="context">Interface to application's global information</param>
         <param name="cursor">The cursor from which to get the data. The cursor is already
  moved to the correct position.
 </param>
-        <summary>Binds the configured cursor columns to the corresponding views in the row.</summary>
+        <summary>Binds all of the field names passed into the "to" parameter of the
+            constructor with their corresponding cursor columns as specified in the
+            "from" parameter.</summary>
         <remarks>
-          <para>The adapter pairs the column names and view IDs supplied as <c>from</c> and <c>to</c>.
-            If an <see cref="T:Android.Widget.SimpleCursorAdapter.IViewBinder" /> is set, the adapter calls
+          <para>Binds all of the field names passed into the "to" parameter of the
+            constructor with their corresponding cursor columns as specified in the
+            "from" parameter.
+            
+            Binding occurs in two phases. First, if a
+            <see cref="T:Android.Widget.SimpleCursorAdapter.IViewBinder" /> is available,
             <see cref="M:Android.Widget.SimpleCursorAdapter.IViewBinder.SetViewValue(Android.Views.View,Android.Database.ICursor,System.Int32)" />
-            first. A return value of <see langword="true" /> means that the binder handled the value.
-            If no binder is set or it returns <see langword="false" />, the adapter calls
-            <see cref="M:Android.Widget.SimpleCursorAdapter.SetViewText(Android.Widget.TextView,System.String)" />
-            for a text view or <see cref="M:Android.Widget.SimpleCursorAdapter.SetViewImage(Android.Widget.ImageView,System.String)" />
-            for an image view. If the adapter cannot bind the value, it throws
-            <see cref="T:Java.Lang.IllegalStateException" />.</para>
+            is invoked. If the returned value is true, binding has occured. If the
+            returned value is false and the view to bind is a TextView,
+            <see cref="M:Android.Widget.SimpleCursorAdapter.SetViewText(Android.Widget.TextView,System.String)" /> is invoked. If the returned value is
+            false and the view to bind is an ImageView,
+            <see cref="M:Android.Widget.SimpleCursorAdapter.SetViewImage(Android.Widget.ImageView,System.String)" /> is invoked. If no appropriate
+            binding can be found, an <see cref="T:Java.Lang.IllegalStateException" /> is thrown.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SimpleCursorAdapter#bindView(android.view.View,%20android.content.Context,%20android.database.Cursor)" title="Reference documentation">Java documentation for <code>android.widget.SimpleCursorAdapter.bindView(android.view.View, android.content.Context, android.database.Cursor)</code>.</a>
@@ -307,9 +319,10 @@
         <param name="c">The database cursor.  Can be null if the cursor is not available yet.</param>
         <param name="from">A list of column names representing the data to bind to the UI.  Can be null 
                        if the cursor is not available yet.</param>
-        <param name="to">The IDs of the <see cref="T:Android.Widget.TextView" /> controls that display
-          values from <paramref name="from" />, in the same order. Can be <see langword="null" />
-          if the cursor is not available yet.</param>
+        <param name="to">The views that should display column in the "from" parameter.
+                       These should all be TextViews. The first N views in this list
+                       are given the values of the first N columns in the from
+                       parameter.  Can be null if the cursor is not available yet.</param>
         <summary>Change the cursor and change the column-to-view mappings at the same time.</summary>
         <remarks>
           <para>Change the cursor and change the column-to-view mappings at the same time.</para>
@@ -445,10 +458,13 @@
       <Docs>
         <param name="v">ImageView to receive an image</param>
         <param name="value">the value retrieved from the cursor</param>
-        <summary>Sets the image when the adapter handles the binding to an image view.</summary>
+        <summary>Called by bindView() to set the image for an ImageView but only if
+            there is no existing ViewBinder or if the existing ViewBinder cannot
+            handle binding to an ImageView.</summary>
         <remarks>
-          <para><see cref="M:Android.Widget.SimpleCursorAdapter.BindView(Android.Views.View,Android.Content.Context,Android.Database.ICursor)" />
-            calls this method when no custom binder is set or the binder does not handle the value.</para>
+          <para>Called by bindView() to set the image for an ImageView but only if
+            there is no existing ViewBinder or if the existing ViewBinder cannot
+            handle binding to an ImageView.</para>
           <para>By default, the value will be treated as an image resource. If the
             value cannot be used as an image resource, the value is used as an
             image Uri.</para>
@@ -494,10 +510,13 @@
       <Docs>
         <param name="v">TextView to receive text</param>
         <param name="text">the text to be set for the TextView</param>
-        <summary>Sets the text when the adapter handles the binding to a text view.</summary>
+        <summary>Called by bindView() to set the text for a TextView but only if
+            there is no existing ViewBinder or if the existing ViewBinder cannot
+            handle binding to a TextView.</summary>
         <remarks>
-          <para><see cref="M:Android.Widget.SimpleCursorAdapter.BindView(Android.Views.View,Android.Content.Context,Android.Database.ICursor)" />
-            calls this method when no custom binder is set or the binder does not handle the value.</para>
+          <para>Called by bindView() to set the text for a TextView but only if
+            there is no existing ViewBinder or if the existing ViewBinder cannot
+            handle binding to a TextView.</para>
           <para>Intended to be overridden by Adapters that need to filter strings
             retrieved from the database.</para>
           <para>

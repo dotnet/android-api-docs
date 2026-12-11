@@ -38,9 +38,9 @@
             <see cref="M:Android.Views.View.Draw(Android.Graphics.Canvas)" /> method. If <see cref="P:Android.Widget.EdgeEffect.IsFinished" /> returns
             false after drawing, the edge effect's animation is not yet complete and the widget
             should schedule another drawing pass to continue the animation.</para>
-      <para>Draw the main content and child views first, usually by calling <c>base.Draw(canvas)</c>
-            from your override of <see cref="M:Android.Views.View.Draw(Android.Graphics.Canvas)" />.
-            The base method calls <see cref="M:Android.Views.View.OnDraw(Android.Graphics.Canvas)" /> and draws child views as needed.
+      <para>When drawing, widgets should draw their main content and child views first,
+            usually by invoking <c>base.Draw(canvas)</c> from an overridden <c>Draw</c>
+            method. (This will invoke OnDraw and dispatch drawing to child views as needed.)
             The edge effect may then be drawn on top of the view's content using the
             <see cref="M:Android.Widget.EdgeEffect.Draw(Android.Graphics.Canvas)" /> method.</para>
       <para>
@@ -383,11 +383,16 @@
         <Parameter Name="canvas" Type="Android.Graphics.Canvas" />
       </Parameters>
       <Docs>
-        <param name="canvas">The canvas on which to draw the effect.</param>
+        <param name="canvas">Canvas to draw into</param>
         <summary>Draw into the provided canvas.</summary>
-        <returns><see langword="true" /> if another drawing pass is needed to continue the animation; otherwise, <see langword="false" />.</returns>
+        <returns>true if drawing should continue beyond this frame to continue the
+                    animation</returns>
         <remarks>
-          <para>Rotate the canvas for the edge and call <see cref="M:Android.Widget.EdgeEffect.SetSize(System.Int32,System.Int32)" /> before drawing. The effect spans the full width from x = 0 and extends from y = 0 through a fraction of the height. The effect is visible only on a hardware canvas, such as the canvas returned by <see cref="M:Android.Graphics.RenderNode.BeginRecording" />.</para>
+          <para>Draw into the provided canvas. Assumes that the canvas has been rotated
+            accordingly and the size has been set. The effect will be drawn the full
+            width of X=0 to X=width, beginning from Y=0 and extending to some factor &lt;
+            1.f of height. The effect will only be visible on a
+            hardware canvas, e.g. <see cref="M:Android.Graphics.RenderNode.BeginRecording" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/EdgeEffect#draw(android.graphics.Canvas)" title="Reference documentation">Java documentation for <code>android.widget.EdgeEffect.draw(android.graphics.Canvas)</code>.</a>
@@ -586,7 +591,9 @@
         <remarks>
           <para>Call when the effect absorbs an impact at the given velocity.
             Used when a fling reaches the scroll boundary.</para>
-          <para>Use <see cref="P:Android.Widget.Scroller.CurrVelocity" /> or <see cref="P:Android.Widget.OverScroller.CurrVelocity" /> to estimate the impact velocity.</para>
+          <para>When using a <c>android.widget.Scroller</c> or <c>android.widget.OverScroller</c>,
+            the method <c>getCurrVelocity</c> will provide a reasonable approximation
+            to use here.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/EdgeEffect#onAbsorb(int)" title="Reference documentation">Java documentation for <code>android.widget.EdgeEffect.onAbsorb(int)</code>.</a>
@@ -624,7 +631,9 @@
         <Parameter Name="deltaDistance" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="deltaDistance">The change in distance since the last call, as a fraction of the view's length. Use 0 for no change, 1 for the full length, or a negative value for movement back toward the edge that started the effect.</param>
+        <param name="deltaDistance">Change in distance since the last call. Values may be 0 (no change) to
+                                 1.f (full length of the view) or negative values to express change
+                                 back toward the edge reached to initiate the effect.</param>
         <summary>A view should call this when content is pulled away from an edge by the user.</summary>
         <remarks>
           <para>A view should call this when content is pulled away from an edge by the user.
@@ -671,7 +680,9 @@
         <Parameter Name="displacement" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="deltaDistance">The change in distance since the last call, as a fraction of the view's length. Use 0 for no change, 1 for the full length, or a negative value for movement back toward the edge that started the effect.</param>
+        <param name="deltaDistance">Change in distance since the last call. Values may be 0 (no change) to
+                                 1.f (full length of the view) or negative values to express change
+                                 back toward the edge reached to initiate the effect.</param>
         <param name="displacement">The displacement from the starting side of the effect of the point
                                 initiating the pull. In the case of touch this is the finger position.
                                 Values may be from 0-1.</param>
@@ -722,12 +733,15 @@
         <Parameter Name="displacement" Type="System.Single" />
       </Parameters>
       <Docs>
-        <param name="deltaDistance">The change in distance since the last call, as a fraction of the view's length. Use 0 for no change, 1 for the full length, or a negative value for movement back toward the edge that started the effect.</param>
+        <param name="deltaDistance">Change in distance since the last call. Values may be 0 (no change) to
+                                 1.f (full length of the view) or negative values to express change
+                                 back toward the edge reached to initiate the effect.</param>
         <param name="displacement">The displacement from the starting side of the effect of the point
                                 initiating the pull. In the case of touch this is the finger position.
                                 Values may be from 0-1.</param>
         <summary>A view should call this when content is pulled away from an edge by the user.</summary>
-        <returns>The part of <paramref name="deltaDistance" /> that the effect consumed. For a positive change, the result is between 0 and <paramref name="deltaDistance" />; for a negative change, it is between <paramref name="deltaDistance" /> and 0.</returns>
+        <returns>The amount of <c>deltaDistance</c> that was consumed, a number between
+            0 and <c>deltaDistance</c>.</returns>
         <remarks>
           <para>A view should call this when content is pulled away from an edge by the user.
             This will update the state of the current visual effect and its associated animation.

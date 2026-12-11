@@ -29,11 +29,12 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>Connects a remote collection view to its data.</summary>
+    <summary>An interface for an adapter between a remote collection view (ListView, GridView, etc) and
+            the underlying data for that view.</summary>
     <remarks>
-      <para>An implementation supplies <see cref="T:Android.Widget.RemoteViews" /> for each item in a remote collection,
-            such as a <see cref="T:Android.Widget.ListView" /> or <see cref="T:Android.Widget.GridView" />.
-            It serves a similar purpose to <see cref="T:Android.Widget.IAdapter" />.</para>
+      <para>An interface for an adapter between a remote collection view (ListView, GridView, etc) and
+            the underlying data for that view.  The implementor is responsible for making a RemoteView
+            for each item in the data set. This interface is a thin wrapper around <see cref="T:Android.Widget.IAdapter" />.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/RemoteViewsService.RemoteViewsFactory" title="Reference documentation">Java documentation for <code>android.widget.RemoteViewsService.RemoteViewsFactory</code>.</a>
@@ -105,7 +106,7 @@
       </Parameters>
       <Docs>
         <param name="position">The position of the item within the data set whose row id we want.</param>
-        <summary>Returns the ID of the item at the specified position.</summary>
+        <summary>See <see cref="M:Android.Widget.IAdapter.GetItemId(System.Int32)" />.</summary>
         <returns>The id of the item at the specified position.</returns>
         <remarks>
           <para>See <see cref="M:Android.Widget.IAdapter.GetItemId(System.Int32)" />.</para>
@@ -150,9 +151,10 @@
         <Parameter Name="position" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="position">The position of the item in the factory's data set.</param>
-        <summary>Returns the remote views for the item at the specified position.</summary>
-        <returns>The <see cref="T:Android.Widget.RemoteViews" /> for the item at that position.</returns>
+        <param name="position">The position of the item within the Factory's data set of the item whose
+                   view we want.</param>
+        <summary>See <see cref="M:Android.Widget.IAdapter.GetView(System.Int32,Android.Views.View,Android.Views.ViewGroup)" />.</summary>
+        <returns>A RemoteViews object corresponding to the data at the specified position.</returns>
         <remarks>
           <para>See <see cref="M:Android.Widget.IAdapter.GetView(System.Int32,Android.Views.View,Android.Views.ViewGroup)" />.
             
@@ -270,7 +272,7 @@
         <summary>Called when your factory is first constructed.</summary>
         <remarks>
           <para>Called when your factory is first constructed. The same factory may be shared across
-            multiple remote adapters, depending on the intent passed to the service.</para>
+            multiple RemoteViewAdapters depending on the intent passed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViewsService.RemoteViewsFactory#onCreate()" title="Reference documentation">Java documentation for <code>android.widget.RemoteViewsService.RemoteViewsFactory.onCreate()</code>.</a>
@@ -306,9 +308,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Called when the remote adapter receives a data set change notification.</summary>
+        <summary>Called when notifyDataSetChanged() is triggered on the remote adapter.</summary>
         <remarks>
-          <para>Update any internal references to reflect the changed data.</para>
+          <para>Called when notifyDataSetChanged() is triggered on the remote adapter. This allows a
+            RemoteViewsFactory to respond to data changes by updating any internal references.</para>
           <para>Note: expensive tasks can be safely performed synchronously within this method. In the
             interim, the old data will be displayed within the widget.</para>
           <para>
@@ -347,9 +350,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Called when the last remote adapter associated with this factory is unbound.</summary>
+        <summary>Called when the last RemoteViewsAdapter that is associated with this factory is
+            unbound.</summary>
         <remarks>
-          <para>Unbinding one of several associated adapters does not destroy the factory.</para>
+          <para>Called when the last RemoteViewsAdapter that is associated with this factory is
+            unbound.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViewsService.RemoteViewsFactory#onDestroy()" title="Reference documentation">Java documentation for <code>android.widget.RemoteViewsService.RemoteViewsFactory.onDestroy()</code>.</a>

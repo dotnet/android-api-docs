@@ -26,10 +26,15 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>Calculates scroll offsets for an animation without moving the view.</summary>
+    <summary>This class encapsulates scrolling.</summary>
     <remarks>
-      <para>Use <see cref="T:Android.Widget.Scroller" /> or <see cref="T:Android.Widget.OverScroller" /> to calculate scrolling positions over time, for example after a fling. The scroller does not move the view. The view must read and apply the offsets often enough for smooth motion.</para>
-      <para>The following view stops the previous animation, starts a new scroll from the current position, and requests a redraw. During each redraw, if <see cref="M:Android.Widget.Scroller.ComputeScrollOffset" /> returns <see langword="true" />, the view applies the updated <see cref="P:Android.Widget.Scroller.CurrX" /> and <see cref="P:Android.Widget.Scroller.CurrY" /> offsets and requests the next frame.</para>
+      <para>This class encapsulates scrolling. You can use scrollers (<see cref="T:Android.Widget.Scroller" />
+            or <see cref="T:Android.Widget.OverScroller" />) to collect the data you need to produce a scrolling
+            animation&amp;mdash;for example, in response to a fling gesture. Scrollers track
+            scroll offsets for you over time, but they don't automatically apply those
+            positions to your view. It's your responsibility to get and apply new
+            coordinates at a rate that will make the scrolling animation look smooth.</para>
+      <para>Here is a simple example:</para>
       <code lang="csharp"><![CDATA[
 using Android.Content;
 using Android.Views;
@@ -61,6 +66,15 @@ sealed class ScrollingView : View
     }
 }
 ]]></code>
+      <para>To track the changing positions of the x/y coordinates, use
+            <see cref="M:Android.Widget.Scroller.ComputeScrollOffset" />. The method returns a boolean to indicate
+            whether the scroller is finished. If it isn't, it means that a fling or
+            programmatic pan operation is still in progress. You can use this method to
+            find the current offsets of the x and y coordinates, for example:</para>
+      <code lang="csharp">if (scroller.ComputeScrollOffset()) {
+    int currX = scroller.CurrX;
+    int currY = scroller.CurrY;
+}</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/Scroller" title="Reference documentation">Java documentation for <code>android.widget.Scroller</code>.</a>
@@ -146,7 +160,9 @@ sealed class ScrollingView : View
         <param name="interpolator">Interpolator</param>
         <summary>Create a Scroller with the specified interpolator.</summary>
         <remarks>
-          <para>If <paramref name="interpolator" /> is <see langword="null" />, the scroller uses the default viscous interpolator. Flywheel behavior is enabled for apps that target Android 3.0 (API level 11) or later.</para>
+          <para>Create a Scroller with the specified interpolator. If the interpolator is
+            null, the default (viscous) interpolator will be used. "Flywheel" behavior will
+            be in effect for apps targeting Honeycomb or newer.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/Scroller#Scroller(android.content.Context,%20android.view.animation.Interpolator)" title="Reference documentation">Java documentation for <code>android.widget.Scroller.Scroller(android.content.Context, android.view.animation.Interpolator)</code>.</a>
@@ -211,7 +227,7 @@ sealed class ScrollingView : View
       <Docs>
         <param name="context">Context</param>
         <param name="interpolator">Interpolator</param>
-        <param name="flywheel"><see langword="true" /> to enable flywheel behavior for successive flings; otherwise, <see langword="false" />.</param>
+        <param name="flywheel">boolean</param>
         <summary>Create a Scroller with the specified interpolator.</summary>
         <remarks>
           <para>Create a Scroller with the specified interpolator. If the interpolator is
@@ -490,7 +506,8 @@ sealed class ScrollingView : View
         <param name="extend">Additional time to scroll in milliseconds.</param>
         <summary>Extend the scroll animation.</summary>
         <remarks>
-          <para>Use this method with <see cref="P:Android.Widget.Scroller.FinalX" /> or <see cref="P:Android.Widget.Scroller.FinalY" /> to extend the distance and duration of an active scroll animation.</para>
+          <para>Extend the scroll animation. This allows a running animation to scroll
+            further and longer, when used with <c>#setFinalX(int)</c> or <c>#setFinalY(int)</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/Scroller#extendDuration(int)" title="Reference documentation">Java documentation for <code>android.widget.Scroller.extendDuration(int)</code>.</a>

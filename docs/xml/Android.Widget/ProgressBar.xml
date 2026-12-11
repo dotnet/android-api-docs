@@ -28,9 +28,14 @@
   <Docs since="1">
     <summary>A user interface element that indicates the progress of an operation.</summary>
     <remarks>
-      <para>A progress bar can show determinate or indeterminate progress. See the
-            <format type="text/html"><a href="https://m3.material.io/components/progress-indicators/overview">Material progress indicator examples</a></format>
-            for a visual comparison. Show the progress bar in your app or in a notification rather than interrupting the user with a dialog.</para>
+      <para>A user interface element that indicates the progress of an operation.
+            Progress bar supports two modes to represent progress: determinate, and indeterminate. For
+            a visual overview of the difference between determinate and indeterminate progress modes, see
+            <see href="https://material.io/guidelines/components/progress-activity.html#progress-activity-types-of-indicators">
+            Progress &amp; activity</see>.
+            Display progress bars to a user in a non-interruptive way.
+            Show the progress bar in your app's user interface or in a notification
+            instead of within a dialog.</para>
       <para><b>Indeterminate Progress</b></para>
       <para>Use indeterminate mode for the progress bar when you do not know how long an
             operation will take.
@@ -46,8 +51,9 @@
             progress has occurred.
             For example, the percent remaining of a file being retrieved, the amount records in
             a batch written to database, or the percent remaining of an audio file that is playing.</para>
-      <para>To show determinate progress, use the horizontal style
-            (<see cref="F:Android.Resource.Style.WidgetProgressBarHorizontal" />) and set the progress value.
+      <para />
+      <para>To indicate determinate progress, you set the style of the progress bar to
+            <c>android.R.style#Widget_ProgressBar_Horizontal</c> and set the amount of progress.
             The following example shows a determinate progress bar that is 25% complete:</para>
       <code lang="xml">&lt;ProgressBar xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/determinateBar"
@@ -55,11 +61,14 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:progress="25" /&gt;</code>
-      <para>Set <see cref="P:Android.Widget.ProgressBar.Progress" /> to a new value or call
-            <see cref="M:Android.Widget.ProgressBar.IncrementProgressBy(System.Int32)" /> to add to the current value.
-            By default the bar is full at 100. To change the maximum, set <c>android:max</c> in XML or set
-            <see cref="P:Android.Widget.ProgressBar.Max" />.</para>
-      <para>The system provides these progress bar styles:</para>
+      <para>You can update the percentage of progress displayed by using the
+            <c>#setProgress(int)</c> method, or by calling
+            <see cref="M:Android.Widget.ProgressBar.IncrementProgressBy(System.Int32)" /> to increase the current progress completed
+            by a specified amount.
+            By default, the progress bar is full when the progress value reaches 100.
+            You can adjust this default by setting the
+            <c>android.R.styleable#ProgressBar_max android:max</c> attribute.</para>
+      <para>Other progress bar styles provided by the system include:</para>
       <list type="bullet">
         <item>
           <description><see cref="F:Android.Resource.Style.WidgetProgressBarHorizontal" /></description>
@@ -83,12 +92,13 @@
       <para>The "inverse" styles provide an inverse color scheme for the spinner, which may be necessary
             if your application uses a light colored theme (a white background).</para>
       <para><b>Accessibility</b></para>
-      <para>On Android API 34 and later, consider setting
-            <see cref="P:Android.Views.Accessibility.AccessibilityNodeInfo.MinDurationBetweenContentChanges" />
-            to tell accessibility services that they can report content changes less often.</para>
-      <para><b>XML attributes</b></para>
-      <para>See the XML attributes for <format type="text/html"><a href="https://developer.android.com/reference/android/widget/ProgressBar#lattrs">ProgressBar</a></format>
-            and <format type="text/html"><a href="https://developer.android.com/reference/android/view/View#lattrs">View</a></format>.</para>
+      <para>Consider using
+            <c>AccessibilityNodeInfo#setMinDurationBetweenContentChanges(Duration)</c> to
+            convey to accessibility services that changes can be throttled. This may reduce the
+            frequency of potentially disruptive notifications.</para>
+      <para>&lt;strong&gt;XML attributes&lt;/b&gt;&lt;/strong&gt;</para>
+      <para>See <c>android.R.styleable#ProgressBar ProgressBar Attributes</c>,
+            <c>android.R.styleable#View View Attributes</c></para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/ProgressBar" title="Reference documentation">Java documentation for <code>android.widget.ProgressBar</code>.</a>
@@ -124,7 +134,7 @@
       </Parameters>
       <Docs>
         <param name="context">the application environment</param>
-        <summary>Creates a progress bar with a default range of 0 to 100 and an initial progress of 0.</summary>
+        <summary>Create a new progress bar with range 0.</summary>
         <remarks>
           <para>Create a new progress bar with range 0...100 and initial progress of 0.</para>
           <para>
@@ -164,7 +174,7 @@
       <Docs>
         <param name="context">the application environment</param>
         <param name="attrs">The attributes supplied from XML.</param>
-        <summary>Creates a progress bar with the specified XML attributes.</summary>
+        <summary>Initializes a new instance.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -227,7 +237,7 @@
         <param name="context">the application environment</param>
         <param name="attrs">The attributes supplied from XML.</param>
         <param name="defStyleAttr">An attribute in the current theme that supplies default style values.</param>
-        <summary>Creates a progress bar with the specified XML attributes and default style attribute.</summary>
+        <summary>Initializes a new instance.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -270,7 +280,7 @@
         <param name="attrs">The attributes supplied from XML.</param>
         <param name="defStyleAttr">An attribute in the current theme that supplies default style values.</param>
         <param name="defStyleRes">A resource that supplies default style values.</param>
-        <summary>Creates a progress bar with the specified XML attributes, default style attribute, and fallback style resource.</summary>
+        <summary>Initializes a new instance.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -1211,9 +1221,11 @@
       <Docs>
         <param name="state">The frozen state that had previously been returned by
         <see cref="M:Android.Widget.ProgressBar.OnSaveInstanceState" />.</param>
-        <summary>Restores previously saved progress bar state.</summary>
+        <summary>Hook allowing a view to re-apply a representation of its internal state that had previously
+ been generated by <see cref="M:Android.Views.View.OnSaveInstanceState" />.</summary>
         <remarks>
-          <para>Android does not call this method with a <see langword="null" /> state. If you override this method, call the base implementation.</para>
+          <para>Hook allowing a view to re-apply a representation of its internal state that had previously been generated by <c>#onSaveInstanceState</c>. This function will never be called with a null state.</para>
+          <para>If you override this method you must call through to the base implementation.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -1240,11 +1252,13 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Saves the progress bar state for later restoration.</summary>
-        <returns>An <see cref="T:Android.OS.IParcelable" /> containing the current dynamic state, or <see langword="null" /> if there is no state to save.</returns>
+        <summary>Hook allowing a view to generate a representation of its internal state
+ that can later be used to create a new instance with that same state.</summary>
+        <returns>Returns a Parcelable object containing the view's current dynamic state.</returns>
         <remarks>
-          <para>Save transient state that cannot be recovered from storage or recomputed. For example, do not save the position of the view on screen, because layout calculates it again.</para>
-          <para>If you override this method, call the base implementation.</para>
+          <para>Hook allowing a view to generate a representation of its internal state that can later be used to create a new instance with that same state. This state should only contain information that is not persistent or can not be reconstructed later. For example, you will never store your current position on screen because that will be computed again when a new instance of the view is placed in its view hierarchy. </para>
+          <para>Some examples of things you may store here: the current cursor position in a text view (but usually not the text itself since that is stored in a content provider or other persistent storage), the currently selected item in a list view.</para>
+          <para>If you override this method you must call through to the base implementation.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -1967,7 +1981,8 @@
         <remarks>
           <para>Define the tileable drawable used to draw the progress bar in
             indeterminate mode.</para>
-          <para>If the drawable is or contains a <see cref="T:Android.Graphics.Drawables.BitmapDrawable" />, the progress bar uses a tiled copy for display.</para>
+          <para>If the drawable is a BitmapDrawable or contains BitmapDrawables, a
+            tiled copy will be generated for display as a progress bar.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ProgressBar#setIndeterminateDrawableTiled(android.graphics.drawable.Drawable)" title="Reference documentation">Java documentation for <code>android.widget.ProgressBar.setIndeterminateDrawableTiled(android.graphics.drawable.Drawable)</code>.</a>
@@ -2014,9 +2029,10 @@
           <para>Sets the acceleration curve for the indeterminate animation.</para>
           <para>The interpolator is loaded as a resource from the specified context. Defaults to a linear
             interpolation.</para>
-          <para>The interpolator affects the indeterminate animation only if the
-            <see cref="P:Android.Widget.ProgressBar.IndeterminateDrawable" /> does not implement <see cref="T:Android.Graphics.Drawables.IAnimatable" />.</para>
-          <para>Call this method before the indeterminate animation starts.</para>
+          <para>The interpolator only affects the indeterminate animation if the
+            <c>#setIndeterminateDrawable(Drawable) supplied indeterminate drawable</c> does not
+            implement <see cref="T:Android.Graphics.Drawables.IAnimatable" />.</para>
+          <para>This call must be made before the indeterminate animation starts for it to have an affect.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ProgressBar#setInterpolator(android.content.Context,%20int)" title="Reference documentation">Java documentation for <code>android.widget.ProgressBar.setInterpolator(android.content.Context, int)</code>.</a>
@@ -2059,7 +2075,7 @@
         <Parameter Name="animate" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="progress">The new progress value, from the minimum to <see cref="P:Android.Widget.ProgressBar.Max" />. The minimum is 0 before Android API 26 and <see cref="P:Android.Widget.ProgressBar.Min" /> on API 26 and later.</param>
+        <param name="progress">the new progress value, between <see cref="P:Android.Widget.ProgressBar.Min" /> and <see cref="P:Android.Widget.ProgressBar.Max" /></param>
         <param name="animate">
           <c>true</c> to animate between the current and target
                            values or <c>false</c> to not animate</param>
@@ -2068,7 +2084,7 @@
         <remarks>
           <para>Sets the current progress to the specified value, optionally animating
             the visual position between the current and target values.</para>
-          <para>In determinate mode, animation does not affect the result of <see cref="P:Android.Widget.ProgressBar.Progress" />, which
+          <para>Animation does not affect the result of <see cref="P:Android.Widget.ProgressBar.Progress" />, which
             will return the target value immediately after this method is called.</para>
           <para>
             <format type="text/html">
@@ -2112,7 +2128,8 @@
         <remarks>
           <para>Define the tileable drawable used to draw the progress bar in
             progress mode.</para>
-          <para>If the drawable is or contains a <see cref="T:Android.Graphics.Drawables.BitmapDrawable" />, the progress bar uses a tiled copy for display.</para>
+          <para>If the drawable is a BitmapDrawable or contains BitmapDrawables, a
+            tiled copy will be generated for display as a progress bar.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ProgressBar#setProgressDrawableTiled(android.graphics.drawable.Drawable)" title="Reference documentation">Java documentation for <code>android.widget.ProgressBar.setProgressDrawableTiled(android.graphics.drawable.Drawable)</code>.</a>

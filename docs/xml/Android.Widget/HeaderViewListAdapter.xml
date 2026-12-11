@@ -48,11 +48,13 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>Wraps a list adapter to include fixed header and footer views.</summary>
+    <summary>ListAdapter used when a ListView has header views.</summary>
     <remarks>
-      <para>This <see cref="T:Android.Widget.IListAdapter" /> keeps track of the fixed views and their associated data, along with the items provided by the wrapped adapter.</para>
-      <para>To add fixed views to a <see cref="T:Android.Widget.ListView" />, normally use <see cref="M:Android.Widget.ListView.AddHeaderView(Android.Views.View)" />
-            or <see cref="M:Android.Widget.ListView.AddFooterView(Android.Views.View)" /> instead of creating this adapter directly.</para>
+      <para>ListAdapter used when a ListView has header views. This ListAdapter
+            wraps another one and also keeps track of the header views and their
+            associated data objects.</para>
+      <para>This is intended as a base class; you will probably not need to
+            use this class directly in your own code.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/HeaderViewListAdapter" title="Reference documentation">Java documentation for <code>android.widget.HeaderViewListAdapter</code>.</a>
@@ -125,10 +127,10 @@
         <Parameter Name="adapter" Type="Android.Widget.IListAdapter" />
       </Parameters>
       <Docs>
-        <param name="headerViewInfos">The fixed header views and their associated data and selection settings, or <see langword="null" /> for no headers.</param>
-        <param name="footerViewInfos">The fixed footer views and their associated data and selection settings, or <see langword="null" /> for no footers.</param>
-        <param name="adapter">The adapter that supplies the items between the fixed views, or <see langword="null" /> to use only fixed views.</param>
-        <summary>Creates an adapter for fixed views and the items from an optional wrapped adapter.</summary>
+        <param name="headerViewInfos">The header view infos value.</param>
+        <param name="footerViewInfos">The footer view infos value.</param>
+        <param name="adapter">The adapter that supplies the data.</param>
+        <summary>Initializes a new instance.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -159,7 +161,7 @@
       <Parameters />
       <Docs>
         <summary>Indicates whether all the items in this adapter are enabled.</summary>
-        <returns>If there is a wrapped adapter, <see langword="true" /> when it reports that all items are enabled and all fixed views are selectable; otherwise, <see langword="false" />. If there is no wrapped adapter, returns <see langword="true" />.</returns>
+        <returns>True if all items are enabled, false otherwise.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -297,9 +299,10 @@
         <Parameter Name="position" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="position">The zero-based position in this adapter, including headers and footers.</param>
+        <param name="position">Position of the item whose data we want within the adapter's 
+ data set.</param>
         <summary>Get the data item associated with the specified position in the data set.</summary>
-        <returns>The data from the wrapped adapter, or the <see cref="P:Android.Widget.ListView.FixedViewInfo.Data" /> for a header or footer.</returns>
+        <returns>The data at the specified position.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -337,9 +340,9 @@
         <Parameter Name="position" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="position">The zero-based position in this adapter, including headers and footers.</param>
+        <param name="position">The position of the item within the adapter's data set whose row id we want.</param>
         <summary>Get the row id associated with the specified position in the list.</summary>
-        <returns>The ID from the wrapped adapter, or -1 for a header or footer.</returns>
+        <returns>The id of the item at the specified position.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -377,9 +380,10 @@
         <Parameter Name="position" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="position">The zero-based position in this adapter, including headers and footers.</param>
-        <summary>Gets the adapter view-type code for the specified item.</summary>
-        <returns>The view-type code from the wrapped adapter, or the integer value of <see cref="F:Android.Widget.ItemViewType.HeaderOrFooter" /> for a header or footer.</returns>
+        <param name="position">The position of the item within the adapter's data set whose view type we
+        want.</param>
+        <summary>Get the type of View that will be created by <c>#getView</c> for the specified item.</summary>
+        <returns>An integer representing the type of View.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -419,11 +423,17 @@
         <Parameter Name="parent" Type="Android.Views.ViewGroup" />
       </Parameters>
       <Docs>
-        <param name="position">The zero-based position in this adapter, including headers and footers.</param>
-        <param name="convertView">A previous view that the wrapped adapter can reuse if suitable, or <see langword="null" />. Ignored for a header or footer.</param>
-        <param name="parent">The parent to which the view will be attached. Passed through to the wrapped adapter for its items.</param>
-        <summary>Gets the display view for the specified position.</summary>
-        <returns>The fixed header or footer view, or the result of <see cref="M:Android.Widget.IAdapter.GetView(System.Int32,Android.Views.View,Android.Views.ViewGroup)" /> on the wrapped adapter.</returns>
+        <param name="position">The position of the item within the adapter's data set of the item whose view
+        we want.</param>
+        <param name="convertView">The old view to reuse, if possible. Note: You should check that this view
+        is non-null and of an appropriate type before using. If it is not possible to convert
+        this view to display the correct data, this method can create a new view.
+        Heterogeneous lists can specify their number of view types, so that this View is
+        always of the right type (see <see cref="P:Android.Widget.HeaderViewListAdapter.ViewTypeCount" /> and
+        <see cref="M:Android.Widget.HeaderViewListAdapter.GetItemViewType(System.Int32)" />).</param>
+        <param name="parent">The parent that this view will eventually be attached to</param>
+        <summary>Get a View that displays the data at the specified position in the data set.</summary>
+        <returns>A View corresponding to the data at the specified position.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -557,9 +567,9 @@
         <Parameter Name="position" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="position">The zero-based position in this adapter, including headers and footers.</param>
-        <summary>Checks whether the item at the specified position is enabled.</summary>
-        <returns>The enabled state from the wrapped adapter, or <see cref="P:Android.Widget.ListView.FixedViewInfo.IsSelectable" /> for a header or footer.</returns>
+        <param name="position">Index of the item</param>
+        <summary>Returns true if the item at the specified position is not a separator.</summary>
+        <returns>True if the item is not a separator</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -664,7 +674,7 @@
       <Docs>
         <param name="observer">the object that gets notified when the data set changes.
 </param>
-        <summary>Registers a data-set observer with the wrapped adapter, if one is present.</summary>
+        <summary>Register an observer that is called when changes happen to the data used by this adapter.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -694,8 +704,8 @@
         <Parameter Name="v" Type="Android.Views.View" />
       </Parameters>
       <Docs>
-        <param name="v">The fixed footer view to remove.</param>
-        <summary>Removes the specified footer view from this adapter.</summary>
+        <param name="v">View</param>
+        <summary>Performs the remove footer operation.</summary>
         <returns><see langword="true" /> if the footer view was found and removed; otherwise, <see langword="false" />.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -731,8 +741,8 @@
         <Parameter Name="v" Type="Android.Views.View" />
       </Parameters>
       <Docs>
-        <param name="v">The fixed header view to remove.</param>
-        <summary>Removes the specified header view from this adapter.</summary>
+        <param name="v">View</param>
+        <summary>Performs the remove header operation.</summary>
         <returns><see langword="true" /> if the header view was found and removed; otherwise, <see langword="false" />.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -839,8 +849,9 @@
         <Parameter Name="observer" Type="Android.Database.DataSetObserver" />
       </Parameters>
       <Docs>
-        <param name="observer">The observer previously registered by <see cref="M:Android.Widget.HeaderViewListAdapter.RegisterDataSetObserver(Android.Database.DataSetObserver)" />.</param>
-        <summary>Unregisters a data-set observer from the wrapped adapter, if one is present.</summary>
+        <param name="observer">the object to unregister.
+</param>
+        <summary>Unregister an observer that has previously been registered with this adapter via <c>#registerDataSetObserver</c>.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>

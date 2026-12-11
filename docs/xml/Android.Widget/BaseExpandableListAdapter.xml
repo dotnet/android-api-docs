@@ -42,12 +42,15 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>Base class for adapters that supply data and item views to an <see cref="T:Android.Widget.ExpandableListView" />.</summary>
+    <summary>Base class for a <c>ExpandableListAdapter</c> used to provide data and Views
+            from some data to an expandable list view.</summary>
     <remarks>
-      <para>This class implements <see cref="T:Android.Widget.IExpandableListAdapter" />. Adapters inheriting this class should verify that the base implementations of
+      <para>Base class for a <see cref="T:Android.Widget.IExpandableListAdapter" /> used to provide data and Views
+            from some data to an expandable list view.</para>
+      <para>Adapters inheriting this class should verify that the base implementations of
             <see cref="M:Android.Widget.BaseExpandableListAdapter.GetCombinedChildId(System.Int64,System.Int64)" /> and <see cref="M:Android.Widget.BaseExpandableListAdapter.GetCombinedGroupId(System.Int64)" />
             are correct in generating unique IDs from the group/children IDs.</para>
-      <para>See also <see cref="T:Android.Widget.SimpleExpandableListAdapter" /> and <see cref="T:Android.Widget.SimpleCursorTreeAdapter" />.</para>
+      <para />
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/BaseExpandableListAdapter" title="Reference documentation">Java documentation for <code>android.widget.BaseExpandableListAdapter</code>.</a>
@@ -132,10 +135,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Reports whether all items in the adapter are enabled.</summary>
+        <summary>Performs the are all items enabled operation.</summary>
         <returns><see langword="true" /> if all items in the adapter are enabled; otherwise, <see langword="false" />.</returns>
         <remarks>
-          <para>See <see cref="M:Android.Widget.IListAdapter.AreAllItemsEnabled" /> for what it means for all items to be enabled.</para>
+          <para>Indicates whether all the items in this adapter are enabled. If the value returned by this method changes over time, there is no guarantee it will take effect. If true, it means all items are selectable and clickable (there is no separator.)</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -354,9 +357,9 @@
         <param name="groupPosition">the position of the group that the child resides in</param>
         <param name="childPosition">the position of the child with respect to other children in the group</param>
         <summary>Get the type of child View that will be created by <see cref="M:Android.Widget.IExpandableListAdapter.GetChildView(System.Int32,System.Int32,System.Boolean,Android.Views.View,Android.Views.ViewGroup)" /> for the specified child item.</summary>
-        <returns>The base implementation returns 0 for every child because it declares one child view type.</returns>
+        <returns>0 for any group or child position, since only one child type count is declared.</returns>
         <remarks>
-          <para>See <see cref="M:Android.Widget.IHeterogeneousExpandableList.GetChildType(System.Int32,System.Int32)" /> and <see cref="P:Android.Widget.BaseExpandableListAdapter.ChildTypeCount" /> if you override this method to supply more than one type of child view.</para>
+          <para>Get the type of child View that will be created by <c>android.widget.ExpandableListAdapter#getChildView(int, int, boolean, View, ViewGroup)</c> for the specified child item.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/BaseExpandableListAdapter#getChildType(int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.BaseExpandableListAdapter.getChildType(int, int)</code>.</a>
@@ -411,7 +414,7 @@
                        the correct data, this method can create a new view. It is not
                        guaranteed that the convertView will have been previously
                        created by
-                       this method.</param>
+                       <c>#getChildView(int, int, boolean, View, ViewGroup)</c>.</param>
         <param name="parent">the parent that this view will eventually be attached to</param>
         <summary>Gets a View that displays the data for the given child within the given
             group.</summary>
@@ -461,24 +464,14 @@
       <Docs>
         <param name="groupId">The ID of the group that contains this child.</param>
         <param name="childId">The ID of the child.</param>
-        <summary>Combines the child's ID and its group's ID to identify the child across the whole list.</summary>
+        <summary>Override this method if you foresee a clash in IDs based on this scheme:</summary>
         <returns>The unique (and possibly stable) ID of the child across all groups and children in this list.</returns>
         <remarks>
-          <para>Override this method if you foresee a clash in IDs based on this scheme:</para>
-          <para>Base implementation returns a long:</para>
-          <list type="bullet">
-            <item>
-              <description>bit 0: Whether this ID points to a child (unset) or group (set), so for this method
-                        this bit will be 1.</description>
-            </item>
-            <item>
-              <description>bit 1-31: Lower 31 bits of the groupId</description>
-            </item>
-            <item>
-              <description>bit 32-63: Lower 32 bits of the childId.</description>
-            </item>
-          </list>
-          <para>The combined ID must be unique across all groups and children. If <see cref="P:Android.Widget.BaseExpandableListAdapter.HasStableIds" /> is <see langword="true" />, it must also stay stable when the data changes.</para>
+          <para>Override this method if you foresee a clash in IDs based on this scheme: </para>
+          <para>Base implementation returns a long: <item><description>bit 0: Whether this ID points to a child (unset) or group (set), so for this method this bit will be 1. </description></item>
+            <item><description>bit 1-31: Lower 31 bits of the groupId </description></item>
+            <item><description>bit 32-63: Lower 32 bits of the childId. </description></item></para>
+          <para> </para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/BaseExpandableListAdapter#getCombinedChildId(long,%20long)" title="Reference documentation">Java documentation for <code>android.widget.BaseExpandableListAdapter.getCombinedChildId(long, long)</code>.</a>
@@ -520,24 +513,14 @@
       </Parameters>
       <Docs>
         <param name="groupId">The ID of the group</param>
-        <summary>Uses the group's ID to identify the group across the whole list.</summary>
+        <summary>Override this method if you foresee a clash in IDs based on this scheme:</summary>
         <returns>The unique (and possibly stable) ID of the group across all groups and children in this list.</returns>
         <remarks>
-          <para>Override this method if you foresee a clash in IDs based on this scheme:</para>
-          <para>Base implementation returns a long:</para>
-          <list type="bullet">
-            <item>
-              <description>bit 0: Whether this ID points to a child (unset) or group (set), so for this method
-                        this bit will be 0.</description>
-            </item>
-            <item>
-              <description>bit 1-31: Lower 31 bits of the groupId</description>
-            </item>
-            <item>
-              <description>bit 32-63: Lower 32 bits of the childId.</description>
-            </item>
-          </list>
-          <para>The combined ID must be unique across all groups and children. If <see cref="P:Android.Widget.BaseExpandableListAdapter.HasStableIds" /> is <see langword="true" />, it must also stay stable when the data changes.</para>
+          <para>Override this method if you foresee a clash in IDs based on this scheme: </para>
+          <para>Base implementation returns a long: <item><description>bit 0: Whether this ID points to a child (unset) or group (set), so for this method this bit will be 0. </description></item>
+            <item><description>bit 1-31: Lower 31 bits of the groupId </description></item>
+            <item><description>bit 32-63: Lower 32 bits of the childId. </description></item></para>
+          <para> </para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/BaseExpandableListAdapter#getCombinedGroupId(long)" title="Reference documentation">Java documentation for <code>android.widget.BaseExpandableListAdapter.getCombinedGroupId(long)</code>.</a>
@@ -580,7 +563,7 @@
       <Docs>
         <param name="groupPosition">the position of the group</param>
         <summary>Gets the data associated with the given group.</summary>
-        <returns>The data associated with the specified group.</returns>
+        <returns>the data child for the specified group</returns>
         <remarks>
           <para>Gets the data associated with the given group.</para>
           <para>
@@ -670,10 +653,10 @@
       </Parameters>
       <Docs>
         <param name="groupPosition">the position of the group for which the type should be returned.</param>
-        <summary>Returns the type of view that <see cref="M:Android.Widget.IExpandableListAdapter.GetGroupView(System.Int32,System.Boolean,Android.Views.View,Android.Views.ViewGroup)" /> creates for the specified group.</summary>
-        <returns>The base implementation returns 0 for every group because it declares one group view type.</returns>
+        <summary>Get the type of group View that will be created by <see cref="M:Android.Widget.IExpandableListAdapter.GetGroupView(System.Int32,System.Boolean,Android.Views.View,Android.Views.ViewGroup)" /> . for the specified group item.</summary>
+        <returns>0 for any groupPosition, since only one group type count is declared.</returns>
         <remarks>
-          <para>See <see cref="M:Android.Widget.IHeterogeneousExpandableList.GetGroupType(System.Int32)" /> and <see cref="P:Android.Widget.BaseExpandableListAdapter.GroupTypeCount" /> if you override this method to supply more than one type of group view.</para>
+          <para>Get the type of group View that will be created by <c>android.widget.ExpandableListAdapter#getGroupView(int, boolean, View, ViewGroup)</c> . for the specified group item.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/BaseExpandableListAdapter#getGroupType(int)" title="Reference documentation">Java documentation for <code>android.widget.BaseExpandableListAdapter.getGroupType(int)</code>.</a>
@@ -726,7 +709,7 @@
                        the correct data, this method can create a new view. It is not
                        guaranteed that the convertView will have been previously
                        created by
-                       this method.</param>
+                       <c>#getGroupView(int, boolean, View, ViewGroup)</c>.</param>
         <param name="parent">the parent that this view will eventually be attached to</param>
         <summary>Gets a View that displays the given group.</summary>
         <returns>the View corresponding to the group at the specified position</returns>
@@ -1021,7 +1004,7 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Notifies registered observers that the contents of the data set have changed.</summary>
+        <summary>Provides the managed binding for <c>public virtual void NotifyDataSetChanged ();</c>.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -1059,7 +1042,7 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Notifies registered observers that the data set is no longer valid and cannot be queried again.</summary>
+        <summary>Provides the managed binding for <c>public virtual void NotifyDataSetInvalidated ();</c>.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -1172,8 +1155,8 @@
         <Parameter Name="observer" Type="Android.Database.DataSetObserver" />
       </Parameters>
       <Docs>
-        <param name="observer">The observer to notify when the data set changes.</param>
-        <summary>Registers an observer for changes to the adapter's data set.</summary>
+        <param name="observer">DataSetObserver</param>
+        <summary>Performs the register data set observer operation.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1274,8 +1257,8 @@
         <Parameter Name="observer" Type="Android.Database.DataSetObserver" />
       </Parameters>
       <Docs>
-        <param name="observer">The previously registered observer to remove.</param>
-        <summary>Unregisters an observer registered with <see cref="M:Android.Widget.BaseExpandableListAdapter.RegisterDataSetObserver(Android.Database.DataSetObserver)" />.</summary>
+        <param name="observer">DataSetObserver</param>
+        <summary>Performs the unregister data set observer operation.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>

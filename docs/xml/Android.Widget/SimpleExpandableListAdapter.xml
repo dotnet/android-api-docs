@@ -29,11 +29,16 @@
     <summary>An easy adapter to map static data to group and child views defined in an XML
             file.</summary>
     <remarks>
-      <para>Supply the group data as a list of dictionaries. Each dictionary contains the data
-            for one group. Supply the child data as a list with one entry per group. Each entry
-            is itself a list of dictionaries, with one dictionary per child in that group.</para>
-      <para>Supply the XML layouts for the group and child views and specify which dictionary
-            keys map to which view IDs in those layouts.</para>
+      <para>An easy adapter to map static data to group and child views defined in an XML
+            file. You can separately specify the data backing the group as a List of
+            Maps. Each entry in the ArrayList corresponds to one group in the expandable
+            list. The Maps contain the data for each row. You also specify an XML file
+            that defines the views used to display a group, and a mapping from keys in
+            the Map to specific views. This process is similar for a child, except it is
+            one-level deeper so the data backing is specified as a List&lt;List&lt;Map&gt;&gt;,
+            where the first List corresponds to the group of the child, the second List
+            corresponds to the position of the child within the group, and finally the
+            Map holds the data for that particular child.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/SimpleExpandableListAdapter" title="Reference documentation">Java documentation for <code>android.widget.SimpleExpandableListAdapter</code>.</a>
@@ -44,7 +49,8 @@
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
-    </remarks>
+      <para>In .NET, the row data is supplied as lists of dictionaries.</para>
+        </remarks>
     <since version="Added in API level 1" />
   </Docs>
   <Members>
@@ -129,25 +135,38 @@
         <param name="context">The context where the <c>ExpandableListView</c>
                        associated with this <c>SimpleExpandableListAdapter</c> is
                        running</param>
-        <param name="groupData">The list of dictionaries, one per group. Each dictionary
-          should contain all the keys in <paramref name="groupFrom" />.</param>
-        <param name="groupFrom">The keys to read from each group's dictionary.</param>
-        <param name="groupTo">The IDs of the group text views, in the same order as the keys in
-          <paramref name="groupFrom" />.</param>
+        <param name="groupData">A List of Maps. Each entry in the List corresponds to
+                       one group in the list. The Maps contain the data for each
+                       group, and should include all the entries specified in
+                       "groupFrom"</param>
+        <param name="groupFrom">A list of keys that will be fetched from the Map
+                       associated with each group.</param>
+        <param name="groupTo">The group views that should display column in the
+                       "groupFrom" parameter. These should all be TextViews. The
+                       first N views in this list are given the values of the first N
+                       columns in the groupFrom parameter.</param>
         <param name="groupLayout">resource identifier of a view layout that defines the
                        views for a group. The layout file should include at least
                        those named views defined in "groupTo"</param>
-        <param name="childData">A list of child lists indexed by group position. Each inner list
-          contains a dictionary per child. Each dictionary should contain the keys in
-          <paramref name="childFrom" />.</param>
-        <param name="childFrom">The keys to read from each child's dictionary.</param>
-        <param name="childTo">The IDs of the child text views, in the same order as the keys in
-          <paramref name="childFrom" />.</param>
+        <param name="childData">A List of List of Maps. Each entry in the outer List
+                       corresponds to a group (index by group position), each entry
+                       in the inner List corresponds to a child within the group
+                       (index by child position), and the Map corresponds to the data
+                       for a child (index by values in the childFrom array). The Map
+                       contains the data for each child, and should include all the
+                       entries specified in "childFrom"</param>
+        <param name="childFrom">A list of keys that will be fetched from the Map
+                       associated with each child.</param>
+        <param name="childTo">The child views that should display column in the
+                       "childFrom" parameter. These should all be TextViews. The
+                       first N views in this list are given the values of the first N
+                       columns in the childFrom parameter.</param>
         <param name="childLayout">resource identifier of a view layout that defines the
                        views for a child. The layout file should include at least
                        those named views defined in "childTo"</param>
-        <summary>Creates an adapter with one layout for all groups and one for all children.</summary>
+        <summary>Constructor</summary>
         <remarks>
+          <para>Constructor</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SimpleExpandableListAdapter#SimpleExpandableListAdapter(android.content.Context,%20java.util.List%3C?%20extends%20java.util.Map%3Cjava.lang.String,?%3E%3E,%20int,%20java.lang.String[],%20int[],%20java.util.List%3C?%20extends%20java.util.List%3C?%20extends%20java.util.Map%3Cjava.lang.String,?%3E%3E%3E,%20int,%20java.lang.String[],%20int[])" title="Reference documentation">Java documentation for <code>android.widget.SimpleExpandableListAdapter.SimpleExpandableListAdapter(android.content.Context, java.util.List&lt;? extends java.util.Map&lt;java.lang.String, ?&gt;&gt;, int, java.lang.String[], int[], java.util.List&lt;? extends java.util.List&lt;? extends java.util.Map&lt;java.lang.String, ?&gt;&gt;&gt;, int, java.lang.String[], int[])</code>.</a>
@@ -221,28 +240,41 @@
         <param name="context">The context where the <c>ExpandableListView</c>
                        associated with this <c>SimpleExpandableListAdapter</c> is
                        running</param>
-        <param name="groupData">The list of dictionaries, one per group. Each dictionary
-          should contain all the keys in <paramref name="groupFrom" />.</param>
-        <param name="groupFrom">The keys to read from each group's dictionary.</param>
-        <param name="groupTo">The IDs of the text views in both group layouts, in the same
-          order as the keys in <paramref name="groupFrom" />.</param>
+        <param name="groupData">A List of Maps. Each entry in the List corresponds to
+                       one group in the list. The Maps contain the data for each
+                       group, and should include all the entries specified in
+                       "groupFrom"</param>
+        <param name="groupFrom">A list of keys that will be fetched from the Map
+                       associated with each group.</param>
+        <param name="groupTo">The group views that should display column in the
+                       "groupFrom" parameter. These should all be TextViews. The
+                       first N views in this list are given the values of the first N
+                       columns in the groupFrom parameter.</param>
         <param name="expandedGroupLayout">resource identifier of a view layout that
                        defines the views for an expanded group. The layout file
                        should include at least those named views defined in "groupTo"</param>
         <param name="collapsedGroupLayout">resource identifier of a view layout that
                        defines the views for a collapsed group. The layout file
                        should include at least those named views defined in "groupTo"</param>
-        <param name="childData">A list of child lists indexed by group position. Each inner list
-          contains a dictionary per child. Each dictionary should contain the keys in
-          <paramref name="childFrom" />.</param>
-        <param name="childFrom">The keys to read from each child's dictionary.</param>
-        <param name="childTo">The IDs of the child text views, in the same order as the keys in
-          <paramref name="childFrom" />.</param>
+        <param name="childData">A List of List of Maps. Each entry in the outer List
+                       corresponds to a group (index by group position), each entry
+                       in the inner List corresponds to a child within the group
+                       (index by child position), and the Map corresponds to the data
+                       for a child (index by values in the childFrom array). The Map
+                       contains the data for each child, and should include all the
+                       entries specified in "childFrom"</param>
+        <param name="childFrom">A list of keys that will be fetched from the Map
+                       associated with each child.</param>
+        <param name="childTo">The child views that should display column in the
+                       "childFrom" parameter. These should all be TextViews. The
+                       first N views in this list are given the values of the first N
+                       columns in the childFrom parameter.</param>
         <param name="childLayout">resource identifier of a view layout that defines the
                        views for a child. The layout file should include at least
                        those named views defined in "childTo"</param>
-        <summary>Creates an adapter with separate layouts for expanded and collapsed groups and one layout for all children.</summary>
+        <summary>Constructor</summary>
         <remarks>
+          <para>Constructor</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SimpleExpandableListAdapter#SimpleExpandableListAdapter(android.content.Context,%20java.util.List%3C?%20extends%20java.util.Map%3Cjava.lang.String,?%3E%3E,%20int,%20int,%20java.lang.String[],%20int[],%20java.util.List%3C?%20extends%20java.util.List%3C?%20extends%20java.util.Map%3Cjava.lang.String,?%3E%3E%3E,%20int,%20java.lang.String[],%20int[])" title="Reference documentation">Java documentation for <code>android.widget.SimpleExpandableListAdapter.SimpleExpandableListAdapter(android.content.Context, java.util.List&lt;? extends java.util.Map&lt;java.lang.String, ?&gt;&gt;, int, int, java.lang.String[], int[], java.util.List&lt;? extends java.util.List&lt;? extends java.util.Map&lt;java.lang.String, ?&gt;&gt;&gt;, int, java.lang.String[], int[])</code>.</a>
@@ -317,23 +349,35 @@
         <param name="context">The context where the <c>ExpandableListView</c>
                        associated with this <c>SimpleExpandableListAdapter</c> is
                        running</param>
-        <param name="groupData">The list of dictionaries, one per group. Each dictionary
-          should contain all the keys in <paramref name="groupFrom" />.</param>
-        <param name="groupFrom">The keys to read from each group's dictionary.</param>
-        <param name="groupTo">The IDs of the text views in both group layouts, in the same
-          order as the keys in <paramref name="groupFrom" />.</param>
+        <param name="groupData">A List of Maps. Each entry in the List corresponds to
+                       one group in the list. The Maps contain the data for each
+                       group, and should include all the entries specified in
+                       "groupFrom"</param>
+        <param name="groupFrom">A list of keys that will be fetched from the Map
+                       associated with each group.</param>
+        <param name="groupTo">The group views that should display column in the
+                       "groupFrom" parameter. These should all be TextViews. The
+                       first N views in this list are given the values of the first N
+                       columns in the groupFrom parameter.</param>
         <param name="expandedGroupLayout">resource identifier of a view layout that
                        defines the views for an expanded group. The layout file
                        should include at least those named views defined in "groupTo"</param>
         <param name="collapsedGroupLayout">resource identifier of a view layout that
                        defines the views for a collapsed group. The layout file
                        should include at least those named views defined in "groupTo"</param>
-        <param name="childData">A list of child lists indexed by group position. Each inner list
-          contains a dictionary per child. Each dictionary should contain the keys in
-          <paramref name="childFrom" />.</param>
-        <param name="childFrom">The keys to read from each child's dictionary.</param>
-        <param name="childTo">The IDs of the text views in both child layouts, in the same
-          order as the keys in <paramref name="childFrom" />.</param>
+        <param name="childData">A List of List of Maps. Each entry in the outer List
+                       corresponds to a group (index by group position), each entry
+                       in the inner List corresponds to a child within the group
+                       (index by child position), and the Map corresponds to the data
+                       for a child (index by values in the childFrom array). The Map
+                       contains the data for each child, and should include all the
+                       entries specified in "childFrom"</param>
+        <param name="childFrom">A list of keys that will be fetched from the Map
+                       associated with each child.</param>
+        <param name="childTo">The child views that should display column in the
+                       "childFrom" parameter. These should all be TextViews. The
+                       first N views in this list are given the values of the first N
+                       columns in the childFrom parameter.</param>
         <param name="childLayout">resource identifier of a view layout that defines the
                        views for a child (unless it is the last child within a group,
                        in which case the lastChildLayout is used). The layout file
@@ -342,8 +386,9 @@
                        the views for the last child within each group. The layout
                        file should include at least those named views defined in
                        "childTo"</param>
-        <summary>Creates an adapter with separate layouts for expanded groups, collapsed groups, ordinary children, and the last child in each group.</summary>
+        <summary>Constructor</summary>
         <remarks>
+          <para>Constructor</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SimpleExpandableListAdapter#SimpleExpandableListAdapter(android.content.Context,%20java.util.List%3C?%20extends%20java.util.Map%3Cjava.lang.String,?%3E%3E,%20int,%20int,%20java.lang.String[],%20int[],%20java.util.List%3C?%20extends%20java.util.List%3C?%20extends%20java.util.Map%3Cjava.lang.String,?%3E%3E%3E,%20int,%20int,%20java.lang.String[],%20int[])" title="Reference documentation">Java documentation for <code>android.widget.SimpleExpandableListAdapter.SimpleExpandableListAdapter(android.content.Context, java.util.List&lt;? extends java.util.Map&lt;java.lang.String, ?&gt;&gt;, int, int, java.lang.String[], int[], java.util.List&lt;? extends java.util.List&lt;? extends java.util.Map&lt;java.lang.String, ?&gt;&gt;&gt;, int, int, java.lang.String[], int[])</code>.</a>
@@ -381,10 +426,10 @@
         <Parameter Name="childPosition" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="groupPosition">The position of the group that contains the child.</param>
-        <param name="childPosition">The position of the child within that group.</param>
-        <summary>Gets the data for a child in the specified group.</summary>
-        <returns>The data associated with the child.</returns>
+        <param name="groupPosition">int</param>
+        <param name="childPosition">int</param>
+        <summary>Gets the child.</summary>
+        <returns>The result of the get child operation.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -420,10 +465,10 @@
         <Parameter Name="childPosition" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="groupPosition">The position of the group that contains the child.</param>
-        <param name="childPosition">The position of the child within that group.</param>
-        <summary>Gets the ID for a child in the specified group.</summary>
-        <returns>The ID of the child, unique among the children of that group.</returns>
+        <param name="groupPosition">int</param>
+        <param name="childPosition">int</param>
+        <summary>Gets the child id.</summary>
+        <returns>The result of the get child id operation.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -458,9 +503,9 @@
         <Parameter Name="groupPosition" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="groupPosition">The position of the group to count children for.</param>
-        <summary>Gets the number of children in the specified group.</summary>
-        <returns>The number of children in that group.</returns>
+        <param name="groupPosition">int</param>
+        <summary>Gets the children count.</summary>
+        <returns>The result of the get children count operation.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -499,23 +544,21 @@
         <Parameter Name="parent" Type="Android.Views.ViewGroup" />
       </Parameters>
       <Docs>
-        <param name="groupPosition">The position of the group that contains the child.</param>
-        <param name="childPosition">The position of the child within that group.</param>
-        <param name="isLastChild">Whether this is the last child in its group.</param>
-        <param name="convertView">An existing view of the appropriate type to reuse, or
-          <see langword="null" /> to request a new view.</param>
-        <param name="parent">The container to which the child view will be attached.</param>
-        <summary>Gets a view that displays the specified child in its group.</summary>
-        <returns>The view for that child.</returns>
+        <param name="groupPosition">int</param>
+        <param name="childPosition">int</param>
+        <param name="isLastChild">boolean</param>
+        <param name="convertView">View</param>
+        <param name="parent">ViewGroup</param>
+        <summary>Gets the child view.</summary>
+        <returns>The result of the get child view operation.</returns>
         <remarks>
-          <para>When overriding this method, check whether you can reuse <paramref name="convertView" />.
-            It is not guaranteed to have been created by this method.</para>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>Gets a View that displays the data for the given child within the given group.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SimpleExpandableListAdapter#getChildView(int,%20int,%20boolean,%20android.view.View,%20android.view.ViewGroup)" title="Reference documentation">Java documentation for <code>SimpleExpandableListAdapter</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
       </Docs>
@@ -543,9 +586,9 @@
         <Parameter Name="groupPosition" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="groupPosition">The position of the group whose data to get.</param>
-        <summary>Gets the data for the group at the specified position.</summary>
-        <returns>The data associated with the group.</returns>
+        <param name="groupPosition">int</param>
+        <summary>Gets the group.</summary>
+        <returns>The result of the get group operation.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -580,9 +623,9 @@
         <Parameter Name="groupPosition" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="groupPosition">The position of the group whose ID to get.</param>
-        <summary>Gets the ID for the group at the specified position.</summary>
-        <returns>The ID of the group, unique among the groups.</returns>
+        <param name="groupPosition">int</param>
+        <summary>Gets the group id.</summary>
+        <returns>The result of the get group id operation.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -620,24 +663,20 @@
         <Parameter Name="parent" Type="Android.Views.ViewGroup" />
       </Parameters>
       <Docs>
-        <param name="groupPosition">The position of the group to display.</param>
-        <param name="isExpanded">Whether the group is expanded or collapsed.</param>
-        <param name="convertView">An existing view of the appropriate type to reuse, or
-          <see langword="null" /> to request a new view.</param>
-        <param name="parent">The container to which the group view will be attached.</param>
-        <summary>Gets a view that displays the group at the specified position.</summary>
-        <returns>The view for that group.</returns>
+        <param name="groupPosition">int</param>
+        <param name="isExpanded">boolean</param>
+        <param name="convertView">View</param>
+        <param name="parent">ViewGroup</param>
+        <summary>Gets the group view.</summary>
+        <returns>The result of the get group view operation.</returns>
         <remarks>
-          <para>This method returns the group view only. Use
-            <see cref="M:Android.Widget.SimpleExpandableListAdapter.GetChildView(System.Int32,System.Int32,System.Boolean,Android.Views.View,Android.Views.ViewGroup)" />
-            for child views. When overriding this method, check whether you can reuse <paramref name="convertView" />.
-            It is not guaranteed to have been created by this method.</para>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>Gets a View that displays the given group. This View is only for the group--the Views for the group's children will be fetched using <see cref="M:Android.Widget.SimpleExpandableListAdapter.GetChildView(System.Int32,System.Int32,System.Boolean,Android.Views.View,Android.Views.ViewGroup)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/SimpleExpandableListAdapter#getGroupView(int,%20boolean,%20android.view.View,%20android.view.ViewGroup)" title="Reference documentation">Java documentation for <code>SimpleExpandableListAdapter</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
       </Docs>
@@ -722,10 +761,10 @@
         <Parameter Name="childPosition" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="groupPosition">The position of the group that contains the child.</param>
-        <param name="childPosition">The position of the child within that group.</param>
-        <summary>Indicates whether the specified child is selectable.</summary>
-        <returns><see langword="true" /> if the child is selectable; otherwise, <see langword="false" />.</returns>
+        <param name="groupPosition">int</param>
+        <param name="childPosition">int</param>
+        <summary>Determines whether child selectable.</summary>
+        <returns>The result of the is child selectable operation.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>

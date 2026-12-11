@@ -45,8 +45,12 @@
     <summary>A class that describes a view hierarchy that can be displayed in
             another process.</summary>
     <remarks>
-      <para>The host process inflates the view hierarchy from a layout resource. Use this class to modify the contents of the inflated hierarchy. For a drawing-based alternative to an XML layout, see <see cref="M:Android.Widget.RemoteViews.#ctor(Android.Widget.RemoteViews.DrawInstructions)" />.</para>
-      <para>Remote views support the following layouts:</para>
+      <para>A class that describes a view hierarchy that can be displayed in
+            another process. The hierarchy is inflated from a layout resource
+            file, and this class provides some basic operations for modifying
+            the content of the inflated hierarchy.</para>
+      <para>
+        <c>RemoteViews</c> is limited to support for the following layouts:</para>
       <list type="bullet">
         <item>
           <description><see cref="T:Android.Widget.AdapterViewFlipper" /></description>
@@ -76,10 +80,10 @@
           <description><see cref="T:Android.Widget.ViewFlipper" /></description>
         </item>
       </list>
-      <para>Remote views also support the following widgets:</para>
+      <para>And the following widgets:</para>
       <list type="bullet">
         <item>
-          <description><c>AnalogClock</c></description>
+          <description><c>android.widget.AnalogClock</c></description>
         </item>
         <item>
           <description><see cref="T:Android.Widget.Button" /></description>
@@ -118,7 +122,7 @@
           <description><see cref="T:Android.Widget.Switch" /></description>
         </item>
       </list>
-      <para>Subclasses of these types are not supported.</para>
+      <para>Descendants of these classes are not supported.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/RemoteViews" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews</code>.</a>
@@ -153,8 +157,8 @@
         <Parameter Name="parcel" Type="Android.OS.Parcel" />
       </Parameters>
       <Docs>
-        <param name="parcel">The <see cref="T:Android.OS.Parcel" /> containing the serialized remote views.</param>
-        <summary>Reads remote views from a parcel.</summary>
+        <param name="parcel">parcel</param>
+        <summary>Reads a RemoteViews object from a parcel.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -194,7 +198,7 @@
         <Parameter Name="src" Type="Android.Widget.RemoteViews" />
       </Parameters>
       <Docs>
-        <param name="src">The remote views to copy.</param>
+        <param name="src">RemoteViews</param>
         <summary>Creates a copy of another RemoteViews.</summary>
         <remarks>
           <para>
@@ -238,13 +242,17 @@
         <Parameter Name="drawInstructions" Type="Android.Widget.RemoteViews+DrawInstructions" />
       </Parameters>
       <Docs>
-        <param name="drawInstructions">The non-null <see cref="T:Android.Widget.RemoteViews.DrawInstructions" /> to render instead of an XML layout.</param>
-        <summary>Creates remote views from drawing instructions.</summary>
+        <param name="drawInstructions">The non-null drawing instructions used instead of an XML layout.</param>
+        <summary>Creates a <c>RemoteViews</c> from drawing instructions.</summary>
         <remarks>
-          <para>Drawing instructions provide an alternative to XML layouts for rendering in the host process.</para>
-          <para>Remote views with drawing instructions cannot contain nested remote views. You also cannot pass them as a child of XML-based remote views to <see cref="M:Android.Widget.RemoteViews.AddView(System.Int32,Android.Widget.RemoteViews)" />, or add them to <see cref="T:Android.Widget.RemoteViews.RemoteCollectionItems" />.</para>
-          <para>With the <see cref="M:Android.Widget.RemoteViews.#ctor(System.Collections.Generic.IDictionary{Android.Util.SizeF,Android.Widget.RemoteViews})" /> and <see cref="M:Android.Widget.RemoteViews.#ctor(Android.Widget.RemoteViews,Android.Widget.RemoteViews)" /> overloads, all configurations must use XML layouts or all must use drawing instructions.</para>
-          <para>The total size of the raw drawing instructions cannot exceed 21 MB. Exceeding this limit or violating the mixing restrictions causes a <see cref="T:Java.Lang.IllegalArgumentException" /> at runtime.</para>
+          <para>Instantiates a RemoteViews object using <c>DrawInstructions</c>, which serves as an alternative to XML layout. <c>DrawInstructions</c> objects contains the instructions which can be interpreted and rendered accordingly in the host process. </para>
+          <para><b>Size Limits &amp; Mixing Restrictions:</b>  </para>
+          <list type="bullet">
+            <item><description>A <c>RemoteViews</c> created with <c>DrawInstructions</c> must not contain nested child <c>RemoteViews</c> (e.g. added via <see cref="M:Android.Widget.RemoteViews.AddView(System.Int32,Android.Widget.RemoteViews)" />), and it cannot be added as a nested child of another classic XML-based <c>RemoteViews</c> using <see cref="M:Android.Widget.RemoteViews.AddView(System.Int32,Android.Widget.RemoteViews)" />. </description></item>
+            <item><description>It cannot be included as an item in remote collections (e.g., added to <see cref="T:Android.Widget.RemoteViews.RemoteCollectionItems" />). </description></item>
+            <item><description>Sized <c>RemoteViews</c> (<c>#RemoteViews(Map)</c>) and landscape/portrait configurations (<c>#RemoteViews(RemoteViews, RemoteViews)</c>) are supported as long as they are not mixed; all individual configurations must either be classic XML-based <c>RemoteViews</c> or all must contain <c>DrawInstructions</c>. </description></item>
+            <item><description>The total raw byte size of the <c>DrawInstructions</c> payload must not exceed the strict limit of 21MB (defined by <c>AppWidgetServiceImpl.MAX_REMOTE_COMPOSE_SIZE</c>). Exceeding this limit or violating the mixing rules will cause an <see cref="T:Java.Lang.IllegalArgumentException" /> to be thrown at runtime. </description></item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#RemoteViews(android.widget.RemoteViews.DrawInstructions)" title="Reference documentation">Java documentation for <code>RemoteViews</code>.</a>
@@ -282,10 +290,11 @@
         <Parameter Name="remoteViews" Type="System.Collections.Generic.IDictionary&lt;Android.Util.SizeF,Android.Widget.RemoteViews&gt;" />
       </Parameters>
       <Docs>
-        <param name="remoteViews">The non-null mapping of <see cref="T:Android.Util.SizeF" /> values to remote views.</param>
-        <summary>Creates remote views that select the best layout for the size available in the host.</summary>
+        <param name="remoteViews">Mapping of size to layout.</param>
+        <summary>Create a new RemoteViews object that will inflate the layout with the closest size
+            specification.</summary>
         <remarks>
-          <para>If the host supplies the available size, it uses the layout with the largest area that fits in both width and height, allowing a margin of 1 dp for rounding. If no layout fits or the host does not supply a size, it uses the layout with the smallest area.</para>
+          <para>Create a new RemoteViews object that will inflate the layout with the closest size specification. The default remote views in that case is always the one with the smallest area. If the <c>RemoteViews</c> host provides the size of the view, the layout with the largest area that fits entirely in the provided size will be used (i.e. the width and height of the layout must be less than the size of the view, with a 1dp margin to account for rounding). If no layout fits in the view, the layout with the smallest area will be used.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#RemoteViews(java.util.Map%3Candroid.util.SizeF,android.widget.RemoteViews%3E)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.RemoteViews(java.util.Map&lt;android.util.SizeF, android.widget.RemoteViews&gt;)</code>.</a>
@@ -297,7 +306,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="remoteViews" /> is empty, contains more than 16 layouts, or contains remote views from different apps.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the map is empty, there are more than MAX_INIT_VIEW_COUNT layouts or the remote views are not all from the same application.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -321,9 +330,10 @@
         <Parameter Name="portrait" Type="Android.Widget.RemoteViews" />
       </Parameters>
       <Docs>
-        <param name="landscape">The remote views to inflate in landscape orientation.</param>
-        <param name="portrait">The remote views to inflate in portrait orientation.</param>
-        <summary>Creates remote views that select a layout according to the current orientation.</summary>
+        <param name="landscape">The RemoteViews to inflate in landscape configuration</param>
+        <param name="portrait">The RemoteViews to inflate in portrait configuration</param>
+        <summary>Create a new RemoteViews object that will inflate as the specified
+            landspace or portrait RemoteViews, depending on the current configuration.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -337,7 +347,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 16" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">Either argument is <see langword="null" />, or the two sets of remote views come from different apps.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if either landscape or portrait are null or if they are not from the same application</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -434,7 +444,7 @@
       <Docs>
         <param name="packageName">Name of the package that contains the layout resource</param>
         <param name="layoutId">The id of the layout resource</param>
-        <param name="viewId">The ID to assign to the root view of the layout.</param>
+        <param name="viewId">int</param>
         <summary>Create a new RemoteViews object that will display the views contained
             in the specified layout file and change the id of the root view to the specified one.</summary>
         <remarks>
@@ -484,14 +494,14 @@
         <Parameter Name="stableId" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the parent <see cref="T:Android.Views.ViewGroup" /> that receives the child.</param>
-        <param name="nestedView">The non-null remote views that describe the child.</param>
-        <param name="stableId">An ID that identifies the same child across updates to the remote views.</param>
-        <summary>Adds a child view that the host can reuse across updates.</summary>
+        <param name="viewId">The id of the parent <see cref="T:Android.Views.ViewGroup" /> to add child into.</param>
+        <param name="nestedView">
+          <c>RemoteViews</c> that describes the child.</param>
+        <param name="stableId">An id that is stable across different versions of RemoteViews.</param>
+        <summary>Equivalent to calling <see cref="M:Android.Views.ViewGroup.AddView(Android.Views.View)" /> after inflating the given
+            <c>RemoteViews</c>.</summary>
         <remarks>
-          <para>This is equivalent to calling <see cref="M:Android.Views.ViewGroup.AddView(Android.Views.View)" /> after inflating the child. If the remote views can be updated or inflated again, call <see cref="M:Android.Widget.RemoteViews.RemoveAllViews(System.Int32)" /> with the same parent ID before the first call to this method.</para>
-          <para>The host uses <paramref name="stableId" /> to find a view it can reuse. Views must be added in the same relative order, although some can be added or removed across updates. A reused view must have the same layout resource and view ID. To specify a root view ID, use <see cref="M:Android.Widget.RemoteViews.#ctor(System.String,System.Int32,System.Int32)" />.</para>
-          <para>When a view is reused, all actions are applied again, but the view properties are not reset. The host can recreate the view at any time, so always set the properties you need and do not rely on values from a previous update.</para>
+          <para>Equivalent to calling <see cref="M:Android.Views.ViewGroup.AddView(Android.Views.View)" /> after inflating the given <c>RemoteViews</c>. If the <c>RemoteViews</c> may be re-inflated or updated, <see cref="M:Android.Widget.RemoteViews.RemoveAllViews(System.Int32)" /> must be called on the same <c>viewId </c> before the first call to this method for the behavior of this method to be predictable. The <c>stableId</c> will be used to identify a potential view to recycled when the remote view is inflated. Views can be re-used if inserted in the same order, potentially with some views appearing / disappearing. To be recycled the view must not change the layout used to inflate it or its view id (see <c>RemoteViews#RemoteViews(String, int, int)</c>). Note: if a view is re-used, all the actions will be re-applied on it. However, its properties are not reset, so what was applied in previous round will have an effect. As a view may be re-created at any time by the host, the RemoteViews should not rely on keeping information from previous applications and always re-set all the properties they need.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#addStableView(int,%20android.widget.RemoteViews,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.addStableView(int, android.widget.RemoteViews, int)</code>.</a>
@@ -529,11 +539,13 @@
         <Parameter Name="nestedView" Type="Android.Widget.RemoteViews" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the parent <see cref="T:Android.Views.ViewGroup" /> that receives the child.</param>
-        <param name="nestedView">The remote views that describe the child.</param>
-        <summary>Adds a child view described by nested remote views.</summary>
+        <param name="viewId">The id of the parent <see cref="T:Android.Views.ViewGroup" /> to add child into.</param>
+        <param name="nestedView">
+          <c>RemoteViews</c> that describes the child.</param>
+        <summary>Equivalent to calling <see cref="M:Android.Views.ViewGroup.AddView(Android.Views.View)" /> after inflating the
+            given <c>RemoteViews</c>.</summary>
         <remarks>
-          <para>This is equivalent to calling <see cref="M:Android.Views.ViewGroup.AddView(Android.Views.View)" /> after inflating the child. If the host can reuse layouts, call <see cref="M:Android.Widget.RemoteViews.RemoveAllViews(System.Int32)" /> to clear existing children.</para>
+          <para>Equivalent to calling <see cref="M:Android.Views.ViewGroup.AddView(Android.Views.View)" /> after inflating the given <c>RemoteViews</c>. This allows users to build "nested" <c>RemoteViews</c>. In cases where consumers of <c>RemoteViews</c> may recycle layouts, use <see cref="M:Android.Widget.RemoteViews.RemoveAllViews(System.Int32)" /> to clear any existing children.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#addView(int,%20android.widget.RemoteViews)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.addView(int, android.widget.RemoteViews)</code>.</a>
@@ -572,13 +584,15 @@
         <Parameter Name="parent" Type="Android.Views.ViewGroup" />
       </Parameters>
       <Docs>
-        <param name="context">The default context for inflation.</param>
-        <param name="parent">The intended parent of the resulting view hierarchy.</param>
+        <param name="context">Default context to use</param>
+        <param name="parent">Parent that the resulting view hierarchy will be attached to. This method
+            does <b>not</b> attach the hierarchy. The caller should do so when appropriate.</param>
         <summary>Inflates the view hierarchy represented by this object and applies
             all of the actions.</summary>
-        <returns>The inflated view hierarchy.</returns>
+        <returns>The inflated view hierarchy</returns>
         <remarks>
-          <para>This method does not attach the resulting view hierarchy to its parent. The caller can attach it when appropriate. Inflation or application of the actions can throw an exception.</para>
+          <para>Inflates the view hierarchy represented by this object and applies all of the actions. </para>
+          <para><b>Caller beware: this may throw</b></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#apply(android.content.Context,%20android.view.ViewGroup)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.apply(android.content.Context, android.view.ViewGroup)</code>.</a>
@@ -619,9 +633,10 @@
       <Parameters />
       <Docs>
         <summary>Returns a deep copy of the RemoteViews object.</summary>
-        <returns>A deep copy of this instance.</returns>
+        <returns>a clone of this instance.</returns>
         <remarks>
-          <para>This instance must be the root of the remote views hierarchy, not a child of another instance. As of API level 28, use the <see cref="M:Android.Widget.RemoteViews.#ctor(Android.Widget.RemoteViews)" /> copy constructor instead.</para>
+          <para>Returns a deep copy of the RemoteViews object. The RemoteView may not be attached to another RemoteView -- it must be the root of a hierarchy.</para>
+          <para>This member is deprecated. use <see cref="M:Android.Widget.RemoteViews.#ctor(Android.Widget.RemoteViews)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#clone()" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.clone()</code>.</a>
@@ -634,7 +649,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalStateException">This instance is not the root of the remote views hierarchy.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this is not the root of a RemoteView hierarchy</exception>
       </Docs>
     </Member>
     <Member MemberName="Creator">
@@ -698,18 +713,17 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Describes the kinds of special objects in the parcel representation of these remote views.</summary>
-        <returns>A bit mask that identifies the kinds of special objects in the parcel.</returns>
+        <summary>Describe the kinds of special objects contained in this Parcelable's
+ marshalled representation.</summary>
+        <returns>a bitmask indicating the set of special object types marshaled by this Parcelable object instance.</returns>
         <remarks>
-          <para>If <see cref="M:Android.Widget.RemoteViews.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />
-                writes a file descriptor, the mask includes
-                <see cref="F:Android.Widget.RemoteViews.InterfaceConsts.ContentsFileDescriptor" />.</para>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>Describe the kinds of special objects contained in this Parcelable instance's marshaled representation. For example, if the object will include a file descriptor in the output of <see cref="M:Android.Widget.RemoteViews.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />, the return value of this method must include the <c>#CONTENTS_FILE_DESCRIPTOR</c> bit.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#describeContents()" title="Reference documentation">Java documentation for <code>RemoteViews</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
       </Docs>
@@ -831,10 +845,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns the drawing instructions associated with these remote views, if any.</summary>
-        <returns>The <see cref="T:Android.Widget.RemoteViews.DrawInstructions" />, or <see langword="null" /> if there are no drawing instructions.</returns>
+        <summary>Returns the DrawInstructions associated with this RemoteViews, if any.</summary>
+        <returns>The DrawInstructions object, or null if this RemoteViews does not contain draw instructions.</returns>
         <remarks>
-          <para>For layouts that vary by size, this method returns the instructions for the smallest layout. For landscape and portrait variants, it returns the instructions for the portrait layout.</para>
+          <para>Returns the DrawInstructions associated with this RemoteViews, if any.</para>
+          <para>If this RemoteViews is a container holding multiple responsive layouts (such as sized layouts created for different screen dimensions or landscape/portrait variants), this method returns the draw instructions of the smallest child view (for sized layouts) or the portrait child view (for orientation layouts).</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/widget/RemoteViews#getDrawInstructions()" title="Reference documentation">Android reference for <code>android.widget.RemoteViews.getDrawInstructions</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1263,12 +1278,12 @@
         <Parameter Name="clazz" Type="Java.Lang.Class" />
       </Parameters>
       <Docs>
-        <param name="clazz">The Java class of the view that the layout inflater is about to create.</param>
-        <summary>Determines whether the layout inflater can create a view of the specified class.</summary>
-        <returns><see langword="true" /> if the class is allowed; otherwise, <see langword="false" />.</returns>
+        <param name="clazz">The class object for the View that is about to be inflated</param>
+        <summary>Used to restrict the views which can be inflated</summary>
+        <returns>True if this class is allowed to be inflated, or false otherwise</returns>
         <remarks>
-          <para>This method is deprecated. Android uses it to restrict which view classes it can inflate for remote views. Do not override it: an override does not affect the process that renders the remote views.</para>
-          <para>See <see cref="M:Android.Views.LayoutInflater.IFilter.OnLoadClass(Java.Lang.Class)" />.</para>
+          <para>Used to restrict the views which can be inflated</para>
+          <para>This member is deprecated. Used by system to enforce safe inflation of <c>RemoteViews</c>. Apps should not override this method. Changing of this method will NOT affect the process where RemoteViews is rendered.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#onLoadClass(java.lang.Class)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.onLoadClass(java.lang.Class)</code>.</a>
@@ -1335,12 +1350,13 @@
         <Parameter Name="v" Type="Android.Views.View" />
       </Parameters>
       <Docs>
-        <param name="context">The context to use to apply the actions.</param>
+        <param name="context">Context</param>
         <param name="v">The view to apply the actions to.  This should be the result of
             the <see cref="M:Android.Widget.RemoteViews.Apply(Android.Content.Context,Android.Views.ViewGroup)" /> call.</param>
         <summary>Applies all of the actions to the provided view.</summary>
         <remarks>
-          <para>Applying the actions can throw an exception.</para>
+          <para>Applies all of the actions to the provided view. </para>
+          <para><b>Caller beware: this may throw</b></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#reapply(android.content.Context,%20android.view.View)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.reapply(android.content.Context, android.view.View)</code>.</a>
@@ -1378,7 +1394,8 @@
         <Parameter Name="viewId" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the parent <see cref="T:Android.Views.ViewGroup" /> from which to remove all child views.</param>
+        <param name="viewId">The id of the parent <see cref="T:Android.Views.ViewGroup" /> to remove all
+                       children from.</param>
         <summary>Equivalent to calling <see cref="M:Android.Views.ViewGroup.RemoveAllViews" />.</summary>
         <remarks>
           <para>
@@ -1423,9 +1440,9 @@
         <Parameter Name="nextId" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the view whose traversal order to set.</param>
-        <param name="nextId">The ID of the view to visit before the target view.</param>
-        <summary>Sets the target view's <see cref="P:Android.Views.View.AccessibilityTraversalAfter" /> property.</summary>
+        <param name="viewId">The id of the view whose after view in accessibility traversal to set.</param>
+        <param name="nextId">The id of the next in the accessibility traversal.</param>
+        <summary>Equivalent to calling <c>android.view.View#setAccessibilityTraversalAfter(int)</c>.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -1468,9 +1485,9 @@
         <Parameter Name="nextId" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the view whose traversal order to set.</param>
-        <param name="nextId">The ID of the view to visit after the target view.</param>
-        <summary>Sets the target view's <see cref="P:Android.Views.View.AccessibilityTraversalBefore" /> property.</summary>
+        <param name="viewId">The id of the view whose before view in accessibility traversal to set.</param>
+        <param name="nextId">The id of the next in the accessibility traversal.</param>
+        <summary>Equivalent to calling <c>android.view.View#setAccessibilityTraversalBefore(int)</c>.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -1513,12 +1530,11 @@
         <Parameter Name="tag" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the view whose event tag to set.</param>
+        <param name="viewId">ID of the View whose tag will be set</param>
         <param name="tag">The integer tag to use for the event</param>
-        <summary>Assigns a tag to a view for reporting <see cref="T:Android.Appwidget.AppWidgetEvent" /> interactions.</summary>
+        <summary>Set a view tag associating a View with an ID to be used for widget interaction usage events (AppWidgetEvent).</summary>
         <remarks>
-          <para>When these remote views are applied to a bound widget, clicks and scrolls on the tagged view are reported to <see cref="T:Android.Appwidget.AppWidgetManager" /> with this tag.</para>
-          <para>See <see cref="M:Android.Appwidget.AppWidgetEvent.GetClickedIds" />, <see cref="M:Android.Appwidget.AppWidgetEvent.GetScrolledIds" />, and <see cref="M:Android.Appwidget.AppWidgetManager.QueryAppWidgetEvents(System.Int64,System.Int64)" />.</para>
+          <para>Set a view tag associating a View with an ID to be used for widget interaction usage events (AppWidgetEvent). When this RemoteViews is applied to a bound widget, any clicks or scrolls on the tagged view will be reported to AppWidgetManager using this tag.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/widget/RemoteViews#setAppWidgetEventTag(int,%20int)" title="Reference documentation">Android reference for <code>android.widget.RemoteViews.setAppWidgetEventTag</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1552,9 +1568,9 @@
         <param name="viewId">The id of the view on which to call the method.</param>
         <param name="methodName">The name of the method to call.</param>
         <param name="value">The value to pass to the method.</param>
-        <summary>Calls a method that takes one <see cref="T:Android.Graphics.Bitmap" /> on a view in the remote layout.</summary>
+        <summary>Call a method taking one Bitmap on a view in the layout for this RemoteViews.</summary>
         <remarks>
-          <para>Sending these remote views to another process serializes the bitmap into a parcel. This can take time and use a large amount of memory.</para>
+          <para>Call a method taking one Bitmap on a view in the layout for this RemoteViews.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setBitmap(int,%20java.lang.String,%20android.graphics.Bitmap)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setBitmap(int, java.lang.String, android.graphics.Bitmap)</code>.</a>
@@ -1610,9 +1626,9 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
-        <param name="methodName">The non-null name of the Java method to call.</param>
-        <param name="value">The blend mode to pass to the method, or <see langword="null" />.</param>
-        <summary>Calls a method that takes one <see cref="T:Android.Graphics.BlendMode" /> on a view in the remote layout.</summary>
+        <param name="methodName">The name of the method to call.</param>
+        <param name="value">The value to pass to the method.</param>
+        <summary>Call a method taking one BlendMode on a view in the layout for this RemoteViews.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -1699,7 +1715,7 @@
         <param name="viewId">The id of the view on which to call the method.</param>
         <param name="methodName">The name of the method to call.</param>
         <param name="value">The value to pass to the method.</param>
-        <summary>Calls a method that takes one <see cref="T:Android.OS.Bundle" /> on a view in the remote layout.</summary>
+        <summary>Call a method taking one Bundle on a view in the layout for this RemoteViews.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -1743,7 +1759,7 @@
         <param name="viewId">The id of the view on which to call the method.</param>
         <param name="methodName">The name of the method to call.</param>
         <param name="value">The value to pass to the method.</param>
-        <summary>Calls a method that takes one signed byte (<see langword="sbyte" />) on a view in the remote layout.</summary>
+        <summary>Call a method taking one signed byte (<see langword="sbyte" />) on a view in the layout for this RemoteViews.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -1831,7 +1847,7 @@
         <param name="viewId">The id of the view on which to call the method.</param>
         <param name="methodName">The name of the method to call.</param>
         <param name="value">The value to pass to the method.</param>
-        <summary>Calls a method that takes one <see cref="T:Java.Lang.ICharSequence" /> on a view in the remote layout.</summary>
+        <summary>Call a method taking one CharSequence on a view in the layout for this RemoteViews.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -1881,11 +1897,11 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
-        <param name="methodName">The non-null name of the Java method to call.</param>
-        <param name="stringResource">The string resource ID to resolve.</param>
-        <summary>Calls a method on a view with text from a string resource.</summary>
+        <param name="methodName">The name of the method to call.</param>
+        <param name="stringResource">The resource to resolve and pass as argument to the method.</param>
+        <summary>Call a method taking one CharSequence on a view in the layout for this RemoteViews.</summary>
         <remarks>
-          <para>When these remote views are applied or reapplied, Android resolves the resource and passes it to the method as an <see cref="T:Java.Lang.ICharSequence" />. A resource ID of 0 resolves to <see langword="null" />. An undefined nonzero resource ID causes an exception.</para>
+          <para>Call a method taking one CharSequence on a view in the layout for this RemoteViews. The CharSequence will be resolved from the resources at the time the <c>RemoteViews</c> is (re-)applied. Undefined resources will result in an exception, except 0 which will resolve to null.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setCharSequence(int,%20java.lang.String,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setCharSequence(int, java.lang.String, int)</code>.</a>
@@ -1921,7 +1937,7 @@
         <param name="viewId">The id of the view on which to call the method.</param>
         <param name="methodName">The name of the method to call.</param>
         <param name="value">The value to pass to the method.</param>
-        <summary>Calls a method on a view with the supplied string.</summary>
+        <summary>Call a method taking one CharSequence on a view in the layout for this RemoteViews.</summary>
         <remarks>
           <para>The binding converts the string to an <see cref="T:Java.Lang.ICharSequence" /> for the Java method.</para>
           <para>
@@ -1971,11 +1987,11 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
-        <param name="methodName">The non-null name of the Java method to call.</param>
-        <param name="stringAttribute">The theme attribute ID to resolve to text.</param>
-        <summary>Calls a method on a view with text from a theme attribute.</summary>
+        <param name="methodName">The name of the method to call.</param>
+        <param name="stringAttribute">The attribute to resolve and pass as argument to the method.</param>
+        <summary>Call a method taking one CharSequence on a view in the layout for this RemoteViews.</summary>
         <remarks>
-          <para>When these remote views are applied or reapplied, Android resolves the theme attribute and passes it to the method as an <see cref="T:Java.Lang.ICharSequence" />. An attribute ID of 0 resolves to <see langword="null" />. A nonzero attribute that cannot be resolved causes an exception.</para>
+          <para>Call a method taking one CharSequence on a view in the layout for this RemoteViews. The CharSequence will be resolved from the theme attribute at the time the <c>RemoteViews</c> is (re-)applied. Unresolvable attributes will result in an exception, except 0 which will resolve to null.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setCharSequenceAttr(int,%20java.lang.String,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setCharSequenceAttr(int, java.lang.String, int)</code>.</a>
@@ -2015,14 +2031,18 @@
         <Parameter Name="started" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the <see cref="T:Android.Widget.Chronometer" /> to change.</param>
-        <param name="base">The time when the timer reads 0:00, in milliseconds on the <see cref="M:Android.OS.SystemClock.ElapsedRealtime" /> time base.</param>
-        <param name="format">The <see cref="P:Android.Widget.Chronometer.Format" /> string, or <see langword="null" /> to display only the timer value.</param>
-        <param name="started"><see langword="true" /> to start the timer; <see langword="false" /> to stop it.</param>
-        <summary>Sets the time base and display format of a chronometer, then starts or stops it.</summary>
+        <param name="viewId">The id of the <see cref="T:Android.Widget.Chronometer" /> to change</param>
+        <param name="base">The time at which the timer would have read 0:00.  This
+                        time should be based off of
+                        <see cref="M:Android.OS.SystemClock.ElapsedRealtime" />.</param>
+        <param name="format">The Chronometer format string, or null to
+                          simply display the timer value.</param>
+        <param name="started">True if you want the clock to be started, false if not.</param>
+        <summary>Equivalent to calling <c>Chronometer#setBase Chronometer.setBase</c>,
+            <c>Chronometer#setFormat Chronometer.setFormat</c>,
+            and <c>Chronometer#start Chronometer.start()</c> or
+            <c>Chronometer#stop Chronometer.stop()</c>.</summary>
         <remarks>
-          <para>This is equivalent to setting <see cref="P:Android.Widget.Chronometer.Base" /> and <see cref="P:Android.Widget.Chronometer.Format" /> and calling <see cref="M:Android.Widget.Chronometer.Start" /> or <see cref="M:Android.Widget.Chronometer.Stop" />.</para>
-          <para>To change the count direction, use <see cref="M:Android.Widget.RemoteViews.SetChronometerCountDown(System.Int32,System.Boolean)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setChronometer(int,%20long,%20java.lang.String,%20boolean)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setChronometer(int, long, java.lang.String, boolean)</code>.</a>
@@ -2065,9 +2085,11 @@
         <Parameter Name="isCountDown" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the <see cref="T:Android.Widget.Chronometer" /> to change.</param>
-        <param name="isCountDown"><see langword="true" /> to count down to <see cref="P:Android.Widget.Chronometer.Base" />; <see langword="false" /> to count up.</param>
-        <summary>Sets the <see cref="P:Android.Widget.Chronometer.CountDown" /> property of the specified chronometer.</summary>
+        <param name="viewId">The id of the <see cref="T:Android.Widget.Chronometer" /> to change</param>
+        <param name="isCountDown">True if you want the chronometer to count down to base instead of
+                               counting up.</param>
+        <summary>Equivalent to calling <c>Chronometer#setCountDown(boolean) Chronometer.setCountDown</c> on
+            the chronometer with the given viewId.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -2116,11 +2138,11 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
-        <param name="methodName">The non-null name of the Java method to call.</param>
-        <param name="colorResource">The color resource ID to resolve.</param>
-        <summary>Calls a method on a view with a color from a resource.</summary>
+        <param name="methodName">The name of the method to call.</param>
+        <param name="colorResource">The resource to resolve and pass as argument to the method.</param>
+        <summary>Call a method taking one int, a color, on a view in the layout for this RemoteViews.</summary>
         <remarks>
-          <para>When these remote views are applied or reapplied, Android resolves the resource and passes the color as an integer. A resource ID of 0 resolves to the color value 0. An undefined nonzero resource ID causes an exception.</para>
+          <para>Call a method taking one int, a color, on a view in the layout for this RemoteViews. The Color will be resolved from the resources at the time the <c>RemoteViews</c> is (re-) applied. Undefined resources will result in an exception, except 0 which will resolve to 0.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setColor(int,%20java.lang.String,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setColor(int, java.lang.String, int)</code>.</a>
@@ -2168,11 +2190,11 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
-        <param name="methodName">The non-null name of the Java method to call.</param>
-        <param name="colorAttribute">The theme attribute ID to resolve to a color.</param>
-        <summary>Calls a method on a view with a color from a theme attribute.</summary>
+        <param name="methodName">The name of the method to call.</param>
+        <param name="colorAttribute">The theme attribute to resolve and pass as argument to the method.</param>
+        <summary>Call a method taking one int, a color, on a view in the layout for this RemoteViews.</summary>
         <remarks>
-          <para>When these remote views are applied or reapplied, Android resolves the attribute and passes the color as an integer. An attribute ID of 0 resolves to the color value 0. A nonzero attribute that cannot be resolved causes an exception.</para>
+          <para>Call a method taking one int, a color, on a view in the layout for this RemoteViews. The Color will be resolved from the theme attribute at the time the <c>RemoteViews</c> is (re-)applied. Unresolvable attributes will result in an exception, except 0 which will resolve to 0.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setColorAttr(int,%20java.lang.String,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setColorAttr(int, java.lang.String, int)</code>.</a>
@@ -2221,10 +2243,12 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
-        <param name="methodName">The non-null name of the Java method to call.</param>
-        <param name="notNight">The integer color to pass in <see cref="F:Android.Content.Res.UiMode.NightNo" /> mode.</param>
-        <param name="night">The integer color to pass in <see cref="F:Android.Content.Res.UiMode.NightYes" /> mode.</param>
-        <summary>Calls a method on a view with an integer color selected for the view's night mode.</summary>
+        <param name="methodName">The name of the method to call.</param>
+        <param name="notNight">The value to pass to the method when the view's configuration is set to
+                            <see cref="F:Android.Content.Res.UiMode.NightNo" /></param>
+        <param name="night">The value to pass to the method when the view's configuration is set to
+                            <see cref="F:Android.Content.Res.UiMode.NightYes" /></param>
+        <summary>Call a method taking one int, a color, on a view in the layout for this RemoteViews.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -2280,9 +2304,9 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
-        <param name="methodName">The non-null name of the Java method to call.</param>
-        <param name="value">The color state list to pass to the method, or <see langword="null" />.</param>
-        <summary>Calls a method on a view with the supplied <see cref="T:Android.Content.Res.ColorStateList" />.</summary>
+        <param name="methodName">The name of the method to call.</param>
+        <param name="value">The value to pass to the method.</param>
+        <summary>Call a method taking one ColorStateList on a view in the layout for this RemoteViews.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -2331,11 +2355,11 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
-        <param name="methodName">The non-null name of the Java method to call.</param>
-        <param name="colorResource">The color resource ID to resolve to a color state list.</param>
-        <summary>Calls a method on a view with a <see cref="T:Android.Content.Res.ColorStateList" /> from a resource.</summary>
+        <param name="methodName">The name of the method to call.</param>
+        <param name="colorResource">The resource to resolve and pass as argument to the method.</param>
+        <summary>Call a method taking one ColorStateList on a view in the layout for this RemoteViews.</summary>
         <remarks>
-          <para>Android resolves the resource when these remote views are applied or reapplied. A resource ID of 0 resolves to <see langword="null" />. An undefined nonzero resource ID causes an exception.</para>
+          <para>Call a method taking one ColorStateList on a view in the layout for this RemoteViews. The ColorStateList will be resolved from the resources at the time the <c>RemoteViews</c> is (re-)applied. Undefined resources will result in an exception, except 0 which will resolve to null.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setColorStateList(int,%20java.lang.String,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setColorStateList(int, java.lang.String, int)</code>.</a>
@@ -2387,10 +2411,12 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
-        <param name="methodName">The non-null name of the Java method to call.</param>
-        <param name="notNight">The color state list to pass in <see cref="F:Android.Content.Res.UiMode.NightNo" /> mode, or <see langword="null" />.</param>
-        <param name="night">The color state list to pass in <see cref="F:Android.Content.Res.UiMode.NightYes" /> mode, or <see langword="null" />.</param>
-        <summary>Calls a method on a view with a <see cref="T:Android.Content.Res.ColorStateList" /> selected for the view's night mode.</summary>
+        <param name="methodName">The name of the method to call.</param>
+        <param name="notNight">The value to pass to the method when the view's configuration is set to
+                            <see cref="F:Android.Content.Res.UiMode.NightNo" /></param>
+        <param name="night">The value to pass to the method when the view's configuration is set to
+                            <see cref="F:Android.Content.Res.UiMode.NightYes" /></param>
+        <summary>Call a method taking one ColorStateList on a view in the layout for this RemoteViews.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -2439,11 +2465,11 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
-        <param name="methodName">The non-null name of the Java method to call.</param>
-        <param name="colorAttr">The theme attribute ID to resolve to a color state list.</param>
-        <summary>Calls a method on a view with a <see cref="T:Android.Content.Res.ColorStateList" /> from a theme attribute.</summary>
+        <param name="methodName">The name of the method to call.</param>
+        <param name="colorAttr">The theme attribute to resolve and pass as argument to the method.</param>
+        <summary>Call a method taking one ColorStateList on a view in the layout for this RemoteViews.</summary>
         <remarks>
-          <para>Android resolves the theme attribute when these remote views are applied or reapplied. An attribute ID of 0 resolves to <see langword="null" />. A nonzero attribute that cannot be resolved causes an exception.</para>
+          <para>Call a method taking one ColorStateList on a view in the layout for this RemoteViews. The ColorStateList will be resolved from the theme attribute at the time the <c>RemoteViews</c> is (re-)applied. Unresolvable attributes will result in an exception, except 0 which will resolve to null.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setColorStateListAttr(int,%20java.lang.String,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setColorStateListAttr(int, java.lang.String, int)</code>.</a>
@@ -2487,7 +2513,7 @@
       <Docs>
         <param name="viewId">The id of the view whose property to set.</param>
         <param name="checked">true to check the button, false to uncheck it.</param>
-        <summary>Sets the <see cref="P:Android.Widget.CompoundButton.Checked" /> property of the target button.</summary>
+        <summary>Equivalent to calling <c>android.widget.CompoundButton#setChecked(boolean)</c>.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -2528,7 +2554,7 @@
       <Docs>
         <param name="viewId">The id of the view whose content description should change.</param>
         <param name="contentDescription">The new content description for the view.</param>
-        <summary>Sets the target view's <see cref="P:Android.Views.View.ContentDescriptionFormatted" /> property.</summary>
+        <summary>Equivalent to calling View.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -2564,7 +2590,7 @@
       <Docs>
         <param name="viewId">The id of the view whose content description should change.</param>
         <param name="contentDescription">The new content description for the view.</param>
-        <summary>Sets the target view's <see cref="P:Android.Views.View.ContentDescription" /> property.</summary>
+        <summary>Equivalent to setting <see cref="P:Android.Views.View.ContentDescription" />.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -2603,9 +2629,10 @@
         <Parameter Name="childIndex" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the <see cref="T:Android.Widget.AdapterViewAnimator" /> to change.</param>
-        <param name="childIndex">The zero-based index of the child to display.</param>
-        <summary>Sets the target view's <see cref="P:Android.Widget.AdapterViewAnimator.DisplayedChild" /> property.</summary>
+        <param name="viewId">The id of the view on which to call
+                          <c>AdapterViewAnimator#setDisplayedChild(int)</c></param>
+        <param name="childIndex">int</param>
+        <summary>Equivalent to calling <c>AdapterViewAnimator#setDisplayedChild(int)</c></summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -2691,7 +2718,7 @@
       <Docs>
         <param name="viewId">The id of the view on which to set the empty view</param>
         <param name="emptyViewId">The view id of the empty view</param>
-        <summary>Sets the target adapter view's <see cref="P:Android.Widget.AdapterView.EmptyView" /> property.</summary>
+        <summary>Equivalent to calling <c>AdapterView#setEmptyView(View)</c></summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -2785,11 +2812,12 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
-        <param name="methodName">The non-null name of the Java method to call.</param>
-        <param name="dimenResource">The dimension resource ID to resolve.</param>
-        <summary>Calls a method on a view with a dimension resource converted to a floating-point pixel value.</summary>
+        <param name="methodName">The name of the method to call.</param>
+        <param name="dimenResource">The resource to resolve and pass as argument to the method.</param>
+        <summary>Call a method taking one float, a size in pixels, on a view in the layout for this
+            RemoteViews.</summary>
         <remarks>
-          <para>Android resolves the resource when these remote views are applied or reapplied. A resource ID of 0 resolves to 0 pixels. An undefined nonzero resource ID causes an exception.</para>
+          <para>Call a method taking one float, a size in pixels, on a view in the layout for this RemoteViews. The dimension will be resolved from the resources at the time the <c>RemoteViews</c> is (re-)applied. Undefined resources will result in an exception, except 0 which will resolve to 0f.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setFloatDimen(int,%20java.lang.String,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setFloatDimen(int, java.lang.String, int)</code>.</a>
@@ -2845,12 +2873,13 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
-        <param name="methodName">The non-null name of the Java method to call.</param>
-        <param name="value">The dimension in the specified unit.</param>
-        <param name="unit">The numeric value of a dimension unit from <see cref="T:Android.Util.ComplexUnitType" />: <c>Px</c>, <c>Dip</c>, <c>Sp</c>, <c>Pt</c>, <c>In</c>, or <c>Mm</c>.</param>
-        <summary>Calls a method on a view with the supplied dimension converted to a floating-point pixel value.</summary>
+        <param name="methodName">The name of the method to call.</param>
+        <param name="value">The value of the dimension.</param>
+        <param name="unit">The unit in which the value is specified.</param>
+        <summary>Call a method taking one float, a size in pixels, on a view in the layout for this
+            RemoteViews.</summary>
         <remarks>
-          <para>Android converts the dimension to pixels using the resources when these remote views are applied or reapplied.</para>
+          <para>Call a method taking one float, a size in pixels, on a view in the layout for this RemoteViews. The dimension will be resolved from the resources at the time the <c>RemoteViews</c> is (re-)applied.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setFloatDimen(int,%20java.lang.String,%20float,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setFloatDimen(int, java.lang.String, float, int)</code>.</a>
@@ -2898,11 +2927,12 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
-        <param name="methodName">The non-null name of the Java method to call.</param>
-        <param name="dimenAttr">The theme attribute ID to resolve to a dimension.</param>
-        <summary>Calls a method on a view with a dimension attribute converted to a floating-point pixel value.</summary>
+        <param name="methodName">The name of the method to call.</param>
+        <param name="dimenAttr">The attribute to resolve and pass as argument to the method.</param>
+        <summary>Call a method taking one float, a size in pixels, on a view in the layout for this
+            RemoteViews.</summary>
         <remarks>
-          <para>Android resolves the theme attribute when these remote views are applied or reapplied. An attribute ID of 0 resolves to 0 pixels. A nonzero attribute that cannot be resolved causes an exception.</para>
+          <para>Call a method taking one float, a size in pixels, on a view in the layout for this RemoteViews. The dimension will be resolved from the theme attribute at the time the <c>RemoteViews</c> is (re-)applied. Unresolvable attributes will result in an exception, except 0 which will resolve to 0f.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setFloatDimenAttr(int,%20java.lang.String,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setFloatDimenAttr(int, java.lang.String, int)</code>.</a>
@@ -2947,8 +2977,8 @@
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
         <param name="methodName">The name of the method to call.</param>
-        <param name="value">The <see cref="T:Android.Graphics.Drawables.Icon" /> to pass to the method.</param>
-        <summary>Calls a method on a view with the supplied icon.</summary>
+        <param name="value">The <see cref="T:Android.Graphics.Drawables.Icon" /> to pass the method.</param>
+        <summary>Call a method taking one Icon on a view in the layout for this RemoteViews.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -3001,10 +3031,12 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
-        <param name="methodName">The non-null name of the Java method to call.</param>
-        <param name="notNight">The icon to pass in <see cref="F:Android.Content.Res.UiMode.NightNo" /> mode, or <see langword="null" />.</param>
-        <param name="night">The icon to pass in <see cref="F:Android.Content.Res.UiMode.NightYes" /> mode, or <see langword="null" />.</param>
-        <summary>Calls a method on a view with an <see cref="T:Android.Graphics.Drawables.Icon" /> selected for the view's night mode.</summary>
+        <param name="methodName">The name of the method to call.</param>
+        <param name="notNight">The value to pass to the method when the view's configuration is set to
+                            <see cref="F:Android.Content.Res.UiMode.NightNo" /></param>
+        <param name="night">The value to pass to the method when the view's configuration is set to
+                            <see cref="F:Android.Content.Res.UiMode.NightYes" /></param>
+        <summary>Call a method taking one Icon on a view in the layout for this RemoteViews.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -3089,8 +3121,8 @@
         <Parameter Name="icon" Type="Android.Graphics.Drawables.Icon" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the image view whose icon to change.</param>
-        <param name="icon">The new <see cref="T:Android.Graphics.Drawables.Icon" /> for the image view.</param>
+        <param name="viewId">The id of the view whose bitmap should change</param>
+        <param name="icon">The new Icon for the ImageView</param>
         <summary>Equivalent to calling <see cref="M:Android.Widget.ImageView.SetImageIcon(Android.Graphics.Drawables.Icon)" /></summary>
         <remarks>
           <para>
@@ -3268,11 +3300,12 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
-        <param name="methodName">The non-null name of the Java method to call.</param>
-        <param name="dimenResource">The dimension resource ID to resolve.</param>
-        <summary>Calls a method on a view with a dimension resource converted to an integer pixel value.</summary>
+        <param name="methodName">The name of the method to call.</param>
+        <param name="dimenResource">The resource to resolve and pass as argument to the method.</param>
+        <summary>Call a method taking one int, a size in pixels, on a view in the layout for this
+            RemoteViews.</summary>
         <remarks>
-          <para>Android resolves the resource when these remote views are applied or reapplied. A resource ID of 0 resolves to 0 pixels. An undefined nonzero resource ID causes an exception.</para>
+          <para>Call a method taking one int, a size in pixels, on a view in the layout for this RemoteViews. The dimension will be resolved from the resources at the time the <c>RemoteViews</c> is (re-)applied. Undefined resources will result in an exception, except 0 which will resolve to 0.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setIntDimen(int,%20java.lang.String,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setIntDimen(int, java.lang.String, int)</code>.</a>
@@ -3328,12 +3361,13 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
-        <param name="methodName">The non-null name of the Java method to call.</param>
-        <param name="value">The dimension in the specified unit.</param>
-        <param name="unit">The numeric value of a dimension unit from <see cref="T:Android.Util.ComplexUnitType" />: <c>Px</c>, <c>Dip</c>, <c>Sp</c>, <c>Pt</c>, <c>In</c>, or <c>Mm</c>.</param>
-        <summary>Calls a method on a view with the supplied dimension converted to an integer pixel value.</summary>
+        <param name="methodName">The name of the method to call.</param>
+        <param name="value">The value of the dimension.</param>
+        <param name="unit">The unit in which the value is specified. Pass the numeric <see langword="int" /> value of the enum member.</param>
+        <summary>Call a method taking one int, a size in pixels, on a view in the layout for this
+            RemoteViews.</summary>
         <remarks>
-          <para>Android resolves the dimension to pixels at the time of inflation.</para>
+          <para>Call a method taking one int, a size in pixels, on a view in the layout for this RemoteViews. The dimension will be resolved from the specified dimension at the time of inflation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setIntDimen(int,%20java.lang.String,%20float,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setIntDimen(int, java.lang.String, float, int)</code>.</a>
@@ -3381,11 +3415,12 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
-        <param name="methodName">The non-null name of the Java method to call.</param>
-        <param name="dimenAttr">The theme attribute ID to resolve to a dimension.</param>
-        <summary>Calls a method on a view with a dimension attribute converted to an integer pixel value.</summary>
+        <param name="methodName">The name of the method to call.</param>
+        <param name="dimenAttr">The attribute to resolve and pass as argument to the method.</param>
+        <summary>Call a method taking one int, a size in pixels, on a view in the layout for this
+            RemoteViews.</summary>
         <remarks>
-          <para>Android resolves the theme attribute when these remote views are applied or reapplied. An attribute ID of 0 resolves to 0 pixels. A nonzero attribute that cannot be resolved causes an exception.</para>
+          <para>Call a method taking one int, a size in pixels, on a view in the layout for this RemoteViews. The dimension will be resolved from the theme attribute at the time the <c>RemoteViews</c> is (re-)applied. Unresolvable attributes will result in an exception, except 0 which will resolve to 0.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setIntDimenAttr(int,%20java.lang.String,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setIntDimenAttr(int, java.lang.String, int)</code>.</a>
@@ -3426,8 +3461,8 @@
       <Docs>
         <param name="viewId">The id of the view on which to call the method.</param>
         <param name="methodName">The name of the method to call.</param>
-        <param name="value">The <see cref="T:Android.Content.Intent" /> to pass to the method.</param>
-        <summary>Calls a method on a view with the supplied intent.</summary>
+        <param name="value">The <see cref="T:Android.Content.Intent" /> to pass the method.</param>
+        <summary>Call a method taking one Intent on a view in the layout for this RemoteViews.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -3469,7 +3504,7 @@
       <Docs>
         <param name="viewId">The id of the view whose property to set.</param>
         <param name="labeledId">The id of a view for which this view serves as a label.</param>
-        <summary>Sets the target view's <see cref="P:Android.Views.View.LabelFor" /> property.</summary>
+        <summary>Equivalent to calling <c>View#setLabelFor(int)</c>.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -3512,10 +3547,10 @@
         <Parameter Name="layoutId" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="layoutId">The ID of the alternate layout resource for light backgrounds.</param>
-        <summary>Supplies an alternate layout for a widget on a light background.</summary>
+        <param name="layoutId">int</param>
+        <summary>Provides an alternate layout ID, which can be used to inflate this view.</summary>
         <remarks>
-          <para>The host uses this layout when the widget is on a light background, where foreground elements and text can use a dark color without additional background protection.</para>
+          <para>Provides an alternate layout ID, which can be used to inflate this view. This layout will be used by the host when the widgets displayed on a light-background where foreground elements and text can safely draw using a dark color without any additional background protection.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setLightBackgroundLayoutId(int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setLightBackgroundLayoutId(int)</code>.</a>
@@ -3605,12 +3640,15 @@
         <Parameter Name="response" Type="Android.Widget.RemoteViews+RemoteResponse" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the view that triggers the pending intent when its checked state changes.</param>
-        <param name="response">The non-null <see cref="T:Android.Widget.RemoteViews.RemoteResponse" /> to launch.</param>
-        <summary>Launches a remote response when the checked state changes, as if by <see cref="M:Android.Widget.CompoundButton.SetOnCheckedChangeListener(Android.Widget.CompoundButton.IOnCheckedChangeListener)" />.</summary>
+        <param name="viewId">The id of the view that will trigger the <c>PendingIntent</c> when checked
+                          state changes.</param>
+        <param name="response">The <see cref="T:Android.Widget.RemoteViews.RemoteResponse" /> to send when the checked state changes.</param>
+        <summary>Equivalent to calling
+            <c>android.widget.CompoundButton#setOnCheckedChangeListener(
+            android.widget.CompoundButton.OnCheckedChangeListener)</c>
+            to launch the provided <c>RemoteResponse</c>.</summary>
         <remarks>
-          <para>The intent contains the view's current checked state under <see cref="F:Android.Widget.RemoteViews.ExtraChecked" />. Changes made by <see cref="M:Android.Widget.RemoteViews.SetCompoundButtonChecked(System.Int32,System.Boolean)" /> or <see cref="M:Android.Widget.RemoteViews.SetRadioGroupChecked(System.Int32,System.Int32)" /> do not launch the response.</para>
-          <para>For items in a collection such as a <see cref="T:Android.Widget.ListView" /> or <see cref="T:Android.Widget.StackView" />, create the response with <see cref="M:Android.Widget.RemoteViews.RemoteResponse.FromFillInIntent(Android.Content.Intent)" /> and set the collection's template with <see cref="M:Android.Widget.RemoteViews.SetPendingIntentTemplate(System.Int32,Android.App.PendingIntent)" />. Otherwise, create the response with <see cref="M:Android.Widget.RemoteViews.RemoteResponse.FromPendingIntent(Android.App.PendingIntent)" />.</para>
+          <para>Equivalent to calling <c>android.widget.CompoundButton#setOnCheckedChangeListener( android.widget.CompoundButton.OnCheckedChangeListener)</c> to launch the provided <c>RemoteResponse</c>. The intent will be filled with the current checked state of the view at the key <see cref="F:Android.Widget.RemoteViews.ExtraChecked" />. The <c>RemoteResponse</c> will not be launched in response to check changes arising from <see cref="M:Android.Widget.RemoteViews.SetCompoundButtonChecked(System.Int32,System.Boolean)" /> or <see cref="M:Android.Widget.RemoteViews.SetRadioGroupChecked(System.Int32,System.Int32)" /> usages. The <c>RemoteResponse</c> must be created using <see cref="M:Android.Widget.RemoteViews.RemoteResponse.FromFillInIntent(Android.Content.Intent)" /> in conjunction with <see cref="M:Android.Widget.RemoteViews.SetPendingIntentTemplate(System.Int32,Android.App.PendingIntent)" /> for items inside collections (eg. <see cref="T:Android.Widget.ListView" />, <see cref="T:Android.Widget.StackView" /> etc.). Otherwise, create the <c>RemoteResponse</c> using <see cref="M:Android.Widget.RemoteViews.RemoteResponse.FromPendingIntent(Android.App.PendingIntent)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setOnCheckedChangeResponse(int,%20android.widget.RemoteResponse)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setOnCheckedChangeResponse(int, android.widget.RemoteResponse)</code>.</a>
@@ -3648,12 +3686,12 @@
         <Parameter Name="fillInIntent" Type="Android.Content.Intent" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the view that receives the fill-in intent.</param>
-        <param name="fillInIntent">The intent to combine with the collection's pending intent template when the view is clicked.</param>
-        <summary>Sets a fill-in intent that supplies the click action for an item in a widget collection.</summary>
+        <param name="viewId">The id of the view on which to set the fillInIntent</param>
+        <param name="fillInIntent">The intent which will be combined with the parent's PendingIntent
+                   in order to determine the on-click behavior of the view specified by viewId</param>
+        <summary>When using collections (eg.</summary>
         <remarks>
-          <para>Setting a separate pending intent for every item in a collection such as a <see cref="T:Android.Widget.ListView" /> or <see cref="T:Android.Widget.StackView" /> is costly. Instead, set one template on the collection with <see cref="M:Android.Widget.RemoteViews.SetPendingIntentTemplate(System.Int32,Android.App.PendingIntent)" /> and use a fill-in intent to distinguish each item's click action.</para>
-          <para>When the user clicks the item, Android combines the fill-in intent with the template and sends the result. The fill-in intent supplies fields left empty by the template. See <see cref="M:Android.Content.Intent.FillIn(Android.Content.Intent,Android.Content.FillInFlags)" /> for how the fields are combined.</para>
+          <para>When using collections (eg. <see cref="T:Android.Widget.ListView" />, <see cref="T:Android.Widget.StackView" /> etc.) in widgets, it is very costly to set PendingIntents on the individual items, and is hence not recommended. Instead a single PendingIntent template can be set on the collection, see <see cref="M:Android.Widget.RemoteViews.SetPendingIntentTemplate(System.Int32,Android.App.PendingIntent)" />, and the individual on-click action of a given item can be distinguished by setting a fillInIntent on that item. The fillInIntent is then combined with the PendingIntent template in order to determine the final intent which will be executed when the item is clicked. This works as follows: any fields which are left blank in the PendingIntent template, but are provided by the fillInIntent will be overwritten, and the resulting PendingIntent will be used. The rest of the PendingIntent template will then be filled in with the associated fields that are set in fillInIntent. See <see cref="M:Android.Content.Intent.FillIn(Android.Content.Intent,Android.Content.FillInFlags)" /> for more details.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setOnClickFillInIntent(int,%20android.content.Intent)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setOnClickFillInIntent(int, android.content.Intent)</code>.</a>
@@ -3692,12 +3730,13 @@
         <Parameter Name="pendingIntent" Type="Android.App.PendingIntent" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the view that triggers the pending intent when clicked.</param>
-        <param name="pendingIntent">The <see cref="T:Android.App.PendingIntent" /> to send when the view is clicked.</param>
-        <summary>Sends a pending intent when the view is clicked, as if by <see cref="M:Android.Views.View.SetOnClickListener(Android.Views.View.IOnClickListener)" />.</summary>
+        <param name="viewId">The id of the view that will trigger the <c>PendingIntent</c> when clicked</param>
+        <param name="pendingIntent">The <see cref="T:Android.App.PendingIntent" /> to send when user clicks</param>
+        <summary>Equivalent to calling
+            <see cref="M:Android.Views.View.SetOnClickListener(Android.Views.View.IOnClickListener)" />
+            to launch the provided <c>PendingIntent</c>.</summary>
         <remarks>
-          <para>Android sets the intent's <see cref="P:Android.Content.Intent.SourceBounds" /> to the bounds of the clicked view in screen coordinates. Android may override activity options associated with the pending intent before starting it.</para>
-          <para>This method does not work for items in a collection such as a <see cref="T:Android.Widget.ListView" /> or <see cref="T:Android.Widget.StackView" />. For those items, use <see cref="M:Android.Widget.RemoteViews.SetPendingIntentTemplate(System.Int32,Android.App.PendingIntent)" /> with <see cref="M:Android.Widget.RemoteViews.SetOnClickFillInIntent(System.Int32,Android.Content.Intent)" />.</para>
+          <para>Equivalent to calling <c>android.view.View#setOnClickListener(android.view.View.OnClickListener)</c> to launch the provided <c>PendingIntent</c>. The source bounds (<c>Intent#getSourceBounds()</c>) of the intent will be set to the bounds of the clicked view in screen space. Note that any activity options associated with the mPendingIntent may get overridden before starting the intent. When setting the on-click action of items within collections (eg. <see cref="T:Android.Widget.ListView" />, <see cref="T:Android.Widget.StackView" /> etc.), this method will not work. Instead, use <see cref="M:Android.Widget.RemoteViews.SetPendingIntentTemplate(System.Int32,Android.App.PendingIntent)" /> in conjunction with <see cref="M:Android.Widget.RemoteViews.SetOnClickFillInIntent(System.Int32,Android.Content.Intent)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setOnClickPendingIntent(int,%20android.app.PendingIntent)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setOnClickPendingIntent(int, android.app.PendingIntent)</code>.</a>
@@ -3744,9 +3783,11 @@
         <Parameter Name="response" Type="Android.Widget.RemoteViews+RemoteResponse" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the view that launches the response when clicked.</param>
-        <param name="response">The non-null <see cref="T:Android.Widget.RemoteViews.RemoteResponse" /> to launch.</param>
-        <summary>Launches a remote response when the view is clicked, as if by <see cref="M:Android.Views.View.SetOnClickListener(Android.Views.View.IOnClickListener)" />.</summary>
+        <param name="viewId">The id of the view that will trigger the <c>RemoteResponse</c> when clicked</param>
+        <param name="response">The <see cref="T:Android.Widget.RemoteViews.RemoteResponse" /> to send when user clicks</param>
+        <summary>Equivalent of calling
+            <see cref="M:Android.Views.View.SetOnClickListener(Android.Views.View.IOnClickListener)" />
+            to launch the provided <c>RemoteResponse</c>.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -3789,12 +3830,11 @@
         <Parameter Name="pendingIntent" Type="Android.App.PendingIntent" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the view that triggers the pending intent when a stylus <see cref="T:Android.Views.MotionEvent" /> occurs within its bounds.</param>
-        <param name="pendingIntent">The <see cref="T:Android.App.PendingIntent" /> to send, or <see langword="null" /> to clear handwriting delegation.</param>
-        <summary>Sets the equivalent of <see cref="P:Android.Views.View.HandwritingDelegatorCallback" /> to send a pending intent.</summary>
+        <param name="viewId">identifier of the view that will trigger the PendingIntent when a stylus MotionEvent occurs within the view's bounds</param>
+        <param name="pendingIntent">the PendingIntent to send, or null to clear the handwriting delegation</param>
+        <summary>Equivalent to calling View.setHandwritingDelegatorCallback(Runnable) to send the provided PendingIntent .</summary>
         <remarks>
-          <para>Use this method when a remote view looks like a text editor, but clicking it opens an activity with an <see cref="T:Android.Widget.EditText" />. The remote view delegates handwriting: stylus movement triggers the pending intent and starts handwriting mode in the delegate. This is typically the same pending intent that <see cref="M:Android.Widget.RemoteViews.SetOnClickPendingIntent(System.Int32,Android.App.PendingIntent)" /> uses to launch the activity.</para>
-          <para>Set <see cref="P:Android.Views.View.IsHandwritingDelegate" /> on the <see cref="T:Android.Widget.EditText" />. If needed, call <see cref="M:Android.Views.View.SetAllowedHandwritingDelegatorPackage(System.String)" /> or set the <see cref="F:Android.Views.InputMethods.HandwritingDelegateFlag.HomeDelegatorAllowed" /> flag in <see cref="P:Android.Views.View.HandwritingDelegateFlags" /> to allow a delegator from the package that displays the remote view.</para>
+          <para>Equivalent to calling <c>View#setHandwritingDelegatorCallback(Runnable)</c> to send the provided <c>PendingIntent</c>. A common use case is a remote view which looks like a text editor but does not actually support text editing itself, and clicking on the remote view launches an activity containing an EditText. To support handwriting initiation in this case, this method can be called on the remote view to configure it as a handwriting delegator, meaning that stylus movement on the remote view triggers a <c>PendingIntent</c> and starts handwriting mode for the delegate EditText. The <c>PendingIntent</c> is typically the same as the one passed to <see cref="M:Android.Widget.RemoteViews.SetOnClickPendingIntent(System.Int32,Android.App.PendingIntent)" /> which launches the activity containing the EditText. The EditText should set <see cref="P:Android.Views.View.IsHandwritingDelegate" /> to <see langword="true" /> to set it as a delegate, and also use <see cref="M:Android.Views.View.SetAllowedHandwritingDelegatorPackage(System.String)" /> or <see cref="F:Android.Views.InputMethods.HandwritingDelegateFlag.HomeDelegatorAllowed" /> in <see cref="P:Android.Views.View.HandwritingDelegateFlags" /> if necessary to support delegators from the package displaying the remote view.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setOnStylusHandwritingPendingIntent(int,%20android.app.PendingIntent)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setOnStylusHandwritingPendingIntent(int, android.app.PendingIntent)</code>.</a>
@@ -3828,11 +3868,13 @@
         <Parameter Name="pendingIntentTemplate" Type="Android.App.PendingIntent" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the collection whose items use this template when clicked.</param>
-        <param name="pendingIntentTemplate">The <see cref="T:Android.App.PendingIntent" /> to combine with the extras from the clicked item before sending it.</param>
-        <summary>Sets one pending intent template for click actions in a widget collection.</summary>
+        <param name="viewId">The id of the collection who's children will use this PendingIntent template
+                     when clicked</param>
+        <param name="pendingIntentTemplate">The <see cref="T:Android.App.PendingIntent" /> to be combined with extras specified
+                     by a child of viewId and executed when that child is clicked</param>
+        <summary>When using collections (eg.</summary>
         <remarks>
-          <para>Setting a separate pending intent on each item in a collection such as a <see cref="T:Android.Widget.ListView" /> or <see cref="T:Android.Widget.StackView" /> is costly. Use a single template on the collection and <see cref="M:Android.Widget.RemoteViews.SetOnClickFillInIntent(System.Int32,Android.Content.Intent)" /> for individual items that need different click behavior.</para>
+          <para>When using collections (eg. <see cref="T:Android.Widget.ListView" />, <see cref="T:Android.Widget.StackView" /> etc.) in widgets, it is very costly to set PendingIntents on the individual items, and is hence not recommended. Instead this method should be used to set a single PendingIntent template on the collection, and individual items can differentiate their on-click behavior using <see cref="M:Android.Widget.RemoteViews.SetOnClickFillInIntent(System.Int32,Android.Content.Intent)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setPendingIntentTemplate(int,%20android.app.PendingIntent)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setPendingIntentTemplate(int, android.app.PendingIntent)</code>.</a>
@@ -3873,12 +3915,16 @@
         <Parameter Name="indeterminate" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the <see cref="T:Android.Widget.ProgressBar" /> to change.</param>
+        <param name="viewId">The id of the <see cref="T:Android.Widget.ProgressBar" /> to change</param>
         <param name="max">The 100% value for the progress bar</param>
         <param name="progress">The current value of the progress bar.</param>
         <param name="indeterminate">True if the progress bar is indeterminate,
                            false if not.</param>
-        <summary>Sets the progress bar's <see cref="P:Android.Widget.ProgressBar.Max" />, current progress, and <see cref="P:Android.Widget.ProgressBar.Indeterminate" /> state. If <paramref name="indeterminate" /> is <see langword="true" />, Android ignores <paramref name="max" /> and <paramref name="progress" />.</summary>
+        <summary>Equivalent to calling <c>ProgressBar#setMax ProgressBar.setMax</c>,
+            <c>ProgressBar#setProgress ProgressBar.setProgress</c>, and
+            <c>ProgressBar#setIndeterminate ProgressBar.setIndeterminate</c>
+            
+            If indeterminate is true, then the values for max and progress are ignored.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -4009,11 +4055,13 @@
         <Parameter Name="intent" Type="Android.Content.Intent" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the <see cref="T:Android.Widget.AdapterView" />.</param>
-        <param name="intent">The intent for the service that supplies the adapter's data.</param>
+        <param name="viewId">The id of the <see cref="T:Android.Widget.AdapterView" /></param>
+        <param name="intent">The intent of the service which will be
+                       providing data to the RemoteViewsAdapter</param>
         <summary>Equivalent to calling <see cref="M:Android.Widget.AbsListView.SetRemoteViewsAdapter(Android.Content.Intent)" />.</summary>
         <remarks>
-          <para>This method works only for app widgets. Android deprecated it in API level 35. Use <see cref="M:Android.Widget.RemoteViews.SetRemoteAdapter(System.Int32,Android.Widget.RemoteViews.RemoteCollectionItems)" /> instead.</para>
+          <para>Equivalent to calling <c>android.widget.AbsListView#setRemoteViewsAdapter(Intent)</c>. Can only be used for App Widgets.</para>
+          <para>This member is deprecated. use <see cref="M:Android.Widget.RemoteViews.SetRemoteAdapter(System.Int32,Android.Widget.RemoteViews.RemoteCollectionItems)" /> instead</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setRemoteAdapter(int,%20android.content.Intent)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setRemoteAdapter(int, android.content.Intent)</code>.</a>
@@ -4060,13 +4108,11 @@
         <Parameter Name="items" Type="Android.Widget.RemoteViews+RemoteCollectionItems" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the target <see cref="T:Android.Widget.AdapterView" />.</param>
-        <param name="items">The non-null items to display in the target view.</param>
-        <summary>Creates a simple adapter to display the supplied items in the target view.</summary>
+        <param name="viewId">The id of the <see cref="T:Android.Widget.AdapterView" /></param>
+        <param name="items">The items to display in the AdapterView . This value cannot be null .</param>
+        <summary>Creates a simple Adapter for the viewId specified.</summary>
         <remarks>
-          <para>The target must be an <see cref="T:Android.Widget.AdapterView" />, such as a <see cref="T:Android.Widget.ListView" />, <see cref="T:Android.Widget.GridView" />, <see cref="T:Android.Widget.StackView" />, or <see cref="T:Android.Widget.AdapterViewAnimator" />.</para>
-          <para>This is a simpler but less flexible way to populate a widget collection. Use it for most collections with a small memory footprint. Avoid large or numerous bitmaps set with <see cref="M:Android.Widget.RemoteViews.SetImageViewBitmap(System.Int32,Android.Graphics.Bitmap)" />. For many images, set their URIs with <see cref="M:Android.Widget.RemoteViews.SetImageViewUri(System.Int32,Android.Net.Uri)" /> instead.</para>
-          <para>The AndroidX compatibility library provides <c>RemoteViewsCompat</c> for earlier Android versions.</para>
+          <para>Creates a simple Adapter for the viewId specified. The viewId must point to an AdapterView, ie. <see cref="T:Android.Widget.ListView" />, <see cref="T:Android.Widget.GridView" />, <see cref="T:Android.Widget.StackView" /> or <see cref="T:Android.Widget.AdapterViewAnimator" />. This is a simpler but less flexible approach to populating collection widgets. Its use is encouraged for most scenarios, as long as the total memory within the list of RemoteViews is relatively small (ie. doesn't contain large or numerous Bitmaps, see <see cref="M:Android.Widget.RemoteViews.SetImageViewBitmap(System.Int32,Android.Graphics.Bitmap)" />). In the case of numerous images, the use of API is still possible by setting image URIs instead of Bitmaps, see <see cref="M:Android.Widget.RemoteViews.SetImageViewUri(System.Int32,Android.Net.Uri)" />. This API is supported in the compatibility library for previous API levels, see RemoteViewsCompat.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setRemoteAdapter(int,%20android.widget.RemoteViews.RemoteCollectionItems)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setRemoteAdapter(int, android.widget.RemoteViews.RemoteCollectionItems)</code>.</a>
@@ -4111,11 +4157,13 @@
       <Docs>
         <param name="appWidgetId">The id of the app widget which contains the specified view. (This
                  parameter is ignored in this deprecated method)</param>
-        <param name="viewId">The ID of the <see cref="T:Android.Widget.AdapterView" />.</param>
-        <param name="intent">The intent for the service that supplies the adapter's data.</param>
+        <param name="viewId">The id of the <see cref="T:Android.Widget.AdapterView" /></param>
+        <param name="intent">The intent of the service which will be
+                       providing data to the RemoteViewsAdapter</param>
         <summary>Equivalent to calling <see cref="M:Android.Widget.AbsListView.SetRemoteViewsAdapter(Android.Content.Intent)" />.</summary>
         <remarks>
-          <para>Android deprecated this overload in API level 14 in favor of the two-parameter overload that takes the view ID and service intent.</para>
+          <para>Equivalent to calling <c>android.widget.AbsListView#setRemoteViewsAdapter(Intent)</c>.</para>
+          <para>This member is deprecated. This method has been deprecated. See <c>android.widget.RemoteViews#setRemoteAdapter(int, Intent)</c></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setRemoteAdapter(int,%20int,%20android.content.Intent)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setRemoteAdapter(int, int, android.content.Intent)</code>.</a>
@@ -4244,7 +4292,7 @@
         <param name="viewId">The id of the view on which to call the method.</param>
         <param name="methodName">The name of the method to call.</param>
         <param name="value">The value to pass to the method.</param>
-        <summary>Calls a method on a view with the supplied <see langword="string" />.</summary>
+        <summary>Call a method taking one String on a view in the layout for this RemoteViews.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -4427,7 +4475,7 @@
       <Docs>
         <param name="viewId">The id of the view whose text should change</param>
         <param name="text">The new text for the view</param>
-        <summary>Sets the target text view's <see cref="P:Android.Widget.TextView.TextFormatted" /> property.</summary>
+        <summary>Equivalent to calling <c>TextView#setText(CharSequence)</c></summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -4463,7 +4511,7 @@
       <Docs>
         <param name="viewId">The id of the view whose text should change</param>
         <param name="text">The new text for the view</param>
-        <summary>Sets the target text view's text from a managed string.</summary>
+        <summary>Equivalent to setting <see cref="P:Android.Widget.TextView.Text" />.</summary>
         <remarks>
           <para>This overload converts the string to a Java character sequence and calls <see cref="M:Android.Widget.RemoteViews.SetTextViewText(System.Int32,Java.Lang.ICharSequence)" />.</para>
           <para>
@@ -4505,7 +4553,7 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view whose text size should change</param>
-        <param name="units">The numeric value of a text size unit, such as <see cref="F:Android.Util.ComplexUnitType.Sp" />.</param>
+        <param name="units">The units of size (e.g. COMPLEX_UNIT_SP)</param>
         <param name="size">The size of the text</param>
         <summary>Equivalent to calling <see cref="M:Android.Widget.TextView.SetTextSize(Android.Util.ComplexUnitType,System.Single)" /></summary>
         <remarks>
@@ -4551,7 +4599,7 @@
         <param name="viewId">The id of the view on which to call the method.</param>
         <param name="methodName">The name of the method to call.</param>
         <param name="value">The value to pass to the method.</param>
-        <summary>Calls a method on a view with the supplied <see cref="T:Android.Net.Uri" />.</summary>
+        <summary>Call a method taking one Uri on a view in the layout for this RemoteViews.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -4603,13 +4651,15 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the view whose height to change.</param>
-        <param name="height">The height in the specified unit.</param>
-        <param name="units">The numeric value of a dimension unit from <see cref="T:Android.Util.ComplexUnitType" />: <c>Px</c>, <c>Dip</c>, <c>Sp</c>, <c>Pt</c>, <c>In</c>, or <c>Mm</c>.</param>
+        <param name="viewId">int</param>
+        <param name="height">height of the view in the given units</param>
+        <param name="units">The unit type of the value e.g. <see cref="F:Android.Util.ComplexUnitType.Dip" /> Pass the numeric <see langword="int" /> value of the enum member.</param>
         <summary>Equivalent to setting <see cref="P:Android.Views.ViewGroup.LayoutParams.Height" /> except that you may
             provide the value in any dimension units.</summary>
         <remarks>
-          <para>Prefer a scalable unit such as <see cref="F:Android.Util.ComplexUnitType.Dip" />. The <see cref="F:Android.Util.ComplexUnitType.Px" /> unit is recommended only for 0, <see cref="F:Android.Views.ViewGroup.LayoutParams.WrapContent" />, or <see cref="F:Android.Views.ViewGroup.LayoutParams.MatchParent" />. Starting in Android 17, Android automatically scales pixel values when it displays the remote views on a display with a different density.</para>
+          <para>Equivalent to setting <c>android.view.ViewGroup.LayoutParams#height</c> except that you may provide the value in any dimension units. </para>
+          <para>NOTE: It is recommended to use <c>TypedValue#COMPLEX_UNIT_PX</c> only for 0, <c>ViewGroup.LayoutParams#WRAP_CONTENT</c>, or <c>ViewGroup.LayoutParams#MATCH_PARENT</c>. Otherwise, prefer using scalable units like <c>TypedValue#COMPLEX_UNIT_DIP</c>. As of Android 17, the <c>TypedValue#COMPLEX_UNIT_PX</c> values set by this function will be automatically scaled when the RemoteViews is used on a display with a different density.</para>
+          <para>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setViewLayoutHeight(int,%20float,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setViewLayoutHeight(int, float, int)</code>.</a>
@@ -4651,7 +4701,7 @@
         <Parameter Name="heightAttr" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the view whose height to change.</param>
+        <param name="viewId">int</param>
         <param name="heightAttr">a dimen attribute to read the height from.</param>
         <summary>Equivalent to setting <see cref="P:Android.Views.ViewGroup.LayoutParams.Height" /> with
             the value of the given attribute in the current theme.</summary>
@@ -4697,7 +4747,7 @@
         <Parameter Name="heightDimen" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the view whose height to change.</param>
+        <param name="viewId">int</param>
         <param name="heightDimen">a dimen resource to read the height from.</param>
         <summary>Equivalent to setting <see cref="P:Android.Views.ViewGroup.LayoutParams.Height" /> with
             the result of <see cref="M:Android.Content.Res.Resources.GetDimensionPixelSize(System.Int32)" />.</summary>
@@ -4760,13 +4810,14 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view to change</param>
-        <param name="type">The numeric value of a margin from <see cref="T:Android.Widget.RemoteViewsMargin" />: <c>Left</c>, <c>Top</c>, <c>Right</c>, <c>Bottom</c>, <c>Start</c>, or <c>End</c>.</param>
-        <param name="value">The margin in the specified unit.</param>
-        <param name="units">The numeric value of a dimension unit from <see cref="T:Android.Util.ComplexUnitType" />: <c>Px</c>, <c>Dip</c>, <c>Sp</c>, <c>Pt</c>, <c>In</c>, or <c>Mm</c>.</param>
-        <summary>Sets the selected layout margin to a dimension in the specified unit.</summary>
+        <param name="type">The margin being set e.g. <see cref="F:Android.Widget.RemoteViewsMargin.End" /> Pass the numeric <see langword="int" /> value of the enum member.</param>
+        <param name="value">a value for the margin the given units.</param>
+        <param name="units">The unit type of the value e.g. <see cref="F:Android.Util.ComplexUnitType.Dip" /> Pass the numeric <see langword="int" /> value of the enum member.</param>
+        <summary>Equivalent to calling <c>MarginLayoutParams#setMarginEnd</c>.</summary>
         <remarks>
-          <para>The view's <see cref="P:Android.Views.View.LayoutParameters" /> must support margins. Selecting <see cref="F:Android.Widget.RemoteViewsMargin.End" /> is equivalent to setting <see cref="P:Android.Views.ViewGroup.MarginLayoutParams.MarginEnd" />.</para>
-          <para>Prefer a scalable unit such as <see cref="F:Android.Util.ComplexUnitType.Dip" />. The <see cref="F:Android.Util.ComplexUnitType.Px" /> unit is recommended only for 0. Starting in Android 17, Android automatically scales pixel values when it displays the remote views on a display with a different density.</para>
+          <para>Equivalent to calling <c>MarginLayoutParams#setMarginEnd</c>. Only works if the <c>View#getLayoutParams()</c> supports margins. </para>
+          <para>NOTE: It is recommended to use <c>TypedValue#COMPLEX_UNIT_PX</c> only for 0. Otherwise, prefer using scalable units like <c>TypedValue#COMPLEX_UNIT_DIP</c>. As of Android 17, the <c>TypedValue#COMPLEX_UNIT_PX</c> values set by this function will be automatically scaled when the RemoteViews is used on a display with a different density.</para>
+          <para>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setViewLayoutMargin(int,%20int,%20float,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setViewLayoutMargin(int, int, float, int)</code>.</a>
@@ -4817,11 +4868,11 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view to change</param>
-        <param name="type">The numeric value of a margin from <see cref="T:Android.Widget.RemoteViewsMargin" />: <c>Left</c>, <c>Top</c>, <c>Right</c>, <c>Bottom</c>, <c>Start</c>, or <c>End</c>.</param>
+        <param name="type">The margin being set e.g. <see cref="F:Android.Widget.RemoteViewsMargin.End" /> Pass the numeric <see langword="int" /> value of the enum member.</param>
         <param name="attr">a dimension attribute to apply to the margin, or 0 to clear the margin.</param>
-        <summary>Sets the selected layout margin from a dimension attribute.</summary>
+        <summary>Equivalent to calling <c>MarginLayoutParams#setMarginEnd</c>.</summary>
         <remarks>
-          <para>The view's <see cref="P:Android.Views.View.LayoutParameters" /> must support margins. Selecting <see cref="F:Android.Widget.RemoteViewsMargin.End" /> is equivalent to setting <see cref="P:Android.Views.ViewGroup.MarginLayoutParams.MarginEnd" />.</para>
+          <para>Equivalent to calling <c>MarginLayoutParams#setMarginEnd</c>. Only works if the <c>View#getLayoutParams()</c> supports margins.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setViewLayoutMarginAttr(int,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setViewLayoutMarginAttr(int, int, int)</code>.</a>
@@ -4872,11 +4923,11 @@
       </Parameters>
       <Docs>
         <param name="viewId">The id of the view to change</param>
-        <param name="type">The numeric value of a margin from <see cref="T:Android.Widget.RemoteViewsMargin" />: <c>Left</c>, <c>Top</c>, <c>Right</c>, <c>Bottom</c>, <c>Start</c>, or <c>End</c>.</param>
+        <param name="type">The margin being set e.g. <see cref="F:Android.Widget.RemoteViewsMargin.End" /> Pass the numeric <see langword="int" /> value of the enum member.</param>
         <param name="dimen">a dimension resource to apply to the margin, or 0 to clear the margin.</param>
-        <summary>Sets the selected layout margin from a dimension resource.</summary>
+        <summary>Equivalent to calling <c>MarginLayoutParams#setMarginEnd</c>.</summary>
         <remarks>
-          <para>The view's <see cref="P:Android.Views.View.LayoutParameters" /> must support margins. Selecting <see cref="F:Android.Widget.RemoteViewsMargin.End" /> is equivalent to setting <see cref="P:Android.Views.ViewGroup.MarginLayoutParams.MarginEnd" />.</para>
+          <para>Equivalent to calling <c>MarginLayoutParams#setMarginEnd</c>. Only works if the <c>View#getLayoutParams()</c> supports margins.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setViewLayoutMarginDimen(int,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setViewLayoutMarginDimen(int, int, int)</code>.</a>
@@ -4926,13 +4977,15 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the view whose width to change.</param>
-        <param name="width">The width in the specified unit.</param>
-        <param name="units">The numeric value of a dimension unit from <see cref="T:Android.Util.ComplexUnitType" />: <c>Px</c>, <c>Dip</c>, <c>Sp</c>, <c>Pt</c>, <c>In</c>, or <c>Mm</c>.</param>
+        <param name="viewId">int</param>
+        <param name="width">Width of the view in the given units</param>
+        <param name="units">The unit type of the value e.g. <see cref="F:Android.Util.ComplexUnitType.Dip" /> Pass the numeric <see langword="int" /> value of the enum member.</param>
         <summary>Equivalent to setting <see cref="P:Android.Views.ViewGroup.LayoutParams.Width" /> except that you may
             provide the value in any dimension units.</summary>
         <remarks>
-          <para>Prefer a scalable unit such as <see cref="F:Android.Util.ComplexUnitType.Dip" />. The <see cref="F:Android.Util.ComplexUnitType.Px" /> unit is recommended only for 0, <see cref="F:Android.Views.ViewGroup.LayoutParams.WrapContent" />, or <see cref="F:Android.Views.ViewGroup.LayoutParams.MatchParent" />. Starting in Android 17, Android automatically scales pixel values when it displays the remote views on a display with a different density.</para>
+          <para>Equivalent to setting <c>android.view.ViewGroup.LayoutParams#width</c> except that you may provide the value in any dimension units. </para>
+          <para>NOTE: It is recommended to use <c>TypedValue#COMPLEX_UNIT_PX</c> only for 0, <c>ViewGroup.LayoutParams#WRAP_CONTENT</c>, or <c>ViewGroup.LayoutParams#MATCH_PARENT</c>. Otherwise, prefer using scalable units like <c>TypedValue#COMPLEX_UNIT_DIP</c>. As of Android 17, the <c>TypedValue#COMPLEX_UNIT_PX</c> values set by this function will be automatically scaled when the RemoteViews is used on a display with a different density.</para>
+          <para>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setViewLayoutWidth(int,%20float,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setViewLayoutWidth(int, float, int)</code>.</a>
@@ -4974,7 +5027,7 @@
         <Parameter Name="widthAttr" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the view whose width to change.</param>
+        <param name="viewId">int</param>
         <param name="widthAttr">the dimension attribute for the view's width</param>
         <summary>Equivalent to setting <see cref="P:Android.Views.ViewGroup.LayoutParams.Width" /> with
             the value of the given attribute in the current theme.</summary>
@@ -5020,7 +5073,7 @@
         <Parameter Name="widthDimen" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the view whose width to change.</param>
+        <param name="viewId">int</param>
         <param name="widthDimen">the dimension resource for the view's width</param>
         <summary>Equivalent to setting <see cref="P:Android.Views.ViewGroup.LayoutParams.Width" /> with
             the result of <see cref="M:Android.Content.Res.Resources.GetDimensionPixelSize(System.Int32)" />.</summary>
@@ -5074,13 +5127,15 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the view whose outline to change.</param>
-        <param name="radius">The corner radius in the specified unit.</param>
-        <param name="units">The numeric value of a dimension unit from <see cref="T:Android.Util.ComplexUnitType" />: <c>Px</c>, <c>Dip</c>, <c>Sp</c>, <c>Pt</c>, <c>In</c>, or <c>Mm</c>.</param>
-        <summary>Sets the view's <see cref="P:Android.Views.View.OutlineProvider" /> to use a corner radius calculated by
+        <param name="viewId">int</param>
+        <param name="radius">float</param>
+        <param name="units">Value is one of the following: TypedValue.COMPLEX_UNIT_PX TypedValue.COMPLEX_UNIT_DIP TypedValue.COMPLEX_UNIT_SP TypedValue.COMPLEX_UNIT_PT TypedValue.COMPLEX_UNIT_IN TypedValue.COMPLEX_UNIT_MM Pass the numeric <see langword="int" /> value of the enum member.</param>
+        <summary>Sets an OutlineProvider on the view whose corner radius is a dimension calculated using
             <see cref="M:Android.Util.TypedValue.ApplyDimension(Android.Util.ComplexUnitType,System.Single,Android.Util.DisplayMetrics)" />.</summary>
         <remarks>
-          <para>Prefer a scalable unit such as <see cref="F:Android.Util.ComplexUnitType.Dip" />. The <see cref="F:Android.Util.ComplexUnitType.Px" /> unit is recommended only for 0. Starting in Android 17, Android automatically scales pixel values when it displays the remote views on a display with a different density.</para>
+          <para>Sets an OutlineProvider on the view whose corner radius is a dimension calculated using <c>TypedValue#applyDimension(int, float, DisplayMetrics)</c>. </para>
+          <para>NOTE: It is recommended to use <c>TypedValue#COMPLEX_UNIT_PX</c> only for 0. Otherwise, prefer using scalable units like <c>TypedValue#COMPLEX_UNIT_DIP</c>. As of Android 17, the <c>TypedValue#COMPLEX_UNIT_PX</c> values set by this function will be automatically scaled when the RemoteViews is used on a display with a different density.</para>
+          <para>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setViewOutlinePreferredRadius(int,%20float,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setViewOutlinePreferredRadius(int, float, int)</code>.</a>
@@ -5122,9 +5177,10 @@
         <Parameter Name="attrId" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the view whose outline to change.</param>
-        <param name="attrId">The ID of the dimension attribute for the corner radius.</param>
-        <summary>Sets the view's <see cref="P:Android.Views.View.OutlineProvider" /> to use a corner radius from a dimension attribute.</summary>
+        <param name="viewId">int</param>
+        <param name="attrId">int</param>
+        <summary>Sets an OutlineProvider on the view whose corner radius is a dimension attribute with
+            <c>attrId</c>.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -5167,9 +5223,10 @@
         <Parameter Name="resId" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="viewId">The ID of the view whose outline to change.</param>
-        <param name="resId">The ID of the dimension resource for the corner radius.</param>
-        <summary>Sets the view's <see cref="P:Android.Views.View.OutlineProvider" /> to use a corner radius from a dimension resource.</summary>
+        <param name="viewId">int</param>
+        <param name="resId">int</param>
+        <summary>Sets an OutlineProvider on the view whose corner radius is a dimension resource with
+            <c>resId</c>.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -5218,7 +5275,8 @@
         <param name="bottom">the bottom padding in pixels</param>
         <summary>Equivalent to calling <see cref="M:Android.Views.View.SetPadding(System.Int32,System.Int32,System.Int32,System.Int32)" />.</summary>
         <remarks>
-          <para>Prefer the <see cref="M:Android.Widget.RemoteViews.SetViewPadding(System.Int32,System.Single,System.Single,System.Single,System.Single,System.Int32)" /> overload with a scalable unit such as <see cref="F:Android.Util.ComplexUnitType.Dip" />. Starting in Android 17, Android automatically scales these pixel values when it displays the remote views on a display with a different density.</para>
+          <para>Equivalent to calling <c>android.view.View#setPadding(int, int, int, int)</c>. </para>
+          <para>Prefer using the <see cref="M:Android.Widget.RemoteViews.SetViewPadding(System.Int32,System.Single,System.Single,System.Single,System.Single,System.Int32)" /> overload that accepts scalable units like <c>TypedValue#COMPLEX_UNIT_DIP</c>. As of Android 17, the pixel values set by this function will be automatically scaled when the RemoteViews is used on a display with a different density.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#setViewPadding(int,%20int,%20int,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.setViewPadding(int, int, int, int, int)</code>.</a>
@@ -5277,10 +5335,11 @@
         <param name="top">the top padding value in the given units</param>
         <param name="right">the right padding value in the given units</param>
         <param name="bottom">the bottom padding value in the given units</param>
-        <param name="units">The numeric value of a dimension unit from <see cref="T:Android.Util.ComplexUnitType" />: <c>Px</c>, <c>Dip</c>, <c>Sp</c>, <c>Pt</c>, <c>In</c>, or <c>Mm</c>.</param>
+        <param name="units">The unit type of the value, e.g. TypedValue.COMPLEX_UNIT_DIP Value is one of the following: TypedValue.COMPLEX_UNIT_PX; TypedValue.COMPLEX_UNIT_DIP; TypedValue.COMPLEX_UNIT_SP; TypedValue.COMPLEX_UNIT_PT; TypedValue.COMPLEX_UNIT_IN; TypedValue.COMPLEX_UNIT_MM Pass the numeric <see langword="int" /> value of the enum member.</param>
         <summary>Equivalent to calling <see cref="M:Android.Views.View.SetPadding(System.Int32,System.Int32,System.Int32,System.Int32)" />.</summary>
         <remarks>
-          <para>Android resolves these dimensions when it displays the remote views. Prefer a scalable unit such as <see cref="F:Android.Util.ComplexUnitType.Dip" />. Starting in Android 17, Android automatically scales pixel values when it displays the remote views on a display with a different density.</para>
+          <para>Equivalent to calling <see cref="M:Android.Views.View.SetPadding(System.Int32,System.Int32,System.Int32,System.Int32)" />. This overload supports using values with complex units that are resolved when this RemoteViews is displayed.</para>
+          <para>Prefer using scalable units like TypedValue.COMPLEX_UNIT_DIP. As of Android 17, the TypedValue.COMPLEX_UNIT_PX values set by this function will be automatically scaled when the RemoteViews is used on a display with a different density.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/widget/RemoteViews#setViewPadding(int,%20float,%20float,%20float,%20float,%20int)" title="Reference documentation">Android reference for <code>android.widget.RemoteViews.setViewPadding</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -5319,7 +5378,7 @@
       <Docs>
         <param name="viewId">The id of the view whose visibility should change</param>
         <param name="visibility">The new <see cref="T:Android.Views.ViewStates" /> value for the view.</param>
-        <summary>Sets the target view's <see cref="P:Android.Views.View.Visibility" /> property.</summary>
+        <summary>Equivalent to calling <c>View#setVisibility(int)</c></summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -5365,9 +5424,8 @@
         <param name="viewId">The id of the view on which to call <see cref="M:Android.Widget.AdapterViewAnimator.ShowNext" /></param>
         <summary>Equivalent to calling <see cref="M:Android.Widget.AdapterViewAnimator.ShowNext" /></summary>
         <remarks>
-          <para>This method is deprecated. Because remote views can be reapplied frequently, use
-            <see cref="M:Android.Widget.RemoteViews.SetDisplayedChild(System.Int32,System.Int32)" />
-            instead to prevent the adapter index from changing unexpectedly.</para>
+          <para>Equivalent to calling <c>AdapterViewAnimator#showNext()</c></para>
+          <para>This member is deprecated. As RemoteViews may be reapplied frequently, it is preferable to call <see cref="M:Android.Widget.RemoteViews.SetDisplayedChild(System.Int32,System.Int32)" /> to ensure that the adapter index does not change unexpectedly.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#showNext(int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.showNext(int)</code>.</a>
@@ -5412,9 +5470,8 @@
         <param name="viewId">The id of the view on which to call <see cref="M:Android.Widget.AdapterViewAnimator.ShowPrevious" /></param>
         <summary>Equivalent to calling <see cref="M:Android.Widget.AdapterViewAnimator.ShowPrevious" /></summary>
         <remarks>
-          <para>This method is deprecated. Because remote views can be reapplied frequently, use
-            <see cref="M:Android.Widget.RemoteViews.SetDisplayedChild(System.Int32,System.Int32)" />
-            instead to prevent the adapter index from changing unexpectedly.</para>
+          <para>Equivalent to calling <c>AdapterViewAnimator#showPrevious()</c></para>
+          <para>This member is deprecated. As RemoteViews may be reapplied frequently, it is preferable to call <see cref="M:Android.Widget.RemoteViews.SetDisplayedChild(System.Int32,System.Int32)" /> to ensure that the adapter index does not change unexpectedly.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/RemoteViews#showPrevious(int)" title="Reference documentation">Java documentation for <code>android.widget.RemoteViews.showPrevious(int)</code>.</a>

@@ -41,7 +41,8 @@
   </Attributes>
   <Docs since="1">
     <typeparam name="T">The type of item supplied by this API.</typeparam>
-    <summary>Provides a view for each item in a collection for an <see cref="T:Android.Widget.AdapterView" />.</summary>
+    <summary>A concrete BaseAdapter that is backed by an array of arbitrary
+ objects.</summary>
     <remarks>
       <para>Use an array or a list to supply the initial items. See <see cref="T:Android.Widget.ArrayAdapter" /> for how the adapter displays items and how to customize their views.</para>
       <para>
@@ -135,8 +136,8 @@
       <Docs>
         <param name="context">The current context.</param>
         <param name="textViewResourceId">The resource ID for a layout file containing a TextView to use when instantiating views.</param>
-        <param name="objects">The non-null list of items to display.</param>
-        <summary>Creates an adapter from the supplied list.</summary>
+        <param name="objects">The objects to represent in the ListView. This value cannot be null .</param>
+        <summary>Constructor</summary>
         <remarks>
           <para>The binding copies a managed list into a separate Java list. If you supply an <see cref="T:Android.Runtime.JavaList`1" /> instead, the adapter initially shares its underlying list.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -210,15 +211,17 @@
         <param name="context">The current context.</param>
         <param name="textViewResourceId">The resource ID for a layout file containing a TextView to use when instantiating views.</param>
         <param name="objects">The objects represented by this adapter.</param>
-        <summary>Creates an adapter from the supplied array.</summary>
+        <summary>Creates an adapter backed by the supplied array.</summary>
         <remarks>
-          <para>The adapter starts with a fixed-size copy of the array. Changing a slot in the supplied array does not replace the adapter item. While the adapter uses the fixed-size collection, operations that change its size, such as clearing a nonempty collection, throw <see cref="T:Java.Lang.UnsupportedOperationException" />.</para>
+          <para>The array is used as a fixed-size backing collection; operations that add or remove
+            adapter items are not supported.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ArrayAdapter#ArrayAdapter(android.content.Context,%20int,%20T%5B%5D)" title="Reference documentation">Java documentation for <code>ArrayAdapter</code>.</a>
             </format>
           </para>
+          <para>The binding copies the managed array into a separate Java array. Changing a slot in the supplied managed array does not replace the adapter item.</para>
         </remarks>
       </Docs>
     </Member>
@@ -249,7 +252,7 @@
         <param name="resource">The resource ID for a layout file containing a layout to use when instantiating views.</param>
         <param name="textViewResourceId">The id of the TextView within the layout resource to be populated</param>
         <param name="objects">The objects represented by this adapter.</param>
-        <summary>Creates an adapter from the supplied list and item layout.</summary>
+        <summary>Creates an adapter backed by the supplied list and item layout.</summary>
         <remarks>
           <para>The binding copies a managed list into a separate Java list. If you supply an <see cref="T:Android.Runtime.JavaList`1" /> instead, the adapter initially shares its underlying list.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -288,15 +291,17 @@
         <param name="resource">The resource ID for a layout file containing a layout to use when instantiating views.</param>
         <param name="textViewResourceId">The id of the TextView within the layout resource to be populated</param>
         <param name="objects">The objects represented by this adapter.</param>
-        <summary>Creates an adapter from the supplied array and item layout.</summary>
+        <summary>Creates an adapter backed by the supplied array and item layout.</summary>
         <remarks>
-          <para>The adapter starts with a fixed-size copy of the array. Changing a slot in the supplied array does not replace the adapter item. While the adapter uses the fixed-size collection, operations that change its size, such as clearing a nonempty collection, throw <see cref="T:Java.Lang.UnsupportedOperationException" />.</para>
+          <para>The array is used as a fixed-size backing collection; operations that add or remove
+            adapter items are not supported.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ArrayAdapter#ArrayAdapter(android.content.Context,%20int,%20int,%20T%5B%5D)" title="Reference documentation">Java documentation for <code>ArrayAdapter</code>.</a>
             </format>
           </para>
+          <para>The binding copies the managed array into a separate Java array. Changing a slot in the supplied managed array does not replace the adapter item.</para>
         </remarks>
       </Docs>
     </Member>
@@ -323,9 +328,9 @@
         <Parameter Name="object" Type="T" />
       </Parameters>
       <Docs>
-        <param name="object">The item to append.</param>
-        <summary>Adds the specified item to the end of the list.</summary>
-        <exception cref="T:Java.Lang.UnsupportedOperationException">The underlying collection does not support adding items.</exception>
+        <param name="object">The object to add at the end of the array.</param>
+        <summary>Adds the specified object at the end of the array.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the underlying data collection is immutable</exception>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -364,8 +369,8 @@
         <param name="context">The application's environment.</param>
         <param name="textArrayResId">The identifier of the array to use as the data source.</param>
         <param name="textViewResId">The identifier of the layout used to create views.</param>
-        <summary>Creates an adapter from a text array resource.</summary>
-        <returns>An <see cref="T:Android.Widget.ArrayAdapter`1" /> of <see cref="T:Java.Lang.ICharSequence" /> items.</returns>
+        <summary>Creates a new ArrayAdapter from external resources.</summary>
+        <returns>An ArrayAdapter .</returns>
         <remarks>
           <para>The adapter obtains its items through <see cref="M:Android.Content.Res.Resources.GetTextArrayFormatted(System.Int32)" />.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -444,7 +449,7 @@
       </Parameters>
       <Docs>
         <param name="item">The item to retrieve the position of.</param>
-        <summary>Returns the position of the specified item in the adapter's data.</summary>
+        <summary>Returns the position of the specified item in the array.</summary>
         <returns>The position of the specified item.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -480,10 +485,10 @@
         <Parameter Name="index" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="object">The item to insert.</param>
+        <param name="object">The object to insert into the array.</param>
         <param name="index">The index at which the object must be inserted.</param>
-        <summary>Inserts the specified item at the specified index in the list.</summary>
-        <exception cref="T:Java.Lang.UnsupportedOperationException">The underlying collection does not support inserting items.</exception>
+        <summary>Inserts the specified object at the specified index in the array.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the underlying data collection is immutable</exception>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -518,8 +523,8 @@
       </Parameters>
       <Docs>
         <param name="object">The object to remove.</param>
-        <summary>Removes the specified item from the list.</summary>
-        <exception cref="T:Java.Lang.UnsupportedOperationException">The underlying collection does not support removing the item.</exception>
+        <summary>Removes the specified object from the array.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the underlying data collection is immutable</exception>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>

@@ -26,28 +26,33 @@
     </Attribute>
   </Attributes>
   <Docs since="14">
-    <summary>Provides an action view and an overflow submenu for sharing data.</summary>
+    <summary>This is a provider for a share action.</summary>
     <remarks>
-      <para>This provider creates views that let users share data. If its menu item is in the
-            overflow menu, the provider shows the available share activities in a submenu.</para>
-      <para>In <see cref="M:Android.App.Activity.OnCreateOptionsMenu(Android.Views.IMenu)" />, call
-            <c>ConfigureShareItem</c> after you inflate a menu that specifies this provider for the item.
-            Set a custom history file before accessing <see cref="P:Android.Views.IMenuItem.ActionView" />,
-            because getting the action view can create it with the current history file name.
-            Omit that step to use the default file. Keep the provider so that you can set or change the share intent later.</para>
-      <code lang="csharp">private ShareActionProvider? shareProvider;
-
-private void ConfigureShareItem(IMenu menu, int itemId)
-{
-    shareProvider = menu.FindItem(itemId)?.ActionProvider as ShareActionProvider;
-    shareProvider?.SetShareHistoryFileName("custom_share_history.xml");
-}
-
-private void SetShareIntent(Intent intent)
-{
-    shareProvider?.SetShareIntent(intent);
-}</code>
-      <para>The provider can also be used outside a menu item.</para>
+      <para>This is a provider for a share action. It is responsible for creating views
+            that enable data sharing and also to show a sub menu with sharing activities
+            if the hosting item is placed on the overflow menu.</para>
+      <para>Here is how to use the action provider with custom backing file in a <c>MenuItem</c>:</para>
+      <code lang="text/java">// In Activity#onCreateOptionsMenu
+            public boolean onCreateOptionsMenu(Menu menu) {
+                // Get the menu item.
+                MenuItem menuItem = menu.findItem(R.id.my_menu_item);
+                // Get the provider and hold onto it to set/change the share intent.
+                mShareActionProvider = (ShareActionProvider) menuItem.getActionProvider();
+                // Set history different from the default before getting the action
+                // view since a call to {@link MenuItem#getActionView() MenuItem.getActionView()} calls
+                // {@link ActionProvider#onCreateActionView()} which uses the backing file name. Omit this
+                // line if using the default share history file is desired.
+                mShareActionProvider.setShareHistoryFileName("custom_share_history.xml");
+                . . .
+            }
+            
+            // Somewhere in the application.
+            public void doShare(Intent shareIntent) {
+                // When you want to share set the share intent.
+                mShareActionProvider.setShareIntent(shareIntent);
+            }</code>
+      <para><b>Note:</b> While the sample snippet demonstrates how to use this provider
+            in the context of a menu item, the use of the provider is not limited to menu items.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/widget/ShareActionProvider" title="Reference documentation">Java documentation for <code>android.widget.ShareActionProvider</code>.</a>
@@ -222,13 +227,12 @@ private void SetShareIntent(Intent intent)
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Creates a new action view when the framework requests one.</summary>
-        <returns>A new action view. The result is not <see langword="null" />.</returns>
+        <summary>This method is deprecated.</summary>
+        <returns>A new action view.</returns>
         <remarks>
-          <para>This overload is deprecated. Use
-            <see cref="M:Android.Views.ActionProvider.OnCreateActionView(Android.Views.IMenuItem)" />
-            instead. Apps that supported Android versions before API level 16 also needed to
-            implement this overload to return a valid action view.</para>
+          <para>Factory method called by the Android framework to create new action views. </para>
+          <para>This method has been deprecated in favor of <see cref="M:Android.Views.ActionProvider.OnCreateActionView(Android.Views.IMenuItem)" />. Newer apps that wish to support platform versions prior to API 16 should also implement this method to return a valid action view.</para>
+          <para>This member is deprecated. use <see cref="M:Android.Views.ActionProvider.OnCreateActionView(Android.Views.IMenuItem)" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ShareActionProvider#onCreateActionView()" title="Reference documentation">Java documentation for <code>android.widget.ShareActionProvider.onCreateActionView()</code>.</a>
@@ -273,10 +277,8 @@ private void SetShareIntent(Intent intent)
         <param name="listener">The listener.</param>
         <summary>Sets a listener to be notified when a share target has been selected.</summary>
         <remarks>
-          <para>Use the notification to perform work before sharing, such as updating the UI.
-            See <see cref="M:Android.Widget.ShareActionProvider.IOnShareTargetSelectedListener.OnShareTargetSelected(Android.Widget.ShareActionProvider,Android.Content.Intent)" />
-            for the callback contract. The listener still receives notifications if you choose a
-            custom share history file.</para>
+          <para>Sets a listener to be notified when a share target has been selected. The listener can optionally decide to handle the selection and not rely on the default behavior which is to launch the activity. </para>
+          <para> <b>Note:</b> If you choose the backing share history file you will still be notified in this callback. </para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ShareActionProvider#setOnShareTargetSelectedListener(android.widget.OnShareTargetSelectedListener)" title="Reference documentation">Java documentation for <code>android.widget.ShareActionProvider.setOnShareTargetSelectedListener(android.widget.OnShareTargetSelectedListener)</code>.</a>
@@ -319,15 +321,22 @@ private void SetShareIntent(Intent intent)
       </Parameters>
       <Docs>
         <param name="shareHistoryFile">The share history file name.</param>
-        <summary>Sets the history file used to order share targets.</summary>
+        <summary>Sets the file name of a file for persisting the share history which
+            history will be used for ordering share targets.</summary>
         <remarks>
-          <para>The provider uses the history file to order share targets in the action views it creates.
-            The default is <see cref="F:Android.Widget.ShareActionProvider.DefaultShareHistoryFileName" />.
-            Pass <see langword="null" /> to avoid saving history between sessions.</para>
-          <para>You can set the file name at any time, but the new file applies only to action views
-            created after the change. To switch history files for different content types, call
-            <see cref="M:Android.App.Activity.InvalidateOptionsMenu" /> after changing the file name to
-            recreate the action view. Do not call it from
+          <para>Sets the file name of a file for persisting the share history which
+            history will be used for ordering share targets. This file will be used
+            for all view created by <c>#onCreateActionView()</c>. Defaults to
+            <see cref="F:Android.Widget.ShareActionProvider.DefaultShareHistoryFileName" />. Set to <see langword="null" />
+            if share history should not be persisted between sessions.</para>
+          <para><b>Note:</b> The history file name can be set any time, however
+            only the action views created by <c>#onCreateActionView()</c> after setting
+            the file name will be backed by the provided file. Therefore, if you want to
+            use different history files for sharing specific types of content, every time
+            you change the history file <c>#setShareHistoryFileName(String)</c> you must
+            call <see cref="M:Android.App.Activity.InvalidateOptionsMenu" /> to recreate the
+            action view. You should <b>not</b> call
+            <see cref="M:Android.App.Activity.InvalidateOptionsMenu" /> from
             <see cref="M:Android.App.Activity.OnCreateOptionsMenu(Android.Views.IMenu)" />.</para>
           <code lang="csharp">private void UpdateShare(ShareActionProvider provider, Intent intent)
 {
@@ -383,16 +392,12 @@ private void SetShareIntent(Intent intent)
         <param name="shareIntent">The share intent.</param>
         <summary>Sets an intent with information about the share action.</summary>
         <remarks>
-          <para>This example shares an image. Pass a content URI for the image, such as one from
-            a file provider. Grant the share target permission to read the URI.</para>
-          <code lang="csharp">private void ShareImage(ShareActionProvider provider, Android.Net.Uri imageUri)
-{
-    var shareIntent = new Intent(Intent.ActionSend);
-    shareIntent.SetType("image/*");
-    shareIntent.PutExtra(Intent.ExtraStream, imageUri);
-    shareIntent.AddFlags(ActivityFlags.GrantReadUriPermission);
-    provider.SetShareIntent(shareIntent);
-}</code>
+          <para>Sets an intent with information about the share action. Here is a
+            sample for constructing a share intent:</para>
+          <code lang="text/java">Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.setType("image/*");
+            Uri uri = Uri.fromFile(new File(getFilesDir(), "foo.jpg"));
+            shareIntent.putExtra(Intent.EXTRA_STREAM, uri);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ShareActionProvider#setShareIntent(android.content.Intent)" title="Reference documentation">Java documentation for <code>android.widget.ShareActionProvider.setShareIntent(android.content.Intent)</code>.</a>

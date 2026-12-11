@@ -26,26 +26,36 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>Displays controls for a media player.</summary>
+    <summary>A view containing controls for a MediaPlayer.</summary>
     <remarks>
-      <para>The controller keeps the play, pause, rewind, fast-forward, and progress controls in sync with the
-            <see cref="T:Android.Widget.MediaController.IMediaPlayerControl" /> you supply.</para>
-      <para>Create the controller in code to display its default controls in a floating window. Use
-            <see cref="M:Android.Widget.MediaController.SetAnchorView(Android.Views.View)" /> to anchor the floating window to a view.
-            By default, the window hides after three seconds of inactivity. It can reappear when the user touches the anchor view.</para>
-      <para><see cref="M:Android.Widget.MediaController.Show" /> and <see cref="M:Android.Widget.MediaController.Hide" />
-            do not control the visibility of a controller created from XML.</para>
+      <para>A view containing controls for a MediaPlayer. Typically contains the
+            buttons like "Play/Pause", "Rewind", "Fast Forward" and a progress
+            slider. It takes care of synchronizing the controls with the state
+            of the MediaPlayer.</para>
+      <para>The way to use this class is to instantiate it programmatically.
+            The MediaController will create a default set of controls
+            and put them in a window floating above your application. Specifically,
+            the controls will float above the view specified with setAnchorView().
+            The window will disappear if left idle for three seconds and reappear
+            when the user touches the anchor view.</para>
+      <para>Functions like <see cref="M:Android.Widget.MediaController.Show" /> and <see cref="M:Android.Widget.MediaController.Hide" /> have no effect when MediaController
+            is created in an xml layout.
+            
+            MediaController will hide and
+            show the buttons according to these rules:</para>
       <list type="bullet">
         <item>
-          <description>The default controls hide the previous and next buttons until you call
-            <see cref="M:Android.Widget.MediaController.SetPrevNextListeners(Android.Views.View.IOnClickListener,Android.Views.View.IOnClickListener)" />.</description>
+          <description>The "previous" and "next" buttons are hidden until setPrevNextListeners()
+              has been called</description>
         </item>
         <item>
-          <description>A previous or next button is visible but disabled if you pass <see langword="null" /> for its listener.</description>
+          <description>The "previous" and "next" buttons are visible but disabled if
+              setPrevNextListeners() was called with null listeners</description>
         </item>
         <item>
-          <description>To hide the rewind and fast-forward buttons, pass <see langword="false" /> to
-            <see cref="M:Android.Widget.MediaController.#ctor(Android.Content.Context,System.Boolean)" />.</description>
+          <description>The "rewind" and "fastforward" buttons are shown unless requested
+              otherwise by using the MediaController(Context, boolean) constructor
+              with the boolean set to false</description>
         </item>
       </list>
       <para>
@@ -87,7 +97,7 @@
       </Parameters>
       <Docs>
         <param name="context">The context used to access application resources and services.</param>
-        <summary>Creates a floating media controller with rewind and fast-forward buttons.</summary>
+        <summary>Initializes a new instance.</summary>
         <remarks>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/widget/MediaController#MediaController(android.content.Context)" title="Reference documentation">Java documentation for <code>android.widget.MediaController.MediaController(android.content.Context)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -120,9 +130,9 @@
         <Parameter Name="attrs" Type="Android.Util.IAttributeSet" />
       </Parameters>
       <Docs>
-        <param name="context">The context used to access application resources and services.</param>
-        <param name="attrs">The attributes supplied from XML.</param>
-        <summary>Creates a media controller with the specified XML attributes.</summary>
+        <param name="context">Context</param>
+        <param name="attrs">AttributeSet</param>
+        <summary>Initializes a new instance.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -159,9 +169,9 @@
         <Parameter Name="useFastForward" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="context">The context used to access application resources and services.</param>
-        <param name="useFastForward"><see langword="true" /> to show the rewind and fast-forward buttons; otherwise, <see langword="false" />.</param>
-        <summary>Creates a floating media controller with optional rewind and fast-forward buttons.</summary>
+        <param name="context">Context</param>
+        <param name="useFastForward">boolean</param>
+        <summary>Initializes a new instance.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -332,9 +342,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Finishes inflating the controller from XML.</summary>
+        <summary>Finalize inflating a view from XML.</summary>
         <remarks>
-          <para>Android calls this method after adding all child views. If you override it, call the base implementation.</para>
+          <para>Finalize inflating a view from XML. This is called as the last phase of inflation, after all child views have been added. </para>
+          <para>Even if the subclass overrides onFinishInflate, they should always be sure to call the super method, so that we get called.</para>
+          <para>If you override this method you must call through to the base implementation.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/widget/MediaController#onFinishInflate()" title="Reference documentation">Java documentation for <code>android.widget.MediaController.onFinishInflate()</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -391,8 +403,10 @@
         <param name="view">The view to which to anchor the controller when it is visible.</param>
         <summary>Set the view that acts as the anchor for the control view.</summary>
         <remarks>
-          <para>The anchor can be a <see cref="T:Android.Widget.VideoView" /> or an activity's main view.
-            When a video view sets the anchor and its parent is a view, it uses that parent.</para>
+          <para>Set the view that acts as the anchor for the control view.
+            This can for example be a VideoView, or your Activity's main view.
+            When VideoView calls this method, it will use the VideoView's parent
+            as the anchor.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/MediaController#setAnchorView(android.view.View)" title="Reference documentation">Java documentation for <code>android.widget.MediaController.setAnchorView(android.view.View)</code>.</a>
@@ -434,8 +448,8 @@
         <Parameter Name="player" Type="Android.Widget.MediaController+IMediaPlayerControl" />
       </Parameters>
       <Docs>
-        <param name="player">The <see cref="T:Android.Widget.MediaController.IMediaPlayerControl" /> that provides the playback operations.</param>
-        <summary>Sets the playback target for the controller.</summary>
+        <param name="player">MediaController.MediaPlayerControl</param>
+        <summary>Sets the media player.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -475,9 +489,9 @@
         <Parameter Name="prev" Type="Android.Views.View+IOnClickListener" />
       </Parameters>
       <Docs>
-        <param name="next">The next button's click listener, or <see langword="null" /> to disable the next button.</param>
-        <param name="prev">The previous button's click listener, or <see langword="null" /> to disable the previous button.</param>
-        <summary>Sets the click listeners for the previous and next buttons.</summary>
+        <param name="next">View.OnClickListener</param>
+        <param name="prev">View.OnClickListener</param>
+        <summary>Sets the prev next listeners.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
