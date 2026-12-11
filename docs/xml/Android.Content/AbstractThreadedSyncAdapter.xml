@@ -40,10 +40,10 @@
             window is close enough to zero the sync will be cancelled. You can also request the sync be
             cancelled via <see cref="M:Android.Content.ContentResolver.CancelSync(Android.Accounts.Account,System.String)" /> or
             <see cref="M:Android.Content.ContentResolver.CancelSync(Android.Content.SyncRequest)" />.</para>
-      <para>A sync is cancelled by issuing a <see cref="M:Java.Lang.Thread.Interrupt" /> on the syncing thread. &lt;strong&gt;Either
+      <para>A sync is cancelled by issuing a <see cref="M:Java.Lang.Thread.Interrupt" /> on the syncing thread. <b>Either
             your code in <see cref="M:Android.Content.AbstractThreadedSyncAdapter.OnPerformSync(Android.Accounts.Account,Android.OS.Bundle,System.String,Android.Content.ContentProviderClient,Android.Content.SyncResult)" />
-            must check <see cref="M:Java.Lang.Thread.Interrupted" />, or you you must override one of
-            <see cref="M:Android.Content.AbstractThreadedSyncAdapter.OnSyncCanceled(Java.Lang.Thread)" />/<see cref="M:Android.Content.AbstractThreadedSyncAdapter.OnSyncCanceled" />&lt;/strong&gt; (depending on whether or not
+            must check <see cref="M:Java.Lang.Thread.Interrupted" />, or you must override one of
+            <see cref="M:Android.Content.AbstractThreadedSyncAdapter.OnSyncCanceled(Java.Lang.Thread)" />/<see cref="M:Android.Content.AbstractThreadedSyncAdapter.OnSyncCanceled" /></b> (depending on whether or not
             your adapter supports syncing of multiple accounts in parallel). If your adapter does not
             respect the cancel issued by the framework you run the risk of your app's entire process being
             killed.</para>
@@ -52,14 +52,14 @@
             in the service's <see cref="M:Android.App.Service.OnBind(Android.Content.Intent)" /> when invoked
             with an intent with action <c>android.content.SyncAdapter</c>. This service
             must specify the following intent filter and metadata tags in its AndroidManifest.xml file</para>
-      <code lang="text/java">&lt;intent-filter&gt;
+      <code lang="xml">&lt;intent-filter&gt;
                 &lt;action android:name="android.content.SyncAdapter" /&gt;
               &lt;/intent-filter&gt;
               &lt;meta-data android:name="android.content.SyncAdapter"
                         android:resource="@xml/syncadapter" /&gt;
             </code>
       <para>The <c>android:resource</c> attribute must point to a resource that looks like:</para>
-      <code lang="text/java">&lt;sync-adapter xmlns:android="http://schemas.android.com/apk/res/android"
+      <code lang="xml">&lt;sync-adapter xmlns:android="http://schemas.android.com/apk/res/android"
                android:contentAuthority="authority"
                android:accountType="accountType"
                android:userVisible="true|false"
@@ -136,7 +136,7 @@
         <Parameter Name="autoInitialize" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="context">the <c>android.content.Context</c> that this is running within.</param>
+        <param name="context">the <see cref="T:Android.Content.Context" /> that this is running within.</param>
         <param name="autoInitialize">if true then sync requests that have
             <see cref="F:Android.Content.ContentResolver.SyncExtrasInitialize" /> set will be internally handled by
             <c>AbstractThreadedSyncAdapter</c> by calling
@@ -203,7 +203,7 @@
         <Parameter Name="allowParallelSyncs" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="context">the <c>android.content.Context</c> that this is running within.</param>
+        <param name="context">the <see cref="T:Android.Content.Context" /> that this is running within.</param>
         <param name="autoInitialize">if true then sync requests that have
             <see cref="F:Android.Content.ContentResolver.SyncExtrasInitialize" /> set will be internally handled by
             <c>AbstractThreadedSyncAdapter</c> by calling
@@ -561,7 +561,7 @@
       <Parameters />
       <Docs>
         <summary>Allows to defer syncing until all accounts are properly set up.</summary>
-        <returns>If <c>false</c> syncing is deferred. Returns <c>true</c> by default, i.e. by
+        <returns>If <see langword="false" />, syncing is deferred. Returns <see langword="true" /> by default, i.e. by
                     default syncing starts immediately.</returns>
         <remarks>
           <para>Allows to defer syncing until all accounts are properly set up.</para>
@@ -571,18 +571,18 @@
               <description>that can be handled by this adapter</description>
             </item>
             <item>
-              <description><c>ContentResolver#requestSync(SyncRequest) is synced</c></description>
+              <description><see cref="M:Android.Content.ContentResolver.RequestSync(Android.Content.SyncRequest)" /> is synced</description>
             </item>
             <item>
-              <description>and the account/provider <c>ContentResolver#getIsSyncable(Account, String) has
-            unknown state (&lt;0)</c>.</description>
+              <description>and the account/provider <see cref="M:Android.Content.ContentResolver.GetIsSyncable(Android.Accounts.Account,System.String)" /> has
+            unknown state (&lt;0).</description>
             </item>
           </list>
           <para>This might be called on a different service connection as <see cref="M:Android.Content.AbstractThreadedSyncAdapter.OnPerformSync(Android.Accounts.Account,Android.OS.Bundle,System.String,Android.Content.ContentProviderClient,Android.Content.SyncResult)" />.</para>
           <para>The system expects this method to immediately return. If the call stalls the system
-            behaves as if this method returned <c>true</c>. If it is required to perform a longer task
-            (such as interacting with the user), return <c>false</c> and proceed in a difference
-            context, such as an <c>android.app.Activity</c>, or foreground service. The sync can then be
+            behaves as if this method returned <see langword="true" />. If it is required to perform a longer task
+            (such as interacting with the user), return <see langword="false" /> and proceed in a difference
+            context, such as an <see cref="T:Android.App.Activity" />, or foreground service. The sync can then be
             rescheduled once the account becomes syncable.</para>
           <para>
             <format type="text/html">

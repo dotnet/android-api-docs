@@ -33,7 +33,7 @@
             device. This includes support for apps packaged either as a single
             "monolithic" APK, or apps packaged as multiple "split" APKs.</para>
       <para>An app is delivered for installation through a
-            <c>PackageInstaller.Session</c>, which any app can create. Once the session
+            <see cref="T:Android.Content.PM.PackageInstaller.Session" />, which any app can create. Once the session
             is created, the installer can stream one or more APKs into place until it
             decides to either commit or destroy the session. Committing may require user
             intervention to complete the installation, unless the caller falls into one of the
@@ -49,7 +49,7 @@
       <para>Sessions can install brand new apps, upgrade existing apps, or add new splits
             into an existing app.</para>
       <para>Apps packaged as multiple split APKs always consist of a single "base" APK
-            (with a <c>null</c> split name) and zero or more "split" APKs (with unique
+            (with a <see langword="null" /> split name) and zero or more "split" APKs (with unique
             split names). Any subset of these APKs can be installed together, as long as
             the following constraints are met:</para>
       <list type="bullet">
@@ -130,7 +130,7 @@
         <remarks>
           <para>Completely abandon the given session, destroying all staged data and
             rendering it invalid. Abandoned sessions will be reported to
-            <c>SessionCallback</c> listeners as failures. This is equivalent to
+            <see cref="T:Android.Content.PM.PackageInstaller.SessionCallback" /> listeners as failures. This is equivalent to
             opening the session and calling <see cref="M:Android.Content.PM.PackageInstaller.Session.Abandon" />.</para>
           <para>
             <format type="text/html">
@@ -317,7 +317,7 @@
         <ReturnType>Android.Content.PM.PackageInstaller+SessionInfo</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>Returns first active staged session, or <c>null</c> if there is none.</summary>
+        <summary>Returns first active staged session, or <see langword="null" /> if there is none.</summary>
         <value>The first active staged-session record, or <see langword="null" /> when none is available.</value>
         <remarks>
           <para>
@@ -456,6 +456,7 @@
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/content/pm/PackageInstaller#checkInstallConstraints(java.util.List&lt;java.lang.String&gt;,%20android.content.pm.PackageInstaller.InstallConstraints,%20java.util.concurrent.Executor,%20java.util.function.Consumer&lt;android.content.pm.PackageInstaller.InstallConstraintsResult&gt;)" title="Reference documentation">Android reference for <code>android.content.pm.PackageInstaller.checkInstallConstraints</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">Thrown if the installer of record of the given packages, or the installer package name set by the caller, does not match the package name of the caller.</exception>
       </Docs>
     </Member>
     <Member MemberName="CommitSessionAfterInstallConstraintsAreMet">
@@ -489,7 +490,7 @@
       </Parameters>
       <Docs>
         <param name="sessionId">the session ID to commit when all constraints are satisfied.</param>
-        <param name="statusReceiver">Called when the state of the session changes. Intents sent to this receiver contain EXTRA_STATUS. Refer to the individual status codes on how to handle them. This value cannot be null.</param>
+        <param name="statusReceiver">Called when the state of the session changes. Intents sent to this receiver contain <see cref="F:Android.Content.PM.PackageInstaller.ExtraStatus" />. Refer to the individual status codes on how to handle them. This value cannot be null.</param>
         <param name="constraints">The requirements to satisfy before committing the session. This value cannot be null.</param>
         <param name="timeoutMillis">The maximum time to wait, in milliseconds until the constraints are satisfied. The caller will be notified via statusReceiver if timeout happens before commit. Value is a non-negative duration in milliseconds.</param>
         <summary>Commit the session when all constraints are satisfied.</summary>
@@ -498,6 +499,7 @@
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/content/pm/PackageInstaller#commitSessionAfterInstallConstraintsAreMet(int,%20android.content.IntentSender,%20android.content.pm.PackageInstaller.InstallConstraints,%20long)" title="Reference documentation">Android reference for <code>android.content.pm.PackageInstaller.commitSessionAfterInstallConstraintsAreMet</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">Thrown if <paramref name="statusReceiver" /> comes from an immutable <see cref="T:Android.App.PendingIntent" /> and the caller targets <see cref="F:Android.OS.BuildVersionCodes.VanillaIceCream">API 35</see> or higher.</exception>
       </Docs>
     </Member>
     <Member MemberName="CreateSession">
@@ -839,7 +841,7 @@
                  <see cref="F:Android.Manifest.Permission.InstallPackages" /> permission
                  but with the
                  <see cref="F:Android.Manifest.Permission.RequestInstallPackages" />
-                 permission and targeting <c>android.os.Build.VERSION_CODES#BAKLAVA API 36</c>
+                 permission and targeting <see cref="F:Android.OS.BuildVersionCodes.Baklava">API 36</see>
                  or less will first receive the
                  <see cref="F:Android.Content.PM.PackageInstallStatus.PendingUserAction" /> status code without this reason code. They will be
                  forced through the user action flow to allow the OS to inform the user of such
@@ -851,7 +853,7 @@
             &lt;li&gt;
                 Installers with the
                 <see cref="F:Android.Manifest.Permission.InstallPackages" /> permission and
-                targeting <c>android.os.Build.VERSION_CODES#BAKLAVA API 36</c>
+                targeting <see cref="F:Android.OS.BuildVersionCodes.Baklava">API 36</see>
                 or less will directly receive the
                 <see cref="F:Android.Content.PM.PackageInstallStatus.FailureAborted" /> status code. This is because they are not expected to
                 have the capability of handling the <see cref="F:Android.Content.PM.PackageInstallStatus.PendingUserAction" /> flow, so the
@@ -860,7 +862,7 @@
             &lt;/li&gt;
             &lt;li&gt;
                 For all installers targeting higher than
-                <c>android.os.Build.VERSION_CODES#BAKLAVA API 36</c>:
+                <see cref="F:Android.OS.BuildVersionCodes.Baklava">API 36</see>:
                 &lt;ul&gt;
                 &lt;li&gt;For situations that require user input, such as when the developer verification
                 policy allows the user to bypass a verification failure caused by network issues,
@@ -1540,7 +1542,7 @@
       <Docs>
         <param name="sessionId">The identifier of the installation session whose details are requested.</param>
         <summary>Return details for a specific session.</summary>
-        <returns>details for the requested session, or <c>null</c> if the session
+        <returns>details for the requested session, or <see langword="null" /> if the session
                     does not exist.</returns>
         <remarks>
           <para>
@@ -1610,8 +1612,7 @@
           <para>Install the given package, which already exists on the device, for the user for which this
             installer was created.</para>
           <para>This will
-            <c>PackageInstaller.SessionParams#setWhitelistedRestrictedPermissions(Set) allowlist
-            all restricted permissions</c>.</para>
+            <see cref="M:Android.Content.PM.PackageInstaller.SessionParams.SetWhitelistedRestrictedPermissions(System.Collections.Generic.ICollection{System.String})">allowlist all restricted permissions</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/pm/PackageInstaller#installExistingPackage(java.lang.String,%20int,%20android.content.IntentSender)" title="Reference documentation">Java documentation for <code>android.content.pm.PackageInstaller.installExistingPackage(java.lang.String, int, android.content.IntentSender)</code>.</a>
@@ -1660,10 +1661,10 @@
       <Docs>
         <param name="archivedPackageInfo">archived package data such as package name, signature etc. This value cannot be null.</param>
         <param name="sessionParams">used to create an underlying installation session. This value cannot be null.</param>
-        <param name="statusReceiver">Called when the state of the session changes. Intents sent to this receiver contain EXTRA_STATUS. Refer to the individual status codes on how to handle them. This value cannot be null.</param>
+        <param name="statusReceiver">Called when the state of the session changes. Intents sent to this receiver contain <see cref="F:Android.Content.PM.PackageInstaller.ExtraStatus" />. Refer to the individual status codes on how to handle them. This value cannot be null.</param>
         <summary>Install package in an archived state.</summary>
         <remarks>
-          <para>Install package in an archived state. Requires Manifest.permission.INSTALL_PACKAGES</para>
+          <para>Install package in an archived state. Requires <see cref="F:Android.Manifest.Permission.InstallPackages" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/content/pm/PackageInstaller#installPackageArchived(android.content.pm.ArchivedPackageInfo,%20android.content.pm.PackageInstaller.SessionParams,%20android.content.IntentSender)" title="Reference documentation">Android reference for <code>android.content.pm.PackageInstaller.installPackageArchived</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -2127,10 +2128,11 @@
         <param name="unarchivalState">The record carrying the unarchive request ID, status, storage requirement, and follow-up action to report.</param>
         <summary>Reports the state of an unarchival to the system.</summary>
         <remarks>
-          <para>Reports the state of an unarchival to the system. Requires Manifest.permission.INSTALL_PACKAGES or Manifest.permission.REQUEST_INSTALL_PACKAGES</para>
+          <para>Reports the state of an unarchival to the system. Requires <see cref="F:Android.Manifest.Permission.InstallPackages" /> or <see cref="F:Android.Manifest.Permission.RequestInstallPackages" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/content/pm/PackageInstaller#reportUnarchivalState(android.content.pm.PackageInstaller.UnarchivalState)" title="Reference documentation">Android reference for <code>android.content.pm.PackageInstaller.reportUnarchivalState</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.PM.PackageManager.NameNotFoundException">Thrown if no unarchival with the given unarchive ID exists.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReportUnarchivalStatus">
@@ -2174,8 +2176,7 @@
         <Parameter Name="userActionIntent" Type="Android.App.PendingIntent" />
       </Parameters>
       <Docs>
-        <param name="unarchiveId">the ID provided by the system as part of the
-                                        intent.action.UNARCHIVE broadcast with EXTRA_UNARCHIVE_ID.</param>
+        <param name="unarchiveId">the ID provided by the system as part of the <see cref="F:Android.Content.Intent.ActionUnarchivePackage" /> broadcast with <see cref="F:Android.Content.PM.PackageInstaller.ExtraUnarchiveId" />.</param>
         <param name="status">is used for the system to provide the user with necessary
                                         follow-up steps or errors.</param>
         <param name="requiredStorageBytes">If the error is UNARCHIVAL_ERROR_INSUFFICIENT_STORAGE this field
@@ -2235,7 +2236,7 @@
           <para>During the archival process, the apps APKs and cache are removed from the device while
             the user data is kept. Through the <see cref="M:Android.Content.PM.PackageInstaller.RequestUnarchive(System.String,Android.Content.IntentSender)" /> call, apps
             can be restored again through their responsible installer.</para>
-          <para>Archived apps are returned as displayable apps through the <c>LauncherApps</c> APIs and
+          <para>Archived apps are returned as displayable apps through the <see cref="T:Android.Content.PM.LauncherApps" /> APIs and
             will be displayed to users with UI treatment to highlight that said apps are archived. If
             a user taps on an archived app, the app will be unarchived and the restoration process is
             communicated.</para>
@@ -2250,6 +2251,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.PM.PackageManager.NameNotFoundException">Thrown if <paramref name="packageName" /> is not found, is not available to the caller, or cannot be archived (for example, it is a system app, it is not installed, or its installer does not support unarchival).</exception>
       </Docs>
     </Member>
     <Member MemberName="RequestUnarchive">
@@ -2304,6 +2306,8 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.PM.PackageManager.NameNotFoundException">Thrown if <paramref name="packageName" /> is not found, is not visible to the caller, or no longer has an installer on the device that can unarchive it.</exception>
+        <exception cref="T:Java.IO.IOException">Thrown if parameters were unsatisfiable, such as lack of disk space.</exception>
       </Docs>
     </Member>
     <Member MemberName="StagedSessions">
@@ -2419,7 +2423,7 @@
       </ReturnValue>
       <Docs>
         <summary>This API supports the Mono for Android infrastructure and is not intended to be used directly from your code.</summary>
-        <value>A <see cref="T:System.IntPtr" /> which contains the <c>java.lang.Class</c> JNI value corresponding to this type.</value>
+        <value>A <see cref="T:System.IntPtr" /> which contains the <see cref="T:Java.Lang.Class" /> JNI value corresponding to this type.</value>
         <remarks>
         </remarks>
       </Docs>
@@ -3243,7 +3247,7 @@
       <Docs>
         <param name="packageNames">a list of package names to check the constraints for installation. This value cannot be null.</param>
         <param name="constraints">the constraints for installation. This value cannot be null.</param>
-        <param name="callback">Called when the constraints are satisfied or after timeout. Intents sent to this callback contain: Intent.EXTRA_PACKAGES for the input package names, EXTRA_INSTALL_CONSTRAINTS for the input constraints, EXTRA_INSTALL_CONSTRAINTS_RESULT for the result. This value cannot be null.</param>
+        <param name="callback">Called when the constraints are satisfied or after timeout. Intents sent to this callback contain: <see cref="F:Android.Content.Intent.ExtraPackages" /> for the input package names, <see cref="F:Android.Content.PM.PackageInstaller.ExtraInstallConstraints" /> for the input constraints, <see cref="F:Android.Content.PM.PackageInstaller.ExtraInstallConstraintsResult" /> for the result. This value cannot be null.</param>
         <param name="timeoutMillis">The maximum time to wait, in milliseconds until the constraints are satisfied. Valid range is from 0 to one week. 0 means the callback will be invoked immediately no matter constraints are satisfied or not. Value is a non-negative duration in milliseconds.</param>
         <summary>Similar to <see cref="M:Android.Content.PM.PackageInstaller.CheckInstallConstraints(System.Collections.Generic.IList{System.String},Android.Content.PM.PackageInstaller.InstallConstraints,Java.Util.Concurrent.IExecutor,Java.Util.Functions.IConsumer)" />, but the callback is invoked only when the constraints are satisfied or after timeout.</summary>
         <remarks>
@@ -3251,6 +3255,7 @@
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/content/pm/PackageInstaller#waitForInstallConstraints(java.util.List&lt;java.lang.String&gt;,%20android.content.pm.PackageInstaller.InstallConstraints,%20android.content.IntentSender,%20long)" title="Reference documentation">Android reference for <code>android.content.pm.PackageInstaller.waitForInstallConstraints</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">Thrown if the installer of record of the given packages, or the installer package name set by the caller, does not match the package name of the caller.</exception>
       </Docs>
     </Member>
   </Members>

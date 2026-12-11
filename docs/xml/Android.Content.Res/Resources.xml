@@ -33,23 +33,17 @@
             provides a high-level API for getting typed data from the assets.</para>
       <para>The Android resource system keeps track of all non-code assets associated with an
             application. You can use this class to access your application's resources. You can generally
-            acquire the <c>android.content.res.Resources</c> instance associated with your application
-            with <c>android.content.Context#getResources getResources()</c>.</para>
-      <para>The Android SDK tools compile your application's resources into the application binary
-            at build time.  To use a resource, you must install it correctly in the source tree (inside
-            your project's <c>res/</c> directory) and build your application.  As part of the build
-            process, the SDK tools generate symbols for each resource, which you can use in your application
-            code to access the resources.</para>
-      <para>Using application resources makes it easy to update various characteristics of your
-            application without modifying code, and&amp;mdash;by providing sets of alternative
-            resources&amp;mdash;enables you to optimize your application for a variety of device configurations
-            (such as for different languages and screen sizes). This is an important aspect of developing
-            Android applications that are compatible on different types of devices.</para>
+            get the instance associated with your application from <see cref="P:Android.Content.Context.Resources" />.</para>
+      <para>At build time, the Android tools compile the application resources. In a .NET for Android
+            project, put them in the appropriate subdirectories of <c>Resources</c>. The build
+            generates resource IDs you can use to access the resources from code.</para>
+      <para>Alternative resources let the same code work with different device configurations,
+            such as different languages or screen sizes.</para>
       <para>After <see cref="F:Android.OS.BuildVersionCodes.R" />, <c>Resources</c> must be obtained by
-            <c>android.app.Activity</c> or <c>android.content.Context</c> created with
+            an <see cref="T:Android.App.Activity" /> or a <see cref="T:Android.Content.Context" /> created with
             <see cref="M:Android.Content.Context.CreateWindowContext(System.Int32,Android.OS.Bundle)" />.
-            <see cref="P:Android.Content.ContextWrapper.Resources" /> may report wrong values in multi-window or on secondary
-            displays.</para>
+            Resources obtained from the <see cref="T:Android.App.Application" /> may report incorrect
+            values in multi-window mode or on a secondary display.</para>
       <para>For more information about using resources, see the documentation about <see href="https://developer.android.com/guide/topics/resources/index.html">Application Resources</see>.</para>
       <para>
         <format type="text/html">
@@ -180,6 +174,7 @@
         <param name="loaders">the loaders to add</param>
         <summary>Adds a loader to the list of loaders.</summary>
         <remarks>
+          <para>Loaders already in the list are not added again. Call this method on the UI thread.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#addLoaders(android.content.res.loader.ResourcesLoader[])" title="Reference documentation">Java documentation for <code>android.content.res.Resources.addLoaders(android.content.res.loader.ResourcesLoader[])</code>.</a>
@@ -438,8 +433,7 @@
         <remarks>
           <para>Return an XmlResourceParser through which you can read an animation
             description for the given resource ID.  This parser has limited
-            functionality -- in particular, you can't change its input, and only
-            the high-level events are available.</para>
+            functionality -- in particular, you can't change its input, and only the high-level events are available.</para>
           <para>This function is really a simple wrapper for calling
             <see cref="M:Android.Content.Res.Resources.GetXml(System.Int32)" /> with an animation resource.</para>
           <para>
@@ -639,6 +633,8 @@
         <summary>Returns a color integer associated with a particular resource ID.</summary>
         <returns>A single color value in the form 0xAARRGGBB.</returns>
         <remarks>
+          <para>If the resource is a <see cref="T:Android.Content.Res.ColorStateList" />, this method returns
+            its <see cref="P:Android.Content.Res.ColorStateList.DefaultColor" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getColor(int,%20android.content.res.Resources.Theme)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getColor(int, android.content.res.Resources.Theme)</code>.</a>
@@ -650,6 +646,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.Res.Resources.NotFoundException">The specified resource ID does not identify an available color.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetColorStateList">
@@ -770,6 +767,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.Res.Resources.NotFoundException">The specified resource ID does not exist.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetDimension">
@@ -977,7 +975,7 @@
             <c>true</c> for <c>resolveRefs</c>. The resulting
             <see cref="P:Android.Util.TypedValue.ResourceId" /> value may be passed to this method.</para>
           <para><b>Note:</b> To obtain a themed drawable, use
-            <c>android.content.Context#getDrawable(int) Context.getDrawable(int)</c>
+            <see cref="M:Android.Content.Context.GetDrawable(System.Int32)" />
             or <see cref="M:Android.Content.Res.Resources.GetDrawable(System.Int32,Android.Content.Res.Resources.Theme)" /> passing the desired theme.</para>
           <para>This member is deprecated. Use <see cref="M:Android.Content.Res.Resources.GetDrawable(System.Int32,Android.Content.Res.Resources.Theme)" /> instead.</para>
           <para>
@@ -1028,6 +1026,8 @@
         <summary>Return a drawable object associated with a particular resource ID.</summary>
         <returns>Drawable An object that can be used to draw this resource.</returns>
         <remarks>
+          <para>The result depends on the resource. For example, it can represent a solid color,
+            a bitmap, or a scalable image.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getDrawable(int,%20android.content.res.Resources.Theme)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getDrawable(int, android.content.res.Resources.Theme)</code>.</a>
@@ -1078,7 +1078,8 @@
         <param name="density">the desired screen density indicated by the resource as
                        found in <c>DisplayMetrics</c>. A value of 0 means to use the
                        density returned from <see cref="P:Android.Content.Res.Resources.Configuration" />.
-                       This is equivalent to calling <c>#getDrawable(int)</c>.</param>
+                       This is equivalent to calling
+                       <see cref="M:Android.Content.Res.Resources.GetDrawable(System.Int32)" />.</param>
         <summary>Return a drawable object associated with a particular resource ID for the
             given screen density in DPI.</summary>
         <returns>Drawable An object that can be used to draw this resource.</returns>
@@ -1092,7 +1093,7 @@
             image, scalable image, etc. The Drawable API hides these implementation
             details.</para>
           <para><b>Note:</b> To obtain a themed drawable, use
-            <c>android.content.Context#getDrawable(int) Context.getDrawable(int)</c>
+            <see cref="M:Android.Content.Context.GetDrawable(System.Int32)" />
             or <see cref="M:Android.Content.Res.Resources.GetDrawableForDensity(System.Int32,System.Int32,Android.Content.Res.Resources.Theme)" /> passing the desired
             theme.</para>
           <para>This member is deprecated. Use <see cref="M:Android.Content.Res.Resources.GetDrawableForDensity(System.Int32,System.Int32,Android.Content.Res.Resources.Theme)" /> instead.</para>
@@ -1250,8 +1251,6 @@
         <summary>Return the Typeface value associated with a particular resource ID.</summary>
         <returns>Typeface The Typeface data associated with the resource.</returns>
         <remarks>
-          <para>Return the Typeface value associated with a particular resource ID.
-            {</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getFont(int)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getFont(int)</code>.</a>
@@ -1263,6 +1262,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.Res.Resources.NotFoundException">The font resource does not exist or cannot be loaded.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetFraction">
@@ -1373,6 +1373,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException"><paramref name="name" /> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetIntArray">
@@ -1506,8 +1507,7 @@
         <remarks>
           <para>Return an XmlResourceParser through which you can read a view layout
             description for the given resource ID.  This parser has limited
-            functionality -- in particular, you can't change its input, and only
-            the high-level events are available.</para>
+            functionality -- in particular, you can't change its input, and only the high-level events are available.</para>
           <para>This function is really a simple wrapper for calling
             <see cref="M:Android.Content.Res.Resources.GetXml(System.Int32)" /> with a layout resource.</para>
           <para>
@@ -1560,7 +1560,7 @@
         <returns>The movie resource associated with <paramref name="id" />, or <see langword="null" /> when it cannot be decoded.</returns>
         <remarks>
           <para>Return a movie object associated with the particular resource ID.</para>
-          <para>This member is deprecated. Prefer <c>android.graphics.drawable.AnimatedImageDrawable</c>.</para>
+          <para>This member is deprecated. Prefer <see cref="T:Android.Graphics.Drawables.AnimatedImageDrawable" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getMovie(int)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getMovie(int)</code>.</a>
@@ -1689,6 +1689,10 @@
         <returns>String The string data associated with the resource,
             stripped of styled text information.</returns>
         <remarks>
+          <para>The current language's plural rules select the string; the quantity does not replace a format
+            placeholder unless you also pass it in <paramref name="formatArgs" />. The arguments follow
+            <see cref="T:Java.Util.Formatter" /> rules. See
+            <see href="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals">String Resources</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getQuantityString(int,%20int,%20java.lang.Object[])" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getQuantityString(int, int, java.lang.Object[])</code>.</a>
@@ -1700,6 +1704,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.Res.Resources.NotFoundException">The specified plural resource does not exist.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetQuantityText">
@@ -1754,6 +1759,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.Res.Resources.NotFoundException">The specified plural resource does not exist.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetQuantityTextFormatted">
@@ -2033,8 +2039,7 @@
                     stripped of styled text information.</returns>
         <remarks>
           <para>Return the string value associated with a particular resource ID.  It
-            will be stripped of any styled text information.
-            {</para>
+            will be stripped of any styled text information.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getString(int)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getString(int)</code>.</a>
@@ -2094,6 +2099,7 @@
         <summary>Returns a string resource formatted with the supplied arguments.</summary>
         <returns>The formatted string associated with <paramref name="id" />.</returns>
         <remarks>
+          <para>The arguments follow <see cref="T:Java.Util.Formatter" /> rules.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getString(int,%20java.lang.Object[])" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getString(int, java.lang.Object[])</code>.</a>
@@ -2101,6 +2107,7 @@
           </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.Res.Resources.NotFoundException">The specified string resource does not exist.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetStringArray">
@@ -2184,8 +2191,7 @@
         <remarks>
           <para>Return the string value associated with a particular resource ID.  The
             returned object will be a String if this is a plain string; it will be
-            some other type of CharSequence if it is styled.
-            {</para>
+            some other type of CharSequence if it is styled.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getText(int)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getText(int)</code>.</a>
@@ -2197,6 +2203,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.Res.Resources.NotFoundException">The specified text resource does not exist.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetText">
@@ -2282,6 +2289,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.Res.Resources.NotFoundException">The specified text array resource does not exist.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetTextArrayFormatted">
@@ -2369,8 +2377,7 @@
         <remarks>
           <para>Return the string value associated with a particular resource ID.  The
             returned object will be a String if this is a plain string; it will be
-            some other type of CharSequence if it is styled.
-            {</para>
+            some other type of CharSequence if it is styled.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#getText(int)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.getText(int)</code>.</a>
@@ -2540,9 +2547,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Android.Content.Res.Resources.NotFoundException">Throws NotFoundException if the given ID does not exist.
+<exception cref="T:Android.Content.Res.Resources.NotFoundException">Throws NotFoundException if the given ID does not exist.
 
 </exception>
+<exception cref="T:Java.Lang.NullPointerException"><paramref name="name" /> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetValueForDensity">
@@ -2635,7 +2643,7 @@
         <remarks>
           <para>Return an XmlResourceParser through which you can read a generic XML
             resource for the given resource ID.</para>
-          <para>The XmlPullParser implementation returned here has some limited
+          <para> The XmlPullParser implementation returned here has some limited
             functionality.  In particular, you can't change its input, and only
             high-level parsing events are available (since the document was
             pre-parsed for you at build time, which involved merging text and
@@ -2804,7 +2812,7 @@
         <summary>Retrieve a set of basic attribute values from an AttributeSet, not
             performing styling of them using a theme and/or style resources.</summary>
         <returns>Returns a TypedArray holding an array of the attribute values.
-            Be sure to call <c>TypedArray#recycle() TypedArray.recycle()</c>
+            Be sure to call <see cref="M:Android.Content.Res.TypedArray.Recycle" />
             when done with it.</returns>
         <remarks>
           <para>Retrieve a set of basic attribute values from an AttributeSet, not
@@ -2855,7 +2863,7 @@
                       entry. The value 0 is an invalid identifier.</param>
         <summary>Return an array of heterogeneous values.</summary>
         <returns>Returns a TypedArray holding an array of the array values.
-            Be sure to call <c>TypedArray#recycle() TypedArray.recycle()</c>
+            Be sure to call <see cref="M:Android.Content.Res.TypedArray.Recycle" />
             when done with it.</returns>
         <remarks>
           <para>Return an array of heterogeneous values.</para>
@@ -3071,15 +3079,14 @@
         <param name="outBundle">The Bundle in which to place the parsed value.</param>
         <summary>Parse a name/value pair out of an XML tag holding that data.</summary>
         <remarks>
-          <para>Parse a name/value pair out of an XML tag holding that data.  The
+          <para>Parse a name/value pair out of an XML tag holding that data. The
             AttributeSet must be holding the data defined by
-            <c>android.R.styleable#Extra</c>.  The following value types are supported:
-            &lt;ul&gt;
-            &lt;li&gt; <see cref="F:Android.Util.DataType.String" />:
-            <c>Bundle#putCharSequence Bundle.putCharSequence()</c>&lt;li&gt; <see cref="F:Android.Util.DataType.IntBoolean" />:
-            <c>Bundle#putCharSequence Bundle.putBoolean()</c>&lt;li&gt; <see cref="F:Android.Util.DataType.FirstInt" />-<see cref="F:Android.Util.DataType.LastInt" />:
-            <c>Bundle#putCharSequence Bundle.putBoolean()</c>&lt;li&gt; <see cref="F:Android.Util.DataType.Float" />:
-            <c>Bundle#putCharSequence Bundle.putFloat()</c>&lt;/ul&gt;</para>
+            <c>android.R.styleable#Extra</c>.
+            The following value types are supported:</para><list type="bullet"><item><description><see cref="F:Android.Util.DataType.String" />:
+            <see cref="M:Android.OS.Bundle.PutCharSequence(System.String,Java.Lang.ICharSequence)">Bundle.putCharSequence()</see></description></item><item><description><see cref="F:Android.Util.DataType.IntBoolean" />:
+            <see cref="M:Android.OS.BaseBundle.PutBoolean(System.String,System.Boolean)">Bundle.putBoolean()</see></description></item><item><description><see cref="F:Android.Util.DataType.FirstInt" />-<see cref="F:Android.Util.DataType.LastInt" />:
+            <see cref="M:Android.OS.BaseBundle.PutInt(System.String,System.Int32)">Bundle.putInt()</see></description></item><item><description><see cref="F:Android.Util.DataType.Float" />:
+            <see cref="M:Android.OS.Bundle.PutFloat(System.String,System.Single)">Bundle.putFloat()</see></description></item></list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#parseBundleExtra(java.lang.String,%20android.util.AttributeSet,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.parseBundleExtra(java.lang.String, android.util.AttributeSet, android.os.Bundle)</code>.</a>
@@ -3122,13 +3129,15 @@
       <Docs>
         <param name="parser">The parser from which to retrieve the extras.</param>
         <param name="outBundle">A Bundle in which to place all parsed extras.</param>
-        <summary>Parse a series of <c>android.R.styleable#Extra &lt;extra&gt;</c> tags from
+        <summary>Parse a series of <c>&lt;extra&gt;</c> tags from
             an XML file.</summary>
         <remarks>
-          <para>Parse a series of <c>android.R.styleable#Extra &lt;extra&gt;</c> tags from
+          <para>Parse a series of <c>&lt;extra&gt;</c> tags from
             an XML file.  You call this when you are at the parent tag of the
             extra tags, and it will return once all of the child tags have been parsed.
-            This will call <see cref="M:Android.Content.Res.Resources.ParseBundleExtra(System.String,Android.Util.IAttributeSet,Android.OS.Bundle)" /> for each extra tag encountered.</para>
+            This will call
+            <see cref="M:Android.Content.Res.Resources.ParseBundleExtra(System.String,Android.Util.IAttributeSet,Android.OS.Bundle)" />
+            for each extra tag encountered.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#parseBundleExtras(android.content.res.XmlResourceParser,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.content.res.Resources.parseBundleExtras(android.content.res.XmlResourceParser, android.os.Bundle)</code>.</a>
@@ -3242,6 +3251,7 @@
         <param name="loaders">the loaders to remove</param>
         <summary>Removes loaders from the list of loaders.</summary>
         <remarks>
+          <para>Loaders not in the list have no effect. Call this method on the UI thread.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/Resources#removeLoaders(android.content.res.loader.ResourcesLoader[])" title="Reference documentation">Java documentation for <code>android.content.res.Resources.removeLoaders(android.content.res.loader.ResourcesLoader[])</code>.</a>
