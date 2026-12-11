@@ -32,7 +32,7 @@
   <Docs>
     <summary>A class that contains biometric utilities.</summary>
     <remarks>
-      <para>A class that contains biometric utilities. For authentication, see <c>BiometricPrompt</c>.</para>
+      <para>A class that contains biometric utilities. For authentication, see <see cref="T:Android.Hardware.Biometrics.BiometricPrompt" />.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/hardware/biometrics/BiometricManager" title="Reference documentation">Java documentation for <code>android.hardware.biometrics.BiometricManager</code>.</a>
@@ -698,21 +698,33 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="authenticators">bit field consisting of constants defined in <c>Authenticators</c>.
+        <param name="authenticators">bit field consisting of constants defined in <see cref="T:Android.Hardware.Biometrics.BiometricManagerAuthenticators" />.
                                   If multiple authenticators are queried, a logical OR will be applied.
                                   For example, if <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.DeviceCredential" /> |
                                   <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.BiometricStrong" /> is queried and only
                                   <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.DeviceCredential" /> is set up, this API will
-                                  return <see cref="F:Android.Hardware.Biometrics.BiometricCode.Success" /></param>
+                                  return <see cref="F:Android.Hardware.Biometrics.BiometricCode.Success" />.
+          <para>Value is either 0 or a combination of the following: <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.BiometricStrong" />, <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.BiometricWeak" />, <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.DeviceCredential" />, or <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.IdentityCheck" />.</para>
+        </param>
         <summary>Determine if any of the provided authenticators can be used.</summary>
         <returns>
           <see cref="F:Android.Hardware.Biometrics.BiometricCode.ErrorNoneEnrolled" /> if the user does not have any of the
                 requested authenticators enrolled, or <see cref="F:Android.Hardware.Biometrics.BiometricCode.ErrorHwUnavailable" /> if none are
                 currently supported/enabled. Returns <see cref="F:Android.Hardware.Biometrics.BiometricCode.Success" /> if one of the requested
-                authenticators can currently be used (enrolled and available).</returns>
+                authenticators can currently be used (enrolled and available).
+          <para>Value is one of the following:</para>
+          <list type="bullet">
+            <item><description><see cref="F:Android.Hardware.Biometrics.BiometricCode.Success" /></description></item>
+            <item><description><see cref="F:Android.Hardware.Biometrics.BiometricCode.ErrorHwUnavailable" /></description></item>
+            <item><description><see cref="F:Android.Hardware.Biometrics.BiometricCode.ErrorNoneEnrolled" /></description></item>
+            <item><description><see cref="F:Android.Hardware.Biometrics.BiometricCode.ErrorNoHardware" /></description></item>
+            <item><description><see cref="F:Android.Hardware.Biometrics.BiometricCode.ErrorSecurityUpdateRequired" /></description></item>
+            <item><description><see cref="F:Android.Hardware.Biometrics.BiometricCode.ErrorIdentityCheckNotActive" /></description></item>
+          </list>
+        </returns>
         <remarks>
           <para>Determine if any of the provided authenticators can be used. In other words, determine if
-            <c>BiometricPrompt</c> can be expected to be shown (hardware available, templates enrolled,
+            <see cref="T:Android.Hardware.Biometrics.BiometricPrompt" /> can be expected to be shown (hardware available, templates enrolled,
             user-enabled).
 
             For biometric authenticators, determine if the device can currently authenticate with at
@@ -722,6 +734,7 @@
 
             Invoking this API with <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.DeviceCredential" /> can be used to determine
             if the user has a PIN/Pattern/Password set up.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.UseBiometric" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/biometrics/BiometricManager#canAuthenticate(int)" title="Reference documentation">Java documentation for <code>android.hardware.biometrics.BiometricManager.canAuthenticate(int)</code>.</a>
@@ -773,21 +786,21 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="authenticators">bit field consisting of constants defined in <c>Authenticators</c>.</param>
+        <param name="authenticators">A bit field containing <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.DeviceCredential" />, <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.BiometricStrong" />, or both.</param>
         <summary>Gets the last time the user successfully authenticated using one of the given authenticators.</summary>
-        <returns>the time of last authentication or
+        <returns>the time of last authentication in the <see cref="M:Android.OS.SystemClock.ElapsedRealtime" /> time base, or
             <see cref="F:Android.Hardware.Biometrics.BiometricManager.BiometricNoAuthentication" /></returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="authenticators" /> contains values other than <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.DeviceCredential" /> and <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.BiometricStrong" /> or is 0.</exception>
         <remarks>
           <para>Gets the last time the user successfully authenticated using one of the given authenticators.
             The returned value is time in
-            <c>android.os.SystemClock#elapsedRealtime SystemClock.elapsedRealtime()</c> (time since
+            <see cref="M:Android.OS.SystemClock.ElapsedRealtime" /> (time since
             boot, including sleep).</para>
           <para>
             <see cref="F:Android.Hardware.Biometrics.BiometricManager.BiometricNoAuthentication" /> is returned in the case where there
             has been no successful authentication using any of the given authenticators since boot.</para>
           <para>Currently, only <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.DeviceCredential" /> and
-            <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.BiometricStrong" /> are accepted. <c>IllegalArgumentException</c> will
-            be thrown if <c>authenticators</c> contains other authenticator types.</para>
+            <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.BiometricStrong" /> are accepted.</para>
           <para>Note that this may return successful authentication times even if the device is currently
             locked. You may use <see cref="P:Android.App.KeyguardManager.IsDeviceLocked" /> to determine if the device
             is unlocked or not. Additionally, this method may return valid times for an authentication
@@ -798,6 +811,7 @@
             is that <see cref="F:Android.Hardware.Biometrics.BiometricManager.BiometricNoAuthentication" /> will be returned if the device
             no longer has a secure lock screen at all, even if there were successful authentications
             performed before the lock screen was made insecure.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.UseBiometric" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/biometrics/BiometricManager#getLastAuthenticationTime(int)" title="Reference documentation">Java documentation for <code>android.hardware.biometrics.BiometricManager.getLastAuthenticationTime(int)</code>.</a>
@@ -849,12 +863,15 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="authenticators">A bit field representing the types of <c>Authenticators</c> that may
-                                  be used for authentication.</param>
-        <summary>Produces an instance of the <c>Strings</c> class, which provides localized strings for an
+        <param name="authenticators">A bit field representing the types of <see cref="T:Android.Hardware.Biometrics.BiometricManagerAuthenticators" /> that may
+                                  be used for authentication.
+          <para>Value is either 0 or a combination of the following: <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.BiometricStrong" />, <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.BiometricWeak" />, <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.DeviceCredential" />, or <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.IdentityCheck" />.</para>
+        </param>
+        <summary>Produces an instance of the <see cref="T:Android.Hardware.Biometrics.BiometricManager.Strings" /> class, which provides localized strings for an
             application, given a set of allowed authenticator types.</summary>
-        <returns>A <c>Strings</c> collection for the given allowed authenticator types.</returns>
+        <returns>A <see cref="T:Android.Hardware.Biometrics.BiometricManager.Strings" /> collection for the given allowed authenticator types.</returns>
         <remarks>
+          <para>Requires <see cref="F:Android.Manifest.Permission.UseBiometric" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/biometrics/BiometricManager#getStrings(int)" title="Reference documentation">Java documentation for <code>android.hardware.biometrics.BiometricManager.getStrings(int)</code>.</a>
