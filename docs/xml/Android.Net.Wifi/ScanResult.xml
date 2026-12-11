@@ -124,7 +124,7 @@
         <Parameter Name="source" Type="Android.Net.Wifi.ScanResult" />
       </Parameters>
       <Docs>
-        <param name="source">The scan result from which to copy the network and radio information.</param>
+        <param name="source">This value cannot be <see langword="null" />.</param>
         <summary>copy constructor</summary>
         <remarks>
           <para>copy constructor</para>
@@ -820,10 +820,23 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Get all the security types supported by this ScanResult.</summary>
-        <returns>array of <c>WifiInfo#SECURITY_TYPE_*</c>.</returns>
+        <summary>Get the security types supported by this ScanResult for a single security family.</summary>
+        <returns>Array of integer values corresponding to <see cref="T:Android.Net.Wifi.WifiSecurityType" />. This value cannot be <see langword="null" />.
+          Value is one of the following: <see cref="F:Android.Net.Wifi.WifiSecurityType.Unknown" />, <see cref="F:Android.Net.Wifi.WifiSecurityType.Open" />, <see cref="F:Android.Net.Wifi.WifiSecurityType.Wep" />, <see cref="F:Android.Net.Wifi.WifiSecurityType.Psk" />, <see cref="F:Android.Net.Wifi.WifiSecurityType.Eap" />, <see cref="F:Android.Net.Wifi.WifiSecurityType.Sae" />, <see cref="F:Android.Net.Wifi.WifiSecurityType.Owe" />, <see cref="F:Android.Net.Wifi.WifiSecurityType.WapiPsk" />, <see cref="F:Android.Net.Wifi.WifiSecurityType.WapiCert" />, <see cref="F:Android.Net.Wifi.WifiSecurityType.EapWpa3Enterprise" />, <see cref="F:Android.Net.Wifi.WifiSecurityType.EapWpa3Enterprise192Bit" />, <see cref="F:Android.Net.Wifi.WifiSecurityType.PasspointR1R2" />, <see cref="F:Android.Net.Wifi.WifiSecurityType.PasspointR3" />, <see cref="F:Android.Net.Wifi.WifiSecurityType.Dpp" />.</returns>
         <remarks>
-          <para>Get all the security types supported by this ScanResult.</para>
+          <para>Get the security types supported by this ScanResult for a single security family.</para>
+          <para>Within the matched security family, transition or upgradable security types may be
+            returned together (for example, [<see cref="F:Android.Net.Wifi.WifiSecurityType.Psk" />, <see cref="F:Android.Net.Wifi.WifiSecurityType.Sae" />]).
+            However, if the AP advertises support for multiple security type families, this returns
+            security types from only the first matching family in the priority order of:</para>
+          <list type="bullet">
+            <item><description>Open / Enhanced Open (OWE)</description></item>
+            <item><description>WEP</description></item>
+            <item><description>WAPI (WAPI-PSK, WAPI-CERT)</description></item>
+            <item><description>WPA-Personal (PSK, SAE)</description></item>
+            <item><description>WPA3-Enterprise 192-bit</description></item>
+            <item><description>WPA-Enterprise (EAP, WPA3-Enterprise, Passpoint)</description></item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/wifi/ScanResult#getSecurityTypes()" title="Reference documentation">Java documentation for <code>android.net.wifi.ScanResult.getSecurityTypes()</code>.</a>
