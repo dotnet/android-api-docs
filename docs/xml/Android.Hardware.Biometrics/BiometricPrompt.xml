@@ -150,23 +150,43 @@
         <Parameter Name="callback" Type="Android.Hardware.Biometrics.BiometricPrompt+AuthenticationCallback" />
       </Parameters>
       <Docs>
-        <param name="cancel">An object that can be used to cancel authentication.</param>
-        <param name="executor">An executor to handle callback events.</param>
-        <param name="callback">An object to receive authentication events.</param>
+        <param name="cancel">An object that can be used to cancel authentication. This value cannot be <see langword="null" />.</param>
+        <param name="executor">An executor to handle callback events. This value cannot be <see langword="null" />.
+          Callback and listener events are dispatched through this <see cref="T:Java.Util.Concurrent.IExecutor" />,
+          providing an easy way to control which thread is used. To dispatch events through the main
+          thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />.
+          Otherwise, provide an <see cref="T:Java.Util.Concurrent.IExecutor" /> that dispatches to an appropriate thread.</param>
+        <param name="callback">An object to receive authentication events. This value cannot be <see langword="null" />.</param>
         <summary>This call warms up the biometric hardware, displays a system-provided dialog, and starts
             scanning for a biometric.</summary>
         <remarks>
+          <para>This call warms up the biometric hardware, displays a system-provided dialog, and starts
+            scanning for a biometric. It terminates when
+            <see cref="M:Android.Hardware.Biometrics.BiometricPrompt.AuthenticationCallback.OnAuthenticationError(Android.Hardware.Biometrics.BiometricErrorCode,Java.Lang.ICharSequence)" /> is called, when
+            <see cref="M:Android.Hardware.Biometrics.BiometricPrompt.AuthenticationCallback.OnAuthenticationSucceeded(Android.Hardware.Biometrics.BiometricPrompt.AuthenticationResult)" /> is called, or when
+            the user dismisses the system-provided dialog. This operation can be canceled by using the
+            provided cancel object. The application will receive authentication errors through
+            <see cref="T:Android.Hardware.Biometrics.BiometricPrompt.AuthenticationCallback" />, and button events through the corresponding callback set in
+            <see cref="M:Android.Hardware.Biometrics.BiometricPrompt.Builder.SetNegativeButton(Java.Lang.ICharSequence,Java.Util.Concurrent.IExecutor,Android.Content.IDialogInterfaceOnClickListener)" /> or
+            <see cref="M:Android.Hardware.Biometrics.BiometricPrompt.Builder.AddFallbackOption(Java.Lang.ICharSequence,System.Int32,Java.Util.Concurrent.IExecutor,Android.Content.IDialogInterfaceOnClickListener)" />.
+            It is safe to reuse the <see cref="T:Android.Hardware.Biometrics.BiometricPrompt" /> object, and calling
+            <c>Authenticate(CancellationSignal, IExecutor, BiometricPrompt.AuthenticationCallback)</c> while an existing authentication attempt is occurring will stop the previous client and start a
+            new authentication. The interrupted client will receive a cancelled notification through
+            <see cref="M:Android.Hardware.Biometrics.BiometricPrompt.AuthenticationCallback.OnAuthenticationError(Android.Hardware.Biometrics.BiometricErrorCode,Java.Lang.ICharSequence)" />.</para>
+          <para>Note: Applications generally should not cancel and start authentication in quick
+            succession. For example, to properly handle authentication across configuration changes,
+            it's recommended to use BiometricPrompt in a fragment with <c>RetainInstance = true</c>. By doing
+            so, the application will not need to cancel/restart authentication during the configuration
+            change.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.UseBiometric" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/biometrics/BiometricPrompt#authenticate(android.os.CancellationSignal,%20java.util.concurrent.Executor,%20android.hardware.biometrics.BiometricPrompt.AuthenticationCallback)" title="Reference documentation">Java documentation for <code>android.hardware.biometrics.BiometricPrompt.authenticate(android.os.CancellationSignal, java.util.concurrent.Executor, android.hardware.biometrics.BiometricPrompt.AuthenticationCallback)</code>.</a>
             </format>
           </para>
-          <para>
-                    Portions of this page are modifications based on work created and shared by the
-                    <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
-                     and used according to terms described in the
-                    <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If any of the arguments are <see langword="null" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="Authenticate">
@@ -207,24 +227,50 @@
         <Parameter Name="callback" Type="Android.Hardware.Biometrics.BiometricPrompt+AuthenticationCallback" />
       </Parameters>
       <Docs>
-        <param name="crypto">A cryptographic operation to be unlocked after successful authentication.</param>
-        <param name="cancel">An object that can be used to cancel authentication.</param>
-        <param name="executor">An executor to handle callback events.</param>
-        <param name="callback">An object to receive authentication events.</param>
+        <param name="crypto">A cryptographic operation to be unlocked after successful authentication. This value cannot be <see langword="null" />.</param>
+        <param name="cancel">An object that can be used to cancel authentication. This value cannot be <see langword="null" />.</param>
+        <param name="executor">An executor to handle callback events. This value cannot be <see langword="null" />.
+          Callback and listener events are dispatched through this <see cref="T:Java.Util.Concurrent.IExecutor" />,
+          providing an easy way to control which thread is used. To dispatch events through the main
+          thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />.
+          Otherwise, provide an <see cref="T:Java.Util.Concurrent.IExecutor" /> that dispatches to an appropriate thread.</param>
+        <param name="callback">An object to receive authentication events. This value cannot be <see langword="null" />.</param>
         <summary>This call warms up the biometric hardware, displays a system-provided dialog, and starts
             scanning for a biometric.</summary>
         <remarks>
+          <para>This call warms up the biometric hardware, displays a system-provided dialog, and starts
+            scanning for a biometric. It terminates when
+            <see cref="M:Android.Hardware.Biometrics.BiometricPrompt.AuthenticationCallback.OnAuthenticationError(Android.Hardware.Biometrics.BiometricErrorCode,Java.Lang.ICharSequence)" /> is called, when
+            <see cref="M:Android.Hardware.Biometrics.BiometricPrompt.AuthenticationCallback.OnAuthenticationSucceeded(Android.Hardware.Biometrics.BiometricPrompt.AuthenticationResult)" />, or when the user
+            dismisses the system-provided dialog, at which point the crypto object becomes invalid. This
+            operation can be canceled by using the provided cancel object. The application will receive
+            authentication errors through <see cref="T:Android.Hardware.Biometrics.BiometricPrompt.AuthenticationCallback" />, and button events through the
+            corresponding callback set in <see cref="M:Android.Hardware.Biometrics.BiometricPrompt.Builder.SetNegativeButton(Java.Lang.ICharSequence,Java.Util.Concurrent.IExecutor,Android.Content.IDialogInterfaceOnClickListener)" /> or
+            <see cref="M:Android.Hardware.Biometrics.BiometricPrompt.Builder.AddFallbackOption(Java.Lang.ICharSequence,System.Int32,Java.Util.Concurrent.IExecutor,Android.Content.IDialogInterfaceOnClickListener)" />. It is safe to reuse the
+            <see cref="T:Android.Hardware.Biometrics.BiometricPrompt" /> object, and calling <see cref="M:Android.Hardware.Biometrics.BiometricPrompt.Authenticate(Android.OS.CancellationSignal,Java.Util.Concurrent.IExecutor,Android.Hardware.Biometrics.BiometricPrompt.AuthenticationCallback)" /> while an existing authentication attempt is occurring will stop the
+            previous client and start a new authentication. The interrupted client will receive a
+            cancelled notification through <see cref="M:Android.Hardware.Biometrics.BiometricPrompt.AuthenticationCallback.OnAuthenticationError(Android.Hardware.Biometrics.BiometricErrorCode,Java.Lang.ICharSequence)" />.</para>
+          <para>Note: Applications generally should not cancel and start authentication in quick
+            succession. For example, to properly handle authentication across configuration changes, it's
+            recommended to use BiometricPrompt in a fragment with <c>RetainInstance = true</c>. By doing so,
+            the application will not need to cancel/restart authentication during the configuration
+            change.</para>
+          <para>Per the Android CDD, only biometric authenticators that meet or exceed the requirements
+            for <b>Strong</b> are permitted to integrate with Keystore to perform related
+            cryptographic operations. Therefore, it is an error to call this method after explicitly
+            calling <see cref="M:Android.Hardware.Biometrics.BiometricPrompt.Builder.SetAllowedAuthenticators(System.Int32)" /> with any biometric strength other than
+            <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.BiometricStrong" />.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.UseBiometric" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/biometrics/BiometricPrompt#authenticate(android.hardware.biometrics.BiometricPrompt.CryptoObject,%20android.os.CancellationSignal,%20java.util.concurrent.Executor,%20android.hardware.biometrics.BiometricPrompt.AuthenticationCallback)" title="Reference documentation">Java documentation for <code>android.hardware.biometrics.BiometricPrompt.authenticate(android.hardware.biometrics.BiometricPrompt.CryptoObject, android.os.CancellationSignal, java.util.concurrent.Executor, android.hardware.biometrics.BiometricPrompt.AuthenticationCallback)</code>.</a>
             </format>
           </para>
-          <para>
-                    Portions of this page are modifications based on work created and shared by the
-                    <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
-                     and used according to terms described in the
-                    <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If any argument is <see langword="null" />, or if the allowed biometric authenticator strength is explicitly set to
+          <see cref="F:Android.Hardware.Biometrics.BiometricManagerAuthenticators.BiometricWeak" />. Prior to <see cref="F:Android.OS.BuildVersionCodes.R" />, this exception is also thrown if
+          <c>BiometricPrompt.Builder.SetDeviceCredentialAllowed(bool)</c> was explicitly set to <see langword="true" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="AuthenticationPurpose">

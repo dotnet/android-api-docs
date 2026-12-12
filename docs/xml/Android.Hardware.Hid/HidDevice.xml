@@ -87,7 +87,8 @@
         <summary>Releases all system resources and closes the connection to the HID device.</summary>
         <remarks>
           <para>Releases all system resources and closes the connection to the HID device.</para>
-          <para>This method is synchronous and idempotent; calling it on an already closed device has no effect. Requires Manifest.permission.ACCESS_HID</para>
+          <para>This method is synchronous and idempotent; calling it on an already closed device has no effect.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.AccessHid" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/hid/HidDevice#close()" title="Reference documentation">Android reference for <code>android.hardware.hid.HidDevice.close</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -133,7 +134,14 @@
         <remarks>
           <para>Get a feature report from the HID device.</para>
           <para>The device must be opened first before calling this method.</para>
-          <para>On success, <c>callback.OnResult</c> is called with the retrieved Report. On failure, <c>callback.OnError</c> is called with an exception, for example one of the following: IOException: If the underlying hardware device could not be accessed or the system service returned a failure; SecurityException: If the caller lacks the required permission. Requires Manifest.permission.ACCESS_HID</para>
+          <para>On success, <see cref="M:Android.OS.IOutcomeReceiver.OnResult(Java.Lang.Object)">callback.OnResult</see>
+            is called with the retrieved <see cref="T:Android.Hardware.Hid.Report" />. On failure,
+            <see cref="M:Android.OS.IOutcomeReceiver.OnError(Java.Lang.Object)">callback.OnError</see> is called with one of the following:</para>
+          <list type="bullet">
+            <item><description><see cref="T:Java.IO.IOException" />: If the underlying hardware device could not be accessed or the system service returned a failure.</description></item>
+            <item><description><see cref="T:Java.Lang.SecurityException" />: If the caller lacks the required permission.</description></item>
+          </list>
+          <para>Requires <see cref="F:Android.Manifest.Permission.AccessHid" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/hid/HidDevice#getFeatureReport(int,%20java.util.concurrent.Executor,%20android.os.OutcomeReceiver&lt;android.hardware.hid.Report,java.lang.Exception&gt;)" title="Reference documentation">Android reference for <code>android.hardware.hid.HidDevice.getFeatureReport</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -166,7 +174,7 @@
       <Parameters />
       <Docs>
         <summary>The raw HID report descriptor for the device.</summary>
-        <returns>The bytes that describe the device's HID report formats.</returns>
+        <returns>The bytes that describe the device's HID report formats. This value cannot be <see langword="null" />.</returns>
         <remarks>
           <para>The raw HID report descriptor for the device.</para>
           <para>This descriptor defines the format and meaning of the reports sent and received by the device, following the HID specification.</para>
@@ -339,10 +347,23 @@
         <remarks>
           <para>Opens the HID device so that it can be used to send and receive HID reports.</para>
           <para>This is an asynchronous operation. If an open operation is already in progress, the provided callback is queued and will be notified once the underlying operation completes. The state transitions are as follows:</para>
-          <para>If the device is already opened, the method sends <c>callback.OnResult</c> to the executor and does not start a new open operation.</para>
-          <para>If the device is currently opening, the request is queued and callback will be notified when the existing operation finishes.</para>
-          <para>If the device is closed, it transitions to an opening state and attempts to establish a connection via the system service.</para>
-          <para>On success, <c>callback.OnResult</c> is called with this HidDevice instance. On failure, <c>callback.OnError</c> is called with an exception, for example one of the following: IOException: If the underlying hardware device (e.g., hidraw node) could not be accessed or the system service returned a failure; SecurityException: If the caller lacks the required permission, or the user has rejected access to the device; RemoteException: If the HID system service is unreachable. Requires Manifest.permission.ACCESS_HID</para>
+          <list type="bullet">
+            <item><description>If the device is already <b>opened</b>,
+              <see cref="M:Android.OS.IOutcomeReceiver.OnResult(Java.Lang.Object)">callback.OnResult</see> is invoked immediately.</description></item>
+            <item><description>If the device is currently <b>opening</b>, the request is queued and
+              <paramref name="callback" /> will be notified when the existing operation finishes.</description></item>
+            <item><description>If the device is <b>closed</b>, it transitions to an opening state and
+              attempts to establish a connection via the system service.</description></item>
+          </list>
+          <para>On success, <see cref="M:Android.OS.IOutcomeReceiver.OnResult(Java.Lang.Object)">callback.OnResult</see>
+            is called with this <see cref="T:Android.Hardware.Hid.HidDevice" /> instance. On failure,
+            <see cref="M:Android.OS.IOutcomeReceiver.OnError(Java.Lang.Object)">callback.OnError</see> is called with one of the following:</para>
+          <list type="bullet">
+            <item><description><see cref="T:Java.IO.IOException" />: If the underlying hardware device (e.g., hidraw node) could not be accessed or the system service returned a failure.</description></item>
+            <item><description><see cref="T:Java.Lang.SecurityException" />: If the caller lacks the required permission, or the user has rejected access to the device.</description></item>
+            <item><description><see cref="T:Android.OS.RemoteException" />: If the HID system service is unreachable.</description></item>
+          </list>
+          <para>Requires <see cref="F:Android.Manifest.Permission.AccessHid" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/hid/HidDevice#open(java.util.concurrent.Executor,%20android.os.OutcomeReceiver&lt;android.hardware.hid.HidDevice,java.lang.Exception&gt;)" title="Reference documentation">Android reference for <code>android.hardware.hid.HidDevice.open</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -452,11 +473,12 @@
         <param name="listener">The callback listener to register. This value cannot be null.</param>
         <summary>Registers a listener to receive real-time input reports and hotplug events for this HID device.</summary>
         <remarks>
-          <para>Registers a listener to receive real-time input reports and hotplug events for this HID device. If the listener is already registered, this call does nothing. Requires Manifest.permission.ACCESS_HID</para>
+          <para>Registers a listener to receive real-time input reports and hotplug events for this HID device. If the listener is already registered, this call does nothing.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.AccessHid" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/hid/HidDevice#registerEventListener(java.util.concurrent.Executor,%20android.hardware.hid.HidEventListener)" title="Reference documentation">Android reference for <code>android.hardware.hid.HidDevice.registerEventListener</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalStateException">The device is not open or the input-report session cannot be established.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">If the device is not open or FMQ session establishment fails.</exception>
       </Docs>
     </Member>
 
@@ -500,7 +522,14 @@
         <remarks>
           <para>Send a feature report to the HID device.</para>
           <para>The device must be opened first before calling this method.</para>
-          <para>On success, <c>callback.OnResult</c> is called with null. On failure, <c>callback.OnError</c> is called with an exception, for example one of the following: IOException: If the underlying hardware device could not be accessed or the system service returned a failure; SecurityException: If the caller lacks the required permission. Requires Manifest.permission.ACCESS_HID</para>
+          <para>On success, <see cref="M:Android.OS.IOutcomeReceiver.OnResult(Java.Lang.Object)">callback.OnResult</see>
+            is called with <see langword="null" />. On failure,
+            <see cref="M:Android.OS.IOutcomeReceiver.OnError(Java.Lang.Object)">callback.OnError</see> is called with one of the following:</para>
+          <list type="bullet">
+            <item><description><see cref="T:Java.IO.IOException" />: If the underlying hardware device could not be accessed or the system service returned a failure.</description></item>
+            <item><description><see cref="T:Java.Lang.SecurityException" />: If the caller lacks the required permission.</description></item>
+          </list>
+          <para>Requires <see cref="F:Android.Manifest.Permission.AccessHid" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/hid/HidDevice#sendFeatureReport(android.hardware.hid.Report,%20java.util.concurrent.Executor,%20android.os.OutcomeReceiver&lt;java.lang.Void,java.lang.Exception&gt;)" title="Reference documentation">Android reference for <code>android.hardware.hid.HidDevice.sendFeatureReport</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -547,7 +576,14 @@
         <remarks>
           <para>Send an output report to the HID device.</para>
           <para>The device must be opened first before calling this method.</para>
-          <para>On success, <c>callback.OnResult</c> is called with null. On failure, <c>callback.OnError</c> is called with an exception, for example one of the following: IOException: If the underlying hardware device could not be accessed or the system service returned a failure; SecurityException: If the caller lacks the required permission. Requires Manifest.permission.ACCESS_HID</para>
+          <para>On success, <see cref="M:Android.OS.IOutcomeReceiver.OnResult(Java.Lang.Object)">callback.OnResult</see>
+            is called with <see langword="null" />. On failure,
+            <see cref="M:Android.OS.IOutcomeReceiver.OnError(Java.Lang.Object)">callback.OnError</see> is called with one of the following:</para>
+          <list type="bullet">
+            <item><description><see cref="T:Java.IO.IOException" />: If the underlying hardware device could not be accessed or the system service returned a failure.</description></item>
+            <item><description><see cref="T:Java.Lang.SecurityException" />: If the caller lacks the required permission.</description></item>
+          </list>
+          <para>Requires <see cref="F:Android.Manifest.Permission.AccessHid" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/hid/HidDevice#sendOutputReport(android.hardware.hid.Report,%20java.util.concurrent.Executor,%20android.os.OutcomeReceiver&lt;java.lang.Void,java.lang.Exception&gt;)" title="Reference documentation">Android reference for <code>android.hardware.hid.HidDevice.sendOutputReport</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>

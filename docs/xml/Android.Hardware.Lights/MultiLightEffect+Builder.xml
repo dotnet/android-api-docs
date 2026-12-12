@@ -26,9 +26,9 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>Builder for <c>MultiLightEffect</c> objects.</summary>
+    <summary>Builder for <see cref="T:Android.Hardware.Lights.MultiLightEffect" /> objects.</summary>
     <remarks>
-      <para>Builder for MultiLightEffect objects.</para>
+      <para>Builder for <see cref="T:Android.Hardware.Lights.MultiLightEffect" /> objects.</para>
       <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/lights/MultiLightEffect.Builder" title="Reference documentation">Android reference for <code>android.hardware.lights.MultiLightEffect.Builder</code>.</a></format></para>
       <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
     </remarks>
@@ -92,13 +92,13 @@
         <param name="light">the light that will play the sequence. This value cannot be null.</param>
         <param name="colorSequence">the sequence of colors and their timing. This value cannot be null.</param>
         <summary>Adds a new light and its corresponding sequence to the effect.</summary>
-        <returns>This builder with the light and its color sequence added.</returns>
+        <returns>This builder with the light and its color sequence added. This value cannot be <see langword="null" />.</returns>
         <remarks>
           <para>Adds a new light and its corresponding sequence to the effect.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/lights/MultiLightEffect.Builder#addLightSequence(android.hardware.lights.Light,%20android.hardware.lights.ColorSequence)" title="Reference documentation">Android reference for <code>android.hardware.lights.MultiLightEffect.Builder.addLightSequence</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="light" /> does not support animations.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the light does not support animations.</exception>
       </Docs>
     </Member>
     <Member MemberName="Build">
@@ -127,12 +127,13 @@
       <Parameters />
       <Docs>
         <summary>Builds the light effect.</summary>
-        <returns>A MultiLightEffect with the configuration and sequences configured.</returns>
+        <returns>A MultiLightEffect with the configuration and sequences configured. This value cannot be <see langword="null" />.</returns>
         <remarks>
           <para>Builds the light effect.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/lights/MultiLightEffect.Builder#build()" title="Reference documentation">Android reference for <code>android.hardware.lights.MultiLightEffect.Builder.build</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if no light-sequence pair has been provided.</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
@@ -195,7 +196,7 @@
       <Docs>
         <param name="iterations">number of times the effect should be played.</param>
         <summary>Number of times that the effect should be played in a loop.</summary>
-        <returns>This builder with the iteration count set.</returns>
+        <returns>This builder with the iteration count set. This value cannot be <see langword="null" />.</returns>
         <remarks>
           <para>Number of times that the effect should be played in a loop.</para>
           <para>By default, the builder configures this value to 1 for a single run of the effect.</para>
@@ -233,16 +234,27 @@
         <Parameter Name="preemptive" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="preemptive">true to preempt the previous light state; false to wait for the current effect to finish, or for the current iteration of an infinite effect to finish.</param>
+        <param name="preemptive"><see langword="true" /> to play immediately or <see langword="false" /> wait for the previous effect to finish.</param>
         <summary>Sets whether this effect will preempt any previous effect / state currently active on the light.</summary>
-        <returns>This builder with the preemption option set.</returns>
+        <returns>This builder with the preemption option set. This value cannot be <see langword="null" />.</returns>
         <remarks>
           <para>Sets whether this effect will preempt any previous effect / state currently active on the light.</para>
           <para>By default, the builder sets this value to true and the effect is preemptive.</para>
           <para>These playback rules apply when the session controls all the lights required by the effect. See <see cref="M:Android.Hardware.Lights.LightsRequest.Builder.SetEffect(Android.Hardware.Lights.MultiLightEffect)" /> for how higher-priority sessions affect playback.</para>
-          <para>When preemption is disabled, playback starts immediately if the previous state is a permanent color. Otherwise, it starts after all iterations of a finite effect, or after the current iteration of an infinite effect.</para>
-          <para>A preemptive effect is applied immediately, but its first control point can occur later. Interpolation can start from the last known color or the last interpolated value of the previous effect.</para>
-          <para>A light session can queue one non-preemptive effect. A later non-preemptive request replaces an earlier effect waiting in that queue.</para>
+          <para>When <c>preemptive=false</c> AND the previous light state is a:</para>
+          <list type="bullet">
+            <item><description>Permanent color: the playback will start immediately. Preemptive has no effect.</description></item>
+            <item><description>Non-infinite effect: the new effect will start after the previous effect ends all of its iterations.</description></item>
+            <item><description>Infinite effect: the playback will start after the current iteration of the effect finishes.</description></item>
+          </list>
+          <para>When <c>preemptive=true</c> the effect is applied immediately regardless of previous state.</para>
+          <para>Even when the effect preempts an existing state, the effect may not necessarily provide an initial state and the first control point may be relatively far in the future. Applications can make use of these conditions to create a fading effect between the last known state of the light and the new effect.</para>
+          <para>When creating fading effects, the following applies:</para>
+          <list type="bullet">
+            <item><description>If the last known state is not an effect: last color becomes the starting color for the interpolator.</description></item>
+            <item><description>If the last known state is an effect: the last interpolated value becomes the starting color for the interpolator.</description></item>
+          </list>
+          <para>The system has a maximum of one non-preemptive event in the queue per light session. If an effect A is playing and the application requests two non-preemptive events (B and C) before A is done playing, only C will be kept and played after A, and B will be discarded.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/lights/MultiLightEffect.Builder#setPreemptive(boolean)" title="Reference documentation">Android reference for <code>android.hardware.lights.MultiLightEffect.Builder.setPreemptive</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>

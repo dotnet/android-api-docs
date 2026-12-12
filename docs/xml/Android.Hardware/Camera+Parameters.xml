@@ -30,17 +30,17 @@
     <remarks>
       <para>Camera service settings.</para>
       <para>To make camera parameters take effect, applications have to call
-            <c>Camera#setParameters(Camera.Parameters)</c>. For example, after
-            <c>Camera.Parameters#setWhiteBalance</c> is called, white balance is not
-            actually changed until <c>Camera#setParameters(Camera.Parameters)</c>
+            <see cref="M:Android.Hardware.Camera.SetParameters(Android.Hardware.Camera.Parameters)" />. For example, after
+            <see cref="P:Android.Hardware.Camera.Parameters.WhiteBalance" /> is set, white balance is not
+            actually changed until <see cref="M:Android.Hardware.Camera.SetParameters(Android.Hardware.Camera.Parameters)" />
             is called with the changed parameters object.</para>
       <para>Different devices may have different camera capabilities, such as
             picture size or flash modes. The application should query the camera
             capabilities before setting parameters. For example, the application
-            should call <c>Camera.Parameters#getSupportedColorEffects()</c> before
-            calling <c>Camera.Parameters#setColorEffect(String)</c>. If the
+            should read <see cref="P:Android.Hardware.Camera.Parameters.SupportedColorEffects" /> before
+            setting <see cref="P:Android.Hardware.Camera.Parameters.ColorEffect" />. If the
             camera does not support color effects,
-            <c>Camera.Parameters#getSupportedColorEffects()</c> will return null.</para>
+            <see cref="P:Android.Hardware.Camera.Parameters.SupportedColorEffects" /> will return null.</para>
       <para>This member is deprecated. We recommend using the new <c>android.hardware.camera2</c> API for new
                         applications.</para>
       <para>
@@ -1221,7 +1221,7 @@
         <remarks>
           <para>Creates a single string with all the parameters set in
             this Parameters object.</para>
-          <para>The <c>#unflatten(String)</c> method does the reverse.</para>
+          <para>The <see cref="M:Android.Hardware.Camera.Parameters.Unflatten(System.String)" /> method does the reverse.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/Camera.Parameters#flatten()" title="Reference documentation">Java documentation for <code>android.hardware.Camera.Parameters.flatten()</code>.</a>
@@ -1991,9 +1991,9 @@
           <para>Gets the distances from the camera to where an object appears to be
             in focus. The object is sharpest at the optimal focus distance. The
             depth of field is the far focus distance minus near focus distance.</para>
-          <para>Focus distances may change after calling <c>#autoFocus(AutoFocusCallback)</c>, <c>#cancelAutoFocus</c>, or <c>#startPreview()</c>. Applications can call <c>#getParameters()</c>
+          <para>Focus distances may change after calling <see cref="M:Android.Hardware.Camera.AutoFocus(Android.Hardware.Camera.IAutoFocusCallback)" />, <see cref="M:Android.Hardware.Camera.CancelAutoFocus" />, or <see cref="M:Android.Hardware.Camera.StartPreview" />. Applications can call <see cref="M:Android.Hardware.Camera.GetParameters" />
             and this method anytime to get the latest focus distances. If the
-            focus mode is FOCUS_MODE_CONTINUOUS_VIDEO, focus distances may change
+            focus mode is <see cref="F:Android.Hardware.Camera.Parameters.FocusModeContinuousVideo" />, focus distances may change
             from time to time.</para>
           <para>This method is intended to estimate the distance between the camera
             and the subject. After autofocus, the subject distance may be within
@@ -2002,7 +2002,7 @@
             The error can be large and it should be only used as a reference.</para>
           <para>Far focus distance &gt;= optimal focus distance &gt;= near focus distance.
             If the focus distance is infinity, the value will be
-            <c>Float.POSITIVE_INFINITY</c>.</para>
+            <c>float.PositiveInfinity</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/Camera.Parameters#getFocusDistances(float[])" title="Reference documentation">Java documentation for <code>android.hardware.Camera.Parameters.getFocusDistances(float[])</code>.</a>
@@ -2015,9 +2015,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
-        <altmember cref="F:Android.Hardware.Camera.Parameters.FocusDistanceNearIndex" />
-        <altmember cref="F:Android.Hardware.Camera.Parameters.FocusDistanceOptimalIndex" />
-        <altmember cref="F:Android.Hardware.Camera.Parameters.FocusDistanceFarIndex" />
+        <altmember cref="F:Android.Hardware.FocusDistance.NearIndex" />
+        <altmember cref="F:Android.Hardware.FocusDistance.OptimalIndex" />
+        <altmember cref="F:Android.Hardware.FocusDistance.FarIndex" />
       </Docs>
     </Member>
     <Member MemberName="GetInt">
@@ -2106,7 +2106,7 @@
         <returns>range the minimum and maximum preview fps (scaled by 1000).</returns>
         <remarks>
           <para>Returns the current minimum and maximum preview fps. The values are
-            one of the elements returned by <c>#getSupportedPreviewFpsRange</c>.</para>
+            one of the elements returned by <see cref="P:Android.Hardware.Camera.Parameters.SupportedPreviewFpsRange" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/Camera.Parameters#getPreviewFpsRange(int[])" title="Reference documentation">Java documentation for <code>android.hardware.Camera.Parameters.getPreviewFpsRange(int[])</code>.</a>
@@ -2119,8 +2119,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
-        <altmember cref="F:Android.Hardware.Camera.Parameters.PreviewFpsMinIndex" />
-        <altmember cref="F:Android.Hardware.Camera.Parameters.PreviewFpsMaxIndex" />
+        <altmember cref="F:Android.Hardware.Preview.FpsMinIndex" />
+        <altmember cref="F:Android.Hardware.Preview.FpsMaxIndex" />
         <altmember cref="P:Android.Hardware.Camera.Parameters.SupportedPreviewFpsRange" />
       </Docs>
     </Member>
@@ -3202,17 +3202,14 @@
             equations describe the buffer index for the beginning of row
             &lt;var&gt;y&lt;/var&gt; for the Y plane and row &lt;var&gt;c&lt;/var&gt; for the U and V
             planes:</para>
-          <code lang="text/java">{@code
-            yStride   = (int) ceil(width / 16.0) * 16;
-            uvStride  = (int) ceil( (yStride / 2) / 16.0) * 16;
-            ySize     = yStride * height;
-            uvSize    = uvStride * height / 2;
-            yRowIndex = yStride * y;
-            uRowIndex = ySize + uvSize + uvStride * c;
-            vRowIndex = ySize + uvStride * c;
-            size      = ySize + uvSize * 2;
-            }
-            </code>
+          <code lang="csharp">int yStride   = (int)Math.Ceiling(width / 16.0) * 16;
+int uvStride  = (int)Math.Ceiling((yStride / 2) / 16.0) * 16;
+int ySize     = yStride * height;
+int uvSize    = uvStride * height / 2;
+int yRowIndex = yStride * y;
+int uRowIndex = ySize + uvSize + uvStride * c;
+int vRowIndex = ySize + uvStride * c;
+int size      = ySize + uvSize * 2;</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/Camera.Parameters#setPreviewFormat(int)" title="Reference documentation">Java documentation for <code>android.hardware.Camera.Parameters.setPreviewFormat(int)</code>.</a>
@@ -4662,7 +4659,7 @@
           <para>Sets the dimensions for EXIF thumbnail in Jpeg picture. If
             applications set both width and height to 0, EXIF will not contain
             thumbnail.</para>
-          <para>Applications need to consider the display orientation. See <c>#setPreviewSize(int,int)</c> for reference.</para>
+          <para>Applications need to consider the display orientation. See <see cref="M:Android.Hardware.Camera.Parameters.SetPreviewSize(System.Int32,System.Int32)" /> for reference.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/Camera.Parameters#setJpegThumbnailSize(int,%20int)" title="Reference documentation">Java documentation for <code>android.hardware.Camera.Parameters.setJpegThumbnailSize(int, int)</code>.</a>
@@ -4711,7 +4708,7 @@
         <summary>Sets the dimensions for pictures.</summary>
         <remarks>
           <para>Sets the dimensions for pictures.</para>
-          <para>Applications need to consider the display orientation. See <c>#setPreviewSize(int,int)</c> for reference.</para>
+          <para>Applications need to consider the display orientation. See <see cref="M:Android.Hardware.Camera.Parameters.SetPreviewSize(System.Int32,System.Int32)" /> for reference.</para>
           <para>Exception on 176x144 (QCIF) resolution:
             Camera devices usually have a fixed capability for downscaling from
             larger resolution to smaller, and the QCIF resolution sometimes
@@ -4719,7 +4716,7 @@
             high-resolution image sensors. Therefore, trying to configure a QCIF
             picture size with any preview or video size larger than 1920x1080
             (either width or height) might not be supported, and
-            <c>#setParameters(Camera.Parameters)</c> might throw a
+            <see cref="M:Android.Hardware.Camera.SetParameters(Android.Hardware.Camera.Parameters)" /> might throw a
             RuntimeException if it is not.</para>
           <para>
             <format type="text/html">
@@ -4769,8 +4766,8 @@
         <summary>Sets the minimum and maximum preview fps.</summary>
         <remarks>
           <para>Sets the minimum and maximum preview fps. This controls the rate of
-            preview frames received in <c>PreviewCallback</c>. The minimum and
-            maximum preview fps must be one of the elements from <c>#getSupportedPreviewFpsRange</c>.</para>
+            preview frames received in <see cref="T:Android.Hardware.Camera.IPreviewCallback" />. The minimum and
+            maximum preview fps must be one of the elements from <see cref="P:Android.Hardware.Camera.Parameters.SupportedPreviewFpsRange" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/Camera.Parameters#setPreviewFpsRange(int,%20int)" title="Reference documentation">Java documentation for <code>android.hardware.Camera.Parameters.setPreviewFpsRange(int, int)</code>.</a>
@@ -4842,7 +4839,7 @@
             high-resolution image sensors. Therefore, trying to configure a QCIF
             preview size with any picture or video size larger than 1920x1080
             (either width or height) might not be supported, and
-            <c>#setParameters(Camera.Parameters)</c> might throw a
+            <see cref="M:Android.Hardware.Camera.SetParameters(Android.Hardware.Camera.Parameters)" /> might throw a
             RuntimeException if it is not.</para>
           <para>
             <format type="text/html">
@@ -4890,19 +4887,18 @@
       </Parameters>
       <Docs>
         <param name="hint">true if the apps intend to record videos using
-                        <c>android.media.MediaRecorder</c>.</param>
+                        <see cref="T:Android.Media.MediaRecorder" />.</param>
         <summary>Sets recording mode hint.</summary>
         <remarks>
           <para>Sets recording mode hint. This tells the camera that the intent of
             the application is to record videos <see cref="M:Android.Media.MediaRecorder.Start" />, not to take still pictures
-            <c>#takePicture(Camera.ShutterCallback, Camera.PictureCallback,
-            Camera.PictureCallback, Camera.PictureCallback)</c>. Using this hint can
+            <see cref="M:Android.Hardware.Camera.TakePicture(Android.Hardware.Camera.IShutterCallback,Android.Hardware.Camera.IPictureCallback,Android.Hardware.Camera.IPictureCallback,Android.Hardware.Camera.IPictureCallback)" />. Using this hint can
             allow <see cref="M:Android.Media.MediaRecorder.Start" /> to start faster or with fewer glitches on
             output. This should be called before starting preview for the best
             result, but can be changed while the preview is active. The default
             value is false.
             
-            The app can still call takePicture() when the hint is true or call
+            The app can still call <c>TakePicture</c> when the hint is true or call
             <see cref="M:Android.Media.MediaRecorder.Start" /> when the hint is false. But the performance may
             be worse.</para>
           <para>
@@ -4954,17 +4950,17 @@
         <remarks>
           <para>Sets the clockwise rotation angle in degrees relative to the
             orientation of the camera. This affects the pictures returned from
-            JPEG <c>PictureCallback</c>. The camera driver may set orientation
+            JPEG <see cref="T:Android.Hardware.Camera.IPictureCallback" />. The camera driver may set orientation
             in the EXIF header without rotating the picture. Or the driver may
             rotate the picture and the EXIF thumbnail. If the Jpeg picture is
             rotated, the orientation in the EXIF header will be missing or 1 (row
             #0 is top and column #0 is left side).</para>
           <para>If applications want to rotate the picture to match the orientation
             of what users see, apps should use
-            <c>android.view.OrientationEventListener</c> and
-            <c>android.hardware.Camera.CameraInfo</c>. The value from
+            <see cref="T:Android.Views.OrientationEventListener" /> and
+            <see cref="T:Android.Hardware.Camera.CameraInfo" />. The value from
             OrientationEventListener is relative to the natural orientation of
-            the device. CameraInfo.orientation is the angle between camera
+            the device. <see cref="P:Android.Hardware.Camera.CameraInfo.Orientation" /> is the angle between camera
             orientation and natural device orientation. The sum of the two is the
             rotation angle for back-facing camera. The difference of the two is
             the rotation angle for front-facing camera. Note that the JPEG
@@ -4977,21 +4973,19 @@
             right edge of the display in natural orientation. So the camera
             orientation is 90. The rotation should be set to 0 (270 + 90).</para>
           <para>The reference code is as follows.</para>
-          <code lang="text/java">public void onOrientationChanged(int orientation) {
-                if (orientation == ORIENTATION_UNKNOWN) return;
-                android.hardware.Camera.CameraInfo info =
-                       new android.hardware.Camera.CameraInfo();
-                android.hardware.Camera.getCameraInfo(cameraId, info);
-                orientation = (orientation + 45) / 90 * 90;
-                int rotation = 0;
-                if (info.facing == CameraInfo.CAMERA_FACING_FRONT) {
-                    rotation = (info.orientation - orientation + 360) % 360;
-                } else {  // back-facing camera
-                    rotation = (info.orientation + orientation) % 360;
-                }
-                mParameters.setRotation(rotation);
-            }
-            </code>
+          <code lang="csharp">static void SetPictureRotation(int orientation, int cameraId, Camera.Parameters parameters)
+{
+    if (orientation == OrientationEventListener.OrientationUnknown)
+        return;
+
+    var info = new Camera.CameraInfo();
+    Camera.GetCameraInfo(cameraId, info);
+    orientation = (orientation + 45) / 90 * 90;
+    int rotation = info.Facing == CameraFacing.Front
+        ? (info.Orientation - orientation + 360) % 360
+        : (info.Orientation + orientation) % 360;
+    parameters.SetRotation(rotation);
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/Camera.Parameters#setRotation(int)" title="Reference documentation">Java documentation for <code>android.hardware.Camera.Parameters.setRotation(int)</code>.</a>
@@ -5807,7 +5801,7 @@
         <remarks>
           <para>Takes a flattened string of parameters and adds each one to
             this Parameters object.</para>
-          <para>The <c>#flatten()</c> method does the reverse.</para>
+          <para>The <see cref="M:Android.Hardware.Camera.Parameters.Flatten" /> method does the reverse.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/Camera.Parameters#unflatten(java.lang.String)" title="Reference documentation">Java documentation for <code>android.hardware.Camera.Parameters.unflatten(java.lang.String)</code>.</a>
