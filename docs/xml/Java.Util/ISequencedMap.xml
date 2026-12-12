@@ -43,24 +43,77 @@
     <remarks>
       <para>A Map that has a well-defined encounter order, that supports operations at both ends, and
             that is reversible. The encounter order
-            of a <c>SequencedMap</c> is similar to that of the elements of a <c>SequencedCollection</c>,
+            of a <c>SequencedMap</c> is similar to that of the elements of a <see cref="T:Java.Util.ISequencedCollection" />,
             but the ordering applies to mappings instead of individual elements.</para>
-      <para>The bulk operations on this map, including the <c>#forEach forEach</c> and the
-            <c>#replaceAll replaceAll</c> methods, operate on this map's mappings in
+      <para>The bulk operations on this map, including the <see cref="M:Java.Util.IMap.ForEach(Java.Util.Functions.IBiConsumer)" /> and the
+            <see cref="M:Java.Util.IMap.ReplaceAll(Java.Util.Functions.IBiFunction)" /> methods, operate on this map's mappings in
             encounter order.</para>
       <para>The view collections provided by the
-            <c>#keySet keySet</c>,
-            <c>#values values</c>,
-            <c>#entrySet entrySet</c>,
-            <c>#sequencedKeySet sequencedKeySet</c>,
-            <c>#sequencedValues sequencedValues</c>,
+            <see cref="M:Java.Util.IMap.KeySet" />,
+            <see cref="M:Java.Util.IMap.Values" />,
+            <see cref="M:Java.Util.IMap.EntrySet" />,
+            <see cref="M:Java.Util.ISequencedMap.SequencedKeySet" />,
+            <see cref="M:Java.Util.ISequencedMap.SequencedValues" />,
             and
-            <c>#sequencedEntrySet sequencedEntrySet</c> methods all reflect the encounter order
+            <see cref="M:Java.Util.ISequencedMap.SequencedEntrySet" /> methods all reflect the encounter order
             of this map. Even though the return values of the <c>keySet</c>, <c>values</c>, and
             <c>entrySet</c> methods are not sequenced <i>types</i>, the elements
             in those view collections do reflect the encounter order of this map. Thus, the
-            iterators returned by the statements
-            {</para>
+            iterators returned by the statements</para>
+      <code lang="text/java">var it1 = sequencedMap.entrySet().iterator();
+var it2 = sequencedMap.sequencedEntrySet().iterator();</code>
+      <para>both provide the mappings of <c>sequencedMap</c> in that map's encounter order.</para>
+      <para>This interface provides methods to add mappings, to retrieve mappings, and to remove
+            mappings at either end of the map's encounter order.</para>
+      <para>This interface also defines the <see cref="M:Java.Util.ISequencedMap.Reversed" /> method, which provides a
+            reverse-ordered view of this map.
+            In the reverse-ordered view, the concepts of first and last are inverted, as
+            are the concepts of successor and predecessor. The first mapping of this map
+            is the last mapping of the reverse-ordered view, and vice-versa. The successor of some
+            mapping in this map is its predecessor in the reversed view, and vice-versa. All
+            methods that respect the encounter order of the map operate as if the encounter order
+            is inverted. For instance, the <see cref="M:Java.Util.IMap.ForEach(Java.Util.Functions.IBiConsumer)" /> method of the reversed view reports
+            the mappings in order from the last mapping of this map to the first. In addition, all of
+            the view collections of the reversed view also reflect the inverse of this map's
+            encounter order. For example,</para>
+      <code lang="text/java">var itr = sequencedMap.reversed().entrySet().iterator();</code>
+      <para>provides the mappings of this map in the inverse of the encounter order, that is, from
+            the last mapping to the first mapping. The availability of the <c>reversed</c> method,
+            and its impact on the ordering semantics of all applicable methods and views, allow convenient
+            iteration, searching, copying, and streaming of this map's mappings in either forward order or
+            reverse order.</para>
+      <para>A map's reverse-ordered view is generally not serializable, even if the original
+            map is serializable.</para>
+      <para>The <see cref="T:Java.Util.IMapEntry" /> instances obtained by iterating the <see cref="M:Java.Util.IMap.EntrySet" /> view, the
+            <see cref="M:Java.Util.ISequencedMap.SequencedEntrySet" /> view, and its reverse-ordered view, maintain a connection to the
+            underlying map. This connection is guaranteed only during the iteration. It is unspecified
+            whether the connection is maintained outside of the iteration. If the underlying map permits
+            it, calling an Entry's <see cref="M:Java.Util.IMapEntry.SetValue(Java.Lang.Object)" /> method will modify the value of the
+            underlying mapping. It is, however, unspecified whether modifications to the value in the
+            underlying mapping are visible in the <c>Entry</c> instance.</para>
+      <para>The methods
+            <see cref="M:Java.Util.ISequencedMap.FirstEntry" />,
+            <see cref="M:Java.Util.ISequencedMap.LastEntry" />,
+            <see cref="M:Java.Util.ISequencedMap.PollFirstEntry" />, and
+            <see cref="M:Java.Util.ISequencedMap.PollLastEntry" />
+            return <see cref="T:Java.Util.IMapEntry" /> instances that represent snapshots of mappings as
+            of the time of the call. They do <i>not</i> support mutation of the
+            underlying map via the optional <see cref="M:Java.Util.IMapEntry.SetValue(Java.Lang.Object)" /> method.</para>
+      <para>Depending upon the implementation, the <c>Entry</c> instances returned by other
+            means might or might not be connected to the underlying map. For example, consider
+            an <c>Entry</c> obtained in the following manner:</para>
+      <code lang="text/java">var entry = sequencedMap.sequencedEntrySet().getFirst();</code>
+      <para>It is not specified by this interface whether the <c>setValue</c> method of the
+            <c>Entry</c> thus obtained will update a mapping in the underlying map, or whether
+            it will throw an exception, or whether changes to the underlying map are visible in
+            that <c>Entry</c>.</para>
+      <para>This interface has the same requirements on the <c>equals</c> and <c>hashCode</c>
+            methods as defined by <see cref="M:Java.Util.IMap.Equals(Java.Lang.Object)" /> and <see cref="M:Java.Util.IMap.GetHashCode" />.
+            Thus, a <c>Map</c> and a <c>SequencedMap</c> will compare equals if and only
+            if they have equal mappings, irrespective of ordering.</para>
+      <para>This class is a member of the
+            <see href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/package-summary.html#CollectionsFramework">
+            Java Collections Framework</see>.</para>
       <para>Added in 21.</para>
       <para>
         <format type="text/html">
@@ -170,8 +223,11 @@
         <returns>the removed first entry of this map, or null if this map is empty</returns>
         <remarks>
           <para>Removes and returns the first key-value mapping in this map, or null if the map is empty (optional operation).</para>
-          <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SequencedMap.html#pollFirstEntry()" title="Reference documentation">Java reference for <code>java.util.SequencedMap.pollFirstEntry</code>.</a></format></para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/SequencedMap#pollFirstEntry()" title="Reference documentation">Java documentation for <code>java.util.SequencedMap.pollFirstEntry()</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if this collection implementation does not
+                support this operation</exception>
       </Docs>
     </Member>
     <Member MemberName="PollLastEntry">
@@ -203,8 +259,11 @@
         <returns>the removed last entry of this map, or null if this map is empty</returns>
         <remarks>
           <para>Removes and returns the last key-value mapping in this map, or null if the map is empty (optional operation).</para>
-          <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SequencedMap.html#pollLastEntry()" title="Reference documentation">Java reference for <code>java.util.SequencedMap.pollLastEntry</code>.</a></format></para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/SequencedMap#pollLastEntry()" title="Reference documentation">Java documentation for <code>java.util.SequencedMap.pollLastEntry()</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if this collection implementation does not
+                support this operation</exception>
       </Docs>
     </Member>
     <Member MemberName="PutFirst">
@@ -256,6 +315,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if this collection implementation does not
+                support this operation</exception>
       </Docs>
     </Member>
     <Member MemberName="PutLast">
@@ -307,6 +368,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if this collection implementation does not
+                support this operation</exception>
       </Docs>
     </Member>
     <Member MemberName="Reversed">
@@ -382,10 +445,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a <c>SequencedSet</c> view of this map's <c>#entrySet entrySet</c>.</summary>
+        <summary>Returns a <c>SequencedSet</c> view of this map's <see cref="M:Java.Util.IMap.EntrySet" />.</summary>
         <returns>a <c>SequencedSet</c> view of this map's <c>entrySet</c></returns>
         <remarks>
-          <para>Returns a <c>SequencedSet</c> view of this map's <c>#entrySet entrySet</c>.</para>
+          <para>Returns a <c>SequencedSet</c> view of this map's <see cref="M:Java.Util.IMap.EntrySet" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/SequencedMap#sequencedEntrySet()" title="Reference documentation">Java documentation for <code>java.util.SequencedMap.sequencedEntrySet()</code>.</a>
@@ -424,10 +487,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a <c>SequencedSet</c> view of this map's <c>#keySet keySet</c>.</summary>
+        <summary>Returns a <c>SequencedSet</c> view of this map's <see cref="M:Java.Util.IMap.KeySet" />.</summary>
         <returns>a <c>SequencedSet</c> view of this map's <c>keySet</c></returns>
         <remarks>
-          <para>Returns a <c>SequencedSet</c> view of this map's <c>#keySet keySet</c>.</para>
+          <para>Returns a <c>SequencedSet</c> view of this map's <see cref="M:Java.Util.IMap.KeySet" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/SequencedMap#sequencedKeySet()" title="Reference documentation">Java documentation for <code>java.util.SequencedMap.sequencedKeySet()</code>.</a>
@@ -466,10 +529,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a <c>SequencedCollection</c> view of this map's <c>#values values</c> collection.</summary>
+        <summary>Returns a <c>SequencedCollection</c> view of this map's <see cref="M:Java.Util.IMap.Values" /> collection.</summary>
         <returns>a <c>SequencedCollection</c> view of this map's <c>values</c> collection</returns>
         <remarks>
-          <para>Returns a <c>SequencedCollection</c> view of this map's <c>#values values</c> collection.</para>
+          <para>Returns a <c>SequencedCollection</c> view of this map's <see cref="M:Java.Util.IMap.Values" /> collection.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/SequencedMap#sequencedValues()" title="Reference documentation">Java documentation for <code>java.util.SequencedMap.sequencedValues()</code>.</a>

@@ -64,23 +64,21 @@
             the invocation.) The reverse-ordered view of this map is in the opposite order, with
             the youngest entry appearing first and the eldest entry appearing last.
             The encounter order of entries already in the map can be changed by using
-            the <c>#putFirst putFirst</c> and <c>#putLast putLast</c> methods.</para>
+            the <see cref="M:Java.Util.LinkedHashMap.PutFirst(Java.Lang.Object,Java.Lang.Object)" /> and <see cref="M:Java.Util.LinkedHashMap.PutLast(Java.Lang.Object,Java.Lang.Object)" /> methods.</para>
       <para>This implementation spares its clients from the unspecified, generally
-            chaotic ordering provided by <c>HashMap</c> (and <c>Hashtable</c>),
-            without incurring the increased cost associated with <c>TreeMap</c>.  It
+            chaotic ordering provided by <see cref="T:Java.Util.HashMap" /> (and <see cref="T:Java.Util.Hashtable" />),
+            without incurring the increased cost associated with <see cref="T:Java.Util.TreeMap" />.  It
             can be used to produce a copy of a map that has the same order as the
             original, regardless of the original map's implementation:</para>
-      <code lang="text/java">{@code
-                void foo(Map&lt;String, Integer&gt; m) {
-                    Map&lt;String, Integer&gt; copy = new LinkedHashMap&lt;&gt;(m);
-                    ...
-                }
-            }</code>
+      <code lang="text/java">void foo(Map&lt;String, Integer&gt; m) {
+    Map&lt;String, Integer&gt; copy = new LinkedHashMap&lt;&gt;(m);
+    ...
+}</code>
       <para>This technique is particularly useful if a module takes a map on input,
             copies it, and later returns results whose order is determined by that of
             the copy.  (Clients generally appreciate having things returned in the same
             order they were presented.)</para>
-      <para>A special <c>#LinkedHashMap(int,float,boolean) constructor</c> is
+      <para>A special <see cref="M:Java.Util.LinkedHashMap.#ctor(System.Int32,System.Single,System.Boolean)">constructor</see> is
             provided to create a linked hash map whose encounter order is the order
             in which its entries were last accessed, from least-recently accessed to
             most-recently (<i>access-order</i>).  This kind of map is well-suited to
@@ -104,7 +102,7 @@
             impose a policy for removing stale mappings automatically when new mappings
             are added to the map. Alternatively, since the "eldest" entry is the first
             entry in encounter order, programs can inspect and remove stale mappings through
-            use of the <c>#firstEntry firstEntry</c> and <c>#pollFirstEntry pollFirstEntry</c>
+            use of the <see cref="M:Java.Util.ISequencedMap.FirstEntry" /> and <see cref="M:Java.Util.ISequencedMap.PollFirstEntry" />
             methods.</para>
       <para>This class provides all of the optional <c>Map</c> and <c>SequencedMap</c> operations,
             and it permits null elements.  Like <c>HashMap</c>, it provides constant-time
@@ -128,9 +126,9 @@
             one of the threads modifies the map structurally, it <i>must</i> be
             synchronized externally.  This is typically accomplished by
             synchronizing on some object that naturally encapsulates the map.
-            
+
             If no such object exists, the map should be "wrapped" using the
-            <c>Collections#synchronizedMap Collections.synchronizedMap</c>
+            <see cref="M:Java.Util.Collections.SynchronizedMap(System.Collections.IDictionary)" />
             method.  This is best done at creation time, to prevent accidental
             unsynchronized access to the map:</para>
       <code lang="text/java">Map m = Collections.synchronizedMap(new LinkedHashMap(...));</code>
@@ -138,14 +136,14 @@
             mappings or, in the case of access-ordered linked hash maps, affects
             iteration order.  In insertion-ordered linked hash maps, merely changing
             the value associated with a key that is already contained in the map is not
-            a structural modification.  &lt;strong&gt;In access-ordered linked hash maps,
+            a structural modification.  <b>In access-ordered linked hash maps,
             merely querying the map with <c>get</c> is a structural modification.
-            &lt;/strong&gt;)</para>
+            </b>)</para>
       <para>The iterators returned by the <c>iterator</c> method of the collections
             returned by all of this class's collection view methods are
             <i>fail-fast</i>: if the map is structurally modified at any time after
             the iterator is created, in any way except through the iterator's own
-            <c>remove</c> method, the iterator will throw a <c>ConcurrentModificationException</c>.  Thus, in the face of concurrent
+            <c>remove</c> method, the iterator will throw a <see cref="T:Java.Util.ConcurrentModificationException" />.  Thus, in the face of concurrent
             modification, the iterator fails quickly and cleanly, rather than risking
             arbitrary, non-deterministic behavior at an undetermined time in the future.</para>
       <para>Note that the fail-fast behavior of an iterator cannot be guaranteed
@@ -167,21 +165,22 @@
       <list type="bullet">
         <item>
           <description>For a Collection view <c>c = lhm.keySet()</c>,
-                    <c>c = lhm.entrySet()</c> or <c>c = lhm.values()</c>, use
-                    <c>java.util.Spliterators.spliterator(c, c.spliterator().characteristics())</c>
-                    instead of <c>c.spliterator()</c>.</description>
+            <c>c = lhm.entrySet()</c> or <c>c = lhm.values()</c>, use
+            <c>java.util.Spliterators.spliterator(c, c.spliterator().characteristics())</c>
+            instead of <c>c.spliterator()</c>.</description>
         </item>
         <item>
           <description>Instead of <c>c.stream()</c> or <c>c.parallelStream()</c>, use
-                    <c>java.util.stream.StreamSupport.stream(spliterator, false)</c>
-                    to construct a (nonparallel) <c>java.util.stream.Stream</c> from
-                    such a <c>Spliterator</c>.</description>
+            <c>java.util.stream.StreamSupport.stream(spliterator, false)</c>
+            to construct a (nonparallel) <c>java.util.stream.Stream</c> from
+            such a <c>Spliterator</c>.</description>
         </item>
       </list>
-      <para>Note that these workarounds are only suggested where <c>lhm</c> is a
+      <para>
+            Note that these workarounds are only suggested where <c>lhm</c> is a
             <c>LinkedHashMap</c>.</para>
       <para>This class is a member of the
-            <see href="https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework">
+            <see href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/package-summary.html#CollectionsFramework">
             Java Collections Framework</see>.</para>
       <para>Added in 1.4.</para>
       <para>
@@ -216,7 +215,7 @@
       <Parameters />
       <Docs>
         <summary>Constructs an empty insertion-ordered <c>LinkedHashMap</c> instance
-            with the default initial capacity (16) and load factor (0.</summary>
+            with the default initial capacity (16) and load factor (0.75).</summary>
         <remarks>
           <para>Constructs an empty insertion-ordered <c>LinkedHashMap</c> instance
             with the default initial capacity (16) and load factor (0.75).</para>
@@ -273,6 +272,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified map is null</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -297,7 +297,7 @@
       <Docs>
         <param name="initialCapacity">the initial capacity</param>
         <summary>Constructs an empty insertion-ordered <c>LinkedHashMap</c> instance
-            with the specified initial capacity and a default load factor (0.</summary>
+            with the specified initial capacity and a default load factor (0.75).</summary>
         <remarks>
           <para>Constructs an empty insertion-ordered <c>LinkedHashMap</c> instance
             with the specified initial capacity and a default load factor (0.75).</para>
@@ -313,8 +313,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">when the capacity is less than zero.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the initial capacity is negative</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -357,9 +356,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">when the capacity is less than zero or the load factor is
-             less or equal to zero.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the initial capacity is negative
+                or the load factor is nonpositive</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -427,9 +425,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">when the capacity is less than zero or the load factor is
-             less or equal to zero.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the initial capacity is negative
+                or the load factor is nonpositive</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Interop.IJavaPeerable.UnregisterFromRuntime">
@@ -533,8 +530,10 @@
         <returns>the newly created map</returns>
         <remarks>
           <para>Creates a new, empty, insertion-ordered LinkedHashMap suitable for the expected number of mappings. The returned map uses the default load factor of 0.75, and its initial capacity is generally large enough so that the expected number of mappings can be added without resizing the map.</para>
-          <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html#newLinkedHashMap(int)" title="Reference documentation">Java reference for <code>java.util.LinkedHashMap.newLinkedHashMap</code>.</a></format></para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/LinkedHashMap#newLinkedHashMap(int)" title="Reference documentation">Java documentation for <code>java.util.LinkedHashMap.newLinkedHashMap(int)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if numMappings is negative</exception>
       </Docs>
     </Member>
     <Member MemberName="PutFirst">
@@ -573,8 +572,10 @@
         <summary>Inserts the given mapping into the map if it is not already present, or replaces the value of a mapping if it is already present (optional operation).</summary>
         <returns>the value previously associated with k, or null if none</returns>
         <remarks>
-          <para>Inserts the given mapping into the map if it is not already present, or replaces the value of a mapping if it is already present (optional operation).</para>
-          <para>The mapping is placed first in encounter order. When a new mapping is added, an override of <see cref="M:Java.Util.LinkedHashMap.RemoveEldestEntry(Java.Util.IMapEntry)" /> can remove the eldest mapping, which can be the new mapping.</para>
+          <para>Inserts the given mapping into the map if it is not already present, or replaces the
+            value of a mapping if it is already present (optional operation). After this operation
+            completes normally, the given mapping will be present in this map, and it will be the
+            first mapping in this map's encounter order.</para>
           <para>If this map already contains a mapping for this key, the mapping is relocated if necessary
             so that it is first in encounter order.</para>
           <para>Added in 21.</para>
@@ -628,8 +629,10 @@
         <summary>Inserts the given mapping into the map if it is not already present, or replaces the value of a mapping if it is already present (optional operation).</summary>
         <returns>the value previously associated with k, or null if none</returns>
         <remarks>
-          <para>Inserts the given mapping into the map if it is not already present, or replaces the value of a mapping if it is already present (optional operation).</para>
-          <para>The mapping is placed last in encounter order. When a new mapping is added, an override of <see cref="M:Java.Util.LinkedHashMap.RemoveEldestEntry(Java.Util.IMapEntry)" /> can remove the eldest mapping, which can be the new mapping.</para>
+          <para>Inserts the given mapping into the map if it is not already present, or replaces the
+            value of a mapping if it is already present (optional operation). After this operation
+            completes normally, the given mapping will be present in this map, and it will be the
+            last mapping in this map's encounter order.</para>
           <para>If this map already contains a mapping for this key, the mapping is relocated if necessary
             so that it is last in encounter order.</para>
           <para>Added in 21.</para>
@@ -671,18 +674,41 @@
       </Parameters>
       <Docs>
         <param name="eldest">The least recently inserted entry in the map, or if
-                      this is an access-ordered map, the least recently accessed
-                      entry.  This is the entry that will be removed it this
-                      method returns <c>true</c>.  If the map was empty prior
-                      to the <c>put</c> or <c>putAll</c> invocation resulting
-                      in this invocation, this will be the entry that was just
-                      inserted; in other words, if the map contains a single
-                      entry, the eldest entry is also the newest.</param>
+                this is an access-ordered map, the least recently accessed
+                entry.  This is the entry that will be removed if this
+                method returns <c>true</c>.  If the map was empty prior
+                to the <c>put</c> or <c>putAll</c> invocation resulting
+                in this invocation, this will be the entry that was just
+                inserted; in other words, if the map contains a single
+                entry, the eldest entry is also the newest.</param>
         <summary>Returns <c>true</c> if this map should remove its eldest entry.</summary>
         <returns>
           <c>true</c> if the eldest entry should be removed
                       from the map; <c>false</c> if it should be retained.</returns>
         <remarks>
+          <para>Returns <c>true</c> if this map should remove its eldest entry.
+            This method is invoked by <c>put</c> and <c>putAll</c> after
+            inserting a new entry into the map.  It provides the implementor
+            with the opportunity to remove the eldest entry each time a new one
+            is added.  This is useful if the map represents a cache: it allows
+            the map to reduce memory consumption by deleting stale entries.</para>
+          <para>Sample use: this override will allow the map to grow up to 100
+            entries and then delete the eldest entry each time a new entry is
+            added, maintaining a steady state of 100 entries.</para>
+          <code lang="text/java">private static final int MAX_ENTRIES = 100;
+
+protected boolean removeEldestEntry(Map.Entry eldest) {
+   return size() &gt; MAX_ENTRIES;
+}</code>
+          <para>This method typically does not modify the map in any way,
+            instead allowing the map to modify itself as directed by its
+            return value.  It <i>is</i> permitted for this method to modify
+            the map directly, but if it does so, it <i>must</i> return
+            <c>false</c> (indicating that the map should not attempt any
+            further modification).  The effects of returning <c>true</c>
+            after modifying the map from within this method are unspecified.</para>
+          <para>This implementation merely returns <c>false</c> (so that this
+            map acts like a normal map - the eldest element is never removed).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/LinkedHashMap#removeEldestEntry(java.util.Entry)" title="Reference documentation">Java documentation for <code>java.util.LinkedHashMap.removeEldestEntry(java.util.Entry)</code>.</a>
@@ -727,8 +753,18 @@
         <summary>Returns a reverse-ordered view of this map.</summary>
         <returns>a reverse-ordered view of this map</returns>
         <remarks>
-          <para>Returns a reverse-ordered view of this map. The encounter order of mappings in the returned view is the inverse of the encounter order of mappings in this map. The reverse ordering affects all order-sensitive operations, including those on the view collections of the returned view. Modifications to the reversed view and its map views are permitted and will be propagated to this map. In addition, modifications to this map will be visible in the reversed view and its map views.</para>
-          <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html#reversed()" title="Reference documentation">Java reference for <code>java.util.LinkedHashMap.reversed</code>.</a></format></para>
+          <para>Returns a reverse-ordered view of this map.
+            The encounter order of mappings in the returned view is the inverse of the encounter
+            order of mappings in this map. The reverse ordering affects all order-sensitive operations,
+            including those on the view collections of the returned view. If the implementation permits
+            modifications to this view, the modifications "write through" to the underlying map.
+            Changes to the underlying map might or might not be visible in this reversed view,
+            depending upon the implementation.</para>
+          <para>Modifications to the reversed view and its map views are permitted and will be
+            propagated to this map. In addition, modifications to this map will be visible
+            in the reversed view and its map views.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/LinkedHashMap#reversed()" title="Reference documentation">Java documentation for <code>java.util.LinkedHashMap.reversed()</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -760,11 +796,14 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a sequenced set view of this map's entries.</summary>
-        <returns>A sequenced set view of this map's entries.</returns>
+        <summary>Returns a <c>SequencedSet</c> view of this map's <see cref="M:Java.Util.HashMap.EntrySet" />.</summary>
+        <returns>a <c>SequencedSet</c> view of this map's <c>entrySet</c></returns>
         <remarks>
-          <para>The view is backed by this map, so changes to the map are reflected in the view. Removing an entry from the view removes its mapping from the map. The view does not support adding entries.</para>
-          <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html#sequencedEntrySet()" title="Reference documentation">Java reference for <code>java.util.LinkedHashMap.sequencedEntrySet</code>.</a></format></para>
+          <para>Returns a <c>SequencedSet</c> view of this map's <see cref="M:Java.Util.HashMap.EntrySet" />.</para>
+          <para>The returned view has the same characteristics as specified for the view
+            returned by the <see cref="M:Java.Util.HashMap.EntrySet" /> method.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/LinkedHashMap#sequencedEntrySet()" title="Reference documentation">Java documentation for <code>java.util.LinkedHashMap.sequencedEntrySet()</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -796,11 +835,14 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a sequenced set view of this map's keys.</summary>
-        <returns>A sequenced set view of this map's keys.</returns>
+        <summary>Returns a <c>SequencedSet</c> view of this map's <see cref="M:Java.Util.IMap.KeySet" />.</summary>
+        <returns>a <c>SequencedSet</c> view of this map's <c>keySet</c></returns>
         <remarks>
-          <para>The view is backed by this map, so changes to the map are reflected in the view. Removing a key from the view removes its mapping from the map. The view does not support adding keys.</para>
-          <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html#sequencedKeySet()" title="Reference documentation">Java reference for <code>java.util.LinkedHashMap.sequencedKeySet</code>.</a></format></para>
+          <para>Returns a <c>SequencedSet</c> view of this map's <see cref="M:Java.Util.IMap.KeySet" />.</para>
+          <para>The returned view has the same characteristics as specified for the view
+            returned by the <see cref="M:Java.Util.IMap.KeySet" /> method.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/LinkedHashMap#sequencedKeySet()" title="Reference documentation">Java documentation for <code>java.util.LinkedHashMap.sequencedKeySet()</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -832,11 +874,14 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a sequenced collection view of this map's values.</summary>
-        <returns>A sequenced collection view of this map's values.</returns>
+        <summary>Returns a <c>SequencedCollection</c> view of this map's <see cref="M:Java.Util.IMap.Values" /> collection.</summary>
+        <returns>a <c>SequencedCollection</c> view of this map's <c>values</c> collection</returns>
         <remarks>
-          <para>The view is backed by this map, so changes to the map are reflected in the view. Removing a value from the view removes its corresponding mapping from the map. The view does not support adding values.</para>
-          <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html#sequencedValues()" title="Reference documentation">Java reference for <code>java.util.LinkedHashMap.sequencedValues</code>.</a></format></para>
+          <para>Returns a <c>SequencedCollection</c> view of this map's <see cref="M:Java.Util.IMap.Values" /> collection.</para>
+          <para>The returned view has the same characteristics as specified for the view
+            returned by the <see cref="M:Java.Util.IMap.Values" /> method.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/LinkedHashMap#sequencedValues()" title="Reference documentation">Java documentation for <code>java.util.LinkedHashMap.sequencedValues()</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>

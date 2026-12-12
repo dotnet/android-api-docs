@@ -134,11 +134,10 @@
           <para>Adds all of the specified elements to the specified collection.
             Elements to be added may be specified individually or as an array.
             The behaviour of this convenience method is similar to that of
-            <c>cc.addAll(Collections.unmodifiableList(Arrays.asList(elements)))</c>.</para>
+            <c>c.addAll(Collections.unmodifiableList(Arrays.asList(elements)))</c>.</para>
           <para>When elements are specified individually, this method provides a
             convenient way to add a few elements to an existing collection:</para>
-          <code lang="text/java">Collections.addAll(flavors, "Peaches 'n Plutonium", "Rocky Racoon");
-            </code>
+          <code lang="text/java">Collections.addAll(flavors, "Peaches 'n Plutonium", "Rocky Racoon");</code>
           <para>Added in 1.5.</para>
           <para>
             <format type="text/html">
@@ -151,6 +150,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if <c>c</c> does not support
+                the <c>add</c> operation</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>elements</c> contains one or more
+                null values and <c>c</c> does not permit null elements, or
+                if <c>c</c> or <c>elements</c> are <c>null</c></exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of a value in
+                <c>elements</c> prevents it from being added to <c>c</c></exception>
       </Docs>
     </Member>
     <Member MemberName="AsLifoQueue">
@@ -181,19 +187,19 @@
       </Parameters>
       <Docs>
         <param name="deque">the deque</param>
-        <summary>Returns a view of a <c>Deque</c> as a Last-in-first-out (Lifo)
-            <c>Queue</c>.</summary>
+        <summary>Returns a view of a <see cref="T:Java.Util.IDeque" /> as a Last-in-first-out (Lifo)
+            <see cref="T:Java.Util.IQueue" />.</summary>
         <returns>the queue</returns>
         <remarks>
-          <para>Returns a view of a <c>Deque</c> as a Last-in-first-out (Lifo)
-            <c>Queue</c>. Method <c>add</c> is mapped to <c>push</c>,
+          <para>Returns a view of a <see cref="T:Java.Util.IDeque" /> as a Last-in-first-out (Lifo)
+            <see cref="T:Java.Util.IQueue" />. Method <c>add</c> is mapped to <c>push</c>,
             <c>remove</c> is mapped to <c>pop</c> and so on. This
             view can be useful when you would like to use a method
             requiring a <c>Queue</c> but you need Lifo ordering.</para>
           <para>Each method invocation on the queue returned by this method
             results in exactly one method invocation on the backing deque, with
-            one exception.  The <c>Queue#addAll addAll</c> method is
-            implemented as a sequence of <c>Deque#addFirst addFirst</c>
+            one exception.  The <see cref="M:Java.Util.ICollection.AddAll(System.Collections.ICollection)" /> method is
+            implemented as a sequence of <see cref="M:Java.Util.IDeque.AddFirst(Java.Lang.Object)" />
             invocations on the backing deque.</para>
           <para>Added in 1.6.</para>
           <para>
@@ -252,14 +258,14 @@
         <remarks>
           <para>Searches the specified list for the specified object using the binary
             search algorithm.  The list must be sorted into ascending order
-            according to the Comparable natural ordering of its
+            according to the <see cref="T:Java.Lang.IComparable">natural ordering</see> of its
             elements (as by the <see cref="M:Java.Util.Collections.Sort(System.Collections.IList)" /> method) prior to making this
             call.  If it is not sorted, the results are undefined.  If the list
             contains multiple elements equal to the specified object, there is no
             guarantee which one will be found.</para>
           <para>This method runs in log(n) time for a "random access" list (which
             provides near-constant-time positional access).  If the specified list
-            does not implement the <c>RandomAccess</c> interface and is large,
+            does not implement the <see cref="T:Java.Util.IRandomAccess" /> interface and is large,
             this method will do an iterator-based binary search that performs
             O(n) link traversals and O(log n) element comparisons.</para>
           <para>
@@ -273,6 +279,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ClassCastException">if the list contains elements that are not
+                <i>mutually comparable</i> (for example, strings and
+                integers), or the search key is not mutually comparable
+                with the elements of the list.</exception>
       </Docs>
     </Member>
     <Member MemberName="BinarySearch">
@@ -318,8 +328,8 @@
         <param name="list">the list to be searched.</param>
         <param name="key">the key to be searched for.</param>
         <param name="c">the comparator by which the list is ordered.
-                    A <c>null</c> value indicates that the elements'
-                    Comparable natural ordering should be used.</param>
+                A <c>null</c> value indicates that the elements'
+                <see cref="T:Java.Lang.IComparable">natural ordering</see> should be used.</param>
         <summary>Searches the specified list for the specified object using the binary
             search algorithm.</summary>
         <returns>the index of the search key, if it is contained in the list;
@@ -334,14 +344,14 @@
           <para>Searches the specified list for the specified object using the binary
             search algorithm.  The list must be sorted into ascending order
             according to the specified comparator (as by the
-            <c>#sort(List, Comparator) sort(List, Comparator)</c>
+            <see cref="M:Java.Util.Collections.Sort(System.Collections.IList,Java.Util.IComparator)">sort(List, Comparator)</see>
             method), prior to making this call.  If it is
             not sorted, the results are undefined.  If the list contains multiple
             elements equal to the specified object, there is no guarantee which one
             will be found.</para>
           <para>This method runs in log(n) time for a "random access" list (which
             provides near-constant-time positional access).  If the specified list
-            does not implement the <c>RandomAccess</c> interface and is large,
+            does not implement the <see cref="T:Java.Util.IRandomAccess" /> interface and is large,
             this method will do an iterator-based binary search that performs
             O(n) link traversals and O(log n) element comparisons.</para>
           <para>
@@ -355,6 +365,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ClassCastException">if the list contains elements that are not
+                <i>mutually comparable</i> using the specified comparator,
+                or the search key is not mutually comparable with the
+                elements of the list using this comparator.</exception>
       </Docs>
     </Member>
     <Member MemberName="CheckedCollection">
@@ -393,7 +407,7 @@
         <remarks>
           <para>Returns a dynamically typesafe view of the specified collection.
             Any attempt to insert an element of the wrong type will result in an
-            immediate <c>ClassCastException</c>.  Assuming a collection
+            immediate <see cref="T:Java.Lang.ClassCastException" />.  Assuming a collection
             contains no incorrectly typed elements prior to the time a
             dynamically typesafe view is generated, and that all subsequent
             access to the collection takes place through the view, it is
@@ -416,14 +430,10 @@
             one can quickly determine its source by temporarily modifying the
             program to wrap the collection with a dynamically typesafe view.
             For example, this declaration:</para>
-          <code lang="text/java">{@code
-                Collection&lt;String&gt; c = new HashSet&lt;&gt;();
-            }</code>
+          <code lang="text/java">Collection&lt;String&gt; c = new HashSet&lt;&gt;();</code>
           <para>may be replaced temporarily by this one:</para>
-          <code lang="text/java">{@code
-                Collection&lt;String&gt; c = Collections.checkedCollection(
-                    new HashSet&lt;&gt;(), String.class);
-            }</code>
+          <code lang="text/java">Collection&lt;String&gt; c = Collections.checkedCollection(
+    new HashSet&lt;&gt;(), String.class);</code>
           <para>Running the program again will cause it to fail at the point where
             an incorrectly typed element is inserted into the collection, clearly
             identifying the source of the problem.  Once the problem is fixed, the
@@ -488,14 +498,13 @@
         <remarks>
           <para>Returns a dynamically typesafe view of the specified list.
             Any attempt to insert an element of the wrong type will result in
-            an immediate <c>ClassCastException</c>.  Assuming a list contains
+            an immediate <see cref="T:Java.Lang.ClassCastException" />.  Assuming a list contains
             no incorrectly typed elements prior to the time a dynamically typesafe
             view is generated, and that all subsequent access to the list
             takes place through the view, it is <i>guaranteed</i> that the
             list cannot contain an incorrectly typed element.</para>
           <para>A discussion of the use of dynamically typesafe views may be
-            found in the documentation for the <c>#checkedCollection
-            checkedCollection</c> method.</para>
+            found in the documentation for the <see cref="M:Java.Util.Collections.CheckedCollection(System.Collections.ICollection,Java.Lang.Class)" /> method.</para>
           <para>The returned list will be serializable if the specified list
             is serializable.</para>
           <para>Since <c>null</c> is considered to be a value of any reference
@@ -553,20 +562,19 @@
         <remarks>
           <para>Returns a dynamically typesafe view of the specified map.
             Any attempt to insert a mapping whose key or value have the wrong
-            type will result in an immediate <c>ClassCastException</c>.
+            type will result in an immediate <see cref="T:Java.Lang.ClassCastException" />.
             Similarly, any attempt to modify the value currently associated with
-            a key will result in an immediate <c>ClassCastException</c>,
+            a key will result in an immediate <see cref="T:Java.Lang.ClassCastException" />,
             whether the modification is attempted directly through the map
-            itself, or through a <c>Map.Entry</c> instance obtained from the
-            map's <c>Map#entrySet() entry set</c> view.</para>
+            itself, or through a <see cref="T:Java.Util.IMapEntry" /> instance obtained from the
+            map's <see cref="M:Java.Util.IMap.EntrySet">entry set</see> view.</para>
           <para>Assuming a map contains no incorrectly typed keys or values
             prior to the time a dynamically typesafe view is generated, and
             that all subsequent access to the map takes place through the view
             (or one of its collection views), it is <i>guaranteed</i> that the
             map cannot contain an incorrectly typed key or value.</para>
           <para>A discussion of the use of dynamically typesafe views may be
-            found in the documentation for the <c>#checkedCollection
-            checkedCollection</c> method.</para>
+            found in the documentation for the <see cref="M:Java.Util.Collections.CheckedCollection(System.Collections.ICollection,Java.Lang.Class)" /> method.</para>
           <para>The returned map will be serializable if the specified map is
             serializable.</para>
           <para>Since <c>null</c> is considered to be a value of any reference
@@ -628,20 +636,19 @@
         <remarks>
           <para>Returns a dynamically typesafe view of the specified navigable map.
             Any attempt to insert a mapping whose key or value have the wrong
-            type will result in an immediate <c>ClassCastException</c>.
+            type will result in an immediate <see cref="T:Java.Lang.ClassCastException" />.
             Similarly, any attempt to modify the value currently associated with
-            a key will result in an immediate <c>ClassCastException</c>,
+            a key will result in an immediate <see cref="T:Java.Lang.ClassCastException" />,
             whether the modification is attempted directly through the map
-            itself, or through a <c>Map.Entry</c> instance obtained from the
-            map's <c>Map#entrySet() entry set</c> view.</para>
+            itself, or through a <see cref="T:Java.Util.IMapEntry" /> instance obtained from the
+            map's <see cref="M:Java.Util.IMap.EntrySet">entry set</see> view.</para>
           <para>Assuming a map contains no incorrectly typed keys or values
             prior to the time a dynamically typesafe view is generated, and
             that all subsequent access to the map takes place through the view
             (or one of its collection views), it is <i>guaranteed</i> that the
             map cannot contain an incorrectly typed key or value.</para>
           <para>A discussion of the use of dynamically typesafe views may be
-            found in the documentation for the <c>#checkedCollection
-            checkedCollection</c> method.</para>
+            found in the documentation for the <see cref="M:Java.Util.Collections.CheckedCollection(System.Collections.ICollection,Java.Lang.Class)" /> method.</para>
           <para>The returned map will be serializable if the specified map is
             serializable.</para>
           <para>Since <c>null</c> is considered to be a value of any reference
@@ -701,15 +708,14 @@
         <remarks>
           <para>Returns a dynamically typesafe view of the specified navigable set.
             Any attempt to insert an element of the wrong type will result in an
-            immediate <c>ClassCastException</c>.  Assuming a navigable set
+            immediate <see cref="T:Java.Lang.ClassCastException" />.  Assuming a navigable set
             contains no incorrectly typed elements prior to the time a
             dynamically typesafe view is generated, and that all subsequent
             access to the navigable set takes place through the view, it is
             <i>guaranteed</i> that the navigable set cannot contain an incorrectly
             typed element.</para>
           <para>A discussion of the use of dynamically typesafe views may be
-            found in the documentation for the <c>#checkedCollection
-            checkedCollection</c> method.</para>
+            found in the documentation for the <see cref="M:Java.Util.Collections.CheckedCollection(System.Collections.ICollection,Java.Lang.Class)" /> method.</para>
           <para>The returned navigable set will be serializable if the specified
             navigable set is serializable.</para>
           <para>Since <c>null</c> is considered to be a value of any reference
@@ -769,14 +775,13 @@
         <remarks>
           <para>Returns a dynamically typesafe view of the specified queue.
             Any attempt to insert an element of the wrong type will result in
-            an immediate <c>ClassCastException</c>.  Assuming a queue contains
+            an immediate <see cref="T:Java.Lang.ClassCastException" />.  Assuming a queue contains
             no incorrectly typed elements prior to the time a dynamically typesafe
             view is generated, and that all subsequent access to the queue
             takes place through the view, it is <i>guaranteed</i> that the
             queue cannot contain an incorrectly typed element.</para>
           <para>A discussion of the use of dynamically typesafe views may be
-            found in the documentation for the <c>#checkedCollection
-            checkedCollection</c> method.</para>
+            found in the documentation for the <see cref="M:Java.Util.Collections.CheckedCollection(System.Collections.ICollection,Java.Lang.Class)" /> method.</para>
           <para>The returned queue will be serializable if the specified queue
             is serializable.</para>
           <para>Since <c>null</c> is considered to be a value of any reference
@@ -832,14 +837,13 @@
         <remarks>
           <para>Returns a dynamically typesafe view of the specified set.
             Any attempt to insert an element of the wrong type will result in
-            an immediate <c>ClassCastException</c>.  Assuming a set contains
+            an immediate <see cref="T:Java.Lang.ClassCastException" />.  Assuming a set contains
             no incorrectly typed elements prior to the time a dynamically typesafe
             view is generated, and that all subsequent access to the set
             takes place through the view, it is <i>guaranteed</i> that the
             set cannot contain an incorrectly typed element.</para>
           <para>A discussion of the use of dynamically typesafe views may be
-            found in the documentation for the <c>#checkedCollection
-            checkedCollection</c> method.</para>
+            found in the documentation for the <see cref="M:Java.Util.Collections.CheckedCollection(System.Collections.ICollection,Java.Lang.Class)" /> method.</para>
           <para>The returned set will be serializable if the specified set is
             serializable.</para>
           <para>Since <c>null</c> is considered to be a value of any reference
@@ -897,20 +901,19 @@
         <remarks>
           <para>Returns a dynamically typesafe view of the specified sorted map.
             Any attempt to insert a mapping whose key or value have the wrong
-            type will result in an immediate <c>ClassCastException</c>.
+            type will result in an immediate <see cref="T:Java.Lang.ClassCastException" />.
             Similarly, any attempt to modify the value currently associated with
-            a key will result in an immediate <c>ClassCastException</c>,
+            a key will result in an immediate <see cref="T:Java.Lang.ClassCastException" />,
             whether the modification is attempted directly through the map
-            itself, or through a <c>Map.Entry</c> instance obtained from the
-            map's <c>Map#entrySet() entry set</c> view.</para>
+            itself, or through a <see cref="T:Java.Util.IMapEntry" /> instance obtained from the
+            map's <see cref="M:Java.Util.IMap.EntrySet">entry set</see> view.</para>
           <para>Assuming a map contains no incorrectly typed keys or values
             prior to the time a dynamically typesafe view is generated, and
             that all subsequent access to the map takes place through the view
             (or one of its collection views), it is <i>guaranteed</i> that the
             map cannot contain an incorrectly typed key or value.</para>
           <para>A discussion of the use of dynamically typesafe views may be
-            found in the documentation for the <c>#checkedCollection
-            checkedCollection</c> method.</para>
+            found in the documentation for the <see cref="M:Java.Util.Collections.CheckedCollection(System.Collections.ICollection,Java.Lang.Class)" /> method.</para>
           <para>The returned map will be serializable if the specified map is
             serializable.</para>
           <para>Since <c>null</c> is considered to be a value of any reference
@@ -966,15 +969,14 @@
         <remarks>
           <para>Returns a dynamically typesafe view of the specified sorted set.
             Any attempt to insert an element of the wrong type will result in an
-            immediate <c>ClassCastException</c>.  Assuming a sorted set
+            immediate <see cref="T:Java.Lang.ClassCastException" />.  Assuming a sorted set
             contains no incorrectly typed elements prior to the time a
             dynamically typesafe view is generated, and that all subsequent
             access to the sorted set takes place through the view, it is
             <i>guaranteed</i> that the sorted set cannot contain an incorrectly
             typed element.</para>
           <para>A discussion of the use of dynamically typesafe views may be
-            found in the documentation for the <c>#checkedCollection
-            checkedCollection</c> method.</para>
+            found in the documentation for the <see cref="M:Java.Util.Collections.CheckedCollection(System.Collections.ICollection,Java.Lang.Class)" /> method.</para>
           <para>The returned sorted set will be serializable if the specified sorted
             set is serializable.</para>
           <para>Since <c>null</c> is considered to be a value of any reference
@@ -1044,6 +1046,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if the destination list is too small
+                to contain the entire source List.</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the destination list's
+                list-iterator does not support the <c>set</c> operation.</exception>
       </Docs>
     </Member>
     <Member MemberName="Disjoint">
@@ -1085,8 +1091,8 @@
             Implementations may elect to iterate over either collection and test
             for containment in the other collection (or to perform any equivalent
             computation).  If either collection uses a nonstandard equality test
-            (as does a <c>SortedSet</c> whose ordering is not <i>compatible with
-            equals</i>, or the key set of an <c>IdentityHashMap</c>), both
+            (as does a <see cref="T:Java.Util.ISortedSet" /> whose ordering is not <i>compatible with
+            equals</i>, or the key set of an <see cref="T:Java.Util.IdentityHashMap" />), both
             collections must use the same nonstandard equality test, or the
             result of this method is undefined.</para>
           <para>Care must also be exercised when using collections that have
@@ -1110,6 +1116,12 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if one collection contains a <c>null</c>
+                element and <c>null</c> is not an eligible element for the other collection.
+                (optional)</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if one collection contains an element that is
+                of a type which is ineligible for the other collection.
+                (optional)</exception>
       </Docs>
     </Member>
     <Member MemberName="EmptyEnumeration">
@@ -1143,12 +1155,12 @@
           <para>Returns an enumeration that has no elements.  More precisely,</para>
           <list type="bullet">
             <item>
-              <description><c>Enumeration#hasMoreElements hasMoreElements</c> always
-            returns <c>false</c>.</description>
+              <description><see cref="P:Java.Util.IEnumeration.HasMoreElements" /> always
+                returns <c>false</c>.</description>
             </item>
             <item>
-              <description><c>Enumeration#nextElement nextElement</c> always throws
-            <c>NoSuchElementException</c>.</description>
+              <description><see cref="M:Java.Util.IEnumeration.NextElement" /> always throws
+                <see cref="T:Java.Util.NoSuchElementException" />.</description>
             </item>
           </list>
           <para>Implementations of this method are permitted, but not
@@ -1198,13 +1210,13 @@
           <para>Returns an iterator that has no elements.  More precisely,</para>
           <list type="bullet">
             <item>
-              <description><c>Iterator#hasNext hasNext</c> always returns <c>false</c>.</description>
+              <description><see cref="P:Java.Util.IIterator.HasNext" /> always returns <c>false</c>.</description>
             </item>
             <item>
-              <description><c>Iterator#next next</c> always throws <c>NoSuchElementException</c>.</description>
+              <description><see cref="M:Java.Util.IIterator.Next" /> always throws <see cref="T:Java.Util.NoSuchElementException" />.</description>
             </item>
             <item>
-              <description><c>Iterator#remove remove</c> always throws <c>IllegalStateException</c>.</description>
+              <description><see cref="M:Java.Util.IIterator.Remove" /> always throws <see cref="T:Java.Lang.IllegalStateException" />.</description>
             </item>
           </list>
           <para>Implementations of this method are permitted, but not
@@ -1301,26 +1313,24 @@
           <para>Returns a list iterator that has no elements.  More precisely,</para>
           <list type="bullet">
             <item>
-              <description><c>Iterator#hasNext hasNext</c> and <c>ListIterator#hasPrevious hasPrevious</c> always return <c>false</c>.</description>
+              <description><see cref="P:Java.Util.IIterator.HasNext" /> and <see cref="P:Java.Util.IListIterator.HasPrevious" /> always return <c>false</c>.</description>
             </item>
             <item>
-              <description><c>Iterator#next next</c> and <c>ListIterator#previous
-            previous</c> always throw <c>NoSuchElementException</c>.</description>
+              <description><see cref="M:Java.Util.IIterator.Next" /> and <see cref="M:Java.Util.IListIterator.Previous" /> always throw <see cref="T:Java.Util.NoSuchElementException" />.</description>
             </item>
             <item>
-              <description><c>Iterator#remove remove</c> and <c>ListIterator#set
-            set</c> always throw <c>IllegalStateException</c>.</description>
+              <description><see cref="M:Java.Util.IIterator.Remove" /> and <see cref="M:Java.Util.IListIterator.Set(Java.Lang.Object)" /> always throw <see cref="T:Java.Lang.IllegalStateException" />.</description>
             </item>
             <item>
-              <description><c>ListIterator#add add</c> always throws <c>UnsupportedOperationException</c>.</description>
+              <description><see cref="M:Java.Util.IListIterator.Add(Java.Lang.Object)" /> always throws <see cref="T:Java.Lang.UnsupportedOperationException" />.</description>
             </item>
             <item>
-              <description><c>ListIterator#nextIndex nextIndex</c> always returns
-            <c>0</c>.</description>
+              <description><see cref="M:Java.Util.IListIterator.NextIndex" /> always returns
+                <c>0</c>.</description>
             </item>
             <item>
-              <description><c>ListIterator#previousIndex previousIndex</c> always
-            returns <c>-1</c>.</description>
+              <description><see cref="M:Java.Util.IListIterator.PreviousIndex" /> always
+                returns <c>-1</c>.</description>
             </item>
           </list>
           <para>Implementations of this method are permitted, but not
@@ -1420,9 +1430,7 @@
         <remarks>
           <para>Returns an empty navigable map (immutable).  This map is serializable.</para>
           <para>This example illustrates the type-safe way to obtain an empty map:</para>
-          <code lang="text/java">{@code
-                NavigableMap&lt;String, Date&gt; s = Collections.emptyNavigableMap();
-            }</code>
+          <code lang="text/java">NavigableMap&lt;String, Date&gt; s = Collections.emptyNavigableMap();</code>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -1472,9 +1480,7 @@
           <para>Returns an empty navigable set (immutable).  This set is serializable.</para>
           <para>This example illustrates the type-safe way to obtain an empty
             navigable set:</para>
-          <code lang="text/java">{@code
-                NavigableSet&lt;String&gt; s = Collections.emptyNavigableSet();
-            }</code>
+          <code lang="text/java">NavigableSet&lt;String&gt; s = Collections.emptyNavigableSet();</code>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -1571,9 +1577,7 @@
         <remarks>
           <para>Returns an empty sorted map (immutable).  This map is serializable.</para>
           <para>This example illustrates the type-safe way to obtain an empty map:</para>
-          <code lang="text/java">{@code
-                SortedMap&lt;String, Date&gt; s = Collections.emptySortedMap();
-            }</code>
+          <code lang="text/java">SortedMap&lt;String, Date&gt; s = Collections.emptySortedMap();</code>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -1623,9 +1627,7 @@
           <para>Returns an empty sorted set (immutable).  This set is serializable.</para>
           <para>This example illustrates the type-safe way to obtain an empty
             sorted set:</para>
-          <code lang="text/java">{@code
-                SortedSet&lt;String&gt; s = Collections.emptySortedSet();
-            }</code>
+          <code lang="text/java">SortedSet&lt;String&gt; s = Collections.emptySortedSet();</code>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -1745,6 +1747,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the specified list or its
+                list-iterator does not support the <c>set</c> operation.</exception>
       </Docs>
     </Member>
     <Member MemberName="Frequency">
@@ -1801,6 +1805,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>c</c> is null</exception>
       </Docs>
     </Member>
     <Member MemberName="IndexOfSubList">
@@ -2054,6 +2059,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ClassCastException">if the collection contains elements that are
+                not <i>mutually comparable</i> (for example, strings and
+                integers).</exception>
+        <exception cref="T:Java.Util.NoSuchElementException">if the collection is empty.</exception>
       </Docs>
     </Member>
     <Member MemberName="Max">
@@ -2123,6 +2132,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ClassCastException">if the collection contains elements that are
+                not <i>mutually comparable</i> using the specified comparator.</exception>
+        <exception cref="T:Java.Util.NoSuchElementException">if the collection is empty.</exception>
       </Docs>
     </Member>
     <Member MemberName="Min">
@@ -2178,6 +2190,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ClassCastException">if the collection contains elements that are
+                not <i>mutually comparable</i> (for example, strings and
+                integers).</exception>
+        <exception cref="T:Java.Util.NoSuchElementException">if the collection is empty.</exception>
       </Docs>
     </Member>
     <Member MemberName="Min">
@@ -2247,6 +2263,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ClassCastException">if the collection contains elements that are
+                not <i>mutually comparable</i> using the specified comparator.</exception>
+        <exception cref="T:Java.Util.NoSuchElementException">if the collection is empty.</exception>
       </Docs>
     </Member>
     <Member MemberName="NCopies">
@@ -2307,6 +2326,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>n &lt; 0</c></exception>
       </Docs>
     </Member>
     <Member MemberName="NewSequencedSetFromMap">
@@ -2344,9 +2364,22 @@
         <summary>Returns a sequenced set backed by the specified map.</summary>
         <returns>the set backed by the map</returns>
         <remarks>
-          <para>The resulting set has the same ordering, concurrency, and performance characteristics as the backing map. Most operations delegate to the backing map or its key view. <see cref="M:Java.Util.ICollection.AddAll(System.Collections.ICollection)" /> adds elements one at a time through the backing map. The specified map must be empty when this method is called and should not be accessed directly after this method returns. These conditions are ensured if the map is created empty, passed directly to this method, and no reference to the map is retained.</para>
-          <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html#newSequencedSetFromMap(java.util.SequencedMap)" title="Reference documentation">Java reference for <code>java.util.Collections.newSequencedSetFromMap</code>.</a></format></para>
+          <para>Returns a sequenced set backed by the specified map.  The resulting set displays
+            the same ordering, concurrency, and performance characteristics as the
+            backing map. In essence, this factory method provides a <see cref="T:Java.Util.ISequencedSet" />
+            implementation corresponding to any <see cref="T:Java.Util.ISequencedMap" /> implementation.</para>
+          <para>Each method invocation on the set returned by this method results in
+            exactly one method invocation on the backing map or its <c>keySet</c>
+            view, with one exception.  The <see cref="M:Java.Util.ICollection.AddAll(System.Collections.ICollection)" /> method is implemented
+            as a sequence of <c>put</c> invocations on the backing map.</para>
+          <para>The specified map must be empty at the time this method is invoked,
+            and should not be accessed directly after this method returns.  These
+            conditions are ensured if the map is created empty, passed directly
+            to this method, and no reference to the map is retained.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Collections#newSequencedSetFromMap(java.util.SequencedMap%3CE,%20java.lang.Boolean%3E)" title="Reference documentation">Java documentation for <code>java.util.Collections.newSequencedSetFromMap(java.util.SequencedMap&lt;E, java.lang.Boolean&gt;)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>map</c> is not empty</exception>
       </Docs>
     </Member>
     <Member MemberName="NewSetFromMap">
@@ -2382,10 +2415,10 @@
         <remarks>
           <para>Returns a set backed by the specified map.  The resulting set displays
             the same ordering, concurrency, and performance characteristics as the
-            backing map.  In essence, this factory method provides a <c>Set</c>
-            implementation corresponding to any <c>Map</c> implementation.  There
-            is no need to use this method on a <c>Map</c> implementation that
-            already has a corresponding <c>Set</c> implementation (such as <c>HashMap</c> or <c>TreeMap</c>).</para>
+            backing map.  In essence, this factory method provides a <see cref="T:Java.Util.ISet" />
+            implementation corresponding to any <see cref="T:Java.Util.IMap" /> implementation.  There
+            is no need to use this method on a <see cref="T:Java.Util.IMap" /> implementation that
+            already has a corresponding <see cref="T:Java.Util.ISet" /> implementation (such as <see cref="T:Java.Util.HashMap" /> or <see cref="T:Java.Util.TreeMap" />).</para>
           <para>Each method invocation on the set returned by this method results in
             exactly one method invocation on the backing map or its <c>keySet</c>
             view, with one exception.  The <c>addAll</c> method is implemented
@@ -2396,8 +2429,7 @@
             to this method, and no reference to the map is retained, as illustrated
             in the following code fragment:</para>
           <code lang="text/java">Set&lt;Object&gt; weakHashSet = Collections.newSetFromMap(
-                   new WeakHashMap&lt;Object, Boolean&gt;());
-            </code>
+    new WeakHashMap&lt;Object, Boolean&gt;());</code>
           <para>Added in 1.6.</para>
           <para>
             <format type="text/html">
@@ -2410,6 +2442,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>map</c> is not empty</exception>
       </Docs>
     </Member>
     <Member MemberName="ReplaceAll">
@@ -2479,6 +2512,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the specified list or
+                its list-iterator does not support the <c>set</c> operation.</exception>
       </Docs>
     </Member>
     <Member MemberName="Reverse">
@@ -2520,6 +2555,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the specified list or
+                its list-iterator does not support the <c>set</c> operation.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReverseOrder">
@@ -2678,7 +2715,7 @@
             <c>list.size()</c>, for all values of <c>i</c> between <c>0</c>
             and <c>list.size()-1</c>, inclusive.  (This method has no effect on
             the size of the list.)</para>
-          <para>For example, suppose <c>list</c> comprises<c>[t, a, n, k, s]</c>.
+          <para>For example, suppose <c>list</c> comprises<c> [t, a, n, k, s]</c>.
             After invoking <c>Collections.rotate(list, 1)</c> (or
             <c>Collections.rotate(list, -4)</c>), <c>list</c> will comprise
             <c>[s, t, a, n, k]</c>.</para>
@@ -2687,18 +2724,16 @@
             order of the remaining elements.  For example, the following idiom
             moves the element at index <c>j</c> forward to position
             <c>k</c> (which must be greater than or equal to <c>j</c>):</para>
-          <code lang="text/java">Collections.rotate(list.subList(j, k+1), -1);
-            </code>
+          <code lang="text/java">Collections.rotate(list.subList(j, k+1), -1);</code>
           <para>To make this concrete, suppose <c>list</c> comprises
             <c>[a, b, c, d, e]</c>.  To move the element at index <c>1</c>
             (<c>b</c>) forward two positions, perform the following invocation:</para>
-          <code lang="text/java">Collections.rotate(l.subList(1, 4), -1);
-            </code>
+          <code lang="text/java">Collections.rotate(l.subList(1, 4), -1);</code>
           <para>The resulting list is <c>[a, c, d, b, e]</c>.</para>
           <para>To move more than one element forward, increase the absolute value
             of the rotation distance.  To move elements backward, use a positive
             shift distance.</para>
-          <para>If the specified list is small or implements the <c>RandomAccess</c> interface, this implementation exchanges the first
+          <para>If the specified list is small or implements the <see cref="T:Java.Util.IRandomAccess" /> interface, this implementation exchanges the first
             element into the location it should go, and then repeatedly exchanges
             the displaced element into the location it should go until a displaced
             element is swapped into the first element.  If necessary, the process
@@ -2722,6 +2757,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the specified list or
+                its list-iterator does not support the <c>set</c> operation.</exception>
       </Docs>
     </Member>
     <Member MemberName="Shuffle">
@@ -2781,6 +2818,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the specified list or
+                its list-iterator does not support the <c>set</c> operation.</exception>
       </Docs>
     </Member>
     <Member MemberName="Shuffle">
@@ -2813,19 +2852,11 @@
             randomness.</summary>
         <remarks>
           <para>Randomly permute the specified list using the specified source of
-            randomness.  All permutations occur with equal likelihood
-            assuming that the source of randomness is fair.</para>
-          <para>This implementation traverses the list backwards, from the last element
-            up to the second, repeatedly swapping a randomly selected element into
-            the "current position".  Elements are randomly selected from the
-            portion of the list that runs from the first element to the current
-            position, inclusive.</para>
-          <para>This method runs in linear time.  If the specified list does not
-            implement the <c>RandomAccess</c> interface and is large, this
-            implementation dumps the specified list into an array before shuffling
-            it, and dumps the shuffled array back into the list.  This avoids the
-            quadratic behavior that would result from shuffling a "sequential
-            access" list in place.</para>
+            randomness.</para>
+          <para>This method is equivalent to <see cref="M:Java.Util.Collections.Shuffle(System.Collections.Generic.IList{System.Object},Java.Util.RandomGenerators.IRandomGenerator)" />
+            and exists for backward compatibility. The <see cref="M:Java.Util.Collections.Shuffle(System.Collections.Generic.IList{System.Object},Java.Util.RandomGenerators.IRandomGenerator)" />
+            method is preferred, as it is not limited to random generators
+            that extend the <see cref="T:Java.Util.Random" /> class.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/Collections#shuffle(java.util.List%3C?%3E,%20java.util.Random)" title="Reference documentation">Java documentation for <code>java.util.Collections.shuffle(java.util.List&lt;?&gt;, java.util.Random)</code>.</a>
@@ -2837,6 +2868,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the specified list or its
+                list-iterator does not support the <c>set</c> operation.</exception>
       </Docs>
     </Member>
     <Member MemberName="Shuffle">
@@ -2867,14 +2900,18 @@
         <Parameter Name="rnd" Type="Java.Util.RandomGenerators.IRandomGenerator" />
       </Parameters>
       <Docs>
-        <param name="list">the list that supplies the elements to shuffle.</param>
+        <param name="list">the list to be shuffled. To see the changes, pass a <see cref="T:Android.Runtime.JavaList`1" />. Other lists are copied to a temporary Java list, and the changes are not copied back.</param>
         <param name="rnd">the source of randomness to use to shuffle the list.</param>
-        <summary>Shuffles a Java list using the specified source of randomness.</summary>
+        <summary>Randomly permute the specified list using the specified source of
+            randomness.</summary>
         <remarks>
           <para>If <paramref name="list" /> is an <c>Android.Runtime.JavaList&lt;object&gt;</c>, this method shuffles its Java list in place. Otherwise, the binding copies the elements to a new Java list and does not copy the shuffled order back to <paramref name="list" />.</para>
           <para>All permutations occur with equal likelihood if the source of randomness is fair. The Java implementation traverses the list backwards, from the last element up to the second, repeatedly swapping a randomly selected element into the current position. Elements are selected from the portion of the list that runs from the first element to the current position, inclusive.</para>
-          <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html#shuffle(java.util.List,java.util.random.RandomGenerator)" title="Reference documentation">Java reference for <code>java.util.Collections.shuffle</code>.</a></format></para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Collections#shuffle(java.util.List%3C?%3E,%20java.util.random.RandomGenerator)" title="Reference documentation">Java documentation for <code>java.util.Collections.shuffle(java.util.List&lt;?&gt;, java.util.random.RandomGenerator)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the specified list or its
+                list-iterator does not support the <c>set</c> operation.</exception>
       </Docs>
     </Member>
     <Member MemberName="Singleton">
@@ -3074,11 +3111,11 @@
       <Docs>
         <param name="list">the list to be sorted. To see the changes, pass a <see cref="T:Android.Runtime.JavaList" />. Other lists are copied to a temporary Java list, and the changes are not copied back.</param>
         <summary>Sorts the specified list into ascending order, according to the
-            Comparable natural ordering of its elements.</summary>
+            <see cref="T:Java.Lang.IComparable">natural ordering</see> of its elements.</summary>
         <remarks>
           <para>Sorts the specified list into ascending order, according to the
-            Comparable natural ordering of its elements.
-            All elements in the list must implement the <c>Comparable</c>
+            <see cref="T:Java.Lang.IComparable">natural ordering</see> of its elements.
+            All elements in the list must implement the <see cref="T:Java.Lang.IComparable" />
             interface.  Furthermore, all elements in the list must be
             <i>mutually comparable</i> (that is, <c>e1.compareTo(e2)</c>
             must not throw a <c>ClassCastException</c> for any elements
@@ -3097,6 +3134,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ClassCastException">if the list contains elements that are not
+                <i>mutually comparable</i> (for example, strings and integers).</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the specified list's
+                list-iterator does not support the <c>set</c> operation.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">(optional) if the implementation
+                detects that the natural ordering of the list elements is
+                found to violate the <see cref="T:Java.Lang.IComparable" /> contract</exception>
       </Docs>
     </Member>
     <Member MemberName="Sort">
@@ -3160,6 +3204,12 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ClassCastException">if the list contains elements that are not
+                <i>mutually comparable</i> using the specified comparator.</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the specified list's
+                list-iterator does not support the <c>set</c> operation.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">(optional) if the comparator is
+                found to violate the <see cref="T:Java.Util.IComparator" /> contract</exception>
       </Docs>
     </Member>
     <Member MemberName="Swap">
@@ -3207,6 +3257,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if either <c>i</c> or <c>j</c>
+                is out of range (i &lt; 0 || i &gt;= list.size()
+                || j &lt; 0 || j &gt;= list.size()).</exception>
       </Docs>
     </Member>
     <Member MemberName="SynchronizedCollection">
@@ -3246,16 +3299,15 @@
             <b>all</b> access to the backing collection is accomplished
             through the returned collection.</para>
           <para>It is imperative that the user manually synchronize on the returned
-            collection when traversing it via <c>Iterator</c>, <c>Spliterator</c>
+            collection when traversing it via <see cref="T:Java.Util.IIterator" />, <see cref="T:Java.Util.ISpliterator" />
             or <c>Stream</c>:</para>
           <code lang="text/java">Collection c = Collections.synchronizedCollection(myCollection);
-                ...
-             synchronized (c) {
-                 Iterator i = c.iterator(); // Must be in the synchronized block
-                 while (i.hasNext())
-                    foo(i.next());
-             }
-            </code>
+   ...
+synchronized (c) {
+    Iterator i = c.iterator(); // Must be in the synchronized block
+    while (i.hasNext())
+       foo(i.next());
+}</code>
           <para>Failure to follow this advice may result in non-deterministic behavior.</para>
           <para>The returned collection does <i>not</i> pass the <c>hashCode</c>
             and <c>equals</c> operations through to the backing collection, but
@@ -3314,16 +3366,15 @@
             <b>all</b> access to the backing list is accomplished
             through the returned list.</para>
           <para>It is imperative that the user manually synchronize on the returned
-            list when traversing it via <c>Iterator</c>, <c>Spliterator</c>
+            list when traversing it via <see cref="T:Java.Util.IIterator" />, <see cref="T:Java.Util.ISpliterator" />
             or <c>Stream</c>:</para>
           <code lang="text/java">List list = Collections.synchronizedList(new ArrayList());
-                 ...
-             synchronized (list) {
-                 Iterator i = list.iterator(); // Must be in synchronized block
-                 while (i.hasNext())
-                     foo(i.next());
-             }
-            </code>
+    ...
+synchronized (list) {
+    Iterator i = list.iterator(); // Must be in synchronized block
+    while (i.hasNext())
+        foo(i.next());
+}</code>
           <para>Failure to follow this advice may result in non-deterministic behavior.</para>
           <para>The returned list will be serializable if the specified list is
             serializable.</para>
@@ -3377,18 +3428,17 @@
             <b>all</b> access to the backing map is accomplished
             through the returned map.</para>
           <para>It is imperative that the user manually synchronize on the returned
-            map when traversing any of its collection views via <c>Iterator</c>,
-            <c>Spliterator</c> or <c>Stream</c>:</para>
+            map when traversing any of its collection views via <see cref="T:Java.Util.IIterator" />,
+            <see cref="T:Java.Util.ISpliterator" /> or <c>Stream</c>:</para>
           <code lang="text/java">Map m = Collections.synchronizedMap(new HashMap());
-                 ...
-             Set s = m.keySet();  // Needn't be in synchronized block
-                 ...
-             synchronized (m) {  // Synchronizing on m, not s!
-                 Iterator i = s.iterator(); // Must be in synchronized block
-                 while (i.hasNext())
-                     foo(i.next());
-             }
-            </code>
+    ...
+Set s = m.keySet();  // Needn't be in synchronized block
+    ...
+synchronized (m) {  // Synchronizing on m, not s!
+    Iterator i = s.iterator(); // Must be in synchronized block
+    while (i.hasNext())
+        foo(i.next());
+}</code>
           <para>Failure to follow this advice may result in non-deterministic behavior.</para>
           <para>The returned map will be serializable if the specified map is
             serializable.</para>
@@ -3449,30 +3499,28 @@
           <para>It is imperative that the user manually synchronize on the returned
             navigable map when traversing any of its collection views, or the
             collections views of any of its <c>subMap</c>, <c>headMap</c> or
-            <c>tailMap</c> views, via <c>Iterator</c>, <c>Spliterator</c> or
+            <c>tailMap</c> views, via <see cref="T:Java.Util.IIterator" />, <see cref="T:Java.Util.ISpliterator" /> or
             <c>Stream</c>:</para>
           <code lang="text/java">NavigableMap m = Collections.synchronizedNavigableMap(new TreeMap());
-                 ...
-             Set s = m.keySet();  // Needn't be in synchronized block
-                 ...
-             synchronized (m) {  // Synchronizing on m, not s!
-                 Iterator i = s.iterator(); // Must be in synchronized block
-                 while (i.hasNext())
-                     foo(i.next());
-             }
-            </code>
+    ...
+Set s = m.keySet();  // Needn't be in synchronized block
+    ...
+synchronized (m) {  // Synchronizing on m, not s!
+    Iterator i = s.iterator(); // Must be in synchronized block
+    while (i.hasNext())
+        foo(i.next());
+}</code>
           <para>or:</para>
           <code lang="text/java">NavigableMap m = Collections.synchronizedNavigableMap(new TreeMap());
-             NavigableMap m2 = m.subMap(foo, true, bar, false);
-                 ...
-             Set s2 = m2.keySet();  // Needn't be in synchronized block
-                 ...
-             synchronized (m) {  // Synchronizing on m, not m2 or s2!
-                 Iterator i = s.iterator(); // Must be in synchronized block
-                 while (i.hasNext())
-                     foo(i.next());
-             }
-            </code>
+NavigableMap m2 = m.subMap(foo, true, bar, false);
+    ...
+Set s2 = m2.keySet();  // Needn't be in synchronized block
+    ...
+synchronized (m) {  // Synchronizing on m, not m2 or s2!
+    Iterator i = s2.iterator(); // Must be in synchronized block
+    while (i.hasNext())
+        foo(i.next());
+}</code>
           <para>Failure to follow this advice may result in non-deterministic behavior.</para>
           <para>The returned navigable map will be serializable if the specified
             navigable map is serializable.</para>
@@ -3533,26 +3581,24 @@
             accomplished through the returned navigable set (or its views).</para>
           <para>It is imperative that the user manually synchronize on the returned
             navigable set when traversing it, or any of its <c>subSet</c>,
-            <c>headSet</c>, or <c>tailSet</c> views, via <c>Iterator</c>,
-            <c>Spliterator</c> or <c>Stream</c>:</para>
+            <c>headSet</c>, or <c>tailSet</c> views, via <see cref="T:Java.Util.IIterator" />,
+            <see cref="T:Java.Util.ISpliterator" /> or <c>Stream</c>:</para>
           <code lang="text/java">NavigableSet s = Collections.synchronizedNavigableSet(new TreeSet());
-                 ...
-             synchronized (s) {
-                 Iterator i = s.iterator(); // Must be in the synchronized block
-                 while (i.hasNext())
-                     foo(i.next());
-             }
-            </code>
+    ...
+synchronized (s) {
+    Iterator i = s.iterator(); // Must be in the synchronized block
+    while (i.hasNext())
+        foo(i.next());
+}</code>
           <para>or:</para>
           <code lang="text/java">NavigableSet s = Collections.synchronizedNavigableSet(new TreeSet());
-             NavigableSet s2 = s.headSet(foo, true);
-                 ...
-             synchronized (s) {  // Note: s, not s2!!!
-                 Iterator i = s2.iterator(); // Must be in the synchronized block
-                 while (i.hasNext())
-                     foo(i.next());
-             }
-            </code>
+NavigableSet s2 = s.headSet(foo, true);
+    ...
+synchronized (s) {  // Note: s, not s2!!!
+    Iterator i = s2.iterator(); // Must be in the synchronized block
+    while (i.hasNext())
+        foo(i.next());
+}</code>
           <para>Failure to follow this advice may result in non-deterministic behavior.</para>
           <para>The returned navigable set will be serializable if the specified
             navigable set is serializable.</para>
@@ -3607,16 +3653,15 @@
             <b>all</b> access to the backing set is accomplished
             through the returned set.</para>
           <para>It is imperative that the user manually synchronize on the returned
-            collection when traversing it via <c>Iterator</c>, <c>Spliterator</c>
+            collection when traversing it via <see cref="T:Java.Util.IIterator" />, <see cref="T:Java.Util.ISpliterator" />
             or <c>Stream</c>:</para>
           <code lang="text/java">Set s = Collections.synchronizedSet(new HashSet());
-                 ...
-             synchronized (s) {
-                 Iterator i = s.iterator(); // Must be in the synchronized block
-                 while (i.hasNext())
-                     foo(i.next());
-             }
-            </code>
+    ...
+synchronized (s) {
+    Iterator i = s.iterator(); // Must be in the synchronized block
+    while (i.hasNext())
+        foo(i.next());
+}</code>
           <para>Failure to follow this advice may result in non-deterministic behavior.</para>
           <para>The returned set will be serializable if the specified set is
             serializable.</para>
@@ -3672,30 +3717,28 @@
           <para>It is imperative that the user manually synchronize on the returned
             sorted map when traversing any of its collection views, or the
             collections views of any of its <c>subMap</c>, <c>headMap</c> or
-            <c>tailMap</c> views, via <c>Iterator</c>, <c>Spliterator</c> or
+            <c>tailMap</c> views, via <see cref="T:Java.Util.IIterator" />, <see cref="T:Java.Util.ISpliterator" /> or
             <c>Stream</c>:</para>
           <code lang="text/java">SortedMap m = Collections.synchronizedSortedMap(new TreeMap());
-                 ...
-             Set s = m.keySet();  // Needn't be in synchronized block
-                 ...
-             synchronized (m) {  // Synchronizing on m, not s!
-                 Iterator i = s.iterator(); // Must be in synchronized block
-                 while (i.hasNext())
-                     foo(i.next());
-             }
-            </code>
+    ...
+Set s = m.keySet();  // Needn't be in synchronized block
+    ...
+synchronized (m) {  // Synchronizing on m, not s!
+    Iterator i = s.iterator(); // Must be in synchronized block
+    while (i.hasNext())
+        foo(i.next());
+}</code>
           <para>or:</para>
           <code lang="text/java">SortedMap m = Collections.synchronizedSortedMap(new TreeMap());
-             SortedMap m2 = m.subMap(foo, bar);
-                 ...
-             Set s2 = m2.keySet();  // Needn't be in synchronized block
-                 ...
-             synchronized (m) {  // Synchronizing on m, not m2 or s2!
-                 Iterator i = s2.iterator(); // Must be in synchronized block
-                 while (i.hasNext())
-                     foo(i.next());
-             }
-            </code>
+SortedMap m2 = m.subMap(foo, bar);
+    ...
+Set s2 = m2.keySet();  // Needn't be in synchronized block
+    ...
+synchronized (m) {  // Synchronizing on m, not m2 or s2!
+    Iterator i = s2.iterator(); // Must be in synchronized block
+    while (i.hasNext())
+        foo(i.next());
+}</code>
           <para>Failure to follow this advice may result in non-deterministic behavior.</para>
           <para>The returned sorted map will be serializable if the specified
             sorted map is serializable.</para>
@@ -3750,26 +3793,24 @@
             through the returned sorted set (or its views).</para>
           <para>It is imperative that the user manually synchronize on the returned
             sorted set when traversing it or any of its <c>subSet</c>,
-            <c>headSet</c>, or <c>tailSet</c> views via <c>Iterator</c>,
-            <c>Spliterator</c> or <c>Stream</c>:</para>
+            <c>headSet</c>, or <c>tailSet</c> views via <see cref="T:Java.Util.IIterator" />,
+            <see cref="T:Java.Util.ISpliterator" /> or <c>Stream</c>:</para>
           <code lang="text/java">SortedSet s = Collections.synchronizedSortedSet(new TreeSet());
-                 ...
-             synchronized (s) {
-                 Iterator i = s.iterator(); // Must be in the synchronized block
-                 while (i.hasNext())
-                     foo(i.next());
-             }
-            </code>
+    ...
+synchronized (s) {
+    Iterator i = s.iterator(); // Must be in the synchronized block
+    while (i.hasNext())
+        foo(i.next());
+}</code>
           <para>or:</para>
           <code lang="text/java">SortedSet s = Collections.synchronizedSortedSet(new TreeSet());
-             SortedSet s2 = s.headSet(foo);
-                 ...
-             synchronized (s) {  // Note: s, not s2!!!
-                 Iterator i = s2.iterator(); // Must be in the synchronized block
-                 while (i.hasNext())
-                     foo(i.next());
-             }
-            </code>
+SortedSet s2 = s.headSet(foo);
+    ...
+synchronized (s) {  // Note: s, not s2!!!
+    Iterator i = s2.iterator(); // Must be in the synchronized block
+    while (i.hasNext())
+        foo(i.next());
+}</code>
           <para>Failure to follow this advice may result in non-deterministic behavior.</para>
           <para>The returned sorted set will be serializable if the specified
             sorted set is serializable.</para>
@@ -3943,7 +3984,7 @@
             <c>UnsupportedOperationException</c>.</para>
           <para>The returned list will be serializable if the specified list
             is serializable. Similarly, the returned list will implement
-            <c>RandomAccess</c> if the specified list does.</para>
+            <see cref="T:Java.Util.IRandomAccess" /> if the specified list does.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/Collections#unmodifiableList(java.util.List%3C?%20extends%20T%3E)" title="Reference documentation">Java documentation for <code>java.util.Collections.unmodifiableList(java.util.List&lt;? extends T&gt;)</code>.</a>
@@ -4159,11 +4200,24 @@
       </Parameters>
       <Docs>
         <param name="c">the collection for which an unmodifiable view is to be returned.</param>
-        <summary>Returns an unmodifiable view of the specified sequenced collection.</summary>
+        <summary>Returns an unmodifiable view of the
+            specified <c>SequencedCollection</c>.</summary>
         <returns>an unmodifiable view of the specified collection.</returns>
         <remarks>
-          <para>Query operations on the view read through to the specified collection. The underlying Java view throws <see cref="T:Java.Lang.UnsupportedOperationException" /> for direct modifications or modifications through its iterator. Its Java <c>equals</c> and <c>hashCode</c> operations use the implementations of <c>Object</c> rather than those of the backing collection. This preserves their contracts when the backing collection is a set or a list. The view is serializable if the specified collection is serializable.</para>
-          <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html#unmodifiableSequencedCollection(java.util.SequencedCollection)" title="Reference documentation">Java reference for <code>java.util.Collections.unmodifiableSequencedCollection</code>.</a></format></para>
+          <para>Returns an unmodifiable view of the
+            specified <c>SequencedCollection</c>. Query operations on the returned collection
+            "read through" to the specified collection, and attempts to modify the returned
+            collection, whether direct or via its iterator, result in an
+            <see cref="T:Java.Lang.UnsupportedOperationException" />.</para>
+          <para>The returned collection does <i>not</i> pass the <c>hashCode</c> and
+            <c>equals</c> operations through to the backing collection, but relies on
+            <c>Object</c>'s <c>equals</c> and <c>hashCode</c> methods.  This
+            is necessary to preserve the contracts of these operations in the case
+            that the backing collection is a set or a list.</para>
+          <para>The returned collection will be serializable if the specified collection
+            is serializable.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Collections#unmodifiableSequencedCollection(java.util.SequencedCollection%3C?%20extends%20T%3E)" title="Reference documentation">Java documentation for <code>java.util.Collections.unmodifiableSequencedCollection(java.util.SequencedCollection&lt;? extends T&gt;)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -4199,11 +4253,19 @@
       </Parameters>
       <Docs>
         <param name="m">the map for which an unmodifiable view is to be returned.</param>
-        <summary>Returns an unmodifiable view of the specified sequenced map.</summary>
+        <summary>Returns an unmodifiable view of the
+            specified <c>SequencedMap</c>.</summary>
         <returns>an unmodifiable view of the specified map.</returns>
         <remarks>
-          <para>Query operations on the view read through to the specified map. The underlying Java view throws <see cref="T:Java.Lang.UnsupportedOperationException" /> for direct modifications or modifications through its collection views. The view is serializable if the specified map is serializable.</para>
-          <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html#unmodifiableSequencedMap(java.util.SequencedMap)" title="Reference documentation">Java reference for <code>java.util.Collections.unmodifiableSequencedMap</code>.</a></format></para>
+          <para>Returns an unmodifiable view of the
+            specified <c>SequencedMap</c>. Query operations on the returned map
+            "read through" to the specified map, and attempts to modify the returned
+            map, whether direct or via its collection views, result in an
+            <see cref="T:Java.Lang.UnsupportedOperationException" />.</para>
+          <para>The returned map will be serializable if the specified map
+            is serializable.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Collections#unmodifiableSequencedMap(java.util.SequencedMap%3C?%20extends%20K,%20?%20extends%20V%3E)" title="Reference documentation">Java documentation for <code>java.util.Collections.unmodifiableSequencedMap(java.util.SequencedMap&lt;? extends K, ? extends V&gt;)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -4239,11 +4301,19 @@
       </Parameters>
       <Docs>
         <param name="s">the set for which an unmodifiable view is to be returned.</param>
-        <summary>Returns an unmodifiable view of the specified sequenced set.</summary>
+        <summary>Returns an unmodifiable view of the
+            specified <c>SequencedSet</c>.</summary>
         <returns>an unmodifiable view of the specified sequenced set.</returns>
         <remarks>
-          <para>Query operations on the view read through to the specified set. The underlying Java view throws <see cref="T:Java.Lang.UnsupportedOperationException" /> for direct modifications or modifications through its iterator. The view is serializable if the specified set is serializable.</para>
-          <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html#unmodifiableSequencedSet(java.util.SequencedSet)" title="Reference documentation">Java reference for <code>java.util.Collections.unmodifiableSequencedSet</code>.</a></format></para>
+          <para>Returns an unmodifiable view of the
+            specified <c>SequencedSet</c>. Query operations on the returned set
+            "read through" to the specified set, and attempts to modify the returned
+            set, whether direct or via its iterator, result in an
+            <see cref="T:Java.Lang.UnsupportedOperationException" />.</para>
+          <para>The returned set will be serializable if the specified set
+            is serializable.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Collections#unmodifiableSequencedSet(java.util.SequencedSet%3C?%20extends%20T%3E)" title="Reference documentation">Java documentation for <code>java.util.Collections.unmodifiableSequencedSet(java.util.SequencedSet&lt;? extends T&gt;)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>

@@ -68,55 +68,43 @@
             in the specialization, you can do so.</para>
       <para>When your program needs a locale-specific object, it loads
             the <c>ResourceBundle</c> class using the
-            <c>#getBundle(java.lang.String, java.util.Locale) getBundle</c>
-            method:
-            &lt;blockquote&gt;</para>
+            <see cref="M:Java.Util.ResourceBundle.GetBundle(System.String,Java.Util.Locale)" />
+            method:</para>
       <code lang="text/java">ResourceBundle myResources =
-                 ResourceBundle.getBundle("MyResources", currentLocale);
-            </code>
-      <para>&lt;/blockquote&gt;</para>
+     ResourceBundle.getBundle("MyResources", currentLocale);</code>
       <para>Resource bundles contain key/value pairs. The keys uniquely
             identify a locale-specific object in the bundle. Here's an
             example of a <c>ListResourceBundle</c> that contains
-            two key/value pairs:
-            &lt;blockquote&gt;</para>
+            two key/value pairs:</para>
       <code lang="text/java">public class MyResources extends ListResourceBundle {
-                protected Object[][] getContents() {
-                    return new Object[][] {
-                        // LOCALIZE THE SECOND STRING OF EACH ARRAY (e.g., "OK")
-                        {"OkKey", "OK"},
-                        {"CancelKey", "Cancel"},
-                        // END OF MATERIAL TO LOCALIZE
-                   };
-                }
-            }
-            </code>
-      <para>&lt;/blockquote&gt;
-            Keys are always <c>String</c>s.
+    protected Object[][] getContents() {
+        return new Object[][] {
+            // LOCALIZE THE SECOND STRING OF EACH ARRAY (e.g., "OK")
+            {"OkKey", "OK"},
+            {"CancelKey", "Cancel"},
+            // END OF MATERIAL TO LOCALIZE
+       };
+    }
+}</code>
+      <para>Keys are always <c>String</c>s.
             In this example, the keys are "OkKey" and "CancelKey".
             In the above example, the values
             are also <c>String</c>s--"OK" and "Cancel"--but
             they don't have to be. The values can be any type of object.</para>
       <para>You retrieve an object from resource bundle using the appropriate
             getter method. Because "OkKey" and "CancelKey"
-            are both strings, you would use <c>getString</c> to retrieve them:
-            &lt;blockquote&gt;</para>
+            are both strings, you would use <c>getString</c> to retrieve them:</para>
       <code lang="text/java">button1 = new Button(myResources.getString("OkKey"));
-            button2 = new Button(myResources.getString("CancelKey"));
-            </code>
-      <para>&lt;/blockquote&gt;
-            The getter methods all require the key as an argument and return
+button2 = new Button(myResources.getString("CancelKey"));</code>
+      <para>The getter methods all require the key as an argument and return
             the object if found. If the object is not found, the getter method
             throws a <c>MissingResourceException</c>.</para>
       <para>Besides <c>getString</c>, <c>ResourceBundle</c> also provides
             a method for getting string arrays, <c>getStringArray</c>,
             as well as a generic <c>getObject</c> method for any other
             type of object. When using <c>getObject</c>, you'll
-            have to cast the result to the appropriate type. For example:
-            &lt;blockquote&gt;</para>
-      <code lang="text/java">int[] myIntegers = (int[]) myResources.getObject("intList");
-            </code>
-      <para>&lt;/blockquote&gt;</para>
+            have to cast the result to the appropriate type. For example:</para>
+      <code lang="text/java">int[] myIntegers = (int[]) myResources.getObject("intList");</code>
       <para>The Java Platform provides two subclasses of <c>ResourceBundle</c>,
             <c>ListResourceBundle</c> and <c>PropertyResourceBundle</c>,
             that provide a fairly simple way to create resources.
@@ -132,75 +120,63 @@
             if it's simultaneously used by multiple threads. The default implementations
             of the non-abstract methods in this class, and the methods in the direct
             known concrete subclasses <c>ListResourceBundle</c> and
-            <c>PropertyResourceBundle</c> are thread-safe.
-            
-            &lt;h3&gt;ResourceBundle.Control&lt;/h3&gt;
-            
-            The <c>ResourceBundle.Control</c> class provides information necessary
+            <c>PropertyResourceBundle</c> are thread-safe.</para>
+      <para><b>ResourceBundle.Control</b></para>
+      <para>The <see cref="T:Java.Util.ResourceBundle.Control" /> class provides information necessary
             to perform the bundle loading process by the <c>getBundle</c>
             factory methods that take a <c>ResourceBundle.Control</c>
             instance. You can implement your own subclass in order to enable
             non-standard resource bundle formats, change the search strategy, or
             define caching parameters. Refer to the descriptions of the class and the
-            <c>#getBundle(String, Locale, ClassLoader, Control) getBundle</c>
-            factory method for details.
-            
-            &lt;h3&gt;Cache Management&lt;/h3&gt;
-            
-            Resource bundle instances created by the <c>getBundle</c> factory
+            <see cref="M:Java.Util.ResourceBundle.GetBundle(System.String,Java.Util.Locale,Java.Lang.ClassLoader,Java.Util.ResourceBundle.Control)" />
+            factory method for details.</para>
+      <para><b>Cache Management</b></para>
+      <para>Resource bundle instances created by the <c>getBundle</c> factory
             methods are cached by default, and the factory methods return the same
             resource bundle instance multiple times if it has been
             cached. <c>getBundle</c> clients may clear the cache, manage the
             lifetime of cached resource bundle instances using time-to-live values,
             or specify not to cache resource bundle instances. Refer to the
-            descriptions of the #getBundle(String, Locale, ClassLoader,
-            Control) <c>getBundle</c> factory method, <c>#clearCache(ClassLoader) clearCache</c>, <c>Control#getTimeToLive(String, Locale)
-            ResourceBundle.Control.getTimeToLive</c>, and <c>Control#needsReload(String, Locale, String, ClassLoader, ResourceBundle,
-            long) ResourceBundle.Control.needsReload</c> for details.
-            
-            &lt;h3&gt;Example&lt;/h3&gt;
-            
-            The following is a very simple example of a <c>ResourceBundle</c>
+            descriptions of the <see cref="M:Java.Util.ResourceBundle.GetBundle(System.String,Java.Util.Locale,Java.Lang.ClassLoader,Java.Util.ResourceBundle.Control)">getBundle factory method</see>, <see cref="M:Java.Util.ResourceBundle.ClearCache(Java.Lang.ClassLoader)" />, <see cref="M:Java.Util.ResourceBundle.Control.GetTimeToLive(System.String,Java.Util.Locale)" />, and <see cref="M:Java.Util.ResourceBundle.Control.NeedsReload(System.String,Java.Util.Locale,System.String,Java.Lang.ClassLoader,Java.Util.ResourceBundle,System.Int64)" /> for details.</para>
+      <para><b>Example</b></para>
+      <para>The following is a very simple example of a <c>ResourceBundle</c>
             subclass, <c>MyResources</c>, that manages two resources (for a larger number of
             resources you would probably use a <c>Map</c>).
             Notice that you don't need to supply a value if
             a "parent-level" <c>ResourceBundle</c> handles the same
-            key with the same value (as for the okKey below).
-            &lt;blockquote&gt;</para>
+            key with the same value (as for the okKey below).</para>
       <code lang="text/java">// default (English language, United States)
-            public class MyResources extends ResourceBundle {
-                public Object handleGetObject(String key) {
-                    if (key.equals("okKey")) return "Ok";
-                    if (key.equals("cancelKey")) return "Cancel";
-                    return null;
-                }
-            
-                public Enumeration&lt;String&gt; getKeys() {
-                    return Collections.enumeration(keySet());
-                }
-            
-                // Overrides handleKeySet() so that the getKeys() implementation
-                // can rely on the keySet() value.
-                protected Set&lt;String&gt; handleKeySet() {
-                    return new HashSet&lt;String&gt;(Arrays.asList("okKey", "cancelKey"));
-                }
-            }
-            
-            // German language
-            public class MyResources_de extends MyResources {
-                public Object handleGetObject(String key) {
-                    // don't need okKey, since parent level handles it.
-                    if (key.equals("cancelKey")) return "Abbrechen";
-                    return null;
-                }
-            
-                protected Set&lt;String&gt; handleKeySet() {
-                    return new HashSet&lt;String&gt;(Arrays.asList("cancelKey"));
-                }
-            }
-            </code>
-      <para>&lt;/blockquote&gt;
-            You do not have to restrict yourself to using a single family of
+public class MyResources extends ResourceBundle {
+    public Object handleGetObject(String key) {
+        if (key.equals("okKey")) return "Ok";
+        if (key.equals("cancelKey")) return "Cancel";
+        return null;
+    }
+
+    public Enumeration&lt;String&gt; getKeys() {
+        return Collections.enumeration(keySet());
+    }
+
+    // Overrides handleKeySet() so that the getKeys() implementation
+    // can rely on the keySet() value.
+    protected Set&lt;String&gt; handleKeySet() {
+        return new HashSet&lt;String&gt;(Arrays.asList("okKey", "cancelKey"));
+    }
+}
+
+// German language
+public class MyResources_de extends MyResources {
+    public Object handleGetObject(String key) {
+        // don't need okKey, since parent level handles it.
+        if (key.equals("cancelKey")) return "Abbrechen";
+        return null;
+    }
+
+    protected Set&lt;String&gt; handleKeySet() {
+        return new HashSet&lt;String&gt;(Arrays.asList("cancelKey"));
+    }
+}</code>
+      <para>You do not have to restrict yourself to using a single family of
             <c>ResourceBundle</c>s. For example, you could have a set of bundles for
             exception messages, <c>ExceptionResources</c>
             (<c>ExceptionResources_fr</c>, <c>ExceptionResources_de</c>, ...),
@@ -408,6 +384,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>loader</c> is null</exception>
       </Docs>
     </Member>
     <Member MemberName="ContainsKey">
@@ -456,6 +433,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="GetBundle">
@@ -503,8 +481,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.MissingResourceException">if the <c>ResourceBundle</c> cannot be found.
-</exception>
+        <exception cref="T:Java.Util.MissingResourceException">if no resource bundle for the specified base name can be found</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>baseName</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="GetBundle">
@@ -554,8 +532,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.MissingResourceException">if the resource bundle cannot be found.
-</exception>
+        <exception cref="T:Java.Util.MissingResourceException">if no resource bundle for the specified base name can be found</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>baseName</c> or <c>locale</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="GetBundle">
@@ -583,11 +561,21 @@
       </Parameters>
       <Docs>
         <param name="baseName">the base name of the resource bundle, a fully qualified class name</param>
-        <param name="control">the control that control the access sequence</param>
-        <summary>Gets a resource bundle using the specified base name, the default locale,
-            and the caller's class loader.</summary>
+        <param name="control">the control which gives information for the resource bundle
+                loading process</param>
+        <summary>Returns a resource bundle using the specified base name, the
+            default locale and the specified control.</summary>
         <returns>a resource bundle for the given base name and the default locale</returns>
         <remarks>
+          <para>Returns a resource bundle using the specified base name, the
+            default locale and the specified control. Calling this method
+            is equivalent to calling</para>
+          <code lang="text/java">getBundle(baseName, Locale.getDefault(),
+          this.getClass().getClassLoader(), control),</code>
+          <para>except that <c>getClassLoader()</c> is run with the security
+            privileges of <c>ResourceBundle</c>.  See <see cref="M:Java.Util.ResourceBundle.GetBundle(System.String,Java.Util.Locale,Java.Lang.ClassLoader,Java.Util.ResourceBundle.Control)" /> for the
+            complete description of the resource bundle loading process with a
+            <c>ResourceBundle.Control</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/ResourceBundle#getBundle(java.lang.String,%20java.util.ResourceBundle.Control)" title="Reference documentation">Java documentation for <code>java.util.ResourceBundle.getBundle(java.lang.String, java.util.ResourceBundle.Control)</code>.</a>
@@ -600,6 +588,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>baseName</c> or <c>control</c> is
+                <c>null</c></exception>
+        <exception cref="T:Java.Util.MissingResourceException">if no resource bundle for the specified base name can be found</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the given <c>control</c> doesn't perform properly
+                (e.g., <c>control.getCandidateLocales</c> returns null.)
+                Note that validation of <c>control</c> is performed as
+                needed.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetBundle">
@@ -815,8 +810,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.MissingResourceException">if the <c>ResourceBundle</c> cannot be found.
-</exception>
+        <exception cref="T:Java.Util.MissingResourceException">if no resource bundle for the specified base name can be found</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>baseName</c>, <c>locale</c>, or <c>loader</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="GetBundle">
@@ -845,12 +840,23 @@
       </Parameters>
       <Docs>
         <param name="baseName">the base name of the resource bundle, a fully qualified class name</param>
-        <param name="targetLocale">the target locale of the resource bundle</param>
-        <param name="control">the control that control the access sequence</param>
-        <summary>Gets a resource bundle using the specified base name, the default locale,
-            and the caller's class loader.</summary>
-        <returns>a resource bundle for the given base name and the default locale</returns>
+        <param name="targetLocale">the locale for which a resource bundle is desired</param>
+        <param name="control">the control which gives information for the resource
+                bundle loading process</param>
+        <summary>Returns a resource bundle using the specified base name, target
+            locale and control, and the caller's class loader.</summary>
+        <returns>a resource bundle for the given base name and a
+                <c>Locale</c> in <c>locales</c></returns>
         <remarks>
+          <para>Returns a resource bundle using the specified base name, target
+            locale and control, and the caller's class loader. Calling this
+            method is equivalent to calling</para>
+          <code lang="text/java">getBundle(baseName, targetLocale, this.getClass().getClassLoader(),
+          control),</code>
+          <para>except that <c>getClassLoader()</c> is run with the security
+            privileges of <c>ResourceBundle</c>.  See <see cref="M:Java.Util.ResourceBundle.GetBundle(System.String,Java.Util.Locale,Java.Lang.ClassLoader,Java.Util.ResourceBundle.Control)" /> for the
+            complete description of the resource bundle loading process with a
+            <c>ResourceBundle.Control</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/ResourceBundle#getBundle(java.lang.String,%20java.util.Locale,%20java.util.ResourceBundle.Control)" title="Reference documentation">Java documentation for <code>java.util.ResourceBundle.getBundle(java.lang.String, java.util.Locale, java.util.ResourceBundle.Control)</code>.</a>
@@ -863,6 +869,14 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>baseName</c>, <c>locales</c> or
+                <c>control</c> is <c>null</c></exception>
+        <exception cref="T:Java.Util.MissingResourceException">if no resource bundle for the specified base name in any
+                of the <c>locales</c> can be found.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the given <c>control</c> doesn't perform properly
+                (e.g., <c>control.getCandidateLocales</c> returns null.)
+                Note that validation of <c>control</c> is performed as
+                needed.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetBundle">
@@ -892,12 +906,13 @@
       </Parameters>
       <Docs>
         <param name="baseName">the base name of the resource bundle, a fully qualified class name</param>
-        <param name="targetLocale">the target locale of the resource bundle</param>
-        <param name="loader">the class loader to load resource</param>
-        <param name="control">the control that control the access sequence</param>
-        <summary>Gets a resource bundle using the specified base name, the default locale,
-            and the caller's class loader.</summary>
-        <returns>a resource bundle for the given base name and the default locale</returns>
+        <param name="targetLocale">the locale for which a resource bundle is desired</param>
+        <param name="loader">the class loader from which to load the resource bundle</param>
+        <param name="control">the control which gives information for the resource
+                bundle loading process</param>
+        <summary>Returns a resource bundle using the specified base name, target
+            locale, class loader and control.</summary>
+        <returns>a resource bundle for the given base name and locale</returns>
         <remarks>
           <para>
             <format type="text/html">
@@ -911,6 +926,14 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>baseName</c>, <c>targetLocale</c>,
+                <c>loader</c>, or <c>control</c> is
+                <c>null</c></exception>
+        <exception cref="T:Java.Util.MissingResourceException">if no resource bundle for the specified base name can be found</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the given <c>control</c> doesn't perform properly
+                (e.g., <c>control.getCandidateLocales</c> returns null.)
+                Note that validation of <c>control</c> is performed as
+                needed.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetObject">
@@ -942,7 +965,7 @@
         <remarks>
           <para>Gets an object for the given key from this resource bundle or one of its parents.
             This method first tries to obtain the object from this resource bundle using
-            <c>#handleGetObject(java.lang.String) handleGetObject</c>.
+            <see cref="M:Java.Util.ResourceBundle.HandleGetObject(System.String)" />.
             If not successful, and the parent resource bundle is not null,
             it calls the parent's <c>getObject</c> method.
             If still not successful, it throws a MissingResourceException.</para>
@@ -958,8 +981,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.MissingResourceException">if the resource is not found.
-</exception>
+        <exception cref="T:Java.Util.MissingResourceException">if no object for the given key can be found</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="GetString">
@@ -990,10 +1013,8 @@
         <returns>the string for the given key</returns>
         <remarks>
           <para>Gets a string for the given key from this resource bundle or one of its parents.
-            Calling this method is equivalent to calling
-            &lt;blockquote&gt;
-            <c>(String) {@link #getObject(java.lang.String) getObject}(key)</c>.
-            &lt;/blockquote&gt;</para>
+            Calling this method is equivalent to calling</para>
+          <para><c>(String) </c><see cref="M:Java.Util.ResourceBundle.GetObject(System.String)" /><c>(key)</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/ResourceBundle#getString(java.lang.String)" title="Reference documentation">Java documentation for <code>java.util.ResourceBundle.getString(java.lang.String)</code>.</a>
@@ -1006,8 +1027,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.MissingResourceException">if the resource is not found.</exception>
-        <exception cref="T:Java.Lang.ClassCastException">if the resource found is not a string.</exception>
+        <exception cref="T:Java.Util.MissingResourceException">if no object for the given key can be found</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the object found for the given key is not a string</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c></exception>
         <altmember cref="M:Java.Util.ResourceBundle.GetObject(System.String)" />
       </Docs>
     </Member>
@@ -1045,10 +1067,8 @@
         <returns>the string array for the given key</returns>
         <remarks>
           <para>Gets a string array for the given key from this resource bundle or one of its parents.
-            Calling this method is equivalent to calling
-            &lt;blockquote&gt;
-            <c>(String[]) {@link #getObject(java.lang.String) getObject}(key)</c>.
-            &lt;/blockquote&gt;</para>
+            Calling this method is equivalent to calling</para>
+          <para><c>(String[]) </c><see cref="M:Java.Util.ResourceBundle.GetObject(System.String)" /><c>(key)</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/ResourceBundle#getStringArray(java.lang.String)" title="Reference documentation">Java documentation for <code>java.util.ResourceBundle.getStringArray(java.lang.String)</code>.</a>
@@ -1061,8 +1081,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.MissingResourceException">if the resource is not found.</exception>
-        <exception cref="T:Java.Lang.ClassCastException">if the resource found is not an array of strings.</exception>
+        <exception cref="T:Java.Util.MissingResourceException">if no object for the given key can be found</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the object found for the given key is not a string array</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c></exception>
         <altmember cref="M:Java.Util.ResourceBundle.GetObject(System.String)" />
       </Docs>
     </Member>
@@ -1108,6 +1129,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="HandleKeySet">
@@ -1145,9 +1167,8 @@
           <para>Returns a <c>Set</c> of the keys contained <i>only</i>
             in this <c>ResourceBundle</c>.</para>
           <para>The default implementation returns a <c>Set</c> of the
-            keys returned by the <c>#getKeys() getKeys</c> method except
-            for the ones for which the <c>#handleGetObject(String)
-            handleGetObject</c> method returns <c>null</c>. Once the
+            keys returned by the <see cref="P:Java.Util.ResourceBundle.Keys" /> method except
+            for the ones for which the <see cref="M:Java.Util.ResourceBundle.HandleGetObject(System.String)" /> method returns <c>null</c>. Once the
             <c>Set</c> has been created, the value is kept in this
             <c>ResourceBundle</c> in order to avoid producing the
             same <c>Set</c> in subsequent calls. Subclasses can
@@ -1391,7 +1412,7 @@
         <summary>Sets the parent bundle of this bundle.</summary>
         <remarks>
           <para>Sets the parent bundle of this bundle.
-            The parent bundle is searched by <c>#getObject getObject</c>
+            The parent bundle is searched by <see cref="M:Java.Util.ResourceBundle.GetObject(System.String)" />
             when this bundle does not contain a particular resource.</para>
           <para>
             <format type="text/html">

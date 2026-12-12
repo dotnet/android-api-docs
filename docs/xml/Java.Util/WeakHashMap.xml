@@ -63,7 +63,7 @@
             and <i>load factor</i>.</para>
       <para>Like most collection classes, this class is not synchronized.
             A synchronized <c>WeakHashMap</c> may be constructed using the
-            <c>Collections#synchronizedMap Collections.synchronizedMap</c>
+            <see cref="M:Java.Util.Collections.SynchronizedMap(System.Collections.IDictionary)" />
             method.</para>
       <para>This class is intended primarily for use with key objects whose
             <c>equals</c> methods test for object identity using the
@@ -113,7 +113,7 @@
             returned by all of this class's "collection view methods" are
             <i>fail-fast</i>: if the map is structurally modified at any time after the
             iterator is created, in any way except through the iterator's own
-            <c>remove</c> method, the iterator will throw a <c>ConcurrentModificationException</c>.  Thus, in the face of concurrent
+            <c>remove</c> method, the iterator will throw a <see cref="T:Java.Util.ConcurrentModificationException" />.  Thus, in the face of concurrent
             modification, the iterator fails quickly and cleanly, rather than risking
             arbitrary, non-deterministic behavior at an undetermined time in the future.</para>
       <para>Note that the fail-fast behavior of an iterator cannot be guaranteed
@@ -124,7 +124,7 @@
             exception for its correctness:  <i>the fail-fast behavior of iterators
             should be used only to detect bugs.</i></para>
       <para>This class is a member of the
-            <see href="https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework">
+            <see href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/package-summary.html#CollectionsFramework">
             Java Collections Framework</see>.</para>
       <para>Added in 1.2.</para>
       <para>
@@ -159,7 +159,7 @@
       <Parameters />
       <Docs>
         <summary>Constructs a new, empty <c>WeakHashMap</c> with the default initial
-            capacity (16) and load factor (0.</summary>
+            capacity (16) and load factor (0.75).</summary>
         <remarks>
           <para>Constructs a new, empty <c>WeakHashMap</c> with the default initial
             capacity (16) and load factor (0.75).</para>
@@ -201,6 +201,10 @@
         <summary>Constructs a new <c>WeakHashMap</c> with the same mappings as the
             specified map.</summary>
         <remarks>
+          <para>Constructs a new <c>WeakHashMap</c> with the same mappings as the
+            specified map.  The <c>WeakHashMap</c> is created with the default
+            load factor (0.75) and an initial capacity sufficient to hold the
+            mappings in the specified map.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/WeakHashMap#WeakHashMap(java.util.Map%3C?%20extends%20K,%20?%20extends%20V%3E)" title="Reference documentation">Java documentation for <code>java.util.WeakHashMap.WeakHashMap(java.util.Map&lt;? extends K, ? extends V&gt;)</code>.</a>
@@ -212,6 +216,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified map is null</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -236,7 +241,7 @@
       <Docs>
         <param name="initialCapacity">The initial capacity of the <c>WeakHashMap</c></param>
         <summary>Constructs a new, empty <c>WeakHashMap</c> with the given initial
-            capacity and the default load factor (0.</summary>
+            capacity and the default load factor (0.75).</summary>
         <remarks>
           <para>Constructs a new, empty <c>WeakHashMap</c> with the given initial
             capacity and the default load factor (0.75).</para>
@@ -252,8 +257,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the capacity is less than zero.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the initial capacity is negative</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -296,9 +300,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the capacity is less than zero or the load factor is less
-             or equal to zero.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the initial capacity is negative,
+                or if the load factor is nonpositive.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -347,9 +350,21 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a <c>Set</c> view of the mappings contained in this map.</summary>
+        <summary>Returns a <see cref="T:Java.Util.ISet" /> view of the mappings contained in this map.</summary>
         <returns>a set view of the mappings contained in this map</returns>
         <remarks>
+          <para>Returns a <see cref="T:Java.Util.ISet" /> view of the mappings contained in this map.
+            The set is backed by the map, so changes to the map are
+            reflected in the set, and vice-versa.  If the map is modified
+            while an iteration over the set is in progress (except through
+            the iterator's own <c>remove</c> operation, or through the
+            <c>setValue</c> operation on a map entry returned by the
+            iterator) the results of the iteration are undefined.  The set
+            supports element removal, which removes the corresponding
+            mapping from the map, via the <c>Iterator.remove</c>,
+            <c>Set.remove</c>, <c>removeAll</c>, <c>retainAll</c> and
+            <c>clear</c> operations.  It does not support the
+            <c>add</c> or <c>addAll</c> operations.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/WeakHashMap#entrySet()" title="Reference documentation">Java documentation for <code>java.util.WeakHashMap.entrySet()</code>.</a>
@@ -395,9 +410,16 @@
         <Parameter Name="action" Type="Java.Util.Functions.IBiConsumer" />
       </Parameters>
       <Docs>
-        <param name="action">The operation to call with each remaining key and its current value.</param>
-        <summary>Calls the specified operation for map entries whose weak keys have not been cleared.</summary>
+        <param name="action">The action to be performed for each entry</param>
+        <summary>Performs the given action for each entry in this map until all entries
+            have been processed or the action throws an exception.</summary>
         <remarks>
+          <para>Performs the given action for each entry in this map until all entries
+            have been processed or the action throws an exception.   Unless
+            otherwise specified by the implementing class, actions are performed in
+            the order of entry set iteration (if an iteration order is specified.)
+            Exceptions thrown by the action are relayed to the caller.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/WeakHashMap#forEach(java.util.function.BiConsumer%3C?%20super%20K,%20?%20super%20V%3E)" title="Reference documentation">Java documentation for <code>java.util.WeakHashMap.forEach(java.util.function.BiConsumer&lt;? super K, ? super V&gt;)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -495,8 +517,10 @@
         <returns>the newly created map</returns>
         <remarks>
           <para>Creates a new, empty WeakHashMap suitable for the expected number of mappings. The returned map uses the default load factor of 0.75, and its initial capacity is generally large enough so that the expected number of mappings can be added without resizing the map.</para>
-          <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/WeakHashMap.html#newWeakHashMap(int)" title="Reference documentation">Java reference for <code>java.util.WeakHashMap.newWeakHashMap</code>.</a></format></para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/WeakHashMap#newWeakHashMap(int)" title="Reference documentation">Java documentation for <code>java.util.WeakHashMap.newWeakHashMap(int)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if numMappings is negative</exception>
       </Docs>
     </Member>
     <Member MemberName="ReplaceAll">
@@ -529,9 +553,16 @@
         <Parameter Name="function" Type="Java.Util.Functions.IBiFunction" />
       </Parameters>
       <Docs>
-        <param name="function">The function that computes a replacement from each remaining key and its current value.</param>
-        <summary>Updates values for entries whose weak keys have not been cleared.</summary>
+        <param name="function">the function to apply to each entry</param>
+        <summary>Replaces each entry's value with the result of invoking the given
+            function on that entry until all entries have been processed or the
+            function throws an exception (optional operation).</summary>
         <remarks>
+          <para>Replaces each entry's value with the result of invoking the given
+            function on that entry until all entries have been processed or the
+            function throws an exception (optional operation). Exceptions thrown
+            by the function are relayed to the caller.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/WeakHashMap#replaceAll(java.util.function.BiFunction%3C?%20super%20K,%20?%20super%20V,%20?%20extends%20V%3E)" title="Reference documentation">Java documentation for <code>java.util.WeakHashMap.replaceAll(java.util.function.BiFunction&lt;? super K, ? super V, ? extends V&gt;)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>

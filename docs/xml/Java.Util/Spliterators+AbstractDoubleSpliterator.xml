@@ -32,9 +32,8 @@
       <para>An abstract <c>Spliterator.OfDouble</c> that implements
             <c>trySplit</c> to permit limited parallelism.</para>
       <para>To implement a spliterator an extending class need only
-            implement <c>#tryAdvance(java.util.function.DoubleConsumer)
-            tryAdvance</c>.  The extending class should override
-            <c>#forEachRemaining(java.util.function.DoubleConsumer) forEachRemaining</c>
+            implement <c>tryAdvance</c>.  The extending class should override
+            <c>forEachRemaining</c>
             if it can provide a more performant implementation.</para>
       <para>Added in 1.8.</para>
       <para>
@@ -76,7 +75,7 @@
       </Parameters>
       <Docs>
         <param name="est">the estimated size of this spliterator if known, otherwise
-                   <c>Long.MAX_VALUE</c>.</param>
+                <see cref="F:Java.Lang.Long.MaxValue" />.</param>
         <param name="additionalCharacteristics">properties of this spliterator's
                    source or elements.  If <c>SIZED</c> is reported then this
                    spliterator will additionally report <c>SUBSIZED</c>.</param>
@@ -151,10 +150,20 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns the characteristics of this spliterator and its elements.</summary>
+        <summary>Returns a set of characteristics of this Spliterator and its
+            elements.</summary>
         <returns>A combination of <see cref="T:Java.Util.SpliteratorCharacteristics" /> values.</returns>
         <remarks>
-          <para>The result is a bitwise combination of <see cref="T:Java.Util.SpliteratorCharacteristics" /> values. Repeated calls before or between calls to <c>TrySplit</c> should return the same result. If a spliterator reports inconsistent characteristics in one call or across calls, no guarantees can be made about computations that use it.</para>
+          <para>Returns a set of characteristics of this Spliterator and its
+            elements. The result is represented as ORed values from <c>ORDERED</c>, <c>DISTINCT</c>, <c>SORTED</c>, <c>SIZED</c>,
+            <c>NONNULL</c>, <c>IMMUTABLE</c>, <c>CONCURRENT</c>,
+            <c>SUBSIZED</c>.  Repeated calls to <c>characteristics()</c> on
+            a given spliterator, prior to or in-between calls to <c>trySplit</c>,
+            should always return the same result.</para>
+          <para>If a Spliterator reports an inconsistent set of
+            characteristics (either those returned from a single invocation
+            or across multiple invocations), no guarantees can be made
+            about any computation using this Spliterator.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/Spliterators.AbstractDoubleSpliterator#characteristics()" title="Reference documentation">Java documentation for <code>java.util.Spliterators.AbstractDoubleSpliterator.characteristics()</code>.</a>
@@ -194,10 +203,19 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Gets the initial size estimate, reduced by splits when it is not <see cref="F:Java.Lang.Long.MaxValue" />.</summary>
-        <returns>The estimated size, or <c>long.MaxValue</c> if the size is infinite, unknown, or too expensive to compute.</returns>
+        <summary>Returns an estimate of the number of elements that would be
+            encountered by a <see cref="M:Java.Util.ISpliterator.ForEachRemaining(Java.Util.Functions.IConsumer)" /> traversal, or returns <see cref="F:Java.Lang.Long.MaxValue" /> if infinite, unknown, or too expensive to compute.</summary>
+        <returns>the estimated size, or <see cref="F:Java.Lang.Long.MaxValue" /> if infinite,
+                unknown, or too expensive to compute.</returns>
         <remarks>
-          <para>The estimate is the estimated number of elements that would be encountered by a complete traversal, or <c>long.MaxValue</c> if the size is infinite, unknown, or too expensive to compute. It must be accurate if the spliterator has the <see cref="F:Java.Util.SpliteratorCharacteristics.Sized" /> characteristic and has not been partially traversed or split, or if it has the <see cref="F:Java.Util.SpliteratorCharacteristics.Subsized" /> characteristic and has not been partially traversed. Otherwise, it can be inaccurate. After a split, each resulting estimate must not exceed the estimate before the split. If this spliterator has the <c>Subsized</c> characteristic, the two estimates must add up to the estimate before the split.</para>
+          <para>Returns an estimate of the number of elements that would be
+            encountered by a <see cref="M:Java.Util.ISpliterator.ForEachRemaining(Java.Util.Functions.IConsumer)" /> traversal, or returns <see cref="F:Java.Lang.Long.MaxValue" /> if infinite, unknown, or too expensive to compute.</para>
+          <para>If this Spliterator is <see cref="F:Java.Util.SpliteratorCharacteristics.Sized" /> and has not yet been partially
+            traversed or split, or this Spliterator is <see cref="F:Java.Util.SpliteratorCharacteristics.Subsized" /> and has
+            not yet been partially traversed, this estimate must be an accurate
+            count of elements that would be encountered by a complete traversal.
+            Otherwise, this estimate may be arbitrarily inaccurate, but must decrease
+            as specified across invocations of <see cref="M:Java.Util.ISpliterator.TrySplit" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/Spliterators.AbstractDoubleSpliterator#estimateSize()" title="Reference documentation">Java documentation for <code>java.util.Spliterators.AbstractDoubleSpliterator.estimateSize()</code>.</a>

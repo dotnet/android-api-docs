@@ -71,11 +71,12 @@
             used internally to store the list.  (This class is roughly equivalent to
             <c>Vector</c>, except that it is unsynchronized.)</para>
       <para>The <c>size</c>, <c>isEmpty</c>, <c>get</c>, <c>set</c>,
-            <c>iterator</c>, and <c>listIterator</c> operations run in constant
-            time.  The <c>add</c> operation runs in <i>amortized constant time</i>,
-            that is, adding n elements requires O(n) time.  All of the other operations
-            run in linear time (roughly speaking).  The constant factor is low compared
-            to that for the <c>LinkedList</c> implementation.</para>
+            <c>getFirst</c>, <c>getLast</c>, <c>removeLast</c>, <c>iterator</c>,
+            <c>listIterator</c>, and <c>reversed</c> operations run in constant time.
+            The <c>add</c>, and <c>addLast</c> operations runs in <i>amortized
+            constant time</i>, that is, adding n elements requires O(n) time.  All of
+            the other operations run in linear time (roughly speaking).  The constant
+            factor is low compared to that for the <c>LinkedList</c> implementation.</para>
       <para>Each <c>ArrayList</c> instance has a <i>capacity</i>.  The capacity is
             the size of the array used to store the elements in the list.  It is always
             at least as large as the list size.  As elements are added to an ArrayList,
@@ -93,19 +94,19 @@
             resizes the backing array; merely setting the value of an element is not
             a structural modification.)  This is typically accomplished by
             synchronizing on some object that naturally encapsulates the list.
-            
+
             If no such object exists, the list should be "wrapped" using the
-            <c>Collections#synchronizedList Collections.synchronizedList</c>
+            <see cref="M:Java.Util.Collections.SynchronizedList(System.Collections.IList)" />
             method.  This is best done at creation time, to prevent accidental
             unsynchronized access to the list:</para>
       <code lang="text/java">List list = Collections.synchronizedList(new ArrayList(...));</code>
-      <para>The iterators returned by this class's <c>#iterator() iterator</c> and
-            <c>#listIterator(int) listIterator</c> methods are <i>fail-fast</i>:
+      <para>The iterators returned by this class's <see cref="M:Java.Util.AbstractList.Iterator" /> and
+            <see cref="M:Java.Util.AbstractList.ListIterator(System.Int32)" /> methods are <i>fail-fast</i>:
             if the list is structurally modified at any time after the iterator is
             created, in any way except through the iterator's own
-            <c>ListIterator#remove() remove</c> or
-            <c>ListIterator#add(Object) add</c> methods, the iterator will throw a
-            <c>ConcurrentModificationException</c>.  Thus, in the face of
+            <see cref="M:Java.Util.IListIterator.Remove" /> or
+            <see cref="M:Java.Util.IListIterator.Add(Java.Lang.Object)" /> methods, the iterator will throw a
+            <see cref="T:Java.Util.ConcurrentModificationException" />.  Thus, in the face of
             concurrent modification, the iterator fails quickly and cleanly, rather
             than risking arbitrary, non-deterministic behavior at an undetermined
             time in the future.</para>
@@ -117,7 +118,7 @@
             exception for its correctness:  <i>the fail-fast behavior of iterators
             should be used only to detect bugs.</i></para>
       <para>This class is a member of the
-            <see href="https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework">
+            <see href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/package-summary.html#CollectionsFramework">
             Java Collections Framework</see>.</para>
       <para>Added in 1.2.</para>
       <para>
@@ -207,6 +208,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified collection is null</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -245,6 +247,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the specified initial capacity
+                is negative</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -548,6 +552,14 @@
         <param name="action">The action to be performed for each element</param>
         <summary>Performs the given action for each element of the Iterable until all elements have been processed or the action throws an exception.</summary>
         <remarks>
+          <para>Performs the given action for each element of the <c>Iterable</c>
+            until all elements have been processed or the action throws an
+            exception.  Actions are performed in the order of iteration, if that
+            order is specified.  Exceptions thrown by the action are relayed to the
+            caller.</para>
+          <para>The behavior of this method is unspecified if the action performs
+            side-effects that modify the underlying source of elements, unless an
+            overriding class has specified a concurrent modification policy.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/ArrayList#forEach(java.util.function.Consumer%3C?%20super%20E%3E)" title="Reference documentation">Java documentation for <code>java.util.ArrayList.forEach(java.util.function.Consumer&lt;? super E&gt;)</code>.</a>
@@ -560,6 +572,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified action is null</exception>
       </Docs>
     </Member>
     <Member MemberName="Get">
@@ -609,6 +622,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if the index is out of range
+                (<c>index &lt; 0 || index &gt;= size()</c>)</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Interop.IJavaPeerable.UnregisterFromRuntime">
@@ -771,6 +786,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Util.NoSuchElementException">if this collection is empty</exception>
       </Docs>
     </Member>
     <Member MemberName="RemoveIf">
@@ -804,9 +820,13 @@
       </Parameters>
       <Docs>
         <param name="filter">a predicate which returns true for elements to be removed</param>
-        <summary>Removes all of the elements of this collection that satisfy the given predicate.</summary>
+        <summary>Removes all of the elements of this collection that satisfy the given
+            predicate (optional operation).</summary>
         <returns>true if any elements were removed</returns>
         <remarks>
+          <para>Removes all of the elements of this collection that satisfy the given
+            predicate (optional operation).  Errors or runtime exceptions thrown during
+            iteration or by the predicate are relayed to the caller.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/ArrayList#removeIf(java.util.function.Predicate%3C?%20super%20E%3E)" title="Reference documentation">Java documentation for <code>java.util.ArrayList.removeIf(java.util.function.Predicate&lt;? super E&gt;)</code>.</a>
@@ -819,6 +839,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified filter is null</exception>
       </Docs>
     </Member>
     <Member MemberName="RemoveLast">
@@ -870,6 +891,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Util.NoSuchElementException">if this collection is empty</exception>
       </Docs>
     </Member>
     <Member MemberName="ReplaceAll">
@@ -902,9 +924,14 @@
         <Parameter Name="operator" Type="Java.Util.Functions.IUnaryOperator" />
       </Parameters>
       <Docs>
-        <param name="operator">The operation to apply to each list element.</param>
-        <summary>Updates each element with the result of applying the specified operation to it.</summary>
+        <param name="operator">the operator to apply to each element</param>
+        <summary>Replaces each element of this list with the result of applying the
+            operator to that element (optional operation).</summary>
         <remarks>
+          <para>Replaces each element of this list with the result of applying the
+            operator to that element (optional operation).  Errors or runtime
+            exceptions thrown by the operator are relayed to the caller.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/ArrayList#replaceAll(java.util.function.UnaryOperator%3CE%3E)" title="Reference documentation">Java documentation for <code>java.util.ArrayList.replaceAll(java.util.function.UnaryOperator&lt;E&gt;)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -985,9 +1012,40 @@
         <Parameter Name="c" Type="Java.Util.IComparator" />
       </Parameters>
       <Docs>
-        <param name="c">The comparator that determines element order, or <see langword="null" /> for natural order.</param>
-        <summary>Orders this list's elements with the specified comparator.</summary>
+        <param name="c">the <c>Comparator</c> used to compare list elements.
+                A <c>null</c> value indicates that the elements'
+                <see cref="T:Java.Lang.IComparable">natural ordering</see> should be used</param>
+        <summary>Sorts this list according to the order induced by the specified
+            <see cref="T:Java.Util.IComparator" /> (optional operation).</summary>
         <remarks>
+          <para>Sorts this list according to the order induced by the specified
+            <see cref="T:Java.Util.IComparator" /> (optional operation).  The sort is <i>stable</i>:
+            this method must not reorder equal elements.</para>
+          <para>All elements in this list must be <i>mutually comparable</i> using the
+            specified comparator (that is, <c>c.compare(e1, e2)</c> must not throw
+            a <c>ClassCastException</c> for any elements <c>e1</c> and <c>e2</c>
+            in the list).</para>
+          <para>If the specified comparator is <c>null</c> then all elements in this
+            list must implement the <see cref="T:Java.Lang.IComparable" /> interface and the elements'
+            <see cref="T:Java.Lang.IComparable">natural ordering</see> should be used.</para>
+          <para>This list must be modifiable, but need not be resizable.</para>
+          <para>For apps running on and targeting Android versions greater than
+            Nougat (API level <c>&gt; 25</c>), <see cref="M:Java.Util.Collections.Sort(System.Collections.IList)" />
+            delegates to this method. Such apps must not call
+            <see cref="M:Java.Util.Collections.Sort(System.Collections.IList)" /> from this method. Instead, prefer
+            not overriding this method at all. If you must override it, consider
+            this implementation:</para>
+          <code lang="text/java">@Override
+public void sort(Comparator&lt;? super E&gt; c) {
+  Object[] elements = toArray();
+  Arrays.sort(elements, c);
+  ListIterator&lt;E&gt; iterator = (ListIterator&lt;Object&gt;) listIterator();
+  for (Object element : elements) {
+    iterator.next();
+    iterator.set((E) element);
+  }
+}</code>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/ArrayList#sort(java.util.Comparator%3C?%20super%20E%3E)" title="Reference documentation">Java documentation for <code>java.util.ArrayList.sort(java.util.Comparator&lt;? super E&gt;)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -1021,12 +1079,12 @@
       <Parameters />
       <Docs>
         <summary>Creates a <i>late-binding</i>
-            and <i>fail-fast</i> <c>Spliterator</c> over the elements in this
+            and <i>fail-fast</i> <see cref="T:Java.Util.ISpliterator" /> over the elements in this
             list.</summary>
         <returns>a <c>Spliterator</c> over the elements in this list</returns>
         <remarks>
           <para>Creates a <i>late-binding</i>
-            and <i>fail-fast</i> <c>Spliterator</c> over the elements in this
+            and <i>fail-fast</i> <see cref="T:Java.Util.ISpliterator" /> over the elements in this
             list.</para>
           <para>The <c>Spliterator</c> reports <see cref="F:Java.Util.SpliteratorCharacteristics.Sized" />,
             <see cref="F:Java.Util.SpliteratorCharacteristics.Subsized" />, and <see cref="F:Java.Util.SpliteratorCharacteristics.Ordered" />.
