@@ -49,7 +49,7 @@
             sure to call <see cref="M:Android.Content.Res.TypedArray.Recycle" /> when done with them.
             
             The indices used to retrieve values from this structure correspond to
-            the positions of the attributes given to obtainStyledAttributes.</para>
+            the positions in the attribute ID array passed when retrieving this array.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/content/res/TypedArray" title="Reference documentation">Java documentation for <code>android.content.res.TypedArray</code>.</a>
@@ -172,6 +172,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.RuntimeException">The array has already been recycled.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetBoolean">
@@ -202,15 +203,16 @@
         <param name="defValue">Value to return if the attribute is not defined or
                             cannot be coerced to an integer.</param>
         <summary>Retrieve the boolean value for the attribute at <i>index</i>.</summary>
-        <returns>Boolean value of the attribute, or defValue if the attribute was
-                    not defined or could not be coerced to an integer.</returns>
+        <returns>Boolean value of the attribute, or <paramref name="defValue" /> if the attribute was not defined
+          or could not be coerced to an integer.</returns>
         <remarks>
           <para>Retrieve the boolean value for the attribute at <i>index</i>.</para>
           <para>If the attribute is an integer value, this method returns false if the
             attribute is equal to zero, and true otherwise.
             If the attribute is not a boolean or integer value,
             this method will attempt to coerce it to an integer using
-            <see cref="M:Java.Lang.Integer.Decode(System.String)" /> and return whether it is equal to zero.</para>
+            <see cref="M:Java.Lang.Integer.Decode(System.String)" /> and return whether it
+            is equal to zero.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/TypedArray#getBoolean(int,%20boolean)" title="Reference documentation">Java documentation for <code>android.content.res.TypedArray.getBoolean(int, boolean)</code>.</a>
@@ -259,7 +261,7 @@
         <remarks>
           <para>Retrieve the color value for the attribute at <i>index</i>.  If
             the attribute references a color resource holding a complex
-            <c>android.content.res.ColorStateList</c>, then the default color from
+            <see cref="T:Android.Content.Res.ColorStateList" />, then the default color from
             the set is returned.</para>
           <para>This method will throw an exception if the attribute is defined but is
             not an integer color or color state list.</para>
@@ -311,7 +313,7 @@
         <remarks>
           <para>Retrieve the ColorStateList for the attribute at <i>index</i>.
             The value may be either a single solid color or a reference to
-            a color or complex <c>android.content.res.ColorStateList</c>
+            a color or complex <see cref="T:Android.Content.Res.ColorStateList" />
             description.</para>
           <para>This method will return <c>null</c> if the attribute is not defined or
             is not an integer color or color state list.</para>
@@ -327,7 +329,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.RuntimeException">if the attribute if the TypedArray has already
+        <exception cref="T:Java.Lang.RuntimeException">if the TypedArray has already
          been recycled.</exception>
         <exception cref="T:Java.Lang.UnsupportedOperationException">if the attribute is defined but is
          not an integer color or color state list.
@@ -385,7 +387,7 @@
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.RuntimeException">if the TypedArray has already been recycled.</exception>
         <exception cref="T:Java.Lang.UnsupportedOperationException">if the attribute is defined but is
-         not an integer.</exception>
+         not a dimension.</exception>
         <altmember cref="M:Android.Content.Res.TypedArray.GetDimensionPixelOffset(System.Int32,System.Int32)" />
         <altmember cref="M:Android.Content.Res.TypedArray.GetDimensionPixelSize(System.Int32,System.Int32)" />
       </Docs>
@@ -443,7 +445,7 @@
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.RuntimeException">if the TypedArray has already been recycled.</exception>
         <exception cref="T:Java.Lang.UnsupportedOperationException">if the attribute is defined but is
-         not an integer.</exception>
+         not a dimension.</exception>
         <altmember cref="M:Android.Content.Res.TypedArray.GetDimension(System.Int32,System.Single)" />
         <altmember cref="M:Android.Content.Res.TypedArray.GetDimensionPixelSize(System.Int32,System.Int32)" />
       </Docs>
@@ -649,6 +651,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.RuntimeException">The array has already been recycled.</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">The attribute is defined but is not a font resource.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetFraction">
@@ -737,7 +741,7 @@
         <returns>The index at the given offset, which can be used with
                     <see cref="M:Android.Content.Res.TypedArray.GetValue(System.Int32,Android.Util.TypedValue)" /> and related APIs.</returns>
         <remarks>
-          <para>Returns an index in the array that has data. Attributes with a value of</para>
+          <para>Returns an index in the array that has data. Attributes with a value of @empty are included, as this is an explicit indicator.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/TypedArray#getIndex(int)" title="Reference documentation">Java documentation for <code>android.content.res.TypedArray.getIndex(int)</code>.</a>
@@ -782,12 +786,11 @@
         <param name="defValue">Value to return if the attribute is not defined or
                             cannot be coerced to an integer.</param>
         <summary>Retrieve the integer value for the attribute at <i>index</i>.</summary>
-        <returns>Integer value of the attribute, or defValue if the attribute was
-                    not defined or could not be coerced to an integer.</returns>
+        <returns>Integer value of the attribute, or <paramref name="defValue" /> if the attribute was not defined
+          or could not be coerced to an integer.</returns>
         <remarks>
           <para>Retrieve the integer value for the attribute at <i>index</i>.</para>
-          <para>If the attribute is not an integer, this method will attempt to coerce
-            it to an integer using <see cref="M:Java.Lang.Integer.Decode(System.String)" />.</para>
+          <para>If the attribute is not an integer, this method will attempt to coerce it to an integer using <see cref="M:Java.Lang.Integer.Decode(System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/res/TypedArray#getInt(int,%20int)" title="Reference documentation">Java documentation for <code>android.content.res.TypedArray.getInt(int, int)</code>.</a>
@@ -802,6 +805,7 @@
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.RuntimeException">if the TypedArray has already been recycled.
 </exception>
+        <exception cref="T:Java.Lang.NumberFormatException">The converted text cannot be parsed as an integer.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetInteger">
@@ -1045,13 +1049,12 @@
                             not a resource.</param>
         <summary>Retrieves the resource identifier for the attribute at
             <i>index</i>.</summary>
-        <returns>Attribute resource identifier, or defValue if not defined.</returns>
+        <returns>Attribute resource identifier, or <paramref name="defValue" /> if not defined.</returns>
         <remarks>
           <para>Retrieves the resource identifier for the attribute at
             <i>index</i>.  Note that attribute resource as resolved when
             the overall <c>TypedArray</c> object is retrieved.  As a
-            result, this function will return the resource identifier of the
-            final resource value that was found, <i>not</i> necessarily the
+            result, this function will return the resource identifier of the final resource value that was found, <i>not</i> necessarily the
             original resource that was specified by the attribute.</para>
           <para>
             <format type="text/html">
@@ -1102,12 +1105,12 @@
                                 not a resource.</param>
         <summary>Returns the resource ID of the style or layout against which the specified attribute was
             resolved, otherwise returns defValue.</summary>
-        <returns>Either a style resource ID, layout resource ID, or defaultValue if it was not
+        <returns>Either a style resource ID, layout resource ID, or <paramref name="defaultValue" /> if it was not
             resolved in a style or layout.</returns>
         <remarks>
           <para>Returns the resource ID of the style or layout against which the specified attribute was
             resolved, otherwise returns defValue.
-            
+
             For example, if you we resolving two attributes <c>android:attribute1</c> and
             <c>android:attribute2</c> and you were inflating a <c>android.view.View</c> from
             <c>layout/my_layout.xml</c>:</para>
@@ -1136,6 +1139,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.RuntimeException">The array has already been recycled.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetString">
@@ -1255,7 +1259,7 @@
         <remarks>
           <para>Retrieve the CharSequence[] for the attribute at <i>index</i>.
             This gets the resource ID of the selected attribute, and uses
-            <c>Resources#getTextArray Resources.getTextArray</c> of the owning
+            <see cref="M:Android.Content.Res.Resources.GetTextArray(System.Int32)">Resources.getTextArray</see> of the owning
             Resources object to retrieve its String[].</para>
           <para>This method will throw an exception if the attribute is defined but is
             not a text array resource.</para>
@@ -1308,7 +1312,7 @@
         <remarks>
           <para>Retrieve the CharSequence[] for the attribute at <i>index</i>.
             This gets the resource ID of the selected attribute, and uses
-            <c>Resources#getTextArray Resources.getTextArray</c> of the owning
+            <see cref="M:Android.Content.Res.Resources.GetTextArray(System.Int32)">Resources.getTextArray</see> of the owning
             Resources object to retrieve its String[].</para>
           <para>This method will throw an exception if the attribute is defined but is
             not a text array resource.</para>
@@ -1448,7 +1452,7 @@
                             data.</param>
         <summary>Retrieve the raw TypedValue for the attribute at <i>index</i>.</summary>
         <returns>
-          <c>true</c> if the value was retrieved and not</returns>
+          <c>true</c> if the value was retrieved and not @empty, <c>false</c> otherwise.</returns>
         <remarks>
           <para>Retrieve the raw TypedValue for the attribute at <i>index</i>.</para>
           <para>
@@ -1560,6 +1564,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.RuntimeException">The array has already been recycled.</exception>
       </Docs>
     </Member>
     <Member MemberName="IndexCount">

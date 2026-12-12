@@ -22,8 +22,19 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>Creates <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='T:Android OS StrictMode+ThreadPolicy';scope=Xamarin" title="T:Android.OS.StrictMode+ThreadPolicy">T:Android.OS.StrictMode+ThreadPolicy</a></format> instances.</summary>
+    <summary>Creates <see cref="T:Android.OS.StrictMode.ThreadPolicy" /> instances.</summary>
     <remarks>
+      <para>Creates <see cref="T:Android.OS.StrictMode.ThreadPolicy" /> instances. Methods whose names start with <c>detect</c>
+        specify what problems we should look for. Methods whose names start with <c>penalty</c>
+        specify what we should do when we detect a problem.</para>
+      <para>You can call as many <c>detect</c> and <c>penalty</c> methods as you like. Currently
+        order is insignificant: all penalties apply to all detected problems.</para>
+      <para>For example, detect everything and log anything that's found:</para>
+      <code lang="csharp">var policy = new Android.OS.StrictMode.ThreadPolicy.Builder()
+    .DetectAll()
+    .PenaltyLog()
+    .Build();
+Android.OS.StrictMode.SetThreadPolicy(policy);</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/os/StrictMode.ThreadPolicy.Builder" title="Reference documentation">Android platform documentation</a>
@@ -132,6 +143,7 @@
         <summary>Construct the ThreadPolicy instance.</summary>
         <returns>The requested value.</returns>
         <remarks>
+          <para>Note: if no penalties are enabled before calling <c>build</c>, <see cref="M:Android.OS.StrictMode.ThreadPolicy.Builder.PenaltyLog" /> is implicitly set.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -166,6 +178,8 @@
         <summary>Detect everything that's potentially suspect.</summary>
         <returns>The returned value is non-null.</returns>
         <remarks>
+          <para>As of the Gingerbread release this includes network and disk operations but will
+            likely expand in future releases.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -378,6 +392,10 @@
         <summary>Enables detection of mismatches between defined resource types and getter calls. This helps detect accidental type mismatches and potentially expensive type conversions when obtaining typed resources.</summary>
         <returns>The requested value.</returns>
         <remarks>
+          <para>For example, a strict mode violation would be thrown when calling <see cref="M:Android.Content.Res.TypedArray.GetInt(System.Int32,System.Int32)" /> on an index that contains a
+            String-type resource. If the string value can be parsed as an integer, this method
+            call will return a value without crashing; however, the developer should format the
+            resource as an integer to avoid unnecessary type conversion.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -478,6 +496,11 @@
         <summary>Crash the whole process on violation.</summary>
         <returns>The returned value is non-null.</returns>
         <remarks>
+          <para>This penalty runs at the end of all enabled
+            penalties so you'll still get see logging or other violations before the process
+            dies.</para>
+          <para>Unlike <see cref="M:Android.OS.StrictMode.ThreadPolicy.Builder.PenaltyDeathOnNetwork" />, this applies to disk reads, disk writes,
+            and network usage if their corresponding detect flags are set.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -512,6 +535,9 @@
         <summary>Crash the whole process on any network usage.</summary>
         <returns>The returned value is non-null.</returns>
         <remarks>
+          <para>Unlike <see cref="M:Android.OS.StrictMode.ThreadPolicy.Builder.PenaltyDeath" />, this
+            penalty runs <i>before</i> anything else. You must still have called <see cref="M:Android.OS.StrictMode.ThreadPolicy.Builder.DetectNetwork" /> to enable this.</para>
+          <para>In the Honeycomb or later SDKs, this is on by default.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -583,6 +609,8 @@
  violation.</summary>
         <returns>The returned value is non-null.</returns>
         <remarks>
+          <para>Intended mostly for platform
+            integrators doing beta user field data collection.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">

@@ -90,289 +90,235 @@
             database. Normally a sync adapter should insert a yield point at the
             beginning of each raw contact operation sequence in the batch. See
             <see cref="M:Android.Content.ContentProviderOperation.Builder.WithYieldAllowed(System.Boolean)" />.</para>
-      <para>&lt;h3&gt;Operations&lt;/h3&gt;
-            &lt;dl&gt;
-            &lt;dt&gt;&lt;b&gt;Insert&lt;/b&gt;&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <para><b>Operations</b></para>
+      <para><b>Insert</b></para>
       <para>An individual data row can be inserted using the traditional
             <see cref="M:Android.Content.ContentResolver.Insert(Android.Net.Uri,Android.Content.ContentValues)" /> method. Multiple rows
             should always be inserted as a batch.</para>
       <para>An example of a traditional insert:</para>
-      <code lang="text/java">ContentValues values = new ContentValues();
-            values.put(Data.RAW_CONTACT_ID, rawContactId);
-            values.put(Data.MIMETYPE, Phone.CONTENT_ITEM_TYPE);
-            values.put(Phone.NUMBER, "1-800-GOOG-411");
-            values.put(Phone.TYPE, Phone.TYPE_CUSTOM);
-            values.put(Phone.LABEL, "free directory assistance");
-            Uri dataUri = getContentResolver().insert(Data.CONTENT_URI, values);
-            </code>
+      <code lang="csharp"><![CDATA[
+using var values = new ContentValues();
+values.Put(IDataColumns.RawContactId, rawContactId);
+values.Put(IDataColumns.Mimetype, CommonDataKinds.Phone.ContentItemType);
+values.Put(CommonDataKinds.Phone.Number, "1-800-GOOG-411");
+values.Put(CommonDataKinds.ICommonColumns.Type, (int)PhoneDataKind.Custom);
+values.Put(CommonDataKinds.ICommonColumns.Label, "free directory assistance");
+var dataUri = resolver.Insert(Data.ContentUri!, values);
+]]></code>
       <para>The same done using ContentProviderOperations:</para>
-      <code lang="text/java">ArrayList&lt;ContentProviderOperation&gt; ops =
-                     new ArrayList&lt;ContentProviderOperation&gt;();
-            
-            ops.add(ContentProviderOperation.newInsert(Data.CONTENT_URI)
-                     .withValue(Data.RAW_CONTACT_ID, rawContactId)
-                     .withValue(Data.MIMETYPE, Phone.CONTENT_ITEM_TYPE)
-                     .withValue(Phone.NUMBER, "1-800-GOOG-411")
-                     .withValue(Phone.TYPE, Phone.TYPE_CUSTOM)
-                     .withValue(Phone.LABEL, "free directory assistance")
-                     .build());
-            getContentResolver().applyBatch(ContactsContract.AUTHORITY, ops);
-            </code>
-      <para>&lt;/p&gt;
-            &lt;dt&gt;&lt;b&gt;Update&lt;/b&gt;&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <code lang="csharp"><![CDATA[
+var operation = ContentProviderOperation.NewInsert(Data.ContentUri!)
+    .WithValue(IDataColumns.RawContactId, new Java.Lang.Long(rawContactId))
+    .WithValue(IDataColumns.Mimetype, new Java.Lang.String(CommonDataKinds.Phone.ContentItemType))
+    .WithValue(CommonDataKinds.Phone.Number, new Java.Lang.String("1-800-GOOG-411"))
+    .WithValue(CommonDataKinds.ICommonColumns.Type, new Java.Lang.Integer((int)PhoneDataKind.Custom))
+    .WithValue(CommonDataKinds.ICommonColumns.Label, new Java.Lang.String("free directory assistance"))
+    .Build();
+resolver.ApplyBatch(ContactsContract.Authority, new[] { operation });
+]]></code>
+      <para><b>Update</b></para>
       <para>Just as with insert, update can be done incrementally or as a batch,
             the batch mode being the preferred method:</para>
-      <code lang="text/java">ArrayList&lt;ContentProviderOperation&gt; ops =
-                     new ArrayList&lt;ContentProviderOperation&gt;();
-            
-            ops.add(ContentProviderOperation.newUpdate(Data.CONTENT_URI)
-                     .withSelection(Data._ID + "=?", new String[]{String.valueOf(dataId)})
-                     .withValue(Email.DATA, "somebody@android.com")
-                     .build());
-            getContentResolver().applyBatch(ContactsContract.AUTHORITY, ops);
-            </code>
-      <para>&lt;/p&gt;
-            &lt;/dd&gt;
-            &lt;dt&gt;&lt;b&gt;Delete&lt;/b&gt;&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <code lang="csharp"><![CDATA[
+var operation = ContentProviderOperation.NewUpdate(Data.ContentUri!)
+    .WithSelection(IBaseColumns.Id + "=?",
+        new[] { dataId.ToString(System.Globalization.CultureInfo.InvariantCulture) })
+    .WithValue(CommonDataKinds.Email.Address, new Java.Lang.String("somebody@android.com"))
+    .Build();
+resolver.ApplyBatch(ContactsContract.Authority, new[] { operation });
+]]></code>
+      <para><b>Delete</b></para>
       <para>Just as with insert and update, deletion can be done either using the
             <c>ContentResolver#delete</c> method or using a ContentProviderOperation:</para>
-      <code lang="text/java">ArrayList&lt;ContentProviderOperation&gt; ops =
-                     new ArrayList&lt;ContentProviderOperation&gt;();
-            
-            ops.add(ContentProviderOperation.newDelete(Data.CONTENT_URI)
-                     .withSelection(Data._ID + "=?", new String[]{String.valueOf(dataId)})
-                     .build());
-            getContentResolver().applyBatch(ContactsContract.AUTHORITY, ops);
-            </code>
-      <para>&lt;/p&gt;
-            &lt;/dd&gt;
-            &lt;dt&gt;&lt;b&gt;Query&lt;/b&gt;&lt;/dt&gt;
-            &lt;dd&gt;</para>
-      <para>&lt;dl&gt;
-            &lt;dt&gt;Finding all Data of a given type for a given contact&lt;/dt&gt;
-            &lt;dd&gt;</para>
-      <code lang="text/java">Cursor c = getContentResolver().query(Data.CONTENT_URI,
-                     new String[] {Data._ID, Phone.NUMBER, Phone.TYPE, Phone.LABEL},
-                     Data.CONTACT_ID + &quot;=?&quot; + " AND "
-                             + Data.MIMETYPE + "='" + Phone.CONTENT_ITEM_TYPE + "'",
-                     new String[] {String.valueOf(contactId)}, null);
-            </code>
-      <para>&lt;/p&gt;</para>
-      <para>&lt;/dd&gt;
-            &lt;dt&gt;Finding all Data of a given type for a given raw contact&lt;/dt&gt;
-            &lt;dd&gt;</para>
-      <code lang="text/java">Cursor c = getContentResolver().query(Data.CONTENT_URI,
-                     new String[] {Data._ID, Phone.NUMBER, Phone.TYPE, Phone.LABEL},
-                     Data.RAW_CONTACT_ID + &quot;=?&quot; + " AND "
-                             + Data.MIMETYPE + "='" + Phone.CONTENT_ITEM_TYPE + "'",
-                     new String[] {String.valueOf(rawContactId)}, null);
-            </code>
-      <para>&lt;/dd&gt;
-            &lt;dt&gt;Finding all Data for a given raw contact&lt;/dt&gt;
-            &lt;dd&gt;
-            Most sync adapters will want to read all data rows for a raw contact
+      <code lang="csharp"><![CDATA[
+var operation = ContentProviderOperation.NewDelete(Data.ContentUri!)
+    .WithSelection(IBaseColumns.Id + "=?",
+        new[] { dataId.ToString(System.Globalization.CultureInfo.InvariantCulture) })
+    .Build();
+resolver.ApplyBatch(ContactsContract.Authority, new[] { operation });
+]]></code>
+      <para><b>Query</b></para>
+      <para><b>Finding all Data of a given type for a given contact</b></para>
+      <code lang="csharp"><![CDATA[
+using var cursor = resolver.Query(Data.ContentUri!,
+    new[] { IBaseColumns.Id, CommonDataKinds.Phone.Number, CommonDataKinds.ICommonColumns.Type,
+        CommonDataKinds.ICommonColumns.Label },
+    IRawContactsColumns.ContactId + "=? AND " + IDataColumns.Mimetype + "=?",
+    new[] { contactId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        CommonDataKinds.Phone.ContentItemType }, null);
+try
+{
+    while (cursor?.MoveToNext() == true)
+    {
+        // Read the matching data row here.
+    }
+}
+finally
+{
+    cursor?.Close();
+}
+]]></code>
+      <para><b>Finding all Data of a given type for a given raw contact</b></para>
+      <code lang="csharp"><![CDATA[
+using var cursor = resolver.Query(Data.ContentUri!,
+    new[] { IBaseColumns.Id, CommonDataKinds.Phone.Number, CommonDataKinds.ICommonColumns.Type,
+        CommonDataKinds.ICommonColumns.Label },
+    IDataColumns.RawContactId + "=? AND " + IDataColumns.Mimetype + "=?",
+    new[] { rawContactId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        CommonDataKinds.Phone.ContentItemType }, null);
+try
+{
+    while (cursor?.MoveToNext() == true)
+    {
+        // Read the matching data row here.
+    }
+}
+finally
+{
+    cursor?.Close();
+}
+]]></code>
+      <para><b>Finding all Data for a given raw contact</b></para>
+      <para>Most sync adapters will want to read all data rows for a raw contact
             along with the raw contact itself.  For that you should use the
-            <c>RawContactsEntity</c>. See also <c>RawContacts</c>.
-            &lt;/dd&gt;
-            &lt;/dl&gt;
-            &lt;/p&gt;
-            &lt;/dd&gt;
-            &lt;/dl&gt;
-            &lt;h2&gt;Columns&lt;/h2&gt;</para>
+            <see cref="T:Android.Provider.ContactsContract.RawContactsEntity" />. See also
+            <see cref="T:Android.Provider.ContactsContract.RawContacts" />.</para>
+      <para><b>Columns</b></para>
       <para>Many columns are available via a <see cref="P:Android.Provider.ContactsContract.Data.ContentUri" /> query.  For best performance you
             should explicitly specify a projection to only those columns that you need.</para>
-      <para>&lt;table class="jd-sumtable"&gt;
-            &lt;tr&gt;
-            &lt;th colspan='4'&gt;Data&lt;/th&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td style="width: 7em;"&gt;long&lt;/td&gt;
-            &lt;td style="width: 20em;"&gt;<c>#_ID</c>&lt;/td&gt;
-            &lt;td style="width: 5em;"&gt;read-only&lt;/td&gt;
-            &lt;td&gt;Row ID. Sync adapter should try to preserve row IDs during updates. In other words,
-            it would be a bad idea to delete and reinsert a data row. A sync adapter should
-            always do an update instead.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;String&lt;/td&gt;
-            &lt;td&gt;<c>#MIMETYPE</c>&lt;/td&gt;
-            &lt;td&gt;read/write-once&lt;/td&gt;
-            &lt;td&gt;</para>
-      <para>The MIME type of the item represented by this row. Examples of common
-            MIME types are:
-            &lt;ul&gt;
-            &lt;li&gt;<c>CommonDataKinds.StructuredName StructuredName.CONTENT_ITEM_TYPE</c>&lt;/li&gt;
-            &lt;li&gt;<c>CommonDataKinds.Phone Phone.CONTENT_ITEM_TYPE</c>&lt;/li&gt;
-            &lt;li&gt;<c>CommonDataKinds.Email Email.CONTENT_ITEM_TYPE</c>&lt;/li&gt;
-            &lt;li&gt;<c>CommonDataKinds.Photo Photo.CONTENT_ITEM_TYPE</c>&lt;/li&gt;
-            &lt;li&gt;<c>CommonDataKinds.Organization Organization.CONTENT_ITEM_TYPE</c>&lt;/li&gt;
-            &lt;li&gt;<c>CommonDataKinds.Im Im.CONTENT_ITEM_TYPE</c>&lt;/li&gt;
-            &lt;li&gt;<c>CommonDataKinds.Nickname Nickname.CONTENT_ITEM_TYPE</c>&lt;/li&gt;
-            &lt;li&gt;<c>CommonDataKinds.Note Note.CONTENT_ITEM_TYPE</c>&lt;/li&gt;
-            &lt;li&gt;<c>CommonDataKinds.StructuredPostal StructuredPostal.CONTENT_ITEM_TYPE</c>&lt;/li&gt;
-            &lt;li&gt;<c>CommonDataKinds.GroupMembership GroupMembership.CONTENT_ITEM_TYPE</c>&lt;/li&gt;
-            &lt;li&gt;<c>CommonDataKinds.Website Website.CONTENT_ITEM_TYPE</c>&lt;/li&gt;
-            &lt;li&gt;<c>CommonDataKinds.Event Event.CONTENT_ITEM_TYPE</c>&lt;/li&gt;
-            &lt;li&gt;<c>CommonDataKinds.Relation Relation.CONTENT_ITEM_TYPE</c>&lt;/li&gt;
-            &lt;li&gt;<c>CommonDataKinds.SipAddress SipAddress.CONTENT_ITEM_TYPE</c>&lt;/li&gt;
-            &lt;/ul&gt;</para>
-      <para>&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;long&lt;/td&gt;
-            &lt;td&gt;<c>#RAW_CONTACT_ID</c>&lt;/td&gt;
-            &lt;td&gt;read/write-once&lt;/td&gt;
-            &lt;td&gt;The id of the row in the <c>RawContacts</c> table that this data belongs to.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;int&lt;/td&gt;
-            &lt;td&gt;<c>#IS_PRIMARY</c>&lt;/td&gt;
-            &lt;td&gt;read/write&lt;/td&gt;
-            &lt;td&gt;Whether this is the primary entry of its kind for the raw contact it belongs to.
-            "1" if true, "0" if false.
-            &lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;int&lt;/td&gt;
-            &lt;td&gt;<c>#IS_SUPER_PRIMARY</c>&lt;/td&gt;
-            &lt;td&gt;read/write&lt;/td&gt;
-            &lt;td&gt;Whether this is the primary entry of its kind for the aggregate
-            contact it belongs to. Any data record that is "super primary" must
-            also be "primary".  For example, the super-primary entry may be
-            interpreted as the default contact value of its kind (for example,
-            the default phone number to use for the contact).&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;int&lt;/td&gt;
-            &lt;td&gt;<c>#DATA_VERSION</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;The version of this data record. Whenever the data row changes
-            the version goes up. This value is monotonically increasing.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;Any type&lt;/td&gt;
-            &lt;td&gt;
-            <c>#DATA1</c>&lt;br&gt;
-            <c>#DATA2</c>&lt;br&gt;
-            <c>#DATA3</c>&lt;br&gt;
-            <c>#DATA4</c>&lt;br&gt;
-            <c>#DATA5</c>&lt;br&gt;
-            <c>#DATA6</c>&lt;br&gt;
-            <c>#DATA7</c>&lt;br&gt;
-            <c>#DATA8</c>&lt;br&gt;
-            <c>#DATA9</c>&lt;br&gt;
-            <c>#DATA10</c>&lt;br&gt;
-            <c>#DATA11</c>&lt;br&gt;
-            <c>#DATA12</c>&lt;br&gt;
-            <c>#DATA13</c>&lt;br&gt;
-            <c>#DATA14</c>&lt;br&gt;
-            <c>#DATA15</c>&lt;/td&gt;
-            &lt;td&gt;read/write&lt;/td&gt;
-            &lt;td&gt;</para>
-      <para>Generic data columns.  The meaning of each column is determined by the
-            <c>#MIMETYPE</c>.  By convention, <c>#DATA15</c> is used for storing
-            BLOBs (binary data).</para>
-      <para>Data columns whose meaning is not explicitly defined for a given MIMETYPE
-            should not be used.  There is no guarantee that any sync adapter will
-            preserve them.  Sync adapters themselves should not use such columns either,
-            but should instead use <c>#SYNC1</c>-<c>#SYNC4</c>.</para>
-      <para>&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;Any type&lt;/td&gt;
-            &lt;td&gt;
-            <c>#SYNC1</c>&lt;br&gt;
-            <c>#SYNC2</c>&lt;br&gt;
-            <c>#SYNC3</c>&lt;br&gt;
-            <c>#SYNC4</c>&lt;/td&gt;
-            &lt;td&gt;read/write&lt;/td&gt;
-            &lt;td&gt;Generic columns for use by sync adapters. For example, a Photo row
-            may store the image URL in SYNC1, a status (not loaded, loading, loaded, error)
-            in SYNC2, server-side version number in SYNC3 and error code in SYNC4.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;/table&gt;</para>
+      <list type="table">
+        <listheader><term>Data</term><description>Description</description></listheader>
+        <item>
+          <term><see cref="F:Android.Provider.IBaseColumns.Id" /></term>
+          <description>
+            <para>long; read-only. Row ID. Sync adapter should try to preserve row IDs during updates. In other words, it would be a bad idea to delete and reinsert a data row. A sync adapter should always do an update instead.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IDataColumns.Mimetype" /></term>
+          <description>
+            <para>String; read/write-once. The MIME type of the item represented by this row. Examples of common MIME types are:</para>
+            <list type="bullet">
+              <item><description><see cref="F:Android.Provider.ContactsContract.CommonDataKinds.StructuredName.ContentItemType" /></description></item>
+              <item><description><see cref="F:Android.Provider.ContactsContract.CommonDataKinds.Phone.ContentItemType" /></description></item>
+              <item><description><see cref="F:Android.Provider.ContactsContract.CommonDataKinds.Email.ContentItemType" /></description></item>
+              <item><description><see cref="F:Android.Provider.ContactsContract.CommonDataKinds.Photo.ContentItemType" /></description></item>
+              <item><description><see cref="F:Android.Provider.ContactsContract.CommonDataKinds.Organization.ContentItemType" /></description></item>
+              <item><description><see cref="F:Android.Provider.ContactsContract.CommonDataKinds.Im.ContentItemType" /></description></item>
+              <item><description><see cref="F:Android.Provider.ContactsContract.CommonDataKinds.Nickname.ContentItemType" /></description></item>
+              <item><description><see cref="F:Android.Provider.ContactsContract.CommonDataKinds.Note.ContentItemType" /></description></item>
+              <item><description><see cref="F:Android.Provider.ContactsContract.CommonDataKinds.StructuredPostal.ContentItemType" /></description></item>
+              <item><description><see cref="F:Android.Provider.ContactsContract.CommonDataKinds.GroupMembership.ContentItemType" /></description></item>
+              <item><description><see cref="F:Android.Provider.ContactsContract.CommonDataKinds.Website.ContentItemType" /></description></item>
+              <item><description><see cref="F:Android.Provider.ContactsContract.CommonDataKinds.Event.ContentItemType" /></description></item>
+              <item><description><see cref="F:Android.Provider.ContactsContract.CommonDataKinds.Relation.ContentItemType" /></description></item>
+              <item><description><see cref="F:Android.Provider.ContactsContract.CommonDataKinds.SipAddress.ContentItemType" /></description></item>
+            </list>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IDataColumns.RawContactId" /></term>
+          <description>
+            <para>long; read/write-once. The id of the row in the <see cref="T:Android.Provider.ContactsContract.RawContacts" /> table that this data belongs to.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IDataColumns.IsPrimary" /></term>
+          <description>
+            <para>int; read/write. Whether this is the primary entry of its kind for the raw contact it belongs to. "1" if true, "0" if false.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IDataColumns.IsSuperPrimary" /></term>
+          <description>
+            <para>int; read/write. Whether this is the primary entry of its kind for the aggregate contact it belongs to. Any data record that is "super primary" must also be "primary". For example, the super-primary entry may be interpreted as the default contact value of its kind (for example, the default phone number to use for the contact).</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IDataColumns.DataVersion" /></term>
+          <description>
+            <para>int; read-only. The version of this data record. Whenever the data row changes the version goes up. This value is monotonically increasing.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IDataColumns.Data1" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data2" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data3" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data4" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data5" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data6" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data7" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data8" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data9" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data10" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data11" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data12" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data13" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data14" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data15" /></term>
+          <description>
+            <para>Any type; read/write. Generic data columns. The meaning of each column is determined by the <see cref="F:Android.Provider.ContactsContract.IDataColumns.Mimetype" />. By convention, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data15" /> is used for storing BLOBs (binary data).</para>
+            <para>Data columns whose meaning is not explicitly defined for a given MIMETYPE should not be used. There is no guarantee that any sync adapter will preserve them. Sync adapters themselves should not use such columns either, but should instead use <see cref="F:Android.Provider.ContactsContract.IDataColumns.Sync1" />-<see cref="F:Android.Provider.ContactsContract.IDataColumns.Sync4" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IDataColumns.Sync1" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Sync2" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Sync3" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Sync4" /></term>
+          <description>
+            <para>Any type; read/write. Generic columns for use by sync adapters. For example, a Photo row may store the image URL in SYNC1, a status (not loaded, loading, loaded, error) in SYNC2, server-side version number in SYNC3 and error code in SYNC4.</para>
+          </description>
+        </item>
+      </list>
       <para>Some columns from the most recent associated status update are also available
             through an implicit join.</para>
-      <para>&lt;table class="jd-sumtable"&gt;
-            &lt;tr&gt;
-            &lt;th colspan='4'&gt;Join with <c>StatusUpdates</c>&lt;/th&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td style="width: 7em;"&gt;int&lt;/td&gt;
-            &lt;td style="width: 20em;"&gt;<c>#PRESENCE</c>&lt;/td&gt;
-            &lt;td style="width: 5em;"&gt;read-only&lt;/td&gt;
-            &lt;td&gt;IM presence status linked to this data row. Compare with
-            <c>#CONTACT_PRESENCE</c>, which contains the contact's presence across
-            all IM rows. See <c>StatusUpdates</c> for individual status definitions.
-            The provider may choose not to store this value
-            in persistent storage. The expectation is that presence status will be
-            updated on a regular basis.
-            &lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;String&lt;/td&gt;
-            &lt;td&gt;<c>#STATUS</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;Latest status update linked with this data row.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;long&lt;/td&gt;
-            &lt;td&gt;<c>#STATUS_TIMESTAMP</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;The absolute time in milliseconds when the latest status was
-            inserted/updated for this data row.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;String&lt;/td&gt;
-            &lt;td&gt;<c>#STATUS_RES_PACKAGE</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;The package containing resources for this status: label and icon.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;long&lt;/td&gt;
-            &lt;td&gt;<c>#STATUS_LABEL</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;The resource ID of the label describing the source of status update linked
-            to this data row. This resource is scoped by the <c>#STATUS_RES_PACKAGE</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;long&lt;/td&gt;
-            &lt;td&gt;<c>#STATUS_ICON</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;The resource ID of the icon for the source of the status update linked
-            to this data row. This resource is scoped by the <c>#STATUS_RES_PACKAGE</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;/table&gt;</para>
+      <list type="table">
+        <listheader><term>Join with StatusUpdates</term><description>Description</description></listheader>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IStatusColumns.Presence" /></term>
+          <description>
+            <para>int; read-only. IM presence status linked to this data row. Compare with <see cref="F:Android.Provider.ContactsContract.IContactStatusColumns.ContactPresence" />, which contains the contact's presence across all IM rows. See <c>StatusUpdates</c> for individual status definitions. The provider may choose not to store this value in persistent storage. The expectation is that presence status will be updated on a regular basis.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IStatusColumns.Status" /></term>
+          <description>
+            <para>String; read-only. Latest status update linked with this data row.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IStatusColumns.StatusTimestamp" /></term>
+          <description>
+            <para>long; read-only. The absolute time in milliseconds when the latest status was inserted/updated for this data row.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IStatusColumns.StatusResPackage" /></term>
+          <description>
+            <para>String; read-only. The package containing resources for this status: label and icon.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IStatusColumns.StatusLabel" /></term>
+          <description>
+            <para>long; read-only. The resource ID of the label describing the source of status update linked to this data row. This resource is scoped by the <see cref="F:Android.Provider.ContactsContract.IStatusColumns.StatusResPackage" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IStatusColumns.StatusIcon" /></term>
+          <description>
+            <para>long; read-only. The resource ID of the icon for the source of the status update linked to this data row. This resource is scoped by the <see cref="F:Android.Provider.ContactsContract.IStatusColumns.StatusResPackage" />.</para>
+          </description>
+        </item>
+      </list>
       <para>Some columns from the associated raw contact are also available through an
             implicit join.  The other columns are excluded as uninteresting in this
             context.</para>
-      <para>&lt;table class="jd-sumtable"&gt;
-            &lt;tr&gt;
-            &lt;th colspan='4'&gt;Join with <c>ContactsContract.RawContacts</c>&lt;/th&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td style="width: 7em;"&gt;long&lt;/td&gt;
-            &lt;td style="width: 20em;"&gt;<c>#CONTACT_ID</c>&lt;/td&gt;
-            &lt;td style="width: 5em;"&gt;read-only&lt;/td&gt;
-            &lt;td&gt;The id of the row in the <c>Contacts</c> table that this data belongs
-            to.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;int&lt;/td&gt;
-            &lt;td&gt;<c>#AGGREGATION_MODE</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>RawContacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;int&lt;/td&gt;
-            &lt;td&gt;<c>#DELETED</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>RawContacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;/table&gt;</para>
+      <list type="table">
+        <listheader><term>Join with ContactsContract.RawContacts</term><description>Description</description></listheader>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IRawContactsColumns.ContactId" /></term>
+          <description>
+            <para>long; read-only. The id of the row in the <c>Contacts</c> table that this data belongs to.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IRawContactsColumns.AggregationMode" /></term>
+          <description>
+            <para>int; read-only. See <see cref="T:Android.Provider.ContactsContract.RawContacts" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IRawContactsColumns.Deleted" /></term>
+          <description>
+            <para>int; read-only. See <see cref="T:Android.Provider.ContactsContract.RawContacts" />.</para>
+          </description>
+        </item>
+      </list>
       <para>The ID column for the associated aggregated contact table
             <c>ContactsContract.Contacts</c> is available
             via the implicit join to the <c>RawContacts</c> table, see above.
@@ -380,95 +326,93 @@
             available, through an implicit join.  This
             facilitates lookup by
             the value of a single data element, such as the email address.</para>
-      <para>&lt;table class="jd-sumtable"&gt;
-            &lt;tr&gt;
-            &lt;th colspan='4'&gt;Join with <c>ContactsContract.Contacts</c>&lt;/th&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td style="width: 7em;"&gt;String&lt;/td&gt;
-            &lt;td style="width: 20em;"&gt;<c>#LOOKUP_KEY</c>&lt;/td&gt;
-            &lt;td style="width: 5em;"&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Contacts</c>&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;String&lt;/td&gt;
-            &lt;td&gt;<c>#DISPLAY_NAME</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Contacts</c>&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;long&lt;/td&gt;
-            &lt;td&gt;<c>#PHOTO_ID</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Contacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;int&lt;/td&gt;
-            &lt;td&gt;<c>#IN_VISIBLE_GROUP</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Contacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;int&lt;/td&gt;
-            &lt;td&gt;<c>#HAS_PHONE_NUMBER</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Contacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;int&lt;/td&gt;
-            &lt;td&gt;<c>#STARRED</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Contacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;String&lt;/td&gt;
-            &lt;td&gt;<c>#CUSTOM_RINGTONE</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Contacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;int&lt;/td&gt;
-            &lt;td&gt;<c>#SEND_TO_VOICEMAIL</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Contacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;int&lt;/td&gt;
-            &lt;td&gt;<c>#CONTACT_PRESENCE</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Contacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;String&lt;/td&gt;
-            &lt;td&gt;<c>#CONTACT_STATUS</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Contacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;long&lt;/td&gt;
-            &lt;td&gt;<c>#CONTACT_STATUS_TIMESTAMP</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Contacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;String&lt;/td&gt;
-            &lt;td&gt;<c>#CONTACT_STATUS_RES_PACKAGE</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Contacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;long&lt;/td&gt;
-            &lt;td&gt;<c>#CONTACT_STATUS_LABEL</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Contacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;long&lt;/td&gt;
-            &lt;td&gt;<c>#CONTACT_STATUS_ICON</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Contacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;/table&gt;</para>
+      <list type="table">
+        <listheader><term>Join with ContactsContract.Contacts</term><description>Description</description></listheader>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IContactsColumns.LookupKey" /></term>
+          <description>
+            <para>String; read-only. See <see cref="T:Android.Provider.ContactsContract.Contacts" /></para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IContactsColumns.DisplayName" /></term>
+          <description>
+            <para>String; read-only. See <see cref="T:Android.Provider.ContactsContract.Contacts" /></para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IContactsColumns.PhotoId" /></term>
+          <description>
+            <para>long; read-only. See <see cref="T:Android.Provider.ContactsContract.Contacts" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IContactsColumns.InVisibleGroup" /></term>
+          <description>
+            <para>int; read-only. See <see cref="T:Android.Provider.ContactsContract.Contacts" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IContactsColumns.HasPhoneNumber" /></term>
+          <description>
+            <para>int; read-only. See <see cref="T:Android.Provider.ContactsContract.Contacts" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IContactOptionsColumns.Starred" /></term>
+          <description>
+            <para>int; read-only. See <see cref="T:Android.Provider.ContactsContract.Contacts" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IContactOptionsColumns.CustomRingtone" /></term>
+          <description>
+            <para>String; read-only. See <see cref="T:Android.Provider.ContactsContract.Contacts" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IContactOptionsColumns.SendToVoicemail" /></term>
+          <description>
+            <para>int; read-only. See <see cref="T:Android.Provider.ContactsContract.Contacts" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IContactStatusColumns.ContactPresence" /></term>
+          <description>
+            <para>int; read-only. See <see cref="T:Android.Provider.ContactsContract.Contacts" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IContactStatusColumns.ContactStatus" /></term>
+          <description>
+            <para>String; read-only. See <see cref="T:Android.Provider.ContactsContract.Contacts" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IContactStatusColumns.ContactStatusTimestamp" /></term>
+          <description>
+            <para>long; read-only. See <see cref="T:Android.Provider.ContactsContract.Contacts" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IContactStatusColumns.ContactStatusResPackage" /></term>
+          <description>
+            <para>String; read-only. See <see cref="T:Android.Provider.ContactsContract.Contacts" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IContactStatusColumns.ContactStatusLabel" /></term>
+          <description>
+            <para>long; read-only. See <see cref="T:Android.Provider.ContactsContract.Contacts" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IContactStatusColumns.ContactStatusIcon" /></term>
+          <description>
+            <para>long; read-only. See <see cref="T:Android.Provider.ContactsContract.Contacts" />.</para>
+          </description>
+        </item>
+      </list>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/provider/ContactsContract.Data" title="Reference documentation">Java documentation for <code>android.provider.ContactsContract.Data</code>.</a>
@@ -683,16 +627,16 @@
         <param name="resolver">The resolver used to read the parent contact ID and lookup key.</param>
         <param name="dataUri">The contact-data URI whose first result row identifies the aggregate contact.</param>
         <summary>Build a <see cref="P:Android.Provider.ContactsContract.Contacts.ContentLookupUri" />
-            style <c>Uri</c> for the parent <c>android.provider.ContactsContract.Contacts</c>
-            entry of the given <c>ContactsContract.Data</c> entry.</summary>
+            style <see cref="T:Android.Net.Uri" /> for the parent <see cref="T:Android.Provider.ContactsContract.Contacts" />
+            entry of the given <see cref="T:Android.Provider.ContactsContract.Data" /> entry.</summary>
         <returns>The parent aggregate contact's lookup URI, or <see langword="null" /> when no usable row or key is available.</returns>
         <remarks>
           <para>Build a <see cref="P:Android.Provider.ContactsContract.Contacts.ContentLookupUri" />
-            style <c>Uri</c> for the parent <c>android.provider.ContactsContract.Contacts</c>
-            entry of the given <c>ContactsContract.Data</c> entry.</para>
+            style <see cref="T:Android.Net.Uri" /> for the parent <see cref="T:Android.Provider.ContactsContract.Contacts" />
+            entry of the given <see cref="T:Android.Provider.ContactsContract.Data" /> entry.</para>
           <para>Returns the Uri for the contact in the first entry returned by
             <see cref="M:Android.Content.ContentResolver.Query(Android.Net.Uri,System.String[],System.String,System.String[],System.String)" />
-            for the provided <c>dataUri</c>.  If the query returns null or empty
+            for the provided <paramref name="dataUri" />.  If the query returns null or empty
             results, silently returns null.</para>
           <para>
             <format type="text/html">

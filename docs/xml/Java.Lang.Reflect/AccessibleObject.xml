@@ -244,6 +244,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the given annotation class is null</exception>
       </Docs>
     </Member>
     <Member MemberName="GetAnnotations">
@@ -274,6 +275,13 @@
         <returns>annotations present on this object</returns>
         <exception cref="T:Java.Lang.AssertionError">The base implementation is called and <see cref="M:Java.Lang.Reflect.AccessibleObject.GetDeclaredAnnotations" /> is not overridden.</exception>
         <remarks>
+          <para>Returns annotations that are <i>present</i> on this element.
+
+            If there are no annotations <i>present</i> on this element, the return
+            value is an array of length 0.
+
+            The caller of this method is free to modify the returned array; it will
+            have no effect on the arrays returned to other callers.</para>
           <para>Added in 1.5.</para>
           <para>
             <format type="text/html">
@@ -334,6 +342,19 @@
         <returns>all annotations of the specified type associated with this object; otherwise, an array of length zero</returns>
         <exception cref="T:Java.Lang.AssertionError">The base implementation is called.</exception>
         <remarks>
+          <para>Returns annotations that are <i>associated</i> with this element.
+
+            If there are no annotations <i>associated</i> with this element, the return
+            value is an array of length 0.
+
+            The difference between this method and <see cref="M:Java.Lang.Reflect.AccessibleObject.GetAnnotation(Java.Lang.Class)" />
+            is that this method detects if its argument is a <i>repeatable
+            annotation type</i> (JLS 9.6), and if so, attempts to find one or
+            more annotations of that type by "looking through" a container
+            annotation.
+
+            The caller of this method is free to modify the returned array; it will
+            have no effect on the arrays returned to other callers.</para>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -346,6 +367,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the given annotation class is null</exception>
       </Docs>
     </Member>
     <Member MemberName="GetDeclaredAnnotation">
@@ -393,6 +415,11 @@
         <returns>this object's annotation for the specified annotation type if directly present; otherwise, null</returns>
         <exception cref="T:Java.Lang.AssertionError">The base implementation is called and <see cref="M:Java.Lang.Reflect.AccessibleObject.GetAnnotation(Java.Lang.Class)" /> is not overridden.</exception>
         <remarks>
+          <para>Returns this element's annotation for the specified type if
+            such an annotation is <i>directly present</i>, else null.
+
+            This method ignores inherited annotations. (Returns null if no
+            annotations are directly present on this element.)</para>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -405,6 +432,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the given annotation class is null</exception>
       </Docs>
     </Member>
     <Member MemberName="GetDeclaredAnnotations">
@@ -435,6 +463,14 @@
         <returns>annotations directly present on this object</returns>
         <exception cref="T:Java.Lang.AssertionError">The base implementation is called.</exception>
         <remarks>
+          <para>Returns annotations that are <i>directly present</i> on this element.
+            This method ignores inherited annotations.
+
+            If there are no annotations <i>directly present</i> on this element,
+            the return value is an array of length 0.
+
+            The caller of this method is free to modify the returned array; it will
+            have no effect on the arrays returned to other callers.</para>
           <para>Added in 1.5.</para>
           <para>
             <format type="text/html">
@@ -495,6 +531,22 @@
         <returns>all annotations of the specified type directly or indirectly present on this object; otherwise, an array of length zero</returns>
         <exception cref="T:Java.Lang.AssertionError">The base implementation is called and <see cref="M:Java.Lang.Reflect.AccessibleObject.GetAnnotationsByType(Java.Lang.Class)" /> is not overridden.</exception>
         <remarks>
+          <para>Returns this element's annotation(s) for the specified type if
+            such annotations are either <i>directly present</i> or
+            <i>indirectly present</i>. This method ignores inherited
+            annotations.
+
+            If there are no specified annotations directly or indirectly
+            present on this element, the return value is an array of length
+            0.
+
+            The difference between this method and <see cref="M:Java.Lang.Reflect.AccessibleObject.GetDeclaredAnnotation(Java.Lang.Class)" /> is that this method detects if its
+            argument is a <i>repeatable annotation type</i> (JLS 9.6), and if so,
+            attempts to find one or more annotations of that type by "looking
+            through" a container annotation if one is present.
+
+            The caller of this method is free to modify the returned array; it will
+            have no effect on the arrays returned to other callers.</para>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -507,6 +559,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the given annotation class is null</exception>
       </Docs>
     </Member>
     <Member MemberName="IsAnnotationPresent">
@@ -544,7 +597,13 @@
         <returns>true if an annotation of the specified annotation type is present on this object; otherwise, false</returns>
         <exception cref="T:Java.Lang.AssertionError">The base implementation is called and <see cref="M:Java.Lang.Reflect.AccessibleObject.GetAnnotation(Java.Lang.Class)" /> is not overridden.</exception>
         <remarks>
-          <para>Returns true if an annotation of the specified type is <i>present</i> on this object; otherwise, returns false. This is equivalent to <c>GetAnnotation(annotationClass) != null</c>.</para>
+          <para>Returns true if an annotation for the specified type
+            is <i>present</i> on this element, else false.  This method
+            is designed primarily for convenient access to marker annotations.</para>
+          <para>The truth value returned by this method is equivalent to:
+            <c>getAnnotation(annotationClass) != null</c></para>
+          <para>The body of the default method is specified to be the code
+            above.</para>
           <para>Added in 1.5.</para>
           <para>
             <format type="text/html">
@@ -557,6 +616,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the given annotation class is null</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Interop.IJavaPeerable.UnregisterFromRuntime">
@@ -661,7 +721,7 @@
           <para>A <c>SecurityException</c> is raised if <c>flag</c> is
             <c>true</c> but accessibility of any of the elements of the input
             <c>array</c> may not be changed (for example, if the element
-            object is a <c>Constructor</c> object for the class <c>java.lang.Class</c>).  In the event of such a SecurityException, the
+            object is a <see cref="T:Java.Lang.Reflect.Constructor" /> object for the class <see cref="T:Java.Lang.Class" />).  In the event of such a SecurityException, the
             accessibility of objects is set to <c>flag</c> for array elements
             upto (and excluding) the element for which the exception occurred; the
             accessibility of elements beyond (and including) the element for which
@@ -678,6 +738,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if the request is denied.</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">

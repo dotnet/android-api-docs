@@ -30,9 +30,57 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>{</summary>
+    <summary>A <c>ColorSpace</c> is used to identify a specific organization of colors.</summary>
     <remarks>
-      <para>{</para>
+      <para>A <c>ColorSpace</c> is used to identify a specific organization of colors. Each color space is characterized by a
+        <see cref="T:Android.Graphics.ColorSpace.Model">color model</see> that defines how a color value is represented
+        (for instance the <see cref="P:Android.Graphics.ColorSpace.Model.Rgb">RGB</see> color model defines a color value as a triplet of numbers).</para>
+      <para>Each component of a color must fall within a valid range, specific to each color space, defined by
+        <see cref="M:Android.Graphics.ColorSpace.GetMinValue(System.Int32)" /> and <see cref="M:Android.Graphics.ColorSpace.GetMaxValue(System.Int32)" />.
+        This range is commonly \([0..1]\). While it is recommended to use values in the valid range, a color space always clamps input and output values
+        when performing operations such as converting to a different color space.</para>
+      <para><b>Using color spaces</b></para>
+      <para>This implementation provides a pre-defined set of common color spaces described in <see cref="T:Android.Graphics.ColorSpace.Named" />.
+        To obtain an instance of one of the pre-defined color spaces, simply invoke <see cref="M:Android.Graphics.ColorSpace.Get(Android.Graphics.ColorSpace.Named)" />:</para>
+      <code lang="csharp">ColorSpace sRgb = ColorSpace.Get(ColorSpace.Named.Srgb!);</code>
+      <para>The <see cref="M:Android.Graphics.ColorSpace.Get(Android.Graphics.ColorSpace.Named)" /> method always returns the same instance for a given name.
+        Color spaces with an <see cref="P:Android.Graphics.ColorSpace.Model.Rgb">RGB</see> color model can be safely cast to <see cref="T:Android.Graphics.ColorSpace.Rgb" />.
+        Doing so gives you access to more APIs to query various properties of RGB color models: color gamut primaries, transfer functions,
+        conversions to and from linear space, etc. Please refer to <see cref="T:Android.Graphics.ColorSpace.Rgb" /> for more information.</para>
+      <para>The documentation of <see cref="T:Android.Graphics.ColorSpace.Named" /> provides a detailed description of the various characteristics of each available color space.</para>
+      <para><b>Color space conversions</b></para>
+      <para>To allow conversion between color spaces, this implementation uses the CIE XYZ profile connection space (PCS). Color values can be converted
+        to and from this PCS using <see cref="M:Android.Graphics.ColorSpace.ToXyz(System.Single[])" /> and <see cref="M:Android.Graphics.ColorSpace.FromXyz(System.Single[])" />.</para>
+      <para>For color space with a non-RGB color model, the white point of the PCS <i>must be</i> the CIE standard illuminant D50.
+        RGB color spaces use their native white point (D65 for <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> for instance)
+        and must undergo <see cref="T:Android.Graphics.ColorSpace.Adaptation">chromatic adaptation</see> as necessary.</para>
+      <para>Since the white point of the PCS is not defined for RGB color space, it is highly recommended to use the variants of the
+        <see cref="M:Android.Graphics.ColorSpace.Connect(Android.Graphics.ColorSpace,Android.Graphics.ColorSpace)" /> method to perform conversions between color spaces.
+        A color space can be manually adapted to a specific white point using <see cref="M:Android.Graphics.ColorSpace.Adapt(Android.Graphics.ColorSpace,System.Single[])" />.
+        Please refer to the documentation of <see cref="T:Android.Graphics.ColorSpace.Rgb">RGB color spaces</see> for more information.
+        Several common CIE standard illuminants are provided in this class as reference (see
+        <see cref="P:Android.Graphics.ColorSpace.IlluminantD65" /> or <see cref="P:Android.Graphics.ColorSpace.IlluminantD50" /> for instance).</para>
+      <para>Here is an example of how to convert from a color space to another:</para>
+      <code lang="csharp">// Convert from DCI-P3 to Rec.2020
+ColorSpace p3 = ColorSpace.Get(ColorSpace.Named.DciP3!);
+float p3r = 1.0f, p3g = 0.0f, p3b = 0.0f;
+ColorSpace.Connector connector = ColorSpace.Connect(p3, ColorSpace.Get(ColorSpace.Named.Bt2020!));
+float[] bt2020 = connector.Transform(p3r, p3g, p3b);</code>
+      <para>You can easily convert to <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> by omitting the second parameter:</para>
+      <code lang="csharp">// Convert from DCI-P3 to sRGB
+float p3r = 1.0f, p3g = 0.0f, p3b = 0.0f;
+ColorSpace.Connector connector = ColorSpace.Connect(ColorSpace.Get(ColorSpace.Named.DciP3!));
+float[] sRgb = connector.Transform(p3r, p3g, p3b);</code>
+      <para>Conversions also work between color spaces with different color models:</para>
+      <code lang="csharp">// Convert from CIE L*a*b* (color model Lab) to Rec.709 (color model RGB)
+ColorSpace.Connector labToRgb = ColorSpace.Connect(
+    ColorSpace.Get(ColorSpace.Named.CieLab!),
+    ColorSpace.Get(ColorSpace.Named.Bt709!));</code>
+      <para><b>Color spaces and multi-threading</b></para>
+      <para>Color spaces and other related classes (<see cref="T:Android.Graphics.ColorSpace.Connector" /> for instance) are immutable and stateless.
+        They can be safely used from multiple concurrent threads.</para>
+      <para>Public static methods provided by this class, such as <see cref="M:Android.Graphics.ColorSpace.Get(Android.Graphics.ColorSpace.Named)" /> and
+        <see cref="M:Android.Graphics.ColorSpace.Connect(Android.Graphics.ColorSpace,Android.Graphics.ColorSpace)" />, are also guaranteed to be thread-safe.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/ColorSpace" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace</code>.</a>
@@ -100,15 +148,12 @@
         <param name="whitePoint">The new white point</param>
         <summary>Performs the chromatic adaptation of a color space from its native
             white point to the specified white point.</summary>
-        <returns>A <c>ColorSpace</c> instance with the same name, primaries,
-                    transfer functions and range as the specified color space</returns>
+        <returns>A <see cref="T:Android.Graphics.ColorSpace" /> instance with the same name, primaries, transfer functions
+          and range as the specified color space</returns>
         <remarks>
-          <para>Performs the chromatic adaptation of a color space from its native
-            white point to the specified white point.</para>
-          <para>The chromatic adaptation is performed using the
-            <see cref="P:Android.Graphics.ColorSpace.Adaptation.Bradford" /> matrix.</para>
-          <para>The color space returned by this method always has
-            an ID of <see cref="F:Android.Graphics.ColorSpace.MinId" />.</para>
+          <para>Performs the chromatic adaptation of a color space from its native white point to the specified white point.</para>
+          <para>The chromatic adaptation is performed using the <see cref="P:Android.Graphics.ColorSpace.Adaptation.Bradford" /> matrix.</para>
+          <para>The color space returned by this method always has an ID of <see cref="F:Android.Graphics.ColorSpace.MinId" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/ColorSpace#adapt(android.graphics.ColorSpace,%20float[])" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.adapt(android.graphics.ColorSpace, float[])</code>.</a>
@@ -153,12 +198,18 @@
       <Docs>
         <param name="colorSpace">The color space to chromatically adapt</param>
         <param name="whitePoint">The new white point</param>
-        <param name="adaptation">The chromatic adaptation method to use. This value cannot be null.</param>
+        <param name="adaptation">The adaptation matrix. This value cannot be null.</param>
         <summary>Performs the chromatic adaptation of a color space from its native
             white point to the specified white point.</summary>
-        <returns>A <c>ColorSpace</c> instance with the same name, primaries,
-                    transfer functions and range as the specified color space</returns>
+        <returns>A new color space if the specified color space has an RGB model and a white point different from
+          the specified white point; the specified color space otherwise</returns>
         <remarks>
+          <para>Performs the chromatic adaptation of a color space from its native white point to the specified white point.
+            If the specified color space does not have an <see cref="P:Android.Graphics.ColorSpace.Model.Rgb">RGB</see> color model,
+            or if the color space already has the target white point, the color space is returned unmodified.</para>
+          <para>The chromatic adaptation is performed using the von Kries method described in the documentation of
+            <see cref="T:Android.Graphics.ColorSpace.Adaptation" />.</para>
+          <para>The color space returned by this method always has an ID of <see cref="F:Android.Graphics.ColorSpace.MinId" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ColorSpace#adapt(android.graphics.ColorSpace,%20float[],%20android.graphics.ColorSpace.Adaptation)" title="Reference documentation">Android reference for <code>android.graphics.ColorSpace.adapt</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -218,6 +269,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If cct is invalid</exception>
       </Docs>
     </Member>
     <Member MemberName="ChromaticAdaptation">
@@ -256,9 +308,15 @@
             source white point to the specified destination white point.</summary>
         <returns>A 3x3 matrix as a non-null array of 9 floats</returns>
         <remarks>
+          <para>Computes the chromatic adaptation transform from the specified
+            source white point to the specified destination white point.</para>
+          <para>The transform is computed using the von Kries method, described
+            in more details in the documentation of <see cref="T:Android.Graphics.ColorSpace.Adaptation" />. The
+            <see cref="T:Android.Graphics.ColorSpace.Adaptation" /> enum provides different matrices that can be
+            used to perform the adaptation.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/graphics/ColorSpace#chromaticAdaptation(android.graphics.Adaptation,%20float[],%20float[])" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.chromaticAdaptation(android.graphics.Adaptation, float[], float[])</code>.</a>
+              <a href="https://developer.android.com/reference/android/graphics/ColorSpace#chromaticAdaptation(android.graphics.ColorSpace.Adaptation,%20float[],%20float[])" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.chromaticAdaptation(android.graphics.ColorSpace.Adaptation, float[], float[])</code>.</a>
             </format>
           </para>
           <para>
@@ -343,6 +401,13 @@
         <summary>Connects the specified color spaces to sRGB.</summary>
         <returns>A non-null connector between the specified color space and sRGB</returns>
         <remarks>
+          <para>Connects the specified color spaces to sRGB. If the source color space does not use CIE XYZ D65
+            as its profile connection space, the two spaces are chromatically adapted to use the CIE standard illuminant
+            <see cref="P:Android.Graphics.ColorSpace.IlluminantD50">D50</see> as needed.</para>
+          <para>If the source is the sRGB color space, an optimized connector is returned to avoid unnecessary computations
+            and loss of precision.</para>
+          <para>Colors are mapped from the source color space to the destination color space using the
+            <see cref="P:Android.Graphics.ColorSpace.RenderIntent.Perceptual">perceptual</see> render intent.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/ColorSpace#connect(android.graphics.ColorSpace)" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.connect(android.graphics.ColorSpace)</code>.</a>
@@ -386,8 +451,8 @@
       <Docs>
         <param name="source">The color space to convert colors from</param>
         <param name="destination">The color space to convert colors to. This value cannot be null.</param>
-        <summary>Connects the specified color spaces to sRGB.</summary>
-        <returns>A non-null connector between the specified color space and sRGB</returns>
+        <summary>Connects two color spaces to allow conversion from the source color space to the destination color space.</summary>
+        <returns>A non-null connector between the two specified color spaces</returns>
         <remarks>
           <para>Connects two color spaces to allow conversion from the source color space to the destination color space. If the source and destination color spaces do not have the same profile connection space (CIE XYZ with the same white point), they are chromatically adapted to use the CIE standard illuminant D50 as needed.</para>
           <para>If the source and destination are the same, an optimized connector is returned to avoid unnecessary computations and loss of precision.</para>
@@ -434,9 +499,11 @@
         <summary>Connects the specified color spaces to sRGB.</summary>
         <returns>A non-null connector between the specified color space and sRGB</returns>
         <remarks>
-          <para>Connects the specified color spaces to sRGB. If the source color space does not use CIE XYZ D65 as its profile connection space, the two spaces are chromatically adapted to use the CIE standard illuminant D50 as needed.</para>
+          <para>Connects the specified color spaces to sRGB. If the source color space does not use CIE XYZ D65
+            as its profile connection space, the two spaces are chromatically adapted to use the CIE standard illuminant
+            <see cref="P:Android.Graphics.ColorSpace.IlluminantD50">D50</see> as needed.</para>
           <para>If the source is the sRGB color space, an optimized connector is returned to avoid unnecessary computations and loss of precision.</para>
-          <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ColorSpace#connect(android.graphics.ColorSpace,%20android.graphics.ColorSpace.RenderIntent)" title="Reference documentation">Android reference for <code>android.graphics.ColorSpace.connect</code>.</a></format></para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ColorSpace#connect(android.graphics.ColorSpace,%20android.graphics.ColorSpace.RenderIntent)" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.connect(android.graphics.ColorSpace, android.graphics.ColorSpace.RenderIntent)</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -477,8 +544,8 @@
         <param name="source">The color space to convert colors from</param>
         <param name="destination">The color space to convert colors to. This value cannot be null.</param>
         <param name="intent">The render intent to map colors from the source to the destination. This value cannot be null.</param>
-        <summary>Connects the specified color spaces to sRGB.</summary>
-        <returns>A non-null connector between the specified color space and sRGB</returns>
+        <summary>Connects two color spaces to allow conversion from the source color space to the destination color space.</summary>
+        <returns>A non-null connector between the two specified color spaces</returns>
         <remarks>
           <para>Connects two color spaces to allow conversion from the source color space to the destination color space. If the source and destination color spaces do not have the same profile connection space (CIE XYZ with the same white point), they are chromatically adapted to use the CIE standard illuminant D50 as needed.</para>
           <para>If the source and destination are the same, an optimized connector is returned to avoid unnecessary computations and loss of precision.</para>
@@ -568,15 +635,10 @@
                      of components of this color space's model</param>
         <summary>Converts tristimulus values from the CIE XYZ space to this color
             space's color model.</summary>
-        <returns>The array passed in parameter</returns>
+        <returns>A new array containing the same values as <paramref name="v" /> after conversion.</returns>
         <remarks>
-          <para>Converts tristimulus values from the CIE XYZ space to this color
-            space's color model. The resulting value is passed back in the specified
-            array.</para>
-          <para>The specified array's length  must be at least equal to
-            to the number of color components as returned by
-            <see cref="P:Android.Graphics.ColorSpace.Model.ComponentCount" />, and its first 3 values must
-            be the XYZ components to convert from.</para>
+          <para>Converts tristimulus values from the CIE XYZ space to this color space's color model. The resulting value is passed back in the specified array.</para>
+          <para>The specified array's length must be at least equal to to the number of color components as returned by <see cref="P:Android.Graphics.ColorSpace.Model.ComponentCount" />, and its first 3 values must be the XYZ components to convert from.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/ColorSpace#fromXyz(float[])" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.fromXyz(float[])</code>.</a>
@@ -670,14 +732,12 @@
       </Parameters>
       <Docs>
         <param name="name">The name of the color space to get an instance of. This value cannot be null.</param>
-        <summary>Returns an instance of <c>ColorSpace</c> whose ID matches the
-            specified ID.</summary>
-        <returns>A non-null <c>ColorSpace</c> instance</returns>
+        <summary>Returns an instance of <see cref="T:Android.Graphics.ColorSpace" /> identified by the specified name.</summary>
+        <returns>A non-null <see cref="T:Android.Graphics.ColorSpace" /> instance. If the ColorSpace is not supported then the SRGB ColorSpace is returned.</returns>
         <remarks>
-          <para>Returns an instance of ColorSpace identified by the specified name. The list of names provided in the Named enum gives access to a variety of common RGB color spaces.</para>
+          <para>Returns an instance of <see cref="T:Android.Graphics.ColorSpace" /> identified by the specified name. The list of names provided in the <see cref="T:Android.Graphics.ColorSpace.Named" /> enum gives access to a variety of common RGB color spaces.</para>
           <para>This method always returns the same instance for a given name.</para>
-          <para>This method is thread-safe.</para>
-          <para>On Android 15 through Android 17, if the named color space is not enabled, this method returns sRGB instead.</para>
+          <para>This method is thread-safe. Note that in the Android W release and later, this can return the SRGB ColorSpace if the <see cref="T:Android.Graphics.ColorSpace.Named" /> parameter is not enabled in the corresponding release.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ColorSpace#get(android.graphics.ColorSpace.Named)" title="Reference documentation">Android reference for <code>android.graphics.ColorSpace.get</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -726,15 +786,11 @@
       </Parameters>
       <Docs>
         <param name="dataSpace">The dataspace value</param>
-        <summary>Create a <c>ColorSpace</c> object using a <c>android.hardware.DataSpace DataSpace</c>
-            value.</summary>
+        <summary>Create a <see cref="T:Android.Graphics.ColorSpace" /> object using a <see cref="T:Android.Hardware.DataSpace">DataSpace</see> value.</summary>
         <returns>the ColorSpace object or <c>null</c> if no matching colorspace can be found.</returns>
         <remarks>
-          <para>Create a <c>ColorSpace</c> object using a <c>android.hardware.DataSpace DataSpace</c>
-            value.</para>
-          <para>This function maps from a dataspace to a <c>Named</c> ColorSpace.
-            If no <c>Named</c> ColorSpace object matching the <c>dataSpace</c> value can be created,
-            <c>null</c> will return.</para>
+          <para>Create a <see cref="T:Android.Graphics.ColorSpace" /> object using a <see cref="T:Android.Hardware.DataSpace">DataSpace</see> value.</para>
+          <para>This function maps from a dataspace to a <see cref="T:Android.Graphics.ColorSpace.Named" /> ColorSpace. If no <see cref="T:Android.Graphics.ColorSpace.Named" /> ColorSpace object matching the <paramref name="dataSpace" /> value can be created, <see langword="null" /> will return.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/ColorSpace#getFromDataSpace(int)" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.getFromDataSpace(int)</code>.</a>
@@ -1550,13 +1606,14 @@
         <param name="toXYZD50">3x3 column-major transform matrix from RGB to the profile
                             connection space CIE XYZ as an array of 9 floats, cannot be null</param>
         <param name="function">Parameters for the transfer functions</param>
-        <summary>Returns a <c>Named</c> instance of <c>ColorSpace</c> that matches
-            the specified RGB to CIE XYZ transform and transfer functions.</summary>
+        <summary>Returns a <see cref="T:Android.Graphics.ColorSpace.Named" /> instance of <see cref="T:Android.Graphics.ColorSpace" /> that matches the specified RGB to CIE XYZ transform and transfer functions.</summary>
         <returns>A non-null <c>ColorSpace</c> if a match is found, null otherwise</returns>
         <remarks>
+          <para>Returns a <see cref="T:Android.Graphics.ColorSpace.Named" /> instance of <see cref="T:Android.Graphics.ColorSpace" /> that matches the specified RGB to CIE XYZ transform and transfer functions. If no instance can be found, this method returns null.</para>
+          <para>The color transform matrix is assumed to target the CIE XYZ space a <see cref="P:Android.Graphics.ColorSpace.IlluminantD50">D50</see> standard illuminant.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/graphics/ColorSpace#match(float[],%20android.graphics.TransferParameters)" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.match(float[], android.graphics.TransferParameters)</code>.</a>
+              <a href="https://developer.android.com/reference/android/graphics/ColorSpace#match(float[],%20android.graphics.ColorSpace.Rgb.TransferParameters)" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.match(float[], android.graphics.ColorSpace.Rgb.TransferParameters)</code>.</a>
             </format>
           </para>
           <para>
@@ -1802,16 +1859,10 @@
                      the resulting tristimulus XYZ values</param>
         <summary>Converts a color value from this color space's model to
             tristimulus CIE XYZ values.</summary>
-        <returns>The array passed in parameter</returns>
+        <returns>A new array containing the same values as <paramref name="v" /> after conversion.</returns>
         <remarks>
-          <para>Converts a color value from this color space's model to
-            tristimulus CIE XYZ values. If the color model of this color
-            space is not <c>Model#RGB RGB</c>, it is assumed that the
-            target CIE XYZ space uses a <c>#ILLUMINANT_D50 D50</c>
-            standard illuminant.</para>
-          <para>The specified array's length  must be at least
-            equal to to the number of color components as returned by
-            <see cref="P:Android.Graphics.ColorSpace.Model.ComponentCount" />.</para>
+          <para>Converts a color value from this color space's model to tristimulus CIE XYZ values. If the color model of this color space is not <see cref="P:Android.Graphics.ColorSpace.Model.Rgb">RGB</see>, it is assumed that the target CIE XYZ space uses a <see cref="P:Android.Graphics.ColorSpace.IlluminantD50">D50</see> standard illuminant.</para>
+          <para>The specified array's length must be at least equal to to the number of color components as returned by <see cref="P:Android.Graphics.ColorSpace.Model.ComponentCount" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/ColorSpace#toXyz(float[])" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.toXyz(float[])</code>.</a>
@@ -1863,14 +1914,13 @@
         <remarks>
           <para>Converts a color value from this color space's model to
             tristimulus CIE XYZ values. If the color model of this color
-            space is not <c>Model#RGB RGB</c>, it is assumed that the
-            target CIE XYZ space uses a <c>#ILLUMINANT_D50 D50</c>
+            space is not <see cref="P:Android.Graphics.ColorSpace.Model.Rgb">RGB</see>, it is assumed that the
+            target CIE XYZ space uses a <see cref="P:Android.Graphics.ColorSpace.IlluminantD50">D50</see>
             standard illuminant.</para>
           <para>This method is a convenience for color spaces with a model
-            of 3 components (<c>Model#RGB RGB</c> or <see cref="P:Android.Graphics.ColorSpace.Model.Lab" />
+            of 3 components (<see cref="P:Android.Graphics.ColorSpace.Model.Rgb">RGB</see> or <see cref="P:Android.Graphics.ColorSpace.Model.Lab" />
             for instance). With color spaces using fewer or more components,
-            use <see cref="M:Android.Graphics.ColorSpace.ToXyz(System.Single[])" /> instead</para>
-          <para>.</para>
+            use <see cref="M:Android.Graphics.ColorSpace.ToXyz(System.Single[])" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/ColorSpace#toXyz(float,%20float,%20float)" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.toXyz(float, float, float)</code>.</a>

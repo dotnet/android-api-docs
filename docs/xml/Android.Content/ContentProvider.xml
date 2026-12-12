@@ -47,15 +47,15 @@
     <remarks>
       <para>Content providers are one of the primary building blocks of Android applications, providing
             content to applications. They encapsulate data and provide it to applications through the single
-            <c>ContentResolver</c> interface. A content provider is only required if you need to share
+            <see cref="T:Android.Content.ContentResolver" /> interface. A content provider is only required if you need to share
             data between multiple applications. For example, the contacts data is used by multiple
             applications and must be stored in a content provider. If you don't need to share data amongst
             multiple applications you can use a database directly via
-            <c>android.database.sqlite.SQLiteDatabase</c>.</para>
+            <see cref="T:Android.Database.Sqlite.SQLiteDatabase" />.</para>
       <para>When a request is made via
-            a <c>ContentResolver</c> the system inspects the authority of the given URI and passes the
+            a <see cref="T:Android.Content.ContentResolver" /> the system inspects the authority of the given URI and passes the
             request to the content provider registered with the authority. The content provider can interpret
-            the rest of the URI however it wants. The <c>UriMatcher</c> class is helpful for parsing
+            the rest of the URI however it wants. The <see cref="T:Android.Content.UriMatcher" /> class is helpful for parsing
             URIs.</para>
       <para>The primary methods that need to be implemented are:</para>
       <list type="bullet">
@@ -63,35 +63,32 @@
           <description><see cref="M:Android.Content.ContentProvider.OnCreate" /> which is called to initialize the provider</description>
         </item>
         <item>
-          <description><c>#query</c> which returns data to the caller</description>
+          <description><see cref="M:Android.Content.ContentProvider.Query(Android.Net.Uri,System.String[],Android.OS.Bundle,Android.OS.CancellationSignal)" /> which returns data to the caller</description>
         </item>
         <item>
-          <description><c>#insert</c> which inserts new data into the content provider</description>
+          <description><see cref="M:Android.Content.ContentProvider.Insert(Android.Net.Uri,Android.Content.ContentValues)" /> which inserts new data into the content provider</description>
         </item>
         <item>
-          <description><c>#update</c> which updates existing data in the content provider</description>
+          <description><see cref="M:Android.Content.ContentProvider.Update(Android.Net.Uri,Android.Content.ContentValues,Android.OS.Bundle)" /> which updates existing data in the content provider</description>
         </item>
         <item>
-          <description><c>#delete</c> which deletes data from the content provider</description>
+          <description><see cref="M:Android.Content.ContentProvider.Delete(Android.Net.Uri,Android.OS.Bundle)" /> which deletes data from the content provider</description>
         </item>
         <item>
           <description><see cref="M:Android.Content.ContentProvider.GetType(Android.Net.Uri)" /> which returns the MIME type of data in the content provider</description>
         </item>
       </list>
-      <para>Data access methods (such as <c>#insert</c> and
-            <c>#update</c>) may be called from many threads at once, and must be thread-safe.
+      <para>Data access methods (such as <see cref="M:Android.Content.ContentProvider.Insert(Android.Net.Uri,Android.Content.ContentValues)" /> and
+            <see cref="M:Android.Content.ContentProvider.Update(Android.Net.Uri,Android.Content.ContentValues,Android.OS.Bundle)" />) may be called from many threads at once, and must be thread-safe.
             Other methods (such as <see cref="M:Android.Content.ContentProvider.OnCreate" />) are only called from the application
             main thread, and must avoid performing lengthy operations.  See the method
             descriptions for their expected thread behavior.</para>
-      <para>Requests to <c>ContentResolver</c> are automatically forwarded to the appropriate
+      <para>Requests to <see cref="T:Android.Content.ContentResolver" /> are automatically forwarded to the appropriate
             ContentProvider instance, so subclasses don't have to worry about the details of
             cross-process calls.</para>
-      <para>&lt;div class="special reference"&gt;
-            &lt;h3&gt;Developer Guides&lt;/h3&gt;</para>
       <para>For more information about using content providers, read the
             <see href="https://developer.android.com/guide/topics/providers/content-providers.html">Content Providers</see>
             developer guide.</para>
-      <para>&lt;/div&gt;</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/content/ContentProvider" title="Reference documentation">Java documentation for <code>android.content.ContentProvider</code>.</a>
@@ -127,7 +124,7 @@
         <remarks>
           <para>Construct a ContentProvider instance.  Content providers must be
             <see href="https://developer.android.com/guide/topics/manifest/provider-element.html">declared
-            in the manifest</see>, accessed with <c>ContentResolver</c>, and created
+            in the manifest</see>, accessed with <see cref="T:Android.Content.ContentResolver" />, and created
             automatically by the system, so applications usually do not create
             ContentProvider instances directly.</para>
           <para>At construction time, the object is uninitialized, and most fields and
@@ -261,7 +258,7 @@
             default implementation will iterate over the operations and call
             <see cref="M:Android.Content.ContentProviderOperation.Apply(Android.Content.ContentProvider,Android.Content.ContentProviderResult[],System.Int32)" /> on each of them.
             If all calls to <see cref="M:Android.Content.ContentProviderOperation.Apply(Android.Content.ContentProvider,Android.Content.ContentProviderResult[],System.Int32)" /> succeed
-            then a <c>ContentProviderResult</c> array with as many
+            then a <see cref="T:Android.Content.ContentProviderResult" /> array with as many
             elements as there were operations will be returned.  If any of the calls
             fail, it is up to the implementation how many of the others take effect.
             This method can be called from multiple threads, as described in
@@ -278,6 +275,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.Content.OperationApplicationException">Thrown if any operation fails.</exception>
       </Docs>
     </Member>
     <Member MemberName="AttachInfo">
@@ -355,7 +353,7 @@
       <Docs>
         <param name="uri">The content:// URI of the insertion request.</param>
         <param name="values">An array of sets of column_name/value pairs to add to the database.
-               This must not be <c>null</c>.</param>
+               This must not be <see langword="null" />.</param>
         <summary>Override this to handle requests to insert a set of new rows, or the
             default implementation will iterate over the values and call
             <c>#insert</c> on each of them.</summary>
@@ -364,7 +362,7 @@
           <para>Override this to handle requests to insert a set of new rows, or the
             default implementation will iterate over the values and call
             <c>#insert</c> on each of them.
-            As a courtesy, call <c>ContentResolver#notifyChange(android.net.Uri ,android.database.ContentObserver) notifyChange()</c>
+            As a courtesy, call <see cref="M:Android.Content.ContentResolver.NotifyChange(Android.Net.Uri,Android.Database.ContentObserver)" />
             after inserting.
             This method can be called from multiple threads, as described in
             <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html#Threads">Processes
@@ -415,11 +413,11 @@
         <Parameter Name="extras" Type="Android.OS.Bundle" />
       </Parameters>
       <Docs>
-        <param name="method">method name to call.  Opaque to framework, but should not be <c>null</c>.</param>
-        <param name="arg">provider-defined String argument.  May be <c>null</c>.</param>
-        <param name="extras">provider-defined Bundle argument.  May be <c>null</c>.</param>
+        <param name="method">method name to call.  Opaque to framework, but should not be <see langword="null" />.</param>
+        <param name="arg">provider-defined String argument.  May be <see langword="null" />.</param>
+        <param name="extras">provider-defined Bundle argument.  May be <see langword="null" />.</param>
         <summary>Call a provider-defined method.</summary>
-        <returns>provider-defined return value.  May be <c>null</c>, which is also
+        <returns>provider-defined return value.  May be <see langword="null" />, which is also
               the default for providers which don't implement any call methods.</returns>
         <remarks>
           <para>
@@ -481,11 +479,11 @@
       </Parameters>
       <Docs>
         <param name="authority">This value cannot be null .</param>
-        <param name="method">method name to call.  Opaque to framework, but should not be <c>null</c>.</param>
-        <param name="arg">provider-defined String argument.  May be <c>null</c>.</param>
-        <param name="extras">provider-defined Bundle argument.  May be <c>null</c>.</param>
+        <param name="method">method name to call.  Opaque to framework, but should not be <see langword="null" />.</param>
+        <param name="arg">provider-defined String argument.  May be <see langword="null" />.</param>
+        <param name="extras">provider-defined Bundle argument.  May be <see langword="null" />.</param>
         <summary>Call a provider-defined method.</summary>
-        <returns>provider-defined return value.  May be <c>null</c>, which is also
+        <returns>provider-defined return value.  May be <see langword="null" />, which is also
               the default for providers which don't implement any call methods.</returns>
         <remarks>
           <para>Call a provider-defined method.  This can be used to implement
@@ -540,8 +538,7 @@
           <para>Gets the attribution source of the calling app. If you want to attribute
             the data access to the calling app you can create an attribution context
             via <see cref="M:Android.Content.Context.CreateContext(Android.Content.ContextParams)" /> and passing
-            this identity to <c>ContextParams.Builder#setNextAttributionSource(
-            AttributionSource)</c>.</para>
+            this identity to <see cref="M:Android.Content.ContextParams.Builder.SetNextAttributionSource(Android.Content.AttributionSource)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ContentProvider#getCallingAttributionSource()" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.getCallingAttributionSource()</code>.</a>
@@ -584,9 +581,9 @@
         <value>Return the attribution tag of the caller that initiated the request being processed on the current thread. Returns null if not currently processing a request or the request is for the default attribution. This will always return null when processing <see cref="M:Android.Content.ContentProvider.GetTypeAnonymous(Android.Net.Uri)" /> requests. For <see cref="M:Android.Content.ContentProvider.GetType(Android.Net.Uri)" /> requests, this will be only available for cases, where the caller can be identified. See <see cref="M:Android.Content.ContentProvider.GetTypeAnonymous(Android.Net.Uri)" /></value>
         <remarks>
           <para>Return the attribution tag of the caller that initiated the request being
-            processed on the current thread. Returns <c>null</c> if not currently processing
+            processed on the current thread. Returns <see langword="null" /> if not currently processing
             a request of the request is for the default attribution.</para>
-          <para>This will always return <c>null</c> when processing
+          <para>This will always return <see langword="null" /> when processing
             <see cref="M:Android.Content.ContentProvider.GetTypeAnonymous(Android.Net.Uri)" /> requests
             
             For <see cref="M:Android.Content.ContentProvider.GetType(Android.Net.Uri)" />  requests, this will be only available for cases, where
@@ -630,9 +627,9 @@
         <remarks>
           <para>Return the package name of the caller that initiated the request being
             processed on the current thread. The returned package will have been
-            verified to belong to the calling UID. Returns <c>null</c> if not
+            verified to belong to the calling UID. Returns <see langword="null" /> if not
             currently processing a request.</para>
-          <para>This will always return <c>null</c> when processing
+          <para>This will always return <see langword="null" /> when processing
             <see cref="M:Android.Content.ContentProvider.GetTypeAnonymous(Android.Net.Uri)" /> requests
             
             For <see cref="M:Android.Content.ContentProvider.GetType(Android.Net.Uri)" />  requests, this will be only available for cases, where
@@ -687,8 +684,8 @@
           <para>Return the package name of the caller that initiated the request being
             processed on the current thread. The returned package will have
             <i>not</i> been verified to belong to the calling UID. Returns
-            <c>null</c> if not currently processing a request.</para>
-          <para>This will always return <c>null</c> when processing
+            <see langword="null" /> if not currently processing a request.</para>
+          <para>This will always return <see langword="null" /> when processing
             <see cref="M:Android.Content.ContentProvider.GetTypeAnonymous(Android.Net.Uri)" /> requests
             
             For <see cref="M:Android.Content.ContentProvider.GetType(Android.Net.Uri)" />  requests, this will be only available for cases, where
@@ -742,8 +739,7 @@
         <param name="url">The Uri to canonicalize.</param>
         <summary>Implement this to support canonicalization of URIs that refer to your
             content provider.</summary>
-        <returns>Return the canonical representation of <i>url</i>, or null if
-            canonicalization of that Uri is not supported.</returns>
+        <returns>Return the canonical representation of <paramref name="url" />, or <see langword="null" /> if canonicalization of that Uri is not supported.</returns>
         <remarks>
           <para>Implement this to support canonicalization of URIs that refer to your
             content provider.  A canonical URI is one that can be transported across
@@ -849,7 +845,7 @@
         <value>Retrieves the Context this provider is running in. Only available once OnCreate() has been called -- this will return null in the constructor.</value>
         <remarks>
           <para>Retrieves the Context this provider is running in.  Only available once
-            <see cref="M:Android.Content.ContentProvider.OnCreate" /> has been called -- this will return <c>null</c> in the
+            <see cref="M:Android.Content.ContentProvider.OnCreate" /> has been called -- this will return <see langword="null" /> in the
             constructor.</para>
           <para>
             <format type="text/html">
@@ -918,10 +914,8 @@
             implementation should apply the selection clause when performing
             deletion, allowing the operation to affect multiple rows in a directory.
             As a courtesy, call
-            <c>ContentResolver#notifyChange(android.net.Uri ,android.database.ContentObserver)
-            notifyChange()</c> after deleting. This method can be called from multiple
-            threads, as described in Processes
-            and Threads.</para>
+            <see cref="M:Android.Content.ContentResolver.NotifyChange(Android.Net.Uri,Android.Database.ContentObserver)" /> after deleting. This method can be called from multiple
+            threads, as described in <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html#Threads">Processes and Threads</see>.</para>
           <para>The implementation is responsible for parsing out a row ID at the end of
             the URI, if a specific row is being deleted. That is, the client would
             pass in <c>content://contacts/people/22</c> and the implementation
@@ -938,6 +932,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">Thrown if the provider doesn't support one of the requested <see cref="T:Android.OS.Bundle" /> arguments.</exception>
+        <exception cref="T:Android.Database.SQLException">Thrown if the deletion fails.</exception>
       </Docs>
     </Member>
     <Member MemberName="Delete">
@@ -994,10 +990,8 @@
             implementation should apply the selection clause when performing
             deletion, allowing the operation to affect multiple rows in a directory.
             As a courtesy, call
-            <c>ContentResolver#notifyChange(android.net.Uri ,android.database.ContentObserver)
-            notifyChange()</c> after deleting. This method can be called from multiple
-            threads, as described in Processes
-            and Threads.</para>
+            <see cref="M:Android.Content.ContentResolver.NotifyChange(Android.Net.Uri,Android.Database.ContentObserver)" /> after deleting. This method can be called from multiple
+            threads, as described in <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html#Threads">Processes and Threads</see>.</para>
           <para>The implementation is responsible for parsing out a row ID at the end of
             the URI, if a specific row is being deleted. That is, the client would
             pass in <c>content://contacts/people/22</c> and the implementation
@@ -1015,7 +1009,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Android.Database.SQLException" />
+        <exception cref="T:Android.Database.SQLException">Thrown if the deletion fails.</exception>
       </Docs>
     </Member>
     <Member MemberName="Dump">
@@ -1148,7 +1142,7 @@
       <Docs>
         <summary>Return the path-based permissions required for read and/or write access to
             this content provider.</summary>
-        <returns>This value may be null .</returns>
+        <returns>This value may be null.</returns>
         <remarks>
           <para>Return the path-based permissions required for read and/or write access to
             this content provider.  This method can be called from multiple
@@ -1208,13 +1202,13 @@
             a pattern, such as *&#47;* to retrieve all possible data types.</param>
         <summary>Called by a client to determine the types of data streams that this
             content provider supports for the given URI.</summary>
-        <returns>Returns <c>null</c> if there are no possible data streams for the
+        <returns>Returns <see langword="null" /> if there are no possible data streams for the
             given mimeTypeFilter.  Otherwise returns an array of all available
             concrete MIME types.</returns>
         <remarks>
           <para>Called by a client to determine the types of data streams that this
             content provider supports for the given URI.  The default implementation
-            returns <c>null</c>, meaning no types.  If your content provider stores data
+            returns <see langword="null" />, meaning no types.  If your content provider stores data
             of a particular type, return that MIME type if it matches the given
             mimeTypeFilter.  If it can perform type conversions, return an array
             of all supported MIME types that match mimeTypeFilter.</para>
@@ -1271,7 +1265,7 @@
         <param name="uri">the URI to query.</param>
         <summary>Implement this to handle requests for the MIME type of the data at the
             given URI.</summary>
-        <returns>a MIME type string, or <c>null</c> if there is no type.</returns>
+        <returns>a MIME type string, or <see langword="null" /> if there is no type.</returns>
         <remarks>
           <para>Implement this to handle requests for the MIME type of the data at the
             given URI.  The returned MIME type should start with
@@ -1286,7 +1280,7 @@
             this method regardless of their access permissions.</para>
           <para>If your mime type reveals details that should be protected,
             then you should protect this method by implementing <see cref="M:Android.Content.ContentProvider.GetTypeAnonymous(Android.Net.Uri)" />.
-            Implementing <see cref="M:Android.Content.ContentProvider.GetTypeAnonymous(Android.Net.Uri)" /> ensures your <c>#getType</c> can be
+            Implementing <see cref="M:Android.Content.ContentProvider.GetTypeAnonymous(Android.Net.Uri)" /> ensures your <see cref="M:Android.Content.ContentProvider.GetType(Android.Net.Uri)" /> can be
             only accessed by caller's having associated readPermission for the URI.</para>
           <para>
             <format type="text/html">
@@ -1342,7 +1336,7 @@
         <param name="uri">the URI to query.</param>
         <summary>Implement this to handle requests for MIME type of URIs, that does not need to
             reveal any internal information which should be protected by any permission.</summary>
-        <returns>a MIME type string, or <c>null</c> if type needs to be protected.</returns>
+        <returns>a MIME type string, or <see langword="null" /> if type needs to be protected.</returns>
         <remarks>
           <para>Implement this to handle requests for MIME type of URIs, that does not need to
             reveal any internal information which should be protected by any permission.</para>
@@ -1403,10 +1397,8 @@
         <remarks>
           <para>Implement this to handle requests to insert a new row. As a courtesy,
             call
-            <c>ContentResolver#notifyChange(android.net.Uri ,android.database.ContentObserver)
-            notifyChange()</c> after inserting. This method can be called from multiple
-            threads, as described in Processes
-            and Threads.</para>
+            <see cref="M:Android.Content.ContentResolver.NotifyChange(Android.Net.Uri,Android.Database.ContentObserver)" /> after inserting. This method can be called from multiple
+            threads, as described in <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html#Threads">Processes and Threads</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ContentProvider#insert(android.net.Uri,%20android.content.ContentValues)" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.insert(android.net.Uri, android.content.ContentValues)</code>.</a>
@@ -1469,10 +1461,8 @@
         <remarks>
           <para>Implement this to handle requests to insert a new row. As a courtesy,
             call
-            <c>ContentResolver#notifyChange(android.net.Uri ,android.database.ContentObserver)
-            notifyChange()</c> after inserting. This method can be called from multiple
-            threads, as described in Processes
-            and Threads.</para>
+            <see cref="M:Android.Content.ContentResolver.NotifyChange(Android.Net.Uri,Android.Database.ContentObserver)" /> after inserting. This method can be called from multiple
+            threads, as described in <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html#Threads">Processes and Threads</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ContentProvider#insert(android.net.Uri,%20android.content.ContentValues,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.insert(android.net.Uri, android.content.ContentValues, android.os.Bundle)</code>.</a>
@@ -1484,6 +1474,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">Thrown if the provider doesn't support one of the requested <see cref="T:Android.OS.Bundle" /> arguments.</exception>
       </Docs>
     </Member>
     <Member MemberName="IsTemporary">
@@ -1584,7 +1575,7 @@
       </ReturnValue>
       <Docs>
         <summary>Gets the JNI metadata used to invoke members of this Java peer.</summary>
-        <value>The JNI peer members for <c>ContentProvider</c>.</value>
+        <value>The JNI peer members for <see cref="T:Android.Content.ContentProvider" />.</value>
         <remarks>
         </remarks>
       </Docs>
@@ -1621,7 +1612,7 @@
           <para>Called whenever the value of <see cref="P:Android.Content.ContentProvider.CallingPackage" /> changes, giving
             the provider an opportunity to invalidate any security related caching it
             may be performing.</para>
-          <para>This typically happens when a <c>ContentProvider</c> makes a nested call
+          <para>This typically happens when a <see cref="T:Android.Content.ContentProvider" /> makes a nested call
             back into itself when already processing a call from a remote process.</para>
           <para>
             <format type="text/html">
@@ -1664,10 +1655,8 @@
       <Docs>
         <param name="newConfig">The new device configuration.
 </param>
-        <summary>To be added
-            This method is always called on the application main thread, and must
-            not perform lengthy operations.</summary>
-        <remarks>Called by the system when the device configuration changes while your component is running. Note that, unlike activities, other components are never restarted when a configuration changes: they must always deal with the results of the change, such as by re-retrieving resources. At the time that this function has been called, your Resources object will have been updated to return resource values matching the new configuration. For more information, read Handling Runtime Changes . This method is always called on the application main thread, and must not perform lengthy operations. The default content provider implementation does nothing. Override this method to take appropriate action. (Content providers do not usually care about things like screen orientation, but may want to know about locale changes.)
+        <summary>Called by the system when the device configuration changes while your component is running.</summary>
+        <remarks>Called by the system when the device configuration changes while your component is running. Note that, unlike activities, other components are never restarted when a configuration changes: they must always deal with the results of the change, such as by re-retrieving resources. At the time that this function has been called, your Resources object will have been updated to return resource values matching the new configuration. For more information, read Handling Runtime Changes. This method is always called on the application main thread, and must not perform lengthy operations. The default content provider implementation does nothing. Override this method to take appropriate action. (Content providers do not usually care about things like screen orientation, but may want to know about locale changes.)
             <para><format type="text/html"><a href="https://developer.android.com/reference/android/content/ContentProvider#onConfigurationChanged(android.content.res.Configuration)" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.onConfigurationChanged(android.content.res.Configuration)</code>.</a></format></para><para>
                           Portions of this page are modifications based on work created and shared by the
                           <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
@@ -1698,7 +1687,7 @@
       <Parameters />
       <Docs>
         <summary>Implement this to initialize your content provider on startup.</summary>
-        <returns>true if the provider was successfully loaded, false otherwise</returns>
+        <returns><see langword="true" /> if the provider was successfully loaded, false otherwise</returns>
         <remarks>
           <para>Implement this to initialize your content provider on startup.
             This method is called for all registered content providers on the
@@ -1710,7 +1699,7 @@
             keeps application startup fast, avoids unnecessary work if the provider
             turns out not to be needed, and stops database errors (such as a full
             disk) from halting application launch.</para>
-          <para>If you use SQLite, <c>android.database.sqlite.SQLiteOpenHelper</c>
+          <para>If you use SQLite, <see cref="T:Android.Database.Sqlite.SQLiteOpenHelper" />
             is a helpful utility class that makes it easy to manage databases,
             and will automatically defer opening until first use.  If you do use
             SQLiteOpenHelper, make sure to avoid calling
@@ -1757,9 +1746,7 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>To be added
-            This method is always called on the application main thread, and must
-            not perform lengthy operations.</summary>
+        <summary>This is called when the overall system is running low on memory, and actively running processes should trim their memory usage.</summary>
         <remarks>This is called when the overall system is running low on memory, and actively running processes should trim their memory usage. While the exact point at which this will be called is not defined, generally it will happen when all background processes have been killed. That is, before reaching the point of killing processes hosting service and foreground UI that we would like to avoid killing. This method is always called on the application main thread, and must not perform lengthy operations. The default content provider implementation does nothing. Subclasses may override this method to take appropriate action.
             <para><format type="text/html"><a href="https://developer.android.com/reference/android/content/ContentProvider#onLowMemory()" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.onLowMemory()</code>.</a></format></para><para>
                           Portions of this page are modifications based on work created and shared by the
@@ -1856,8 +1843,7 @@
                         or "rwt". Please note the exact implementation of these may differ for each
                         Provider implementation - for example, "w" may or may not truncate.</param>
         <summary>This is like <c>#openFile</c>, but can be implemented by providers
-            that need to be able to return sub-sections of files, often assets
-            inside of their .</summary>
+            that need to be able to return sub-sections of files, often assets inside of their .apk.</summary>
         <returns>Returns a new AssetFileDescriptor which you can use to access
             the file.</returns>
         <remarks>
@@ -1870,7 +1856,7 @@
           <para>If you implement this, your clients must be able to deal with such
             file slices, either directly with
             <c>ContentResolver#openAssetFileDescriptor</c>, or by using the higher-level
-            <c>ContentResolver#openInputStream ContentResolver.openInputStream</c>
+            <see cref="M:Android.Content.ContentResolver.OpenInputStream(Android.Net.Uri)" />
             or <c>ContentResolver#openOutputStream ContentResolver.openOutputStream</c>
             methods.</para>
           <para>The returned AssetFileDescriptor can be a pipe or socket pair to enable
@@ -1885,7 +1871,7 @@
             type and select the appropriate matching targets as part of its operation.</para>
           <para>For better interoperability with other applications, it is recommended
             that for any URIs that can be opened, you also support queries on them
-            containing at least the columns specified by <c>android.provider.OpenableColumns</c>.</para>
+            containing at least the columns specified by <see cref="T:Android.Provider.IOpenableColumns" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ContentProvider#openAssetFile(android.net.Uri,%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.openAssetFile(android.net.Uri, java.lang.String)</code>.</a>
@@ -1954,14 +1940,13 @@
                         or "rwt". Please note the exact implementation of these may differ for each
                         Provider implementation - for example, "w" may or may not truncate.</param>
         <param name="signal">A signal to cancel the operation in progress, or
-                       <c>null</c> if none. For example, if you are downloading a
+                       <see langword="null" /> if none. For example, if you are downloading a
                        file from the network to service a "rw" mode request, you
                        should periodically call
                        <see cref="M:Android.OS.CancellationSignal.ThrowIfCanceled" /> to check whether
                        the client has canceled the request and abort the download.</param>
         <summary>This is like <c>#openFile</c>, but can be implemented by providers
-            that need to be able to return sub-sections of files, often assets
-            inside of their .</summary>
+            that need to be able to return sub-sections of files, often assets inside of their .apk.</summary>
         <returns>Returns a new AssetFileDescriptor which you can use to access
             the file.</returns>
         <remarks>
@@ -1974,7 +1959,7 @@
           <para>If you implement this, your clients must be able to deal with such
             file slices, either directly with
             <c>ContentResolver#openAssetFileDescriptor</c>, or by using the higher-level
-            <c>ContentResolver#openInputStream ContentResolver.openInputStream</c>
+            <see cref="M:Android.Content.ContentResolver.OpenInputStream(Android.Net.Uri)" />
             or <c>ContentResolver#openOutputStream ContentResolver.openOutputStream</c>
             methods.</para>
           <para>The returned AssetFileDescriptor can be a pipe or socket pair to enable
@@ -1989,7 +1974,7 @@
             type and select the appropriate matching targets as part of its operation.</para>
           <para>For better interoperability with other applications, it is recommended
             that for any URIs that can be opened, you also support queries on them
-            containing at least the columns specified by <c>android.provider.OpenableColumns</c>.</para>
+            containing at least the columns specified by <see cref="T:Android.Provider.IOpenableColumns" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ContentProvider#openAssetFile(android.net.Uri,%20java.lang.String,%20android.os.CancellationSignal)" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.openAssetFile(android.net.Uri, java.lang.String, android.os.CancellationSignal)</code>.</a>
@@ -2053,7 +2038,7 @@
             the file.</returns>
         <remarks>
           <para>Override this to handle requests to open a file blob.
-            The default implementation always throws <c>FileNotFoundException</c>.
+            The default implementation always throws <see cref="T:Java.IO.FileNotFoundException" />.
             This method can be called from multiple threads, as described in
             <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html#Threads">Processes
             and Threads</see>.</para>
@@ -2069,8 +2054,7 @@
             supports seeking.</para>
           <para>If you need to detect when the returned ParcelFileDescriptor has been
             closed, or if the remote process has crashed or encountered some other
-            error, you can use <c>ParcelFileDescriptor#open(File, int,
-            android.os.Handler, android.os.ParcelFileDescriptor.OnCloseListener)</c>,
+            error, you can use <see cref="M:Android.OS.ParcelFileDescriptor.Open(Java.IO.File,Android.OS.ParcelFileMode,Android.OS.Handler,Android.OS.ParcelFileDescriptor.IOnCloseListener)" />,
             <see cref="M:Android.OS.ParcelFileDescriptor.CreateReliablePipe" />, or
             <see cref="M:Android.OS.ParcelFileDescriptor.CreateReliableSocketPair" />.</para>
           <para>If you need to return a large file that isn't backed by a real file on
@@ -2084,10 +2068,10 @@
             type and select the appropriate matching targets as part of its operation.</para>
           <para>For better interoperability with other applications, it is recommended
             that for any URIs that can be opened, you also support queries on them
-            containing at least the columns specified by <c>android.provider.OpenableColumns</c>.
+            containing at least the columns specified by <see cref="T:Android.Provider.IOpenableColumns" />.
             You may also want to support other common columns if you have additional meta-data
-            to supply, such as <c>android.provider.MediaStore.MediaColumns#DATE_ADDED</c>
-            in <c>android.provider.MediaStore.MediaColumns</c>.</para>
+            to supply, such as <see cref="F:Android.Provider.MediaStore.IMediaColumns.DateAdded" />
+            in <see cref="T:Android.Provider.MediaStore.IMediaColumns" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ContentProvider#openFile(android.net.Uri,%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.openFile(android.net.Uri, java.lang.String)</code>.</a>
@@ -2157,7 +2141,7 @@
                         or "rwt". Please note the exact implementation of these may differ for each
                         Provider implementation - for example, "w" may or may not truncate.</param>
         <param name="signal">A signal to cancel the operation in progress, or
-                       <c>null</c> if none. For example, if you are downloading a
+                       <see langword="null" /> if none. For example, if you are downloading a
                        file from the network to service a "rw" mode request, you
                        should periodically call
                        <see cref="M:Android.OS.CancellationSignal.ThrowIfCanceled" /> to check whether
@@ -2167,7 +2151,7 @@
             the file.</returns>
         <remarks>
           <para>Override this to handle requests to open a file blob.
-            The default implementation always throws <c>FileNotFoundException</c>.
+            The default implementation always throws <see cref="T:Java.IO.FileNotFoundException" />.
             This method can be called from multiple threads, as described in
             <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html#Threads">Processes
             and Threads</see>.</para>
@@ -2183,8 +2167,7 @@
             supports seeking.</para>
           <para>If you need to detect when the returned ParcelFileDescriptor has been
             closed, or if the remote process has crashed or encountered some other
-            error, you can use <c>ParcelFileDescriptor#open(File, int,
-            android.os.Handler, android.os.ParcelFileDescriptor.OnCloseListener)</c>,
+            error, you can use <see cref="M:Android.OS.ParcelFileDescriptor.Open(Java.IO.File,Android.OS.ParcelFileMode,Android.OS.Handler,Android.OS.ParcelFileDescriptor.IOnCloseListener)" />,
             <see cref="M:Android.OS.ParcelFileDescriptor.CreateReliablePipe" />, or
             <see cref="M:Android.OS.ParcelFileDescriptor.CreateReliableSocketPair" />.</para>
           <para>For use in Intents, you will want to implement <see cref="M:Android.Content.ContentProvider.GetType(Android.Net.Uri)" />
@@ -2193,10 +2176,10 @@
             type and select the appropriate matching targets as part of its operation.</para>
           <para>For better interoperability with other applications, it is recommended
             that for any URIs that can be opened, you also support queries on them
-            containing at least the columns specified by <c>android.provider.OpenableColumns</c>.
+            containing at least the columns specified by <see cref="T:Android.Provider.IOpenableColumns" />.
             You may also want to support other common columns if you have additional meta-data
-            to supply, such as <c>android.provider.MediaStore.MediaColumns#DATE_ADDED</c>
-            in <c>android.provider.MediaStore.MediaColumns</c>.</para>
+            to supply, such as <see cref="F:Android.Provider.MediaStore.IMediaColumns.DateAdded" />
+            in <see cref="T:Android.Provider.MediaStore.IMediaColumns" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ContentProvider#openFile(android.net.Uri,%20java.lang.String,%20android.os.CancellationSignal)" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.openFile(android.net.Uri, java.lang.String, android.os.CancellationSignal)</code>.</a>
@@ -2269,7 +2252,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.FileNotFoundException" />
+        <exception cref="T:Java.IO.FileNotFoundException">Thrown if the URI does not identify exactly one row, the row has no "_data" value, or the file cannot be opened.</exception>
       </Docs>
     </Member>
     <Member MemberName="OpenPipeHelper">
@@ -2408,16 +2391,16 @@
           <para>The default implementation compares the given mimeType against the
             result of <see cref="M:Android.Content.ContentProvider.GetType(Android.Net.Uri)" /> and, if they match, simply calls
             <see cref="M:Android.Content.ContentProvider.OpenAssetFile(Android.Net.Uri,System.String)" />.</para>
-          <para>See <c>ClipData</c> for examples of the use and implementation
+          <para>See <see cref="T:Android.Content.ClipData" /> for examples of the use and implementation
             of this method.</para>
           <para>The returned AssetFileDescriptor can be a pipe or socket pair to enable
             streaming of data.</para>
           <para>For better interoperability with other applications, it is recommended
             that for any URIs that can be opened, you also support queries on them
-            containing at least the columns specified by <c>android.provider.OpenableColumns</c>.
+            containing at least the columns specified by <see cref="T:Android.Provider.IOpenableColumns" />.
             You may also want to support other common columns if you have additional meta-data
-            to supply, such as <c>android.provider.MediaStore.MediaColumns#DATE_ADDED</c>
-            in <c>android.provider.MediaStore.MediaColumns</c>.</para>
+            to supply, such as <see cref="F:Android.Provider.MediaStore.IMediaColumns.DateAdded" />
+            in <see cref="T:Android.Provider.MediaStore.IMediaColumns" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ContentProvider#openTypedAssetFile(android.net.Uri,%20java.lang.String,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.openTypedAssetFile(android.net.Uri, java.lang.String, android.os.Bundle)</code>.</a>
@@ -2430,8 +2413,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 11" />
-        <exception cref="T:Java.IO.FileNotFoundException">Throws FileNotFoundException if there is
- no file associated with the given URI or the mode is invalid.</exception>
+        <exception cref="T:Java.IO.FileNotFoundException">Thrown if no data of the desired type exists under the URI.</exception>
         <exception cref="T:Java.Lang.SecurityException">Throws SecurityException if the caller does
  not have permission to access the data.</exception>
         <exception cref="T:Java.Lang.IllegalArgumentException">Throws IllegalArgumentException if the
@@ -2489,7 +2471,7 @@
         <param name="opts">Additional options from the client.  The definitions of
             these are specific to the content provider being called.</param>
         <param name="signal">A signal to cancel the operation in progress, or
-                       <c>null</c> if none. For example, if you are downloading a
+                       <see langword="null" /> if none. For example, if you are downloading a
                        file from the network to service a "rw" mode request, you
                        should periodically call
                        <see cref="M:Android.OS.CancellationSignal.ThrowIfCanceled" /> to check whether
@@ -2506,16 +2488,16 @@
           <para>The default implementation compares the given mimeType against the
             result of <see cref="M:Android.Content.ContentProvider.GetType(Android.Net.Uri)" /> and, if they match, simply calls
             <see cref="M:Android.Content.ContentProvider.OpenAssetFile(Android.Net.Uri,System.String)" />.</para>
-          <para>See <c>ClipData</c> for examples of the use and implementation
+          <para>See <see cref="T:Android.Content.ClipData" /> for examples of the use and implementation
             of this method.</para>
           <para>The returned AssetFileDescriptor can be a pipe or socket pair to enable
             streaming of data.</para>
           <para>For better interoperability with other applications, it is recommended
             that for any URIs that can be opened, you also support queries on them
-            containing at least the columns specified by <c>android.provider.OpenableColumns</c>.
+            containing at least the columns specified by <see cref="T:Android.Provider.IOpenableColumns" />.
             You may also want to support other common columns if you have additional meta-data
-            to supply, such as <c>android.provider.MediaStore.MediaColumns#DATE_ADDED</c>
-            in <c>android.provider.MediaStore.MediaColumns</c>.</para>
+            to supply, such as <see cref="F:Android.Provider.MediaStore.IMediaColumns.DateAdded" />
+            in <see cref="T:Android.Provider.MediaStore.IMediaColumns" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ContentProvider#openTypedAssetFile(android.net.Uri,%20java.lang.String,%20android.os.Bundle,%20android.os.CancellationSignal)" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.openTypedAssetFile(android.net.Uri, java.lang.String, android.os.Bundle, android.os.CancellationSignal)</code>.</a>
@@ -2527,8 +2509,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.IO.FileNotFoundException">Throws FileNotFoundException if there is
- no file associated with the given URI or the mode is invalid.</exception>
+        <exception cref="T:Java.IO.FileNotFoundException">Thrown if no data of the desired type exists under the URI.</exception>
         <exception cref="T:Java.Lang.SecurityException">Throws SecurityException if the caller does
  not have permission to access the data.</exception>
         <exception cref="T:Java.Lang.IllegalArgumentException">Throws IllegalArgumentException if the
@@ -2584,18 +2565,18 @@
       <Docs>
         <param name="uri">The URI to query. This will be the full URI sent by the client.</param>
         <param name="projection">The list of columns to put into the cursor.
-                       If <c>null</c> provide a default set of columns.</param>
+                       If <see langword="null" /> provide a default set of columns.</param>
         <param name="queryArgs">A Bundle containing additional information necessary for
                        the operation. Arguments may include SQL style arguments, such
                        as <see cref="F:Android.Content.ContentResolver.QueryArgSqlLimit" />, but note that
                        the documentation for each individual provider will indicate
                        which arguments they support.</param>
         <param name="cancellationSignal">A signal to cancel the operation in progress,
-                       or <c>null</c>.</param>
-        <summary>Implement this to handle query requests where the arguments are packed into a <c>Bundle</c>.</summary>
-        <returns>a Cursor or <c>null</c>.</returns>
+                       or <see langword="null" />.</param>
+        <summary>Implement this to handle query requests where the arguments are packed into a <see cref="T:Android.OS.Bundle" />.</summary>
+        <returns>a Cursor or <see langword="null" />.</returns>
         <remarks>
-          <para>Implement this to handle query requests where the arguments are packed into a <c>Bundle</c>.
+          <para>Implement this to handle query requests where the arguments are packed into a <see cref="T:Android.OS.Bundle" />.
             Arguments may include traditional SQL style query arguments. When present these
             should be handled  according to the contract established in
             <see cref="M:Android.Content.ContentProvider.Query(Android.Net.Uri,System.String[],System.String,System.String[],System.String,Android.OS.CancellationSignal)" />.</para>
@@ -2615,53 +2596,43 @@
             <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html#Threads">Processes
             and Threads</see>.</para>
           <para>Example client call:</para>
-          <para />
-          <code lang="text/java">// Request 20 records starting at row index 30.
-                   Bundle queryArgs = new Bundle();
-                   queryArgs.putInt(ContentResolver.QUERY_ARG_OFFSET, 30);
-                   queryArgs.putInt(ContentResolver.QUERY_ARG_LIMIT, 20);
-            
-                   Cursor cursor = getContentResolver().query(
-                            contentUri,    // Content Uri is specific to individual content providers.
-                            projection,    // String[] describing which columns to return.
-                            queryArgs,     // Query arguments.
-                            null);         // Cancellation signal.</code>
+          <code lang="csharp">// Request 20 records starting at row index 30.
+var queryArgs = new Android.OS.Bundle();
+queryArgs.PutInt(ContentResolver.QueryArgOffset, 30);
+queryArgs.PutInt(ContentResolver.QueryArgLimit, 20);
+var cursor = contentResolver.Query(contentUri, projection, queryArgs, cancellationSignal: null);</code>
           <para>Example implementation:</para>
-          <para />
-          <code lang="text/java">int recordsetSize = 0x1000;  // Actual value is implementation specific.
-                    queryArgs = queryArgs != null ? queryArgs : Bundle.EMPTY;  // ensure queryArgs is non-null
-            
-                    int offset = queryArgs.getInt(ContentResolver.QUERY_ARG_OFFSET, 0);
-                    int limit = queryArgs.getInt(ContentResolver.QUERY_ARG_LIMIT, Integer.MIN_VALUE);
-            
-                    MatrixCursor c = new MatrixCursor(PROJECTION, limit);
-            
-                    // Calculate the number of items to include in the cursor.
-                    int numItems = MathUtils.constrain(recordsetSize - offset, 0, limit);
-            
-                    // Build the paged result set....
-                    for (int i = offset; i &lt; offset + numItems; i++) {
-                        // populate row from your data.
-                    }
-            
-                    Bundle extras = new Bundle();
-                    c.setExtras(extras);
-            
-                    // Any QUERY_ARG_* key may be included if honored.
-                    // In an actual implementation, include only keys that are both present in queryArgs
-                    // and reflected in the Cursor output. For example, if QUERY_ARG_OFFSET were included
-                    // in queryArgs, but was ignored because it contained an invalid value (like –273),
-                    // then QUERY_ARG_OFFSET should be omitted.
-                    extras.putStringArray(ContentResolver.EXTRA_HONORED_ARGS, new String[] {
-                        ContentResolver.QUERY_ARG_OFFSET,
-                        ContentResolver.QUERY_ARG_LIMIT
-                    });
-            
-                    extras.putInt(ContentResolver.EXTRA_TOTAL_COUNT, recordsetSize);
-            
-                    cursor.setNotificationUri(getContext().getContentResolver(), uri);
-            
-                    return cursor;</code>
+          <code lang="csharp"><![CDATA[
+static Android.Database.MatrixCursor CreatePage(
+    ContentResolver contentResolver, Android.Net.Uri uri, string[] columns,
+    Android.OS.Bundle? queryArgs, int recordsetSize,
+    System.Func<int, Java.Lang.Object[]> getRow)
+{
+    var honored = new System.Collections.Generic.List<string>();
+    int requestedOffset = queryArgs?.GetInt(ContentResolver.QueryArgOffset, -1) ?? -1;
+    int requestedLimit = queryArgs?.GetInt(ContentResolver.QueryArgLimit, -1) ?? -1;
+    int offset = requestedOffset >= 0 ? requestedOffset : 0;
+    int remaining = System.Math.Max(0, recordsetSize - offset);
+    int count = requestedLimit >= 0 ? System.Math.Min(requestedLimit, remaining) : remaining;
+
+    // Report only arguments that the provider honored.
+    if (requestedOffset >= 0)
+        honored.Add(ContentResolver.QueryArgOffset);
+    if (requestedLimit >= 0)
+        honored.Add(ContentResolver.QueryArgLimit);
+
+    var cursor = new Android.Database.MatrixCursor(columns, count);
+    for (int i = 0; i < count; i++)
+        cursor.AddRow(getRow(offset + i));
+
+    var extras = new Android.OS.Bundle();
+    extras.PutStringArray(ContentResolver.ExtraHonoredArgs, honored.ToArray());
+    extras.PutInt(ContentResolver.ExtraTotalCount, recordsetSize);
+    cursor.Extras = extras;
+    cursor.SetNotificationUri(contentResolver, uri);
+    return cursor;
+}
+]]></code>
           <para>See <see cref="M:Android.Content.ContentProvider.Query(Android.Net.Uri,System.String[],System.String,System.String[],System.String,Android.OS.CancellationSignal)" />
             for implementation details.</para>
           <para>
@@ -2730,16 +2701,16 @@
                  that the implementation should parse and add to a WHERE or HAVING clause, specifying
                  that _id value.</param>
         <param name="projection">The list of columns to put into the cursor. If
-                 <c>null</c> all columns are included.</param>
+                 <see langword="null" /> all columns are included.</param>
         <param name="selection">A selection criteria to apply when filtering rows.
-                 If <c>null</c> then all rows are included.</param>
+                 If <see langword="null" /> then all rows are included.</param>
         <param name="selectionArgs">You may include ?s in selection, which will be replaced by
                  the values from selectionArgs, in order that they appear in the selection.
                  The values will be bound as Strings.</param>
         <param name="sortOrder">How the rows in the cursor should be sorted.
-                 If <c>null</c> then the provider is free to define the sort order.</param>
+                 If <see langword="null" /> then the provider is free to define the sort order.</param>
         <summary>Implement this to handle query requests from clients.</summary>
-        <returns>a Cursor or <c>null</c>.</returns>
+        <returns>a Cursor or <see langword="null" />.</returns>
         <remarks>
           <para>Implement this to handle query requests from clients.</para>
           <para>Apps targeting <see cref="F:Android.OS.BuildVersionCodes.O" /> or higher should override
@@ -2749,46 +2720,32 @@
             <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html#Threads">Processes
             and Threads</see>.</para>
           <para>Example client call:</para>
-          <para />
-          <code lang="text/java">// Request a specific record.
-            Cursor managedCursor = managedQuery(
-                            ContentUris.withAppendedId(Contacts.People.CONTENT_URI, 2),
-                            projection,    // Which columns to return.
-                            null,          // WHERE clause.
-                            null,          // WHERE clause value substitution
-                            People.NAME + " ASC");   // Sort order.</code>
+          <code lang="csharp">// Request record 2 from the provider's collection URI.
+var cursor = contentResolver.Query(ContentUris.WithAppendedId(collectionUri, 2),
+    projection, selection: null, selectionArgs: null, sortOrder: "name ASC");</code>
           <para>Example implementation:</para>
-          <para />
-          <code lang="text/java">// SQLiteQueryBuilder is a helper class that creates the
-                    // proper SQL syntax for us.
-                    SQLiteQueryBuilder qBuilder = new SQLiteQueryBuilder();
-            
-                    // Guard against SQL injection attacks
-                    qBuilder.setStrict(true);
-                    qBuilder.setProjectionMap(MAP_OF_QUERYABLE_COLUMNS);
-                    qBuilder.setStrictColumns(true);
-                    qBuilder.setStrictGrammar(true);
-            
-                    // Set the table we're querying.
-                    qBuilder.setTables(DATABASE_TABLE_NAME);
-            
-                    // If the query ends in a specific record number, we're
-                    // being asked for a specific record, so set the
-                    // WHERE clause in our query.
-                    if((URI_MATCHER.match(uri)) == SPECIFIC_MESSAGE){
-                        qBuilder.appendWhere("_id=" + uri.getPathLeafId());
-                    }
-            
-                    // Make the query.
-                    Cursor c = qBuilder.query(mDb,
-                            projection,
-                            selection,
-                            selectionArgs,
-                            groupBy,
-                            having,
-                            sortOrder);
-                    c.setNotificationUri(getContext().getContentResolver(), uri);
-                    return c;</code>
+          <code lang="csharp"><![CDATA[
+var builder = new Android.Database.Sqlite.SQLiteQueryBuilder
+{
+    Tables = tableName,
+    StrictColumns = true,
+    StrictGrammar = true
+};
+builder.SetStrict(true);
+builder.SetProjectionMap(queryableColumns);
+
+// Restrict the query to one row if the URI matches the item route.
+if (uriMatcher.Match(uri) == itemRoute)
+{
+    long id = ContentUris.ParseId(uri);
+    builder.AppendWhere("_id=" + id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+}
+
+var cursor = builder.Query(database, projection, selection, selectionArgs,
+    groupBy: null, having: null, sortOrder: sortOrder);
+cursor?.SetNotificationUri(contentResolver, uri);
+return cursor;
+]]></code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ContentProvider#query(android.net.Uri,%20java.lang.String[],%20java.lang.String,%20java.lang.String[],%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.query(android.net.Uri, java.lang.String[], java.lang.String, java.lang.String[], java.lang.String)</code>.</a>
@@ -2857,19 +2814,19 @@
                  that the implementation should parse and add to a WHERE or HAVING clause, specifying
                  that _id value.</param>
         <param name="projection">The list of columns to put into the cursor. If
-                 <c>null</c> all columns are included.</param>
+                 <see langword="null" /> all columns are included.</param>
         <param name="selection">A selection criteria to apply when filtering rows.
-                 If <c>null</c> then all rows are included.</param>
+                 If <see langword="null" /> then all rows are included.</param>
         <param name="selectionArgs">You may include ?s in selection, which will be replaced by
                  the values from selectionArgs, in order that they appear in the selection.
                  The values will be bound as Strings.</param>
         <param name="sortOrder">How the rows in the cursor should be sorted.
-                 If <c>null</c> then the provider is free to define the sort order.</param>
-        <param name="cancellationSignal">A signal to cancel the operation in progress, or <c>null</c> if none.
-            If the operation is canceled, then <c>android.os.OperationCanceledException</c> will be thrown
+                 If <see langword="null" /> then the provider is free to define the sort order.</param>
+        <param name="cancellationSignal">A signal to cancel the operation in progress, or <see langword="null" /> if none.
+            If the operation is canceled, then <see cref="T:Android.OS.OperationCanceledException" /> will be thrown
             when the query is executed.</param>
         <summary>Implement this to handle query requests from clients with support for cancellation.</summary>
-        <returns>a Cursor or <c>null</c>.</returns>
+        <returns>a Cursor or <see langword="null" />.</returns>
         <remarks>
           <para>Implement this to handle query requests from clients with support for cancellation.</para>
           <para>Apps targeting <see cref="F:Android.OS.BuildVersionCodes.O" /> or higher should override
@@ -2878,46 +2835,19 @@
             <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html#Threads">Processes
             and Threads</see>.</para>
           <para>Example client call:</para>
-          <para />
-          <code lang="text/java">// Request a specific record.
-            Cursor managedCursor = managedQuery(
-                            ContentUris.withAppendedId(Contacts.People.CONTENT_URI, 2),
-                            projection,    // Which columns to return.
-                            null,          // WHERE clause.
-                            null,          // WHERE clause value substitution
-                            People.NAME + " ASC");   // Sort order.</code>
+          <code lang="csharp">// Request record 2 from the provider's collection URI and allow cancellation.
+var cursor = contentResolver.Query(ContentUris.WithAppendedId(collectionUri, 2),
+    projection, selection: null, selectionArgs: null, sortOrder: "name ASC",
+    cancellationSignal: cancellationSignal);</code>
           <para>Example implementation:</para>
-          <para />
-          <code lang="text/java">// SQLiteQueryBuilder is a helper class that creates the
-                    // proper SQL syntax for us.
-                    SQLiteQueryBuilder qBuilder = new SQLiteQueryBuilder();
-            
-                    // Guard against SQL injection attacks
-                    qBuilder.setStrict(true);
-                    qBuilder.setProjectionMap(MAP_OF_QUERYABLE_COLUMNS);
-                    qBuilder.setStrictColumns(true);
-                    qBuilder.setStrictGrammar(true);
-            
-                    // Set the table we're querying.
-                    qBuilder.setTables(DATABASE_TABLE_NAME);
-            
-                    // If the query ends in a specific record number, we're
-                    // being asked for a specific record, so set the
-                    // WHERE clause in our query.
-                    if((URI_MATCHER.match(uri)) == SPECIFIC_MESSAGE){
-                        qBuilder.appendWhere("_id=" + uri.getPathLeafId());
-                    }
-            
-                    // Make the query.
-                    Cursor c = qBuilder.query(mDb,
-                            projection,
-                            selection,
-                            selectionArgs,
-                            groupBy,
-                            having,
-                            sortOrder);
-                    c.setNotificationUri(getContext().getContentResolver(), uri);
-                    return c;</code>
+          <para>Configure the query builder and parse the item URI as in the
+            <see cref="M:Android.Content.ContentProvider.Query(Android.Net.Uri,System.String[],System.String,System.String[],System.String)" />
+            example. Pass the cancellation signal to the query builder:</para>
+          <code lang="csharp">var cursor = builder.Query(database, projection, selection, selectionArgs,
+    groupBy: null, having: null, sortOrder: sortOrder, limit: null,
+    cancellationSignal: cancellationSignal);
+cursor?.SetNotificationUri(contentResolver, uri);
+return cursor;</code>
           <para>If you implement this method then you must also implement the version of
             <see cref="M:Android.Content.ContentProvider.Query(Android.Net.Uri,System.String[],System.String,System.String[],System.String)" /> that does not take a cancellation
             signal to ensure correct operation on older versions of the Android Framework in
@@ -3032,19 +2962,18 @@
         <param name="extras">Additional options from the client. The definitions of
                        these are specific to the content provider being called.</param>
         <param name="cancellationSignal">A signal to cancel the operation in progress,
-                       or <c>null</c> if none. For example, if you called refresh on
+                       or <see langword="null" /> if none. For example, if you called refresh on
                        a particular uri, you should call
                        <see cref="M:Android.OS.CancellationSignal.ThrowIfCanceled" /> to check whether
                        the client has canceled the refresh request.</param>
-        <summary>Implement this to support refresh of content identified by <c>uri</c>.</summary>
-        <returns>true if the provider actually tried refreshing.</returns>
+        <summary>Implement this to support refresh of content identified by <paramref name="uri" />.</summary>
+        <returns><see langword="true" /> if the provider actually tried refreshing.</returns>
         <remarks>
-          <para>Implement this to support refresh of content identified by <c>uri</c>.
-            By default, this method returns false; providers who wish to implement
-            this should return true to signal the client that the provider has tried
+          <para>Implement this to support refresh of content identified by <paramref name="uri" />.
+            By default, this method returns <see langword="false" />; providers who wish to implement this should return <see langword="true" /> to signal the client that the provider has tried
             refreshing with its own implementation.</para>
           <para>This allows clients to request an explicit refresh of content identified
-            by <c>uri</c>.</para>
+            by <paramref name="uri" />.</para>
           <para>Client code should only invoke this method when there is a strong
             indication (such as a user initiated pull to refresh gesture) that the
             content is stale.</para>
@@ -3095,11 +3024,10 @@
       <Docs>
         <summary>Retrieves a Non-Nullable Context this provider is running in, this is intended to be called
             after <see cref="M:Android.Content.ContentProvider.OnCreate" />.</summary>
-        <returns>This value cannot be null .</returns>
+        <returns>This value cannot be null.</returns>
         <remarks>
           <para>Retrieves a Non-Nullable Context this provider is running in, this is intended to be called
-            after <see cref="M:Android.Content.ContentProvider.OnCreate" />. When called before context was created, an IllegalStateException
-            will be thrown.</para>
+            after <see cref="M:Android.Content.ContentProvider.OnCreate" />. When called before context was created, an <see cref="T:Java.Lang.IllegalStateException" /> will be thrown.</para>
           <para>Note A provider must be declared in the manifest and created automatically by the system,
             and context is only available after <see cref="M:Android.Content.ContentProvider.OnCreate" /> is called.</para>
           <para>
@@ -3113,6 +3041,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">Thrown if the context is not yet available, which happens before <see cref="M:Android.Content.ContentProvider.OnCreate" /> is called.</exception>
       </Docs>
     </Member>
     <Member MemberName="RestoreCallingIdentity">
@@ -3152,7 +3081,7 @@
         <remarks>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/content/ContentProvider#restoreCallingIdentity(android.content.CallingIdentity)" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.restoreCallingIdentity(android.content.CallingIdentity)</code>.</a>
+              <a href="https://developer.android.com/reference/android/content/ContentProvider#restoreCallingIdentity(android.content.ContentProvider.CallingIdentity)" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.restoreCallingIdentity(android.content.ContentProvider.CallingIdentity)</code>.</a>
             </format>
           </para>
           <para>
@@ -3237,7 +3166,7 @@
         <Parameter Name="permission" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="permission">Name of the permission required for read-only access. This value may be null .</param>
+        <param name="permission">Name of the permission required for read-only access. This value may be null.</param>
         <summary>Change the permission required to read data from the content provider. This is normally set for you from its manifest information when the provider is first created.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -3272,7 +3201,7 @@
         <Parameter Name="permission" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="permission">Name of the permission required for write access. This value may be null .</param>
+        <param name="permission">Name of the permission required for write access. This value may be null.</param>
         <summary>Change the permission required to write data in the content provider. This is normally set for you from its manifest information when the provider is first created.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -3361,7 +3290,7 @@
       </ReturnValue>
       <Docs>
         <summary>This API supports the Mono for Android infrastructure and is not intended to be used directly from your code.</summary>
-        <value>A <see cref="T:System.IntPtr" /> which contains the <c>java.lang.Class</c> JNI value corresponding to this type.</value>
+        <value>A <see cref="T:System.IntPtr" /> which contains the <see cref="T:Java.Lang.Class" /> JNI value corresponding to this type.</value>
         <remarks>
         </remarks>
       </Docs>
@@ -3440,16 +3369,14 @@
         <param name="url">The Uri to remove any canonicalization from.</param>
         <summary>Remove canonicalization from canonical URIs previously returned by
             <see cref="M:Android.Content.ContentProvider.Canonicalize(Android.Net.Uri)" />.</summary>
-        <returns>Return the non-canonical representation of <i>url</i>, return
-            the <i>url</i> as-is if there is nothing to do, or return null if
-            the data identified by the canonical representation can not be found in
+        <returns>Return the non-canonical representation of <paramref name="url" />, return
+            the <paramref name="url" /> as-is if there is nothing to do, or return <see langword="null" /> if the data identified by the canonical representation can not be found in
             the current environment.</returns>
         <remarks>
           <para>Remove canonicalization from canonical URIs previously returned by
             <see cref="M:Android.Content.ContentProvider.Canonicalize(Android.Net.Uri)" />.  For example, if your implementation is to add
-            a query param to canonicalize a URI, this method can simply trip any
-            query params on the URI.  The default implementation always returns the
-            same <i>url</i> that was passed in.</para>
+            a query param to canonicalize a URI, this method can simply trip any query params on the URI.  The default implementation always returns the
+            same <paramref name="url" /> that was passed in.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ContentProvider#uncanonicalize(android.net.Uri)" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.uncanonicalize(android.net.Uri)</code>.</a>
@@ -3513,10 +3440,8 @@
           <para>Implement this to handle requests to update one or more rows. The
             implementation should update all rows matching the selection to set the
             columns according to the provided values map. As a courtesy, call
-            <c>ContentResolver#notifyChange(android.net.Uri ,android.database.ContentObserver)
-            notifyChange()</c> after updating. This method can be called from multiple
-            threads, as described in Processes
-            and Threads.</para>
+            <see cref="M:Android.Content.ContentResolver.NotifyChange(Android.Net.Uri,Android.Database.ContentObserver)" /> after updating. This method can be called from multiple
+            threads, as described in <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html#Threads">Processes and Threads</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ContentProvider#update(android.net.Uri,%20android.content.ContentValues,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.update(android.net.Uri, android.content.ContentValues, android.os.Bundle)</code>.</a>
@@ -3528,6 +3453,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">Thrown if the provider doesn't support one of the requested <see cref="T:Android.OS.Bundle" /> arguments.</exception>
       </Docs>
     </Member>
     <Member MemberName="Update">
@@ -3581,10 +3507,8 @@
           <para>Implement this to handle requests to update one or more rows. The
             implementation should update all rows matching the selection to set the
             columns according to the provided values map. As a courtesy, call
-            <c>ContentResolver#notifyChange(android.net.Uri ,android.database.ContentObserver)
-            notifyChange()</c> after updating. This method can be called from multiple
-            threads, as described in Processes
-            and Threads.</para>
+            <see cref="M:Android.Content.ContentResolver.NotifyChange(Android.Net.Uri,Android.Database.ContentObserver)" /> after updating. This method can be called from multiple
+            threads, as described in <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html#Threads">Processes and Threads</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/content/ContentProvider#update(android.net.Uri,%20android.content.ContentValues,%20java.lang.String,%20java.lang.String[])" title="Reference documentation">Java documentation for <code>android.content.ContentProvider.update(android.net.Uri, android.content.ContentValues, java.lang.String, java.lang.String[])</code>.</a>

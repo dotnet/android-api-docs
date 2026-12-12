@@ -407,6 +407,13 @@
         <summary>Start listening to reports when the system's default data network is active, meaning it is
  a good time to perform network traffic.</summary>
         <remarks>
+          <para>Use <see cref="P:Android.Net.ConnectivityManager.IsDefaultNetworkActive" /> to determine the current state of the system's default network after registering the listener.</para>
+          <para>If the process default network has been set with <see cref="M:Android.Net.ConnectivityManager.BindProcessToNetwork(Android.Net.Network)" /> this function will not reflect the process's default, but the system default.</para>
+          <para>
+            <format type="text/html">
+              <a href="https://developer.android.com/reference/android/net/ConnectivityManager#addDefaultNetworkActiveListener(android.net.ConnectivityManager.OnNetworkActiveListener)" title="Reference documentation">Java documentation for <code>android.net.ConnectivityManager.addDefaultNetworkActiveListener(android.net.ConnectivityManager.OnNetworkActiveListener)</code>.</a>
+            </format>
+          </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -502,7 +509,7 @@
         <remarks>
           <para>Binds the current process to <c>network</c>.  All Sockets created in the future
             (and not explicitly bound via a bound SocketFactory from
-            <c>Network#getSocketFactory() Network.getSocketFactory()</c>) will be bound to
+            <see cref="P:Android.Net.Network.SocketFactory">Network.getSocketFactory()</see>) will be bound to
             <c>network</c>.  All host name resolutions will be limited to <c>network</c> as well.
             Note that if <c>network</c> ever disconnects, all Sockets created in this way will cease to
             work and all host name resolutions will fail.  This is by design so an application doesn't
@@ -510,7 +517,7 @@
             To clear binding pass <c>null</c> for <c>network</c>.  Using individually bound
             Sockets created by Network.getSocketFactory().createSocket() and
             performing network-specific host name resolutions via
-            <c>Network#getAllByName Network.getAllByName</c> is preferred to calling
+            <see cref="M:Android.Net.Network.GetAllByName(System.String)">Network.getAllByName</see> is preferred to calling
             <c>bindProcessToNetwork</c>.</para>
           <para>
             <format type="text/html">
@@ -687,7 +694,7 @@
         <param name="destination">The destination address of the UdpEncapsulationSocket. This value cannot be null.</param>
         <param name="executor">The executor on which callback will be invoked. The provided Executor must run callback sequentially, otherwise the order of callbacks cannot be guaranteed. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
         <param name="callback">A SocketKeepalive.Callback. Used for notifications about keepalive changes. Must be extended by applications that use this API. This value cannot be null.</param>
-        <summary>Creates socket keepalive.</summary>
+        <summary>Request that keepalives be started on a IPsec NAT-T socket.</summary>
         <returns>A SocketKeepalive object that can be used to control the keepalive on the given socket. This value cannot be null.</returns>
         <remarks>
           <para>
@@ -1486,6 +1493,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if an unsupported protocol is requested.</exception>
+        <exception cref="T:Java.Lang.SecurityException">The caller is not the active <see cref="T:Android.Net.VpnService" /> for the current user.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetLinkProperties">
@@ -1582,11 +1591,11 @@
         <param name="network">The network on which the application desires to use multipath data.
                            If <c>null</c>, this method will return a preference that will generally
                            apply to metered networks.</param>
-        <summary>Provides a hint to the calling application on whether it is desirable to use the multinetwork APIs (for example, <see cref="M:Android.Net.Network.OpenConnection(Java.Net.URL)" /> or <see cref="M:Android.Net.Network.BindSocket(Java.Net.Socket)" />) for multipath data transfer on this network when it is not the system default network.</summary>
+        <summary>Provides a hint to the calling application on whether it is desirable to use the multinetwork APIs (e.g., <c>Network.openConnection</c>, <c>Network.bindSocket</c>, etc.) for multipath data transfer on this network when it is not the system default network.</summary>
         <returns>a bitwise OR of zero or more of the <c>MULTIPATH_PREFERENCE_*</c> constants.</returns>
         <remarks>
           <para>Provides a hint to the calling application on whether it is desirable to use the
-            multinetwork APIs (e.g., <c>Network#openConnection</c>, <c>Network#bindSocket</c>, etc.)
+            multinetwork APIs (e.g., <c>Network.openConnection</c>, <c>Network.bindSocket</c>, etc.)
             for multipath data transfer on this network when it is not the system default network.
             Applications desiring to use multipath network protocols should call this method before
             each such operation.</para>
@@ -1821,7 +1830,7 @@
       <Docs>
         <summary>The network watchlist is a list of domains and IP addresses that are associated with
             potentially harmful apps.</summary>
-        <returns>Hash of network watchlist config file. Null if config does not exist.</returns>
+        <returns>Hash of network watchlist config file. Null if config does not exist. This value may be null.</returns>
         <remarks>
           <para>The network watchlist is a list of domains and IP addresses that are associated with
             potentially harmful apps. This method returns the SHA-256 of the watchlist config file
@@ -2172,8 +2181,10 @@
         <param name="request">NetworkRequest describing this request. This value cannot be null.</param>
         <param name="networkCallback">The NetworkCallback that the system will call as suitable networks change state. This value cannot be null.</param>
         <param name="handler">Handler to specify the thread upon which the callback will be invoked. This value cannot be null.</param>
-        <summary>Registers the specified best matching network callback.</summary>
+        <summary>Registers to receive notifications about the best matching network which satisfy the given <see cref="T:Android.Net.NetworkRequest" />.</summary>
         <remarks>
+          <para>The callbacks will continue to be called until either the application exits or <see cref="M:Android.Net.ConnectivityManager.UnregisterNetworkCallback(Android.Net.ConnectivityManager.NetworkCallback)" /> is called.</para>
+          <para>To avoid performance issues due to apps leaking callbacks, the system will limit the number of outstanding requests to 100 per app (identified by their UID), shared with <see cref="M:Android.Net.ConnectivityManager.RegisterNetworkCallback(Android.Net.NetworkRequest,Android.App.PendingIntent)" /> and its variants and <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.App.PendingIntent)" /> as well as <see cref="M:Android.Net.ConnectivityDiagnosticsManager.RegisterConnectivityDiagnosticsCallback(Android.Net.NetworkRequest,Java.Util.Concurrent.IExecutor,Android.Net.ConnectivityDiagnosticsManager.ConnectivityDiagnosticsCallback)" />. Requesting a network with this method will count toward this limit. If this limit is exceeded, an exception will be thrown. To avoid hitting this issue and to conserve resources, make sure to unregister the callbacks with <see cref="M:Android.Net.ConnectivityManager.UnregisterNetworkCallback(Android.Net.ConnectivityManager.NetworkCallback)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/ConnectivityManager#registerBestMatchingNetworkCallback(android.net.NetworkRequest,%20android.net.ConnectivityManager.NetworkCallback,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.net.ConnectivityManager.registerBestMatchingNetworkCallback(android.net.NetworkRequest, android.net.ConnectivityManager.NetworkCallback, android.os.Handler)</code>.</a>
@@ -2181,6 +2192,7 @@
           </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.RuntimeException">if the app already has too many callbacks registered.</exception>
       </Docs>
     </Member>
     <Member MemberName="RegisterDefaultNetworkCallback">
@@ -2215,8 +2227,11 @@
       </Parameters>
       <Docs>
         <param name="networkCallback">The NetworkCallback that the system will call as the application's default network changes. The callback is invoked on the default internal Handler. This value cannot be null.</param>
-        <summary>Registers the specified default network callback.</summary>
+        <summary>Registers to receive notifications about changes in the application's default network.</summary>
         <remarks>
+          <para>This may be a physical network or a virtual network, such as a VPN that applies to the application. The callbacks will continue to be called until either the application exits or <see cref="M:Android.Net.ConnectivityManager.UnregisterNetworkCallback(Android.Net.ConnectivityManager.NetworkCallback)" /> is called.</para>
+          <para>To avoid performance issues due to apps leaking callbacks, the system will limit the number of outstanding requests to 100 per app (identified by their UID), shared with all variants of this method, of <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.App.PendingIntent)" /> as well as <see cref="M:Android.Net.ConnectivityDiagnosticsManager.RegisterConnectivityDiagnosticsCallback(Android.Net.NetworkRequest,Java.Util.Concurrent.IExecutor,Android.Net.ConnectivityDiagnosticsManager.ConnectivityDiagnosticsCallback)" />. Requesting a network with this method will count toward this limit. If this limit is exceeded, an exception will be thrown. To avoid hitting this issue and to conserve resources, make sure to unregister the callbacks with <see cref="M:Android.Net.ConnectivityManager.UnregisterNetworkCallback(Android.Net.ConnectivityManager.NetworkCallback)" />.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.AccessNetworkState" /></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -2224,6 +2239,7 @@
             </format>
           </para>
         </remarks>
+        <exception cref="T:Java.Lang.RuntimeException">if the app already has too many callbacks registered.</exception>
       </Docs>
     </Member>
     <Member MemberName="RegisterDefaultNetworkCallback">
@@ -2260,8 +2276,11 @@
       <Docs>
         <param name="networkCallback">The NetworkCallback that the system will call as the application's default network changes. This value cannot be null.</param>
         <param name="handler">Handler to specify the thread upon which the callback will be invoked. This value cannot be null.</param>
-        <summary>Registers the specified default network callback.</summary>
+        <summary>Registers to receive notifications about changes in the application's default network.</summary>
         <remarks>
+          <para>This may be a physical network or a virtual network, such as a VPN that applies to the application. The callbacks will continue to be called until either the application exits or <see cref="M:Android.Net.ConnectivityManager.UnregisterNetworkCallback(Android.Net.ConnectivityManager.NetworkCallback)" /> is called.</para>
+          <para>To avoid performance issues due to apps leaking callbacks, the system will limit the number of outstanding requests to 100 per app (identified by their UID), shared with all variants of this method, of <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.App.PendingIntent)" /> as well as <see cref="M:Android.Net.ConnectivityDiagnosticsManager.RegisterConnectivityDiagnosticsCallback(Android.Net.NetworkRequest,Java.Util.Concurrent.IExecutor,Android.Net.ConnectivityDiagnosticsManager.ConnectivityDiagnosticsCallback)" />. Requesting a network with this method will count toward this limit. If this limit is exceeded, an exception will be thrown. To avoid hitting this issue and to conserve resources, make sure to unregister the callbacks with <see cref="M:Android.Net.ConnectivityManager.UnregisterNetworkCallback(Android.Net.ConnectivityManager.NetworkCallback)" />.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.AccessNetworkState" /></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -2269,6 +2288,7 @@
             </format>
           </para>
         </remarks>
+        <exception cref="T:Java.Lang.RuntimeException">if the app already has too many callbacks registered.</exception>
       </Docs>
     </Member>
     <Member MemberName="RegisterNetworkCallback">
@@ -2319,7 +2339,7 @@
             the request may outlive the calling application and get called back when a suitable
             network is found.</para>
           <para>The operation is an Intent broadcast that goes to a broadcast receiver that
-            you registered with <c>Context#registerReceiver</c> or through the
+            you registered with <c>Context.registerReceiver</c> or through the
             &lt;receiver&gt; tag in an AndroidManifest.xml file</para>
           <para>The operation Intent is delivered with two extras, a <c>Network</c> typed
             extra called <see cref="F:Android.Net.ConnectivityManager.ExtraNetwork" /> and a <c>NetworkRequest</c>
@@ -2349,6 +2369,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.RuntimeException">if the app already has too many callbacks registered.</exception>
       </Docs>
     </Member>
     <Member MemberName="RegisterNetworkCallback">
@@ -2380,15 +2401,23 @@
       </Parameters>
       <Docs>
         <param name="request">
-          <see cref="T:Android.Net.NetworkRequest" /> describing this request.</param>
+          <see cref="T:Android.Net.NetworkRequest" /> describing this request. This value cannot be null.</param>
         <param name="networkCallback">The <see cref="T:Android.Net.ConnectivityManager.NetworkCallback" /> that the system will call as suitable
-                        networks change state.
-</param>
+                        networks change state. The callback is invoked on the default internal Handler. This value cannot be null.</param>
         <summary>Registers to receive notifications about all networks which satisfy the given
  <see cref="T:Android.Net.NetworkRequest" />.</summary>
         <remarks>
+          <para>The callbacks will continue to be called until either the application exits or <see cref="M:Android.Net.ConnectivityManager.UnregisterNetworkCallback(Android.Net.ConnectivityManager.NetworkCallback)" /> is called.</para>
+          <para>To avoid performance issues due to apps leaking callbacks, the system will limit the number of outstanding requests to 100 per app (identified by their UID), shared with all variants of this method, of <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.App.PendingIntent)" /> as well as <see cref="M:Android.Net.ConnectivityDiagnosticsManager.RegisterConnectivityDiagnosticsCallback(Android.Net.NetworkRequest,Java.Util.Concurrent.IExecutor,Android.Net.ConnectivityDiagnosticsManager.ConnectivityDiagnosticsCallback)" />. Requesting a network with this method will count toward this limit. If this limit is exceeded, an exception will be thrown. To avoid hitting this issue and to conserve resources, make sure to unregister the callbacks with <see cref="M:Android.Net.ConnectivityManager.UnregisterNetworkCallback(Android.Net.ConnectivityManager.NetworkCallback)" />.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.AccessNetworkState" /></para>
+          <para>
+            <format type="text/html">
+              <a href="https://developer.android.com/reference/android/net/ConnectivityManager#registerNetworkCallback(android.net.NetworkRequest,%20android.net.ConnectivityManager.NetworkCallback)" title="Reference documentation">Java documentation for <code>android.net.ConnectivityManager.registerNetworkCallback(android.net.NetworkRequest,android.net.ConnectivityManager.NetworkCallback)</code>.</a>
+            </format>
+          </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.RuntimeException">if the app already has too many callbacks registered.</exception>
       </Docs>
     </Member>
     <Member MemberName="RegisterNetworkCallback">
@@ -2427,8 +2456,11 @@
         <param name="request">NetworkRequest describing this request. This value cannot be null.</param>
         <param name="networkCallback">The NetworkCallback that the system will call as suitable networks change state. This value cannot be null.</param>
         <param name="handler">Handler to specify the thread upon which the callback will be invoked. This value cannot be null.</param>
-        <summary>Registers the specified network callback.</summary>
+        <summary>Registers to receive notifications about all networks which satisfy the given <see cref="T:Android.Net.NetworkRequest" />.</summary>
         <remarks>
+          <para>The callbacks will continue to be called until either the application exits or <see cref="M:Android.Net.ConnectivityManager.UnregisterNetworkCallback(Android.Net.ConnectivityManager.NetworkCallback)" /> is called.</para>
+          <para>To avoid performance issues due to apps leaking callbacks, the system will limit the number of outstanding requests to 100 per app (identified by their UID), shared with all variants of this method, of <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.App.PendingIntent)" /> as well as <see cref="M:Android.Net.ConnectivityDiagnosticsManager.RegisterConnectivityDiagnosticsCallback(Android.Net.NetworkRequest,Java.Util.Concurrent.IExecutor,Android.Net.ConnectivityDiagnosticsManager.ConnectivityDiagnosticsCallback)" />. Requesting a network with this method will count toward this limit. If this limit is exceeded, an exception will be thrown. To avoid hitting this issue and to conserve resources, make sure to unregister the callbacks with <see cref="M:Android.Net.ConnectivityManager.UnregisterNetworkCallback(Android.Net.ConnectivityManager.NetworkCallback)" />.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.AccessNetworkState" /></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -2436,6 +2468,7 @@
             </format>
           </para>
         </remarks>
+        <exception cref="T:Java.Lang.RuntimeException">if the app already has too many callbacks registered.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReleaseNetworkRequest">
@@ -2510,11 +2543,15 @@
         <Parameter Name="l" Type="Android.Net.ConnectivityManager+IOnNetworkActiveListener" />
       </Parameters>
       <Docs>
-        <param name="l">Previously registered listener.
-</param>
+        <param name="l">Previously registered listener. This value cannot be null.</param>
         <summary>Remove network active listener previously registered with
- <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='M:Android Net ConnectivityManager AddDefaultNetworkActiveListener( IOnNetworkActiveListener)';scope=Xamarin" title="M:Android.Net.ConnectivityManager.AddDefaultNetworkActiveListener(.IOnNetworkActiveListener)">M:Android.Net.ConnectivityManager.AddDefaultNetworkActiveListener(.IOnNetworkActiveListener)</a></format>.</summary>
+ <see cref="M:Android.Net.ConnectivityManager.AddDefaultNetworkActiveListener(Android.Net.ConnectivityManager.IOnNetworkActiveListener)" />.</summary>
         <remarks>
+          <para>
+            <format type="text/html">
+              <a href="https://developer.android.com/reference/android/net/ConnectivityManager#removeDefaultNetworkActiveListener(android.net.ConnectivityManager.OnNetworkActiveListener)" title="Reference documentation">Java documentation for <code>android.net.ConnectivityManager.removeDefaultNetworkActiveListener(android.net.ConnectivityManager.OnNetworkActiveListener)</code>.</a>
+            </format>
+          </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -2725,7 +2762,7 @@
             the request may outlive the calling application and get called back when a suitable
             network is found.</para>
           <para>The operation is an Intent broadcast that goes to a broadcast receiver that
-            you registered with <c>Context#registerReceiver</c> or through the
+            you registered with <c>Context.registerReceiver</c> or through the
             &lt;receiver&gt; tag in an AndroidManifest.xml file</para>
           <para>The operation Intent is delivered with two extras, a <c>Network</c> typed
             extra called <see cref="F:Android.Net.ConnectivityManager.ExtraNetwork" /> and a <c>NetworkRequest</c>
@@ -2769,6 +2806,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>request</c> contains invalid network capabilities.</exception>
+        <exception cref="T:Java.Lang.SecurityException">if missing the appropriate permissions.</exception>
+        <exception cref="T:Java.Lang.RuntimeException">if the app already has too many callbacks registered.</exception>
       </Docs>
     </Member>
     <Member MemberName="RequestNetwork">
@@ -2796,17 +2836,31 @@
       </Parameters>
       <Docs>
         <param name="request">
-          <see cref="T:Android.Net.NetworkRequest" /> describing this request.</param>
+          <see cref="T:Android.Net.NetworkRequest" /> describing this request. This value cannot be null.</param>
         <param name="networkCallback">The <see cref="T:Android.Net.ConnectivityManager.NetworkCallback" /> to be utilized for this
-                        request.  Note the callback must not be shared - they
-                        uniquely specify this request.</param>
+                        request.  Note the callback must not be shared - it
+                        uniquely specifies this request. The callback is invoked on the default internal Handler. This value cannot be null.</param>
         <summary>Request a network to satisfy a set of <see cref="T:Android.Net.NetworkCapabilities" />.</summary>
         <remarks>
+          <para>This method will attempt to find the best network that matches the passed <see cref="T:Android.Net.NetworkRequest" />, and to bring up one that does if none currently satisfies the criteria. The platform will evaluate which network is the best at its own discretion. Throughput, latency, cost per byte, policy, user preference and other considerations may be factored in the decision of what is considered the best network.</para>
+          <para>As long as this request is outstanding, the platform will try to maintain the best network matching this request, while always attempting to match the request to a better network if possible. If a better match is found, the platform will switch this request to the now-best network and inform the app of the newly best network by invoking <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnAvailable(Android.Net.Network)" /> on the provided callback. Note that the platform will not try to maintain any other network than the best one currently matching the request: a network not matching any network request may be disconnected at any time.</para>
+          <para>For example, an application could use this method to obtain a connected cellular network even if the device currently has a data connection over Ethernet. This may cause the cellular radio to consume additional power. Or, an application could inform the system that it wants a network supporting sending MMSes and have the system let it know about the currently best MMS-supporting network through the provided <see cref="T:Android.Net.ConnectivityManager.NetworkCallback" />.</para>
+          <para>The status of the request can be followed by listening to the various callbacks described in <see cref="T:Android.Net.ConnectivityManager.NetworkCallback" />. The <see cref="T:Android.Net.Network" /> object passed to the callback methods can be used to direct traffic to the network (although accessing some networks may be subject to holding specific permissions). Callers will learn about the specific characteristics of the network through <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnCapabilitiesChanged(Android.Net.Network,Android.Net.NetworkCapabilities)" /> and <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnLinkPropertiesChanged(Android.Net.Network,Android.Net.LinkProperties)" />. The methods of the provided <see cref="T:Android.Net.ConnectivityManager.NetworkCallback" /> will only be invoked due to changes in the best network matching the request at any given time; therefore when a better network matching the request becomes available, the <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnAvailable(Android.Net.Network)" /> method is called with the new network after which no further updates are given about the previously-best network, unless it becomes the best again at some later time. All callbacks are invoked in order on the same thread, which by default is a thread created by the framework running in the app. See <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback,Android.OS.Handler)" /> to change where the callbacks are invoked.</para>
+          <para>This <see cref="T:Android.Net.NetworkRequest" /> will live until released via <see cref="M:Android.Net.ConnectivityManager.UnregisterNetworkCallback(Android.Net.ConnectivityManager.NetworkCallback)" /> or the calling application exits, at which point the system may let go of the network at any time.</para>
+          <para>A version of this method which takes a timeout is <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback,System.Int32)" />, that an app can use to only wait for a limited amount of time for the network to become unavailable.</para>
+          <para>It is presently unsupported to request a network with mutable <see cref="T:Android.Net.NetworkCapabilities" /> such as <see cref="F:Android.Net.NetCapability.Validated" /> or <see cref="F:Android.Net.NetCapability.CaptivePortal" /> as these <c>NetworkCapabilities</c> represent states that a particular network may never attain, and whether a network will attain these states is unknown prior to bringing up the network so the framework does not know how to go about satisfying a request with these capabilities.</para>
+          <para>This method requires the caller to hold either the <see cref="F:Android.Manifest.Permission.ChangeNetworkState" /> permission or the ability to modify system settings as determined by <see cref="M:Android.Provider.Settings.System.CanWrite(Android.Content.Context)" />.</para>
+          <para>To avoid performance issues due to apps leaking callbacks, the system will limit the number of outstanding requests to 100 per app (identified by their UID), shared with all variants of this method, of <see cref="M:Android.Net.ConnectivityManager.RegisterNetworkCallback(Android.Net.NetworkRequest,Android.App.PendingIntent)" /> as well as <see cref="M:Android.Net.ConnectivityDiagnosticsManager.RegisterConnectivityDiagnosticsCallback(Android.Net.NetworkRequest,Java.Util.Concurrent.IExecutor,Android.Net.ConnectivityDiagnosticsManager.ConnectivityDiagnosticsCallback)" />. Requesting a network with this method will count toward this limit. If this limit is exceeded, an exception will be thrown. To avoid hitting this issue and to conserve resources, make sure to unregister the callbacks with <see cref="M:Android.Net.ConnectivityManager.UnregisterNetworkCallback(Android.Net.ConnectivityManager.NetworkCallback)" />.</para>
+          <para>
+            <format type="text/html">
+              <a href="https://developer.android.com/reference/android/net/ConnectivityManager#requestNetwork(android.net.NetworkRequest,%20android.net.ConnectivityManager.NetworkCallback)" title="Reference documentation">Java documentation for <code>android.net.ConnectivityManager.requestNetwork(android.net.NetworkRequest,android.net.ConnectivityManager.NetworkCallback)</code>.</a>
+            </format>
+          </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>request</c> specifies any mutable
-         <c>NetworkCapabilities</c>.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="request" /> contains invalid network capabilities.</exception>
+        <exception cref="T:Java.Lang.RuntimeException">if the app already has too many callbacks registered.</exception>
+        <exception cref="T:Java.Lang.SecurityException">if missing the appropriate permissions.</exception>
       </Docs>
     </Member>
     <Member MemberName="RequestNetwork">
@@ -2843,6 +2897,8 @@
         <param name="handler">Handler to specify the thread upon which the callback will be invoked. This value cannot be null.</param>
         <summary>Request a network to satisfy a set of NetworkCapabilities.</summary>
         <remarks>
+          <para>This method behaves identically to <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)" /> but runs all the callbacks on the passed Handler.</para>
+          <para>This method has the same permission requirements as <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)" />, is subject to the same limitations, and throws the same exceptions in the same conditions.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -2886,6 +2942,9 @@
         <param name="timeoutMs">The time in milliseconds to attempt looking for a suitable network before <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnUnavailable" /> is called. The timeout must be a positive value (i.e. &gt;0).</param>
         <summary>Request a network to satisfy a set of NetworkCapabilities, limited by a timeout.</summary>
         <remarks>
+          <para>This function behaves identically to the non-timed-out version <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)" />, but if a suitable network is not found within the given time (in milliseconds) the <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnUnavailable" /> callback is called. The request can still be released normally by calling <see cref="M:Android.Net.ConnectivityManager.UnregisterNetworkCallback(Android.Net.ConnectivityManager.NetworkCallback)" /> but does not have to be released if timed-out (it is automatically released). Unregistering a request that timed out is not an error.</para>
+          <para>Do not use this method to poll for the existence of specific networks (e.g. with a small timeout) - <see cref="M:Android.Net.ConnectivityManager.RegisterNetworkCallback(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)" /> is provided for that purpose. Calling this method will attempt to bring up the requested network.</para>
+          <para>This method has the same permission requirements as <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)" />, is subject to the same limitations, and throws the same exceptions in the same conditions.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -2931,6 +2990,8 @@
         <param name="timeoutMs">The time in milliseconds to attempt looking for a suitable network before <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnUnavailable" /> is called. The timeout must be a positive value.</param>
         <summary>Request a network to satisfy a set of NetworkCapabilities, limited by a timeout.</summary>
         <remarks>
+          <para>This method behaves identically to <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback,System.Int32)" /> but runs all the callbacks on the passed Handler.</para>
+          <para>This method has the same permission requirements as <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)" />, is subject to the same limitations, and throws the same exceptions in the same conditions.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -3087,6 +3148,9 @@
         <param name="networkCallback">The NetworkCallback to be utilized for this request. Note the callback must not be shared - it uniquely specifies this request. This value cannot be null.</param>
         <summary>Reserve a network to satisfy a set of NetworkCapabilities.</summary>
         <remarks>
+          <para>Some types of networks require the system to generate (i.e. reserve) some set of information before a network can be connected. For such networks, <see cref="M:Android.Net.ConnectivityManager.ReserveNetwork(Android.Net.NetworkRequest,Android.OS.Handler,Android.Net.ConnectivityManager.NetworkCallback)" /> can be used which may lead to a call to <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnReserved(Android.Net.NetworkCapabilities)" /> containing the <see cref="T:Android.Net.NetworkCapabilities" /> that were reserved.</para>
+          <para>A reservation reserves at most one network. If the network connects, a reservation request behaves similar to a request filed using <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.App.PendingIntent)" />. The provided NetworkCallback will only be called for the reserved network.</para>
+          <para>If the system determines that the requested reservation can never be fulfilled, <see cref="M:Android.Net.ConnectivityManager.NetworkCallback.OnUnavailable" /> is called, the reservation is released by the system, and the provided callback can be reused. Otherwise, the reservation remains in place until the requested network connects. There is no guarantee that the reserved network will ever connect.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/ConnectivityManager#reserveNetwork(android.net.NetworkRequest,%20android.os.Handler,%20android.net.ConnectivityManager.NetworkCallback)" title="Reference documentation">Java documentation for <code>android.net.ConnectivityManager.reserveNetwork(android.net.NetworkRequest, android.os.Handler, android.net.ConnectivityManager.NetworkCallback)</code>.</a>
@@ -3317,21 +3381,8 @@
         <returns>
           <c>true</c> on success, <c>false</c> if the <c>Network</c> is no longer valid.</returns>
         <remarks>
-          <para>Binds the current process to <c>network</c>.  All Sockets created in the future
-            (and not explicitly bound via a bound SocketFactory from
-            <c>Network#getSocketFactory() Network.getSocketFactory()</c>) will be bound to
-            <c>network</c>.  All host name resolutions will be limited to <c>network</c> as well.
-            Note that if <c>network</c> ever disconnects, all Sockets created in this way will cease to
-            work and all host name resolutions will fail.  This is by design so an application doesn't
-            accidentally use Sockets it thinks are still bound to a particular <c>Network</c>.
-            To clear binding pass <c>null</c> for <c>network</c>.  Using individually bound
-            Sockets created by Network.getSocketFactory().createSocket() and
-            performing network-specific host name resolutions via
-            <c>Network#getAllByName Network.getAllByName</c> is preferred to calling
-            <c>setProcessDefaultNetwork</c>.</para>
-          <para>This member is deprecated. This function can throw <c>IllegalStateException</c>.  Use
-                        <see cref="M:Android.Net.ConnectivityManager.BindProcessToNetwork(Android.Net.Network)" /> instead.  <c>bindProcessToNetwork</c>
-                        is a direct replacement.</para>
+          <para>Binds the current process to <c>network</c>. All Sockets created in the future (and not explicitly bound via a bound SocketFactory from <see cref="P:Android.Net.Network.SocketFactory">Network.getSocketFactory()</see>) will be bound to <c>network</c>. All host name resolutions will be limited to <c>network</c> as well. Note that if <c>network</c> ever disconnects, all Sockets created in this way will cease to work and all host name resolutions will fail. This is by design so an application doesn't accidentally use Sockets it thinks are still bound to a particular <see cref="T:Android.Net.Network" />. To clear binding pass <c>null</c> for <c>network</c>. Using individually bound Sockets created by Network.getSocketFactory().createSocket() and performing network-specific host name resolutions via <see cref="M:Android.Net.Network.GetAllByName(System.String)">Network.getAllByName</see> is preferred to calling <c>setProcessDefaultNetwork</c>.</para>
+          <para>This member is deprecated. This function can throw <see cref="T:Java.Lang.IllegalStateException" />. Use <see cref="M:Android.Net.ConnectivityManager.BindProcessToNetwork(Android.Net.Network)">bindProcessToNetwork(Network)</see> instead. <c>bindProcessToNetwork</c> is a direct replacement.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/ConnectivityManager#setProcessDefaultNetwork(android.net.Network)" title="Reference documentation">Java documentation for <code>android.net.ConnectivityManager.setProcessDefaultNetwork(android.net.Network)</code>.</a>
@@ -3591,6 +3642,7 @@
         <summary>Unregisters a callback previously registered via
             <see cref="M:Android.Net.ConnectivityManager.RegisterNetworkCallback(Android.Net.NetworkRequest,Android.App.PendingIntent)" />.</summary>
         <remarks>
+          <para>Unregisters a callback previously registered via <see cref="M:Android.Net.ConnectivityManager.RegisterNetworkCallback(Android.Net.NetworkRequest,Android.App.PendingIntent)">registerNetworkCallback(NetworkRequest,android.app.PendingIntent)</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/ConnectivityManager#unregisterNetworkCallback(android.app.PendingIntent)" title="Reference documentation">Java documentation for <code>android.net.ConnectivityManager.unregisterNetworkCallback(android.app.PendingIntent)</code>.</a>
@@ -3627,12 +3679,17 @@
         <Parameter Name="networkCallback" Type="Android.Net.ConnectivityManager+NetworkCallback" />
       </Parameters>
       <Docs>
-        <param name="networkCallback">The <see cref="T:Android.Net.ConnectivityManager.NetworkCallback" /> used when making the request.
-</param>
-        <summary>Unregisters callbacks about and possibly releases networks originating from
- <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)" /> and <see cref="M:Android.Net.ConnectivityManager.RegisterNetworkCallback(Android.Net.NetworkRequest,Android.App.PendingIntent)" />
+        <param name="networkCallback">The <see cref="T:Android.Net.ConnectivityManager.NetworkCallback" /> used when making the request. This value cannot be null.</param>
+        <summary>Unregisters a <see cref="T:Android.Net.ConnectivityManager.NetworkCallback" /> and possibly releases networks originating from
+ <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)" /> and <see cref="M:Android.Net.ConnectivityManager.RegisterNetworkCallback(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)" />
  calls.</summary>
         <remarks>
+          <para>Unregisters a <c>NetworkCallback</c> and possibly releases networks originating from <see cref="M:Android.Net.ConnectivityManager.RequestNetwork(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)">requestNetwork(NetworkRequest,NetworkCallback)</see> and <see cref="M:Android.Net.ConnectivityManager.RegisterNetworkCallback(Android.Net.NetworkRequest,Android.Net.ConnectivityManager.NetworkCallback)">registerNetworkCallback(NetworkRequest,NetworkCallback)</see> calls. If the given <c>NetworkCallback</c> had previously been used with <c>#requestNetwork</c>, any networks that the device brought up only to satisfy that request will be disconnected. Notifications that would have triggered that <c>NetworkCallback</c> will immediately stop triggering it as soon as this call returns.</para>
+          <para>
+            <format type="text/html">
+              <a href="https://developer.android.com/reference/android/net/ConnectivityManager#unregisterNetworkCallback(android.net.ConnectivityManager.NetworkCallback)" title="Reference documentation">Java documentation for <code>android.net.ConnectivityManager.unregisterNetworkCallback(android.net.ConnectivityManager.NetworkCallback)</code>.</a>
+            </format>
+          </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>

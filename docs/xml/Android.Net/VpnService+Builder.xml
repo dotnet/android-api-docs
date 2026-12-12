@@ -122,11 +122,13 @@
         <Parameter Name="prefixLength" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="address">The IPv4 or IPv6 interface address.</param>
+        <param name="address">The IPv4 or IPv6 interface address. This value cannot be null.</param>
         <param name="prefixLength">The number of bits in the interface address's network prefix.</param>
         <summary>Add a network address to the VPN interface.</summary>
-        <returns>This VPN builder with the interface address added.</returns>
+        <returns>This VPN builder with the interface address added. This value cannot be null.</returns>
         <remarks>
+          <para>Both IPv4 and IPv6 addresses are supported. At least one address must be set before calling <see cref="M:Android.Net.VpnService.Builder.Establish" />.</para>
+          <para>Adding an address implicitly allows traffic from that address family (i.e., IPv4 or IPv6) to be routed over the VPN. @see #allowFamily</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -163,12 +165,14 @@
         <Parameter Name="prefixLength" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="address">The IPv4 or IPv6 interface address in numeric string form.</param>
+        <param name="address">The IPv4 or IPv6 interface address in numeric string form. This value cannot be null.</param>
         <param name="prefixLength">The number of bits in the interface address's network prefix.</param>
         <summary>Convenience method to add a network address to the VPN interface
  using a numeric address string.</summary>
-        <returns>This VPN builder with the interface address added.</returns>
+        <returns>This VPN builder with the interface address added. This value cannot be null.</returns>
         <remarks>
+          <para>See <see cref="T:Java.Net.InetAddress" /> for the definitions of numeric address formats.</para>
+          <para>Adding an address implicitly allows traffic from that address family (i.e., IPv4 or IPv6) to be routed over the VPN. @see #allowFamily</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -204,11 +208,13 @@
         <Parameter Name="packageName" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="packageName">The full canonical package name of a currently installed application.</param>
-        <summary>Adds an application allowed to use the VPN.</summary>
-        <returns>This builder.</returns>
+        <param name="packageName">The full name (e.g.: "com.google.apps.contacts") of an application. This value cannot be null.</param>
+        <summary>Adds an application that's allowed to access the VPN connection.</summary>
+        <returns>this Builder object to facilitate chaining method calls. This value cannot be null.</returns>
         <remarks>
-          <para>Once an allowed-application list is used, only listed applications use the VPN; all applications are allowed by default. A builder cannot contain both allowed and disallowed application lists.</para>
+          <para>If this method is called at least once, only applications added through this method (and no others) are allowed access. Else (if this method is never called), all applications are allowed by default. If some applications are added, other, un-added applications will use networking as if the VPN wasn't running.</para>
+          <para>A Builder may have only a set of allowed applications OR a set of disallowed ones, but not both. Calling this method after <see cref="M:Android.Net.VpnService.Builder.AddDisallowedApplication(System.String)" /> has already been called, or vice versa, will throw an <see cref="T:Java.Lang.UnsupportedOperationException" />.</para>
+          <para><c>packageName</c> must be the canonical name of a currently installed application. <see cref="T:Android.Content.PM.PackageManager.NameNotFoundException" /> is thrown if there's no such application.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -217,7 +223,7 @@
           </para>
         </remarks>
         <exception cref="T:Java.Lang.UnsupportedOperationException">Thrown when a disallowed-application list was already configured.</exception>
-        <exception cref="T:Android.Content.PM.PackageManager.NameNotFoundException">The Android API declares this exception for an uninstalled package, but the Android implementation does not throw it solely because a package is not installed.</exception>
+        <exception cref="T:Android.Content.PM.PackageManager.NameNotFoundException">If the application isn't installed.</exception>
       </Docs>
     </Member>
     <Member MemberName="AddDisallowedApplication">
@@ -243,11 +249,13 @@
         <Parameter Name="packageName" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="packageName">The full canonical package name of a currently installed application.</param>
-        <summary>Adds an application denied access to the VPN.</summary>
-        <returns>This builder.</returns>
+        <param name="packageName">The full name (e.g.: "com.google.apps.contacts") of an application. This value cannot be null.</param>
+        <summary>Adds an application that's denied access to the VPN connection.</summary>
+        <returns>this Builder object to facilitate chaining method calls. This value cannot be null.</returns>
         <remarks>
-          <para>Denied applications use the network as if the VPN were not running. A builder cannot contain both allowed and disallowed application lists.</para>
+          <para>By default, all applications are allowed access, except for those denied through this method. Denied applications will use networking as if the VPN wasn't running.</para>
+          <para>A Builder may have only a set of allowed applications OR a set of disallowed ones, but not both. Calling this method after <see cref="M:Android.Net.VpnService.Builder.AddAllowedApplication(System.String)" /> has already been called, or vice versa, will throw an <see cref="T:Java.Lang.UnsupportedOperationException" />.</para>
+          <para><c>packageName</c> must be the canonical name of a currently installed application. <see cref="T:Android.Content.PM.PackageManager.NameNotFoundException" /> is thrown if there's no such application.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -256,7 +264,7 @@
           </para>
         </remarks>
         <exception cref="T:Java.Lang.UnsupportedOperationException">Thrown when an allowed-application list was already configured.</exception>
-        <exception cref="T:Android.Content.PM.PackageManager.NameNotFoundException">The Android API declares this exception for an uninstalled package, but the Android implementation does not throw it solely because a package is not installed.</exception>
+        <exception cref="T:Android.Content.PM.PackageManager.NameNotFoundException">If the application isn't installed.</exception>
       </Docs>
     </Member>
     <Member MemberName="AddDnsServer">
@@ -282,10 +290,12 @@
         <Parameter Name="address" Type="Java.Net.InetAddress" />
       </Parameters>
       <Docs>
-        <param name="address">The DNS server's IPv4 or IPv6 address.</param>
+        <param name="address">The DNS server's IPv4 or IPv6 address. This value cannot be null.</param>
         <summary>Add a DNS server to the VPN connection.</summary>
-        <returns>This VPN builder with the DNS server added.</returns>
+        <returns>This VPN builder with the DNS server added. This value cannot be null.</returns>
         <remarks>
+          <para>Both IPv4 and IPv6 addresses are supported. If none is set, the DNS servers of the default network will be used.</para>
+          <para>Adding a server implicitly allows traffic from that address family (i.e., IPv4 or IPv6) to be routed over the VPN. @see #allowFamily</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -321,11 +331,13 @@
         <Parameter Name="address" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="address">The DNS server's IPv4 or IPv6 address in numeric string form.</param>
+        <param name="address">The DNS server's IPv4 or IPv6 address in numeric string form. This value cannot be null.</param>
         <summary>Convenience method to add a DNS server to the VPN connection
  using a numeric address string.</summary>
-        <returns>This VPN builder with the DNS server added.</returns>
+        <returns>This VPN builder with the DNS server added. This value cannot be null.</returns>
         <remarks>
+          <para>See <see cref="T:Java.Net.InetAddress" /> for the definitions of numeric address formats.</para>
+          <para>Adding a server implicitly allows traffic from that address family (i.e., IPv4 or IPv6) to be routed over the VPN. @see #allowFamily</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -365,16 +377,21 @@
         <Parameter Name="prefix" Type="Android.Net.IpPrefix" />
       </Parameters>
       <Docs>
-        <param name="prefix">The destination network prefix to route through the VPN.</param>
-        <summary>Adds the specified route.</summary>
-        <returns>This VPN builder with the route added or updated.</returns>
+        <param name="prefix">The destination network prefix to route through the VPN. This value cannot be null.</param>
+        <summary>Add a network route to the VPN interface.</summary>
+        <returns>This VPN builder with the route added or updated. This value cannot be null.</returns>
         <remarks>
+          <para>Both IPv4 and IPv6 routes are supported.</para>
+          <para>Adding a route implicitly allows traffic from that address family (i.e., IPv4 or IPv6) to be routed over the VPN. @see #allowFamily</para>
+          <para>Calling this method overrides previous calls to <see cref="M:Android.Net.VpnService.Builder.ExcludeRoute(Android.Net.IpPrefix)" /> for the same destination. If multiple routes match the packet destination, route with the longest prefix takes precedence.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/VpnService.Builder#addRoute(android.net.IpPrefix)" title="Reference documentation">Java documentation for <code>android.net.VpnService.Builder.addRoute(android.net.IpPrefix)</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the route is invalid.</exception>
       </Docs>
     </Member>
     <Member MemberName="AddRoute">
@@ -401,11 +418,14 @@
         <Parameter Name="prefixLength" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="address">The route's network address.</param>
+        <param name="address">The route's network address. This value cannot be null.</param>
         <param name="prefixLength">The destination network prefix length, in bits.</param>
         <summary>Add a network route to the VPN interface.</summary>
-        <returns>This VPN builder with the route added or updated.</returns>
+        <returns>This VPN builder with the route added or updated. This value cannot be null.</returns>
         <remarks>
+          <para>Both IPv4 and IPv6 routes are supported.</para>
+          <para>Adding a route implicitly allows traffic from that address family (i.e., IPv4 or IPv6) to be routed over the VPN. @see #allowFamily</para>
+          <para>Calling this method overrides previous calls to <see cref="M:Android.Net.VpnService.Builder.ExcludeRoute(Android.Net.IpPrefix)" /> for the same destination. If multiple routes match the packet destination, route with the longest prefix takes precedence.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -442,12 +462,15 @@
         <Parameter Name="prefixLength" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="address">The route's network address in numeric string form.</param>
+        <param name="address">The route's network address in numeric string form. This value cannot be null.</param>
         <param name="prefixLength">The destination network prefix length, in bits.</param>
         <summary>Convenience method to add a network route to the VPN interface
  using a numeric address string.</summary>
-        <returns>This VPN builder with the route added or updated.</returns>
+        <returns>This VPN builder with the route added or updated. This value cannot be null.</returns>
         <remarks>
+          <para>See <see cref="T:Java.Net.InetAddress" /> for the definitions of numeric address formats.</para>
+          <para>Adding a route implicitly allows traffic from that address family (i.e., IPv4 or IPv6) to be routed over the VPN. @see #allowFamily</para>
+          <para>Calling this method overrides previous calls to <see cref="M:Android.Net.VpnService.Builder.ExcludeRoute(Android.Net.IpPrefix)" /> for the same destination. If multiple routes match the packet destination, route with the longest prefix takes precedence.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -483,9 +506,9 @@
         <Parameter Name="domain" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="domain">The DNS search domain to append to the configuration.</param>
+        <param name="domain">The DNS search domain to append to the configuration. This value cannot be null.</param>
         <summary>Add a search domain to the DNS resolver.</summary>
-        <returns>This VPN builder with the search domain added.</returns>
+        <returns>This VPN builder with the search domain added. This value cannot be null.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
@@ -521,6 +544,7 @@
         <summary>Allows all apps to bypass this VPN connection.</summary>
         <returns>this Builder object to facilitate chaining of method calls. This value cannot be null.</returns>
         <remarks>
+          <para>By default, all traffic from apps is forwarded through the VPN interface and it is not possible for apps to side-step the VPN. If this method is called, apps may use methods such as <see cref="M:Android.Net.ConnectivityManager.BindProcessToNetwork(Android.Net.Network)" /> to instead send/receive directly over the underlying network or any other network they have permissions for.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -557,6 +581,9 @@
         <summary>Allows traffic from the specified address family.</summary>
         <returns>this Builder object to facilitate chaining of method calls. This value cannot be null.</returns>
         <remarks>
+          <para>By default, if no address, route or DNS server of a specific family (IPv4 or IPv6) is added to this VPN, then all outgoing traffic of that family is blocked. If any address, route or DNS server is added, that family is allowed.</para>
+          <para>This method allows an address family to be unblocked even without adding an address, route or DNS server of that family. Traffic of that family will then typically fall-through to the underlying network if it's supported.</para>
+          <para><c>family</c> must be either <c>AF_INET</c> (for IPv4) or <c>AF_INET6</c> (for IPv6). <see cref="T:Java.Lang.IllegalArgumentException" /> is thrown if it's neither.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -674,16 +701,19 @@
         <Parameter Name="prefix" Type="Android.Net.IpPrefix" />
       </Parameters>
       <Docs>
-        <param name="prefix">The destination network prefix to exclude from VPN routing.</param>
+        <param name="prefix">The destination network prefix to exclude from VPN routing. This value cannot be null.</param>
         <summary>Exclude a network route from the VPN interface.</summary>
-        <returns>This VPN builder with the excluded route added or updated.</returns>
+        <returns>This VPN builder with the excluded route added or updated. This value cannot be null.</returns>
         <remarks>
+          <para>Both IPv4 and IPv6 routes are supported. Calling this method overrides previous calls to <see cref="M:Android.Net.VpnService.Builder.AddRoute(Android.Net.IpPrefix)" /> for the same destination. If multiple routes match the packet destination, route with the longest prefix takes precedence.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/VpnService.Builder#excludeRoute(android.net.IpPrefix)" title="Reference documentation">Java documentation for <code>android.net.VpnService.Builder.excludeRoute(android.net.IpPrefix)</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the route is invalid.</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
@@ -738,11 +768,11 @@
         <Parameter Name="blocking" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="blocking">
-          <c>true</c> for blocking I/O; <c>false</c> for non-blocking I/O, which is the default.</param>
-        <summary>Sets whether the VPN interface file descriptor uses blocking I/O.</summary>
-        <returns>This builder.</returns>
+        <param name="blocking">True to put the descriptor into blocking mode; false for non-blocking.</param>
+        <summary>Sets the VPN interface's file descriptor to be in blocking/non-blocking mode.</summary>
+        <returns>this Builder object to facilitate chaining method calls. This value cannot be null.</returns>
         <remarks>
+          <para>By default, the file descriptor returned by <see cref="M:Android.Net.VpnService.Builder.Establish" /> is non-blocking.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -775,11 +805,12 @@
         <Parameter Name="intent" Type="Android.App.PendingIntent" />
       </Parameters>
       <Docs>
-        <param name="intent">The pending intent for the activity opened by the system's VPN configuration button.</param>
+        <param name="intent">The pending intent for the activity opened by the system's VPN configuration button. This value cannot be null.</param>
         <summary>Set the <see cref="T:Android.App.PendingIntent" /> to an activity for users to
  configure the VPN connection.</summary>
-        <returns>This VPN builder with the requested setting updated.</returns>
+        <returns>This VPN builder with the requested setting updated. This value cannot be null.</returns>
         <remarks>
+          <para>If it is not set, the button to configure will not be shown in system-managed dialogs.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -817,15 +848,19 @@
         <Parameter Name="proxyInfo" Type="Android.Net.ProxyInfo" />
       </Parameters>
       <Docs>
-        <param name="proxyInfo">The recommended HTTP proxy for the VPN network.</param>
-        <summary>Sets the http proxy.</summary>
-        <returns>This VPN builder with the requested setting updated.</returns>
+        <param name="proxyInfo">The recommended HTTP proxy for the VPN network. This value cannot be null.</param>
+        <summary>Sets an HTTP proxy for the VPN network.</summary>
+        <returns>This VPN builder with the requested setting updated. This value cannot be null.</returns>
         <remarks>
+          <para>This proxy is only a recommendation and it is possible that some apps will ignore it.</para>
+          <para>PAC proxies are not supported over VPNs.</para>
+          <para>Apps that do use the proxy cannot distinguish between routes handled and not handled by the VPN and will try to access HTTP resources over the proxy regardless of the destination. In practice this means using a proxy with a split tunnel generally won't work as expected, because HTTP accesses on routes not handled by the VPN will not reach as the proxy won't be available outside of the VPN network.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/VpnService.Builder#setHttpProxy(android.net.ProxyInfo)" title="Reference documentation">Java documentation for <code>android.net.VpnService.Builder.setHttpProxy(android.net.ProxyInfo)</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -857,15 +892,18 @@
       </Parameters>
       <Docs>
         <param name="isMetered">
-          <c>true</c> to treat the VPN as metered regardless of underlying networks; <c>false</c> to inherit underlying-network meteredness.</param>
-        <summary>Sets whether the VPN is treated as metered.</summary>
-        <returns>This builder.</returns>
+          <c>true</c> if VPN network should be treated as metered regardless of underlying network meteredness</param>
+        <summary>Marks the VPN network as metered.</summary>
+        <returns>this Builder object to facilitate chaining method calls. This value cannot be null.</returns>
         <remarks>
+          <para>A VPN network is classified as metered when the user is sensitive to heavy data usage due to monetary costs and/or data limitations. In such cases, you should set this to <c>true</c> so that apps on the system can avoid doing large data transfers. Otherwise, set this to <c>false</c>. Doing so would cause VPN network to inherit its meteredness from its underlying networks.</para>
+          <para>VPN apps targeting <see cref="F:Android.OS.BuildVersionCodes.Q" /> or above will be considered metered by default.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/VpnService.Builder#setMetered(boolean)" title="Reference documentation">Java documentation for <code>android.net.VpnService.Builder.setMetered(boolean)</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -894,8 +932,9 @@
       <Docs>
         <param name="mtu">The positive maximum packet size for the VPN interface, in bytes.</param>
         <summary>Set the maximum transmission unit (MTU) of the VPN interface.</summary>
-        <returns>This VPN builder with the requested setting updated.</returns>
+        <returns>This VPN builder with the requested setting updated. This value cannot be null.</returns>
         <remarks>
+          <para>If it is not set, the default value in the operating system will be used.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -931,10 +970,11 @@
         <Parameter Name="session" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="session">The VPN session label displayed in system dialogs and notifications.</param>
+        <param name="session">The VPN session label displayed in system dialogs and notifications. This value cannot be null.</param>
         <summary>Set the name of this session.</summary>
-        <returns>This VPN builder with the requested setting updated.</returns>
+        <returns>This VPN builder with the requested setting updated. This value cannot be null.</returns>
         <remarks>
+          <para>It will be displayed in system-managed dialogs and notifications. This is recommended not required.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -979,10 +1019,9 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="networks">
-          <see langword="null" /> if the VPN uses the system's default network, an empty array if the VPN has no underlying network, or the networks that the VPN uses, in decreasing order of preference.</param>
-        <summary>Sets the networks underlying the VPN.</summary>
-        <returns>This builder.</returns>
+        <param name="networks">An array of networks the VPN uses to tunnel traffic to/from its servers. This value may be null.</param>
+        <summary>Sets the underlying networks used by the VPN for its upstream connections.</summary>
+        <returns>this Builder object to facilitate chaining method calls. This value cannot be null.</returns>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>

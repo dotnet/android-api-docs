@@ -34,7 +34,40 @@
             are then determined internally and the animation will call these functions as necessary to
             animate the property.</para>
       <para>Animators can be created from either code or resource files, as shown here:</para>
-      <para>{</para>
+      <code lang="text/xml">&lt;objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="1000"
+    android:valueTo="200"
+    android:valueType="floatType"
+    android:propertyName="y"
+    android:repeatCount="1"
+    android:repeatMode="reverse"/&gt;</code>
+      <para>Starting from API 23, it is possible to use <see cref="T:Android.Animation.PropertyValuesHolder" /> and <see cref="T:Android.Animation.Keyframe" /> in resource files to create more complex animations. Using PropertyValuesHolders allows animators to animate several properties in parallel, as shown in this sample:</para>
+      <code lang="text/xml">&lt;objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+                android:duration="1000"
+                android:repeatCount="1"
+                android:repeatMode="reverse"&gt;
+    &lt;propertyValuesHolder android:propertyName="x" android:valueTo="400"/&gt;
+    &lt;propertyValuesHolder android:propertyName="y" android:valueTo="200"/&gt;
+&lt;/objectAnimator&gt;</code>
+      <para>Using Keyframes allows animations to follow more complex paths from the start to the end values. Note that you can specify explicit fractional values (from 0 to 1) for each keyframe to determine when, in the overall duration, the animation should arrive at that value. Alternatively, you can leave the fractions off and the keyframes will be equally distributed within the total duration. Also, a keyframe with no value will derive its value from the target object when the animator starts, just like animators with only one value specified. In addition, an optional interpolator can be specified. The interpolator will be applied on the interval between the keyframe that the interpolator is set on and the previous keyframe. When no interpolator is supplied, the default <see cref="T:Android.Views.Animations.AccelerateDecelerateInterpolator" /> will be used.</para>
+      <code lang="text/xml">&lt;propertyValuesHolder android:propertyName="x" &gt;
+    &lt;keyframe android:fraction="0" android:value="800" /&gt;
+    &lt;keyframe android:fraction=".2"
+              android:interpolator="@android:anim/accelerate_interpolator"
+              android:value="1000" /&gt;
+    &lt;keyframe android:fraction="1"
+              android:interpolator="@android:anim/accelerate_interpolator"
+              android:value="400" /&gt;
+&lt;/propertyValuesHolder&gt;
+&lt;propertyValuesHolder android:propertyName="y" &gt;
+    &lt;keyframe/&gt;
+    &lt;keyframe android:fraction=".2"
+              android:interpolator="@android:anim/accelerate_interpolator"
+              android:value="300"/&gt;
+    &lt;keyframe android:interpolator="@android:anim/accelerate_interpolator"
+              android:value="1000" /&gt;
+&lt;/propertyValuesHolder&gt;</code>
+      <para>For more information about animating with <c>ObjectAnimator</c>, read the <see href="https://developer.android.com/guide/topics/graphics/prop-animation#object-animator">Property Animation</see> developer guide.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/animation/ObjectAnimator" title="Reference documentation">Java documentation for <code>android.animation.ObjectAnimator</code>.</a>
@@ -302,7 +335,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <since version="Added in API level 21" />
+        <since version="Added in API level 14" />
       </Docs>
     </Member>
     <Member MemberName="OfFloat">

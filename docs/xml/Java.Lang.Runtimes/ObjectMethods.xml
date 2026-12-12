@@ -104,15 +104,28 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="lookup">A lookup context. This parameter is ignored.</param>
+        <param name="lookup">A lookup context. This parameter is ignored, but must not be <see langword="null" /> on Android 16 and later.</param>
         <param name="methodName">The name of the method to generate: <c>equals</c>, <c>hashCode</c>, or <c>toString</c>.</param>
         <param name="type">The descriptor for the method or dynamic constant being linked.</param>
         <param name="recordClass">The record class that declares the record components.</param>
-        <param name="names">A semicolon-separated list of component names, or an empty string when there are no components. On Android 16 and later, this value must not be <see langword="null" />. In the original Android 14 and 15 releases, this value may be <see langword="null" /> when <paramref name="methodName" /> is <c>equals</c> or <c>hashCode</c>; ART module updates can change this.</param>
+        <param name="names">the list of component names, joined into a string
+                separated by ";", or the empty string if there are no
+                components. Maybe be null, if the <c>methodName</c>
+                is <c>"equals"</c> or <c>"hashCode"</c>.
+                This allowance applies to the original Android 14 and 15 releases.
+                On Android 16 and later, this argument must not be <see langword="null" />.</param>
         <param name="getters">Method handles for the component accessor methods.</param>
         <summary>Generates core object methods for a record class from its component names and accessors.</summary>
         <returns>A call site for an <c>invokedynamic</c> call site, or a method handle for a dynamic constant-pool entry.</returns>
         <remarks>
+          <para>Bootstrap method to generate the <see cref="M:Java.Lang.Object.Equals(Java.Lang.Object)" />,
+            <see cref="M:Java.Lang.Object.GetHashCode" />, and <see cref="M:Java.Lang.Object.ToString" /> methods, based
+            on a description of the component names and accessor methods, for either
+            <c>invokedynamic</c> call sites or dynamic constant pool entries.
+
+            For more detail on the semantics of the generated methods see the specification
+            of <see cref="M:Java.Lang.Record.Equals(Java.Lang.Object)" />, <see cref="M:Java.Lang.Record.GetHashCode" /> and
+            <see cref="M:Java.Lang.Record.ToString" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/runtime/ObjectMethods#bootstrap(java.lang.invoke.MethodHandles.Lookup,%20java.lang.String,%20java.lang.invoke.TypeDescriptor,%20java.lang.Class&lt;?&gt;,%20java.lang.String,%20java.lang.invoke.MethodHandle[])" title="Reference documentation">Java documentation for <code>java.lang.runtime.ObjectMethods.bootstrap</code>.</a>
@@ -126,7 +139,7 @@
           </para>
         </remarks>
         <exception cref="T:Java.Lang.IllegalArgumentException">The bootstrap arguments are invalid or inconsistent.</exception>
-        <exception cref="T:Java.Lang.NullPointerException">An argument or an element of <paramref name="getters" /> is <see langword="null" />, except that in the original Android 14 and 15 releases, <paramref name="names" /> may be <see langword="null" /> for <c>equals</c> and <c>hashCode</c>.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">On Android 16 and later, an argument or an element of <paramref name="getters" /> is <see langword="null" />. On the original Android 14 and 15 releases, <paramref name="methodName" />, <paramref name="type" />, <paramref name="recordClass" />, <paramref name="getters" />, or an element of <paramref name="getters" /> is <see langword="null" />, or <paramref name="names" /> is <see langword="null" /> for <c>toString</c>.</exception>
         <exception cref="T:Java.Lang.Throwable">An exception was thrown while constructing the call site.</exception>
       </Docs>
     </Member>

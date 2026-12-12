@@ -636,7 +636,8 @@
       <Docs>
         <param name="forecastSeconds">how many seconds in the future to forecast. Given that device
                                    conditions may change at any time, forecasts from further in the
-                                   future will likely be less accurate than forecasts in the near future.</param>
+                                   future will likely be less accurate than forecasts in the near future.
+                                   Value is between 0 and 60 inclusive</param>
         <summary>Provides an estimate of how much thermal headroom the device currently has before hitting
             severe throttling.</summary>
         <returns>a value greater than or equal to 0.0 where 1.0 indicates the SEVERE throttling
@@ -1624,6 +1625,50 @@
         <summary>Creates a new wake lock with the specified level and flags.</summary>
         <returns>The requested value.</returns>
         <remarks>
+          <para>The <paramref name="levelAndFlags" /> parameter specifies a wake lock level and optional flags
+            combined using the logical OR operator.</para>
+          <para>The wake lock levels are: <see cref="F:Android.OS.WakeLockFlags.Partial" />,
+            <see cref="F:Android.OS.WakeLockFlags.Full" />, <see cref="F:Android.OS.WakeLockFlags.ScreenDim" />
+            and <see cref="F:Android.OS.WakeLockFlags.ScreenBright" />. Exactly one wake lock level must be
+            specified as part of the <paramref name="levelAndFlags" /> parameter.</para>
+          <para>The wake lock flags are: <see cref="F:Android.OS.WakeLockFlags.AcquireCausesWakeup" />
+            and <see cref="F:Android.OS.WakeLockFlags.OnAfterRelease" />. Multiple flags can be combined as part of the
+            <paramref name="levelAndFlags" /> parameters.</para>
+          <para>Call <see cref="M:Android.OS.PowerManager.WakeLock.Acquire" /> on the object to acquire the
+            wake lock, and <see cref="M:Android.OS.PowerManager.WakeLock.Release" /> when you are done.</para>
+          <code lang="csharp">var powerManager = context.GetSystemService(Android.Content.Context.PowerService)
+    as Android.OS.PowerManager
+    ?? throw new System.InvalidOperationException("The power service is unavailable.");
+var wakeLock = powerManager.NewWakeLock(
+    Android.OS.WakeLockFlags.ScreenDim | Android.OS.WakeLockFlags.OnAfterRelease,
+    "MyApp:work")
+    ?? throw new System.InvalidOperationException("The wake lock could not be created.");
+wakeLock.Acquire();
+try {
+    // Perform the work.
+} finally {
+    wakeLock.Release();
+}</code>
+          <para>Although a wake lock can be created without special permissions,
+            the <see cref="F:Android.Manifest.Permission.WakeLock" /> permission is
+            required to actually acquire or release the wake lock that is returned.</para>
+          <para><b>Device battery life will be significantly affected by the use of this API.</b>
+            Do not acquire <see cref="T:Android.OS.PowerManager.WakeLock" />s unless you really need them, use the minimum levels
+            possible, and be sure to release them as soon as possible.</para>
+          <para>If using this to keep the screen on, you should strongly consider using
+            <see cref="F:Android.Views.WindowManagerFlags.KeepScreenOn" /> instead.
+            This window flag will be correctly managed by the platform
+            as the user moves between applications and doesn't require a special permission.
+            Additionally using the flag will keep only the appropriate screen on in a
+            multi-display scenario while using a wake lock will keep every screen powered on.</para>
+          <para>Recommended naming conventions for tags to make debugging easier:</para>
+          <list type="bullet">
+            <item><description>use a unique prefix delimited by a colon for your app/library (e.g. gmail:mytag) to make it easier to understand where the wake locks comes from. This namespace will also avoid collision for tags inside your app coming from different libraries which will make debugging easier.</description></item>
+            <item><description>use constants (e.g. do not include timestamps in the tag) to make it easier for tools to aggregate similar wake locks. When collecting debugging data, the platform only monitors a finite number of tags, using constants will help tools to provide better debugging data.</description></item>
+            <item><description>avoid using Class#getName() or similar method since this class name can be transformed by java optimizer and obfuscator tools.</description></item>
+            <item><description>avoid wrapping the tag or a prefix to avoid collision with wake lock tags from the platform (e.g. *alarm*).</description></item>
+            <item><description>never include personally identifiable information for privacy reasons.</description></item>
+          </list>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -1668,6 +1713,7 @@
         <param name="reason">code to pass to the kernel (e.g., "recovery") to
                           request special boot modes, or null.</param>
         <summary>Reboot the device.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if userspace reboot was requested on a device that doesn't support it.</exception>
         <remarks>
           <para>Reboot the device.  Will not return if the reboot is successful.</para>
           <para>Requires the <see cref="F:Android.Manifest.Permission.Reboot" /> permission.</para>

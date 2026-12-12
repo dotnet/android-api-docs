@@ -111,7 +111,7 @@
       </Attributes>
       <Parameters />
       <Docs>
-        <summary>Initializes the provider base object before its document URI routes are installed.</summary>
+        <summary>Initializes a document provider.</summary>
         <remarks>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -188,6 +188,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.FileNotFoundException" />
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
       </Docs>
     </Member>
     <Member MemberName="CreateDocument">
@@ -242,6 +244,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.IO.FileNotFoundException" />
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
       </Docs>
       <since version="Added in API level 19" />
     </Member>
@@ -280,7 +283,7 @@
         <remarks>
           <para>Creates an intent sender for a web link, if the document is web linkable.</para>
           <para>
-            <c>AuthenticationRequiredException</c> can be thrown if user does not have
+            <see cref="T:Android.App.AuthenticationRequiredException" /> can be thrown if user does not have
             sufficient permission for the linked document. Before any new permissions
             are granted for the linked document, a visible UI must be shown, so the
             user can explicitly confirm whether the permission grants are expected.
@@ -303,6 +306,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.FileNotFoundException" />
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
       </Docs>
     </Member>
     <Member MemberName="Delete">
@@ -403,6 +408,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.IO.FileNotFoundException" />
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
       </Docs>
     </Member>
     <Member MemberName="EjectRoot">
@@ -435,7 +441,7 @@
         <param name="rootId">the root to be ejected.</param>
         <summary>Ejects the root.</summary>
         <remarks>
-          <para>Ejects the root. Throws <c>IllegalStateException</c> if ejection failed.</para>
+          <para>Ejects the root. Throws <see cref="T:Java.Lang.IllegalStateException" /> if ejection failed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/provider/DocumentsProvider#ejectRoot(java.lang.String)" title="Reference documentation">Java documentation for <code>android.provider.DocumentsProvider.ejectRoot(java.lang.String)</code>.</a>
@@ -485,6 +491,12 @@
                 returned root ID must not be null. If parentDocumentId is not null
                 returned root ID must be null.</returns>
         <remarks>
+          <para>The path must start from the parent document if <paramref name="parentDocumentId" /> is not <see langword="null" /> or the root document
+            if <paramref name="parentDocumentId" /> is <see langword="null" />. If there are more than one path to this document,
+            return the most typical one. Include both the parent document or root document
+            and the requested document in the returned path.</para>
+          <para>This API assumes that document ID has enough info to infer the root.
+            Different roots should use different document ID to refer to the same document.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/provider/DocumentsProvider#findDocumentPath(java.lang.String,%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.provider.DocumentsProvider.findDocumentPath(java.lang.String, java.lang.String)</code>.</a>
@@ -496,6 +508,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.FileNotFoundException" />
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetDocumentMetadata">
@@ -542,13 +556,13 @@
           <para>Returns metadata associated with the document. The type of metadata returned
             is specific to the document type. For example the data returned for an image
             file will likely consist primarily or solely of EXIF metadata.</para>
-          <para>The returned <c>Bundle</c> will contain zero or more entries depending
+          <para>The returned <see cref="T:Android.OS.Bundle" /> will contain zero or more entries depending
             on the type of data supported by the document provider.</para>
           <list type="number">
             <item>
-              <description>A <see cref="F:Android.Provider.DocumentsContract.MetadataTypes" /> containing a <c>String[]</c> value.
+              <description>A <see cref="F:Android.Provider.DocumentsContract.MetadataTypes" /> containing a <c>string[]</c> value.
                 The string array identifies the type or types of metadata returned. Each
-                value in the can be used to access a <c>Bundle</c> of data
+                value in the can be used to access a <see cref="T:Android.OS.Bundle" /> of data
                 containing that type of data.</description>
             </item>
             <item>
@@ -568,6 +582,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+      <exception cref="T:Java.IO.FileNotFoundException" />
       </Docs>
     </Member>
     <Member MemberName="GetDocumentStreamTypes">
@@ -673,6 +688,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.IO.FileNotFoundException" />
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetType">
@@ -754,11 +770,11 @@
         <Parameter Name="uri" Type="Android.Net.Uri" />
       </Parameters>
       <Docs>
-        <param name="uri">The URI matched against the provider's registered routes.</param>
-        <summary>An unrestricted version of getType, which does not reveal sensitive information</summary>
-        <returns>The single-root MIME type for a matched root URI, or <see langword="null" /> for other routes.</returns>
+        <param name="uri">This value cannot be <see langword="null" />.</param>
+        <summary>An unrestricted version of <see cref="M:Android.Provider.DocumentsProvider.GetType(Android.Net.Uri)" />, which does not reveal sensitive information</summary>
+        <returns>The single-root MIME type for a root URI, or <see langword="null" /> for other URIs.</returns>
         <remarks>
-          <para>An unrestricted version of getType, which does not reveal sensitive information</para>
+          <para>An unrestricted version of <see cref="M:Android.Provider.DocumentsProvider.GetType(Android.Net.Uri)" />, which does not reveal sensitive information</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/provider/DocumentsProvider#getTypeAnonymous(android.net.Uri)" title="Reference documentation">Java documentation for <code>android.provider.DocumentsProvider.getTypeAnonymous(android.net.Uri)</code>.</a>
@@ -956,6 +972,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.FileNotFoundException" />
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
       </Docs>
     </Member>
     <Member MemberName="OpenAssetFile">
@@ -982,14 +1000,12 @@
         <Parameter Name="mode" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="uri">The URI whose file is to be opened.</param>
-        <param name="mode">Access mode for the file.  May be "r" for read-only access,
- "w" for write-only access (erasing whatever data is currently in
- the file), "wa" for write-only access to append to any existing data,
- "rw" for read and write access on any existing data, and "rwt" for read
- and write access that truncates any existing file.</param>
+       <param name="uri">The URI whose file is to be opened. This value cannot be <see langword="null" />.</param>
+       <param name="mode">The string representation of the file mode. Can be "r", "w", "wt", "wa", "rw" or "rwt".
+           Please note the exact implementation of these may differ for each Provider implementation - for example, "w" may or may not truncate.
+           This value cannot be <see langword="null" />.</param>
         <summary>Implementation is provided by the parent class.</summary>
-        <returns>Returns a new AssetFileDescriptor which you can use to access the file. This value may be null.</returns>
+        <returns>Returns a new <see cref="T:Android.Content.Res.AssetFileDescriptor" /> which you can use to access the file. This value may be <see langword="null" />.</returns>
         <remarks>
           <para>Implementation is provided by the parent class. Cannot be overridden.</para>
           <para>
@@ -1032,12 +1048,10 @@
         <Parameter Name="signal" Type="Android.OS.CancellationSignal" />
       </Parameters>
       <Docs>
-        <param name="uri">The URI whose file is to be opened.</param>
-        <param name="mode">Access mode for the file.  May be "r" for read-only access,
- "w" for write-only access (erasing whatever data is currently in
- the file), "wa" for write-only access to append to any existing data,
- "rw" for read and write access on any existing data, and "rwt" for read
- and write access that truncates any existing file.</param>
+       <param name="uri">The URI whose file is to be opened. This value cannot be <see langword="null" />.</param>
+       <param name="mode">The string representation of the file mode. Can be "r", "w", "wt", "wa", "rw" or "rwt".
+           Please note the exact implementation of these may differ for each Provider implementation - for example, "w" may or may not truncate.
+           This value cannot be <see langword="null" />.</param>
         <param name="signal">A signal to cancel the operation in progress, or
             <c>null</c> if none. For example, if you are downloading a
             file from the network to service a "rw" mode request, you
@@ -1045,7 +1059,7 @@
             <see cref="M:Android.OS.CancellationSignal.ThrowIfCanceled" /> to check whether
             the client has canceled the request and abort the download.</param>
         <summary>Implementation is provided by the parent class.</summary>
-        <returns>Returns a new AssetFileDescriptor which you can use to access the file. This value may be null.</returns>
+        <returns>Returns a new <see cref="T:Android.Content.Res.AssetFileDescriptor" /> which you can use to access the file. This value may be <see langword="null" />.</returns>
         <remarks>
           <para>Implementation is provided by the parent class. Cannot be overridden.</para>
           <para>
@@ -1096,11 +1110,11 @@
         <returns>The provider's file descriptor for the requested document and access mode.</returns>
         <remarks>
           <para>Open and return the requested document.</para>
-          <para>Your provider should return a reliable <c>ParcelFileDescriptor</c> to
+          <para>Your provider should return a reliable <see cref="T:Android.OS.ParcelFileDescriptor" /> to
             detect when the remote caller has finished reading or writing the
             document.</para>
           <para>Mode "r" should always be supported. Provider should throw
-            <c>UnsupportedOperationException</c> if the passing mode is not supported.
+            <see cref="T:Java.Lang.UnsupportedOperationException" /> if the passing mode is not supported.
             You may return a pipe or socket pair if the mode is exclusively "r" or
             "w", but complex modes like "rw" imply a normal file on disk that
             supports seeking.</para>
@@ -1118,6 +1132,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.IO.FileNotFoundException" />
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
         <altmember cref="M:Android.OS.ParcelFileDescriptor.Open(Java.IO.File,Android.OS.ParcelFileMode,Android.OS.Handler,Android.OS.ParcelFileDescriptor.IOnCloseListener)" />
         <altmember cref="M:Android.OS.ParcelFileDescriptor.CreateReliablePipe" />
         <altmember cref="M:Android.OS.ParcelFileDescriptor.CreateReliableSocketPair" />
@@ -1175,6 +1190,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.IO.FileNotFoundException" />
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
       </Docs>
     </Member>
     <Member MemberName="OpenFile">
@@ -1201,12 +1217,12 @@
         <Parameter Name="mode" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="uri">The URI whose file is to be opened.</param>
-        <param name="mode">Access mode for the file.  May be "r" for read-only access,
- "rw" for read and write access, or "rwt" for read and write access
- that truncates any existing file.</param>
+       <param name="uri">The URI whose file is to be opened. This value cannot be <see langword="null" />.</param>
+       <param name="mode">The string representation of the file mode. Can be "r", "w", "wt", "wa", "rw" or "rwt".
+           Please note the exact implementation of these may differ for each Provider implementation - for example, "w" may or may not truncate.
+           This value cannot be <see langword="null" />.</param>
         <summary>Implementation is provided by the parent class.</summary>
-        <returns>Returns a new ParcelFileDescriptor which you can use to access the file. This value may be null.</returns>
+        <returns>Returns a new <see cref="T:Android.OS.ParcelFileDescriptor" /> which you can use to access the file. This value may be <see langword="null" />.</returns>
         <remarks>
           <para>Implementation is provided by the parent class. Cannot be overridden.</para>
           <para>
@@ -1249,11 +1265,10 @@
         <Parameter Name="signal" Type="Android.OS.CancellationSignal" />
       </Parameters>
       <Docs>
-        <param name="uri">The URI whose file is to be opened.</param>
-        <param name="mode">Access mode for the file. May be "r" for read-only access,
-            "w" for write-only access, "rw" for read and write access, or
-            "rwt" for read and write access that truncates any existing
-            file.</param>
+        <param name="uri">The URI whose file is to be opened. This value cannot be <see langword="null" />.</param>
+        <param name="mode">The string representation of the file mode. Can be "r", "w", "wt", "wa", "rw" or "rwt".
+            Please note the exact implementation of these may differ for each Provider implementation - for example, "w" may or may not truncate.
+            This value cannot be <see langword="null" />.</param>
         <param name="signal">A signal to cancel the operation in progress, or
             <c>null</c> if none. For example, if you are downloading a
             file from the network to service a "rw" mode request, you
@@ -1261,7 +1276,7 @@
             <see cref="M:Android.OS.CancellationSignal.ThrowIfCanceled" /> to check whether
             the client has canceled the request and abort the download.</param>
         <summary>Implementation is provided by the parent class.</summary>
-        <returns>Returns a new ParcelFileDescriptor which you can use to access the file. This value may be null.</returns>
+        <returns>Returns a new <see cref="T:Android.OS.ParcelFileDescriptor" /> which you can use to access the file. This value may be <see langword="null" />.</returns>
         <remarks>
           <para>Implementation is provided by the parent class. Cannot be overridden.</para>
           <para>
@@ -1304,15 +1319,15 @@
         <Parameter Name="opts" Type="Android.OS.Bundle" />
       </Parameters>
       <Docs>
-        <param name="uri">The data in the content provider being queried.</param>
+        <param name="uri">The data in the content provider being queried. This value cannot be <see langword="null" />.</param>
         <param name="mimeTypeFilter">The type of data the client desires.  May be
  a pattern, such as *&#47;*, if the caller does not have specific type
  requirements; in this case the content provider will pick its best
  type matching the pattern.</param>
         <param name="opts">Additional options from the client.  The definitions of
- these are specific to the content provider being called.</param>
+ these are specific to the content provider being called. This value may be <see langword="null" />.</param>
         <summary>Implementation is provided by the parent class.</summary>
-        <returns>Returns a new AssetFileDescriptor from which the client can read data of the desired type. This value may be null.</returns>
+        <returns>Returns a new <see cref="T:Android.Content.Res.AssetFileDescriptor" /> from which the client can read data of the desired type. This value may be <see langword="null" />.</returns>
         <remarks>
           <para>Implementation is provided by the parent class. Cannot be overridden.</para>
           <para>
@@ -1328,6 +1343,8 @@
         </remarks>
         <exception cref="T:Java.IO.FileNotFoundException" />
         <altmember cref="M:Android.Provider.DocumentsProvider.OpenDocumentThumbnail(System.String,Android.Graphics.Point,Android.OS.CancellationSignal)" />
+        <altmember cref="M:Android.Provider.DocumentsProvider.OpenTypedDocument(System.String,System.String,Android.OS.Bundle,Android.OS.CancellationSignal)" />
+        <altmember cref="M:Android.Provider.DocumentsProvider.GetDocumentStreamTypes(System.String,System.String)" />
       </Docs>
     </Member>
     <Member MemberName="OpenTypedAssetFile">
@@ -1356,13 +1373,13 @@
         <Parameter Name="signal" Type="Android.OS.CancellationSignal" />
       </Parameters>
       <Docs>
-        <param name="uri">The data in the content provider being queried.</param>
+        <param name="uri">The data in the content provider being queried. This value cannot be <see langword="null" />.</param>
         <param name="mimeTypeFilter">The type of data the client desires.  May be
  a pattern, such as *&#47;*, if the caller does not have specific type
  requirements; in this case the content provider will pick its best
  type matching the pattern.</param>
         <param name="opts">Additional options from the client.  The definitions of
- these are specific to the content provider being called.</param>
+ these are specific to the content provider being called. This value may be <see langword="null" />.</param>
         <param name="signal">A signal to cancel the operation in progress, or
             <c>null</c> if none. For example, if you are downloading a
             file from the network to service a "rw" mode request, you
@@ -1370,7 +1387,7 @@
             <see cref="M:Android.OS.CancellationSignal.ThrowIfCanceled" /> to check whether
             the client has canceled the request and abort the download.</param>
         <summary>Implementation is provided by the parent class.</summary>
-        <returns>Returns a new AssetFileDescriptor from which the client can read data of the desired type. This value may be null.</returns>
+        <returns>Returns a new <see cref="T:Android.Content.Res.AssetFileDescriptor" /> from which the client can read data of the desired type. This value may be <see langword="null" />.</returns>
         <remarks>
           <para>Implementation is provided by the parent class. Cannot be overridden.</para>
           <para>
@@ -1386,6 +1403,8 @@
         </remarks>
         <exception cref="T:Java.IO.FileNotFoundException" />
         <altmember cref="M:Android.Provider.DocumentsProvider.OpenDocumentThumbnail(System.String,Android.Graphics.Point,Android.OS.CancellationSignal)" />
+        <altmember cref="M:Android.Provider.DocumentsProvider.OpenTypedDocument(System.String,System.String,Android.OS.Bundle,Android.OS.CancellationSignal)" />
+        <altmember cref="M:Android.Provider.DocumentsProvider.GetDocumentStreamTypes(System.String,System.String)" />
       </Docs>
     </Member>
     <Member MemberName="OpenTypedDocument">
@@ -1445,6 +1464,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
       </Docs>
     </Member>
     <Member MemberName="Query">
@@ -1486,10 +1506,10 @@
       <Docs>
         <param name="uri">The URI to query. This will be the full URI sent by the client. This value cannot be null.</param>
         <param name="projection">The list of columns to put into the cursor. If null provide a default set of columns.</param>
-        <param name="queryArgs">A Bundle containing additional information necessary for the operation. Arguments may include SQL style arguments, such as ContentResolver.QUERY_ARG_SQL_LIMIT, but note that the documentation for each individual provider will indicate which arguments they support. This value may be null.</param>
+        <param name="queryArgs">A <see cref="T:Android.OS.Bundle" /> containing additional information necessary for the operation. Arguments may include SQL style arguments, such as <see cref="F:Android.Content.ContentResolver.QueryArgSqlLimit" />, but note that the documentation for each individual provider will indicate which arguments they support. This value may be <see langword="null" />.</param>
         <param name="cancellationSignal">A signal to cancel the operation in progress, or null.</param>
         <summary>Implementation is provided by the parent class.</summary>
-        <returns>a Cursor or null.</returns>
+        <returns>a <see cref="T:Android.Database.ICursor" /> or <see langword="null" />.</returns>
         <remarks>
           <para>Implementation is provided by the parent class. Cannot be overridden.</para>
           <para>
@@ -1564,8 +1584,8 @@
         <altmember cref="M:Android.Provider.DocumentsProvider.QueryRoots(System.String[])" />
         <altmember cref="M:Android.Provider.DocumentsProvider.QueryRecentDocuments(System.String,System.String[])" />
         <altmember cref="M:Android.Provider.DocumentsProvider.QueryDocument(System.String,System.String[])" />
-        <altmember cref="M:Android.Provider.DocumentsProvider.QueryChildDocuments(System.String, System.String[], System.String[])" />
-        <altmember cref="M:Android.Provider.DocumentsProvider.QuerySearchDocuments(System.String, System.String, System.String)" />
+        <altmember cref="M:Android.Provider.DocumentsProvider.QueryChildDocuments(System.String,System.String[],System.String)" />
+        <altmember cref="M:Android.Provider.DocumentsProvider.QuerySearchDocuments(System.String,System.String,System.String[])" />
       </Docs>
     </Member>
     <Member MemberName="QueryChildDocuments">
@@ -1608,12 +1628,12 @@
         <param name="projection">list of <c>Document</c> columns to put into the
                        cursor. If <c>null</c> all supported columns should be
                        included.</param>
-        <param name="queryArgs">Bundle containing sorting information or other
+        <param name="queryArgs"><see cref="T:Android.OS.Bundle" /> containing sorting information or other
                        argument useful to the provider. If no sorting
                        information is available, default sorting
                        will be used, which may be unordered. See
                        <see cref="F:Android.Content.ContentResolver.QueryArgSortColumns" /> for
-                       details.</param>
+                       details. This value may be <see langword="null" />.</param>
         <summary>Override this method to return the children documents contained
             in the requested directory.</summary>
         <returns>A cursor containing only the requested directory's immediate child documents. The base overload forwards the extracted sort clause to <see cref="M:Android.Provider.DocumentsProvider.QueryChildDocuments(System.String,System.String[],System.String)" />.</returns>
@@ -1631,8 +1651,7 @@
             <see cref="M:Android.Database.ICursor.SetNotificationUri(Android.Content.ContentResolver,Android.Net.Uri)" /> with a relevant
             Uri, such as
             <see cref="M:Android.Provider.DocumentsContract.BuildChildDocumentsUri(System.String,System.String)" />. Then
-            you can call <c>ContentResolver#notifyChange(Uri,
-            android.database.ContentObserver, boolean)</c> with that Uri to send change
+            you can call <c>ContentResolver.NotifyChange</c> with that Uri to send change
             notifications.</para>
           <para>
             <format type="text/html">
@@ -1645,6 +1664,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
+        <exception cref="T:Java.IO.FileNotFoundException" />
       </Docs>
     </Member>
     <Member MemberName="QueryChildDocuments">
@@ -1708,8 +1729,7 @@
             <see cref="M:Android.Database.ICursor.SetNotificationUri(Android.Content.ContentResolver,Android.Net.Uri)" /> with a relevant
             Uri, such as
             <see cref="M:Android.Provider.DocumentsContract.BuildChildDocumentsUri(System.String,System.String)" />. Then
-            you can call <c>ContentResolver#notifyChange(Uri,
-            android.database.ContentObserver, boolean)</c> with that Uri to send change
+            you can call <c>ContentResolver.NotifyChange</c> with that Uri to send change
             notifications.</para>
           <para>
             <format type="text/html">
@@ -1726,6 +1746,7 @@
         <altmember cref="F:Android.Provider.DocumentsContract.ExtraLoading" />
         <altmember cref="F:Android.Provider.DocumentsContract.ExtraInfo" />
         <altmember cref="F:Android.Provider.DocumentsContract.ExtraError" />
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
       </Docs>
     </Member>
     <Member MemberName="QueryDocument">
@@ -1780,6 +1801,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.IO.FileNotFoundException" />
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
       </Docs>
     </Member>
     <Member MemberName="QueryRecentDocuments">
@@ -1885,15 +1907,15 @@
         <Parameter Name="signal" Type="Android.OS.CancellationSignal" />
       </Parameters>
       <Docs>
-        <param name="rootId">The provider-specific ID of the root whose recent documents are requested.</param>
+        <param name="rootId">The provider-specific ID of the root whose recent documents are requested. This value cannot be <see langword="null" />.</param>
         <param name="projection">list of <c>Document</c> columns to put into the
                        cursor. If <c>null</c> all supported columns should be
                        included.</param>
-        <param name="queryArgs">the extra query arguments.</param>
+        <param name="queryArgs">the extra query arguments. This value may be <see langword="null" />.</param>
         <param name="signal">used by the caller to signal if the request should be
                        cancelled. May be null.</param>
         <summary>Return recently modified documents under the requested root.</summary>
-        <returns>A cursor of recently modified documents supplied by the provider for this root.</returns>
+        <returns>A cursor of recently modified documents supplied by the provider for this root. This value may be <see langword="null" />.</returns>
         <remarks>
           <para>Return recently modified documents under the requested root. This will
             only be called for roots that advertise
@@ -1919,6 +1941,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.FileNotFoundException" />
       </Docs>
     </Member>
     <Member MemberName="QueryRoots">
@@ -1962,8 +1985,7 @@
           <para>Each root is defined by the metadata columns described in <c>Root</c>,
             including <see cref="F:Android.Provider.DocumentsContract.Root.ColumnDocumentId" /> which points to a directory
             representing a tree of documents to display under that root.</para>
-          <para>If this set of roots changes, you must call <c>ContentResolver#notifyChange(Uri,
-            android.database.ContentObserver, boolean)</c> with
+          <para>If this set of roots changes, you must call <c>ContentResolver.NotifyChange</c> with
             <see cref="M:Android.Provider.DocumentsContract.BuildRootsUri(System.String)" /> to notify the system.</para>
           <para />
           <para>
@@ -2035,9 +2057,8 @@
             return the complete contents.</para>
           <para>To support change notifications, you must
             <see cref="M:Android.Database.ICursor.SetNotificationUri(Android.Content.ContentResolver,Android.Net.Uri)" /> with a relevant
-            Uri, such as <c>DocumentsContract#buildSearchDocumentsUri(String,
-            String, String)</c>. Then you can call <c>ContentResolver#notifyChange(Uri,
-            android.database.ContentObserver, boolean)</c> with that Uri to send change
+            Uri, such as <see cref="M:Android.Provider.DocumentsContract.BuildSearchDocumentsUri(System.String,System.String,System.String)" />.
+            Then you can call <c>ContentResolver.NotifyChange</c> with that Uri to send change
             notifications.</para>
           <para>
             <format type="text/html">
@@ -2054,6 +2075,7 @@
         <altmember cref="F:Android.Provider.DocumentsContract.ExtraLoading" />
         <altmember cref="F:Android.Provider.DocumentsContract.ExtraInfo" />
         <altmember cref="F:Android.Provider.DocumentsContract.ExtraError" />
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
       </Docs>
     </Member>
     <Member MemberName="QuerySearchDocuments">
@@ -2102,7 +2124,7 @@
         <Parameter Name="queryArgs" Type="Android.OS.Bundle" />
       </Parameters>
       <Docs>
-        <param name="rootId">the root to search under.</param>
+        <param name="rootId">the root to search under. This value cannot be <see langword="null" />.</param>
         <param name="projection">list of <c>Document</c> columns to put into the
                        cursor. If <c>null</c> all supported columns should be
                        included.</param>
@@ -2111,13 +2133,13 @@
                        <see cref="F:Android.Provider.DocumentsContract.QueryArgDisplayName" />,
                        <see cref="F:Android.Provider.DocumentsContract.QueryArgMimeTypes" />,
                        <see cref="F:Android.Provider.DocumentsContract.QueryArgFileSizeOver" />,
-                       <see cref="F:Android.Provider.DocumentsContract.QueryArgLastModifiedAfter" />.</param>
+                       <see cref="F:Android.Provider.DocumentsContract.QueryArgLastModifiedAfter" />. This value cannot be <see langword="null" />.</param>
         <summary>Return documents that match the given query under the requested
             root.</summary>
         <returns>cursor containing search result. Include
                     <see cref="F:Android.Content.ContentResolver.ExtraHonoredArgs" /> in <c>Cursor</c>
                     extras <c>Bundle</c> when any QUERY_ARG_* value was honored
-                    during the preparation of the results.</returns>
+                    during the preparation of the results. This value may be <see langword="null" />.</returns>
         <remarks>
           <para>Return documents that match the given query under the requested
             root. The returned documents should be sorted by relevance in descending
@@ -2133,9 +2155,8 @@
             return the complete contents.</para>
           <para>To support change notifications, you must
             <see cref="M:Android.Database.ICursor.SetNotificationUri(Android.Content.ContentResolver,Android.Net.Uri)" /> with a relevant
-            Uri, such as <c>DocumentsContract#buildSearchDocumentsUri(String,
-            String, String)</c>. Then you can call <c>ContentResolver#notifyChange(Uri,
-            android.database.ContentObserver, boolean)</c> with that Uri to send change
+            Uri, such as <see cref="M:Android.Provider.DocumentsContract.BuildSearchDocumentsUri(System.String,System.String,System.String)" />.
+            Then you can call <c>ContentResolver.NotifyChange</c> with that Uri to send change
             notifications.</para>
           <para>
             <format type="text/html">
@@ -2148,6 +2169,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.FileNotFoundException" />
       </Docs>
     </Member>
     <Member MemberName="QuerySearchDocuments">
@@ -2204,20 +2226,21 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="parentDocumentId">the directory to search under.</param>
-        <param name="query">string to match documents against.</param>
+        <param name="parentDocumentId">the directory to search under. This value cannot be <see langword="null" />.</param>
+        <param name="query">string to match documents against. This value cannot be <see langword="null" />.</param>
         <param name="projection">list of <c>Document</c> columns to put into the cursor. If <c>null</c>
                 all supported columns should be included.</param>
         <param name="signal">used by the caller to signal if the request should be cancelled. May be null.</param>
         <summary>Return documents that match the given query under the requested directory.</summary>
-        <returns>A cursor of matching documents below the specified directory. The base method throws <see cref="T:Java.Lang.UnsupportedOperationException" />.</returns>
+        <returns>A cursor of matching documents below the specified directory. This value may be <see langword="null" />. The base method throws <see cref="T:Java.Lang.UnsupportedOperationException" />.</returns>
         <remarks>
-          <para>Return documents that match the given query under the requested directory. The returned documents should be sorted by relevance in descending order. How documents are matched against the query string is an implementation detail left to each provider, but it's suggested that at least Document.COLUMN_DISPLAY_NAME be matched in a case-insensitive fashion.</para>
-          <para>If your provider is cloud-based, and you have some data cached or pinned locally, you may return the local data immediately, setting DocumentsContract.EXTRA_LOADING on the Cursor to indicate that you are still fetching additional data. Then, when the network data is available, you can send a change notification to trigger a requery and return the complete contents.</para>
-          <para>To support change notifications, you must <see cref="M:Android.Database.ICursor.SetNotificationUri(Android.Content.ContentResolver,Android.Net.Uri)" /> with a relevant Uri, such as <see cref="M:Android.Provider.DocumentsContract.BuildSearchDocumentsUri(Android.Net.Uri,System.String)" />. Then you can call <see cref="M:Android.Content.ContentResolver.NotifyChange(Android.Net.Uri,Android.Database.ContentObserver,System.Boolean)" /> with that Uri to send change notifications.</para>
+          <para>Return documents that match the given query under the requested directory. The returned documents should be sorted by relevance in descending order. How documents are matched against the query string is an implementation detail left to each provider, but it's suggested that at least <see cref="F:Android.Provider.DocumentsContract.Document.ColumnDisplayName" /> be matched in a case-insensitive fashion.</para>
+          <para>If your provider is cloud-based, and you have some data cached or pinned locally, you may return the local data immediately, setting <see cref="F:Android.Provider.DocumentsContract.ExtraLoading" /> on the <see cref="T:Android.Database.ICursor" /> to indicate that you are still fetching additional data. Then, when the network data is available, you can send a change notification to trigger a requery and return the complete contents.</para>
+          <para>To support change notifications, you must <see cref="M:Android.Database.ICursor.SetNotificationUri(Android.Content.ContentResolver,Android.Net.Uri)" /> with a relevant Uri, such as <see cref="M:Android.Provider.DocumentsContract.BuildSearchDocumentsUri(Android.Net.Uri,System.String)" />. Then you can call <c>ContentResolver.NotifyChange</c> with that Uri to send change notifications.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/DocumentsProvider#querySearchDocuments(java.lang.String,%20java.lang.String,%20java.lang.String[],%20android.os.CancellationSignal)" title="Reference documentation">Android reference for <code>android.provider.DocumentsProvider.querySearchDocuments</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.FileNotFoundException" />
       </Docs>
     </Member>
     <Member MemberName="QuerySearchDocuments">
@@ -2274,24 +2297,25 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="parentDocumentId">the directory to search under.</param>
+        <param name="parentDocumentId">the directory to search under. This value cannot be <see langword="null" />.</param>
         <param name="projection">list of <c>Document</c> columns to put into the cursor. If <c>null</c>
                 all supported columns should be included.</param>
         <param name="queryArgs">the query arguments. <see cref="F:Android.Provider.DocumentsContract.QueryArgExcludeMedia" />,
-                <see cref="F:Android.Provider.DocumentsContract.QueryArgDisplayName" />, <see cref="F:Android.Provider.DocumentsContract.QueryArgMimeTypes" />, <see cref="F:Android.Provider.DocumentsContract.QueryArgFileSizeOver" />, <see cref="F:Android.Provider.DocumentsContract.QueryArgLastModifiedAfter" />.</param>
+                <see cref="F:Android.Provider.DocumentsContract.QueryArgDisplayName" />, <see cref="F:Android.Provider.DocumentsContract.QueryArgMimeTypes" />, <see cref="F:Android.Provider.DocumentsContract.QueryArgFileSizeOver" />, <see cref="F:Android.Provider.DocumentsContract.QueryArgLastModifiedAfter" />. This value cannot be <see langword="null" />.</param>
         <param name="signal">used by the caller to signal if the request should be cancelled. May be null.</param>
         <summary>Return documents that match the given query under the requested directory.</summary>
         <returns>cursor containing search result. Include <see cref="F:Android.Content.ContentResolver.ExtraHonoredArgs" />
                 in <c>Cursor</c> extras <c>Bundle</c> when any QUERY_ARG_* value was honored during the
-                preparation of the results.</returns>
+                preparation of the results. This value may be <see langword="null" />.</returns>
         <remarks>
-          <para>Return documents that match the given query under the requested directory. The returned documents should be sorted by relevance in descending order. How documents are matched against the query string is an implementation detail left to each provider, but it's suggested that at least Document.COLUMN_DISPLAY_NAME be matched in a case-insensitive fashion.</para>
-          <para>This method is called for subtree-level searches. It requires the specific directory to advertise Document.FLAG_SUPPORTS_SUBTREE_SEARCH.</para>
-          <para>If your provider is cloud-based, and you have some data cached or pinned locally, you may return the local data immediately, setting DocumentsContract.EXTRA_LOADING on the Cursor to indicate that you are still fetching additional data. Then, when the network data is available, you can send a change notification to trigger a requery and return the complete contents.</para>
-          <para>To support change notifications, you must <see cref="M:Android.Database.ICursor.SetNotificationUri(Android.Content.ContentResolver,Android.Net.Uri)" /> with a relevant Uri, such as <see cref="M:Android.Provider.DocumentsContract.BuildSearchDocumentsUri(Android.Net.Uri,System.String)" />. Then you can call <see cref="M:Android.Content.ContentResolver.NotifyChange(Android.Net.Uri,Android.Database.ContentObserver,System.Boolean)" /> with that Uri to send change notifications.</para>
+          <para>Return documents that match the given query under the requested directory. The returned documents should be sorted by relevance in descending order. How documents are matched against the query string is an implementation detail left to each provider, but it's suggested that at least <see cref="F:Android.Provider.DocumentsContract.Document.ColumnDisplayName" /> be matched in a case-insensitive fashion.</para>
+          <para>This method is called for subtree-level searches. It requires the specific directory to advertise <see cref="F:Android.Provider.DocumentContractFlags.SupportsSubtreeSearch" />.</para>
+          <para>If your provider is cloud-based, and you have some data cached or pinned locally, you may return the local data immediately, setting <see cref="F:Android.Provider.DocumentsContract.ExtraLoading" /> on the <see cref="T:Android.Database.ICursor" /> to indicate that you are still fetching additional data. Then, when the network data is available, you can send a change notification to trigger a requery and return the complete contents.</para>
+          <para>To support change notifications, you must <see cref="M:Android.Database.ICursor.SetNotificationUri(Android.Content.ContentResolver,Android.Net.Uri)" /> with a relevant Uri, such as <see cref="M:Android.Provider.DocumentsContract.BuildSearchDocumentsUri(Android.Net.Uri,System.String)" />. Then you can call <c>ContentResolver.NotifyChange</c> with that Uri to send change notifications.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/DocumentsProvider#querySearchDocuments(java.lang.String,%20java.lang.String[],%20android.os.Bundle,%20android.os.CancellationSignal)" title="Reference documentation">Android reference for <code>android.provider.DocumentsProvider.querySearchDocuments</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.FileNotFoundException" />
       </Docs>
     </Member>
     <Member MemberName="QueryTrashDocuments">
@@ -2338,18 +2362,20 @@
         <Parameter Name="signal" Type="Android.OS.CancellationSignal" />
       </Parameters>
       <Docs>
-        <param name="rootId">the root to return trash items for.</param>
+        <param name="rootId">the root to return trash items for. This value cannot be <see langword="null" />.</param>
         <param name="projection">list of <c>Document</c> columns to put into the cursor. If <c>null</c>
                 all supported columns should be included.</param>
-        <param name="queryArgs">the extra query arguments.</param>
+        <param name="queryArgs">the extra query arguments. This value may be <see langword="null" />.</param>
         <param name="signal">used by the caller to signal if the request should be cancelled. May be null.</param>
         <summary>Queries trashed documents associated with the specified root.</summary>
         <returns>a cursor of trashed documents. This will be called for each provider (for local just
-                externalstorage provider) and combine the results.</returns>
+                externalstorage provider) and combine the results. This value may be <see langword="null" />.</returns>
         <remarks>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/DocumentsProvider#queryTrashDocuments(java.lang.String,%20java.lang.String[],%20android.os.Bundle,%20android.os.CancellationSignal)" title="Reference documentation">Android reference for <code>android.provider.DocumentsProvider.queryTrashDocuments</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
+        <exception cref="T:Java.IO.FileNotFoundException" />
       </Docs>
     </Member>
     <Member MemberName="RemoveDocument">
@@ -2400,6 +2426,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
+        <exception cref="T:Java.IO.FileNotFoundException" />
       </Docs>
     </Member>
     <Member MemberName="RenameDocument">
@@ -2451,6 +2479,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.IO.FileNotFoundException" />
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
       </Docs>
     </Member>
     <Member MemberName="RestoreDocumentFromTrash">
@@ -2488,7 +2517,7 @@
         <Parameter Name="targetParentDocumentId" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="documentId">the document to restore.</param>
+        <param name="documentId">the document to restore. This value cannot be <see langword="null" />.</param>
         <param name="targetParentDocumentId">the target location to restore the document to. If
                                           <c>null</c>, the restore path will be obtained
                                           from the <c>documentId</c></param>
@@ -2500,6 +2529,8 @@
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/DocumentsProvider#restoreDocumentFromTrash(java.lang.String,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.provider.DocumentsProvider.restoreDocumentFromTrash</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
+        <exception cref="T:Java.IO.FileNotFoundException" />
       </Docs>
     </Member>
     <Member MemberName="RevokeDocumentPermission">
@@ -2652,7 +2683,7 @@
         <Parameter Name="documentId" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="documentId">the document to trash.</param>
+        <param name="documentId">the document to trash. This value cannot be <see langword="null" />.</param>
         <summary>Trash the requested document.</summary>
         <returns>the document id of the trashed document or return <c>null</c> in case of failure.</returns>
         <remarks>
@@ -2661,6 +2692,8 @@
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/DocumentsProvider#trashDocument(java.lang.String)" title="Reference documentation">Android reference for <code>android.provider.DocumentsProvider.trashDocument</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Android.App.AuthenticationRequiredException">If authentication is required from the user (such as login credentials), but it is not guaranteed that the client will handle this properly.</exception>
+        <exception cref="T:Java.IO.FileNotFoundException" />
       </Docs>
     </Member>
     <Member MemberName="Update">

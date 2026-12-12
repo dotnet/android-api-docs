@@ -183,19 +183,20 @@
       </Parameters>
       <Docs>
         <param name="config">an override line break config. This value cannot be null.</param>
-        <summary>Merges line break config with other config Update the internal configurations with passed config.</summary>
+        <summary>Merges line break config with other config Update the internal configurations with passed <paramref name="config" />.</summary>
         <returns>This Builder. This value cannot be null.</returns>
         <remarks>
-          <para>Merges another configuration into this builder. Unspecified values in the passed configuration leave the builder's existing values unchanged. In the following Java example, the passed configuration has an unspecified line-break style, so the result keeps <see cref="F:Android.Graphics.Text.LineBreakStyle.Strict" />.</para>
-          <code lang="text/java">    LineBreakConfig override = new LineBreakConfig.Builder()
-         .setLineBreakWordStyle(LineBreakConfig.LINE_BREAK_WORD_STYLE_PHRASE)
-         .build();  // UNSPECIFIED if no setLineBreakStyle is called.
-    LineBreakConfig config = new LineBreakConfig.Builder()
-         .setLineBreakStyle(LineBreakConfig.LINE_BREAK_STYLE_STRICT)
-         .merge(override)
-         .build();
-    // Here, config has LINE_BREAK_STYLE_STRICT of line break config and
-    // LINE_BREAK_WORD_STYLE_PHRASE of line break word style.</code>
+          <para>Merges line break config with other config Update the internal configurations with passed <paramref name="config" />.
+            If the config values of passed <paramref name="config" /> are unspecified, the original config values are kept.
+            For example, the following code passes <paramref name="config" /> that has
+            <see cref="F:Android.Graphics.Text.LineBreakStyle.Unspecified" />.
+            This code generates <see cref="T:Android.Graphics.Text.LineBreakConfig" /> that has line break config
+            <see cref="F:Android.Graphics.Text.LineBreakStyle.Strict" />.</para>
+          <code lang="csharp">using var overrideBuilder = new LineBreakConfig.Builder();
+using var overrides = overrideBuilder.SetLineBreakWordStyle((int)LineBreakWordStyle.Phrase).Build();
+
+using var builder = new LineBreakConfig.Builder();
+using var merged = builder.SetLineBreakStyle((int)LineBreakStyle.Strict).Merge(overrides).Build();</code>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/text/LineBreakConfig.Builder#merge(android.graphics.text.LineBreakConfig)" title="Reference documentation">Android reference for <code>android.graphics.text.LineBreakConfig.Builder.merge</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -228,11 +229,11 @@
         <Parameter Name="hyphenation" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="hyphenation">The hyphenation preference, as the integer value of <see cref="F:Android.Graphics.Text.LineBreakHyphenation.Unspecified" />, <see cref="F:Android.Graphics.Text.LineBreakHyphenation.Enabled" />, or <see cref="F:Android.Graphics.Text.LineBreakHyphenation.Disabled" />.</param>
-        <summary>Sets the hyphenation preference. Even if <see cref="F:Android.Graphics.Text.LineBreakHyphenation.Enabled" /> is specified, hyphenation is not performed if the text layout or line breaker is configured with <see cref="F:Android.Graphics.Text.HyphenationFrequency.None" />.</summary>
+        <param name="hyphenation">The hyphenation preference.</param>
+        <summary>Sets the hyphenation preference Note: Even if the <see cref="F:Android.Graphics.Text.LineBreakHyphenation.Enabled" /> is specified, the hyphenation will not be performed if the <see cref="T:Android.Widget.TextView" /> or underlying <see cref="T:Android.Text.StaticLayout" />, <see cref="T:Android.Graphics.Text.LineBreaker" /> are configured with <see cref="F:Android.Graphics.Text.HyphenationFrequency.None" />.</summary>
         <returns>This Builder. This value cannot be null.</returns>
         <remarks>
-          <para>Sets the hyphenation preference. Even if <see cref="F:Android.Graphics.Text.LineBreakHyphenation.Enabled" /> is specified, hyphenation is not performed if the text layout or line breaker is configured with <see cref="F:Android.Graphics.Text.HyphenationFrequency.None" />. Even if hyphenation is enabled with the <see cref="F:Android.Graphics.Text.BreakStrategy.Simple" /> line-break strategy, it is not performed unless a single word cannot meet the width constraints.</para>
+          <para>Sets the hyphenation preference Note: Even if the <see cref="F:Android.Graphics.Text.LineBreakHyphenation.Enabled" /> is specified, the hyphenation will not be performed if the <see cref="T:Android.Widget.TextView" /> or underlying <see cref="T:Android.Text.StaticLayout" />, <see cref="T:Android.Graphics.Text.LineBreaker" /> are configured with <see cref="F:Android.Graphics.Text.HyphenationFrequency.None" />. Note: Even if the hyphenation is enabled with a line break strategy <see cref="F:Android.Graphics.Text.BreakStrategy.Simple" />, the hyphenation will not be performed unless a single word cannot meet width constraints.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/text/LineBreakConfig.Builder#setHyphenation(int)" title="Reference documentation">Android reference for <code>android.graphics.text.LineBreakConfig.Builder.setHyphenation</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -265,7 +266,7 @@
         <Parameter Name="lineBreakStyle" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="lineBreakStyle">The new line-break style, as the integer value of <see cref="F:Android.Graphics.Text.LineBreakStyle.None" />, <see cref="F:Android.Graphics.Text.LineBreakStyle.Loose" />, <see cref="F:Android.Graphics.Text.LineBreakStyle.Normal" />, <see cref="F:Android.Graphics.Text.LineBreakStyle.Strict" />, <see cref="F:Android.Graphics.Text.LineBreakStyle.Unspecified" />, <see cref="F:Android.Graphics.Text.LineBreakStyle.NoBreak" />, or <see cref="F:Android.Graphics.Text.LineBreakStyle.Auto" />.</param>
+        <param name="lineBreakStyle">The new line-break style.</param>
         <summary>Sets the line-break style.</summary>
         <returns>This Builder. This value cannot be null.</returns>
         <remarks>
@@ -302,7 +303,7 @@
         <Parameter Name="lineBreakWordStyle" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="lineBreakWordStyle">The new line-break word style, as the integer value of <see cref="F:Android.Graphics.Text.LineBreakWordStyle.None" />, <see cref="F:Android.Graphics.Text.LineBreakWordStyle.Phrase" />, <see cref="F:Android.Graphics.Text.LineBreakWordStyle.Unspecified" />, or <see cref="F:Android.Graphics.Text.LineBreakWordStyle.Auto" />.</param>
+        <param name="lineBreakWordStyle">The new line-break word style.</param>
         <summary>Sets the line-break word style.</summary>
         <returns>This Builder. This value cannot be null.</returns>
         <remarks>
