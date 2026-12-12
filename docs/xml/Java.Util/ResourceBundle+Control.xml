@@ -22,22 +22,18 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>
-      <c>ResourceBundle.Control</c> defines a set of callback methods
-            that are invoked by the <c>ResourceBundle#getBundle(String,
-            Locale, ClassLoader, Control) ResourceBundle.getBundle</c> factory
+    <summary><c>ResourceBundle.Control</c> defines a set of callback methods
+            that are invoked by the <see cref="M:Java.Util.ResourceBundle.GetBundle(System.String,Java.Util.Locale,Java.Lang.ClassLoader,Java.Util.ResourceBundle.Control)" /> factory
             methods during the bundle loading process.</summary>
     <remarks>
-      <para>
-        <c>ResourceBundle.Control</c> defines a set of callback methods
-            that are invoked by the <c>ResourceBundle#getBundle(String,
-            Locale, ClassLoader, Control) ResourceBundle.getBundle</c> factory
+      <para><c>ResourceBundle.Control</c> defines a set of callback methods
+            that are invoked by the <see cref="M:Java.Util.ResourceBundle.GetBundle(System.String,Java.Util.Locale,Java.Lang.ClassLoader,Java.Util.ResourceBundle.Control)" /> factory
             methods during the bundle loading process. In other words, a
             <c>ResourceBundle.Control</c> collaborates with the factory
             methods for loading resource bundles. The default implementation of
             the callback methods provides the information necessary for the
             factory methods to perform the default behavior.</para>
-      <para>In addition to the callback methods, the <c>#toBundleName(String, Locale) toBundleName</c> and <c>#toResourceName(String, String) toResourceName</c> methods are defined
+      <para>In addition to the callback methods, the <see cref="M:Java.Util.ResourceBundle.Control.ToBundleName(System.String,Java.Util.Locale)" /> and <see cref="M:Java.Util.ResourceBundle.Control.ToResourceName(System.String,System.String)" /> methods are defined
             primarily for convenience in implementing the callback
             methods. However, the <c>toBundleName</c> method could be
             overridden to provide different conventions in the organization and
@@ -47,9 +43,7 @@
       <para>Two factory methods, <see cref="M:Java.Util.ResourceBundle.Control.GetControl(System.Collections.Generic.IList{System.String})" /> and <see cref="M:Java.Util.ResourceBundle.Control.GetNoFallbackControl(System.Collections.Generic.IList{System.String})" />, provide
             <c>ResourceBundle.Control</c> instances that implement common
             variations of the default bundle loading process.</para>
-      <para>The formats returned by the <c>Control#getFormats(String)
-            getFormats</c> method and candidate locales returned by the <c>ResourceBundle.Control#getCandidateLocales(String, Locale)
-            getCandidateLocales</c> method must be consistent in all
+      <para>The formats returned by the <see cref="M:Java.Util.ResourceBundle.Control.GetFormats(System.String)" /> method and candidate locales returned by the <see cref="M:Java.Util.ResourceBundle.Control.GetCandidateLocales(System.String,Java.Util.Locale)" /> method must be consistent in all
             <c>ResourceBundle.getBundle</c> invocations for the same base
             bundle. Otherwise, the <c>ResourceBundle.getBundle</c> methods
             may return unintended bundles. For example, if only
@@ -72,12 +66,11 @@
       <para>The following code lets <c>ResourceBundle.getBundle</c> look
             up only properties-based resources.</para>
       <code lang="text/java">import java.util.*;
-            import static java.util.ResourceBundle.Control.*;
-            ...
-            ResourceBundle bundle =
-              ResourceBundle.getBundle("MyResources", new Locale("fr", "CH"),
-                                       ResourceBundle.Control.getControl(FORMAT_PROPERTIES));
-            </code>
+import static java.util.ResourceBundle.Control.*;
+...
+ResourceBundle bundle =
+  ResourceBundle.getBundle("MyResources", new Locale("fr", "CH"),
+                           ResourceBundle.Control.getControl(FORMAT_PROPERTIES));</code>
       <para>Given the resource bundles in the example in
             the <c>ResourceBundle.getBundle</c> description, this
             <c>ResourceBundle.getBundle</c> call loads
@@ -87,71 +80,69 @@
             is not hidden, but <c>MyResources_fr_CH.class</c> is.)</para>
       <para><b>Example 2</b></para>
       <para>The following is an example of loading XML-based bundles
-            using <c>Properties#loadFromXML(java.io.InputStream)
-            Properties.loadFromXML</c>.</para>
+            using <see cref="M:Java.Util.Properties.LoadFromXML(System.IO.Stream)" />.</para>
       <code lang="text/java">ResourceBundle rb = ResourceBundle.getBundle("Messages",
-                new ResourceBundle.Control() {
-                    public List&lt;String&gt; getFormats(String baseName) {
-                        if (baseName == null)
-                            throw new NullPointerException();
-                        return Arrays.asList("xml");
-                    }
-                    public ResourceBundle newBundle(String baseName,
-                                                    Locale locale,
-                                                    String format,
-                                                    ClassLoader loader,
-                                                    boolean reload)
-                                     throws IllegalAccessException,
-                                            InstantiationException,
-                                            IOException {
-                        if (baseName == null || locale == null
-                              || format == null || loader == null)
-                            throw new NullPointerException();
-                        ResourceBundle bundle = null;
-                        if (format.equals("xml")) {
-                            String bundleName = toBundleName(baseName, locale);
-                            String resourceName = toResourceName(bundleName, format);
-                            InputStream stream = null;
-                            if (reload) {
-                                URL url = loader.getResource(resourceName);
-                                if (url != null) {
-                                    URLConnection connection = url.openConnection();
-                                    if (connection != null) {
-                                        // Disable caches to get fresh data for
-                                        // reloading.
-                                        connection.setUseCaches(false);
-                                        stream = connection.getInputStream();
-                                    }
-                                }
-                            } else {
-                                stream = loader.getResourceAsStream(resourceName);
-                            }
-                            if (stream != null) {
-                                BufferedInputStream bis = new BufferedInputStream(stream);
-                                bundle = new XMLResourceBundle(bis);
-                                bis.close();
-                            }
+    new ResourceBundle.Control() {
+        public List&lt;String&gt; getFormats(String baseName) {
+            if (baseName == null)
+                throw new NullPointerException();
+            return Arrays.asList("xml");
+        }
+        public ResourceBundle newBundle(String baseName,
+                                        Locale locale,
+                                        String format,
+                                        ClassLoader loader,
+                                        boolean reload)
+                         throws IllegalAccessException,
+                                InstantiationException,
+                                IOException {
+            if (baseName == null || locale == null
+                  || format == null || loader == null)
+                throw new NullPointerException();
+            ResourceBundle bundle = null;
+            if (format.equals("xml")) {
+                String bundleName = toBundleName(baseName, locale);
+                String resourceName = toResourceName(bundleName, format);
+                InputStream stream = null;
+                if (reload) {
+                    URL url = loader.getResource(resourceName);
+                    if (url != null) {
+                        URLConnection connection = url.openConnection();
+                        if (connection != null) {
+                            // Disable caches to get fresh data for
+                            // reloading.
+                            connection.setUseCaches(false);
+                            stream = connection.getInputStream();
                         }
-                        return bundle;
                     }
-                });
-            
-            ...
-            
-            private static class XMLResourceBundle extends ResourceBundle {
-                private Properties props;
-                XMLResourceBundle(InputStream stream) throws IOException {
-                    props = new Properties();
-                    props.loadFromXML(stream);
+                } else {
+                    stream = loader.getResourceAsStream(resourceName);
                 }
-                protected Object handleGetObject(String key) {
-                    return props.getProperty(key);
-                }
-                public Enumeration&lt;String&gt; getKeys() {
-                    ...
+                if (stream != null) {
+                    BufferedInputStream bis = new BufferedInputStream(stream);
+                    bundle = new XMLResourceBundle(bis);
+                    bis.close();
                 }
             }
-            </code>
+            return bundle;
+        }
+    });
+
+...
+
+private static class XMLResourceBundle extends ResourceBundle {
+    private Properties props;
+    XMLResourceBundle(InputStream stream) throws IOException {
+        props = new Properties();
+        props.loadFromXML(stream);
+    }
+    protected Object handleGetObject(String key) {
+        return props.getProperty(key);
+    }
+    public Enumeration&lt;String&gt; getKeys() {
+        ...
+    }
+}</code>
       <para>Added in 1.6.</para>
       <para>
         <format type="text/html">
@@ -394,7 +385,7 @@
             chain</i>), if the corresponding resource bundles for the
             candidate locales exist and their parents are not defined by
             loaded resource bundles themselves.  The last element of the list
-            must be a Locale#ROOT root locale if it is desired to
+            must be a <see cref="P:Java.Util.Locale.Root">root locale</see> if it is desired to
             have the base bundle as the terminal of the parent chain.</para>
           <para>If the given locale is equal to <c>Locale.ROOT</c> (the
             root locale), a <c>List</c> containing only the root
@@ -409,138 +400,77 @@
             <c>Locale</c>s using the rules described below.  In the
             description below, <i>L</i>, <i>S</i>, <i>C</i> and <i>V</i>
             respectively represent non-empty language, script, country, and
-            variant.  For example, [&lt;em&gt;L&lt;/em&gt;, &lt;em&gt;C&lt;/em&gt;] represents a
+            variant.  For example, [<i>L</i>, <i>C</i>] represents a
             <c>Locale</c> that has non-empty values only for language and
-            country.  The form &lt;em&gt;L&lt;/em&gt;("xx") represents the (non-empty)
+            country.  The form <i>L</i>("xx") represents the (non-empty)
             language value is "xx".  For all cases, <c>Locale</c>s whose
-            final component values are empty strings are omitted.
-            
-            &lt;ol&gt;&lt;li&gt;For an input <c>Locale</c> with an empty script value,
-            append candidate <c>Locale</c>s by omitting the final component
-            one by one as below:
-            
-            &lt;ul&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;, <i>C</i>, &lt;em&gt;V&lt;/em&gt;] &lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;, &lt;em&gt;C&lt;/em&gt;] &lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;] &lt;/li&gt;
-            &lt;li&gt; <c>Locale.ROOT</c>&lt;/li&gt;
-            &lt;/ul&gt;&lt;/li&gt;
-            
-            &lt;li&gt;For an input <c>Locale</c> with a non-empty script value,
-            append candidate <c>Locale</c>s by omitting the final component
-            up to language, then append candidates generated from the
-            <c>Locale</c> with country and variant restored:
-            
-            &lt;ul&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;, <i>S</i>, <i>C</i>, &lt;em&gt;V&lt;/em&gt;]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;, <i>S</i>, &lt;em&gt;C&lt;/em&gt;]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;, &lt;em&gt;S&lt;/em&gt;]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;, <i>C</i>, &lt;em&gt;V&lt;/em&gt;]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;, &lt;em&gt;C&lt;/em&gt;]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;]&lt;/li&gt;
-            &lt;li&gt; <c>Locale.ROOT</c>&lt;/li&gt;
-            &lt;/ul&gt;&lt;/li&gt;
-            
-            &lt;li&gt;For an input <c>Locale</c> with a variant value consisting
-            of multiple subtags separated by underscore, generate candidate
-            <c>Locale</c>s by omitting the variant subtags one by one, then
-            insert them after every occurrence of <c> Locale</c>s with the
-            full variant value in the original list.  For example, if
-            the variant consists of two subtags <i>V1</i> and <i>V2</i>:
-            
-            &lt;ul&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;, <i>S</i>, <i>C</i>, <i>V1</i>, &lt;em&gt;V2&lt;/em&gt;]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;, <i>S</i>, <i>C</i>, &lt;em&gt;V1&lt;/em&gt;]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;, <i>S</i>, &lt;em&gt;C&lt;/em&gt;]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;, &lt;em&gt;S&lt;/em&gt;]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;, <i>C</i>, <i>V1</i>, &lt;em&gt;V2&lt;/em&gt;]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;, <i>C</i>, &lt;em&gt;V1&lt;/em&gt;]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;, &lt;em&gt;C&lt;/em&gt;]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;]&lt;/li&gt;
-            &lt;li&gt; <c>Locale.ROOT</c>&lt;/li&gt;
-            &lt;/ul&gt;&lt;/li&gt;
-            
-            &lt;li&gt;Special cases for Chinese.  When an input <c>Locale</c> has the
-            language "zh" (Chinese) and an empty script value, either "Hans" (Simplified) or
-            "Hant" (Traditional) might be supplied, depending on the country.
-            When the country is "CN" (China) or "SG" (Singapore), "Hans" is supplied.
-            When the country is "HK" (Hong Kong SAR China), "MO" (Macau SAR China),
-            or "TW" (Taiwan), "Hant" is supplied.  For all other countries or when the country
-            is empty, no script is supplied.  For example, for <c>Locale("zh", "CN")
-            </c>, the candidate list will be:
-            &lt;ul&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;("zh"), &lt;em&gt;S&lt;/em&gt;("Hans"), &lt;em&gt;C&lt;/em&gt;("CN")]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;("zh"), &lt;em&gt;S&lt;/em&gt;("Hans")]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;("zh"), &lt;em&gt;C&lt;/em&gt;("CN")]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;("zh")]&lt;/li&gt;
-            &lt;li&gt; <c>Locale.ROOT</c>&lt;/li&gt;
-            &lt;/ul&gt;
-            
-            For <c>Locale("zh", "TW")</c>, the candidate list will be:
-            &lt;ul&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;("zh"), &lt;em&gt;S&lt;/em&gt;("Hant"), &lt;em&gt;C&lt;/em&gt;("TW")]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;("zh"), &lt;em&gt;S&lt;/em&gt;("Hant")]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;("zh"), &lt;em&gt;C&lt;/em&gt;("TW")]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;("zh")]&lt;/li&gt;
-            &lt;li&gt; <c>Locale.ROOT</c>&lt;/li&gt;
-            &lt;/ul&gt;&lt;/li&gt;
-            
-            &lt;li&gt;Special cases for Norwegian.  Both <c>Locale("no", "NO",
-            "NY")</c> and <c>Locale("nn", "NO")</c> represent Norwegian
-            Nynorsk.  When a locale's language is "nn", the standard candidate
-            list is generated up to [&lt;em&gt;L&lt;/em&gt;("nn")], and then the following
-            candidates are added:
-            
-            &lt;ul&gt;&lt;li&gt; [&lt;em&gt;L&lt;/em&gt;("no"), &lt;em&gt;C&lt;/em&gt;("NO"), &lt;em&gt;V&lt;/em&gt;("NY")]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;("no"), &lt;em&gt;C&lt;/em&gt;("NO")]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;("no")]&lt;/li&gt;
-            &lt;li&gt; <c>Locale.ROOT</c>&lt;/li&gt;
-            &lt;/ul&gt;
-            
-            If the locale is exactly <c>Locale("no", "NO", "NY")</c>, it is first
-            converted to <c>Locale("nn", "NO")</c> and then the above procedure is
-            followed.</para>
-          <para>Also, Java treats the language "no" as a synonym of Norwegian
-            Bokm&#xE5;l "nb".  Except for the single case <c>Locale("no",
-            "NO", "NY")</c> (handled above), when an input <c>Locale</c>
-            has language "no" or "nb", candidate <c>Locale</c>s with
-            language code "no" and "nb" are interleaved, first using the
-            requested language, then using its synonym. For example,
-            <c>Locale("nb", "NO", "POSIX")</c> generates the following
-            candidate list:
-            
-            &lt;ul&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;("nb"), &lt;em&gt;C&lt;/em&gt;("NO"), &lt;em&gt;V&lt;/em&gt;("POSIX")]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;("no"), &lt;em&gt;C&lt;/em&gt;("NO"), &lt;em&gt;V&lt;/em&gt;("POSIX")]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;("nb"), &lt;em&gt;C&lt;/em&gt;("NO")]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;("no"), &lt;em&gt;C&lt;/em&gt;("NO")]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;("nb")]&lt;/li&gt;
-            &lt;li&gt; [&lt;em&gt;L&lt;/em&gt;("no")]&lt;/li&gt;
-            &lt;li&gt; <c>Locale.ROOT</c>&lt;/li&gt;
-            &lt;/ul&gt;
-            
-            <c>Locale("no", "NO", "POSIX")</c> would generate the same list
-            except that locales with "no" would appear before the corresponding
-            locales with "nb".&lt;/li&gt;
-            &lt;/ol&gt;</para>
-          <para>The default implementation uses an <c>ArrayList</c> that
+            final component values are empty strings are omitted.</para>
+          <list type="number">
+            <item>
+              <description>For an input <c>Locale</c> with an empty script value,
+                append candidate <c>Locale</c>s by omitting the final component
+                one by one as below:<list type="bullet"><item><description>[<i>L</i>, <i>C</i>, <i>V</i>]</description></item><item><description>[<i>L</i>, <i>C</i>]</description></item><item><description>[<i>L</i>]</description></item><item><description><c>Locale.ROOT</c></description></item></list></description>
+            </item>
+            <item>
+              <description>For an input <c>Locale</c> with a non-empty script value,
+                append candidate <c>Locale</c>s by omitting the final component
+                up to language, then append candidates generated from the
+                <c>Locale</c> with country and variant restored:<list type="bullet"><item><description>[<i>L</i>, <i>S</i>, <i>C</i>, <i>V</i>]</description></item><item><description>[<i>L</i>, <i>S</i>, <i>C</i>]</description></item><item><description>[<i>L</i>, <i>S</i>]</description></item><item><description>[<i>L</i>, <i>C</i>, <i>V</i>]</description></item><item><description>[<i>L</i>, <i>C</i>]</description></item><item><description>[<i>L</i>]</description></item><item><description><c>Locale.ROOT</c></description></item></list></description>
+            </item>
+            <item>
+              <description>For an input <c>Locale</c> with a variant value consisting
+                of multiple subtags separated by underscore, generate candidate
+                <c>Locale</c>s by omitting the variant subtags one by one, then
+                insert them after every occurrence of <c> Locale</c>s with the
+                full variant value in the original list.  For example, if
+                the variant consists of two subtags <i>V1</i> and <i>V2</i>:<list type="bullet"><item><description>[<i>L</i>, <i>S</i>, <i>C</i>, <i>V1</i>, <i>V2</i>]</description></item><item><description>[<i>L</i>, <i>S</i>, <i>C</i>, <i>V1</i>]</description></item><item><description>[<i>L</i>, <i>S</i>, <i>C</i>]</description></item><item><description>[<i>L</i>, <i>S</i>]</description></item><item><description>[<i>L</i>, <i>C</i>, <i>V1</i>, <i>V2</i>]</description></item><item><description>[<i>L</i>, <i>C</i>, <i>V1</i>]</description></item><item><description>[<i>L</i>, <i>C</i>]</description></item><item><description>[<i>L</i>]</description></item><item><description><c>Locale.ROOT</c></description></item></list></description>
+            </item>
+            <item>
+              <description>Special cases for Chinese.  When an input <c>Locale</c> has the
+                language "zh" (Chinese) and an empty script value, either "Hans" (Simplified) or
+                "Hant" (Traditional) might be supplied, depending on the country.
+                When the country is "CN" (China) or "SG" (Singapore), "Hans" is supplied.
+                When the country is "HK" (Hong Kong SAR China), "MO" (Macau SAR China),
+                or "TW" (Taiwan), "Hant" is supplied.  For all other countries or when the country
+                is empty, no script is supplied.  For example, for <c>Locale("zh", "CN")</c>, the candidate list will be:<list type="bullet"><item><description>[<i>L</i>("zh"), <i>S</i>("Hans"), <i>C</i>("CN")]</description></item><item><description>[<i>L</i>("zh"), <i>S</i>("Hans")]</description></item><item><description>[<i>L</i>("zh"), <i>C</i>("CN")]</description></item><item><description>[<i>L</i>("zh")]</description></item><item><description><c>Locale.ROOT</c></description></item></list><para>For <c>Locale("zh", "TW")</c>, the candidate list will be:</para><list type="bullet"><item><description>[<i>L</i>("zh"), <i>S</i>("Hant"), <i>C</i>("TW")]</description></item><item><description>[<i>L</i>("zh"), <i>S</i>("Hant")]</description></item><item><description>[<i>L</i>("zh"), <i>C</i>("TW")]</description></item><item><description>[<i>L</i>("zh")]</description></item><item><description><c>Locale.ROOT</c></description></item></list></description>
+            </item>
+            <item>
+              <description>Special cases for Norwegian.  Both <c>Locale("no", "NO",
+                "NY")</c> and <c>Locale("nn", "NO")</c> represent Norwegian
+                Nynorsk.  When a locale's language is "nn", the standard candidate
+                list is generated up to [<i>L</i>("nn")], and then the following
+                candidates are added:<list type="bullet"><item><description>[<i>L</i>("no"), <i>C</i>("NO"), <i>V</i>("NY")]</description></item><item><description>[<i>L</i>("no"), <i>C</i>("NO")]</description></item><item><description>[<i>L</i>("no")]</description></item><item><description><c>Locale.ROOT</c></description></item></list><para>If the locale is exactly <c>Locale("no", "NO", "NY")</c>, it is first
+                converted to <c>Locale("nn", "NO")</c> and then the above procedure is
+                followed.
+
+
+                Also, Java treats the language "no" as a synonym of Norwegian
+                Bokmål "nb".  Except for the single case <c>Locale("no",
+                "NO", "NY")</c> (handled above), when an input <c>Locale</c>
+                has language "no" or "nb", candidate <c>Locale</c>s with
+                language code "no" and "nb" are interleaved, first using the
+                requested language, then using its synonym. For example,
+                <c>Locale("nb", "NO", "POSIX")</c> generates the following
+                candidate list:</para><list type="bullet"><item><description>[<i>L</i>("nb"), <i>C</i>("NO"), <i>V</i>("POSIX")]</description></item><item><description>[<i>L</i>("no"), <i>C</i>("NO"), <i>V</i>("POSIX")]</description></item><item><description>[<i>L</i>("nb"), <i>C</i>("NO")]</description></item><item><description>[<i>L</i>("no"), <i>C</i>("NO")]</description></item><item><description>[<i>L</i>("nb")]</description></item><item><description>[<i>L</i>("no")]</description></item><item><description><c>Locale.ROOT</c></description></item></list><para><c>Locale("no", "NO", "POSIX")</c> would generate the same list
+                except that locales with "no" would appear before the corresponding
+                locales with "nb".</para></description>
+            </item>
+          </list>
+          <para>The default implementation uses an <see cref="T:Java.Util.ArrayList" /> that
             overriding implementations may modify before returning it to the
             caller. However, a subclass must not modify it after it has
             been returned by <c>getCandidateLocales</c>.</para>
           <para>For example, if the given <c>baseName</c> is "Messages"
             and the given <c>locale</c> is
-            <c>Locale("ja",&amp;nbsp;"",&amp;nbsp;"XX")</c>, then a
+            <c>Locale("ja", "", "XX")</c>, then a
             <c>List</c> of <c>Locale</c>s:</para>
           <code lang="text/java">Locale("ja", "", "XX")
-                Locale("ja")
-                Locale.ROOT
-            </code>
+Locale("ja")
+Locale.ROOT</code>
           <para>is returned. And if the resource bundles for the "ja" and
             "" <c>Locale</c>s are found, then the runtime resource
             lookup path (parent chain) is:</para>
-          <code lang="text/java">{@code
-                Messages_ja -&gt; Messages
-            }</code>
+          <code lang="text/java">Messages_ja -&gt; Messages</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/ResourceBundle.Control#getCandidateLocales(java.lang.String,%20java.util.Locale)" title="Reference documentation">Java documentation for <code>java.util.ResourceBundle.Control.getCandidateLocales(java.lang.String, java.util.Locale)</code>.</a>
@@ -553,6 +483,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>baseName</c> or <c>locale</c> is
+                <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="GetControl">
@@ -586,13 +518,22 @@
       </Parameters>
       <Docs>
         <param name="formats">The formats to be returned by <see cref="M:Java.Util.ResourceBundle.Control.GetFormats(System.String)" />.</param>
-        <summary>Returns a control whose <see cref="M:Java.Util.ResourceBundle.Control.GetFormats(System.String)" /> method returns the specified formats.</summary>
+        <summary>Returns a <c>ResourceBundle.Control</c> in which the <see cref="M:Java.Util.ResourceBundle.Control.GetFormats(System.String)" /> method returns the specified
+            <c>formats</c>.</summary>
         <returns>a ResourceBundle.Control supporting the specified formats</returns>
         <remarks>
-          <para>The contents of <paramref name="formats" /> must match <see cref="P:Java.Util.ResourceBundle.Control.FormatProperties" />, <see cref="P:Java.Util.ResourceBundle.Control.FormatClass" /> or <see cref="P:Java.Util.ResourceBundle.Control.FormatDefault" />. The returned controls are thread-safe singletons. Supplying the default formats gives the behavior of the default control, but returns a singleton.</para>
+          <para>Returns a <c>ResourceBundle.Control</c> in which the <see cref="M:Java.Util.ResourceBundle.Control.GetFormats(System.String)" /> method returns the specified
+            <c>formats</c>. The <c>formats</c> must be equal to
+            one of <see cref="P:Java.Util.ResourceBundle.Control.FormatProperties" />, <see cref="P:Java.Util.ResourceBundle.Control.FormatClass" /> or <see cref="P:Java.Util.ResourceBundle.Control.FormatDefault" />. <c>ResourceBundle.Control</c>
+            instances returned by this method are singletons and thread-safe.</para>
+          <para>Specifying <see cref="P:Java.Util.ResourceBundle.Control.FormatDefault" /> is equivalent to
+            instantiating the <c>ResourceBundle.Control</c> class,
+            except that this method returns a singleton.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ResourceBundle.Control.html#getControl(java.util.List)" title="Reference documentation">Java reference for <code>java.util.ResourceBundle.Control.getControl</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>formats</c> is <c>null</c></exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>formats</c> is unknown</exception>
       </Docs>
     </Member>
     <Member MemberName="GetFallbackLocale">
@@ -645,7 +586,7 @@
             locale returned by this method.</para>
           <para>The method returns <c>null</c> if no further fallback
             search is desired.</para>
-          <para>The default implementation returns the Locale#getDefault() default <c>Locale</c> if the given
+          <para>The default implementation returns the <see cref="P:Java.Util.Locale.Default">default Locale</see> if the given
             <c>locale</c> isn't the default one.  Otherwise,
             <c>null</c> is returned.</para>
           <para>
@@ -660,6 +601,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>baseName</c> or <c>locale</c>
+                is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="GetFormats">
@@ -706,7 +649,7 @@
             order specified by the list. The list returned by this method
             must have at least one <c>String</c>. The predefined
             formats are <c>"java.class"</c> for class-based resource
-            bundles and <c>"java.properties"</c> for PropertyResourceBundle properties-based ones. Strings starting
+            bundles and <c>"java.properties"</c> for <see cref="T:Java.Util.PropertyResourceBundle">properties-based</see> ones. Strings starting
             with <c>"java."</c> are reserved for future extensions and
             must not be used by application-defined formats.</para>
           <para>It is not a requirement to return an immutable (unmodifiable)
@@ -729,6 +672,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>baseName</c> is null</exception>
       </Docs>
     </Member>
     <Member MemberName="GetNoFallbackControl">
@@ -762,13 +706,22 @@
       </Parameters>
       <Docs>
         <param name="formats">The formats to be returned by <see cref="M:Java.Util.ResourceBundle.Control.GetFormats(System.String)" />.</param>
-        <summary>Returns a control whose <see cref="M:Java.Util.ResourceBundle.Control.GetFormats(System.String)" /> method returns the specified formats and whose <see cref="M:Java.Util.ResourceBundle.Control.GetFallbackLocale(System.String,Java.Util.Locale)" /> method returns <c>null</c>.</summary>
+        <summary>Returns a <c>ResourceBundle.Control</c> in which the <see cref="M:Java.Util.ResourceBundle.Control.GetFormats(System.String)" /> method returns the specified
+            <c>formats</c> and the <see cref="M:Java.Util.ResourceBundle.Control.GetFallbackLocale(System.String,Java.Util.Locale)" />
+            method returns <c>null</c>.</summary>
         <returns>a ResourceBundle.Control supporting the specified formats with no fallback Locale support</returns>
         <remarks>
-          <para>The contents of <paramref name="formats" /> must match <see cref="P:Java.Util.ResourceBundle.Control.FormatProperties" />, <see cref="P:Java.Util.ResourceBundle.Control.FormatClass" /> or <see cref="P:Java.Util.ResourceBundle.Control.FormatDefault" />. The returned controls are thread-safe singletons.</para>
+          <para>Returns a <c>ResourceBundle.Control</c> in which the <see cref="M:Java.Util.ResourceBundle.Control.GetFormats(System.String)" /> method returns the specified
+            <c>formats</c> and the <see cref="M:Java.Util.ResourceBundle.Control.GetFallbackLocale(System.String,Java.Util.Locale)" />
+            method returns <c>null</c>. The <c>formats</c> must
+            be equal to one of <see cref="P:Java.Util.ResourceBundle.Control.FormatProperties" />, <see cref="P:Java.Util.ResourceBundle.Control.FormatClass" /> or <see cref="P:Java.Util.ResourceBundle.Control.FormatDefault" />.
+            <c>ResourceBundle.Control</c> instances returned by this
+            method are singletons and thread-safe.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ResourceBundle.Control.html#getNoFallbackControl(java.util.List)" title="Reference documentation">Java reference for <code>java.util.ResourceBundle.Control.getNoFallbackControl</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>formats</c> is <c>null</c></exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>formats</c> is unknown</exception>
       </Docs>
     </Member>
     <Member MemberName="GetTimeToLive">
@@ -821,8 +774,7 @@
           <para>The expiration affects only the bundle loading process by the
             <c>ResourceBundle.getBundle</c> factory method.  That is,
             if the factory method finds a resource bundle in the cache that
-            has expired, the factory method calls the <c>#needsReload(String, Locale, String, ClassLoader, ResourceBundle,
-            long) needsReload</c> method to determine whether the resource
+            has expired, the factory method calls the <see cref="M:Java.Util.ResourceBundle.Control.NeedsReload(System.String,Java.Util.Locale,System.String,Java.Lang.ClassLoader,Java.Util.ResourceBundle,System.Int64)" /> method to determine whether the resource
             bundle needs to be reloaded. If <c>needsReload</c> returns
             <c>true</c>, the cached resource bundle instance is removed
             from the cache. Otherwise, the instance stays in the cache,
@@ -844,6 +796,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>baseName</c> or <c>locale</c> is
+                <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
@@ -962,6 +916,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>baseName</c>, <c>locale</c>,
+                <c>format</c>, <c>loader</c>, or
+                <c>bundle</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="NewBundle">
@@ -1021,38 +978,37 @@
             <c>ResourceBundle</c> as follows.</para>
           <list type="bullet">
             <item>
-              <description>The bundle name is obtained by calling <c>#toBundleName(String, Locale) toBundleName(baseName,
-            locale)</c>.</description>
+              <description>The bundle name is obtained by calling <see cref="M:Java.Util.ResourceBundle.Control.ToBundleName(System.String,Java.Util.Locale)">toBundleName(baseName,
+                locale)</see>.</description>
             </item>
             <item>
               <description>If <c>format</c> is <c>"java.class"</c>, the
-            <c>Class</c> specified by the bundle name is loaded with the
-            given class loader. If the <c>Class</c> is found and accessible
-            then the <c>ResourceBundle</c> is instantiated.  The
-            resource bundle is accessible if the package of the bundle class file
-            is open unconditionally; otherwise, <c>IllegalAccessException</c>
-            will be thrown.
-            Note that the <c>reload</c> flag is ignored for loading
-            class-based resource bundles in this default implementation.</description>
+                <see cref="T:Java.Lang.Class" /> specified by the bundle name is loaded with the
+                given class loader. If the <c>Class</c> is found and accessible
+                then the <c>ResourceBundle</c> is instantiated.  The
+                resource bundle is accessible if the package of the bundle class file
+                is open unconditionally; otherwise, <c>IllegalAccessException</c>
+                will be thrown.
+                Note that the <c>reload</c> flag is ignored for loading
+                class-based resource bundles in this default implementation.</description>
             </item>
             <item>
               <description>If <c>format</c> is <c>"java.properties"</c>,
-            <c>#toResourceName(String, String) toResourceName(bundlename,
-            "properties")</c> is called to get the resource name.
-            If <c>reload</c> is <c>true</c>, <c>ClassLoader#getResource(String) load.getResource</c> is called
-            to get a <c>URL</c> for creating a <c>URLConnection</c>. This <c>URLConnection</c> is used to
-            URLConnection#setUseCaches(boolean) disable the
-            caches of the underlying resource loading layers,
-            and to URLConnection#getInputStream() get an
-            <c>InputStream</c>.
-            Otherwise, <c>ClassLoader#getResourceAsStream(String)
-            loader.getResourceAsStream</c> is called to get an <c>InputStream</c>. Then, a <c>PropertyResourceBundle</c> is constructed with the
-            <c>InputStream</c>.</description>
+                <see cref="M:Java.Util.ResourceBundle.Control.ToResourceName(System.String,System.String)">toResourceName(bundlename,
+                "properties")</see> is called to get the resource name.
+                If <c>reload</c> is <c>true</c>, <see cref="M:Java.Lang.ClassLoader.GetResource(System.String)" /> is called
+                to get a <see cref="T:Java.Net.URL" /> for creating a <see cref="T:Java.Net.URLConnection" />. This <c>URLConnection</c> is used to
+                <see cref="P:Java.Net.URLConnection.UseCaches">disable the
+                caches</see> of the underlying resource loading layers,
+                and to <see cref="P:Java.Net.URLConnection.InputStream">get an
+                InputStream</see>.
+                Otherwise, <see cref="M:Java.Lang.ClassLoader.GetResourceAsStream(System.String)" /> is called to get an <see cref="T:Java.IO.InputStream" />. Then, a <see cref="T:Java.Util.PropertyResourceBundle" /> is constructed with the
+                <c>InputStream</c>.</description>
             </item>
             <item>
               <description>If <c>format</c> is neither <c>"java.class"</c>
-            nor <c>"java.properties"</c>, an
-            <c>IllegalArgumentException</c> is thrown.</description>
+                nor <c>"java.properties"</c>, an
+                <c>IllegalArgumentException</c> is thrown.</description>
             </item>
           </list>
           <para>
@@ -1067,10 +1023,23 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
-        <exception cref="T:Java.Lang.IllegalAccessException">if we can not access resources</exception>
-        <exception cref="T:Java.Lang.InstantiationException">if we can not instantiate a resource class</exception>
-        <exception cref="T:Java.IO.IOException">if other I/O exception happens
-</exception>
+        <exception cref="T:Java.Lang.IllegalAccessException">if the class or its nullary constructor is not
+                accessible.</exception>
+        <exception cref="T:Java.Lang.InstantiationException">if the instantiation of a class fails for some other
+                reason.</exception>
+        <exception cref="T:Java.IO.IOException">if an error occurred when reading resources using
+                any I/O operations</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>bundleName</c>, <c>locale</c>,
+                <c>format</c>, or <c>loader</c> is
+                <c>null</c>, or if <c>null</c> is returned by
+                <see cref="M:Java.Util.ResourceBundle.Control.ToBundleName(System.String,Java.Util.Locale)" /></exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>format</c> is unknown, or if the resource
+                found for the given parameters contains malformed data.</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the loaded class cannot be cast to <c>ResourceBundle</c></exception>
+        <exception cref="T:Java.Lang.ExceptionInInitializerError">if the initialization provoked by this method fails.</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager is present and creation of new
+                instances is denied. See <see cref="M:Java.Lang.Class.NewInstance" />
+                for details.</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">
@@ -1175,13 +1144,10 @@
         <remarks>
           <para>Converts the given <c>baseName</c> and <c>locale</c>
             to the bundle name. This method is called from the default
-            implementation of the <c>#newBundle(String, Locale, String,
-            ClassLoader, boolean) newBundle</c> and <c>#needsReload(String,
-            Locale, String, ClassLoader, ResourceBundle, long) needsReload</c>
+            implementation of the <see cref="M:Java.Util.ResourceBundle.Control.NewBundle(System.String,Java.Util.Locale,System.String,Java.Lang.ClassLoader,System.Boolean)" /> and <see cref="M:Java.Util.ResourceBundle.Control.NeedsReload(System.String,Java.Util.Locale,System.String,Java.Lang.ClassLoader,Java.Util.ResourceBundle,System.Int64)" />
             methods.</para>
           <para>This implementation returns the following value:</para>
-          <code lang="text/java">baseName + "_" + language + "_" + script + "_" + country + "_" + variant
-            </code>
+          <code lang="text/java">baseName + "_" + language + "_" + script + "_" + country + "_" + variant</code>
           <para>where <c>language</c>, <c>script</c>, <c>country</c>,
             and <c>variant</c> are the language, script, country, and variant
             values of <c>locale</c>, respectively. Final component values that
@@ -1191,8 +1157,8 @@
             is returned.</para>
           <para>For example, if <c>baseName</c> is
             <c>"baseName"</c> and <c>locale</c> is
-            <c>Locale("ja",&amp;nbsp;"",&amp;nbsp;"XX")</c>, then
-            <c>"baseName_ja_&amp;thinsp;_XX"</c> is returned. If the given
+            <c>Locale("ja", "", "XX")</c>, then
+            <c>"baseName_ja_ _XX"</c> is returned. If the given
             locale is <c>Locale("en")</c>, then
             <c>"baseName_en"</c> is returned.</para>
           <para>Overriding this method allows applications to use different
@@ -1210,6 +1176,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>baseName</c> or <c>locale</c>
+                is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="ToResourceName">
@@ -1239,14 +1207,14 @@
         <param name="bundleName">the bundle name</param>
         <param name="suffix">the file type suffix</param>
         <summary>Converts the given <c>bundleName</c> to the form required
-            by the <c>ClassLoader#getResource ClassLoader.getResource</c>
+            by the <see cref="M:Java.Lang.ClassLoader.GetResource(System.String)" />
             method by replacing all occurrences of <c>'.'</c> in
             <c>bundleName</c> with <c>'/'</c> and appending a
             <c>'.'</c> and the given file <c>suffix</c>.</summary>
         <returns>the converted resource name</returns>
         <remarks>
           <para>Converts the given <c>bundleName</c> to the form required
-            by the <c>ClassLoader#getResource ClassLoader.getResource</c>
+            by the <see cref="M:Java.Lang.ClassLoader.GetResource(System.String)" />
             method by replacing all occurrences of <c>'.'</c> in
             <c>bundleName</c> with <c>'/'</c> and appending a
             <c>'.'</c> and the given file <c>suffix</c>. For
@@ -1266,6 +1234,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>bundleName</c> or <c>suffix</c>
+                is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="TtlDontCache">

@@ -39,14 +39,11 @@
     <remarks>
       <para>A comparison function, which imposes a <i>total ordering</i> on
             some collection of objects.  Comparators can be passed to a sort
-            method (such as <c>Collections#sort(List,Comparator)
-            Collections.sort</c> or <c>Arrays#sort(Object[],Comparator)
-            Arrays.sort</c>) to allow precise control over the sort order.
+            method (such as <see cref="M:Java.Util.Collections.Sort(System.Collections.IList,Java.Util.IComparator)" /> or <see cref="M:Java.Util.Arrays.Sort(Java.Lang.Object[],Java.Util.IComparator)" />) to allow precise control over the sort order.
             Comparators can also be used to control the order of certain data
-            structures (such as SortedSet sorted sets or
-            SortedMap sorted maps), or to provide an ordering for
-            collections of objects that don't have a Comparable
-            natural ordering.</para>
+            structures (such as <see cref="T:Java.Util.ISortedSet">sorted sets</see> or
+            <see cref="T:Java.Util.ISortedMap">sorted maps</see>), or to provide an ordering for
+            collections of objects that don't have a <see cref="T:Java.Lang.IComparable">natural ordering</see>.</para>
       <para>The ordering imposed by a comparator <c>c</c> on a set of elements
             <c>S</c> is said to be <i>consistent with equals</i> if and only if
             <c>c.compare(e1, e2)==0</c> has the same boolean value as
@@ -67,28 +64,25 @@
             true (and the size of the tree set will increase) because <c>a</c> and
             <c>b</c> are not equivalent from the tree set's perspective, even though
             this is contrary to the specification of the
-            <c>Set#add Set.add</c> method.</para>
+            <see cref="M:Java.Util.ISet.Add(Java.Lang.Object)" /> method.</para>
       <para>Note: It is generally a good idea for comparators to also implement
             <c>java.io.Serializable</c>, as they may be used as ordering methods in
-            serializable data structures (like <c>TreeSet</c>, <c>TreeMap</c>).  In
+            serializable data structures (like <see cref="T:Java.Util.TreeSet" />, <see cref="T:Java.Util.TreeMap" />).  In
             order for the data structure to serialize successfully, the comparator (if
             provided) must implement <c>Serializable</c>.</para>
       <para>For the mathematically inclined, the <i>relation</i> that defines the
             <i>imposed ordering</i> that a given comparator <c>c</c> imposes on a
             given set of objects <c>S</c> is:</para>
-      <code lang="text/java">{(x, y) such that c.compare(x, y) &lt;= 0}.
-            </code>
+      <code lang="text/java">{(x, y) such that c.compare(x, y) &lt;= 0}.</code>
       <para>The <i>quotient</i> for this total order is:</para>
-      <code lang="text/java">{(x, y) such that c.compare(x, y) == 0}.
-            </code>
+      <code lang="text/java">{(x, y) such that c.compare(x, y) == 0}.</code>
       <para>It follows immediately from the contract for <c>compare</c> that the
             quotient is an <i>equivalence relation</i> on <c>S</c>, and that the
             imposed ordering is a <i>total order</i> on <c>S</c>.  When we say that
             the ordering imposed by <c>c</c> on <c>S</c> is <i>consistent with
             equals</i>, we mean that the quotient for the ordering is the equivalence
-            relation defined by the objects' <c>Object#equals(Object)
-            equals(Object)</c> method(s):</para>
-      <code lang="text/java">{(x, y) such that x.equals(y)}. </code>
+            relation defined by the objects' <see cref="M:Java.Lang.Object.Equals(Java.Lang.Object)">equals(Object)</see> method(s):</para>
+      <code lang="text/java">{(x, y) such that x.equals(y)}.</code>
       <para>In other words, when the imposed ordering is consistent with
             equals, the equivalence classes defined by the equivalence relation
             of the <c>equals</c> method and the equivalence classes defined by
@@ -97,7 +91,7 @@
             comparison of null arguments, while maintaining the requirements for
             an equivalence relation.</para>
       <para>This interface is a member of the
-            <see href="https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework">
+            <see href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/package-summary.html#CollectionsFramework">
             Java Collections Framework</see>.</para>
       <para>Added in 1.2.</para>
       <para>
@@ -148,8 +142,7 @@
           <para>Compares its two arguments for order.  Returns a negative integer,
             zero, or a positive integer as the first argument is less than, equal
             to, or greater than the second.</para>
-          <para>The implementor must ensure that <c>Integer#signum
-            signum</c><c>(compare(x, y)) == -signum(compare(y, x))</c> for
+          <para>The implementor must ensure that <see cref="M:Java.Lang.Integer.Signum(System.Int32)" /><c>(compare(x, y)) == -signum(compare(y, x))</c> for
             all <c>x</c> and <c>y</c>.  (This implies that <c>compare(x, y)</c> must throw an exception if and only if <c>compare(y, x)</c> throws an exception.)</para>
           <para>The implementor must also ensure that the relation is transitive:
             <c>((compare(x, y)&gt;0) &amp;&amp; (compare(y, z)&gt;0))</c> implies
@@ -168,6 +161,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if an argument is null and this
+                comparator does not permit null arguments</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the arguments' types prevent them from
+                being compared by this comparator.</exception>
       </Docs>
     </Member>
     <Member MemberName="Comparing">
@@ -203,13 +200,11 @@
       <Docs>
         <param name="&lt;T&gt;&lt;T&gt;">the type of element to be compared</param>
         <param name="&lt;U&gt;&lt;U&gt;">the type of the <c>Comparable</c> sort key</param>
-        <param name="keyExtractor">the function used to extract the <c>Comparable</c> sort key</param>
-        <summary>Accepts a function that extracts a <c>java.lang.Comparable
-            Comparable</c> sort key from a type <c>T</c>, and returns a <c>Comparator&lt;T&gt;</c> that compares by that sort key.</summary>
+        <param name="keyExtractor">the function used to extract the <see cref="T:Java.Lang.IComparable" /> sort key</param>
+        <summary>Accepts a function that extracts a <see cref="T:Java.Lang.IComparable" /> sort key from a type <c>T</c>, and returns a <c>Comparator&lt;T&gt;</c> that compares by that sort key.</summary>
         <returns>a comparator that compares by an extracted key</returns>
         <remarks>
-          <para>Accepts a function that extracts a <c>java.lang.Comparable
-            Comparable</c> sort key from a type <c>T</c>, and returns a <c>Comparator&lt;T&gt;</c> that compares by that sort key.</para>
+          <para>Accepts a function that extracts a <see cref="T:Java.Lang.IComparable" /> sort key from a type <c>T</c>, and returns a <c>Comparator&lt;T&gt;</c> that compares by that sort key.</para>
           <para>The returned comparator is serializable if the specified function
             is also serializable.</para>
           <para>Added in 1.8.</para>
@@ -224,6 +219,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the argument is null</exception>
       </Docs>
     </Member>
     <Member MemberName="Comparing">
@@ -264,13 +260,13 @@
         <param name="keyComparator">the <c>Comparator</c> used to compare the sort key</param>
         <summary>Accepts a function that extracts a sort key from a type <c>T</c>, and
             returns a <c>Comparator&lt;T&gt;</c> that compares by that sort key using
-            the specified <c>Comparator</c>.</summary>
+            the specified <see cref="T:Java.Util.IComparator" />.</summary>
         <returns>a comparator that compares by an extracted key using the
                     specified <c>Comparator</c></returns>
         <remarks>
           <para>Accepts a function that extracts a sort key from a type <c>T</c>, and
             returns a <c>Comparator&lt;T&gt;</c> that compares by that sort key using
-            the specified <c>Comparator</c>.</para>
+            the specified <see cref="T:Java.Util.IComparator" />.</para>
           <para>The returned comparator is serializable if the specified function
             and comparator are both serializable.</para>
           <para>Added in 1.8.</para>
@@ -285,6 +281,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if either argument is null</exception>
       </Docs>
     </Member>
     <Member MemberName="ComparingDouble">
@@ -342,6 +339,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the argument is null</exception>
       </Docs>
     </Member>
     <Member MemberName="ComparingInt">
@@ -399,6 +397,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the argument is null</exception>
       </Docs>
     </Member>
     <Member MemberName="ComparingLong">
@@ -456,6 +455,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the argument is null</exception>
       </Docs>
     </Member>
     <Member MemberName="Equals">
@@ -489,13 +489,13 @@
                      a comparator and it imposes the same ordering as this
                      comparator.</returns>
         <remarks>
-          <para>Indicates whether some other object is &quot;equal to&quot;
+          <para>Indicates whether some other object is "equal to"
             this comparator.  This method must obey the general contract of
             <see cref="M:Java.Lang.Object.Equals(Java.Lang.Object)" />.  Additionally, this method can
-            return <c>true</c><i>only</i> if the specified object is also
+            return <c>true</c> <i>only</i> if the specified object is also
             a comparator and it imposes the same ordering as this
             comparator.  Thus, <c>comp1.equals(comp2)</c> implies that
-            <c>Integer#signum signum</c><c>(comp1.compare(o1,
+            <see cref="M:Java.Lang.Integer.Signum(System.Int32)" /><c>(comp1.compare(o1,
             o2))==signum(comp2.compare(o1, o2))</c> for every object reference
             <c>o1</c> and <c>o2</c>.</para>
           <para>Note that it is <i>always</i> safe <i>not</i> to override
@@ -548,13 +548,13 @@
       <Parameters />
       <Docs>
         <param name="&lt;T&gt;&lt;T&gt;">the <c>Comparable</c> type of element to be compared</param>
-        <summary>Returns a comparator that compares <c>Comparable</c> objects in natural
+        <summary>Returns a comparator that compares <see cref="T:Java.Lang.IComparable" /> objects in natural
             order.</summary>
         <returns>a comparator that imposes the <i>natural ordering</i> on <c>Comparable</c> objects.</returns>
         <remarks>
-          <para>Returns a comparator that compares <c>Comparable</c> objects in natural
+          <para>Returns a comparator that compares <see cref="T:Java.Lang.IComparable" /> objects in natural
             order.</para>
-          <para>The returned comparator is serializable and throws <c>NullPointerException</c> when comparing <c>null</c>.</para>
+          <para>The returned comparator is serializable and throws <see cref="T:Java.Lang.NullPointerException" /> when comparing <c>null</c>.</para>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -772,7 +772,7 @@
         <remarks>
           <para>Returns a comparator that imposes the reverse of the <i>natural
             ordering</i>.</para>
-          <para>The returned comparator is serializable and throws <c>NullPointerException</c> when comparing <c>null</c>.</para>
+          <para>The returned comparator is serializable and throws <see cref="T:Java.Lang.NullPointerException" /> when comparing <c>null</c>.</para>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -819,11 +819,11 @@
       </Parameters>
       <Docs>
         <param name="&lt;U&gt;&lt;U&gt;">the type of the <c>Comparable</c> sort key</param>
-        <param name="keyExtractor">the function used to extract the <c>Comparable</c> sort key</param>
+        <param name="keyExtractor">the function used to extract the <see cref="T:Java.Lang.IComparable" /> sort key</param>
         <summary>Returns a lexicographic-order comparator with a function that
             extracts a <c>Comparable</c> sort key.</summary>
         <returns>a lexicographic-order comparator composed of this and then the
-                    <c>Comparable</c> sort key.</returns>
+                <see cref="T:Java.Lang.IComparable" /> sort key.</returns>
         <remarks>
           <para>Returns a lexicographic-order comparator with a function that
             extracts a <c>Comparable</c> sort key.</para>
@@ -839,6 +839,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the argument is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="ThenComparing">
@@ -891,6 +892,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the argument is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="ThenComparing">
@@ -947,6 +949,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if either argument is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="ThenComparingDouble">
@@ -996,6 +999,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the argument is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="ThenComparingInt">
@@ -1045,6 +1049,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the argument is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="ThenComparingLong">
@@ -1094,6 +1099,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the argument is null.</exception>
       </Docs>
     </Member>
   </Members>

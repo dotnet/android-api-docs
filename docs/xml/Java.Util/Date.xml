@@ -88,12 +88,12 @@
             <i>not</i> adjusted for leap seconds. An interesting source of
             further information is the United States Naval Observatory (USNO):
             &lt;blockquote&gt;</para>
-      <code lang="text/java">&lt;a href="https://www.usno.navy.mil/USNO"&gt;https://www.usno.navy.mil/USNO&lt;/a&gt;
+      <code lang="text/java">https://www.usno.navy.mil/USNO
             </code>
       <para>&lt;/blockquote&gt;</para>
       <para>and the material regarding "Systems of Time" at:
             &lt;blockquote&gt;</para>
-      <code lang="text/java">&lt;a href="https://www.usno.navy.mil/USNO/time/master-clock/systems-of-time"&gt;https://www.usno.navy.mil/USNO/time/master-clock/systems-of-time&lt;/a&gt;
+      <code lang="text/java">https://www.usno.navy.mil/USNO/time/master-clock/systems-of-time
             </code>
       <para>&lt;/blockquote&gt;</para>
       <para>which has descriptions of various different time systems including
@@ -260,12 +260,12 @@
         <summary>Allocates a <c>Date</c> object and initializes it so that
             it represents the date and time indicated by the string
             <c>s</c>, which is interpreted as if by the
-            <c>Date#parse</c> method.</summary>
+            <c>Date.parse</c> method.</summary>
         <remarks>
           <para>Allocates a <c>Date</c> object and initializes it so that
             it represents the date and time indicated by the string
             <c>s</c>, which is interpreted as if by the
-            <c>Date#parse</c> method.</para>
+            <c>Date.parse</c> method.</para>
           <para>This member is deprecated. As of JDK version 1.1,
             replaced by <c>DateFormat.parse(String s)</c>.</para>
           <para>
@@ -280,6 +280,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>s</c> cannot be interpreted as a
+                representation of a date and time.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -527,6 +529,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>when</c> is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="Before">
@@ -573,6 +576,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>when</c> is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="Clone">
@@ -660,6 +664,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>anotherDate</c> is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="Day">
@@ -766,6 +771,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>instant</c> is null.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the instant is too large to
+                represent as a <c>Date</c></exception>
       </Docs>
     </Member>
     <Member MemberName="GetDate">
@@ -1170,16 +1178,16 @@
             data of interest. Any material in <c>s</c> that is within the
             ASCII parenthesis characters <c>(</c> and <c>)</c> is ignored.
             Parentheses may be nested. Otherwise, the only characters permitted
-            within <c>s</c> are these ASCII characters:
-            &lt;blockquote&gt;</para>
+            within <c>s</c> are these ASCII characters:</para>
           <code lang="text/java">abcdefghijklmnopqrstuvwxyz
-            ABCDEFGHIJKLMNOPQRSTUVWXYZ
-            0123456789,+-:/</code>
-          <para>&lt;/blockquote&gt;
-            and whitespace characters.</para>
+ABCDEFGHIJKLMNOPQRSTUVWXYZ
+0123456789,+-:/</code>
+          <para>and whitespace characters.</para>
           <para>A consecutive sequence of decimal digits is treated as a decimal
-            number:&lt;ul&gt;
-            &lt;li&gt;If a number is preceded by <c>+</c> or <c>-</c> and a year
+            number:</para>
+          <list type="bullet">
+            <item>
+              <description>If a number is preceded by <c>+</c> or <c>-</c> and a year
                 has already been recognized, then the number is a time-zone
                 offset. If the number is less than 24, it is an offset measured
                 in hours. Otherwise, it is regarded as an offset in minutes,
@@ -1190,15 +1198,13 @@
                 of Greenwich" and <c>+0430</c> would mean "four hours and
                 thirty minutes east of Greenwich." It is permitted for the
                 string to specify <c>GMT</c>, <c>UT</c>, or <c>UTC</c>
-                redundantly-for example, <c>GMT-5</c> or <c>utc+0430</c>.
-            &lt;li&gt;The number is regarded as a year number if one of the
-                following conditions is true:
-            &lt;ul&gt;
-                &lt;li&gt;The number is equal to or greater than 70 and followed by a
-                    space, comma, slash, or end of string
-                &lt;li&gt;The number is less than 70, and both a month and a day of
-                    the month have already been recognized&lt;/li&gt;
-            &lt;/ul&gt;
+                redundantly-for example, <c>GMT-5</c> or <c>utc+0430</c>.</description>
+            </item>
+            <item>
+              <description>The number is regarded as a year number if one of the
+                following conditions is true:<list type="bullet"><item><description>The number is equal to or greater than 70 and followed by a
+                space, comma, slash, or end of string</description></item><item><description>The number is less than 70, and both a month and a day of
+                the month have already been recognized</description></item></list><para>
                 If the recognized year number is less than 100, it is
                 interpreted as an abbreviated year relative to a century of
                 which dates are within 80 years before and 19 years after
@@ -1208,19 +1214,27 @@
                 the range 19 to 99 are assumed to mean 1919 to 1999, while
                 years from 0 to 18 are assumed to mean 2000 to 2018.  Note
                 that this is slightly different from the interpretation of
-                years less than 100 that is used in <c>java.text.SimpleDateFormat</c>.
-            &lt;li&gt;If the number is followed by a colon, it is regarded as an hour,
+                years less than 100 that is used in <see cref="T:Java.Text.SimpleDateFormat" />.</para></description>
+            </item>
+            <item>
+              <description>If the number is followed by a colon, it is regarded as an hour,
                 unless an hour has already been recognized, in which case it is
-                regarded as a minute.
-            &lt;li&gt;If the number is followed by a slash, it is regarded as a month
+                regarded as a minute.</description>
+            </item>
+            <item>
+              <description>If the number is followed by a slash, it is regarded as a month
                 (it is decreased by 1 to produce a number in the range <c>0</c>
                 to <c>11</c>), unless a month has already been recognized, in
-                which case it is regarded as a day of the month.
-            &lt;li&gt;If the number is followed by whitespace, a comma, a hyphen, or
+                which case it is regarded as a day of the month.</description>
+            </item>
+            <item>
+              <description>If the number is followed by whitespace, a comma, a hyphen, or
                 end of string, then if an hour has been recognized but not a
                 minute, it is regarded as a minute; otherwise, if a minute has
                 been recognized but not a second, it is regarded as a second;
-                otherwise, it is regarded as a day of the month. &lt;/ul&gt;</para>
+                otherwise, it is regarded as a day of the month.</description>
+            </item>
+          </list>
           <para>A consecutive sequence of letters is regarded as a word and treated
             as follows:</para>
           <list type="bullet">
@@ -1284,6 +1298,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>s</c> cannot be interpreted as a
+                representation of a date and time.</exception>
       </Docs>
     </Member>
     <Member MemberName="Seconds">

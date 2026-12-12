@@ -30,27 +30,26 @@
       <c>Calendar.Builder</c> is used for creating a <c>Calendar</c> from
             various date-time parameters.</summary>
     <remarks>
-      <para>
-        <c>Calendar.Builder</c> is used for creating a <c>Calendar</c> from
+      <para><c>Calendar.Builder</c> is used for creating a <c>Calendar</c> from
             various date-time parameters.</para>
       <para>There are two ways to set a <c>Calendar</c> to a date-time value. One
             is to set the instant parameter to a millisecond offset from the Epoch. The other is to set individual
-            field parameters, such as <c>Calendar#YEAR YEAR</c>, to their desired
+            field parameters, such as <c>YEAR</c>, to their desired
             values. These two ways can't be mixed. Trying to set both the instant and
-            individual fields will cause an <c>IllegalStateException</c> to be
+            individual fields will cause an <see cref="T:Java.Lang.IllegalStateException" /> to be
             thrown. However, it is permitted to override previous values of the
             instant or field parameters.</para>
       <para>If no enough field parameters are given for determining date and/or
             time, calendar specific default values are used when building a
-            <c>Calendar</c>. For example, if the <c>Calendar#YEAR YEAR</c> value
+            <c>Calendar</c>. For example, if the <c>YEAR</c> value
             isn't given for the Gregorian calendar, 1970 will be used. If there are
             any conflicts among field parameters, the  resolution rules are applied.
             Therefore, the order of field setting matters.</para>
       <para>In addition to the date-time parameters,
-            the #setLocale(Locale) locale,
-            #setTimeZone(TimeZone) time zone,
-            #setWeekDefinition(int, int) week definition, and
-            #setLenient(boolean) leniency mode parameters can be set.</para>
+            the <see cref="M:Java.Util.Calendar.Builder.SetLocale(Java.Util.Locale)">locale</see>,
+            <see cref="M:Java.Util.Calendar.Builder.SetTimeZone(Java.Util.TimeZone)">time zone</see>,
+            <see cref="M:Java.Util.Calendar.Builder.SetWeekDefinition(System.Int32,System.Int32)">week definition</see>, and
+            <see cref="M:Java.Util.Calendar.Builder.SetLenient(System.Boolean)">leniency mode</see> parameters can be set.</para>
       <para><b>Examples</b></para>
       <para>The following are sample usages. Sample code assumes that the
             <c>Calendar</c> constants are statically imported.</para>
@@ -58,12 +57,12 @@
             (Gregorian) because Monday is the first day of a week with the  ISO 8601
             compatible week parameters.</para>
       <code lang="text/java">Calendar cal = new Calendar.Builder().setCalendarType("iso8601")
-                                   .setWeekDate(2013, 1, MONDAY).build();</code>
+                     .setWeekDate(2013, 1, MONDAY).build();</code>
       <para>The following code produces a Japanese <c>Calendar</c> with date
-            1989-01-08 (Gregorian), assuming that the default <c>Calendar#ERA ERA</c>
+            1989-01-08 (Gregorian), assuming that the default <c>ERA</c>
             is <i>Heisei</i> that started on that day.</para>
       <code lang="text/java">Calendar cal = new Calendar.Builder().setCalendarType("japanese")
-                                   .setFields(YEAR, 1, DAY_OF_YEAR, 1).build();</code>
+                     .setFields(YEAR, 1, DAY_OF_YEAR, 1).build();</code>
       <para>Added in 1.8.</para>
       <para>
         <format type="text/html">
@@ -166,6 +165,27 @@
             setter methods.</summary>
         <returns>a <c>Calendar</c> built with parameters of this <c>Calendar.Builder</c></returns>
         <remarks>
+          <para>Returns a <c>Calendar</c> built from the parameters set by the
+            setter methods. The calendar type given by the <see cref="M:Java.Util.Calendar.Builder.SetCalendarType(System.String)" /> method or the <see cref="M:Java.Util.Calendar.Builder.SetLocale(Java.Util.Locale)">locale</see> is
+            used to determine what <c>Calendar</c> to be created. If no explicit
+            calendar type is given, the locale's default calendar is created.</para>
+          <para>If the calendar type is <c>"iso8601"</c>, the
+            <see cref="P:Java.Util.GregorianCalendar.GregorianChange">Gregorian change date</see>
+            of a <see cref="T:Java.Util.GregorianCalendar" /> is set to <c>Date(Long.MIN_VALUE)</c>
+            to be the <i>proleptic</i> Gregorian calendar. Its week definition
+            parameters are also set to be compatible
+            with the ISO 8601 standard. Note that the
+            <see cref="P:Java.Util.Calendar.CalendarType" /> method of
+            a <c>GregorianCalendar</c> created with <c>"iso8601"</c> returns
+            <c>"gregory"</c>.</para>
+          <para>The default values are used for locale and time zone if these
+            parameters haven't been given explicitly.</para>
+          <para>Since Android 13, if the locale contains the time zone with "tz"
+            Unicode extension,
+            and time zone hasn't been given explicitly, time zone in the locale
+            is used.</para>
+          <para>Any out of range field values are either normalized in lenient
+            mode or detected as an invalid value in non-lenient mode.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/Calendar.Builder#build()" title="Reference documentation">Java documentation for <code>java.util.Calendar.Builder.build()</code>.</a>
@@ -177,6 +197,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the calendar type is unknown, or
+                if any invalid field values are given in non-lenient mode, or
+                if a week date is given for the calendar type that doesn't
+                support week dates.</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
@@ -253,6 +277,10 @@
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Calendar.Builder.html#set(int,int)" title="Reference documentation">Java reference for <code>java.util.Calendar.Builder.set</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>field</c> is invalid</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if the instant value has already been set,
+                or if fields have been set too many
+                (approximately <see cref="F:Java.Lang.Integer.MaxValue" />) times.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetCalendarType">
@@ -286,10 +314,20 @@
         <summary>Sets the calendar type parameter to the given type.</summary>
         <returns>this Calendar.Builder</returns>
         <remarks>
-          <para>Sets the calendar type parameter to the given type. The calendar type given by this method has precedence over any explicit or implicit calendar type given by the locale. In addition to the types in <see cref="P:Java.Util.Calendar.AvailableCalendarTypes" />, "gregorian" is accepted as an alias for "gregory". The "iso8601" type selects a proleptic Gregorian calendar with ISO week rules.</para>
+          <para>Sets the calendar type parameter to the given <c>type</c>. The
+            calendar type given by this method has precedence over any explicit
+            or implicit calendar type given by the
+            <see cref="M:Java.Util.Calendar.Builder.SetLocale(Java.Util.Locale)">locale</see>.</para>
+          <para>In addition to the available calendar types returned by the
+            <see cref="P:Java.Util.Calendar.AvailableCalendarTypes" />
+            method, <c>"gregorian"</c> and <c>"iso8601"</c> as aliases of
+            <c>"gregory"</c> can be used with this method.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Calendar.Builder.html#setCalendarType(java.lang.String)" title="Reference documentation">Java reference for <code>java.util.Calendar.Builder.setCalendarType</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>type</c> is <c>null</c></exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>type</c> is unknown</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if another calendar type has already been set</exception>
       </Docs>
     </Member>
     <Member MemberName="SetDate">
@@ -374,17 +412,26 @@
         <summary>Sets field parameters to their values given by fieldValuePairs that are pairs of a field and its value.</summary>
         <returns>this Calendar.Builder</returns>
         <remarks>
-          <para>Sets field parameters to their values given by fieldValuePairs that are pairs of a field and its value. For example,</para>
-          <code lang="text/java">   setFields(Calendar.YEAR, 2013,
-             Calendar.MONTH, Calendar.DECEMBER,
-             Calendar.DAY_OF_MONTH, 23);</code>
-          <para>is equivalent to the sequence of the following set calls:</para>
-          <code lang="text/java">   set(Calendar.YEAR, 2013)
-   .set(Calendar.MONTH, Calendar.DECEMBER)
-   .set(Calendar.DAY_OF_MONTH, 23);</code>
+          <para>Sets field parameters to their values given by
+            <c>fieldValuePairs</c> that are pairs of a field and its value.
+            For example,</para>
+          <code lang="text/java">setFields(Calendar.YEAR, 2013,
+          Calendar.MONTH, Calendar.DECEMBER,
+          Calendar.DAY_OF_MONTH, 23);</code>
+          <para>is equivalent to the sequence of the following
+            <see cref="M:Java.Util.Calendar.Builder.Set(Java.Util.CalendarField,System.Int32)" /> calls:</para>
+          <code lang="text/java">set(Calendar.YEAR, 2013)
+.set(Calendar.MONTH, Calendar.DECEMBER)
+.set(Calendar.DAY_OF_MONTH, 23);</code>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Calendar.Builder.html#setFields(int...)" title="Reference documentation">Java reference for <code>java.util.Calendar.Builder.setFields</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>fieldValuePairs</c> is <c>null</c></exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if any of fields are invalid,
+                or if <c>fieldValuePairs.length</c> is an odd number.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if the instant value has been set,
+                or if fields have been set too many (approximately
+                <see cref="F:Java.Lang.Integer.MaxValue" />) times.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetInstant">
@@ -415,13 +462,19 @@
       </Parameters>
       <Docs>
         <param name="instant">a Date representing a millisecond offset from the Epoch</param>
-        <summary>Sets the instant parameter to the instant value given by a Date.</summary>
+        <summary>Sets the instant parameter to the <c>instant</c> value given by a
+            <see cref="T:Java.Util.Date" />.</summary>
         <returns>this Calendar.Builder</returns>
         <remarks>
-          <para>Sets the instant parameter to the instant value given by a Date. This method is equivalent to a call to setInstant(instant.getTime()).</para>
+          <para>Sets the instant parameter to the <c>instant</c> value given by a
+            <see cref="T:Java.Util.Date" />. This method is equivalent to a call to
+            <see cref="M:Java.Util.Calendar.Builder.SetInstant(System.Int64)">setInstant(instant.getTime())</see>.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Calendar.Builder.html#setInstant(java.util.Date)" title="Reference documentation">Java reference for <code>java.util.Calendar.Builder.setInstant</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>instant</c> is <c>null</c></exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if any of the field parameters have
+                already been set</exception>
       </Docs>
     </Member>
     <Member MemberName="SetInstant">
@@ -459,6 +512,8 @@
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Calendar.Builder.html#setInstant(long)" title="Reference documentation">Java reference for <code>java.util.Calendar.Builder.setInstant</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if any of the field parameters have
+                already been set</exception>
       </Docs>
     </Member>
     <Member MemberName="SetLenient">
@@ -492,7 +547,9 @@
         <summary>Sets the lenient mode parameter to the value given by lenient.</summary>
         <returns>this Calendar.Builder</returns>
         <remarks>
-          <para>Sets the lenient mode parameter to the value given by lenient. If no lenient parameter is given to this Calendar.Builder, lenient mode will be used in the build method.</para>
+          <para>Sets the lenient mode parameter to the value given by <c>lenient</c>.
+            If no lenient parameter is given to this <c>Calendar.Builder</c>,
+            lenient mode will be used in the <see cref="M:Java.Util.Calendar.Builder.Build" /> method.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Calendar.Builder.html#setLenient(boolean)" title="Reference documentation">Java reference for <code>java.util.Calendar.Builder.setLenient</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -525,14 +582,24 @@
         <Parameter Name="locale" Type="Java.Util.Locale" />
       </Parameters>
       <Docs>
-        <param name="locale">the Locale</param>
+        <param name="locale">the <see cref="T:Java.Util.Locale" /></param>
         <summary>Sets the locale parameter to the given locale.</summary>
         <returns>this Calendar.Builder</returns>
         <remarks>
-          <para>Sets the locale parameter to the given locale. If no locale is given to this Calendar.Builder, the default Locale will be used. If no calendar type is explicitly given by a call to the setCalendarType method, the Locale value is used to determine what type of Calendar to be built. For the "gregory" type, the locale's week definition is used unless one is explicitly set. The "iso8601" type uses Monday and four days in the first week.</para>
+          <para>Sets the locale parameter to the given <c>locale</c>. If no locale
+            is given to this <c>Calendar.Builder</c>, the <see cref="M:Java.Util.Locale.GetDefault(Java.Util.Locale.Category)">default Locale</see>
+            for <see cref="P:Java.Util.Locale.Category.Format" /> will be used.</para>
+          <para>If no calendar type is explicitly given by a call to the
+            <see cref="M:Java.Util.Calendar.Builder.SetCalendarType(System.String)" /> method,
+            the <c>Locale</c> value is used to determine what type of
+            <c>Calendar</c> to be built.</para>
+          <para>If no week definition parameters are explicitly given by a call to
+            the <see cref="M:Java.Util.Calendar.Builder.SetWeekDefinition(System.Int32,System.Int32)" /> method, the
+            <c>Locale</c>'s default values are used.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Calendar.Builder.html#setLocale(java.util.Locale)" title="Reference documentation">Java reference for <code>java.util.Calendar.Builder.setLocale</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>locale</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="SetTimeOfDay">
@@ -651,14 +718,19 @@
         <Parameter Name="zone" Type="Java.Util.TimeZone" />
       </Parameters>
       <Docs>
-        <param name="zone">the TimeZone</param>
+        <param name="zone">the <see cref="T:Java.Util.TimeZone" /></param>
         <summary>Sets the time zone parameter to the given zone.</summary>
         <returns>this Calendar.Builder</returns>
         <remarks>
-          <para>Sets the time zone parameter to the given zone. If no time zone has been set, the first build uses the default TimeZone. On Android 14 through 17, it instead uses a recognized Unicode "tz" extension in the locale when one is present.</para>
+          <para>Sets the time zone parameter to the given <c>zone</c>. If no time
+            zone parameter is given to this <c>Calendar.Builder</c>, the
+            <see cref="P:Java.Util.TimeZone.Default">default
+            TimeZone</see> will be used in the <see cref="M:Java.Util.Calendar.Builder.Build" />
+            method.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Calendar.Builder.html#setTimeZone(java.util.TimeZone)" title="Reference documentation">Java reference for <code>java.util.Calendar.Builder.setTimeZone</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>zone</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="SetWeekDate">
@@ -692,11 +764,16 @@
       <Docs>
         <param name="weekYear">the week year</param>
         <param name="weekOfYear">the week number based on weekYear</param>
-        <param name="dayOfWeek">The day of the week, from <see cref="F:Java.Util.Calendar.Sunday" /> through <see cref="F:Java.Util.Calendar.Saturday" />.</param>
+        <param name="dayOfWeek">the day of week value: one of the constants
+                for the <c>DAY_OF_WEEK</c> field:
+                <see cref="F:Java.Util.Calendar.Sunday" />, ..., <see cref="F:Java.Util.Calendar.Saturday" />.</param>
         <summary>Sets the week-based date parameters to the values with the given date specifiers - week year, week of year, and day of week.</summary>
         <returns>this Calendar.Builder</returns>
         <remarks>
-          <para>Sets the week-based date parameters to the values with the given date specifiers - week year, week of year, and day of week. If the specified calendar doesn't support week dates, the build method will throw an IllegalArgumentException.</para>
+          <para>Sets the week-based date parameters to the values with the given
+            date specifiers - week year, week of year, and day of week.</para>
+          <para>If the specified calendar doesn't support week dates, the
+            <see cref="M:Java.Util.Calendar.Builder.Build" /> method will throw an <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Calendar.Builder.html#setWeekDate(int,int,int)" title="Reference documentation">Java reference for <code>java.util.Calendar.Builder.setWeekDate</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -730,15 +807,23 @@
         <Parameter Name="minimalDaysInFirstWeek" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="firstDayOfWeek">The first day of the week, from <see cref="F:Java.Util.Calendar.Sunday" /> through <see cref="F:Java.Util.Calendar.Saturday" />.</param>
+        <param name="firstDayOfWeek">the first day of a week; one of
+                <see cref="F:Java.Util.Calendar.Sunday" /> to <see cref="F:Java.Util.Calendar.Saturday" /></param>
         <param name="minimalDaysInFirstWeek">the minimal number of days in the first week (1..7)</param>
         <summary>Sets the week definition parameters to the values given by firstDayOfWeek and minimalDaysInFirstWeek that are used to determine the first week of a year.</summary>
         <returns>this Calendar.Builder</returns>
         <remarks>
-          <para>Sets the week definition parameters to the values given by firstDayOfWeek and minimalDaysInFirstWeek that are used to determine the first week of a year. For the "gregory" calendar type, these parameters take precedence over the locale's defaults. For "iso8601", the build method replaces them with Monday and four days in the first week.</para>
+          <para>Sets the week definition parameters to the values given by
+            <c>firstDayOfWeek</c> and <c>minimalDaysInFirstWeek</c> that are
+            used to determine the first
+            week of a year. The parameters given by this method have
+            precedence over the default values given by the
+            <see cref="M:Java.Util.Calendar.Builder.SetLocale(Java.Util.Locale)">locale</see>.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Calendar.Builder.html#setWeekDefinition(int,int)" title="Reference documentation">Java reference for <code>java.util.Calendar.Builder.setWeekDefinition</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>firstDayOfWeek</c> or
+                <c>minimalDaysInFirstWeek</c> is invalid</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">

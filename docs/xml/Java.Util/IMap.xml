@@ -49,7 +49,7 @@
             specific guarantees as to their encounter order; others, like the
             <c>HashMap</c> class, do not. Maps with a defined
             encounter order
-            are generally subtypes of the <c>SequencedMap</c> interface.</para>
+            are generally subtypes of the <see cref="T:Java.Util.ISequencedMap" /> interface.</para>
       <para>Note: great care must be exercised if mutable objects are used as map
             keys.  The behavior of a map is not specified if the value of an object is
             changed in a manner that affects <c>equals</c> comparisons while the
@@ -88,9 +88,8 @@
             Such exceptions are marked as "optional" in the specification for this
             interface.</para>
       <para>Many methods in Collections Framework interfaces are defined
-            in terms of the <c>Object#equals(Object) equals</c> method.  For
-            example, the specification for the <c>#containsKey(Object)
-            containsKey(Object key)</c> method says: "returns <c>true</c> if and
+            in terms of the <see cref="M:Java.Lang.Object.Equals(Java.Lang.Object)" /> method.  For
+            example, the specification for the <see cref="M:Java.Util.IMap.ContainsKey(Java.Lang.Object)">containsKey(Object key)</see> method says: "returns <c>true</c> if and
             only if this map contains a mapping for a key <c>k</c> such that
             <c>(key==null ? k==null : key.equals(k))</c>." This specification should
             <i>not</i> be construed to imply that invoking <c>Map.containsKey</c>
@@ -101,19 +100,18 @@
             <see cref="M:Java.Lang.Object.GetHashCode" /> specification guarantees that two objects with
             unequal hash codes cannot be equal.)  More generally, implementations of
             the various Collections Framework interfaces are free to take advantage of
-            the specified behavior of underlying <c>Object</c> methods wherever the
+            the specified behavior of underlying <see cref="T:Java.Lang.Object" /> methods wherever the
             implementor deems it appropriate.</para>
       <para>Some map operations which perform recursive traversal of the map may fail
             with an exception for self-referential instances where the map directly or
             indirectly contains itself. This includes the <c>clone()</c>,
-            <c>equals()</c>, <see cref="M:Java.Util.IMap.GetHashCode" /> and <c>toString()</c> methods.
+            <c>equals()</c>, <c>hashCode()</c> and <c>toString()</c> methods.
             Implementations may optionally handle the self-referential scenario, however
-            most current implementations do not do so.
-            
-            &lt;h2&gt;"unmodifiable"&gt;Unmodifiable Maps&lt;/h2&gt;</para>
-      <para>The <c>Map#of() Map.of</c>,
-            <c>Map#ofEntries(Map.Entry...) Map.ofEntries</c>, and
-            <c>Map#copyOf Map.copyOf</c>
+            most current implementations do not do so.</para>
+      <para><b>Unmodifiable Maps</b></para>
+      <para>The <see cref="M:Java.Util.IMap.Of" />,
+            <see cref="M:Java.Util.IMap.OfEntries(Java.Util.IMapEntry[])" />, and
+            <see cref="M:Java.Util.IMap.CopyOf(System.Collections.IDictionary)" />
             static factory methods provide a convenient way to create unmodifiable maps.
             The <c>Map</c>
             instances created by these methods have the following characteristics:</para>
@@ -141,7 +139,7 @@
         </item>
         <item>
           <description>They are value-based.
-            Programmers should treat instances that are #equals(Object) equal
+            Programmers should treat instances that are <see cref="M:Java.Util.IMap.Equals(Java.Lang.Object)">equal</see>
             as interchangeable and should not use them for synchronization, or
             unpredictable behavior may occur. For example, in a future release,
             synchronization may fail. Callers should make no assumptions
@@ -150,12 +148,12 @@
         </item>
         <item>
           <description>They are serialized as specified on the
-            <see href="https://developer.android.com//serialized-form.html#java.util.CollSer">Serialized Form</see>
+            Serialized Form
             page.</description>
         </item>
       </list>
       <para>This interface is a member of the
-            <see href="https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework">
+            <see href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/package-summary.html#CollectionsFramework">
             Java Collections Framework</see>.</para>
       <para>Added in 1.2.</para>
       <para>
@@ -209,7 +207,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.UnsupportedOperationException">if removing elements from this <c>Map</c> is not supported.</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>clear</c> operation
+                is not supported by this map</exception>
         <altmember cref="P:Java.Util.IMap.IsEmpty" />
         <altmember cref="M:Java.Util.IMap.Size" />
       </Docs>
@@ -256,17 +255,16 @@
         <param name="key">key with which the specified value is to be associated</param>
         <param name="remappingFunction">the remapping function to compute a value</param>
         <summary>Attempts to compute a mapping for the specified key and its current
-            mapped value (or <c>null</c> if there is no current mapping). This is
-            an optional operation.</summary>
+            mapped value, or <c>null</c> if there is no current mapping (optional
+            operation).</summary>
         <returns>the new value associated with the specified key, or null if none</returns>
         <remarks>
           <para>Attempts to compute a mapping for the specified key and its current
-            mapped value (or <c>null</c> if there is no current mapping). For
-            example, to either create or append a <c>String</c> msg to a value
-            mapping:</para>
-          <code lang="text/java">{@code
-            map.compute(key, (k, v) -&gt; (v == null) ? msg : v.concat(msg))}</code>
-          <para>(Method <c>#merge merge()</c> is often simpler to use for such purposes.)</para>
+            mapped value, or <c>null</c> if there is no current mapping (optional
+            operation). For example, to either create or append a <c>String</c>
+            msg to a value mapping:</para>
+          <code lang="text/java">map.compute(key, (k, v) -&gt; (v == null) ? msg : v.concat(msg))</code>
+          <para>(Method <see cref="M:Java.Util.IMap.Merge(Java.Lang.Object,Java.Lang.Object,Java.Util.Functions.IBiFunction)" /> is often simpler to use for such purposes.)</para>
           <para>If the remapping function returns <c>null</c>, the mapping is removed
             (or remains absent if initially absent).  If the remapping function
             itself throws an (unchecked) exception, the exception is rethrown, and
@@ -284,6 +282,17 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key is null and
+                this map does not support null keys, or the
+                remappingFunction is null</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>compute</c> operation is not
+                supported by this map (optional)</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of the specified key or value
+                prevents it from being stored in this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of the specified key
+                or value prevents it from being stored in this map
+                (optional)</exception>
       </Docs>
     </Member>
     <Member MemberName="ComputeIfAbsent">
@@ -335,20 +344,16 @@
         <remarks>
           <para>If the specified key is not already associated with a value (or is mapped
             to <c>null</c>), attempts to compute its value using the given mapping
-            function and enters it into this map unless <c>null</c>.</para>
+            function and enters it into this map unless <c>null</c> (optional operation).</para>
           <para>If the mapping function returns <c>null</c>, no mapping is recorded.
             If the mapping function itself throws an (unchecked) exception, the
             exception is rethrown, and no mapping is recorded.  The most
             common usage is to construct a new object serving as an initial
             mapped value or memoized result, as in:</para>
-          <code lang="text/java">{@code
-            map.computeIfAbsent(key, k -&gt; new Value(f(k)));
-            }</code>
+          <code lang="text/java">map.computeIfAbsent(key, k -&gt; new Value(f(k)));</code>
           <para>Or to implement a multi-value map, <c>Map&lt;K,Collection&lt;V&gt;&gt;</c>,
             supporting multiple values per key:</para>
-          <code lang="text/java">{@code
-            map.computeIfAbsent(key, k -&gt; new HashSet&lt;V&gt;()).add(v);
-            }</code>
+          <code lang="text/java">map.computeIfAbsent(key, k -&gt; new HashSet&lt;V&gt;()).add(v);</code>
           <para>The mapping function should not modify this map during computation.</para>
           <para>Added in 1.8.</para>
           <para>
@@ -362,6 +367,17 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key is null and
+                this map does not support null keys, or the mappingFunction
+                is null</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>computeIfAbsent</c> operation is not
+                supported by this map (optional)</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of the specified key or value
+                prevents it from being stored in this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of the specified key
+                or value prevents it from being stored in this map
+                (optional)</exception>
       </Docs>
     </Member>
     <Member MemberName="ComputeIfPresent">
@@ -411,7 +427,8 @@
         <returns>the new value associated with the specified key, or null if none</returns>
         <remarks>
           <para>If the value for the specified key is present and non-null, attempts to
-            compute a new mapping given the key and its current mapped value.</para>
+            compute a new mapping given the key and its current mapped value
+            (optional operation).</para>
           <para>If the remapping function returns <c>null</c>, the mapping is removed.
             If the remapping function itself throws an (unchecked) exception, the
             exception is rethrown, and the current mapping is left unchanged.</para>
@@ -428,6 +445,17 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key is null and
+                this map does not support null keys, or the
+                remappingFunction is null</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>computeIfPresent</c> operation is not
+                supported by this map (optional)</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of the specified key or value
+                prevents it from being stored in this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of the specified key
+                or value prevents it from being stored in this map
+                (optional)</exception>
       </Docs>
     </Member>
     <Member MemberName="ContainsKey">
@@ -481,6 +509,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.ClassCastException">if the key is of an inappropriate type for
+                this map (optional)</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key is null and this map
+                does not permit null keys (optional)</exception>
       </Docs>
     </Member>
     <Member MemberName="ContainsValue">
@@ -535,6 +567,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.ClassCastException">if the value is of an inappropriate type for
+                this map (optional)</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified value is null and this
+                map does not permit null values (optional)</exception>
       </Docs>
     </Member>
     <Member MemberName="CopyOf">
@@ -591,6 +627,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if map is null, or if it contains any null keys or values</exception>
       </Docs>
     </Member>
     <Member MemberName="Entry">
@@ -627,9 +664,35 @@
       <Docs>
         <param name="k">the key</param>
         <param name="v">the value</param>
-        <summary>Returns an immutable <c>Entry</c> containing the given key and value.</summary>
+        <summary>Returns an unmodifiable <see cref="T:Java.Util.IMapEntry" /> containing the given key and value.</summary>
         <returns>an <c>Entry</c> containing the specified key and value</returns>
         <remarks>
+          <para>Returns an unmodifiable <see cref="T:Java.Util.IMapEntry" /> containing the given key and value.
+            These entries are suitable for populating <c>Map</c> instances using the
+            <see cref="M:Java.Util.IMap.OfEntries(Java.Util.IMapEntry[])" /> method.
+            The <c>Entry</c> instances created by this method have the following characteristics:</para>
+          <list type="bullet">
+            <item>
+              <description>They disallow <c>null</c> keys and values. Attempts to create them using a <c>null</c>
+                key or value result in <c>NullPointerException</c>.</description>
+            </item>
+            <item>
+              <description>They are unmodifiable. Calls to <see cref="M:Java.Util.IMapEntry.SetValue(Java.Lang.Object)" />
+                on a returned <c>Entry</c> result in <c>UnsupportedOperationException</c>.</description>
+            </item>
+            <item>
+              <description>They are not serializable.</description>
+            </item>
+            <item>
+              <description>They are value-based.
+                Programmers should treat instances that are <see cref="M:Java.Util.IMap.Equals(Java.Lang.Object)">equal</see>
+                as interchangeable and should not use them for synchronization, or
+                unpredictable behavior may occur. For example, in a future release,
+                synchronization may fail. Callers should make no assumptions
+                about the identity of the returned instances. This method is free to
+                create new instances or reuse existing ones.</description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/Map#entry(java.lang.Object,%20java.lang.Object)" title="Reference documentation">Java documentation for <code>java.util.Map.entry(java.lang.Object, java.lang.Object)</code>.</a>
@@ -641,6 +704,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the key or value is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="EntrySet">
@@ -664,10 +728,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a <c>Set</c> view of the mappings contained in this map.</summary>
+        <summary>Returns a <see cref="T:Java.Util.ISet" /> view of the mappings contained in this map.</summary>
         <returns>a set view of the mappings contained in this map</returns>
         <remarks>
-          <para>Returns a <c>Set</c> view of the mappings contained in this map.
+          <para>Returns a <see cref="T:Java.Util.ISet" /> view of the mappings contained in this map.
             The set is backed by the map, so changes to the map are
             reflected in the set, and vice-versa.  If the map is modified
             while an iteration over the set is in progress (except through
@@ -796,6 +860,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified action is null</exception>
+        <exception cref="T:Java.Util.ConcurrentModificationException">if an entry is found to be
+                removed during iteration</exception>
       </Docs>
     </Member>
     <Member MemberName="Get">
@@ -841,8 +908,7 @@
           <para>If this map permits null values, then a return value of
             <c>null</c> does not <i>necessarily</i> indicate that the map
             contains no mapping for the key; it's also possible that the map
-            explicitly maps the key to <c>null</c>.  The <c>#containsKey
-            containsKey</c> operation may be used to distinguish these two cases.</para>
+            explicitly maps the key to <c>null</c>.  The <see cref="M:Java.Util.IMap.ContainsKey(Java.Lang.Object)" /> operation may be used to distinguish these two cases.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/Map#get(java.lang.Object)" title="Reference documentation">Java documentation for <code>java.util.Map.get(java.lang.Object)</code>.</a>
@@ -855,6 +921,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.ClassCastException">if the key is of an inappropriate type for
+                this map (optional)</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key is null and this map
+                does not permit null keys (optional)</exception>
       </Docs>
     </Member>
     <Member MemberName="GetHashCode">
@@ -955,6 +1025,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ClassCastException">if the key is of an inappropriate type for
+                this map (optional)</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key is null and this map
+                does not permit null keys (optional)</exception>
       </Docs>
     </Member>
     <Member MemberName="IsEmpty">
@@ -1008,10 +1082,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a <c>Set</c> view of the keys contained in this map.</summary>
+        <summary>Returns a <see cref="T:Java.Util.ISet" /> view of the keys contained in this map.</summary>
         <returns>a set view of the keys contained in this map</returns>
         <remarks>
-          <para>Returns a <c>Set</c> view of the keys contained in this map.
+          <para>Returns a <see cref="T:Java.Util.ISet" /> view of the keys contained in this map.
             The set is backed by the map, so changes to the map are
             reflected in the set, and vice-versa.  If the map is modified
             while an iteration over the set is in progress (except through
@@ -1091,15 +1165,13 @@
                     value is associated with the key</returns>
         <remarks>
           <para>If the specified key is not already associated with a value or is
-            associated with null, associates it with the given non-null value.
-            Otherwise, replaces the associated value with the results of the given
-            remapping function, or removes if the result is <c>null</c>. This
+            associated with null, associates it with the given non-null value (optional
+            operation). Otherwise, replaces the associated value with the results of
+            the given remapping function, or removes if the result is <c>null</c>. This
             method may be of use when combining multiple mapped values for a key.
             For example, to either create or append a <c>String msg</c> to a
             value mapping:</para>
-          <code lang="text/java">{@code
-            map.merge(key, msg, String::concat)
-            }</code>
+          <code lang="text/java">map.merge(key, msg, String::concat)</code>
           <para>If the remapping function returns <c>null</c>, the mapping is removed.
             If the remapping function itself throws an (unchecked) exception, the
             exception is rethrown, and the current mapping is left unchanged.</para>
@@ -1116,6 +1188,17 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>merge</c> operation is not
+                supported by this map (optional)</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of the specified key or value
+                prevents it from being stored in this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of the specified key
+                or value prevents it from being stored in this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key is null and this map
+                does not support null keys or the value or remappingFunction is
+                null</exception>
       </Docs>
     </Member>
     <Member MemberName="Of">
@@ -1221,6 +1304,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the key or the value is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Of">
@@ -1280,6 +1364,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the keys are duplicates</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if any key or value is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Of">
@@ -1343,6 +1429,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if there are any duplicate keys</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if any key or value is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Of">
@@ -1410,6 +1498,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if there are any duplicate keys</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if any key or value is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Of">
@@ -1481,6 +1571,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if there are any duplicate keys</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if any key or value is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Of">
@@ -1556,6 +1648,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if there are any duplicate keys</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if any key or value is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Of">
@@ -1635,6 +1729,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if there are any duplicate keys</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if any key or value is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Of">
@@ -1718,6 +1814,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if there are any duplicate keys</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if any key or value is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Of">
@@ -1805,6 +1903,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if there are any duplicate keys</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if any key or value is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Of">
@@ -1896,6 +1996,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if there are any duplicate keys</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if any key or value is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="OfEntries">
@@ -1938,9 +2040,12 @@
       <Docs>
         <param name="entries">
           <c>Map.Entry</c>s containing the keys and values from which the map is populated</param>
-        <summary>Returns an immutable map containing keys and values extracted from the given entries.</summary>
+        <summary>Returns an unmodifiable map containing keys and values extracted from the given entries.</summary>
         <returns>a <c>Map</c> containing the specified mappings</returns>
         <remarks>
+          <para>Returns an unmodifiable map containing keys and values extracted from the given entries.
+            The entries themselves are not stored in the map.
+            See Unmodifiable Maps for details.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/Map#ofEntries(java.util.Entry)" title="Reference documentation">Java documentation for <code>java.util.Map.ofEntries(java.util.Entry)</code>.</a>
@@ -1952,6 +2057,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if there are any duplicate keys</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if any entry, key, or value is <c>null</c>, or if
+                the <c>entries</c> array is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Put">
@@ -1996,7 +2104,7 @@
             (optional operation).  If the map previously contained a mapping for
             the key, the old value is replaced by the specified value.  (A map
             <c>m</c> is said to contain a mapping for a key <c>k</c> if and only
-            if <c>#containsKey(Object) m.containsKey(k)</c> would return
+            if <see cref="M:Java.Util.IMap.ContainsKey(Java.Lang.Object)">m.containsKey(k)</see> would return
             <c>true</c>.)</para>
           <para>
             <format type="text/html">
@@ -2009,6 +2117,14 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>put</c> operation
+                is not supported by this map</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of the specified key or value
+                prevents it from being stored in this map</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key or value is null
+                and this map does not permit null keys or values</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of the specified key
+                or value prevents it from being stored in this map</exception>
       </Docs>
     </Member>
     <Member MemberName="PutAll">
@@ -2040,7 +2156,7 @@
         <remarks>
           <para>Copies all of the mappings from the specified map to this map
             (optional operation).  The effect of this call is equivalent to that
-            of calling <c>#put(Object,Object) put(k, v)</c> on this map once
+            of calling <see cref="M:Java.Util.IMap.Put(Java.Lang.Object,Java.Lang.Object)">put(k, v)</see> on this map once
             for each mapping from key <c>k</c> to value <c>v</c> in the
             specified map.  The behavior of this operation is undefined if the specified map
             is modified while the operation is in progress. If the specified map has a defined
@@ -2057,6 +2173,15 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>putAll</c> operation
+                is not supported by this map</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of a key or value in the
+                specified map prevents it from being stored in this map</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified map is null, or if
+                this map does not permit null keys or values, and the
+                specified map contains null keys or values</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of a key or value in
+                the specified map prevents it from being stored in this map</exception>
       </Docs>
     </Member>
     <Member MemberName="PutIfAbsent">
@@ -2104,7 +2229,7 @@
         <remarks>
           <para>If the specified key is not already associated with a value (or is mapped
             to <c>null</c>) associates it with the given value and returns
-            <c>null</c>, else returns the current value.</para>
+            <c>null</c>, else returns the current value (optional operation).</para>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -2117,6 +2242,17 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>putIfAbsent</c> operation
+                is not supported by this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the key or value is of an inappropriate
+                type for this map (optional)</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key or value is null,
+                and this map does not permit null keys or values
+                (optional)</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of the specified key
+                or value prevents it from being stored in this map
+                (optional)</exception>
       </Docs>
     </Member>
     <Member MemberName="Remove">
@@ -2177,8 +2313,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.UnsupportedOperationException">if removing from this <c>Map</c> is not supported.
-</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>remove</c> operation
+                is not supported by this map</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the key is of an inappropriate type for
+                this map (optional)</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key is null and this
+                map does not permit null keys (optional)</exception>
       </Docs>
     </Member>
     <Member MemberName="Remove">
@@ -2221,7 +2361,7 @@
           <c>true</c> if the value was removed</returns>
         <remarks>
           <para>Removes the entry for the specified key only if it is currently
-            mapped to the specified value.</para>
+            mapped to the specified value (optional operation).</para>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -2234,6 +2374,15 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>remove</c> operation
+                is not supported by this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the key or value is of an inappropriate
+                type for this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key or value is null,
+                and this map does not permit null keys or values
+                (optional)</exception>
       </Docs>
     </Member>
     <Member MemberName="Replace">
@@ -2279,7 +2428,7 @@
                     if the implementation supports null values.)</returns>
         <remarks>
           <para>Replaces the entry for the specified key only if it is
-            currently mapped to some value.</para>
+            currently mapped to some value (optional operation).</para>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -2292,6 +2441,16 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>replace</c> operation
+                is not supported by this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of the specified key or value
+                prevents it from being stored in this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key or value is null,
+                and this map does not permit null keys or values</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of the specified key
+                or value prevents it from being stored in this map</exception>
       </Docs>
     </Member>
     <Member MemberName="Replace">
@@ -2336,7 +2495,7 @@
           <c>true</c> if the value was replaced</returns>
         <remarks>
           <para>Replaces the entry for the specified key only if currently
-            mapped to the specified value.</para>
+            mapped to the specified value (optional operation).</para>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -2349,6 +2508,15 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>replace</c> operation
+                is not supported by this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of a specified key or value
+                prevents it from being stored in this map</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if oldValue is null and this map does not
+                permit null values (optional)</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of a specified key
+                or value prevents it from being stored in this map</exception>
       </Docs>
     </Member>
     <Member MemberName="ReplaceAll">
@@ -2385,8 +2553,8 @@
         <remarks>
           <para>Replaces each entry's value with the result of invoking the given
             function on that entry until all entries have been processed or the
-            function throws an exception.  Exceptions thrown by the function are
-            relayed to the caller.</para>
+            function throws an exception (optional operation). Exceptions thrown
+            by the function are relayed to the caller.</para>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -2399,6 +2567,20 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>replaceAll</c> operation
+                is not supported by this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of a replacement value
+                prevents it from being stored in this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified function is null, or if a
+                replacement value is null and this map does not permit null values
+                (optional)</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of a replacement value
+                prevents it from being stored in this map
+                (optional)</exception>
+        <exception cref="T:Java.Util.ConcurrentModificationException">if an entry is found to be
+                removed during iteration</exception>
       </Docs>
     </Member>
     <Member MemberName="Size">
@@ -2426,8 +2608,8 @@
         <returns>the number of key-value mappings in this map</returns>
         <remarks>
           <para>Returns the number of key-value mappings in this map.  If the
-            map contains more than <c>Integer.MAX_VALUE</c> elements, returns
-            <c>Integer.MAX_VALUE</c>.</para>
+            map contains more than <see cref="F:Java.Lang.Integer.MaxValue" /> elements, returns
+            <see cref="F:Java.Lang.Integer.MaxValue" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/Map#size()" title="Reference documentation">Java documentation for <code>java.util.Map.size()</code>.</a>
@@ -2463,10 +2645,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a <c>Collection</c> view of the values contained in this map.</summary>
+        <summary>Returns a <see cref="T:Java.Util.ICollection" /> view of the values contained in this map.</summary>
         <returns>a collection view of the values contained in this map</returns>
         <remarks>
-          <para>Returns a <c>Collection</c> view of the values contained in this map.
+          <para>Returns a <see cref="T:Java.Util.ICollection" /> view of the values contained in this map.
             The collection is backed by the map, so changes to the map are
             reflected in the collection, and vice-versa.  If the map is
             modified while an iteration over the collection is in progress

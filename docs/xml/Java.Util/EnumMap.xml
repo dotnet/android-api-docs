@@ -43,9 +43,9 @@
   <Docs since="1">
     <param name="&lt;K&gt;&lt;K&gt;">the enum type of keys maintained by this map</param>
     <param name="&lt;V&gt;&lt;V&gt;">the type of mapped values</param>
-    <summary>A specialized <c>Map</c> implementation for use with enum type keys.</summary>
+    <summary>A specialized <see cref="T:Java.Util.IMap" /> implementation for use with enum type keys.</summary>
     <remarks>
-      <para>A specialized <c>Map</c> implementation for use with enum type keys.  All
+      <para>A specialized <see cref="T:Java.Util.IMap" /> implementation for use with enum type keys.  All
             of the keys in an enum map must come from a single enum type that is
             specified, explicitly or implicitly, when the map is created.  Enum maps
             are represented internally as arrays.  This representation is extremely
@@ -55,11 +55,11 @@
             in the iterators returned by the collections views (<see cref="M:Java.Util.AbstractMap.KeySet" />,
             <see cref="M:Java.Util.EnumMap.EntrySet" />, and <see cref="M:Java.Util.AbstractMap.Values" />).</para>
       <para>Iterators returned by the collection views are <i>weakly consistent</i>:
-            they will never throw <c>ConcurrentModificationException</c> and they may
+            they will never throw <see cref="T:Java.Util.ConcurrentModificationException" /> and they may
             or may not show the effects of any modifications to the map that occur while
             the iteration is in progress.</para>
       <para>Null keys are not permitted.  Attempts to insert a null key will
-            throw <c>NullPointerException</c>.  Attempts to test for the
+            throw <see cref="T:Java.Lang.NullPointerException" />.  Attempts to test for the
             presence of a null key or to remove one will, however, function properly.
             Null values are permitted.</para>
       <para>Like most collection implementations <c>EnumMap</c> is not
@@ -71,13 +71,12 @@
             method.  This is best done at creation time, to prevent accidental
             unsynchronized access:</para>
       <code lang="text/java">Map&lt;EnumKey, V&gt; m
-                    = Collections.synchronizedMap(new EnumMap&lt;EnumKey, V&gt;(...));
-            </code>
+    = Collections.synchronizedMap(new EnumMap&lt;EnumKey, V&gt;(...));</code>
       <para>Implementation note: All basic operations execute in constant time.
             They are likely (though not guaranteed) to be faster than their
-            <c>HashMap</c> counterparts.</para>
+            <see cref="T:Java.Util.HashMap" /> counterparts.</para>
       <para>This class is a member of the
-            <see href="https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework">
+            <see href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/package-summary.html#CollectionsFramework">
             Java Collections Framework</see>.</para>
       <para>Added in 1.5.</para>
       <para>
@@ -132,6 +131,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>keyType</c> is null</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -173,6 +173,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>m</c> is null</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -202,6 +203,11 @@
         <param name="m">the map from which to initialize this enum map</param>
         <summary>Creates an enum map initialized from the specified map.</summary>
         <remarks>
+          <para>Creates an enum map initialized from the specified map.  If the
+            specified map is an <c>EnumMap</c> instance, this constructor behaves
+            identically to <see cref="M:Java.Util.EnumMap.#ctor(Java.Util.EnumMap)" />.  Otherwise, the specified map
+            must contain at least one mapping (in order to determine the new
+            enum map's key type).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/EnumMap#EnumMap(java.util.Map%3CK,%20?%20extends%20V%3E)" title="Reference documentation">Java documentation for <code>java.util.EnumMap.EnumMap(java.util.Map&lt;K, ? extends V&gt;)</code>.</a>
@@ -213,6 +219,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>m</c> is not an
+                <c>EnumMap</c> instance and contains no mappings</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>m</c> is null</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -265,6 +274,8 @@
         <summary>Returns a shallow copy of this enum map.</summary>
         <returns>a shallow copy of this enum map</returns>
         <remarks>
+          <para>Returns a shallow copy of this enum map. The values themselves
+            are not cloned.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/EnumMap#clone()" title="Reference documentation">Java documentation for <code>java.util.EnumMap.clone()</code>.</a>
@@ -307,9 +318,14 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a <c>Set</c> view of the mappings contained in this map.</summary>
+        <summary>Returns a <see cref="T:Java.Util.ISet" /> view of the mappings contained in this map.</summary>
         <returns>a set view of the mappings contained in this enum map</returns>
         <remarks>
+          <para>Returns a <see cref="T:Java.Util.ISet" /> view of the mappings contained in this map.
+            The returned set obeys the general contract outlined in
+            <see cref="M:Java.Util.IMap.KeySet" />.  The set's iterator will return the
+            mappings in the order their keys appear in map, which is their
+            natural order (the order in which the enum constants are declared).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/EnumMap#entrySet()" title="Reference documentation">Java documentation for <code>java.util.EnumMap.entrySet()</code>.</a>
