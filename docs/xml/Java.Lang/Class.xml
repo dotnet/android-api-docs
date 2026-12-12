@@ -78,7 +78,7 @@
             the invocation of one of the following methods:</para>
       <list type="bullet">
         <item>
-          <description><c>ClassLoader#defineClass(String, byte[], int, int) ClassLoader::defineClass</c></description>
+          <description><see cref="M:Java.Lang.ClassLoader.DefineClass(System.String,System.Byte[],System.Int32,System.Int32)">ClassLoader::defineClass</see></description>
         </item>
       </list>
       <para>The methods of class <c>Class</c> expose many characteristics of a
@@ -86,26 +86,19 @@
             file that the class loader passed to the Java Virtual Machine. A few
             characteristics are determined by the class loading environment at run time.</para>
       <para>The following example uses a <c>Class</c> object to print the
-            class name of an object:
-
-            &lt;blockquote&gt;</para>
+            class name of an object:</para>
       <code lang="text/java">void printClassName(Object obj) {
-                    System.out.println("The class of " + obj +
-                                       " is " + obj.getClass().getName());
-                }
-            </code>
-      <para>&lt;/blockquote&gt;
-
-            It is also possible to get the <c>Class</c> object for a named
+    System.out.println("The class of " + obj +
+                       " is " + obj.getClass().getName());
+}</code>
+      <para>It is also possible to get the <c>Class</c> object for a named
             class or interface (or for <c>void</c>) using a <i>class literal</i>.
-            For example:
-
-            &lt;blockquote&gt;
-                <c>System.out.println("The name of class Foo is: "+Foo.class.getName());</c>&lt;/blockquote&gt;</para>
+            For example:</para>
+      <para><c>System.out.println("The name of class Foo is: "+Foo.class.getName());</c></para>
       <para>Some methods of class <c>Class</c> expose whether the declaration of
             a class or interface in Java source code was <i>enclosed</i> within
             another declaration. Other methods describe how a class or interface
-            is situated in a <i>nest</i>. A "nest"&gt;nest is a set of
+            is situated in a <i>nest</i>. A nest is a set of
             classes and interfaces, in the same run-time package, that
             allow mutual access to their <c>private</c> members.
             The classes and interfaces are known as <i>nestmates</i>.
@@ -121,7 +114,7 @@
       <para>Some methods of class <c>Class</c> expose whether the declaration of
             a class or interface in Java source code was <i>enclosed</i> within
             another declaration. Other methods describe how a class or interface
-            is situated in a <i>nest</i>. A "nest"&gt;nest is a set of
+            is situated in a <i>nest</i>. A nest is a set of
             classes and interfaces, in the same run-time package, that
             allow mutual access to their <c>private</c> members.
             The classes and interfaces are known as <i>nestmates</i>.
@@ -253,6 +246,9 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ClassCastException">if this <c>Class</c> object does not
+                represent a subclass of the specified class (here "subclass" includes
+                the class itself).</exception>
       </Docs>
     </Member>
     <Member MemberName="CanonicalName">
@@ -365,8 +361,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassCastException">if the object cannot be cast to the given type.
-</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the object is not
+                null and is not assignable to the type T.</exception>
       </Docs>
     </Member>
     <Member MemberName="CharSequence">
@@ -586,9 +582,26 @@
           <para>Returns the descriptor string of the entity (class, interface, array class,
             primitive type, or <c>void</c>) represented by this <c>Class</c> object.</para>
           <para>If this <c>Class</c> object represents a class or interface,
-            not an array class, then:
-            &lt;ul&gt;
-            &lt;li&gt; The result is a field descriptor (JVMS {</para>
+            not an array class, then:</para>
+          <list type="bullet">
+            <item>
+              <description>The result is a field descriptor (JVMS <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html#jvms-4.3.2">4.3.2</a></format>)
+                for the class or interface.</description>
+            </item>
+          </list>
+          <para>If this <c>Class</c> object represents an array class, then
+            the result is a string consisting of one or more '<c>[</c>' characters
+            representing the depth of the array nesting, followed by the
+            descriptor string of the element type.</para>
+          <list type="bullet">
+            <item>
+              <description>This array class can be described nominally.</description>
+            </item>
+          </list>
+          <para>If this <c>Class</c> object represents a primitive type or
+            <c>void</c>, then the result is a field descriptor string which
+            is a one-letter code corresponding to a primitive type or <c>void</c>
+            (<c>"B", "C", "D", "F", "I", "J", "S", "Z", "V"</c>) (JVMS <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html#jvms-4.3.2">4.3.2</a></format>).</para>
           <para>Added in 12.</para>
           <para>
             <format type="text/html">
@@ -874,11 +887,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassNotFoundException">if the requested class cannot be found.</exception>
-        <exception cref="T:Java.Lang.LinkageError">if an error occurs during linkage</exception>
-        <exception cref="T:Java.Lang.ExceptionInInitializerError">if an exception occurs during static initialization of a
-             class.
-</exception>
+        <exception cref="T:Java.Lang.ClassNotFoundException">if the class cannot be located</exception>
+        <exception cref="T:Java.Lang.LinkageError">if the linkage fails</exception>
+        <exception cref="T:Java.Lang.ExceptionInInitializerError">if the initialization provoked
+                by this method fails</exception>
       </Docs>
     </Member>
     <Member MemberName="ForName">
@@ -915,7 +927,8 @@
       <Docs>
         <param name="name">fully qualified name of the desired class</param>
         <param name="initialize">if <c>true</c> the class will be initialized
-                              (which implies linking). See Section {</param>
+                (which implies linking). See Section <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html#jls-12.4">12.4</a></format> of <i>The Java Language
+                Specification</i>.</param>
         <param name="loader">class loader from which the class must be loaded</param>
         <summary>Returns the <c>Class</c> object associated with the class or
             interface with the given string name, using the given class loader.</summary>
@@ -938,18 +951,15 @@
             types or void.</para>
           <para>If <c>name</c> denotes an array class, the component type of
             the array class is loaded but not initialized.</para>
-          <para>For example, in an instance method the expression:
-
-            &lt;blockquote&gt;
-             <c>Class.forName("Foo")</c>&lt;/blockquote&gt;
-
-            is equivalent to:
-
-            &lt;blockquote&gt;
-             <c>Class.forName("Foo", true, this.getClass().getClassLoader())</c>&lt;/blockquote&gt;
-
-            Note that this method throws errors related to loading, linking
-            or initializing as specified in Sections {</para>
+          <para>For example, in an instance method the expression:</para>
+          <para><c>Class.forName("Foo")</c></para>
+          <para>is equivalent to:</para>
+          <para><c>Class.forName("Foo", true, this.getClass().getClassLoader())</c></para>
+          <para>Note that this method throws errors related to loading, linking
+            or initializing as specified in Sections <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html#jls-12.2">12.2</a></format>, <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html#jls-12.3">12.3</a></format>, and <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html#jls-12.4">12.4</a></format> of <i>The Java Language
+            Specification</i>.
+            Note that this method does not check whether the requested class
+            is accessible to its caller.</para>
           <para>Added in 1.2.</para>
           <para>
             <format type="text/html">
@@ -963,11 +973,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassNotFoundException">if the requested class cannot be found.</exception>
-        <exception cref="T:Java.Lang.LinkageError">if an error occurs during linkage</exception>
-        <exception cref="T:Java.Lang.ExceptionInInitializerError">if an exception occurs during static initialization of a
-             class.
-</exception>
+        <exception cref="T:Java.Lang.ClassNotFoundException">if the class cannot be located by
+                the specified class loader</exception>
+        <exception cref="T:Java.Lang.LinkageError">if the linkage fails</exception>
+        <exception cref="T:Java.Lang.ExceptionInInitializerError">if the initialization provoked
+                by this method fails</exception>
       </Docs>
     </Member>
     <Member MemberName="FromType">
@@ -1097,7 +1107,8 @@
         <summary>Returns this class's annotation for the requested type, or <c>null</c> if it is not present.</summary>
         <returns>The annotation of the requested type on this class, or <c>null</c> if it is not present.</returns>
         <remarks>
-          <para>For an inherited annotation type, the returned annotation can be inherited from a superclass.</para>
+          <para>Returns this element's annotation for the specified type if
+            such an annotation is <i>present</i>, else null.</para>
           <para>Note that any annotation returned by this method is a
             declaration annotation.</para>
           <para>Added in 1.5.</para>
@@ -1112,7 +1123,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.NullPointerException">if <paramref name="annotationClass" /> is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the given annotation class is null</exception>
       </Docs>
     </Member>
     <Member MemberName="GetAnnotations">
@@ -1142,7 +1153,13 @@
         <summary>Returns all annotations present on this class.</summary>
         <returns>All annotations present on this class.</returns>
         <remarks>
-          <para>For annotation types marked <c>Inherited</c>, annotations inherited from a superclass are included; other superclass annotations are not.</para>
+          <para>Returns annotations that are <i>present</i> on this element.
+
+            If there are no annotations <i>present</i> on this element, the return
+            value is an array of length 0.
+
+            The caller of this method is free to modify the returned array; it will
+            have no effect on the arrays returned to other callers.</para>
           <para>Note that any annotations returned by this method are
             declaration annotations.</para>
           <para>Added in 1.5.</para>
@@ -1199,7 +1216,19 @@
         <summary>Returns the annotations of the requested type associated with this class.</summary>
         <returns>The annotations of the requested type associated with this class.</returns>
         <remarks>
-          <para>For an inherited annotation type, the result can include matching annotations inherited from a superclass.</para>
+          <para>Returns annotations that are <i>associated</i> with this element.
+
+            If there are no annotations <i>associated</i> with this element, the return
+            value is an array of length 0.
+
+            The difference between this method and <see cref="M:Java.Lang.Class.GetAnnotation(Java.Lang.Class)" />
+            is that this method detects if its argument is a <i>repeatable
+            annotation type</i> (JLS 9.6), and if so, attempts to find one or
+            more annotations of that type by "looking through" a container
+            annotation.
+
+            The caller of this method is free to modify the returned array; it will
+            have no effect on the arrays returned to other callers.</para>
           <para>Note that any annotations returned by this method are
             declaration annotations.</para>
           <para>Added in 1.8.</para>
@@ -1214,7 +1243,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.NullPointerException">if <paramref name="annotationClass" /> is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the given annotation class is null</exception>
       </Docs>
     </Member>
     <Member MemberName="GetClasses">
@@ -1309,6 +1338,18 @@
         <returns>the <c>Constructor</c> object of the public constructor that
                     matches the specified <c>parameterTypes</c></returns>
         <remarks>
+          <para>Returns a <c>Constructor</c> object that reflects the specified
+            public constructor of the class represented by this <c>Class</c>
+            object. The <c>parameterTypes</c> parameter is an array of
+            <c>Class</c> objects that identify the constructor's formal
+            parameter types, in declared order.
+
+            If this <c>Class</c> object represents an inner class
+            declared in a non-static context, the formal parameter types
+            include the explicit enclosing instance as the first parameter.</para>
+          <para>The constructor to reflect is the public constructor of the class
+            represented by this <c>Class</c> object whose formal parameter
+            types match those specified by <c>parameterTypes</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Class#getConstructor(java.lang.Class)" title="Reference documentation">Java documentation for <code>java.lang.Class.getConstructor(java.lang.Class)</code>.</a>
@@ -1320,6 +1361,12 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NoSuchMethodException">if a matching method is not found.</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager, <i>s</i>, is present and
+                the caller's class loader is not the same as or an
+                ancestor of the class loader for the current class and
+                invocation of <see cref="M:Java.Lang.SecurityManager.CheckPackageAccess(System.String)" /> denies access to the package
+                of this class.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetConstructors">
@@ -1367,6 +1414,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">If a security manager, <i>s</i>, is present and
+                the caller's class loader is not the same as or an
+                ancestor of the class loader for the current class and
+                invocation of <see cref="M:Java.Lang.SecurityManager.CheckPackageAccess(System.String)" /> denies access to the package
+                of this class.</exception>
         <altmember cref="M:Java.Lang.Class.GetDeclaredConstructors" />
       </Docs>
     </Member>
@@ -1414,7 +1466,11 @@
         <summary>Returns this class's directly declared annotation for the requested type, or <c>null</c> if it is not present.</summary>
         <returns>The annotation of the requested type declared directly on this class, or <c>null</c> if it is not present.</returns>
         <remarks>
-          <para>Inherited annotations are not considered.</para>
+          <para>Returns this element's annotation for the specified type if
+            such an annotation is <i>directly present</i>, else null.
+
+            This method ignores inherited annotations. (Returns null if no
+            annotations are directly present on this element.)</para>
           <para>Note that any annotation returned by this method is a
             declaration annotation.</para>
           <para>Added in 1.5.</para>
@@ -1429,7 +1485,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.NullPointerException">if <paramref name="annotationClass" /> is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the given annotation class is null</exception>
       </Docs>
     </Member>
     <Member MemberName="GetDeclaredAnnotations">
@@ -1459,7 +1515,14 @@
         <summary>Returns all annotations declared directly on this class.</summary>
         <returns>All annotations declared directly on this class.</returns>
         <remarks>
-          <para>Inherited annotations are not included.</para>
+          <para>Returns annotations that are <i>directly present</i> on this element.
+            This method ignores inherited annotations.
+
+            If there are no annotations <i>directly present</i> on this element,
+            the return value is an array of length 0.
+
+            The caller of this method is free to modify the returned array; it will
+            have no effect on the arrays returned to other callers.</para>
           <para>Note that any annotations returned by this method are
             declaration annotations.</para>
           <para>Added in 1.5.</para>
@@ -1516,7 +1579,22 @@
         <summary>Returns the requested annotations present directly or in a container on this class.</summary>
         <returns>The requested annotations present directly or in a container on this class.</returns>
         <remarks>
-          <para>Inherited annotations are not considered.</para>
+          <para>Returns this element's annotation(s) for the specified type if
+            such annotations are either <i>directly present</i> or
+            <i>indirectly present</i>. This method ignores inherited
+            annotations.
+
+            If there are no specified annotations directly or indirectly
+            present on this element, the return value is an array of length
+            0.
+
+            The difference between this method and <see cref="M:Java.Lang.Class.GetDeclaredAnnotation(Java.Lang.Class)" /> is that this method detects if its
+            argument is a <i>repeatable annotation type</i> (JLS 9.6), and if so,
+            attempts to find one or more annotations of that type by "looking
+            through" a container annotation if one is present.
+
+            The caller of this method is free to modify the returned array; it will
+            have no effect on the arrays returned to other callers.</para>
           <para>Note that any annotations returned by this method are
             declaration annotations.</para>
           <para>Added in 1.8.</para>
@@ -1531,7 +1609,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.NullPointerException">if <paramref name="annotationClass" /> is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the given annotation class is null</exception>
       </Docs>
     </Member>
     <Member MemberName="GetDeclaredClasses">
@@ -1582,6 +1660,15 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">If a security manager, <i>s</i>, is present and any of the
+                following conditions is met:<list type="bullet"><item><description>the caller's class loader is not the same as the
+                class loader of this class and invocation of
+                <c>s.checkPermission</c> method with
+                <c>RuntimePermission("accessDeclaredMembers")</c>
+                denies access to the declared classes within this class</description></item><item><description>the caller's class loader is not the same as or an
+                ancestor of the class loader for the current class and
+                invocation of <see cref="M:Java.Lang.SecurityManager.CheckPackageAccess(System.String)" /> denies access to the package
+                of this class</description></item></list></exception>
       </Docs>
     </Member>
     <Member MemberName="GetDeclaredConstructor">
@@ -1625,6 +1712,15 @@
         <returns>The <c>Constructor</c> object for the constructor with the
                      specified parameter list</returns>
         <remarks>
+          <para>Returns a <c>Constructor</c> object that reflects the specified
+            constructor of the class or interface represented by this
+            <c>Class</c> object.  The <c>parameterTypes</c> parameter is
+            an array of <c>Class</c> objects that identify the constructor's
+            formal parameter types, in declared order.
+
+            If this <c>Class</c> object represents an inner class
+            declared in a non-static context, the formal parameter types
+            include the explicit enclosing instance as the first parameter.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Class#getDeclaredConstructor(java.lang.Class)" title="Reference documentation">Java documentation for <code>java.lang.Class.getDeclaredConstructor(java.lang.Class)</code>.</a>
@@ -1636,6 +1732,16 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NoSuchMethodException">if a matching method is not found.</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager, <i>s</i>, is present and any of the
+                following conditions is met:<list type="bullet"><item><description>the caller's class loader is not the same as the
+                class loader of this class and invocation of
+                <c>s.checkPermission</c> method with
+                <c>RuntimePermission("accessDeclaredMembers")</c>
+                denies access to the declared constructor</description></item><item><description>the caller's class loader is not the same as or an
+                ancestor of the class loader for the current class and
+                invocation of <see cref="M:Java.Lang.SecurityManager.CheckPackageAccess(System.String)" /> denies access to the package
+                of this class</description></item></list></exception>
       </Docs>
     </Member>
     <Member MemberName="GetDeclaredConstructors">
@@ -1674,8 +1780,8 @@
             This method returns an array of length 0 if this <c>Class</c>
             object represents an interface, a primitive type, an array class, or
             void.</para>
-          <para>See &lt;cite&gt;The Java Language Specification&lt;/cite&gt;,
-            section {</para>
+          <para>See <i>The Java Language Specification</i>,
+            section <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.2">8.2</a></format>.</para>
           <para>Added in 1.1.</para>
           <para>
             <format type="text/html">
@@ -1689,6 +1795,15 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">If a security manager, <i>s</i>, is present and any of the
+                following conditions is met:<list type="bullet"><item><description>the caller's class loader is not the same as the
+                class loader of this class and invocation of
+                <c>s.checkPermission</c> method with
+                <c>RuntimePermission("accessDeclaredMembers")</c>
+                denies access to the declared constructors within this class</description></item><item><description>the caller's class loader is not the same as or an
+                ancestor of the class loader for the current class and
+                invocation of <see cref="M:Java.Lang.SecurityManager.CheckPackageAccess(System.String)" /> denies access to the package
+                of this class</description></item></list></exception>
         <altmember cref="M:Java.Lang.Class.GetConstructors" />
       </Docs>
     </Member>
@@ -1741,7 +1856,18 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NoSuchFieldException">if the requested field can not be found.</exception>
+        <exception cref="T:Java.Lang.NoSuchFieldException">if a field with the specified name is
+                not found.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>name</c> is <c>null</c></exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager, <i>s</i>, is present and any of the
+                following conditions is met:<list type="bullet"><item><description>the caller's class loader is not the same as the
+                class loader of this class and invocation of
+                <c>s.checkPermission</c> method with
+                <c>RuntimePermission("accessDeclaredMembers")</c>
+                denies access to the declared field</description></item><item><description>the caller's class loader is not the same as or an
+                ancestor of the class loader for the current class and
+                invocation of <see cref="M:Java.Lang.SecurityManager.CheckPackageAccess(System.String)" /> denies access to the package
+                of this class</description></item></list></exception>
         <altmember cref="M:Java.Lang.Class.GetField(System.String)" />
       </Docs>
     </Member>
@@ -1795,6 +1921,15 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">If a security manager, <i>s</i>, is present and any of the
+                following conditions is met:<list type="bullet"><item><description>the caller's class loader is not the same as the
+                class loader of this class and invocation of
+                <c>s.checkPermission</c> method with
+                <c>RuntimePermission("accessDeclaredMembers")</c>
+                denies access to the declared fields within this class</description></item><item><description>the caller's class loader is not the same as or an
+                ancestor of the class loader for the current class and
+                invocation of <see cref="M:Java.Lang.SecurityManager.CheckPackageAccess(System.String)" /> denies access to the package
+                of this class</description></item></list></exception>
         <altmember cref="M:Java.Lang.Class.GetFields" />
       </Docs>
     </Member>
@@ -1841,6 +1976,20 @@
         <returns>the <c>Method</c> object for the method of this class
                      matching the specified name and parameters</returns>
         <remarks>
+          <para>Returns a <c>Method</c> object that reflects the specified
+            declared method of the class or interface represented by this
+            <c>Class</c> object. The <c>name</c> parameter is a
+            <c>String</c> that specifies the simple name of the desired
+            method, and the <c>parameterTypes</c> parameter is an array of
+            <c>Class</c> objects that identify the method's formal parameter
+            types, in declared order.  If more than one method with the same
+            parameter types is declared in a class, and one of these methods has a
+            return type that is more specific than any of the others, that method is
+            returned; otherwise one of the methods is chosen arbitrarily.  If the
+            name is "&lt;init&gt;"or "&lt;clinit&gt;" a <c>NoSuchMethodException</c>
+            is raised.</para>
+          <para>If this <c>Class</c> object represents an array type, then this
+            method does not find the <c>clone()</c> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Class#getDeclaredMethod(java.lang.String,%20java.lang.Class)" title="Reference documentation">Java documentation for <code>java.lang.Class.getDeclaredMethod(java.lang.String, java.lang.Class)</code>.</a>
@@ -1852,6 +2001,17 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NoSuchMethodException">if a matching method is not found.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>name</c> is <c>null</c></exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager, <i>s</i>, is present and any of the
+                following conditions is met:<list type="bullet"><item><description>the caller's class loader is not the same as the
+                class loader of this class and invocation of
+                <c>s.checkPermission</c> method with
+                <c>RuntimePermission("accessDeclaredMembers")</c>
+                denies access to the declared method</description></item><item><description>the caller's class loader is not the same as or an
+                ancestor of the class loader for the current class and
+                invocation of <see cref="M:Java.Lang.SecurityManager.CheckPackageAccess(System.String)" /> denies access to the package
+                of this class</description></item></list></exception>
       </Docs>
     </Member>
     <Member MemberName="GetDeclaredMethods">
@@ -1885,7 +2045,7 @@
             declared methods of the class or interface represented by this <c>Class</c> object, including public, protected, default (package)
             access, and private methods, but excluding inherited methods.
             The declared methods may include methods <i>not</i> in the
-            source of the class or interface, including Method#isBridge bridge methods and other Executable#isSynthetic synthetic methods added by compilers.</para>
+            source of the class or interface, including <see cref="P:Java.Lang.Reflect.Method.IsBridge">bridge methods</see> and other <see cref="P:Java.Lang.Reflect.Executable.IsSynthetic">synthetic</see> methods added by compilers.</para>
           <para>If this <c>Class</c> object represents a class or interface that
             has multiple declared methods with the same name and parameter types,
             but different return types, then the returned array has a <c>Method</c>
@@ -1912,6 +2072,15 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">If a security manager, <i>s</i>, is present and any of the
+                following conditions is met:<list type="bullet"><item><description>the caller's class loader is not the same as the
+                class loader of this class and invocation of
+                <c>s.checkPermission</c> method with
+                <c>RuntimePermission("accessDeclaredMembers")</c>
+                denies access to the declared methods within this class</description></item><item><description>the caller's class loader is not the same as or an
+                ancestor of the class loader for the current class and
+                invocation of <see cref="M:Java.Lang.SecurityManager.CheckPackageAccess(System.String)" /> denies access to the package
+                of this class</description></item></list></exception>
         <altmember cref="M:Java.Lang.Class.GetMethods" />
       </Docs>
     </Member>
@@ -2034,7 +2203,14 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NoSuchFieldException">if the field cannot be found.</exception>
+        <exception cref="T:Java.Lang.NoSuchFieldException">if a field with the specified name is
+                not found.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>name</c> is <c>null</c></exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager, <i>s</i>, is present and
+                the caller's class loader is not the same as or an
+                ancestor of the class loader for the current class and
+                invocation of <see cref="M:Java.Lang.SecurityManager.CheckPackageAccess(System.String)" /> denies access to the package
+                of this class.</exception>
         <altmember cref="M:Java.Lang.Class.GetDeclaredField(System.String)" />
       </Docs>
     </Member>
@@ -2094,6 +2270,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">If a security manager, <i>s</i>, is present and
+                the caller's class loader is not the same as or an
+                ancestor of the class loader for the current class and
+                invocation of <see cref="M:Java.Lang.SecurityManager.CheckPackageAccess(System.String)" /> denies access to the package
+                of this class.</exception>
         <altmember cref="M:Java.Lang.Class.GetDeclaredFields" />
       </Docs>
     </Member>
@@ -2131,7 +2312,7 @@
             the actual type arguments used in the source code. The
             parameterized type representing each superinterface is created
             if it had not been created before. See the declaration of
-            <c>java.lang.reflect.ParameterizedType ParameterizedType</c>
+            <see cref="T:Java.Lang.Reflect.IParameterizedType" />
             for the semantics of the creation process for parameterized
             types.</para>
           <para>If this <c>Class</c> object represents a class, the return value is an array
@@ -2164,6 +2345,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.Reflect.GenericSignatureFormatError">if the generic class signature does not conform to the
+                format specified in section <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html#jvms-4.7.9">4.7.9</a></format> of <i>The
+                Java Virtual Machine Specification</i></exception>
+        <exception cref="T:Java.Lang.TypeNotPresentException">if any of the generic
+                superinterfaces refers to a non-existent type declaration</exception>
+        <exception cref="T:Java.Lang.Reflect.MalformedParameterizedTypeException">if any of the generic superinterfaces refer to a parameterized
+                type that cannot be instantiated for any reason</exception>
       </Docs>
     </Member>
     <Member MemberName="GetInterfaces">
@@ -2280,6 +2468,61 @@
         <returns>the <c>Method</c> object that matches the specified
                     <c>name</c> and <c>parameterTypes</c></returns>
         <remarks>
+          <para>Returns a <c>Method</c> object that reflects the specified public
+            member method of the class or interface represented by this
+            <c>Class</c> object. The <c>name</c> parameter is a
+            <c>String</c> specifying the simple name of the desired method. The
+            <c>parameterTypes</c> parameter is an array of <c>Class</c>
+            objects that identify the method's formal parameter types, in declared
+            order. If <c>parameterTypes</c> is <c>null</c>, it is
+            treated as if it were an empty array.</para>
+          <para>If this <c>Class</c> object represents an array type, then this
+            method finds any public method inherited by the array type from
+            <c>Object</c> except method <c>clone()</c>.</para>
+          <para>If this <c>Class</c> object represents an interface then this
+            method does not find any implicitly declared method from
+            <c>Object</c>. Therefore, if no methods are explicitly declared in
+            this interface or any of its superinterfaces, then this method does not
+            find any method.</para>
+          <para>This method does not find any method with name "<c>&lt;init&gt;</c>" or
+            "<c>&lt;clinit&gt;</c>".</para>
+          <para>Generally, the method to be reflected is determined by the 4 step
+            algorithm that follows.
+            Let C be the class or interface represented by this <c>Class</c> object:</para>
+          <list type="number">
+            <item>
+              <description>A union of methods is composed of:<list type="number"><item><description>C's declared public instance and static methods as returned by
+                <see cref="M:Java.Lang.Class.GetDeclaredMethods" /> and filtered to include only public
+                methods that match given <c>name</c> and <c>parameterTypes</c></description></item><item><description>If C is a class other than <c>Object</c>, then include the result
+                of invoking this algorithm recursively on the superclass of C.</description></item><item><description>Include the results of invoking this algorithm recursively on all
+                direct superinterfaces of C, but include only instance methods.</description></item></list></description>
+            </item>
+            <item>
+              <description>This union is partitioned into subsets of methods with same
+                return type (the selection of methods from step 1 also guarantees that
+                they have the same method name and parameter types).</description>
+            </item>
+            <item>
+              <description>Within each such subset only the most specific methods are selected.
+                Let method M be a method from a set of methods with same VM
+                signature (return type, name, parameter types).
+                M is most specific if there is no such method N != M from the same
+                set, such that N is more specific than M. N is more specific than M
+                if:<list type="number"><item><description>N is declared by a class and M is declared by an interface; or</description></item><item><description>N and M are both declared by classes or both by interfaces and
+                N's declaring type is the same as or a subtype of M's declaring type
+                (clearly, if M's and N's declaring types are the same type, then
+                M and N are the same method).</description></item></list></description>
+            </item>
+            <item>
+              <description>The result of this algorithm is chosen arbitrarily from the methods
+                with most specific return type among all selected methods from step 3.
+                Let R be a return type of a method M from the set of all selected methods
+                from step 3. M is a method with most specific return type if there is
+                no such method N != M from the same set, having return type S != R,
+                such that S is a subtype of R as determined by
+                R.class.<see cref="M:Java.Lang.Class.IsAssignableFrom(Java.Lang.Class)" />(S.class).</description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Class#getMethod(java.lang.String,%20java.lang.Class)" title="Reference documentation">Java documentation for <code>java.lang.Class.getMethod(java.lang.String, java.lang.Class)</code>.</a>
@@ -2291,6 +2534,14 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NoSuchMethodException">if a matching method is not found
+                or if the name is "&lt;init&gt;"or "&lt;clinit&gt;".</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>name</c> is <c>null</c></exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager, <i>s</i>, is present and
+                the caller's class loader is not the same as or an
+                ancestor of the class loader for the current class and
+                invocation of <see cref="M:Java.Lang.SecurityManager.CheckPackageAccess(System.String)" /> denies access to the package
+                of this class.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetMethods">
@@ -2380,6 +2631,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">If a security manager, <i>s</i>, is present and
+                the caller's class loader is not the same as or an
+                ancestor of the class loader for the current class and
+                invocation of <see cref="M:Java.Lang.SecurityManager.CheckPackageAccess(System.String)" /> denies access to the package
+                of this class.</exception>
         <altmember cref="M:Java.Lang.Class.GetDeclaredMethods" />
       </Docs>
     </Member>
@@ -2418,16 +2674,16 @@
             classes and interfaces that are members of the nest to which the class
             or interface represented by this <c>Class</c> object belongs.
 
-            First, this method obtains the #getNestHost() nest host,
+            First, this method obtains the <see cref="P:Java.Lang.Class.NestHost">nest host</see>,
             <c>H</c>, of the nest to which the class or interface represented by
             this <c>Class</c> object belongs. The zeroth element of the returned
             array is <c>H</c>.
 
             Then, for each class or interface <c>C</c> which is recorded by <c>H</c>
             as being a member of its nest, this method attempts to obtain the <c>Class</c>
-            object for <c>C</c> (using #getClassLoader() the defining class
-            loader of the current <c>Class</c> object), and then obtains the
-            #getNestHost() nest host of the nest to which <c>C</c> belongs.
+            object for <c>C</c> (using <see cref="P:Java.Lang.Class.ClassLoader">the defining class
+            loader</see> of the current <c>Class</c> object), and then obtains the
+            <see cref="P:Java.Lang.Class.NestHost">nest host</see> of the nest to which <c>C</c> belongs.
             The classes and interfaces which are recorded by <c>H</c> as being members
             of its nest, and for which <c>H</c> can be determined as their nest host,
             are indicated by subsequent elements of the returned array. The order of
@@ -2499,8 +2755,8 @@
             For each class or interface <c>C</c> which is recorded as a permitted
             direct subinterface or subclass of this class or interface,
             this method attempts to obtain the <c>Class</c>
-            object for <c>C</c> (using #getClassLoader() the defining class
-            loader of the current <c>Class</c> object).
+            object for <c>C</c> (using <see cref="P:Java.Lang.Class.ClassLoader">the defining class
+            loader</see> of the current <c>Class</c> object).
             The <c>Class</c> objects which can be obtained and which are direct
             subinterfaces or subclasses of this class or interface,
             are indicated by elements of the returned array. If a <c>Class</c> object
@@ -2578,6 +2834,15 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager, <i>s</i>, is present and any of the
+                following conditions is met:<list type="bullet"><item><description>the caller's class loader is not the same as the
+                class loader of this class and invocation of
+                <c>s.checkPermission</c> method with
+                <c>RuntimePermission("accessDeclaredMembers")</c>
+                denies access to the declared methods within this class</description></item><item><description>the caller's class loader is not the same as or an
+                ancestor of the class loader for the current class and
+                invocation of <see cref="M:Java.Lang.SecurityManager.CheckPackageAccess(System.String)" /> denies access to the package
+                of this class</description></item></list></exception>
       </Docs>
     </Member>
     <Member MemberName="GetResource">
@@ -2652,6 +2917,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">If <c>name</c> is <c>null</c></exception>
         <altmember cref="T:Java.Lang.ClassLoader" />
       </Docs>
     </Member>
@@ -2727,6 +2993,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">If <c>name</c> is <c>null</c></exception>
         <altmember cref="T:Java.Lang.ClassLoader" />
       </Docs>
     </Member>
@@ -2826,6 +3093,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.Reflect.GenericSignatureFormatError">if the generic
+                signature of this generic declaration does not conform to
+                the format specified in section <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html#jvms-4.7.9">4.7.9</a></format> of
+                <i>The Java Virtual Machine Specification</i></exception>
       </Docs>
     </Member>
     <Member MemberName="InvokeComponentType">
@@ -2953,7 +3224,13 @@
         <returns>
           <c>true</c> only if an annotation of the requested type is present on this class; otherwise, <c>false</c>.</returns>
         <remarks>
-          <para>For an inherited annotation type, an annotation inherited from a superclass is considered present.</para>
+          <para>Returns true if an annotation for the specified type
+            is <i>present</i> on this element, else false.  This method
+            is designed primarily for convenient access to marker annotations.</para>
+          <para>The truth value returned by this method is equivalent to:
+            <c>getAnnotation(annotationClass) != null</c></para>
+          <para>The body of the default method is specified to be the code
+            above.</para>
           <para>Added in 1.5.</para>
           <para>
             <format type="text/html">
@@ -2966,7 +3243,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.NullPointerException">if <paramref name="annotationClass" /> is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the given annotation class is null</exception>
       </Docs>
     </Member>
     <Member MemberName="IsAnonymousClass">
@@ -3098,8 +3375,9 @@
           <para>Specifically, this method tests whether the type represented by the
             specified <c>Class</c> parameter can be converted to the type
             represented by this <c>Class</c> object via an identity conversion
-            or via a widening reference conversion. See &lt;cite&gt;The Java Language
-            Specification&lt;/cite&gt;, sections {</para>
+            or via a widening reference conversion. See <i>The Java Language
+            Specification</i>, sections <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.1">5.1.1</a></format> and <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.4">5.1.4</a></format>,
+            for details.</para>
           <para>Added in 1.1.</para>
           <para>
             <format type="text/html">
@@ -3112,6 +3390,8 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified Class parameter is
+                null.</exception>
       </Docs>
     </Member>
     <Member MemberName="IsEnum">
@@ -3397,7 +3677,7 @@
           <para>Determines if the given <c>Class</c> is a nestmate of the
             class or interface represented by this <c>Class</c> object.
             Two classes or interfaces are nestmates
-            if they have the same #getNestHost() nest host.</para>
+            if they have the same <see cref="P:Java.Lang.Class.NestHost">nest host</see>.</para>
           <para>Added in 11.</para>
           <para>
             <format type="text/html">
@@ -3583,12 +3863,11 @@
         <ReturnType>System.Boolean</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>{</summary>
+        <summary>Returns <c>true</c> if and only if this class has the synthetic modifier bit set.</summary>
         <value>
           <c>true</c> if and only if this class has the synthetic modifier
-            bit set}</value>
+            bit set</value>
         <remarks>
-          <para>{</para>
           <para>Added in 1.5.</para>
           <para>
             <format type="text/html">
@@ -3725,7 +4004,8 @@
             <c>true</c> and its interface modifier is always
             <c>false</c>. The values of its other modifiers are not determined
             by this specification.</para>
-          <para>The modifier encodings are defined in section {</para>
+          <para>The modifier encodings are defined in section <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html#jvms-4.1">4.1</a></format>
+            of <i>The Java Virtual Machine Specification</i>.</para>
           <para>Added in 1.1.</para>
           <para>
             <format type="text/html">
@@ -3909,21 +4189,15 @@
             nullary constructor, including a checked exception.  Use of
             this method effectively bypasses the compile-time exception
             checking that would otherwise be performed by the compiler.
-            The <c>java.lang.reflect.Constructor#newInstance(java.lang.Object...)
-            Constructor.newInstance</c> method avoids this problem by wrapping
-            any exception thrown by the constructor in a (checked) <c>java.lang.reflect.InvocationTargetException</c>.
-
-            &lt;p&gt;The call
-
-            &lt;pre&gt;<c>clazz.newInstance()</c>&lt;/pre&gt;
-
-            can be replaced by
-
-            &lt;pre&gt;<c>clazz.getDeclaredConstructor().newInstance()</c>&lt;/pre&gt;
-
-            The latter sequence of calls is inferred to be able to throw
-            the additional exception types <c>InvocationTargetException</c> and <c>NoSuchMethodException</c>. Both of these exception types are
-            subclasses of <c>ReflectiveOperationException</c>.</para>
+            The <see cref="M:Java.Lang.Reflect.Constructor.NewInstance(Java.Lang.Object[])" /> method avoids this problem by wrapping
+            any exception thrown by the constructor in a (checked) <see cref="T:Java.Lang.Reflect.InvocationTargetException" />.</para>
+          <para>The call</para>
+          <code lang="text/java">clazz.newInstance()</code>
+          <para>can be replaced by</para>
+          <code lang="text/java">clazz.getDeclaredConstructor().newInstance()</code>
+          <para>The latter sequence of calls is inferred to be able to throw
+            the additional exception types <see cref="T:Java.Lang.Reflect.InvocationTargetException" /> and <see cref="T:Java.Lang.NoSuchMethodException" />. Both of these exception types are
+            subclasses of <see cref="T:Java.Lang.ReflectiveOperationException" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/Class#newInstance()" title="Reference documentation">Java documentation for <code>java.lang.Class.newInstance()</code>.</a>
@@ -3936,9 +4210,14 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalAccessException">if the default constructor is not visible.</exception>
-        <exception cref="T:Java.Lang.InstantiationException">if the instance cannot be created.
-</exception>
+        <exception cref="T:Java.Lang.IllegalAccessException">if the class or its nullary
+                constructor is not accessible.</exception>
+        <exception cref="T:Java.Lang.InstantiationException">if this <c>Class</c> represents an abstract class,
+                an interface, an array class, a primitive type, or void;
+                or if the class has no nullary constructor;
+                or if the instantiation fails for some other reason.</exception>
+        <exception cref="T:Java.Lang.ExceptionInInitializerError">if the initialization
+                provoked by this method fails.</exception>
       </Docs>
     </Member>
     <Member MemberName="Object">

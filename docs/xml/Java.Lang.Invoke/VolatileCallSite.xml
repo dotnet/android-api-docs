@@ -91,6 +91,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the proposed target is null</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -134,6 +135,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the proposed type is null</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -186,7 +188,13 @@
         <summary>Produces a method handle equivalent to an <c>invokedynamic</c> instruction linked to this call site.</summary>
         <returns>A method handle equivalent to an <c>invokedynamic</c> instruction linked to this call site.</returns>
         <remarks>
-          <para>Each invocation of the returned method handle delegates to this call site's current target.</para>
+          <para>Produces a method handle equivalent to an invokedynamic instruction
+            which has been linked to this call site.</para>
+          <para>This method is equivalent to the following code:</para>
+          <code lang="text/java">MethodHandle getTarget, invoker, result;
+getTarget = MethodHandles.publicLookup().bind(this, "getTarget", MethodType.methodType(MethodHandle.class));
+invoker = MethodHandles.exactInvoker(this.type());
+result = MethodHandles.foldArguments(invoker, getTarget)</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/invoke/VolatileCallSite#dynamicInvoker()" title="Reference documentation">Java documentation for <code>java.lang.invoke.VolatileCallSite.dynamicInvoker()</code>.</a>

@@ -34,7 +34,7 @@
     <remarks>
       <para>A symbolic reference obtained by cracking a direct method handle
             into its consitutent symbolic parts.
-            To crack a direct method handle, call <c>Lookup#revealDirect Lookup.revealDirect</c>.
+            To crack a direct method handle, call <see cref="M:Java.Lang.Invoke.MethodHandles.Lookup.RevealDirect(Java.Lang.Invoke.MethodHandle)" />.
             &lt;h1&gt;"directmh"&gt;Direct Method Handles&lt;/h1&gt;
             A <i>direct method handle</i> represents a method, constructor, or field without
             any intervening argument bindings or other transformations.
@@ -45,16 +45,16 @@
             &lt;li&gt;By executing an <c>ldc</c> instruction on a <c>CONSTANT_MethodHandle</c> constant.
                 (See the Java Virtual Machine Specification, sections 4.4.8 and 5.4.3.)
             &lt;li&gt;By calling one of the Lookup Factory Methods,
-                such as <c>Lookup#findVirtual Lookup.findVirtual</c>,
+                such as <see cref="M:Java.Lang.Invoke.MethodHandles.Lookup.FindVirtual(Java.Lang.Class,System.String,Java.Lang.Invoke.MethodType)" />,
                 to resolve a symbolic reference into a method handle.
                 A symbolic reference consists of a class, name string, and type.
-            &lt;li&gt;By calling the factory method <c>Lookup#unreflect Lookup.unreflect</c>
-                or <c>Lookup#unreflectSpecial Lookup.unreflectSpecial</c>
+            &lt;li&gt;By calling the factory method <see cref="M:Java.Lang.Invoke.MethodHandles.Lookup.Unreflect(Java.Lang.Reflect.Method)" />
+                or <see cref="M:Java.Lang.Invoke.MethodHandles.Lookup.UnreflectSpecial(Java.Lang.Reflect.Method,Java.Lang.Class)" />
                 to convert a <c>Method</c> into a method handle.
-            &lt;li&gt;By calling the factory method <c>Lookup#unreflectConstructor Lookup.unreflectConstructor</c>
+            &lt;li&gt;By calling the factory method <see cref="M:Java.Lang.Invoke.MethodHandles.Lookup.UnreflectConstructor(Java.Lang.Reflect.Constructor)" />
                 to convert a <c>Constructor</c> into a method handle.
-            &lt;li&gt;By calling the factory method <c>Lookup#unreflectGetter Lookup.unreflectGetter</c>
-                or <c>Lookup#unreflectSetter Lookup.unreflectSetter</c>
+            &lt;li&gt;By calling the factory method <see cref="M:Java.Lang.Invoke.MethodHandles.Lookup.UnreflectGetter(Java.Lang.Reflect.Field)" />
+                or <see cref="M:Java.Lang.Invoke.MethodHandles.Lookup.UnreflectSetter(Java.Lang.Reflect.Field)" />
                 to convert a <c>Field</c> into a method handle.
             &lt;/ul&gt;
             
@@ -414,6 +414,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the argument is not a valid
+                reference kind number</exception>
       </Docs>
     </Member>
     <Member MemberName="RefKindIsField">
@@ -630,6 +632,12 @@
         <summary>Reflects the underlying member as a method, constructor, or field object.</summary>
         <returns>a reference to the method, constructor, or field object</returns>
         <remarks>
+          <para>Reflects the underlying member as a method, constructor, or field object.
+            If the underlying member is public, it is reflected as if by
+            <c>getMethod</c>, <c>getConstructor</c>, or <c>getField</c>.
+            Otherwise, it is reflected as if by
+            <c>getDeclaredMethod</c>, <c>getDeclaredConstructor</c>, or <c>getDeclaredField</c>.
+            The underlying member must be accessible to the given lookup object.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/invoke/MethodHandleInfo#reflectAs(java.lang.Class,%20java.lang.invoke.Lookup)" title="Reference documentation">Java documentation for <code>java.lang.invoke.MethodHandleInfo.reflectAs(java.lang.Class, java.lang.invoke.Lookup)</code>.</a>
@@ -641,6 +649,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ClassCastException">if the member is not of the expected type</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if either argument is <c>null</c></exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the underlying member is not accessible to the given lookup object</exception>
       </Docs>
     </Member>
     <Member MemberName="ToString">
@@ -680,10 +691,10 @@
         <Parameter Name="type" Type="Java.Lang.Invoke.MethodType" />
       </Parameters>
       <Docs>
-        <param name="kind">the #getReferenceKind reference kind part of the symbolic reference</param>
-        <param name="defc">the #getDeclaringClass declaring class part of the symbolic reference</param>
-        <param name="name">the #getName member name part of the symbolic reference</param>
-        <param name="type">the #getMethodType method type part of the symbolic reference</param>
+        <param name="kind">the <see cref="P:Java.Lang.Invoke.IMethodHandleInfo.ReferenceKind">reference kind</see> part of the symbolic reference</param>
+        <param name="defc">the <see cref="P:Java.Lang.Invoke.IMethodHandleInfo.DeclaringClass">declaring class</see> part of the symbolic reference</param>
+        <param name="name">the <see cref="P:Java.Lang.Invoke.IMethodHandleInfo.Name">member name</see> part of the symbolic reference</param>
+        <param name="type">the <see cref="P:Java.Lang.Invoke.IMethodHandleInfo.MethodType">method type</see> part of the symbolic reference</param>
         <summary>Returns a string representation for a <c>MethodHandleInfo</c>,
             given the four parts of its symbolic reference.</summary>
         <returns>a string of the form <c>"RK C.N:MT"</c></returns>
@@ -691,14 +702,15 @@
           <para>Returns a string representation for a <c>MethodHandleInfo</c>,
             given the four parts of its symbolic reference.
             This is defined to be of the form <c>"RK C.N:MT"</c>, where <c>RK</c> is the
-            #referenceKindToString reference kind string for <c>kind</c>,
-            <c>C</c> is the java.lang.Class#getName name of <c>defc</c><c>N</c> is the <c>name</c>, and
+            <see cref="M:Java.Lang.Invoke.IMethodHandleInfo.ReferenceKindToString(Java.Lang.Invoke.ReferenceKind)">reference kind string</see> for <c>kind</c>,
+            <c>C</c> is the <see cref="P:Java.Lang.Class.Name">name</see> of <c>defc</c>
+            <c>N</c> is the <c>name</c>, and
             <c>MT</c> is the <c>type</c>.
             These four values may be obtained from the
-            #getReferenceKind reference kind,
-            #getDeclaringClass declaring class,
-            #getName member name,
-            and #getMethodType method type
+            <see cref="P:Java.Lang.Invoke.IMethodHandleInfo.ReferenceKind">reference kind</see>,
+            <see cref="P:Java.Lang.Invoke.IMethodHandleInfo.DeclaringClass">declaring class</see>,
+            <see cref="P:Java.Lang.Invoke.IMethodHandleInfo.Name">member name</see>,
+            and <see cref="P:Java.Lang.Invoke.IMethodHandleInfo.MethodType">method type</see>
             of a <c>MethodHandleInfo</c> object.</para>
           <para>
             <format type="text/html">
@@ -711,6 +723,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the first argument is not a valid
+                reference kind number</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if any reference argument is <c>null</c></exception>
       </Docs>
     </Member>
   </Members>

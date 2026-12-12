@@ -36,11 +36,36 @@
   <Docs>
     <summary>Lazily associate a computed value with any <c>Class</c> object.</summary>
     <remarks>
-      <para>Lazily associate a computed value with (potentially) every type.
+      <para>Lazily associate a computed value with any <c>Class</c> object.
             For example, if a dynamic language needs to construct a message dispatch
             table for each class encountered at a message send call site,
             it can use a <c>ClassValue</c> to cache information needed to
             perform the message send quickly, for each class encountered.</para>
+      <para>The basic operation of a <c>ClassValue</c> is <see cref="M:Java.Lang.ClassValue.Get(Java.Lang.Class)" />, which
+            returns the associated value, initially created by an invocation to <see cref="M:Java.Lang.ClassValue.ComputeValue(Java.Lang.Class)" />; multiple invocations may happen under race, but
+            exactly one value is associated to a <c>Class</c> and returned.</para>
+      <para>Another operation is <see cref="M:Java.Lang.ClassValue.Remove(Java.Lang.Class)" />: it clears the associated value
+            (if it exists), and ensures the next associated value is computed with input
+            states up-to-date with the removal.</para>
+      <para>For a particular association, there is a total order for accesses to the
+            associated value.  Accesses are atomic; they include:</para>
+      <list type="bullet">
+        <item>
+          <description>A read-only access by <c>get</c></description>
+        </item>
+        <item>
+          <description>An attempt to associate the return value of a <c>computeValue</c> by
+            <c>get</c></description>
+        </item>
+        <item>
+          <description>Clearing of an association by <c>remove</c></description>
+        </item>
+      </list>
+      <para>A <c>get</c> call always include at least one access; a <c>remove</c> call
+            always has exactly one access; a <c>computeValue</c> call always happens
+            between two accesses.  This establishes the order of <c>computeValue</c>
+            calls with respect to <c>remove</c> calls and determines whether the
+            results of a <c>computeValue</c> can be successfully associated by a <c>get</c>.</para>
       <para>Added in 1.7.</para>
       <para>
         <format type="text/html">
@@ -149,14 +174,28 @@
         <summary>Computes the given class's derived value for this <c>ClassValue</c>.</summary>
         <returns>the newly computed value associated with this <c>ClassValue</c>, for the given class or interface</returns>
         <remarks>
-          <para>Computes the given class's derived value for this <c>ClassValue</c>.</para>
-          <para>This method will be invoked within the first thread that accesses
-            the value with the <c>#get get</c> method.</para>
-          <para>Normally, this method is invoked at most once per class,
-            but it may be invoked again if there has been a call to
-            <c>#remove remove</c>.</para>
-          <para>If this method throws an exception, the corresponding call to <c>get</c>
-            will terminate abnormally with that exception, and no class value will be recorded.</para>
+          <para>Computes the value to associate to the given <c>Class</c>.</para>
+          <para>This method is invoked when the initial read-only access by <see cref="M:Java.Lang.ClassValue.Get(Java.Lang.Class)" /> finds no associated value.</para>
+          <para>If this method throws an exception, the initiating <c>get</c> call will
+            not attempt to associate a value, and may terminate by returning the
+            associated value if it exists, or by propagating that exception otherwise.</para>
+          <para>Otherwise, the value is computed and returned.  An attempt to associate
+            the return value happens, with one of the following outcomes:</para>
+          <list type="bullet">
+            <item>
+              <description>The associated value is present; it is returned and no association
+                is done.</description>
+            </item>
+            <item>
+              <description>The most recent <see cref="M:Java.Lang.ClassValue.Remove(Java.Lang.Class)" /> call, if it exists, does not
+                happen-before (JLS <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.4.5">17.4.5</a></format>) the finish of the <c>computeValue</c>
+                that computed the value to associate.  A new invocation to <c>computeValue</c>, which that <c>remove</c> call happens-before, will
+                re-establish this happens-before relationship.</description>
+            </item>
+            <item>
+              <description>Otherwise, this value is successfully associated and returned.</description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ClassValue#computeValue(java.lang.Class%3C?%3E)" title="Reference documentation">Java documentation for <code>java.lang.ClassValue.computeValue(java.lang.Class&lt;?&gt;)</code>.</a>
@@ -205,21 +244,13 @@
         <summary>Returns the value for the given class.</summary>
         <returns>the current value associated with this <c>ClassValue</c>, for the given class or interface</returns>
         <remarks>
-          <para>Returns the value for the given class.
-            If no value has yet been computed, it is obtained by
-            an invocation of the <c>#computeValue computeValue</c> method.</para>
-          <para>The actual installation of the value on the class
-            is performed atomically.
-            At that point, if several racing threads have
-            computed values, one is chosen, and returned to
-            all the racing threads.</para>
-          <para>The <c>type</c> parameter is typically a class, but it may be any type,
-            such as an interface, a primitive type (like <c>int.class</c>), or <c>void.class</c>.</para>
-          <para>In the absence of <c>remove</c> calls, a class value has a simple
-            state diagram:  uninitialized and initialized.
-            When <c>remove</c> calls are made,
-            the rules for value observation are more complex.
-            See the documentation for <c>#remove remove</c> for more information.</para>
+          <para>Returns the value associated to the given <c>Class</c>.</para>
+          <para>This method first performs a read-only access, and returns the associated
+            value if it exists.  Otherwise, this method tries to associate a value
+            from a <see cref="M:Java.Lang.ClassValue.ComputeValue(Java.Lang.Class)" /> invocation until the associated
+            value exists, which could be associated by a competing thread.</para>
+          <para>This method may throw an exception from a <c>computeValue</c> invocation.
+            In this case, no association happens.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ClassValue#get(java.lang.Class%3C?%3E)" title="Reference documentation">Java documentation for <code>java.lang.ClassValue.get(java.lang.Class&lt;?&gt;)</code>.</a>
@@ -231,6 +262,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the argument is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
@@ -294,68 +326,13 @@
       </Parameters>
       <Docs>
         <param name="type">the type whose class value must be removed</param>
-        <summary>Removes the associated value for the given class.</summary>
+        <summary>Removes the associated value for the given <c>Class</c> and invalidates
+            all out-of-date computations.</summary>
         <remarks>
-          <para>Removes the associated value for the given class.
-            If this value is subsequently <see cref="M:Java.Lang.ClassValue.Get(Java.Lang.Class)" /> read for the same class,
-            its value will be reinitialized by invoking its <c>#computeValue computeValue</c> method.
-            This may result in an additional invocation of the
-            <c>computeValue</c> method for the given class.</para>
-          <para>In order to explain the interaction between <c>get</c> and <c>remove</c> calls,
-            we must model the state transitions of a class value to take into account
-            the alternation between uninitialized and initialized states.
-            To do this, number these states sequentially from zero, and note that
-            uninitialized (or removed) states are numbered with even numbers,
-            while initialized (or re-initialized) states have odd numbers.</para>
-          <para>When a thread <c>T</c> removes a class value in state <c>2N</c>,
-            nothing happens, since the class value is already uninitialized.
-            Otherwise, the state is advanced atomically to <c>2N+1</c>.</para>
-          <para>When a thread <c>T</c> queries a class value in state <c>2N</c>,
-            the thread first attempts to initialize the class value to state <c>2N+1</c>
-            by invoking <c>computeValue</c> and installing the resulting value.</para>
-          <para>When <c>T</c> attempts to install the newly computed value,
-            if the state is still at <c>2N</c>, the class value will be initialized
-            with the computed value, advancing it to state <c>2N+1</c>.</para>
-          <para>Otherwise, whether the new state is even or odd,
-            <c>T</c> will discard the newly computed value
-            and retry the <c>get</c> operation.</para>
-          <para>Discarding and retrying is an important proviso,
-            since otherwise <c>T</c> could potentially install
-            a disastrously stale value.  For example:</para>
-          <list type="bullet">
-            <item>
-              <description><c>T</c> calls <c>CV.get(C)</c> and sees state <c>2N</c></description>
-            </item>
-            <item>
-              <description><c>T</c> quickly computes a time-dependent value <c>V0</c> and gets ready to install it</description>
-            </item>
-            <item>
-              <description><c>T</c> is hit by an unlucky paging or scheduling event, and goes to sleep for a long time</description>
-            </item>
-            <item>
-              <description>...meanwhile, <c>T2</c> also calls <c>CV.get(C)</c> and sees state <c>2N</c></description>
-            </item>
-            <item>
-              <description><c>T2</c> quickly computes a similar time-dependent value <c>V1</c> and installs it on <c>CV.get(C)</c></description>
-            </item>
-            <item>
-              <description><c>T2</c> (or a third thread) then calls <c>CV.remove(C)</c>, undoing <c>T2</c>'s work</description>
-            </item>
-            <item>
-              <description>the previous actions of <c>T2</c> are repeated several times</description>
-            </item>
-            <item>
-              <description>also, the relevant computed values change over time: <c>V1</c>, <c>V2</c>, ...</description>
-            </item>
-            <item>
-              <description>...meanwhile, <c>T</c> wakes up and attempts to install <c>V0</c>; <i>this must fail</i></description>
-            </item>
-          </list>
-          <para>We can assume in the above scenario that <c>CV.computeValue</c> uses locks to properly
-            observe the time-dependent states as it computes <c>V1</c>, etc.
-            This does not remove the threat of a stale value, since there is a window of time
-            between the return of <c>computeValue</c> in <c>T</c> and the installation
-            of the new value.  No user synchronization is possible during this time.</para>
+          <para>Removes the associated value for the given <c>Class</c> and invalidates
+            all out-of-date computations.  If this association is subsequently
+            <see cref="M:Java.Lang.ClassValue.Get(Java.Lang.Class)">accessed</see>, this removal happens-before (JLS <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.4.5">17.4.5</a></format>) the finish of the <see cref="M:Java.Lang.ClassValue.ComputeValue(Java.Lang.Class)" /> call that
+            returned the associated value.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ClassValue#remove(java.lang.Class%3C?%3E)" title="Reference documentation">Java documentation for <code>java.lang.ClassValue.remove(java.lang.Class&lt;?&gt;)</code>.</a>
@@ -367,6 +344,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the argument is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">
