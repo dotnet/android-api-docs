@@ -42,14 +42,12 @@
             hours.</para>
       <para>A <c>TimeUnit</c> is mainly used to inform time-based methods
             how a given timing parameter should be interpreted. For example,
-            the following code will timeout in 50 milliseconds if the <c>java.util.concurrent.locks.Lock lock</c> is not available:</para>
-      <code lang="text/java">{@code
-            Lock lock = ...;
-            if (lock.tryLock(50L, TimeUnit.MILLISECONDS)) ...}</code>
+            the following code will timeout in 50 milliseconds if the <see cref="T:Java.Util.Concurrent.Locks.ILock">lock</see> is not available:</para>
+      <code lang="text/java">Lock lock = ...;
+if (lock.tryLock(50L, TimeUnit.MILLISECONDS)) ...</code>
       <para>while this code will timeout in 50 seconds:</para>
-      <code lang="text/java">{@code
-            Lock lock = ...;
-            if (lock.tryLock(50L, TimeUnit.SECONDS)) ...}</code>
+      <code lang="text/java">Lock lock = ...;
+if (lock.tryLock(50L, TimeUnit.SECONDS)) ...</code>
       <para>Note however, that there is no guarantee that a particular timeout
             implementation will be able to notice the passage of time at the
             same granularity as the given <c>TimeUnit</c>.</para>
@@ -98,8 +96,8 @@
         <param name="duration">the time duration</param>
         <summary>Converts the given time duration to this unit.</summary>
         <returns>the converted duration in this unit,
-            or <c>Long.MIN_VALUE</c> if conversion would negatively overflow,
-            or <c>Long.MAX_VALUE</c> if it would positively overflow.</returns>
+                or <see cref="F:Java.Lang.Long.MinValue" /> if conversion would negatively overflow,
+                or <see cref="F:Java.Lang.Long.MaxValue" /> if it would positively overflow.</returns>
         <remarks>
           <para>Converts the given time duration to this unit.</para>
           <para>For any TimeUnit <c>unit</c>,
@@ -120,6 +118,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>duration</c> is null</exception>
       </Docs>
     </Member>
     <Member MemberName="Convert">
@@ -150,16 +149,16 @@
         <param name="sourceUnit">the unit of the <c>sourceDuration</c> argument</param>
         <summary>Converts the given time duration in the given unit to this unit.</summary>
         <returns>the converted duration in this unit,
-            or <c>Long.MIN_VALUE</c> if conversion would negatively overflow,
-            or <c>Long.MAX_VALUE</c> if it would positively overflow.</returns>
+                or <see cref="F:Java.Lang.Long.MinValue" /> if conversion would negatively overflow,
+                or <see cref="F:Java.Lang.Long.MaxValue" /> if it would positively overflow.</returns>
         <remarks>
           <para>Converts the given time duration in the given unit to this unit.
             Conversions from finer to coarser granularities truncate, so
             lose precision. For example, converting <c>999</c> milliseconds
             to seconds results in <c>0</c>. Conversions from coarser to
             finer granularities with arguments that would numerically
-            overflow saturate to <c>Long.MIN_VALUE</c> if negative or
-            <c>Long.MAX_VALUE</c> if positive.</para>
+            overflow saturate to <see cref="F:Java.Lang.Long.MinValue" /> if negative or
+            <see cref="F:Java.Lang.Long.MaxValue" /> if positive.</para>
           <para>For example, to convert 10 minutes to milliseconds, use:
             <c>TimeUnit.MILLISECONDS.convert(10L, TimeUnit.MINUTES)</c></para>
           <para>
@@ -453,10 +452,10 @@
       <Docs>
         <param name="timeout">the minimum time to sleep. If less than
             or equal to zero, do not sleep at all.</param>
-        <summary>Performs a <c>Thread#sleep(long, int) Thread.sleep</c> using
+        <summary>Performs a <see cref="M:Java.Lang.Thread.Sleep(System.Int64,System.Int32)" /> using
             this time unit.</summary>
         <remarks>
-          <para>Performs a <c>Thread#sleep(long, int) Thread.sleep</c> using
+          <para>Performs a <see cref="M:Java.Lang.Thread.Sleep(System.Int64,System.Int32)" /> using
             this time unit.
             This is a convenience method that converts time arguments into the
             form required by the <c>Thread.sleep</c> method.</para>
@@ -571,10 +570,10 @@
         <param name="thread">the thread to wait for</param>
         <param name="timeout">the maximum time to wait. If less than
             or equal to zero, do not wait at all.</param>
-        <summary>Performs a timed <c>Thread#join(long, int) Thread.join</c>
+        <summary>Performs a timed <see cref="M:Java.Lang.Thread.Join(System.Int64,System.Int32)" />
             using this time unit.</summary>
         <remarks>
-          <para>Performs a timed <c>Thread#join(long, int) Thread.join</c>
+          <para>Performs a timed <see cref="M:Java.Lang.Thread.Join(System.Int64,System.Int32)" />
             using this time unit.
             This is a convenience method that converts time arguments into the
             form required by the <c>Thread.join</c> method.</para>
@@ -621,26 +620,25 @@
         <param name="obj">the object to wait on</param>
         <param name="timeout">the maximum time to wait. If less than
             or equal to zero, do not wait at all.</param>
-        <summary>Performs a timed <c>Object#wait(long, int) Object.wait</c>
+        <summary>Performs a timed <see cref="M:Java.Lang.Object.Wait(System.Int64,System.Int32)" />
             using this time unit.</summary>
         <remarks>
-          <para>Performs a timed <c>Object#wait(long, int) Object.wait</c>
+          <para>Performs a timed <see cref="M:Java.Lang.Object.Wait(System.Int64,System.Int32)" />
             using this time unit.
             This is a convenience method that converts timeout arguments
             into the form required by the <c>Object.wait</c> method.</para>
           <para>For example, you could implement a blocking <c>poll</c> method
-            (see <c>BlockingQueue#poll(long, TimeUnit) BlockingQueue.poll</c>)
+            (see <see cref="M:Java.Util.Concurrent.IBlockingQueue.Poll(System.Int64,Java.Util.Concurrent.TimeUnit)" />)
             using:</para>
-          <code lang="text/java">{@code
-            public E poll(long timeout, TimeUnit unit)
-                throws InterruptedException {
-              synchronized (lock) {
-                while (isEmpty()) {
-                  unit.timedWait(lock, timeout);
-                  ...
-                }
-              }
-            }}</code>
+          <code lang="text/java">public E poll(long timeout, TimeUnit unit)
+    throws InterruptedException {
+  synchronized (lock) {
+    while (isEmpty()) {
+      unit.timedWait(lock, timeout);
+      ...
+    }
+  }
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/TimeUnit#timedWait(java.lang.Object,%20long)" title="Reference documentation">Java documentation for <code>java.util.concurrent.TimeUnit.timedWait(java.lang.Object, long)</code>.</a>
@@ -682,11 +680,11 @@
       <Docs>
         <param name="duration">the duration</param>
         <summary>Equivalent to
-            <c>#convert(long, TimeUnit) DAYS.convert(duration, this)</c>.</summary>
+            <see cref="M:Java.Util.Concurrent.TimeUnit.Convert(System.Int64,Java.Util.Concurrent.TimeUnit)">DAYS.convert(duration, this)</see>.</summary>
         <returns>the converted duration</returns>
         <remarks>
           <para>Equivalent to
-            <c>#convert(long, TimeUnit) DAYS.convert(duration, this)</c>.</para>
+            <see cref="M:Java.Util.Concurrent.TimeUnit.Convert(System.Int64,Java.Util.Concurrent.TimeUnit)">DAYS.convert(duration, this)</see>.</para>
           <para>Added in 1.6.</para>
           <para>
             <format type="text/html">
@@ -727,13 +725,13 @@
       <Docs>
         <param name="duration">the duration</param>
         <summary>Equivalent to
-            <c>#convert(long, TimeUnit) HOURS.convert(duration, this)</c>.</summary>
+            <see cref="M:Java.Util.Concurrent.TimeUnit.Convert(System.Int64,Java.Util.Concurrent.TimeUnit)">HOURS.convert(duration, this)</see>.</summary>
         <returns>the converted duration,
-            or <c>Long.MIN_VALUE</c> if conversion would negatively overflow,
-            or <c>Long.MAX_VALUE</c> if it would positively overflow.</returns>
+                or <see cref="F:Java.Lang.Long.MinValue" /> if conversion would negatively overflow,
+                or <see cref="F:Java.Lang.Long.MaxValue" /> if it would positively overflow.</returns>
         <remarks>
           <para>Equivalent to
-            <c>#convert(long, TimeUnit) HOURS.convert(duration, this)</c>.</para>
+            <see cref="M:Java.Util.Concurrent.TimeUnit.Convert(System.Int64,Java.Util.Concurrent.TimeUnit)">HOURS.convert(duration, this)</see>.</para>
           <para>Added in 1.6.</para>
           <para>
             <format type="text/html">
@@ -774,13 +772,13 @@
       <Docs>
         <param name="duration">the duration</param>
         <summary>Equivalent to
-            <c>#convert(long, TimeUnit) MICROSECONDS.convert(duration, this)</c>.</summary>
+            <see cref="M:Java.Util.Concurrent.TimeUnit.Convert(System.Int64,Java.Util.Concurrent.TimeUnit)">MICROSECONDS.convert(duration, this)</see>.</summary>
         <returns>the converted duration,
-            or <c>Long.MIN_VALUE</c> if conversion would negatively overflow,
-            or <c>Long.MAX_VALUE</c> if it would positively overflow.</returns>
+                or <see cref="F:Java.Lang.Long.MinValue" /> if conversion would negatively overflow,
+                or <see cref="F:Java.Lang.Long.MaxValue" /> if it would positively overflow.</returns>
         <remarks>
           <para>Equivalent to
-            <c>#convert(long, TimeUnit) MICROSECONDS.convert(duration, this)</c>.</para>
+            <see cref="M:Java.Util.Concurrent.TimeUnit.Convert(System.Int64,Java.Util.Concurrent.TimeUnit)">MICROSECONDS.convert(duration, this)</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/TimeUnit#toMicros(long)" title="Reference documentation">Java documentation for <code>java.util.concurrent.TimeUnit.toMicros(long)</code>.</a>
@@ -820,13 +818,13 @@
       <Docs>
         <param name="duration">the duration</param>
         <summary>Equivalent to
-            <c>#convert(long, TimeUnit) MILLISECONDS.convert(duration, this)</c>.</summary>
+            <see cref="M:Java.Util.Concurrent.TimeUnit.Convert(System.Int64,Java.Util.Concurrent.TimeUnit)">MILLISECONDS.convert(duration, this)</see>.</summary>
         <returns>the converted duration,
-            or <c>Long.MIN_VALUE</c> if conversion would negatively overflow,
-            or <c>Long.MAX_VALUE</c> if it would positively overflow.</returns>
+                or <see cref="F:Java.Lang.Long.MinValue" /> if conversion would negatively overflow,
+                or <see cref="F:Java.Lang.Long.MaxValue" /> if it would positively overflow.</returns>
         <remarks>
           <para>Equivalent to
-            <c>#convert(long, TimeUnit) MILLISECONDS.convert(duration, this)</c>.</para>
+            <see cref="M:Java.Util.Concurrent.TimeUnit.Convert(System.Int64,Java.Util.Concurrent.TimeUnit)">MILLISECONDS.convert(duration, this)</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/TimeUnit#toMillis(long)" title="Reference documentation">Java documentation for <code>java.util.concurrent.TimeUnit.toMillis(long)</code>.</a>
@@ -866,13 +864,13 @@
       <Docs>
         <param name="duration">the duration</param>
         <summary>Equivalent to
-            <c>#convert(long, TimeUnit) MINUTES.convert(duration, this)</c>.</summary>
+            <see cref="M:Java.Util.Concurrent.TimeUnit.Convert(System.Int64,Java.Util.Concurrent.TimeUnit)">MINUTES.convert(duration, this)</see>.</summary>
         <returns>the converted duration,
-            or <c>Long.MIN_VALUE</c> if conversion would negatively overflow,
-            or <c>Long.MAX_VALUE</c> if it would positively overflow.</returns>
+                or <see cref="F:Java.Lang.Long.MinValue" /> if conversion would negatively overflow,
+                or <see cref="F:Java.Lang.Long.MaxValue" /> if it would positively overflow.</returns>
         <remarks>
           <para>Equivalent to
-            <c>#convert(long, TimeUnit) MINUTES.convert(duration, this)</c>.</para>
+            <see cref="M:Java.Util.Concurrent.TimeUnit.Convert(System.Int64,Java.Util.Concurrent.TimeUnit)">MINUTES.convert(duration, this)</see>.</para>
           <para>Added in 1.6.</para>
           <para>
             <format type="text/html">
@@ -913,13 +911,13 @@
       <Docs>
         <param name="duration">the duration</param>
         <summary>Equivalent to
-            <c>#convert(long, TimeUnit) NANOSECONDS.convert(duration, this)</c>.</summary>
+            <see cref="M:Java.Util.Concurrent.TimeUnit.Convert(System.Int64,Java.Util.Concurrent.TimeUnit)">NANOSECONDS.convert(duration, this)</see>.</summary>
         <returns>the converted duration,
-            or <c>Long.MIN_VALUE</c> if conversion would negatively overflow,
-            or <c>Long.MAX_VALUE</c> if it would positively overflow.</returns>
+                or <see cref="F:Java.Lang.Long.MinValue" /> if conversion would negatively overflow,
+                or <see cref="F:Java.Lang.Long.MaxValue" /> if it would positively overflow.</returns>
         <remarks>
           <para>Equivalent to
-            <c>#convert(long, TimeUnit) NANOSECONDS.convert(duration, this)</c>.</para>
+            <see cref="M:Java.Util.Concurrent.TimeUnit.Convert(System.Int64,Java.Util.Concurrent.TimeUnit)">NANOSECONDS.convert(duration, this)</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/TimeUnit#toNanos(long)" title="Reference documentation">Java documentation for <code>java.util.concurrent.TimeUnit.toNanos(long)</code>.</a>
@@ -959,13 +957,13 @@
       <Docs>
         <param name="duration">the duration</param>
         <summary>Equivalent to
-            <c>#convert(long, TimeUnit) SECONDS.convert(duration, this)</c>.</summary>
+            <see cref="M:Java.Util.Concurrent.TimeUnit.Convert(System.Int64,Java.Util.Concurrent.TimeUnit)">SECONDS.convert(duration, this)</see>.</summary>
         <returns>the converted duration,
-            or <c>Long.MIN_VALUE</c> if conversion would negatively overflow,
-            or <c>Long.MAX_VALUE</c> if it would positively overflow.</returns>
+                or <see cref="F:Java.Lang.Long.MinValue" /> if conversion would negatively overflow,
+                or <see cref="F:Java.Lang.Long.MaxValue" /> if it would positively overflow.</returns>
         <remarks>
           <para>Equivalent to
-            <c>#convert(long, TimeUnit) SECONDS.convert(duration, this)</c>.</para>
+            <see cref="M:Java.Util.Concurrent.TimeUnit.Convert(System.Int64,Java.Util.Concurrent.TimeUnit)">SECONDS.convert(duration, this)</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/TimeUnit#toSeconds(long)" title="Reference documentation">Java documentation for <code>java.util.concurrent.TimeUnit.toSeconds(long)</code>.</a>

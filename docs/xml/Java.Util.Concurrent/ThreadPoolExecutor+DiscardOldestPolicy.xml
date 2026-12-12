@@ -49,16 +49,15 @@
             rarely useful in cases where other threads may be waiting for
             tasks to terminate, or failures must be recorded. Instead consider
             using a handler of the form:</para>
-      <code lang="text/java">{@code
-            new RejectedExecutionHandler() {
-              public void rejectedExecution(Runnable r, ThreadPoolExecutor e) {
-                Runnable dropped = e.getQueue().poll();
-                if (dropped instanceof Future&lt;?&gt;) {
-                  ((Future&lt;?&gt;)dropped).cancel(false);
-                  // also consider logging the failure
-                }
-                e.execute(r);  // retry
-            }}}</code>
+      <code lang="text/java">new RejectedExecutionHandler() {
+  public void rejectedExecution(Runnable r, ThreadPoolExecutor e) {
+    Runnable dropped = e.getQueue().poll();
+    if (dropped instanceof Future&lt;?&gt;) {
+      ((Future&lt;?&gt;)dropped).cancel(false);
+      // also consider logging the failure
+    }
+    e.execute(r);  // retry
+}}</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/java/util/concurrent/ThreadPoolExecutor.DiscardOldestPolicy" title="Reference documentation">Java documentation for <code>java.util.concurrent.ThreadPoolExecutor.DiscardOldestPolicy</code>.</a>

@@ -38,11 +38,11 @@
   <Docs since="1">
     <param name="&lt;K&gt;&lt;K&gt;">the type of keys maintained by this map</param>
     <param name="&lt;V&gt;&lt;V&gt;">the type of mapped values</param>
-    <summary>A <c>Map</c> providing thread safety and atomicity guarantees.</summary>
+    <summary>A <see cref="T:Java.Util.IMap" /> providing thread safety and atomicity guarantees.</summary>
     <remarks>
-      <para>A <c>Map</c> providing thread safety and atomicity guarantees.</para>
+      <para>A <see cref="T:Java.Util.IMap" /> providing thread safety and atomicity guarantees.</para>
       <para>To maintain the specified guarantees, default implementations of
-            methods including <see cref="M:Java.Util.Concurrent.IConcurrentMap.PutIfAbsent(Java.Lang.Object,Java.Lang.Object)" /> inherited from <c>Map</c>
+            methods including <see cref="M:Java.Util.Concurrent.IConcurrentMap.PutIfAbsent(Java.Lang.Object,Java.Lang.Object)" /> inherited from <see cref="T:Java.Util.IMap" />
             must be overridden by implementations of this interface. Similarly,
             implementations of the collections returned by methods <see cref="M:Java.Util.IMap.KeySet" />, <see cref="M:Java.Util.IMap.Values" />, and <see cref="M:Java.Util.IMap.EntrySet" /> must override
             methods such as <c>removeIf</c> when necessary to
@@ -54,7 +54,7 @@
             actions subsequent to the access or removal of that object from
             the <c>ConcurrentMap</c> in another thread.</para>
       <para>This interface is a member of the
-            <see href="https://developer.android.com//java.base/java/util/package-summary.html#CollectionsFramework">
+            <see href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/package-summary.html#CollectionsFramework">
             Java Collections Framework</see>.</para>
       <para>Added in 1.5.</para>
       <para>
@@ -104,17 +104,23 @@
       <Docs>
         <param name="key">key with which the specified value is to be associated</param>
         <param name="remappingFunction">the remapping function to compute a value</param>
-        <summary>Attempts to compute a mapping for the specified key and its current mapped value (or null if there is no current mapping).</summary>
+        <summary>Attempts to compute a mapping for the specified key and its current
+            mapped value, or <c>null</c> if there is no current mapping (optional
+            operation).</summary>
         <returns>the new value associated with the specified key, or null if none</returns>
         <remarks>
-          <para>Attempts to compute a mapping for the specified key and its current mapped value (or null if there is no current mapping).</para>
-          <para>Added in 1.8.</para>
-          <para>For example, to either create or append a String msg to a value mapping:</para>
-          <code lang="text/java"> map.compute(key, (k, v) -&gt; (v == null) ? msg : v.concat(msg))</code>
-          <para>(Method merge() is often simpler to use for such purposes.)</para>
-          <para>If the remapping function returns null, the mapping is removed (or remains absent if initially absent).</para>
-          <para>If the remapping function itself throws an (unchecked) exception, the exception is rethrown, and the current mapping is left unchanged.</para>
+          <para>Attempts to compute a mapping for the specified key and its current
+            mapped value, or <c>null</c> if there is no current mapping (optional
+            operation). For example, to either create or append a <c>String</c>
+            msg to a value mapping:</para>
+          <code lang="text/java">map.compute(key, (k, v) -&gt; (v == null) ? msg : v.concat(msg))</code>
+          <para>(Method <see cref="M:Java.Util.IMap.Merge(Java.Lang.Object,Java.Lang.Object,Java.Util.Functions.IBiFunction)" /> is often simpler to use for such purposes.)</para>
+          <para>If the remapping function returns <c>null</c>, the mapping is removed
+            (or remains absent if initially absent).  If the remapping function
+            itself throws an (unchecked) exception, the exception is rethrown, and
+            the current mapping is left unchanged.</para>
           <para>The remapping function should not modify this map during computation.</para>
+          <para>Added in 1.8.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentMap.html#compute(K,java.util.function.BiFunction)" title="Reference documentation">Java reference for <code>java.util.concurrent.ConcurrentMap.compute</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -122,6 +128,17 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>compute</c> operation is not
+                supported by this map (optional)</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of the specified key or value
+                prevents it from being stored in this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key is null and
+                this map does not support null keys, or the
+                remappingFunction is null</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of the specified key
+                or value prevents it from being stored in this map
+                (optional)</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Util.IMap.ComputeIfAbsent">
@@ -157,16 +174,25 @@
       <Docs>
         <param name="key">key with which the specified value is to be associated</param>
         <param name="mappingFunction">the mapping function to compute a value</param>
-        <summary>If the specified key is not already associated with a value (or is mapped to null), attempts to compute its value using the given mapping function and enters it into this map unless null.</summary>
+        <summary>If the specified key is not already associated with a value (or is mapped
+            to <c>null</c>), attempts to compute its value using the given mapping
+            function and enters it into this map unless <c>null</c> (optional operation).</summary>
         <returns>the current (existing or computed) value associated with the specified key, or null if the computed value is null</returns>
         <remarks>
-          <para>If the specified key is not already associated with a value (or is mapped to null), attempts to compute its value using the given mapping function and enters it into this map unless null. If the mapping function returns null, no mapping is recorded. If the mapping function itself throws an (unchecked) exception, the exception is rethrown, and no mapping is recorded.</para>
-          <para>Added in 1.8.</para>
-          <para>The most common usage is to construct a new object serving as an initial mapped value or memoized result, as in:</para>
-          <code lang="text/java"> map.computeIfAbsent(key, k -&gt; new Value(f(k)));</code>
-          <para>Or to implement a multi-value map, Map&lt;K,Collection&lt;V&gt;&gt;, supporting multiple values per key:</para>
-          <code lang="text/java"> map.computeIfAbsent(key, k -&gt; new HashSet&lt;V&gt;()).add(v);</code>
+          <para>If the specified key is not already associated with a value (or is mapped
+            to <c>null</c>), attempts to compute its value using the given mapping
+            function and enters it into this map unless <c>null</c> (optional operation).</para>
+          <para>If the mapping function returns <c>null</c>, no mapping is recorded.
+            If the mapping function itself throws an (unchecked) exception, the
+            exception is rethrown, and no mapping is recorded.  The most
+            common usage is to construct a new object serving as an initial
+            mapped value or memoized result, as in:</para>
+          <code lang="text/java">map.computeIfAbsent(key, k -&gt; new Value(f(k)));</code>
+          <para>Or to implement a multi-value map, <c>Map&lt;K,Collection&lt;V&gt;&gt;</c>,
+            supporting multiple values per key:</para>
+          <code lang="text/java">map.computeIfAbsent(key, k -&gt; new HashSet&lt;V&gt;()).add(v);</code>
           <para>The mapping function should not modify this map during computation.</para>
+          <para>Added in 1.8.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentMap.html#computeIfAbsent(K,java.util.function.Function)" title="Reference documentation">Java reference for <code>java.util.concurrent.ConcurrentMap.computeIfAbsent</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -174,6 +200,17 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>computeIfAbsent</c> operation is not
+                supported by this map (optional)</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of the specified key or value
+                prevents it from being stored in this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key is null and
+                this map does not support null keys, or the mappingFunction
+                is null</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of the specified key
+                or value prevents it from being stored in this map
+                (optional)</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Util.IMap.ComputeIfPresent">
@@ -209,10 +246,18 @@
       <Docs>
         <param name="key">key with which the specified value is to be associated</param>
         <param name="remappingFunction">the remapping function to compute a value</param>
-        <summary>If the value for the specified key is present and non-null, attempts to compute a new mapping given the key and its current mapped value.</summary>
+        <summary>If the value for the specified key is present and non-null, attempts to
+            compute a new mapping given the key and its current mapped value
+            (optional operation).</summary>
         <returns>the new value associated with the specified key, or null if none</returns>
         <remarks>
-          <para>If the value for the specified key is present and non-null, attempts to compute a new mapping given the key and its current mapped value. If the remapping function returns null, the mapping is removed. If the remapping function itself throws an (unchecked) exception, the exception is rethrown, and the current mapping is left unchanged. The remapping function should not modify this map during computation.</para>
+          <para>If the value for the specified key is present and non-null, attempts to
+            compute a new mapping given the key and its current mapped value
+            (optional operation).</para>
+          <para>If the remapping function returns <c>null</c>, the mapping is removed.
+            If the remapping function itself throws an (unchecked) exception, the
+            exception is rethrown, and the current mapping is left unchanged.</para>
+          <para>The remapping function should not modify this map during computation.</para>
           <para>Added in 1.8.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentMap.html#computeIfPresent(K,java.util.function.BiFunction)" title="Reference documentation">Java reference for <code>java.util.concurrent.ConcurrentMap.computeIfPresent</code>.</a></format></para>
           <para>
@@ -221,6 +266,17 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>computeIfPresent</c> operation is not
+                supported by this map (optional)</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of the specified key or value
+                prevents it from being stored in this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key is null and
+                this map does not support null keys, or the
+                remappingFunction is null</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of the specified key
+                or value prevents it from being stored in this map
+                (optional)</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Util.IMap.ForEach">
@@ -265,6 +321,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified action is null</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Util.IMap.GetOrDefault">
@@ -312,6 +369,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ClassCastException">if the key is of an inappropriate type for
+                this map (optional)</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key is null and this map
+                does not permit null keys (optional)</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Util.IMap.Merge">
@@ -349,16 +410,24 @@
         <param name="key">key with which the resulting value is to be associated</param>
         <param name="value">the non-null value to be merged with the existing value associated with the key or, if no existing value or a null value is associated with the key, to be associated with the key</param>
         <param name="remappingFunction">the remapping function to recompute a value if present</param>
-        <summary>If the specified key is not already associated with a value or is associated with null, associates it with the given non-null value.</summary>
+        <summary>If the specified key is not already associated with a value or is
+            associated with null, associates it with the given non-null value (optional
+            operation).</summary>
         <returns>the new value associated with the specified key, or null if no value is associated with the key</returns>
         <remarks>
-          <para>If the specified key is not already associated with a value or is associated with null, associates it with the given non-null value. Otherwise, replaces the associated value with the results of the given remapping function, or removes if the result is null. This method may be of use when combining multiple mapped values for a key.</para>
-          <para>Added in 1.8.</para>
-          <para>For example, to either create or append a String msg to a value mapping:</para>
-          <code lang="text/java"> map.merge(key, msg, String::concat)</code>
-          <para>If the remapping function returns null, the mapping is removed.</para>
-          <para>If the remapping function itself throws an (unchecked) exception, the exception is rethrown, and the current mapping is left unchanged.</para>
+          <para>If the specified key is not already associated with a value or is
+            associated with null, associates it with the given non-null value (optional
+            operation). Otherwise, replaces the associated value with the results of
+            the given remapping function, or removes if the result is <c>null</c>. This
+            method may be of use when combining multiple mapped values for a key.
+            For example, to either create or append a <c>String msg</c> to a
+            value mapping:</para>
+          <code lang="text/java">map.merge(key, msg, String::concat)</code>
+          <para>If the remapping function returns <c>null</c>, the mapping is removed.
+            If the remapping function itself throws an (unchecked) exception, the
+            exception is rethrown, and the current mapping is left unchanged.</para>
           <para>The remapping function should not modify this map during computation.</para>
+          <para>Added in 1.8.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentMap.html#merge(K,V,java.util.function.BiFunction)" title="Reference documentation">Java reference for <code>java.util.concurrent.ConcurrentMap.merge</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -366,6 +435,17 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>merge</c> operation is not
+                supported by this map (optional)</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of the specified key or value
+                prevents it from being stored in this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key is null and this map
+                does not support null keys or the value or remappingFunction is
+                null</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of the specified key
+                or value prevents it from being stored in this map
+                (optional)</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Util.IMap.ReplaceAll">
@@ -399,9 +479,14 @@
       </Parameters>
       <Docs>
         <param name="function">the function to apply to each entry</param>
-        <summary>Replaces each entry's value with the result of invoking the given function on that entry until all entries have been processed or the function throws an exception.</summary>
+        <summary>Replaces each entry's value with the result of invoking the given
+            function on that entry until all entries have been processed or the
+            function throws an exception (optional operation).</summary>
         <remarks>
-          <para>Replaces each entry's value with the result of invoking the given function on that entry until all entries have been processed or the function throws an exception. Exceptions thrown by the function are relayed to the caller.</para>
+          <para>Replaces each entry's value with the result of invoking the given
+            function on that entry until all entries have been processed or the
+            function throws an exception (optional operation). Exceptions thrown
+            by the function are relayed to the caller.</para>
           <para>Added in 1.8.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentMap.html#replaceAll(java.util.function.BiFunction)" title="Reference documentation">Java reference for <code>java.util.concurrent.ConcurrentMap.replaceAll</code>.</a></format></para>
           <para>
@@ -410,6 +495,18 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>replaceAll</c> operation
+                is not supported by this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified function is null, or if a
+                replacement value is null and this map does not permit null values
+                (optional)</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of a replacement value
+                prevents it from being stored in this map
+                (optional)</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of a replacement value
+                prevents it from being stored in this map
+                (optional)</exception>
       </Docs>
     </Member>
     <Member MemberName="PutIfAbsent">
@@ -452,11 +549,10 @@
           <para>If the specified key is not already associated
             with a value, associates it with the given value.
             This is equivalent to, for this <c>map</c>:</para>
-          <code lang="text/java">{@code
-            if (!map.containsKey(key))
-              return map.put(key, value);
-            else
-              return map.get(key);}</code>
+          <code lang="text/java">if (!map.containsKey(key))
+  return map.put(key, value);
+else
+  return map.get(key);</code>
           <para>except that the action is performed atomically.</para>
           <para>
             <format type="text/html">
@@ -469,6 +565,14 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>put</c> operation
+                is not supported by this map</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of the specified key or value
+                prevents it from being stored in this map</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key or value is null,
+                and this map does not permit null keys or values</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of the specified key
+                or value prevents it from being stored in this map</exception>
       </Docs>
     </Member>
     <Member MemberName="Remove">
@@ -506,14 +610,13 @@
         <remarks>
           <para>Removes the entry for a key only if currently mapped to a given value.
             This is equivalent to, for this <c>map</c>:</para>
-          <code lang="text/java">{@code
-            if (map.containsKey(key)
-                &amp;&amp; Objects.equals(map.get(key), value)) {
-              map.remove(key);
-              return true;
-            } else {
-              return false;
-            }}</code>
+          <code lang="text/java">if (map.containsKey(key)
+    &amp;&amp; Objects.equals(map.get(key), value)) {
+  map.remove(key);
+  return true;
+} else {
+  return false;
+}</code>
           <para>except that the action is performed atomically.</para>
           <para>
             <format type="text/html">
@@ -530,12 +633,11 @@
         <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>remove</c> operation
          is not supported by this map</exception>
         <exception cref="T:Java.Lang.ClassCastException">if the key or value is of an inappropriate
-         type for this map
-         (<format type="text/html"><a href="http://developer.android.com/reference/../Collection.html#optional-restrictions">optional</a></format>)</exception>
+                type for this map
+                (<see href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html#optional-restrictions">optional</see>)</exception>
         <exception cref="T:Java.Lang.NullPointerException">if the specified key or value is null,
-         and this map does not permit null keys or values
-         (<format type="text/html"><a href="http://developer.android.com/reference/../Collection.html#optional-restrictions">optional</a></format>)
-</exception>
+                and this map does not permit null keys or values
+                (<see href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html#optional-restrictions">optional</see>)</exception>
       </Docs>
     </Member>
     <Member MemberName="Replace">
@@ -576,11 +678,10 @@
         <remarks>
           <para>Replaces the entry for a key only if currently mapped to some value.
             This is equivalent to, for this <c>map</c>:</para>
-          <code lang="text/java">{@code
-            if (map.containsKey(key))
-              return map.put(key, value);
-            else
-              return null;}</code>
+          <code lang="text/java">if (map.containsKey(key))
+  return map.put(key, value);
+else
+  return null;</code>
           <para>except that the action is performed atomically.</para>
           <para>
             <format type="text/html">
@@ -593,6 +694,14 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>put</c> operation
+                is not supported by this map</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of the specified key or value
+                prevents it from being stored in this map</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified key or value is null,
+                and this map does not permit null keys or values</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of the specified key
+                or value prevents it from being stored in this map</exception>
       </Docs>
     </Member>
     <Member MemberName="Replace">
@@ -632,14 +741,13 @@
         <remarks>
           <para>Replaces the entry for a key only if currently mapped to a given value.
             This is equivalent to, for this <c>map</c>:</para>
-          <code lang="text/java">{@code
-            if (map.containsKey(key)
-                &amp;&amp; Objects.equals(map.get(key), oldValue)) {
-              map.put(key, newValue);
-              return true;
-            } else {
-              return false;
-            }}</code>
+          <code lang="text/java">if (map.containsKey(key)
+    &amp;&amp; Objects.equals(map.get(key), oldValue)) {
+  map.put(key, newValue);
+  return true;
+} else {
+  return false;
+}</code>
           <para>except that the action is performed atomically.</para>
           <para>
             <format type="text/html">
@@ -652,6 +760,14 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>put</c> operation
+                is not supported by this map</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of a specified key or value
+                prevents it from being stored in this map</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if a specified key or value is null,
+                and this map does not permit null keys or values</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of a specified key
+                or value prevents it from being stored in this map</exception>
       </Docs>
     </Member>
   </Members>

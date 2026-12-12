@@ -42,63 +42,62 @@
     <summary>A counting semaphore.</summary>
     <remarks>
       <para>A counting semaphore.  Conceptually, a semaphore maintains a set of
-            permits.  Each <c>#acquire</c> blocks if necessary until a permit is
-            available, and then takes it.  Each <c>#release</c> adds a permit,
+            permits.  Each <c>acquire</c> blocks if necessary until a permit is
+            available, and then takes it.  Each <see cref="M:Java.Util.Concurrent.Semaphore.Release" /> adds a permit,
             potentially releasing a blocking acquirer.
             However, no actual permit objects are used; the <c>Semaphore</c> just
             keeps a count of the number available and acts accordingly.</para>
       <para>Semaphores are often used to restrict the number of threads than can
             access some (physical or logical) resource. For example, here is
             a class that uses a semaphore to control access to a pool of items:</para>
-      <code lang="text/java">{@code
-            class Pool {
-              private static final int MAX_AVAILABLE = 100;
-              private final Semaphore available = new Semaphore(MAX_AVAILABLE, true);
-            
-              public Object getItem() throws InterruptedException {
-                available.acquire();
-                return getNextAvailableItem();
-              }
-            
-              public void putItem(Object x) {
-                if (markAsUnused(x))
-                  available.release();
-              }
-            
-              // Not a particularly efficient data structure; just for demo
-            
-              protected Object[] items = ...; // whatever kinds of items being managed
-              protected boolean[] used = new boolean[MAX_AVAILABLE];
-            
-              protected synchronized Object getNextAvailableItem() {
-                for (int i = 0; i &lt; MAX_AVAILABLE; ++i) {
-                  if (!used[i]) {
-                    used[i] = true;
-                    return items[i];
-                  }
-                }
-                return null; // not reached
-              }
-            
-              protected synchronized boolean markAsUnused(Object item) {
-                for (int i = 0; i &lt; MAX_AVAILABLE; ++i) {
-                  if (item == items[i]) {
-                    if (used[i]) {
-                      used[i] = false;
-                      return true;
-                    } else
-                      return false;
-                  }
-                }
-                return false;
-              }
-            }}</code>
+      <code lang="text/java">class Pool {
+  private static final int MAX_AVAILABLE = 100;
+  private final Semaphore available = new Semaphore(MAX_AVAILABLE, true);
+
+  public Object getItem() throws InterruptedException {
+    available.acquire();
+    return getNextAvailableItem();
+  }
+
+  public void putItem(Object x) {
+    if (markAsUnused(x))
+      available.release();
+  }
+
+  // Not a particularly efficient data structure; just for demo
+
+  protected Object[] items = ...; // whatever kinds of items being managed
+  protected boolean[] used = new boolean[MAX_AVAILABLE];
+
+  protected synchronized Object getNextAvailableItem() {
+    for (int i = 0; i &lt; MAX_AVAILABLE; ++i) {
+      if (!used[i]) {
+        used[i] = true;
+        return items[i];
+      }
+    }
+    return null; // not reached
+  }
+
+  protected synchronized boolean markAsUnused(Object item) {
+    for (int i = 0; i &lt; MAX_AVAILABLE; ++i) {
+      if (item == items[i]) {
+        if (used[i]) {
+          used[i] = false;
+          return true;
+        } else
+          return false;
+      }
+    }
+    return false;
+  }
+}</code>
       <para>Before obtaining an item each thread must acquire a permit from
             the semaphore, guaranteeing that an item is available for use. When
             the thread has finished with the item it is returned back to the
             pool and a permit is returned to the semaphore, allowing another
             thread to acquire that item.  Note that no synchronization lock is
-            held when <c>#acquire</c> is called as that would prevent an item
+            held when <c>acquire</c> is called as that would prevent an item
             from being returned to the pool.  The semaphore encapsulates the
             synchronization needed to restrict access to the pool, separately
             from any synchronization needed to maintain the consistency of the
@@ -108,8 +107,8 @@
             exclusion lock.  This is more commonly known as a <i>binary
             semaphore</i>, because it only has two states: one permit
             available, or zero permits available.  When used in this way, the
-            binary semaphore has the property (unlike many <c>java.util.concurrent.locks.Lock</c>
-            implementations), that the &quot;lock&quot; can be released by a
+            binary semaphore has the property (unlike many <see cref="T:Java.Util.Concurrent.Locks.ILock" />
+            implementations), that the "lock" can be released by a
             thread other than the owner (as semaphores have no notion of
             ownership).  This can be useful in some specialized contexts, such
             as deadlock recovery.</para>
@@ -117,17 +116,17 @@
             <i>fairness</i> parameter. When set false, this class makes no
             guarantees about the order in which threads acquire permits. In
             particular, <i>barging</i> is permitted, that is, a thread
-            invoking <c>#acquire</c> can be allocated a permit ahead of a
+            invoking <c>acquire</c> can be allocated a permit ahead of a
             thread that has been waiting - logically the new thread places itself at
             the head of the queue of waiting threads. When fairness is set true, the
-            semaphore guarantees that threads invoking any of the <c>#acquire() acquire</c> methods are selected to obtain permits in the order in
+            semaphore guarantees that threads invoking any of the <see cref="M:Java.Util.Concurrent.Semaphore.Acquire" /> methods are selected to obtain permits in the order in
             which their invocation of those methods was processed
             (first-in-first-out; FIFO). Note that FIFO ordering necessarily
             applies to specific internal points of execution within these
             methods.  So, it is possible for one thread to invoke
             <c>acquire</c> before another, but reach the ordering point after
             the other, and similarly upon return from the method.
-            Also note that the untimed <c>#tryAcquire() tryAcquire</c> methods do not
+            Also note that the untimed <see cref="M:Java.Util.Concurrent.Semaphore.TryAcquire" /> methods do not
             honor the fairness setting, but will take any permits that are
             available.</para>
       <para>Generally, semaphores used to control resource access should be
@@ -135,7 +134,7 @@
             accessing a resource. When using semaphores for other kinds of
             synchronization control, the throughput advantages of non-fair
             ordering often outweigh fairness considerations.</para>
-      <para>This class also provides convenience methods to <c>#acquire(int) acquire</c> and <c>#release(int) release</c> multiple
+      <para>This class also provides convenience methods to <see cref="M:Java.Util.Concurrent.Semaphore.Acquire(System.Int32)" /> and <see cref="M:Java.Util.Concurrent.Semaphore.Release(System.Int32)" /> multiple
             permits at a time. These methods are generally more efficient and
             effective than loops. However, they do not establish any preference
             order. For example, if thread A invokes <c>s.acquire(3</c>) and
@@ -144,8 +143,9 @@
             them unless its acquire came first and Semaphore <c>s</c> is in
             fair mode.</para>
       <para>Memory consistency effects: Actions in a thread prior to calling
-            a "release" method such as <see cref="M:Java.Util.Concurrent.Semaphore.Release" /> <i>happen-before</i>
-            actions following a successful "acquire" method such as <see cref="M:Java.Util.Concurrent.Semaphore.Acquire" />
+            a "release" method such as <see cref="M:Java.Util.Concurrent.Semaphore.Release" />
+            <i>happen-before</i>
+            actions following a successful "acquire" method such as <c>acquire()</c>
             in another thread.</para>
       <para>Added in 1.5.</para>
       <para>
@@ -295,10 +295,10 @@
       <Parameters />
       <Docs>
         <summary>Acquires a permit from this semaphore, blocking until one is
-            available, or the thread is Thread#interrupt interrupted.</summary>
+            available, or the thread is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</summary>
         <remarks>
           <para>Acquires a permit from this semaphore, blocking until one is
-            available, or the thread is Thread#interrupt interrupted.</para>
+            available, or the thread is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</para>
           <para>Acquires a permit, if one is available and returns immediately,
             reducing the number of available permits by one.</para>
           <para>If no permit is available then the current thread becomes
@@ -306,12 +306,12 @@
             one of two things happens:</para>
           <list type="bullet">
             <item>
-              <description>Some other thread invokes the <c>#release</c> method for this
-            semaphore and the current thread is next to be assigned a permit; or</description>
+              <description>Some other thread invokes the <c>release</c> method for this
+                semaphore and the current thread is next to be assigned a permit; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts
-            the current thread.</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see>
+                the current thread.</description>
             </item>
           </list>
           <para>If the current thread:</para>
@@ -320,11 +320,11 @@
               <description>has its interrupted status set on entry to this method; or</description>
             </item>
             <item>
-              <description>is Thread#interrupt interrupted while waiting
-            for a permit,</description>
+              <description>is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see> while waiting
+                for a permit,</description>
             </item>
           </list>
-          <para>then <c>InterruptedException</c> is thrown and the current thread's
+          <para>then <see cref="T:Java.Lang.InterruptedException" /> is thrown and the current thread's
             interrupted status is cleared.</para>
           <para>
             <format type="text/html">
@@ -368,11 +368,11 @@
         <param name="permits">the number of permits to acquire</param>
         <summary>Acquires the given number of permits from this semaphore,
             blocking until all are available,
-            or the thread is Thread#interrupt interrupted.</summary>
+            or the thread is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</summary>
         <remarks>
           <para>Acquires the given number of permits from this semaphore,
             blocking until all are available,
-            or the thread is Thread#interrupt interrupted.</para>
+            or the thread is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</para>
           <para>Acquires the given number of permits, if they are available,
             and returns immediately, reducing the number of available permits
             by the given amount. This method has the same effect as the
@@ -383,13 +383,13 @@
             one of two things happens:</para>
           <list type="bullet">
             <item>
-              <description>Some other thread invokes one of the <c>#release() release</c>
-            methods for this semaphore and the current thread is next to be assigned
-            permits and the number of available permits satisfies this request; or</description>
+              <description>Some other thread invokes one of the <see cref="M:Java.Util.Concurrent.Semaphore.Release" />
+                methods for this semaphore and the current thread is next to be assigned
+                permits and the number of available permits satisfies this request; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts
-            the current thread.</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see>
+                the current thread.</description>
             </item>
           </list>
           <para>If the current thread:</para>
@@ -398,11 +398,11 @@
               <description>has its interrupted status set on entry to this method; or</description>
             </item>
             <item>
-              <description>is Thread#interrupt interrupted while waiting
-            for a permit,</description>
+              <description>is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see> while waiting
+                for a permit,</description>
             </item>
           </list>
-          <para>then <c>InterruptedException</c> is thrown and the current thread's
+          <para>then <see cref="T:Java.Lang.InterruptedException" /> is thrown and the current thread's
             interrupted status is cleared.
             Any permits that were to be assigned to this thread are instead
             assigned to other threads trying to acquire permits, as if
@@ -454,9 +454,9 @@
             reducing the number of available permits by one.</para>
           <para>If no permit is available then the current thread becomes
             disabled for thread scheduling purposes and lies dormant until
-            some other thread invokes the <c>#release</c> method for this
+            some other thread invokes the <c>release</c> method for this
             semaphore and the current thread is next to be assigned a permit.</para>
-          <para>If the current thread is Thread#interrupt interrupted
+          <para>If the current thread is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>
             while waiting for a permit then it will continue to wait, but the
             time at which the thread is assigned a permit may change compared to
             the time it would have received the permit had no interruption
@@ -512,10 +512,10 @@
             except that it atomically acquires the permits all at once:</para>
           <para>If insufficient permits are available then the current thread becomes
             disabled for thread scheduling purposes and lies dormant until
-            some other thread invokes one of the <c>#release() release</c>
+            some other thread invokes one of the <see cref="M:Java.Util.Concurrent.Semaphore.Release" />
             methods for this semaphore and the current thread is next to be assigned
             permits and the number of available permits satisfies this request.</para>
-          <para>If the current thread is Thread#interrupt interrupted
+          <para>If the current thread is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>
             while waiting for permits then it will continue to wait and its
             position in the queue is not affected.  When the thread does return
             from this method its interrupt status will be set.</para>
@@ -924,7 +924,7 @@
             selected and given the permit that was just released.  That thread
             is (re)enabled for thread scheduling purposes.</para>
           <para>There is no requirement that a thread that releases a permit must
-            have acquired that permit by calling <c>#acquire</c>.
+            have acquired that permit by calling <c>acquire</c>.
             Correct usage of a semaphore is established by programming convention
             in the application.</para>
           <para>
@@ -979,7 +979,7 @@
             after this thread's request has been satisfied, then those permits
             are assigned in turn to other threads trying to acquire permits.</para>
           <para>There is no requirement that a thread that releases a permit must
-            have acquired that permit by calling <c>Semaphore#acquire acquire</c>.
+            have acquired that permit by calling <c>acquire</c>.
             Correct usage of a semaphore is established by programming convention
             in the application.</para>
           <para>
@@ -1096,10 +1096,10 @@
             fair ordering policy, a call to <c>tryAcquire()</c> <i>will</i>
             immediately acquire a permit if one is available, whether or not
             other threads are currently waiting.
-            This &quot;barging&quot; behavior can be useful in certain
+            This "barging" behavior can be useful in certain
             circumstances, even though it breaks fairness. If you want to honor
             the fairness setting, then use
-            <c>#tryAcquire(long, TimeUnit) tryAcquire(0, TimeUnit.SECONDS)</c>
+            <see cref="M:Java.Util.Concurrent.Semaphore.TryAcquire(System.Int64,Java.Util.Concurrent.TimeUnit)">tryAcquire(0, TimeUnit.SECONDS)</see>
             which is almost equivalent (it also detects interruption).</para>
           <para>
             <format type="text/html">
@@ -1157,10 +1157,9 @@
             policy, a call to <c>tryAcquire</c> <i>will</i>
             immediately acquire a permit if one is available, whether or
             not other threads are currently waiting.  This
-            &quot;barging&quot; behavior can be useful in certain
+            "barging" behavior can be useful in certain
             circumstances, even though it breaks fairness. If you want to
-            honor the fairness setting, then use <c>#tryAcquire(int,
-            long, TimeUnit) tryAcquire(permits, 0, TimeUnit.SECONDS)</c>
+            honor the fairness setting, then use <see cref="M:Java.Util.Concurrent.Semaphore.TryAcquire(System.Int32,System.Int64,Java.Util.Concurrent.TimeUnit)">tryAcquire(permits, 0, TimeUnit.SECONDS)</see>
             which is almost equivalent (it also detects interruption).</para>
           <para>
             <format type="text/html">
@@ -1210,14 +1209,14 @@
         <param name="unit">the time unit of the <c>timeout</c> argument</param>
         <summary>Acquires a permit from this semaphore, if one becomes available
             within the given waiting time and the current thread has not
-            been Thread#interrupt interrupted.</summary>
+            been <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</summary>
         <returns>
           <c>true</c> if a permit was acquired and <c>false</c>
                     if the waiting time elapsed before a permit was acquired</returns>
         <remarks>
           <para>Acquires a permit from this semaphore, if one becomes available
             within the given waiting time and the current thread has not
-            been Thread#interrupt interrupted.</para>
+            been <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</para>
           <para>Acquires a permit, if one is available and returns immediately,
             with the value <c>true</c>,
             reducing the number of available permits by one.</para>
@@ -1226,12 +1225,12 @@
             one of three things happens:</para>
           <list type="bullet">
             <item>
-              <description>Some other thread invokes the <c>#release</c> method for this
-            semaphore and the current thread is next to be assigned a permit; or</description>
+              <description>Some other thread invokes the <c>release</c> method for this
+                semaphore and the current thread is next to be assigned a permit; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts
-            the current thread; or</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see>
+                the current thread; or</description>
             </item>
             <item>
               <description>The specified waiting time elapses.</description>
@@ -1244,11 +1243,11 @@
               <description>has its interrupted status set on entry to this method; or</description>
             </item>
             <item>
-              <description>is Thread#interrupt interrupted while waiting
-            to acquire a permit,</description>
+              <description>is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see> while waiting
+                to acquire a permit,</description>
             </item>
           </list>
-          <para>then <c>InterruptedException</c> is thrown and the current thread's
+          <para>then <see cref="T:Java.Lang.InterruptedException" /> is thrown and the current thread's
             interrupted status is cleared.</para>
           <para>If the specified waiting time elapses then the value <c>false</c>
             is returned.  If the time is less than or equal to zero, the method
@@ -1303,14 +1302,14 @@
         <param name="unit">the time unit of the <c>timeout</c> argument</param>
         <summary>Acquires the given number of permits from this semaphore, if all
             become available within the given waiting time and the current
-            thread has not been Thread#interrupt interrupted.</summary>
+            thread has not been <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</summary>
         <returns>
           <c>true</c> if all permits were acquired and <c>false</c>
                     if the waiting time elapsed before all permits were acquired</returns>
         <remarks>
           <para>Acquires the given number of permits from this semaphore, if all
             become available within the given waiting time and the current
-            thread has not been Thread#interrupt interrupted.</para>
+            thread has not been <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</para>
           <para>Acquires the given number of permits, if they are available and
             returns immediately, with the value <c>true</c>,
             reducing the number of available permits by the given amount.</para>
@@ -1319,13 +1318,13 @@
             purposes and lies dormant until one of three things happens:</para>
           <list type="bullet">
             <item>
-              <description>Some other thread invokes one of the <c>#release() release</c>
-            methods for this semaphore and the current thread is next to be assigned
-            permits and the number of available permits satisfies this request; or</description>
+              <description>Some other thread invokes one of the <see cref="M:Java.Util.Concurrent.Semaphore.Release" />
+                methods for this semaphore and the current thread is next to be assigned
+                permits and the number of available permits satisfies this request; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts
-            the current thread; or</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see>
+                the current thread; or</description>
             </item>
             <item>
               <description>The specified waiting time elapses.</description>
@@ -1338,11 +1337,11 @@
               <description>has its interrupted status set on entry to this method; or</description>
             </item>
             <item>
-              <description>is Thread#interrupt interrupted while waiting
-            to acquire the permits,</description>
+              <description>is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see> while waiting
+                to acquire the permits,</description>
             </item>
           </list>
-          <para>then <c>InterruptedException</c> is thrown and the current thread's
+          <para>then <see cref="T:Java.Lang.InterruptedException" /> is thrown and the current thread's
             interrupted status is cleared.
             Any permits that were to be assigned to this thread, are instead
             assigned to other threads trying to acquire permits, as if

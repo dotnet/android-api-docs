@@ -53,7 +53,7 @@
             or released.  Given these, the other methods in this class carry
             out all queuing and blocking mechanics. Subclasses can maintain
             other state fields, but only the atomically updated <c>int</c>
-            value manipulated using methods <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.State" />, <c>#setState</c> and <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.CompareAndSetState(System.Int32,System.Int32)" /> is tracked with respect
+            value manipulated using methods <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.State" />, <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.State" /> and <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.CompareAndSetState(System.Int32,System.Int32)" /> is tracked with respect
             to synchronization.</para>
       <para>Subclasses should be defined as non-public internal helper
             classes that are used to implement the synchronization properties
@@ -67,24 +67,25 @@
             mode and a <i>shared</i> mode. When acquired in exclusive mode,
             attempted acquires by other threads cannot succeed. Shared mode
             acquires by multiple threads may (but need not) succeed. This class
-            does not &quot;understand&quot; these differences except in the
+            does not "understand" these differences except in the
             mechanical sense that when a shared mode acquire succeeds, the next
             waiting thread (if one exists) must also determine whether it can
             acquire as well. Threads waiting in the different modes share the
             same FIFO queue. Usually, implementation subclasses support only
             one of these modes, but both can come into play for example in a
-            <c>ReadWriteLock</c>. Subclasses that support only exclusive or
+            <see cref="T:Java.Util.Concurrent.Locks.IReadWriteLock" />. Subclasses that support only exclusive or
             only shared modes need not define the methods supporting the unused mode.</para>
-      <para>This class defines a nested <c>ConditionObject</c> class that
-            can be used as a <c>Condition</c> implementation by subclasses
+      <para>This class defines a nested <see cref="T:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.ConditionObject" /> class that
+            can be used as a <see cref="T:Java.Util.Concurrent.Locks.ICondition" /> implementation by subclasses
             supporting exclusive mode for which method <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.IsHeldExclusively" /> reports whether synchronization is exclusively
             held with respect to the current thread, method <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.Release(System.Int32)" />
             invoked with the current <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.State" /> value fully releases
-            this object, and <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.Acquire(System.Int32)" />, given this saved state value,
-            eventually restores this object to its previous acquired state.  No
-            <c>AbstractQueuedSynchronizer</c> method otherwise creates such a
+            this object, and the underlying version of <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.Acquire(System.Int32)" />,
+            given this saved state value, eventually restores this object to
+            its previous acquired state.
+            No <c>AbstractQueuedSynchronizer</c> method otherwise creates such a
             condition, so if this constraint cannot be met, do not use it.  The
-            behavior of <c>ConditionObject</c> depends of course on the
+            behavior of <see cref="T:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.ConditionObject" /> depends of course on the
             semantics of its synchronizer implementation.</para>
       <para>This class provides inspection, instrumentation, and monitoring
             methods for the internal queue, as well as similar methods for
@@ -99,7 +100,7 @@
       <para><b>Usage</b></para>
       <para>To use this class as the basis of a synchronizer, redefine the
             following methods, as applicable, by inspecting and/or modifying
-            the synchronization state using <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.State" />, <c>#setState</c> and/or <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.CompareAndSetState(System.Int32,System.Int32)" />:</para>
+            the synchronization state using <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.State" />, <see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.State" /> and/or <see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.CompareAndSetState(System.Int32,System.Int32)" />:</para>
       <list type="bullet">
         <item>
           <description><see cref="M:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.TryAcquire(System.Int32)" /></description>
@@ -117,28 +118,27 @@
           <description><see cref="P:Java.Util.Concurrent.Locks.AbstractQueuedSynchronizer.IsHeldExclusively" /></description>
         </item>
       </list>
-      <para>Each of these methods by default throws <c>UnsupportedOperationException</c>.  Implementations of these methods
+      <para>Each of these methods by default throws <see cref="T:Java.Lang.UnsupportedOperationException" />.  Implementations of these methods
             must be internally thread-safe, and should in general be short and
             not block. Defining these methods is the <i>only</i> supported
             means of using this class. All other methods are declared
             <c>final</c> because they cannot be independently varied.</para>
-      <para>You may also find the inherited methods from <c>AbstractOwnableSynchronizer</c> useful to keep track of the thread
+      <para>You may also find the inherited methods from <see cref="T:Java.Util.Concurrent.Locks.AbstractOwnableSynchronizer" /> useful to keep track of the thread
             owning an exclusive synchronizer.  You are encouraged to use them
             -- this enables monitoring and diagnostic tools to assist users in
             determining which threads hold locks.</para>
       <para>Even though this class is based on an internal FIFO queue, it
             does not automatically enforce FIFO acquisition policies.  The core
             of exclusive synchronization takes the form:</para>
-      <code lang="text/java">&lt;em&gt;Acquire:&lt;/em&gt;
-                while (!tryAcquire(arg)) {
-                   &lt;em&gt;enqueue thread if it is not already queued&lt;/em&gt;;
-                   &lt;em&gt;possibly block current thread&lt;/em&gt;;
-                }
-            
-            &lt;em&gt;Release:&lt;/em&gt;
-                if (tryRelease(arg))
-                   &lt;em&gt;unblock the first queued thread&lt;/em&gt;;
-            </code>
+      <code lang="text/java">Acquire:
+    while (!tryAcquire(arg)) {
+       enqueue thread if it is not already queued;
+       possibly block current thread;
+    }
+
+Release:
+    if (tryRelease(arg))
+       unblock the first queued thread;</code>
       <para>(Shared mode is similar but may involve cascading signals.)</para>
       <para>Because checks in acquire are invoked before
             enqueuing, a newly acquiring thread may <i>barge</i> ahead of
@@ -157,7 +157,7 @@
             queued threads are allowed to recontend before later queued
             threads, and each recontention has an unbiased chance to succeed
             against incoming threads.  Also, while acquires do not
-            &quot;spin&quot; in the usual sense, they may perform multiple
+            "spin" in the usual sense, they may perform multiple
             invocations of <c>tryAcquire</c> interspersed with other
             computations before blocking.  This gives most of the benefits of
             spins when exclusive synchronization is only briefly held, without
@@ -171,8 +171,8 @@
             synchronizers that can rely on <c>int</c> state, acquire, and
             release parameters, and an internal FIFO wait queue. When this does
             not suffice, you can build synchronizers from a lower level using
-            <c>java.util.concurrent.atomic atomic</c> classes, your own custom
-            <c>java.util.Queue</c> classes, and <c>LockSupport</c> blocking
+            <c>atomic</c> classes, your own custom
+            <see cref="T:Java.Util.IQueue" /> classes, and <see cref="T:Java.Util.Concurrent.Locks.LockSupport" /> blocking
             support.</para>
       <para><b>Usage Examples</b></para>
       <para>Here is a non-reentrant mutual exclusion lock class that uses
@@ -181,104 +181,102 @@
             does not strictly require recording of the current owner
             thread, this class does so anyway to make usage easier to monitor.
             It also supports conditions and exposes some instrumentation methods:</para>
-      <code lang="text/java">{@code
-            class Mutex implements Lock, java.io.Serializable {
-            
-              // Our internal helper class
-              private static class Sync extends AbstractQueuedSynchronizer {
-                // Acquires the lock if state is zero
-                public boolean tryAcquire(int acquires) {
-                  assert acquires == 1; // Otherwise unused
-                  if (compareAndSetState(0, 1)) {
-                    setExclusiveOwnerThread(Thread.currentThread());
-                    return true;
-                  }
-                  return false;
-                }
-            
-                // Releases the lock by setting state to zero
-                protected boolean tryRelease(int releases) {
-                  assert releases == 1; // Otherwise unused
-                  if (!isHeldExclusively())
-                    throw new IllegalMonitorStateException();
-                  setExclusiveOwnerThread(null);
-                  setState(0);
-                  return true;
-                }
-            
-                // Reports whether in locked state
-                public boolean isLocked() {
-                  return getState() != 0;
-                }
-            
-                public boolean isHeldExclusively() {
-                  // a data race, but safe due to out-of-thin-air guarantees
-                  return getExclusiveOwnerThread() == Thread.currentThread();
-                }
-            
-                // Provides a Condition
-                public Condition newCondition() {
-                  return new ConditionObject();
-                }
-            
-                // Deserializes properly
-                private void readObject(ObjectInputStream s)
-                    throws IOException, ClassNotFoundException {
-                  s.defaultReadObject();
-                  setState(0); // reset to unlocked state
-                }
-              }
-            
-              // The sync object does all the hard work. We just forward to it.
-              private final Sync sync = new Sync();
-            
-              public void lock()              { sync.acquire(1); }
-              public boolean tryLock()        { return sync.tryAcquire(1); }
-              public void unlock()            { sync.release(1); }
-              public Condition newCondition() { return sync.newCondition(); }
-              public boolean isLocked()       { return sync.isLocked(); }
-              public boolean isHeldByCurrentThread() {
-                return sync.isHeldExclusively();
-              }
-              public boolean hasQueuedThreads() {
-                return sync.hasQueuedThreads();
-              }
-              public void lockInterruptibly() throws InterruptedException {
-                sync.acquireInterruptibly(1);
-              }
-              public boolean tryLock(long timeout, TimeUnit unit)
-                  throws InterruptedException {
-                return sync.tryAcquireNanos(1, unit.toNanos(timeout));
-              }
-            }}</code>
+      <code lang="text/java">class Mutex implements Lock, java.io.Serializable {
+
+  // Our internal helper class
+  private static class Sync extends AbstractQueuedSynchronizer {
+    // Acquires the lock if state is zero
+    public boolean tryAcquire(int acquires) {
+      assert acquires == 1; // Otherwise unused
+      if (compareAndSetState(0, 1)) {
+        setExclusiveOwnerThread(Thread.currentThread());
+        return true;
+      }
+      return false;
+    }
+
+    // Releases the lock by setting state to zero
+    protected boolean tryRelease(int releases) {
+      assert releases == 1; // Otherwise unused
+      if (!isHeldExclusively())
+        throw new IllegalMonitorStateException();
+      setExclusiveOwnerThread(null);
+      setState(0);
+      return true;
+    }
+
+    // Reports whether in locked state
+    public boolean isLocked() {
+      return getState() != 0;
+    }
+
+    public boolean isHeldExclusively() {
+      // a data race, but safe due to out-of-thin-air guarantees
+      return getExclusiveOwnerThread() == Thread.currentThread();
+    }
+
+    // Provides a Condition
+    public Condition newCondition() {
+      return new ConditionObject();
+    }
+
+    // Deserializes properly
+    private void readObject(ObjectInputStream s)
+        throws IOException, ClassNotFoundException {
+      s.defaultReadObject();
+      setState(0); // reset to unlocked state
+    }
+  }
+
+  // The sync object does all the hard work. We just forward to it.
+  private final Sync sync = new Sync();
+
+  public void lock()              { sync.acquire(1); }
+  public boolean tryLock()        { return sync.tryAcquire(1); }
+  public void unlock()            { sync.release(1); }
+  public Condition newCondition() { return sync.newCondition(); }
+  public boolean isLocked()       { return sync.isLocked(); }
+  public boolean isHeldByCurrentThread() {
+    return sync.isHeldExclusively();
+  }
+  public boolean hasQueuedThreads() {
+    return sync.hasQueuedThreads();
+  }
+  public void lockInterruptibly() throws InterruptedException {
+    sync.acquireInterruptibly(1);
+  }
+  public boolean tryLock(long timeout, TimeUnit unit)
+      throws InterruptedException {
+    return sync.tryAcquireNanos(1, unit.toNanos(timeout));
+  }
+}</code>
       <para>Here is a latch class that is like a
-            <c>java.util.concurrent.CountDownLatch CountDownLatch</c>
+            <see cref="T:Java.Util.Concurrent.CountDownLatch" />
             except that it only requires a single <c>signal</c> to
             fire. Because a latch is non-exclusive, it uses the <c>shared</c>
             acquire and release methods.</para>
-      <code lang="text/java">{@code
-            class BooleanLatch {
-            
-              private static class Sync extends AbstractQueuedSynchronizer {
-                boolean isSignalled() { return getState() != 0; }
-            
-                protected int tryAcquireShared(int ignore) {
-                  return isSignalled() ? 1 : -1;
-                }
-            
-                protected boolean tryReleaseShared(int ignore) {
-                  setState(1);
-                  return true;
-                }
-              }
-            
-              private final Sync sync = new Sync();
-              public boolean isSignalled() { return sync.isSignalled(); }
-              public void signal()         { sync.releaseShared(1); }
-              public void await() throws InterruptedException {
-                sync.acquireSharedInterruptibly(1);
-              }
-            }}</code>
+      <code lang="text/java">class BooleanLatch {
+
+  private static class Sync extends AbstractQueuedSynchronizer {
+    boolean isSignalled() { return getState() != 0; }
+
+    protected int tryAcquireShared(int ignore) {
+      return isSignalled() ? 1 : -1;
+    }
+
+    protected boolean tryReleaseShared(int ignore) {
+      setState(1);
+      return true;
+    }
+  }
+
+  private final Sync sync = new Sync();
+  public boolean isSignalled() { return sync.isSignalled(); }
+  public void signal()         { sync.releaseShared(1); }
+  public void await() throws InterruptedException {
+    sync.acquireSharedInterruptibly(1);
+  }
+}</code>
       <para>Added in 1.5.</para>
       <para>
         <format type="text/html">
@@ -722,6 +720,12 @@
             synchronizer.</summary>
         <returns>the collection of threads</returns>
         <remarks>
+          <para>Returns a collection containing those threads that may be
+            waiting on the given condition associated with this
+            synchronizer.  Because the actual set of threads may change
+            dynamically while constructing this result, the returned
+            collection is only a best-effort estimate. The elements of the
+            returned collection are in no particular order.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/locks/AbstractQueuedSynchronizer#getWaitingThreads(java.util.concurrent.locks.AbstractQueuedSynchronizer.ConditionObject)" title="Reference documentation">Java documentation for <code>java.util.concurrent.locks.AbstractQueuedSynchronizer.getWaitingThreads(java.util.concurrent.locks.AbstractQueuedSynchronizer.ConditionObject)</code>.</a>
@@ -770,6 +774,12 @@
             given condition associated with this synchronizer.</summary>
         <returns>the estimated number of waiting threads</returns>
         <remarks>
+          <para>Returns an estimate of the number of threads waiting on the
+            given condition associated with this synchronizer. Note that
+            because timeouts and interrupts may occur at any time, the
+            estimate serves only as an upper bound on the actual number of
+            waiters.  This method is designed for use in monitoring system
+            state, not for synchronization control.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/locks/AbstractQueuedSynchronizer#getWaitQueueLength(java.util.concurrent.locks.AbstractQueuedSynchronizer.ConditionObject)" title="Reference documentation">Java documentation for <code>java.util.concurrent.locks.AbstractQueuedSynchronizer.getWaitQueueLength(java.util.concurrent.locks.AbstractQueuedSynchronizer.ConditionObject)</code>.</a>
@@ -976,6 +986,12 @@
         <returns>
           <c>true</c> if there are any waiting threads</returns>
         <remarks>
+          <para>Queries whether any threads are waiting on the given condition
+            associated with this synchronizer. Note that because timeouts
+            and interrupts may occur at any time, a <c>true</c> return
+            does not guarantee that a future <c>signal</c> will awaken
+            any threads.  This method is designed primarily for use in
+            monitoring of the system state.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/locks/AbstractQueuedSynchronizer#hasWaiters(java.util.concurrent.locks.AbstractQueuedSynchronizer.ConditionObject)" title="Reference documentation">Java documentation for <code>java.util.concurrent.locks.AbstractQueuedSynchronizer.hasWaiters(java.util.concurrent.locks.AbstractQueuedSynchronizer.ConditionObject)</code>.</a>
@@ -1592,7 +1608,7 @@
             signalled by a release from some other thread. This can be used
             to implement method <see cref="M:Java.Util.Concurrent.Locks.ILock.TryLock" />.</para>
           <para>The default
-            implementation throws <c>UnsupportedOperationException</c>.</para>
+            implementation throws <see cref="T:Java.Lang.UnsupportedOperationException" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/locks/AbstractQueuedSynchronizer#tryAcquire(int)" title="Reference documentation">Java documentation for <code>java.util.concurrent.locks.AbstractQueuedSynchronizer.tryAcquire(int)</code>.</a>
@@ -1714,7 +1730,7 @@
             acquire.  If this method reports failure, the acquire method
             may queue the thread, if it is not already queued, until it is
             signalled by a release from some other thread.</para>
-          <para>The default implementation throws <c>UnsupportedOperationException</c>.</para>
+          <para>The default implementation throws <see cref="T:Java.Lang.UnsupportedOperationException" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/locks/AbstractQueuedSynchronizer#tryAcquireShared(int)" title="Reference documentation">Java documentation for <code>java.util.concurrent.locks.AbstractQueuedSynchronizer.tryAcquireShared(int)</code>.</a>
@@ -1828,7 +1844,7 @@
             mode.</para>
           <para>This method is always invoked by the thread performing release.</para>
           <para>The default implementation throws
-            <c>UnsupportedOperationException</c>.</para>
+            <see cref="T:Java.Lang.UnsupportedOperationException" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/locks/AbstractQueuedSynchronizer#tryRelease(int)" title="Reference documentation">Java documentation for <code>java.util.concurrent.locks.AbstractQueuedSynchronizer.tryRelease(int)</code>.</a>
@@ -1885,7 +1901,7 @@
           <para>Attempts to set the state to reflect a release in shared mode.</para>
           <para>This method is always invoked by the thread performing release.</para>
           <para>The default implementation throws
-            <c>UnsupportedOperationException</c>.</para>
+            <see cref="T:Java.Lang.UnsupportedOperationException" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/locks/AbstractQueuedSynchronizer#tryReleaseShared(int)" title="Reference documentation">Java documentation for <code>java.util.concurrent.locks.AbstractQueuedSynchronizer.tryReleaseShared(int)</code>.</a>

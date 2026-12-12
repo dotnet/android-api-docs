@@ -42,55 +42,57 @@
             A stage completes upon termination of its computation, but this may
             in turn trigger other dependent stages.  The functionality defined
             in this interface takes only a few basic forms, which expand out to
-            a larger set of methods to capture a range of usage styles:
-            
-            &lt;ul&gt;
-            
-            &lt;li&gt;The computation performed by a stage may be expressed as a
+            a larger set of methods to capture a range of usage styles:</para>
+      <list type="bullet">
+        <item>
+          <description>The computation performed by a stage may be expressed as a
             Function, Consumer, or Runnable (using methods with names including
             <i>apply</i>, <i>accept</i>, or <i>run</i>, respectively)
             depending on whether it requires arguments and/or produces results.
-            For example:</para>
-      <code lang="text/java">{@code
-            stage.thenApply(x -&gt; square(x))
-                 .thenAccept(x -&gt; System.out.print(x))
-                 .thenRun(() -&gt; System.out.println());}</code>
-      <para>An additional form (<i>compose</i>) allows the construction of
-            computation pipelines from functions returning completion stages.</para>
-      <para>Any argument to a stage's computation is the outcome of a
-            triggering stage's computation.
-            
-            &lt;li&gt;One stage's execution may be triggered by completion of a
+            For example:
+            <c>stage.thenApply(x -&gt; square(x)) .thenAccept(x -&gt; System.out.print(x)) .thenRun(() -&gt; System.out.println());</c>
+
+            An additional form (<i>compose</i>) allows the construction of
+            computation pipelines from functions returning completion stages.
+
+
+            Any argument to a stage's computation is the outcome of a
+            triggering stage's computation.</description>
+        </item>
+        <item>
+          <description>One stage's execution may be triggered by completion of a
             single stage, or both of two stages, or either of two stages.
             Dependencies on a single stage are arranged using methods with
             prefix <i>then</i>. Those triggered by completion of
             <i>both</i> of two stages may <i>combine</i> their results or
             effects, using correspondingly named methods. Those triggered by
             <i>either</i> of two stages make no guarantees about which of the
-            results or effects are used for the dependent stage's computation.
-            
-            &lt;li&gt;Dependencies among stages control the triggering of
+            results or effects are used for the dependent stage's computation.</description>
+        </item>
+        <item>
+          <description>Dependencies among stages control the triggering of
             computations, but do not otherwise guarantee any particular
             ordering. Additionally, execution of a new stage's computations may
             be arranged in any of three ways: default execution, default
             asynchronous execution (using methods with suffix <i>async</i>
             that employ the stage's default asynchronous execution facility),
-            or custom (via a supplied <c>Executor</c>).  The execution
+            or custom (via a supplied <see cref="T:Java.Util.Concurrent.IExecutor" />).  The execution
             properties of default and async modes are specified by
             CompletionStage implementations, not this interface. Methods with
             explicit Executor arguments may have arbitrary execution
             properties, and might not even support concurrent execution, but
-            are arranged for processing in a way that accommodates asynchrony.
-            
-            &lt;li&gt;Two method forms (<c>#handle handle</c> and <c>#whenComplete whenComplete</c>) support unconditional computation
+            are arranged for processing in a way that accommodates asynchrony.</description>
+        </item>
+        <item>
+          <description>Two method forms (<see cref="M:Java.Util.Concurrent.ICompletionStage.Handle(Java.Util.Functions.IBiFunction)" /> and <see cref="M:Java.Util.Concurrent.ICompletionStage.WhenComplete(Java.Util.Functions.IBiConsumer)" />) support unconditional computation
             whether the triggering stage completed normally or exceptionally.
-            Method <c>#exceptionally exceptionally</c> supports computation
+            Method <see cref="M:Java.Util.Concurrent.ICompletionStage.Exceptionally(Java.Util.Functions.IFunction)" /> supports computation
             only when the triggering stage completes exceptionally, computing a
             replacement result, similarly to the java <c>catch</c> keyword.
             In all other cases, if a stage's computation terminates abruptly
             with an (unchecked) exception or error, then all dependent stages
             requiring its completion complete exceptionally as well, with a
-            <c>CompletionException</c> holding the exception as its cause.  If
+            <see cref="T:Java.Util.Concurrent.CompletionException" /> holding the exception as its cause.  If
             a stage is dependent on <i>both</i> of two stages, and both
             complete exceptionally, then the CompletionException may correspond
             to either one of these exceptions.  If a stage is dependent on
@@ -101,30 +103,30 @@
             exception, then the stage completes exceptionally with this
             exception unless the source stage also completed exceptionally, in
             which case the exceptional completion from the source stage is
-            given preference and propagated to the dependent stage.
-            
-            &lt;/ul&gt;</para>
+            given preference and propagated to the dependent stage.</description>
+        </item>
+      </list>
       <para>All methods adhere to the above triggering, execution, and
             exceptional completion specifications (which are not repeated in
             individual method specifications). Additionally, while arguments
             used to pass a completion result (that is, for parameters of type
             <c>T</c>) for methods accepting them may be null, passing a null
-            value for any other parameter will result in a <c>NullPointerException</c> being thrown.</para>
-      <para>Method form <c>#handle handle</c> is the most general way of
+            value for any other parameter will result in a <see cref="T:Java.Lang.NullPointerException" /> being thrown.</para>
+      <para>Method form <see cref="M:Java.Util.Concurrent.ICompletionStage.Handle(Java.Util.Functions.IBiFunction)" /> is the most general way of
             creating a continuation stage, unconditionally performing a
             computation that is given both the result and exception (if any) of
             the triggering CompletionStage, and computing an arbitrary result.
-            Method <c>#whenComplete whenComplete</c> is similar, but preserves
+            Method <see cref="M:Java.Util.Concurrent.ICompletionStage.WhenComplete(Java.Util.Functions.IBiConsumer)" /> is similar, but preserves
             the result of the triggering stage instead of computing a new one.
             Because a stage's normal result may be <c>null</c>, both methods
             should have a computation structured thus:</para>
-      <code lang="text/java">{@code (result, exception) -&gt; {
-              if (exception == null) {
-                // triggering stage completed normally
-              } else {
-                // triggering stage completed exceptionally
-              }
-            }}</code>
+      <code lang="text/java">(result, exception) -&gt; {
+  if (exception == null) {
+    // triggering stage completed normally
+  } else {
+    // triggering stage completed exceptionally
+  }
+}</code>
       <para>This interface does not define methods for initially creating,
             forcibly completing normally or exceptionally, probing completion
             status or results, or awaiting completion of a stage.
@@ -185,8 +187,8 @@
           <para>Returns a new CompletionStage that, when either this or the
             other given stage complete normally, is executed with the
             corresponding result as argument to the supplied action.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -242,8 +244,8 @@
             other given stage complete normally, is executed using this
             stage's default asynchronous execution facility, with the
             corresponding result as argument to the supplied action.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -301,8 +303,8 @@
             other given stage complete normally, is executed using the
             supplied executor, with the corresponding result as argument to
             the supplied action.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -361,8 +363,8 @@
           <para>Returns a new CompletionStage that, when either this or the
             other given stage complete normally, is executed with the
             corresponding result as argument to the supplied function.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -423,8 +425,8 @@
             other given stage complete normally, is executed using this
             stage's default asynchronous execution facility, with the
             corresponding result as argument to the supplied function.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -487,8 +489,8 @@
             other given stage complete normally, is executed using the
             supplied executor, with the corresponding result as argument to
             the supplied function.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -1047,8 +1049,8 @@
         <remarks>
           <para>Returns a new CompletionStage that, when this and the other
             given stage both complete normally, executes the given action.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -1102,8 +1104,8 @@
           <para>Returns a new CompletionStage that, when this and the other
             given stage both complete normally, executes the given action
             using this stage's default asynchronous execution facility.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -1159,8 +1161,8 @@
           <para>Returns a new CompletionStage that, when this and the other
             given stage both complete normally, executes the given action
             using the supplied executor.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -1212,8 +1214,8 @@
         <remarks>
           <para>Returns a new CompletionStage that, when either this or the
             other given stage complete normally, executes the given action.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -1267,8 +1269,8 @@
           <para>Returns a new CompletionStage that, when either this or the
             other given stage complete normally, executes the given action
             using this stage's default asynchronous execution facility.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -1324,8 +1326,8 @@
           <para>Returns a new CompletionStage that, when either this or the
             other given stage complete normally, executes the given action
             using the supplied executor.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -1377,8 +1379,8 @@
           <para>Returns a new CompletionStage that, when this stage completes
             normally, is executed with this stage's result as the argument
             to the supplied action.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -1432,8 +1434,8 @@
             normally, is executed using this stage's default asynchronous
             execution facility, with this stage's result as the argument to
             the supplied action.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -1487,8 +1489,8 @@
           <para>Returns a new CompletionStage that, when this stage completes
             normally, is executed using the supplied Executor, with this
             stage's result as the argument to the supplied action.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -1547,8 +1549,8 @@
           <para>Returns a new CompletionStage that, when this and the other
             given stage both complete normally, is executed with the two
             results as arguments to the supplied action.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -1609,8 +1611,8 @@
             given stage both complete normally, is executed using this
             stage's default asynchronous execution facility, with the two
             results as arguments to the supplied action.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -1673,8 +1675,8 @@
             given stage both complete normally, is executed using the
             supplied executor, with the two results as arguments to the
             supplied action.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -1732,9 +1734,9 @@
             normally, is executed with this stage's result as the argument
             to the supplied function.</para>
           <para>This method is analogous to
-            <c>java.util.Optional#map Optional.map</c> and
-            <c>java.util.stream.Stream#map Stream.map</c>.</para>
-          <para>See the <c>CompletionStage</c> documentation for rules
+            <see cref="M:Java.Util.Optional.Map(Java.Util.Functions.IFunction)" /> and
+            <c>Stream.map</c>.</para>
+          <para>See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -1793,8 +1795,8 @@
             normally, is executed using this stage's default asynchronous
             execution facility, with this stage's result as the argument to
             the supplied function.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -1853,8 +1855,8 @@
           <para>Returns a new CompletionStage that, when this stage completes
             normally, is executed using the supplied Executor, with this
             stage's result as the argument to the supplied function.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -1914,8 +1916,8 @@
           <para>Returns a new CompletionStage that, when this and the other
             given stage both complete normally, is executed with the two
             results as arguments to the supplied function.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -1977,8 +1979,8 @@
             given stage both complete normally, is executed using this
             stage's default asynchronous execution facility, with the two
             results as arguments to the supplied function.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -2042,8 +2044,8 @@
             given stage both complete normally, is executed using the
             supplied executor, with the two results as arguments to the
             supplied function.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -2105,9 +2107,9 @@
           <para>To ensure progress, the supplied function must arrange
             eventual completion of its result.</para>
           <para>This method is analogous to
-            <c>java.util.Optional#flatMap Optional.flatMap</c> and
-            <c>java.util.stream.Stream#flatMap Stream.flatMap</c>.</para>
-          <para>See the <c>CompletionStage</c> documentation for rules
+            <see cref="M:Java.Util.Optional.FlatMap(Java.Util.Functions.IFunction)" /> and
+            <c>Stream.flatMap</c>.</para>
+          <para>See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -2172,7 +2174,7 @@
             the same value.</para>
           <para>To ensure progress, the supplied function must arrange
             eventual completion of its result.</para>
-          <para>See the <c>CompletionStage</c> documentation for rules
+          <para>See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -2237,7 +2239,7 @@
             the same value.</para>
           <para>To ensure progress, the supplied function must arrange
             eventual completion of its result.</para>
-          <para>See the <c>CompletionStage</c> documentation for rules
+          <para>See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -2287,8 +2289,8 @@
         <remarks>
           <para>Returns a new CompletionStage that, when this stage completes
             normally, executes the given action.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -2340,8 +2342,8 @@
           <para>Returns a new CompletionStage that, when this stage completes
             normally, executes the given action using this stage's default
             asynchronous execution facility.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -2393,8 +2395,8 @@
         <remarks>
           <para>Returns a new CompletionStage that, when this stage completes
             normally, executes the given action using the supplied Executor.
-            
-            See the <c>CompletionStage</c> documentation for rules
+
+            See the <see cref="T:Java.Util.Concurrent.ICompletionStage" /> documentation for rules
             covering exceptional completion.</para>
           <para>
             <format type="text/html">
@@ -2434,11 +2436,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a <c>CompletableFuture</c> maintaining the same
+        <summary>Returns a <see cref="T:Java.Util.Concurrent.CompletableFuture" /> maintaining the same
             completion properties as this stage.</summary>
         <returns>the CompletableFuture</returns>
         <remarks>
-          <para>Returns a <c>CompletableFuture</c> maintaining the same
+          <para>Returns a <see cref="T:Java.Util.Concurrent.CompletableFuture" /> maintaining the same
             completion properties as this stage. If this stage is already a
             CompletableFuture, this method may return this stage itself.
             Otherwise, invocation of this method may be equivalent in
@@ -2495,7 +2497,7 @@
             with the result (or <c>null</c> if none) and the exception (or
             <c>null</c> if none) of this stage as arguments.  The returned
             stage is completed when the action returns.</para>
-          <para>Unlike method <c>#handle handle</c>,
+          <para>Unlike method <see cref="M:Java.Util.Concurrent.ICompletionStage.Handle(Java.Util.Functions.IBiFunction)" />,
             this method is not designed to translate completion outcomes,
             so the supplied action should not throw an exception. However,
             if it does, the following rules apply: if this stage completed
@@ -2557,7 +2559,7 @@
             result (or <c>null</c> if none) and the exception (or <c>null</c>
             if none) of this stage as arguments.  The returned stage is completed
             when the action returns.</para>
-          <para>Unlike method <c>#handleAsync(BiFunction) handleAsync</c>,
+          <para>Unlike method <see cref="M:Java.Util.Concurrent.ICompletionStage.HandleAsync(Java.Util.Functions.IBiFunction)" />,
             this method is not designed to translate completion outcomes,
             so the supplied action should not throw an exception. However,
             if it does, the following rules apply: If this stage completed
@@ -2621,7 +2623,7 @@
             result (or <c>null</c> if none) and the exception (or <c>null</c>
             if none) of this stage as arguments.  The returned stage is completed
             when the action returns.</para>
-          <para>Unlike method <c>#handleAsync(BiFunction,Executor) handleAsync</c>,
+          <para>Unlike method <see cref="M:Java.Util.Concurrent.ICompletionStage.HandleAsync(Java.Util.Functions.IBiFunction,Java.Util.Concurrent.IExecutor)" />,
             this method is not designed to translate completion outcomes,
             so the supplied action should not throw an exception. However,
             if it does, the following rules apply: If this stage completed

@@ -42,21 +42,20 @@
             in which several reference fields of the same node are
             independently subject to atomic updates. For example, a tree node
             might be declared as</para>
-      <code lang="text/java">{@code
-            class Node {
-              private volatile Node left, right;
-            
-              private static final AtomicReferenceFieldUpdater&lt;Node, Node&gt; leftUpdater =
-                AtomicReferenceFieldUpdater.newUpdater(Node.class, Node.class, "left");
-              private static final AtomicReferenceFieldUpdater&lt;Node, Node&gt; rightUpdater =
-                AtomicReferenceFieldUpdater.newUpdater(Node.class, Node.class, "right");
-            
-              Node getLeft() { return left; }
-              boolean compareAndSetLeft(Node expect, Node update) {
-                return leftUpdater.compareAndSet(this, expect, update);
-              }
-              // ... and so on
-            }}</code>
+      <code lang="text/java">class Node {
+  private volatile Node left, right;
+
+  private static final AtomicReferenceFieldUpdater&lt;Node, Node&gt; leftUpdater =
+    AtomicReferenceFieldUpdater.newUpdater(Node.class, Node.class, "left");
+  private static final AtomicReferenceFieldUpdater&lt;Node, Node&gt; rightUpdater =
+    AtomicReferenceFieldUpdater.newUpdater(Node.class, Node.class, "right");
+
+  Node getLeft() { return left; }
+  boolean compareAndSetLeft(Node expect, Node update) {
+    return leftUpdater.compareAndSet(this, expect, update);
+  }
+  // ... and so on
+}</code>
       <para>Note that the guarantees of the <c>compareAndSet</c>
             method in this class are weaker than in other atomic classes.
             Because this class cannot ensure that all uses of the field
@@ -65,7 +64,7 @@
             <c>compareAndSet</c> and <c>set</c> on the same updater.</para>
       <para>Object arguments for parameters of type <c>T</c> that are not
             instances of the class passed to <see cref="M:Java.Util.Concurrent.Atomic.AtomicReferenceFieldUpdater.NewUpdater(Java.Lang.Class,Java.Lang.Class,System.String)" /> will result in
-            a <c>ClassCastException</c> being thrown.</para>
+            a <see cref="T:Java.Lang.ClassCastException" /> being thrown.</para>
       <para>Added in 1.5.</para>
       <para>
         <format type="text/html">
@@ -581,6 +580,12 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ClassCastException">if the field is of the wrong type</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the field is not volatile</exception>
+        <exception cref="T:Java.Lang.RuntimeException">with a nested reflection-based
+                exception if the class does not hold field or is the wrong type,
+                or the field is inaccessible to the caller according to Java language
+                access control</exception>
       </Docs>
     </Member>
     <Member MemberName="Set">

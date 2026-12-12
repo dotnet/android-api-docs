@@ -32,8 +32,7 @@
       <para>Basic thread blocking primitives for creating locks and other
             synchronization classes.</para>
       <para>This class associates, with each thread that uses it, a permit
-            (in the sense of the <c>java.util.concurrent.Semaphore
-            Semaphore</c> class). A call to <c>park</c> will return immediately
+            (in the sense of the <see cref="T:Java.Util.Concurrent.Semaphore" /> class). A call to <c>park</c> will return immediately
             if the permit is available, consuming it in the process; otherwise
             it <i>may</i> block.  A call to <c>unpark</c> makes the permit
             available, if it was not already available. (Unlike with Semaphores
@@ -68,12 +67,11 @@
             higher-level synchronization utilities, and are not in themselves
             useful for most concurrency control applications.  The <c>park</c>
             method is designed for use only in constructions of the form:</para>
-      <code lang="text/java">{@code
-            while (!canProceed()) {
-              // ensure request to unpark is visible to other threads
-              ...
-              LockSupport.park(this);
-            }}</code>
+      <code lang="text/java">while (!canProceed()) {
+  // ensure request to unpark is visible to other threads
+  ...
+  LockSupport.park(this);
+}</code>
       <para>where no actions by the thread publishing a request to unpark,
             prior to the call to <c>park</c>, entail locking or blocking.
             Because only one permit is associated with each thread, any
@@ -81,42 +79,41 @@
             loading, could lead to an unresponsive thread (a "lost unpark").</para>
       <para><b>Sample Usage.</b> Here is a sketch of a first-in-first-out
             non-reentrant lock class:</para>
-      <code lang="text/java">{@code
-            class FIFOMutex {
-              private final AtomicBoolean locked = new AtomicBoolean(false);
-              private final Queue&lt;Thread&gt; waiters
-                = new ConcurrentLinkedQueue&lt;&gt;();
-            
-              public void lock() {
-                boolean wasInterrupted = false;
-                // publish current thread for unparkers
-                waiters.add(Thread.currentThread());
-            
-                // Block while not first in queue or cannot acquire lock
-                while (waiters.peek() != Thread.currentThread() ||
-                       !locked.compareAndSet(false, true)) {
-                  LockSupport.park(this);
-                  // ignore interrupts while waiting
-                  if (Thread.interrupted())
-                    wasInterrupted = true;
-                }
-            
-                waiters.remove();
-                // ensure correct interrupt status on return
-                if (wasInterrupted)
-                  Thread.currentThread().interrupt();
-              }
-            
-              public void unlock() {
-                locked.set(false);
-                LockSupport.unpark(waiters.peek());
-              }
-            
-              static {
-                // Reduce the risk of "lost unpark" due to classloading
-                Class&lt;?&gt; ensureLoaded = LockSupport.class;
-              }
-            }}</code>
+      <code lang="text/java">class FIFOMutex {
+  private final AtomicBoolean locked = new AtomicBoolean(false);
+  private final Queue&lt;Thread&gt; waiters
+    = new ConcurrentLinkedQueue&lt;&gt;();
+
+  public void lock() {
+    boolean wasInterrupted = false;
+    // publish current thread for unparkers
+    waiters.add(Thread.currentThread());
+
+    // Block while not first in queue or cannot acquire lock
+    while (waiters.peek() != Thread.currentThread() ||
+           !locked.compareAndSet(false, true)) {
+      LockSupport.park(this);
+      // ignore interrupts while waiting
+      if (Thread.interrupted())
+        wasInterrupted = true;
+    }
+
+    waiters.remove();
+    // ensure correct interrupt status on return
+    if (wasInterrupted)
+      Thread.currentThread().interrupt();
+  }
+
+  public void unlock() {
+    locked.set(false);
+    LockSupport.unpark(waiters.peek());
+  }
+
+  static {
+    // Reduce the risk of "lost unpark" due to classloading
+    Class&lt;?&gt; ensureLoaded = LockSupport.class;
+  }
+}</code>
       <para>Added in 1.5.</para>
       <para>
         <format type="text/html">
@@ -274,12 +271,12 @@
             things happens:</para>
           <list type="bullet">
             <item>
-              <description>Some other thread invokes <c>#unpark unpark</c> with the
-            current thread as the target; or</description>
+              <description>Some other thread invokes <see cref="M:Java.Util.Concurrent.Locks.LockSupport.Unpark(Java.Lang.Thread)" /> with the
+                current thread as the target; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts
-            the current thread; or</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see>
+                the current thread; or</description>
             </item>
             <item>
               <description>The call spuriously (that is, for no reason) returns.</description>
@@ -339,12 +336,12 @@
             purposes and lies dormant until one of three things happens:</para>
           <list type="bullet">
             <item>
-              <description>Some other thread invokes <c>#unpark unpark</c> with the
-            current thread as the target; or</description>
+              <description>Some other thread invokes <see cref="M:Java.Util.Concurrent.Locks.LockSupport.Unpark(Java.Lang.Thread)" /> with the
+                current thread as the target; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts
-            the current thread; or</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see>
+                the current thread; or</description>
             </item>
             <item>
               <description>The call spuriously (that is, for no reason) returns.</description>
@@ -405,12 +402,12 @@
             and lies dormant until one of four things happens:</para>
           <list type="bullet">
             <item>
-              <description>Some other thread invokes <c>#unpark unpark</c> with the
-            current thread as the target; or</description>
+              <description>Some other thread invokes <see cref="M:Java.Util.Concurrent.Locks.LockSupport.Unpark(Java.Lang.Thread)" /> with the
+                current thread as the target; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts
-            the current thread; or</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see>
+                the current thread; or</description>
             </item>
             <item>
               <description>The specified waiting time elapses; or</description>
@@ -477,12 +474,12 @@
             and lies dormant until one of four things happens:</para>
           <list type="bullet">
             <item>
-              <description>Some other thread invokes <c>#unpark unpark</c> with the
-            current thread as the target; or</description>
+              <description>Some other thread invokes <see cref="M:Java.Util.Concurrent.Locks.LockSupport.Unpark(Java.Lang.Thread)" /> with the
+                current thread as the target; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts
-            the current thread; or</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see>
+                the current thread; or</description>
             </item>
             <item>
               <description>The specified waiting time elapses; or</description>
@@ -547,12 +544,12 @@
             things happens:</para>
           <list type="bullet">
             <item>
-              <description>Some other thread invokes <c>#unpark unpark</c> with the
-            current thread as the target; or</description>
+              <description>Some other thread invokes <see cref="M:Java.Util.Concurrent.Locks.LockSupport.Unpark(Java.Lang.Thread)" /> with the
+                current thread as the target; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts
-            the current thread; or</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see>
+                the current thread; or</description>
             </item>
             <item>
               <description>The specified deadline passes; or</description>
@@ -619,12 +616,12 @@
             things happens:</para>
           <list type="bullet">
             <item>
-              <description>Some other thread invokes <c>#unpark unpark</c> with the
-            current thread as the target; or</description>
+              <description>Some other thread invokes <see cref="M:Java.Util.Concurrent.Locks.LockSupport.Unpark(Java.Lang.Thread)" /> with the
+                current thread as the target; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts the
-            current thread; or</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see> the
+                current thread; or</description>
             </item>
             <item>
               <description>The specified deadline passes; or</description>
@@ -681,10 +678,10 @@
       </Parameters>
       <Docs>
         <param name="blocker">the blocker object</param>
-        <summary>Sets the object to be returned by invocations of <c>#getBlocker getBlocker</c> for the current thread.</summary>
+        <summary>Sets the object to be returned by invocations of <see cref="M:Java.Util.Concurrent.Locks.LockSupport.GetBlocker(Java.Lang.Thread)" /> for the current thread.</summary>
         <remarks>
-          <para>Sets the object to be returned by invocations of <c>#getBlocker getBlocker</c> for the current thread. This method may
-            be used before invoking the no-argument version of <c>LockSupport#park() park()</c> from non-public objects, allowing
+          <para>Sets the object to be returned by invocations of <see cref="M:Java.Util.Concurrent.Locks.LockSupport.GetBlocker(Java.Lang.Thread)" /> for the current thread. This method may
+            be used before invoking the no-argument version of <see cref="M:Java.Util.Concurrent.Locks.LockSupport.Park" /> from non-public objects, allowing
             more helpful diagnostics, or retaining compatibility with
             previous implementations of blocking methods.  Previous values
             of the blocker are not automatically restored after blocking.

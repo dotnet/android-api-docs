@@ -32,23 +32,23 @@
       <para>A synchronization aid that allows one or more threads to wait until
             a set of operations being performed in other threads completes.</para>
       <para>A <c>CountDownLatch</c> is initialized with a given <i>count</i>.
-            The <c>#await await</c> methods block until the current count reaches
+            The <see cref="M:Java.Util.Concurrent.CountDownLatch.Await" /> methods block until the current count reaches
             zero due to invocations of the <see cref="M:Java.Util.Concurrent.CountDownLatch.CountDown" /> method, after which
             all waiting threads are released and any subsequent invocations of
-            <c>#await await</c> return immediately.  This is a one-shot phenomenon
+            <see cref="M:Java.Util.Concurrent.CountDownLatch.Await" /> return immediately.  This is a one-shot phenomenon
             -- the count cannot be reset.  If you need a version that resets the
-            count, consider using a <c>CyclicBarrier</c>.</para>
+            count, consider using a <see cref="T:Java.Util.Concurrent.CyclicBarrier" />.</para>
       <para>A <c>CountDownLatch</c> is a versatile synchronization tool
             and can be used for a number of purposes.  A
             <c>CountDownLatch</c> initialized with a count of one serves as a
-            simple on/off latch, or gate: all threads invoking <c>#await await</c>
+            simple on/off latch, or gate: all threads invoking <see cref="M:Java.Util.Concurrent.CountDownLatch.Await" />
             wait at the gate until it is opened by a thread invoking <see cref="M:Java.Util.Concurrent.CountDownLatch.CountDown" />.  A <c>CountDownLatch</c> initialized to <i>N</i>
             can be used to make one thread wait until <i>N</i> threads have
             completed some action, or some action has been completed N times.</para>
       <para>A useful property of a <c>CountDownLatch</c> is that it
             doesn't require that threads calling <c>countDown</c> wait for
             the count to reach zero before proceeding, it simply prevents any
-            thread from proceeding past an <c>#await await</c> until all
+            thread from proceeding past an <see cref="M:Java.Util.Concurrent.CountDownLatch.Await" /> until all
             threads could pass.</para>
       <para><b>Sample usage:</b> Here is a pair of classes in which a group
             of worker threads use two countdown latches:</para>
@@ -62,75 +62,74 @@
             until all workers have completed.</description>
         </item>
       </list>
-      <code lang="text/java">{@code
-            class Driver { // ...
-              void main() throws InterruptedException {
-                CountDownLatch startSignal = new CountDownLatch(1);
-                CountDownLatch doneSignal = new CountDownLatch(N);
-            
-                for (int i = 0; i &lt; N; ++i) // create and start threads
-                  new Thread(new Worker(startSignal, doneSignal)).start();
-            
-                doSomethingElse();            // don't let run yet
-                startSignal.countDown();      // let all threads proceed
-                doSomethingElse();
-                doneSignal.await();           // wait for all to finish
-              }
-            }
-            
-            class Worker implements Runnable {
-              private final CountDownLatch startSignal;
-              private final CountDownLatch doneSignal;
-              Worker(CountDownLatch startSignal, CountDownLatch doneSignal) {
-                this.startSignal = startSignal;
-                this.doneSignal = doneSignal;
-              }
-              public void run() {
-                try {
-                  startSignal.await();
-                  doWork();
-                  doneSignal.countDown();
-                } catch (InterruptedException ex) {} // return;
-              }
-            
-              void doWork() { ... }
-            }}</code>
+      <code lang="text/java">class Driver { // ...
+  void main() throws InterruptedException {
+    CountDownLatch startSignal = new CountDownLatch(1);
+    CountDownLatch doneSignal = new CountDownLatch(N);
+
+    for (int i = 0; i &lt; N; ++i) // create and start threads
+      new Thread(new Worker(startSignal, doneSignal)).start();
+
+    doSomethingElse();            // don't let run yet
+    startSignal.countDown();      // let all threads proceed
+    doSomethingElse();
+    doneSignal.await();           // wait for all to finish
+  }
+}
+
+class Worker implements Runnable {
+  private final CountDownLatch startSignal;
+  private final CountDownLatch doneSignal;
+  Worker(CountDownLatch startSignal, CountDownLatch doneSignal) {
+    this.startSignal = startSignal;
+    this.doneSignal = doneSignal;
+  }
+  public void run() {
+    try {
+      startSignal.await();
+      doWork();
+      doneSignal.countDown();
+    } catch (InterruptedException ex) {} // return;
+  }
+
+  void doWork() { ... }
+}</code>
       <para>Another typical usage would be to divide a problem into N parts,
             describe each part with a Runnable that executes that portion and
             counts down on the latch, and queue all the Runnables to an
             Executor.  When all sub-parts are complete, the coordinating thread
             will be able to pass through await. (When threads must repeatedly
-            count down in this way, instead use a <c>CyclicBarrier</c>.)</para>
-      <code lang="text/java">{@code
-            class Driver2 { // ...
-              void main() throws InterruptedException {
-                CountDownLatch doneSignal = new CountDownLatch(N);
-                Executor e = ...;
-            
-                for (int i = 0; i &lt; N; ++i) // create and start threads
-                  e.execute(new WorkerRunnable(doneSignal, i));
-            
-                doneSignal.await();           // wait for all to finish
-              }
-            }
-            
-            class WorkerRunnable implements Runnable {
-              private final CountDownLatch doneSignal;
-              private final int i;
-              WorkerRunnable(CountDownLatch doneSignal, int i) {
-                this.doneSignal = doneSignal;
-                this.i = i;
-              }
-              public void run() {
-                doWork();
-                doneSignal.countDown();
-              }
-            
-              void doWork() { ... }
-            }}</code>
+            count down in this way, instead use a <see cref="T:Java.Util.Concurrent.CyclicBarrier" />.)</para>
+      <code lang="text/java">class Driver2 { // ...
+  void main() throws InterruptedException {
+    CountDownLatch doneSignal = new CountDownLatch(N);
+    Executor e = ...;
+
+    for (int i = 0; i &lt; N; ++i) // create and start threads
+      e.execute(new WorkerRunnable(doneSignal, i));
+
+    doneSignal.await();           // wait for all to finish
+  }
+}
+
+class WorkerRunnable implements Runnable {
+  private final CountDownLatch doneSignal;
+  private final int i;
+  WorkerRunnable(CountDownLatch doneSignal, int i) {
+    this.doneSignal = doneSignal;
+    this.i = i;
+  }
+  public void run() {
+    doWork();
+    doneSignal.countDown();
+  }
+
+  void doWork() { ... }
+}</code>
       <para>Memory consistency effects: Until the count reaches
             zero, actions in a thread prior to calling
-            <see cref="M:Java.Util.Concurrent.CountDownLatch.CountDown" /> <i>happen-before</i>
+            <c>countDown()</c>
+            <i>happen-before</i>
             actions following a successful return from a corresponding
             <see cref="M:Java.Util.Concurrent.CountDownLatch.Await" /> in another thread.</para>
       <para>Added in 1.5.</para>
@@ -169,7 +168,7 @@
       </Parameters>
       <Docs>
         <param name="count">the number of times <see cref="M:Java.Util.Concurrent.CountDownLatch.CountDown" /> must be invoked
-                   before threads can pass through <c>#await</c></param>
+                before threads can pass through <c>await</c></param>
         <summary>Constructs a <c>CountDownLatch</c> initialized with the given count.</summary>
         <remarks>
           <para>Constructs a <c>CountDownLatch</c> initialized with the given count.</para>
@@ -233,10 +232,10 @@
       <Parameters />
       <Docs>
         <summary>Causes the current thread to wait until the latch has counted down to
-            zero, unless the thread is Thread#interrupt interrupted.</summary>
+            zero, unless the thread is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</summary>
         <remarks>
           <para>Causes the current thread to wait until the latch has counted down to
-            zero, unless the thread is Thread#interrupt interrupted.</para>
+            zero, unless the thread is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</para>
           <para>If the current count is zero then this method returns immediately.</para>
           <para>If the current count is greater than zero then the current
             thread becomes disabled for thread scheduling purposes and lies
@@ -244,11 +243,11 @@
           <list type="bullet">
             <item>
               <description>The count reaches zero due to invocations of the
-            <see cref="M:Java.Util.Concurrent.CountDownLatch.CountDown" /> method; or</description>
+                <see cref="M:Java.Util.Concurrent.CountDownLatch.CountDown" /> method; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts
-            the current thread.</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see>
+                the current thread.</description>
             </item>
           </list>
           <para>If the current thread:</para>
@@ -257,10 +256,10 @@
               <description>has its interrupted status set on entry to this method; or</description>
             </item>
             <item>
-              <description>is Thread#interrupt interrupted while waiting,</description>
+              <description>is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see> while waiting,</description>
             </item>
           </list>
-          <para>then <c>InterruptedException</c> is thrown and the current thread's
+          <para>then <see cref="T:Java.Lang.InterruptedException" /> is thrown and the current thread's
             interrupted status is cleared.</para>
           <para>
             <format type="text/html">
@@ -310,14 +309,14 @@
         <param name="timeout">the maximum time to wait</param>
         <param name="unit">the time unit of the <c>timeout</c> argument</param>
         <summary>Causes the current thread to wait until the latch has counted down to
-            zero, unless the thread is Thread#interrupt interrupted,
+            zero, unless the thread is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>,
             or the specified waiting time elapses.</summary>
         <returns>
           <c>true</c> if the count reached zero and <c>false</c>
                     if the waiting time elapsed before the count reached zero</returns>
         <remarks>
           <para>Causes the current thread to wait until the latch has counted down to
-            zero, unless the thread is Thread#interrupt interrupted,
+            zero, unless the thread is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>,
             or the specified waiting time elapses.</para>
           <para>If the current count is zero then this method returns immediately
             with the value <c>true</c>.</para>
@@ -327,11 +326,11 @@
           <list type="bullet">
             <item>
               <description>The count reaches zero due to invocations of the
-            <see cref="M:Java.Util.Concurrent.CountDownLatch.CountDown" /> method; or</description>
+                <see cref="M:Java.Util.Concurrent.CountDownLatch.CountDown" /> method; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts
-            the current thread; or</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see>
+                the current thread; or</description>
             </item>
             <item>
               <description>The specified waiting time elapses.</description>
@@ -345,10 +344,10 @@
               <description>has its interrupted status set on entry to this method; or</description>
             </item>
             <item>
-              <description>is Thread#interrupt interrupted while waiting,</description>
+              <description>is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see> while waiting,</description>
             </item>
           </list>
-          <para>then <c>InterruptedException</c> is thrown and the current thread's
+          <para>then <see cref="T:Java.Lang.InterruptedException" /> is thrown and the current thread's
             interrupted status is cleared.</para>
           <para>If the specified waiting time elapses then the value <c>false</c>
             is returned.  If the time is less than or equal to zero, the method

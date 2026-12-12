@@ -25,25 +25,23 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>
-      <c>Condition</c> factors out the <c>Object</c> monitor
-            methods (<c>Object#wait() wait</c>, <c>Object#notify notify</c>
-            and <c>Object#notifyAll notifyAll</c>) into distinct objects to
+    <summary><c>Condition</c> factors out the <c>Object</c> monitor
+            methods (<see cref="M:Java.Lang.Object.Wait" />, <see cref="M:Java.Lang.Object.Notify" />
+            and <see cref="M:Java.Lang.Object.NotifyAll" />) into distinct objects to
             give the effect of having multiple wait-sets per object, by
-            combining them with the use of arbitrary <c>Lock</c> implementations.</summary>
+            combining them with the use of arbitrary <see cref="T:Java.Util.Concurrent.Locks.ILock" /> implementations.</summary>
     <remarks>
-      <para>
-        <c>Condition</c> factors out the <c>Object</c> monitor
-            methods (<c>Object#wait() wait</c>, <c>Object#notify notify</c>
-            and <c>Object#notifyAll notifyAll</c>) into distinct objects to
+      <para><c>Condition</c> factors out the <c>Object</c> monitor
+            methods (<see cref="M:Java.Lang.Object.Wait" />, <see cref="M:Java.Lang.Object.Notify" />
+            and <see cref="M:Java.Lang.Object.NotifyAll" />) into distinct objects to
             give the effect of having multiple wait-sets per object, by
-            combining them with the use of arbitrary <c>Lock</c> implementations.
+            combining them with the use of arbitrary <see cref="T:Java.Util.Concurrent.Locks.ILock" /> implementations.
             Where a <c>Lock</c> replaces the use of <c>synchronized</c> methods
             and statements, a <c>Condition</c> replaces the use of the Object
             monitor methods.</para>
       <para>Conditions (also known as <i>condition queues</i> or
             <i>condition variables</i>) provide a means for one thread to
-            suspend execution (to &quot;wait&quot;) until notified by another
+            suspend execution (to "wait") until notified by another
             thread that some state condition may now be true.  Because access
             to this shared state information occurs in different threads, it
             must be protected, so a lock of some form is associated with the
@@ -51,8 +49,8 @@
             is that it <i>atomically</i> releases the associated lock and
             suspends the current thread, just like <c>Object.wait</c>.</para>
       <para>A <c>Condition</c> instance is intrinsically bound to a lock.
-            To obtain a <c>Condition</c> instance for a particular <c>Lock</c>
-            instance use its <c>Lock#newCondition newCondition()</c> method.</para>
+            To obtain a <c>Condition</c> instance for a particular <see cref="T:Java.Util.Concurrent.Locks.ILock" />
+            instance use its <see cref="M:Java.Util.Concurrent.Locks.ILock.NewCondition" /> method.</para>
       <para>As an example, suppose we have a bounded buffer which supports
             <c>put</c> and <c>take</c> methods.  If a
             <c>take</c> is attempted on an empty buffer, then the thread will block
@@ -62,46 +60,45 @@
             threads in separate wait-sets so that we can use the optimization of
             only notifying a single thread at a time when items or spaces become
             available in the buffer. This can be achieved using two
-            <c>Condition</c> instances.</para>
+            <see cref="T:Java.Util.Concurrent.Locks.ICondition" /> instances.</para>
       <code lang="text/java">class BoundedBuffer&lt;E&gt; {
-              &lt;b&gt;final Lock lock = new ReentrantLock();&lt;/b&gt;
-              final Condition notFull  = &lt;b&gt;lock.newCondition(); &lt;/b&gt;
-              final Condition notEmpty = &lt;b&gt;lock.newCondition(); &lt;/b&gt;
-            
-              final Object[] items = new Object[100];
-              int putptr, takeptr, count;
-            
-              public void put(E x) throws InterruptedException {
-                &lt;b&gt;lock.lock();
-                try {&lt;/b&gt;
-                  while (count == items.length)
-                    &lt;b&gt;notFull.await();&lt;/b&gt;
-                  items[putptr] = x;
-                  if (++putptr == items.length) putptr = 0;
-                  ++count;
-                  &lt;b&gt;notEmpty.signal();&lt;/b&gt;
-                &lt;b&gt;} finally {
-                  lock.unlock();
-                }&lt;/b&gt;
-              }
-            
-              public E take() throws InterruptedException {
-                &lt;b&gt;lock.lock();
-                try {&lt;/b&gt;
-                  while (count == 0)
-                    &lt;b&gt;notEmpty.await();&lt;/b&gt;
-                  E x = (E) items[takeptr];
-                  if (++takeptr == items.length) takeptr = 0;
-                  --count;
-                  &lt;b&gt;notFull.signal();&lt;/b&gt;
-                  return x;
-                &lt;b&gt;} finally {
-                  lock.unlock();
-                }&lt;/b&gt;
-              }
-            }
-            </code>
-      <para>(The <c>java.util.concurrent.ArrayBlockingQueue</c> class provides
+  final Lock lock = new ReentrantLock();
+  final Condition notFull  = lock.newCondition();
+  final Condition notEmpty = lock.newCondition();
+
+  final Object[] items = new Object[100];
+  int putptr, takeptr, count;
+
+  public void put(E x) throws InterruptedException {
+    lock.lock();
+    try {
+      while (count == items.length)
+        notFull.await();
+      items[putptr] = x;
+      if (++putptr == items.length) putptr = 0;
+      ++count;
+      notEmpty.signal();
+    } finally {
+      lock.unlock();
+    }
+  }
+
+  public E take() throws InterruptedException {
+    lock.lock();
+    try {
+      while (count == 0)
+        notEmpty.await();
+      E x = (E) items[takeptr];
+      if (++takeptr == items.length) takeptr = 0;
+      --count;
+      notFull.signal();
+      return x;
+    } finally {
+      lock.unlock();
+    }
+  }
+}</code>
+      <para>(The <see cref="T:Java.Util.Concurrent.ArrayBlockingQueue" /> class provides
             this functionality, so there is no reason to implement this
             sample usage class.)</para>
       <para>A <c>Condition</c> implementation can provide behavior and semantics
@@ -113,19 +110,19 @@
             implementation must document those semantics.</para>
       <para>Note that <c>Condition</c> instances are just normal objects and can
             themselves be used as the target in a <c>synchronized</c> statement,
-            and can have their own monitor <c>Object#wait wait</c> and
-            <c>Object#notify notify</c> methods invoked.
+            and can have their own monitor <c>wait</c> and
+            <see cref="M:Java.Lang.Object.Notify" /> methods invoked.
             Acquiring the monitor lock of a <c>Condition</c> instance, or using its
             monitor methods, has no specified relationship with acquiring the
-            <c>Lock</c> associated with that <c>Condition</c> or the use of its
-            #await waiting and #signal signalling methods.
+            <see cref="T:Java.Util.Concurrent.Locks.ILock" /> associated with that <c>Condition</c> or the use of its
+            waiting and <see cref="M:Java.Util.Concurrent.Locks.ICondition.Signal">signalling</see> methods.
             It is recommended that to avoid confusion you never use <c>Condition</c>
             instances in this way, except perhaps within their own implementation.</para>
       <para>Except where noted, passing a <c>null</c> value for any parameter
-            will result in a <c>NullPointerException</c> being thrown.</para>
+            will result in a <see cref="T:Java.Lang.NullPointerException" /> being thrown.</para>
       <para><b>Implementation Considerations</b></para>
-      <para>When waiting upon a <c>Condition</c>, a &quot;&lt;em&gt;spurious
-            wakeup&lt;/em&gt;&quot; is permitted to occur, in
+      <para>When waiting upon a <c>Condition</c>, a "<i>spurious
+            wakeup</i>" is permitted to occur, in
             general, as a concession to the underlying platform semantics.
             This has little practical impact on most application programs as a
             <c>Condition</c> should always be waited upon in a loop, testing
@@ -190,29 +187,29 @@
       <Parameters />
       <Docs>
         <summary>Causes the current thread to wait until it is signalled or
-            Thread#interrupt interrupted.</summary>
+            <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</summary>
         <remarks>
           <para>Causes the current thread to wait until it is signalled or
-            Thread#interrupt interrupted.</para>
+            <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</para>
           <para>The lock associated with this <c>Condition</c> is atomically
             released and the current thread becomes disabled for thread scheduling
             purposes and lies dormant until <i>one</i> of four things happens:</para>
           <list type="bullet">
             <item>
               <description>Some other thread invokes the <see cref="M:Java.Util.Concurrent.Locks.ICondition.Signal" /> method for this
-            <c>Condition</c> and the current thread happens to be chosen as the
-            thread to be awakened; or</description>
+                <c>Condition</c> and the current thread happens to be chosen as the
+                thread to be awakened; or</description>
             </item>
             <item>
               <description>Some other thread invokes the <see cref="M:Java.Util.Concurrent.Locks.ICondition.SignalAll" /> method for this
-            <c>Condition</c>; or</description>
+                <c>Condition</c>; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts the
-            current thread, and interruption of thread suspension is supported; or</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see> the
+                current thread, and interruption of thread suspension is supported; or</description>
             </item>
             <item>
-              <description>A &quot;&lt;em&gt;spurious wakeup&lt;/em&gt;&quot; occurs.</description>
+              <description>A "<i>spurious wakeup</i>" occurs.</description>
             </item>
           </list>
           <para>In all cases, before this method can return the current thread must
@@ -224,11 +221,11 @@
               <description>has its interrupted status set on entry to this method; or</description>
             </item>
             <item>
-              <description>is Thread#interrupt interrupted while waiting
-            and interruption of thread suspension is supported,</description>
+              <description>is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see> while waiting
+                and interruption of thread suspension is supported,</description>
             </item>
           </list>
-          <para>then <c>InterruptedException</c> is thrown and the current thread's
+          <para>then <see cref="T:Java.Lang.InterruptedException" /> is thrown and the current thread's
             interrupted status is cleared. It is not specified, in the first
             case, whether or not the test for interruption occurs before the lock
             is released.</para>
@@ -237,7 +234,7 @@
             <c>Condition</c> when this method is called.
             It is up to the implementation to determine if this is
             the case and if not, how to respond. Typically, an exception will be
-            thrown (such as <c>IllegalMonitorStateException</c>) and the
+            thrown (such as <see cref="T:Java.Lang.IllegalMonitorStateException" />) and the
             implementation must document that fact.</para>
           <para>An implementation can favor responding to an interrupt over normal
             method return in response to a signal. In that case the implementation
@@ -299,7 +296,7 @@
           <para>Causes the current thread to wait until it is signalled or interrupted,
             or the specified waiting time elapses. This method is behaviorally
             equivalent to:</para>
-          <code lang="text/java">{@code awaitNanos(unit.toNanos(time)) &gt; 0}</code>
+          <code lang="text/java">awaitNanos(unit.toNanos(time)) &gt; 0</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/locks/Condition#await(long,%20java.util.concurrent.TimeUnit)" title="Reference documentation">Java documentation for <code>java.util.concurrent.locks.Condition.await(long, java.util.concurrent.TimeUnit)</code>.</a>
@@ -358,22 +355,22 @@
           <list type="bullet">
             <item>
               <description>Some other thread invokes the <see cref="M:Java.Util.Concurrent.Locks.ICondition.Signal" /> method for this
-            <c>Condition</c> and the current thread happens to be chosen as the
-            thread to be awakened; or</description>
+                <c>Condition</c> and the current thread happens to be chosen as the
+                thread to be awakened; or</description>
             </item>
             <item>
               <description>Some other thread invokes the <see cref="M:Java.Util.Concurrent.Locks.ICondition.SignalAll" /> method for this
-            <c>Condition</c>; or</description>
+                <c>Condition</c>; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts the
-            current thread, and interruption of thread suspension is supported; or</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see> the
+                current thread, and interruption of thread suspension is supported; or</description>
             </item>
             <item>
               <description>The specified waiting time elapses; or</description>
             </item>
             <item>
-              <description>A &quot;&lt;em&gt;spurious wakeup&lt;/em&gt;&quot; occurs.</description>
+              <description>A "<i>spurious wakeup</i>" occurs.</description>
             </item>
           </list>
           <para>In all cases, before this method can return the current thread must
@@ -385,11 +382,11 @@
               <description>has its interrupted status set on entry to this method; or</description>
             </item>
             <item>
-              <description>is Thread#interrupt interrupted while waiting
-            and interruption of thread suspension is supported,</description>
+              <description>is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see> while waiting
+                and interruption of thread suspension is supported,</description>
             </item>
           </list>
-          <para>then <c>InterruptedException</c> is thrown and the current thread's
+          <para>then <see cref="T:Java.Lang.InterruptedException" /> is thrown and the current thread's
             interrupted status is cleared. It is not specified, in the first
             case, whether or not the test for interruption occurs before the lock
             is released.</para>
@@ -400,23 +397,22 @@
             long to re-wait in cases where the wait returns but an awaited
             condition still does not hold. Typical uses of this method take
             the following form:</para>
-          <code lang="text/java">{@code
-            boolean aMethod(long timeout, TimeUnit unit)
-                throws InterruptedException {
-              long nanosRemaining = unit.toNanos(timeout);
-              lock.lock();
-              try {
-                while (!conditionBeingWaitedFor()) {
-                  if (nanosRemaining &lt;= 0L)
-                    return false;
-                  nanosRemaining = theCondition.awaitNanos(nanosRemaining);
-                }
-                // ...
-                return true;
-              } finally {
-                lock.unlock();
-              }
-            }}</code>
+          <code lang="text/java">boolean aMethod(long timeout, TimeUnit unit)
+    throws InterruptedException {
+  long nanosRemaining = unit.toNanos(timeout);
+  lock.lock();
+  try {
+    while (!conditionBeingWaitedFor()) {
+      if (nanosRemaining &lt;= 0L)
+        return false;
+      nanosRemaining = theCondition.awaitNanos(nanosRemaining);
+    }
+    // ...
+    return true;
+  } finally {
+    lock.unlock();
+  }
+}</code>
           <para>Design note: This method requires a nanosecond argument so
             as to avoid truncation errors in reporting remaining times.
             Such precision loss would make it difficult for programmers to
@@ -427,7 +423,7 @@
             <c>Condition</c> when this method is called.
             It is up to the implementation to determine if this is
             the case and if not, how to respond. Typically, an exception will be
-            thrown (such as <c>IllegalMonitorStateException</c>) and the
+            thrown (such as <see cref="T:Java.Lang.IllegalMonitorStateException" />) and the
             implementation must document that fact.</para>
           <para>An implementation can favor responding to an interrupt over normal
             method return in response to a signal, or over indicating the elapse
@@ -481,22 +477,22 @@
           <list type="bullet">
             <item>
               <description>Some other thread invokes the <see cref="M:Java.Util.Concurrent.Locks.ICondition.Signal" /> method for this
-            <c>Condition</c> and the current thread happens to be chosen as the
-            thread to be awakened; or</description>
+                <c>Condition</c> and the current thread happens to be chosen as the
+                thread to be awakened; or</description>
             </item>
             <item>
               <description>Some other thread invokes the <see cref="M:Java.Util.Concurrent.Locks.ICondition.SignalAll" /> method for this
-            <c>Condition</c>; or</description>
+                <c>Condition</c>; or</description>
             </item>
             <item>
-              <description>A &quot;&lt;em&gt;spurious wakeup&lt;/em&gt;&quot; occurs.</description>
+              <description>A "<i>spurious wakeup</i>" occurs.</description>
             </item>
           </list>
           <para>In all cases, before this method can return the current thread must
             re-acquire the lock associated with this condition. When the
             thread returns it is <i>guaranteed</i> to hold this lock.</para>
           <para>If the current thread's interrupted status is set when it enters
-            this method, or it is Thread#interrupt interrupted
+            this method, or it is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>
             while waiting, it will continue to wait until signalled. When it finally
             returns from this method its interrupted status will still
             be set.</para>
@@ -505,7 +501,7 @@
             <c>Condition</c> when this method is called.
             It is up to the implementation to determine if this is
             the case and if not, how to respond. Typically, an exception will be
-            thrown (such as <c>IllegalMonitorStateException</c>) and the
+            thrown (such as <see cref="T:Java.Lang.IllegalMonitorStateException" />) and the
             implementation must document that fact.</para>
           <para>
             <format type="text/html">
@@ -563,22 +559,22 @@
           <list type="bullet">
             <item>
               <description>Some other thread invokes the <see cref="M:Java.Util.Concurrent.Locks.ICondition.Signal" /> method for this
-            <c>Condition</c> and the current thread happens to be chosen as the
-            thread to be awakened; or</description>
+                <c>Condition</c> and the current thread happens to be chosen as the
+                thread to be awakened; or</description>
             </item>
             <item>
               <description>Some other thread invokes the <see cref="M:Java.Util.Concurrent.Locks.ICondition.SignalAll" /> method for this
-            <c>Condition</c>; or</description>
+                <c>Condition</c>; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts the
-            current thread, and interruption of thread suspension is supported; or</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see> the
+                current thread, and interruption of thread suspension is supported; or</description>
             </item>
             <item>
               <description>The specified deadline elapses; or</description>
             </item>
             <item>
-              <description>A &quot;&lt;em&gt;spurious wakeup&lt;/em&gt;&quot; occurs.</description>
+              <description>A "<i>spurious wakeup</i>" occurs.</description>
             </item>
           </list>
           <para>In all cases, before this method can return the current thread must
@@ -590,39 +586,38 @@
               <description>has its interrupted status set on entry to this method; or</description>
             </item>
             <item>
-              <description>is Thread#interrupt interrupted while waiting
-            and interruption of thread suspension is supported,</description>
+              <description>is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see> while waiting
+                and interruption of thread suspension is supported,</description>
             </item>
           </list>
-          <para>then <c>InterruptedException</c> is thrown and the current thread's
+          <para>then <see cref="T:Java.Lang.InterruptedException" /> is thrown and the current thread's
             interrupted status is cleared. It is not specified, in the first
             case, whether or not the test for interruption occurs before the lock
             is released.</para>
           <para>The return value indicates whether the deadline has elapsed,
             which can be used as follows:</para>
-          <code lang="text/java">{@code
-            boolean aMethod(Date deadline)
-                throws InterruptedException {
-              boolean stillWaiting = true;
-              lock.lock();
-              try {
-                while (!conditionBeingWaitedFor()) {
-                  if (!stillWaiting)
-                    return false;
-                  stillWaiting = theCondition.awaitUntil(deadline);
-                }
-                // ...
-                return true;
-              } finally {
-                lock.unlock();
-              }
-            }}</code>
+          <code lang="text/java">boolean aMethod(Date deadline)
+    throws InterruptedException {
+  boolean stillWaiting = true;
+  lock.lock();
+  try {
+    while (!conditionBeingWaitedFor()) {
+      if (!stillWaiting)
+        return false;
+      stillWaiting = theCondition.awaitUntil(deadline);
+    }
+    // ...
+    return true;
+  } finally {
+    lock.unlock();
+  }
+}</code>
           <para><b>Implementation Considerations</b></para>
           <para>The current thread is assumed to hold the lock associated with this
             <c>Condition</c> when this method is called.
             It is up to the implementation to determine if this is
             the case and if not, how to respond. Typically, an exception will be
-            thrown (such as <c>IllegalMonitorStateException</c>) and the
+            thrown (such as <see cref="T:Java.Lang.IllegalMonitorStateException" />) and the
             implementation must document that fact.</para>
           <para>An implementation can favor responding to an interrupt over normal
             method return in response to a signal, or over indicating the passing
@@ -677,7 +672,7 @@
           <para>An implementation may (and typically does) require that the
             current thread hold the lock associated with this <c>Condition</c> when this method is called. Implementations must
             document this precondition and any actions taken if the lock is
-            not held. Typically, an exception such as <c>IllegalMonitorStateException</c> will be thrown.</para>
+            not held. Typically, an exception such as <see cref="T:Java.Lang.IllegalMonitorStateException" /> will be thrown.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/locks/Condition#signal()" title="Reference documentation">Java documentation for <code>java.util.concurrent.locks.Condition.signal()</code>.</a>
@@ -723,7 +718,7 @@
           <para>An implementation may (and typically does) require that the
             current thread hold the lock associated with this <c>Condition</c> when this method is called. Implementations must
             document this precondition and any actions taken if the lock is
-            not held. Typically, an exception such as <c>IllegalMonitorStateException</c> will be thrown.</para>
+            not held. Typically, an exception such as <see cref="T:Java.Lang.IllegalMonitorStateException" /> will be thrown.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/locks/Condition#signalAll()" title="Reference documentation">Java documentation for <code>java.util.concurrent.locks.Condition.signalAll()</code>.</a>
