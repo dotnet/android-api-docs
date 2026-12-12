@@ -38,18 +38,27 @@
       <para>ConnectivityDiagnosticsManager is intended for use by applications offering network
             connectivity on a user device. These tools will provide several mechanisms for these applications
             to be alerted to network conditions as well as diagnose potential network issues themselves.</para>
-      <para>The primary responsibilities of this class are to:
-            
-            &lt;ul&gt;
-              &lt;li&gt;Allow permissioned applications to register and unregister callbacks for network event
-                  notifications
-              &lt;li&gt;Invoke callbacks for network event notifications, including:
-                  &lt;ul&gt;
-                    &lt;li&gt;Network validations
-                    &lt;li&gt;Data stalls
-                    &lt;li&gt;Connectivity reports from applications
-                  &lt;/ul&gt;
-            &lt;/ul&gt;</para>
+      <para>The primary responsibilities of this class are to:</para>
+      <list type="bullet">
+        <item>
+          <description>Allow permissioned applications to register and unregister callbacks for network event notifications</description>
+        </item>
+        <item>
+          <description>Invoke callbacks for network event notifications, including:
+            <list type="bullet">
+              <item>
+                <description>Network validations</description>
+              </item>
+              <item>
+                <description>Data stalls</description>
+              </item>
+              <item>
+                <description>Connectivity reports from applications</description>
+              </item>
+            </list>
+          </description>
+        </item>
+      </list>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/net/ConnectivityDiagnosticsManager" title="Reference documentation">Java documentation for <code>android.net.ConnectivityDiagnosticsManager</code>.</a>
@@ -143,18 +152,37 @@
         <Parameter Name="callback" Type="Android.Net.ConnectivityDiagnosticsManager+ConnectivityDiagnosticsCallback" />
       </Parameters>
       <Docs>
-        <param name="request">The network request that selects the networks to observe.</param>
-        <param name="e">The executor that runs callback methods.</param>
-        <param name="callback">The callback that receives connectivity diagnostics events.</param>
-        <summary>Registers a callback for connectivity diagnostics events matching the request.</summary>
+        <param name="request">The NetworkRequest that will be used to match with Networks for which callbacks will be fired. This value cannot be null.</param>
+        <param name="e">The Executor to be used for running the callback method invocations. This value cannot be null.</param>
+        <param name="callback">The ConnectivityDiagnosticsCallback that the caller wants registered with the System. This value cannot be null.</param>
+        <summary>Registers a ConnectivityDiagnosticsCallback with the System.</summary>
         <remarks>
-          <para>Unregister the callback when it is no longer needed.</para>
+          <para>Registers a ConnectivityDiagnosticsCallback with the System.</para>
+          <para>Only apps that offer network connectivity to the user should be registering callbacks. These are the only apps whose callbacks will be invoked by the system. Apps considered to meet these conditions include:</para>
+          <list type="bullet">
+            <item>
+              <description>Carrier apps with active subscriptions</description>
+            </item>
+            <item>
+              <description>Active VPNs</description>
+            </item>
+            <item>
+              <description>WiFi Suggesters</description>
+            </item>
+          </list>
+          <para>Callbacks registered by apps not meeting the above criteria will not be invoked.</para>
+          <para>If a registering app loses its relevant permissions, any callbacks it registered will silently stop receiving callbacks. Note that registering apps must also have location permissions to receive callbacks as some Networks may be location-bound (such as WiFi networks).</para>
+          <para>Each register() call <b>MUST</b> use a ConnectivityDiagnosticsCallback instance that is not currently registered. If a ConnectivityDiagnosticsCallback instance is registered with multiple NetworkRequests, an IllegalArgumentException will be thrown.</para>
+          <para>To avoid performance issues due to apps leaking callbacks, the system will limit the number of outstanding requests to 100 per app (identified by their UID), shared with callbacks in <see cref="T:Android.Net.ConnectivityManager" />. Registering a callback with this method will count toward this limit. If this limit is exceeded, an exception will be thrown. To avoid hitting this issue and to conserve resources, make sure to unregister the callbacks with <see cref="M:Android.Net.ConnectivityDiagnosticsManager.UnregisterConnectivityDiagnosticsCallback(Android.Net.ConnectivityDiagnosticsManager.ConnectivityDiagnosticsCallback)">unregisterConnectivityDiagnosticsCallback(ConnectivityDiagnosticsCallback)</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/ConnectivityDiagnosticsManager#registerConnectivityDiagnosticsCallback(android.net.NetworkRequest,%20java.util.concurrent.Executor,%20android.net.ConnectivityDiagnosticsManager.ConnectivityDiagnosticsCallback)" title="Reference documentation">Java documentation for <code>android.net.ConnectivityDiagnosticsManager.registerConnectivityDiagnosticsCallback(android.net.NetworkRequest, java.util.concurrent.Executor, android.net.ConnectivityDiagnosticsManager.ConnectivityDiagnosticsCallback)</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the same callback instance is registered with multiple NetworkRequests</exception>
+        <exception cref="T:Java.Lang.RuntimeException">if the app already has too many callbacks registered.</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">
@@ -243,8 +271,10 @@
       </Parameters>
       <Docs>
         <param name="callback">The ConnectivityDiagnosticsCallback to be unregistered from the System. This value cannot be null.</param>
-        <summary>Unregisters the specified connectivity diagnostics callback.</summary>
+        <summary>Unregisters a ConnectivityDiagnosticsCallback with the System.</summary>
         <remarks>
+          <para>Unregisters a ConnectivityDiagnosticsCallback with the System.</para>
+          <para>If the given callback is not currently registered with the System, this operation will be a no-op.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/ConnectivityDiagnosticsManager#unregisterConnectivityDiagnosticsCallback(android.net.ConnectivityDiagnosticsManager.ConnectivityDiagnosticsCallback)" title="Reference documentation">Java documentation for <code>android.net.ConnectivityDiagnosticsManager.unregisterConnectivityDiagnosticsCallback(android.net.ConnectivityDiagnosticsManager.ConnectivityDiagnosticsCallback)</code>.</a>

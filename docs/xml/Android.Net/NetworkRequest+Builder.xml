@@ -95,10 +95,12 @@
         <Parameter Name="request" Type="Android.Net.NetworkRequest" />
       </Parameters>
       <Docs>
-        <param name="request">The existing request whose network capabilities initialize this builder.</param>
+        <param name="request">The existing request whose network capabilities initialize this builder. This value cannot be null.</param>
         <summary>Creates a new Builder of NetworkRequest from an existing instance.</summary>
         <remarks>
-          <para>The builder shares its network capabilities with <paramref name="request" />. Changes to the builder can also change the supplied request.</para>
+          <para>Creates a new Builder of NetworkRequest from an existing instance.</para>
+          <para>For apps targeting an SDK version later than <see cref="F:Android.OS.BuildVersionCodes.CinnamonBun">Build.VERSION_CODES.CINNAMON_BUN</see> and running on devices with <see cref="F:Android.OS.BuildVersionCodes.VanillaIceCream">Build.VERSION_CODES.VANILLA_ICE_CREAM</see> or later, the capabilities of <paramref name="request" /> are copied into this builder, so mutating this builder does not affect <paramref name="request" />. Otherwise, this builder shares its capabilities instance with <paramref name="request" />, and mutating this builder also modifies <paramref name="request" />.</para>
+          <para>The copy is shallow with respect to the objects referenced by the capabilities, such as the <see cref="T:Android.Net.NetworkSpecifier" /> and the <see cref="T:Android.Net.ITransportInfo">TransportInfo</see>: these may be shared with <paramref name="request" />, and are expected to be immutable.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/NetworkRequest.Builder#Builder(android.net.NetworkRequest)" title="Reference documentation">Java documentation for <code>android.net.NetworkRequest.Builder.Builder(android.net.NetworkRequest)</code>.</a>
@@ -168,10 +170,11 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="capability">The required capability. All requested capabilities must be satisfied for a network to match.</param>
-        <summary>Adds a required network capability.</summary>
-        <returns>This builder.</returns>
+        <param name="capability">The capability to add.</param>
+        <summary>Add the given capability requirement to this builder.</summary>
+        <returns>The builder to facilitate chaining <c>builder.addCapability(...).addCapability();</c>.</returns>
         <remarks>
+          <para>Add the given capability requirement to this builder. These represent the requested network's required capabilities. Note that when searching for a network to satisfy a request, all capabilities requested must be satisfied.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -215,10 +218,11 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="transportType">The allowed transport. With no transports specified, matching is unrestricted by transport.</param>
-        <summary>Adds an allowed transport type.</summary>
-        <returns>This builder.</returns>
+        <param name="transportType">The transport type to add.</param>
+        <summary>Adds the given transport requirement to this builder.</summary>
+        <returns>The builder to facilitate chaining.</returns>
         <remarks>
+          <para>Adds the given transport requirement to this builder. These represent the set of allowed transports for the request. Only networks using one of these transports will satisfy the request. If no particular transports are required, none should be specified here.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -295,14 +299,16 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Clears the builder's network capabilities, including required and forbidden capabilities, transport types, and the network specifier.</summary>
-        <returns>This builder.</returns>
+        <summary>Completely clears all the NetworkCapabilities from this builder instance, removing even the capabilities that are set by default when the object is constructed.</summary>
+        <returns>The builder to facilitate chaining. This value cannot be null.</returns>
         <remarks>
+          <para>Completely clears all the NetworkCapabilities from this builder instance, removing even the capabilities that are set by default when the object is constructed. Also removes any set forbidden capabilities.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/NetworkRequest.Builder#clearCapabilities()" title="Reference documentation">Java documentation for <code>android.net.NetworkRequest.Builder.clearCapabilities()</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -370,9 +376,10 @@
       </Parameters>
       <Docs>
         <param name="capability">The capability to remove.</param>
-        <summary>Removes a network capability if it is present.</summary>
-        <returns>This builder.</returns>
+        <summary>Removes (if found) the given capability from this builder instance.</summary>
+        <returns>The builder to facilitate chaining.</returns>
         <remarks>
+          <para>Removes (if found) the given capability from this builder instance.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -416,10 +423,11 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="transportType">The transport to remove.</param>
-        <summary>Removes a transport type if it is present.</summary>
-        <returns>This builder.</returns>
+        <param name="transportType">The transport type to remove.</param>
+        <summary>Removes (if found) the given transport from this builder instance.</summary>
+        <returns>The builder to facilitate chaining.</returns>
         <remarks>
+          <para>Removes (if found) the given transport from this builder instance.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -456,17 +464,17 @@
         <Parameter Name="include" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="include">
-          <c>true</c> to include those networks; otherwise, <c>false</c>.</param>
-        <summary>Controls whether to match networks not applicable to the calling UID.</summary>
-        <returns>This builder.</returns>
+        <param name="include">Whether to match networks that do not apply to the calling UID.</param>
+        <summary>Specifies whether the built request should also match networks that do not apply to the calling UID.</summary>
+        <returns>The builder to facilitate chaining. This value cannot be null.</returns>
         <remarks>
-          <para>When other-UID networks are included, privacy-sensitive fields such as network specifiers are redacted or removed.</para>
+          <para>Specifies whether the built request should also match networks that do not apply to the calling UID. By default, the built request will only match networks that apply to the calling UID. If this method is called with <c>true</c>, the built request will match any network on the system that matches the other parameters of the request. In this case, any information in the built request that is subject to redaction for security or privacy purposes, such as a <see cref="T:Android.Net.NetworkSpecifier" />, will be redacted or removed to prevent the application deducing sensitive information.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/NetworkRequest.Builder#setIncludeOtherUidNetworks(boolean)" title="Reference documentation">Java documentation for <code>android.net.NetworkRequest.Builder.setIncludeOtherUidNetworks(boolean)</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -501,11 +509,11 @@
         <Parameter Name="networkSpecifier" Type="Android.Net.NetworkSpecifier" />
       </Parameters>
       <Docs>
-        <param name="networkSpecifier">The specifier, or <see langword="null" /> to clear it.</param>
-        <summary>Sets the optional bearer-specific network specifier.</summary>
+        <param name="networkSpecifier">A concrete, parcelable framework class that extends NetworkSpecifier.</param>
+        <summary>Sets the optional bearer specific network specifier.</summary>
         <returns>This builder.</returns>
         <remarks>
-          <para>A non-null network specifier requires at least one transport. Valid transport combinations depend on the Android version. Changing transports after setting the specifier can make the configuration invalid.</para>
+          <para>Sets the optional bearer specific network specifier. This has no meaning if a single transport is also not specified, so calling this without a single transport set will generate an exception, as will subsequently adding or removing transports after this is set.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -547,11 +555,13 @@
         <Parameter Name="networkSpecifier" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="networkSpecifier">The specifier, or <see langword="null" /> or an empty string to clear it.</param>
-        <summary>Sets the obsolete string network specifier.</summary>
+        <param name="networkSpecifier">A <c>String</c> of either a SubscriptionId in cellular network request or an ethernet interface name in ethernet network request.</param>
+        <summary>Sets the optional bearer specific network specifier.</summary>
         <returns>This builder.</returns>
         <remarks>
-          <para>This overload is obsolete. A nonempty specifier requires at least one transport, and valid transport combinations depend on the Android version. Use the <see cref="M:Android.Net.NetworkRequest.Builder.SetNetworkSpecifier(Android.Net.NetworkSpecifier)" /> overload instead.</para>
+          <para>This method was deprecated in API level 30. Use <see cref="M:Android.Net.NetworkRequest.Builder.SetNetworkSpecifier(Android.Net.NetworkSpecifier)" /> instead.</para>
+          <para>Sets the optional bearer specific network specifier. This has no meaning if a single transport is also not specified, so calling this without a single transport set will generate an exception, as will subsequently adding or removing transports after this is set.</para>
+          <para>If the <paramref name="networkSpecifier" /> is provided, it shall be interpreted as follows: <list type="bullet"><item><description>If the specifier can be parsed as an integer, it will be treated as a <see cref="T:Android.Net.TelephonyNetworkSpecifier" />, and the provided integer will be interpreted as a SubscriptionId.</description></item><item><description>If the value is an ethernet interface name, it will be treated as such.</description></item><item><description>For all other cases, the behavior is undefined.</description></item></list></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -589,11 +599,13 @@
         <Parameter Name="subIds" Type="System.Collections.Generic.ICollection&lt;Java.Lang.Integer&gt;" />
       </Parameters>
       <Docs>
-        <param name="subIds">A non-null set of required subscription IDs. An empty set matches all networks, including those without a subscription ID.</param>
-        <summary>Sets the required subscription identifiers.</summary>
-        <returns>This builder.</returns>
+        <param name="subIds">A Set that represents subscription IDs. This value cannot be null.</param>
+        <summary>Sets the optional subscription ID set.</summary>
+        <returns>This builder. This value cannot be null.</returns>
         <remarks>
-          <para>Registering a request with a non-empty subscription-ID set requires the <c>NETWORK_FACTORY</c> permission.</para>
+          <para>Sets the optional subscription ID set.</para>
+          <para>This specify the subscription IDs requirement. A network will satisfy this request only if it matches one of the subIds in this set. An empty set matches all networks, including those without a subId.</para>
+          <para>Registering a NetworkRequest with a non-empty set of subIds requires the NETWORK_FACTORY permission.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/NetworkRequest.Builder#setSubscriptionIds(java.util.Set)" title="Reference documentation">Java documentation for <code>android.net.NetworkRequest.Builder.setSubscriptionIds(java.util.Set)</code>.</a>
