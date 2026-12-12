@@ -31,67 +31,69 @@
   </Attributes>
   <Docs since="3">
     <summary>A LiveFolder is a special folder whose content is provided by a
-            <c>android.content.ContentProvider</c>.</summary>
+            <see cref="T:Android.Content.ContentProvider" />.</summary>
     <remarks>
       <para>A LiveFolder is a special folder whose content is provided by a
-            <c>android.content.ContentProvider</c>. To create a live folder, two components
+            <see cref="T:Android.Content.ContentProvider" />. To create a live folder, two components
             are required:</para>
       <list type="bullet">
         <item>
-          <description>An activity that can respond to the intent action <c>#ACTION_CREATE_LIVE_FOLDER</c>. The
+          <description>An activity that can respond to the intent action <c>LiveFolders.ActionCreateLiveFolder</c>. The
              activity is responsible for creating the live folder.</description>
         </item>
         <item>
-          <description>A <c>android.content.ContentProvider</c> to provide the live folder items.</description>
+          <description>A <see cref="T:Android.Content.ContentProvider" /> to provide the live folder items.</description>
         </item>
       </list>
       <para><b>Lifecycle</b></para>
       <para>When a user wants to create a live folder, the system looks for all activities with the
-            intent filter action <c>#ACTION_CREATE_LIVE_FOLDER</c> and presents the list to the user.
+            intent filter action <c>LiveFolders.ActionCreateLiveFolder</c> and presents the list to the user.
             When the user chooses one of the activities, the activity is invoked with the
-            <c>#ACTION_CREATE_LIVE_FOLDER</c> action. The activity then creates the live folder and
+            <c>LiveFolders.ActionCreateLiveFolder</c> action. The activity then creates the live folder and
             passes it back to the system by setting it as an
-            <c>android.app.Activity#setResult(int, android.content.Intent) activity result</c>. The
+            <see cref="M:Android.App.Activity.SetResult(Android.App.Result,Android.Content.Intent)">activity result</see>. The
             live folder is described by a content provider URI, a name, an icon and a display mode.
             Finally, when the user opens the live folder, the system queries the content provider
             to retrieve the folder's content.</para>
       <para><b>Setting up the live folder activity</b></para>
       <para>The following code sample shows how to write an activity that creates a live folder:</para>
-      <code lang="text/java">public static class MyLiveFolder extends Activity {
-                public static final Uri CONTENT_URI = Uri.parse("content://my.app/live");
-            
-                protected void onCreate(Bundle savedInstanceState) {
-                    super.onCreate(savedInstanceState);
-            
-                    final Intent intent = getIntent();
-                    final String action = intent.getAction();
-            
-                    if (LiveFolders.ACTION_CREATE_LIVE_FOLDER.equals(action)) {
-                        setResult(RESULT_OK, createLiveFolder(this, CONTENT_URI, "My LiveFolder",
-                                R.drawable.ic_launcher_contacts_phones));
-                    } else {
-                        setResult(RESULT_CANCELED);
-                    }
-            
-                    finish();
-                }
-            
-                private static Intent createLiveFolder(Context context, Uri uri, String name,
-                        int icon) {
-            
-                    final Intent intent = new Intent();
-            
-                    intent.setData(uri);
-                    intent.putExtra(LiveFolders.EXTRA_LIVE_FOLDER_NAME, name);
-                    intent.putExtra(LiveFolders.EXTRA_LIVE_FOLDER_ICON,
-                            Intent.ShortcutIconResource.fromContext(context, icon));
-                    intent.putExtra(LiveFolders.EXTRA_LIVE_FOLDER_DISPLAY_MODE, LiveFolders.DISPLAY_MODE_LIST);
-            
-                    return intent;
-                }
-            }
-            </code>
-      <para>The live folder is described by an <c>android.content.Intent</c> as follows:</para>
+      <code lang="csharp">using Android.App;
+using Android.Content;
+using Android.OS;
+using Android.Provider;
+
+public class MyLiveFolder : Activity
+{
+    private static readonly Android.Net.Uri ContentUri = Android.Net.Uri.Parse("content://my.app/live")!;
+
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        base.OnCreate(savedInstanceState);
+
+        if (Intent?.Action == LiveFolders.ActionCreateLiveFolder)
+        {
+            SetResult(Result.Ok, CreateLiveFolder(this, ContentUri, "My LiveFolder",
+                Android.Resource.Drawable.IcMenuView));
+        }
+        else
+        {
+            SetResult(Result.Canceled);
+        }
+
+        Finish();
+    }
+
+    private static Intent CreateLiveFolder(Context context, Android.Net.Uri uri, string name, int icon)
+    {
+        var result = new Intent();
+        result.SetData(uri);
+        result.PutExtra(LiveFolders.ExtraLiveFolderName, name);
+        result.PutExtra(LiveFolders.ExtraLiveFolderIcon, Intent.ShortcutIconResource.FromContext(context, icon));
+        result.PutExtra(LiveFolders.ExtraLiveFolderDisplayMode, (int)DisplayMode.List);
+        return result;
+    }
+}</code>
+      <para>The live folder is described by an <see cref="T:Android.Content.Intent" /> as follows:</para>
       <para>&lt;table border="2" width="85%" align="center" frame="hsides" rules="rows"&gt;
                 &lt;thead&gt;
                 &lt;tr&gt;&lt;th&gt;Component&lt;/th&gt; &lt;th&gt;Type&lt;/th&gt; &lt;th&gt;Description&lt;/th&gt; &lt;th&gt;Required&lt;/th&gt;&lt;/tr&gt;
@@ -103,23 +105,23 @@
                     &lt;td&gt;The ContentProvider URI&lt;/td&gt;
                     &lt;td align="center"&gt;Yes&lt;/td&gt;
                 &lt;/tr&gt;
-                &lt;tr&gt;&lt;th&gt;<c>#EXTRA_LIVE_FOLDER_NAME</c>&lt;/th&gt;
+                &lt;tr&gt;&lt;th&gt;<c>LiveFolders.ExtraLiveFolderName</c>&lt;/th&gt;
                     &lt;td&gt;Extra String&lt;/td&gt;
                     &lt;td&gt;The name of the live folder&lt;/td&gt;
                     &lt;td align="center"&gt;Yes&lt;/td&gt;
                 &lt;/tr&gt;
-                &lt;tr&gt;&lt;th&gt;<c>#EXTRA_LIVE_FOLDER_ICON</c>&lt;/th&gt;
-                    &lt;td&gt;Extra <c>android.content.Intent.ShortcutIconResource</c>&lt;/td&gt;
+                &lt;tr&gt;&lt;th&gt;<c>LiveFolders.ExtraLiveFolderIcon</c>&lt;/th&gt;
+                    &lt;td&gt;Extra <c>Intent.ShortcutIconResource</c>&lt;/td&gt;
                     &lt;td&gt;The icon of the live folder&lt;/td&gt;
                     &lt;td align="center"&gt;Yes&lt;/td&gt;
                 &lt;/tr&gt;
-                &lt;tr&gt;&lt;th&gt;<c>#EXTRA_LIVE_FOLDER_DISPLAY_MODE</c>&lt;/th&gt;
+                &lt;tr&gt;&lt;th&gt;<c>LiveFolders.ExtraLiveFolderDisplayMode</c>&lt;/th&gt;
                     &lt;td&gt;Extra int&lt;/td&gt;
                     &lt;td&gt;The display mode of the live folder. The value must be either
                     <see cref="F:Android.Provider.DisplayMode.Grid" /> or <see cref="F:Android.Provider.DisplayMode.List" />.&lt;/td&gt;
                     &lt;td align="center"&gt;Yes&lt;/td&gt;
                 &lt;/tr&gt;
-                &lt;tr&gt;&lt;th&gt;<c>#EXTRA_LIVE_FOLDER_BASE_INTENT</c>&lt;/th&gt;
+                &lt;tr&gt;&lt;th&gt;<c>LiveFolders.ExtraLiveFolderBaseIntent</c>&lt;/th&gt;
                     &lt;td&gt;Extra Intent&lt;/td&gt;
                     &lt;td&gt;When the user clicks an item inside a live folder, the system will either fire
                     the intent associated with that item or, if present, the live folder's base intent
@@ -130,7 +132,7 @@
             &lt;/table&gt;
             
             &lt;h3&gt;Setting up the content provider&lt;/h3&gt;</para>
-      <para>The live folder's content provider must, upon query, return a <c>android.database.Cursor</c>
+      <para>The live folder's content provider must, upon query, return a <see cref="T:Android.Database.ICursor" />
             whose columns match the following names:</para>
       <para>&lt;table border="2" width="85%" align="center" frame="hsides" rules="rows"&gt;
                 &lt;thead&gt;
@@ -138,41 +140,41 @@
                 &lt;/thead&gt;
             
                 &lt;tbody&gt;
-                &lt;tr&gt;&lt;th&gt;<c>#NAME</c>&lt;/th&gt;
+                &lt;tr&gt;&lt;th&gt;<c>LiveFolders.Name</c>&lt;/th&gt;
                     &lt;td&gt;String&lt;/td&gt;
                     &lt;td&gt;The name of the item&lt;/td&gt;
                     &lt;td align="center"&gt;Yes&lt;/td&gt;
                 &lt;/tr&gt;
-                &lt;tr&gt;&lt;th&gt;<c>#DESCRIPTION</c>&lt;/th&gt;
+                &lt;tr&gt;&lt;th&gt;<c>LiveFolders.Description</c>&lt;/th&gt;
                     &lt;td&gt;String&lt;/td&gt;
                     &lt;td&gt;The description of the item. The description is ignored when the live folder's
                     display mode is <see cref="F:Android.Provider.DisplayMode.Grid" />.&lt;/td&gt;
                     &lt;td align="center"&gt;No&lt;/td&gt;
                 &lt;/tr&gt;
-                &lt;tr&gt;&lt;th&gt;<c>#INTENT</c>&lt;/th&gt;
-                    &lt;td&gt;<c>android.content.Intent</c>&lt;/td&gt;
+                &lt;tr&gt;&lt;th&gt;<c>LiveFolders.Intent</c>&lt;/th&gt;
+                    &lt;td&gt;<see cref="T:Android.Content.Intent" />&lt;/td&gt;
                     &lt;td&gt;The intent to fire when the item is clicked. Ignored when the live folder defines
                     a base intent.&lt;/td&gt;
                     &lt;td align="center"&gt;No&lt;/td&gt;
                 &lt;/tr&gt;
-                &lt;tr&gt;&lt;th&gt;<c>#ICON_BITMAP</c>&lt;/th&gt;
+                &lt;tr&gt;&lt;th&gt;<c>LiveFolders.IconBitmap</c>&lt;/th&gt;
                     &lt;td&gt;Bitmap&lt;/td&gt;
                     &lt;td&gt;The icon for the item. When this column value is not null, the values for the
-                    columns <c>#ICON_PACKAGE</c> and <c>#ICON_RESOURCE</c> must be null.&lt;/td&gt;
+                    columns <c>LiveFolders.IconPackage</c> and <c>LiveFolders.IconResource</c> must be null.&lt;/td&gt;
                     &lt;td align="center"&gt;No&lt;/td&gt;
                 &lt;/tr&gt;
-                &lt;tr&gt;&lt;th&gt;<c>#ICON_PACKAGE</c>&lt;/th&gt;
+                &lt;tr&gt;&lt;th&gt;<c>LiveFolders.IconPackage</c>&lt;/th&gt;
                     &lt;td&gt;String&lt;/td&gt;
                     &lt;td&gt;The package of the item's icon. When this value is not null, the value for the
-                    column <c>#ICON_RESOURCE</c> must be specified and the value for the column
-                    <c>#ICON_BITMAP</c> must be null.&lt;/td&gt;
+                    column <c>LiveFolders.IconResource</c> must be specified and the value for the column
+                    <c>LiveFolders.IconBitmap</c> must be null.&lt;/td&gt;
                     &lt;td align="center"&gt;No&lt;/td&gt;
                 &lt;/tr&gt;
-                &lt;tr&gt;&lt;th&gt;<c>#ICON_RESOURCE</c>&lt;/th&gt;
+                &lt;tr&gt;&lt;th&gt;<c>LiveFolders.IconResource</c>&lt;/th&gt;
                     &lt;td&gt;String&lt;/td&gt;
                     &lt;td&gt;The resource name of the item's icon. When this value is not null, the value for the
-                    column <c>#ICON_PACKAGE</c> must be specified and the value for the column
-                    <c>#ICON_BITMAP</c> must be null.&lt;/td&gt;
+                    column <c>LiveFolders.IconPackage</c> must be specified and the value for the column
+                    <c>LiveFolders.IconBitmap</c> must be null.&lt;/td&gt;
                     &lt;td align="center"&gt;No&lt;/td&gt;
                 &lt;/tr&gt;
                 &lt;/tbody&gt;

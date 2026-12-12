@@ -36,26 +36,23 @@
             media files, specifically photos and videos stored on a local disk, or files in a cloud storage
             service. To create a cloud media provider, extend this class, implement the abstract methods,
             and add it to your manifest like this:</para>
-      <code lang="text/java">&lt;manifest&gt;
-               ...
+      <code lang="xml">&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"&gt;
                &lt;application&gt;
-                   ...
                    &lt;provider
                        android:name="com.example.MyCloudProvider"
                        android:authorities="com.example.mycloudprovider"
                        android:exported="true"
-                       android:permission="com.android.providers.media.permission.MANAGE_CLOUD_MEDIA_PROVIDERS"
+                       android:permission="com.android.providers.media.permission.MANAGE_CLOUD_MEDIA_PROVIDERS"&gt;
                        &lt;intent-filter&gt;
                            &lt;action android:name="android.content.action.CLOUD_MEDIA_PROVIDER" /&gt;
                        &lt;/intent-filter&gt;
                    &lt;/provider&gt;
-                   ...
                &lt;/application&gt;
             &lt;/manifest&gt;</code>
       <para>When defining your provider, you must protect it with the
             <see cref="F:Android.Provider.CloudMediaProviderContract.ManageCloudMediaProvidersPermission" />, which is a permission
-            only the system can obtain, trying to define an unprotected <c>CloudMediaProvider</c> will
-            result in a <c>SecurityException</c>.</para>
+            only the system can obtain, trying to define an unprotected <see cref="T:Android.Provider.CloudMediaProvider" /> will
+            result in a <see cref="T:Java.Lang.SecurityException" />.</para>
       <para>Applications cannot use a cloud media provider directly; they must go through
             <see cref="F:Android.Provider.MediaStore.ActionPickImages" /> which requires a user to actively navigate and select
             media items. When a user selects a media item through that UI, the system issues narrow URI
@@ -101,7 +98,7 @@
       <Parameters />
       <Docs>
         <summary>Initializes a cloud-media provider subclass.</summary>
-        <remarks><para>The provider installs its authority-specific URI routes when <see cref="M:Android.Provider.CloudMediaProvider.AttachInfo(Android.Content.Context,Android.Content.PM.ProviderInfo)" /> receives the provider metadata.</para></remarks>
+        <remarks />
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -155,8 +152,8 @@
         <Parameter Name="info" Type="Android.Content.PM.ProviderInfo" />
       </Parameters>
       <Docs>
-        <param name="context">The context passed to the base content-provider attachment.</param>
-        <param name="info">Provider metadata whose authority initializes the cloud-media URI routes.</param>
+        <param name="context"><see cref="T:Android.Content.Context" /></param>
+        <param name="info"><see cref="T:Android.Content.PM.ProviderInfo" /></param>
         <summary>Implementation is provided by the parent class.</summary>
         <remarks>
           <para>Implementation is provided by the parent class. Cannot be overridden.</para>
@@ -216,11 +213,11 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="method">The request name. Names that start with <c>android:</c> are handled as platform requests.</param>
-        <param name="arg">The argument passed to the base provider for a non-platform request; platform cloud-media operations do not use it.</param>
-        <param name="extras">Arguments for the selected cloud-media operation. A platform request with no bundle uses an empty bundle.</param>
+        <param name="method"><c>string</c>. This value cannot be <see langword="null" />.</param>
+        <param name="arg"><c>string</c>. This value may be <see langword="null" />.</param>
+        <param name="extras"><see cref="T:Android.OS.Bundle" />. This value may be <see langword="null" />.</param>
         <summary>Implementation is provided by the parent class.</summary>
-        <returns>The bundle produced by the selected platform operation, or the result of the base provider for a non-platform request.</returns>
+        <returns><see cref="T:Android.OS.Bundle" />. This value cannot be <see langword="null" />.</returns>
         <exception cref="T:Java.Lang.UnsupportedOperationException">The platform request name is not supported.</exception>
         <remarks>
           <para>Implementation is provided by the parent class. Cannot be overridden.</para>
@@ -506,12 +503,18 @@
         <Parameter Name="callback" Type="Android.Provider.CloudMediaProvider+CloudMediaSurfaceStateChangedCallback" />
       </Parameters>
       <Docs>
-        <param name="config">The configuration bundle, including <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraLoopingPlaybackEnabled" /> and <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraSurfaceControllerAudioMuteEnabled" />. This value cannot be null.</param>
-        <param name="callback">The callback used to send surface state updates to the picker launched by <see cref="F:Android.Provider.MediaStore.ActionPickImages" />. This value cannot be null.</param>
-        <summary>Returns a CloudMediaSurfaceController used for rendering the preview of media items, or null if preview rendering is not supported.</summary>
+        <param name="config">containing configuration parameters for <see cref="T:Android.Provider.CloudMediaProvider.CloudMediaSurfaceController" />
+          <list type="bullet">
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraLoopingPlaybackEnabled" /></description></item>
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraSurfaceControllerAudioMuteEnabled" /></description></item>
+          </list>
+          This value cannot be null.</param>
+        <param name="callback"><see cref="T:Android.Provider.CloudMediaProvider.CloudMediaSurfaceStateChangedCallback" /> to send state updates for
+          <see cref="T:Android.Views.Surface" /> to picker launched via <see cref="F:Android.Provider.MediaStore.ActionPickImages" />. This value cannot be null.</param>
+        <summary>Returns a <see cref="T:Android.Provider.CloudMediaProvider.CloudMediaSurfaceController" /> used for rendering the preview of media items, or <see langword="null" /> if preview rendering is not supported.</summary>
         <returns>A preview-surface controller when supplied by a subclass. The base method returns <see langword="null" />.</returns>
         <remarks>
-          <para>Returns a CloudMediaSurfaceController used for rendering the preview of media items, or null if preview rendering is not supported.</para>
+          <para>Returns a <see cref="T:Android.Provider.CloudMediaProvider.CloudMediaSurfaceController" /> used for rendering the preview of media items, or <see langword="null" /> if preview rendering is not supported.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/CloudMediaProvider#onCreateCloudMediaSurfaceController(android.os.Bundle,%20android.provider.CloudMediaProvider.CloudMediaSurfaceStateChangedCallback)" title="Reference documentation">Android reference for <code>android.provider.CloudMediaProvider.onCreateCloudMediaSurfaceController</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -542,10 +545,13 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns the CloudMediaProviderContract.Capabilities of this CloudMediaProvider.</summary>
+        <summary>Returns the <see cref="T:Android.Provider.CloudMediaProviderContract.Capabilities" /> of this CloudMediaProvider.</summary>
         <returns>The capability set used to select supported cloud-provider APIs. The base method builds the default set.</returns>
         <remarks>
-          <para>Returns the CloudMediaProviderContract.Capabilities of this CloudMediaProvider. This object is used to determine which APIs can be safely invoked during runtime. If not overridden the default capabilities are used. IMPORTANT: This method is performance critical and should avoid long running or expensive operations.</para>
+          <para>Returns the <see cref="T:Android.Provider.CloudMediaProviderContract.Capabilities" /> of this CloudMediaProvider.</para>
+          <para>This object is used to determine which APIs can be safely invoked during runtime.</para>
+          <para>If not overridden the default capabilities are used.</para>
+          <para>IMPORTANT: This method is performance critical and should avoid long running or expensive operations.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/CloudMediaProvider#onGetCapabilities()" title="Reference documentation">Android reference for <code>android.provider.CloudMediaProvider.onGetCapabilities</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -579,12 +585,18 @@
       </Parameters>
       <Docs>
         <param name="extras">containing keys to filter result:
-            &lt;ul&gt;
-            &lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraAlbumId" />&lt;/ul&gt;</param>
+          <list type="bullet">
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraAlbumId" /></description></item>
+          </list></param>
         <summary>Returns metadata about the media collection itself.</summary>
         <returns>
-          <c>Bundle</c> containing <c>CloudMediaProviderContract.MediaCollectionInfo</c>&lt;ul&gt;
-            &lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.MediaCollectionInfo.MediaCollectionId" />&lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.MediaCollectionInfo.LastMediaSyncGeneration" />&lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.MediaCollectionInfo.AccountName" />&lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.MediaCollectionInfo.AccountConfigurationIntent" />&lt;/ul&gt;</returns>
+          <see cref="T:Android.OS.Bundle" /> containing <see cref="T:Android.Provider.CloudMediaProviderContract.MediaCollectionInfo" />
+          <list type="bullet">
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.MediaCollectionInfo.MediaCollectionId" /></description></item>
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.MediaCollectionInfo.LastMediaSyncGeneration" /></description></item>
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.MediaCollectionInfo.AccountName" /></description></item>
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.MediaCollectionInfo.AccountConfigurationIntent" /></description></item>
+          </list></returns>
         <remarks>
           <para>Returns metadata about the media collection itself.</para>
           <para>This is useful for the OS to determine if its cache of media items in the collection is
@@ -593,6 +605,8 @@
             avoid long running operations.</para>
           <para>If the provider handled any filters in <c>extras</c>, it must add the key to the
             <see cref="F:Android.Content.ContentResolver.ExtraHonoredArgs" /> as part of the returned <c>Bundle</c>.</para>
+          <para>Consistent failures to return valid media collection info may result in changing the active
+            cloud media provider serving the photopicker.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/provider/CloudMediaProvider#onGetMediaCollectionInfo(android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.provider.CloudMediaProvider.onGetMediaCollectionInfo(android.os.Bundle)</code>.</a>
@@ -653,10 +667,10 @@
         <param name="extras">to modify the way the fd is opened, there's none at the moment, but some
             might be implemented in the future</param>
         <param name="signal">used by the OS to signal if the request should be cancelled</param>
-        <summary>Returns the full size media item identified by <c>mediaId</c>.</summary>
+        <summary>Returns the full size media item identified by <paramref name="mediaId" />.</summary>
         <returns>read-only file descriptor for accessing the media file</returns>
         <remarks>
-          <para>Returns the full size media item identified by <c>mediaId</c>.</para>
+          <para>Returns the full size media item identified by <paramref name="mediaId" />.</para>
           <para>If you block while downloading content, you should periodically check
             <see cref="P:Android.OS.CancellationSignal.IsCanceled" /> to abort abandoned open requests.</para>
           <para>
@@ -670,6 +684,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.FileNotFoundException" />
       </Docs>
     </Member>
     <Member MemberName="OnOpenPreview">
@@ -717,23 +732,24 @@
       </Parameters>
       <Docs>
         <param name="mediaId">the media item to return</param>
-        <param name="size">the requested dimensions when returning a thumbnail. The thumbnail doesn't
-            have to match the <c>size</c> precisely because the OS will adjust the dimensions before
+        <param name="size">the dimensions of the thumbnail to return. The returned file descriptor doesn't
+            have to match the <paramref name="size" /> precisely because the OS will adjust the dimensions before
             usage. Implementations can return close approximations especially if the approximation is
             already locally on the device and doesn't require downloading from the cloud.</param>
-        <param name="extras">Options that control how the descriptor is opened. For a video, when
-            <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPreviewThumbnail" /> is
-            present, return a thumbnail image; when it is absent, return a descriptor for the media
-            file. Returning the wrong kind may cause
-            unexpected preview behavior in the photo picker.</param>
+        <param name="extras">to modify the way the fd is opened, e.g. for video files we may request a
+            thumbnail image instead of a video with
+            <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPreviewThumbnail" />.
+            In the absence of this extra, this method must return a descriptor representing the actual
+            media file, otherwise it should return the thumbnail. Failure in returning the same may cause unexpected media preview
+            behaviour in the photopicker.</param>
         <param name="signal">used by the OS to signal if the request should be cancelled</param>
-        <summary>Returns a descriptor for a preview of the specified media item.</summary>
-        <returns>A read-only asset file descriptor for the requested preview.</returns>
+        <summary>Returns a thumbnail of <paramref name="size" /> for a media item identified by <paramref name="mediaId" /></summary>
+        <returns>read-only <see cref="T:Android.Content.Res.AssetFileDescriptor" /> for accessing the thumbnail for the media file</returns>
         <remarks>
-          <para>Returns a descriptor for a preview of the specified media item.</para>
-          <para>For an image thumbnail, the cloud media provider should use the original
-            MIME type of the item.</para>
-          <para>A thumbnail is expected to be a much lower resolution version than the item returned by
+          <para>Returns a thumbnail of <paramref name="size" /> for a media item identified by <paramref name="mediaId" /></para>
+          <para>The cloud media provider should strictly return thumbnail in the original
+            <see cref="F:Android.Provider.CloudMediaProviderContract.MediaColumns.MimeType" /> of the item.</para>
+          <para>This is expected to be a much lower resolution version than the item returned by
             <see cref="M:Android.Provider.CloudMediaProvider.OnOpenMedia(System.String,Android.OS.Bundle,Android.OS.CancellationSignal)" />.</para>
           <para>If you block while downloading content, you should periodically check
             <see cref="P:Android.OS.CancellationSignal.IsCanceled" /> to abort abandoned open requests.</para>
@@ -748,6 +764,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.FileNotFoundException" />
       </Docs>
     </Member>
     <Member MemberName="OnQueryAlbums">
@@ -778,11 +795,15 @@
       </Parameters>
       <Docs>
         <param name="extras">containing keys to filter album items:
-            &lt;ul&gt;
-            &lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraSyncGeneration" />&lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" />&lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageSize" />&lt;li&gt; <see cref="F:Android.Content.Intent.ExtraMimeTypes" />&lt;/ul&gt;</param>
+          <list type="bullet">
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraSyncGeneration" /></description></item>
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" /></description></item>
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageSize" /></description></item>
+            <item><description><see cref="F:Android.Content.Intent.ExtraMimeTypes" /></description></item>
+          </list></param>
         <summary>Returns a cursor representing all album items in the media collection optionally filtered by <c>extras</c> and sorted in reverse chronological order of <see cref="F:Android.Provider.CloudMediaProviderContract.AlbumColumns.DateTakenMillis" />, i.e. most recent items first.</summary>
         <returns>cursor representing album items containing all
-            <c>CloudMediaProviderContract.AlbumColumns</c> columns</returns>
+            <see cref="T:Android.Provider.CloudMediaProviderContract.AlbumColumns" /> columns</returns>
         <remarks>
           <para>Returns a cursor representing all album items in the media collection optionally filtered
             by <c>extras</c> and sorted in reverse chronological order of
@@ -790,11 +811,11 @@
             first.</para>
           <para>The cloud media provider must set the
             <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraMediaCollectionId" /> as part of the returned
-            <see cref="P:Android.Database.ICursor.Extras" /><c>Bundle</c>. Not setting this is an error and invalidates the
-            returned <c>Cursor</c>.</para>
+            <see cref="P:Android.Database.ICursor.Extras" /> <see cref="T:Android.OS.Bundle" />. Not setting this is an error and invalidates the
+            returned <see cref="T:Android.Database.ICursor" />.</para>
           <para>If the provider handled any filters in <c>extras</c>, it must add the key to
             the <see cref="F:Android.Content.ContentResolver.ExtraHonoredArgs" /> as part of the returned
-            <see cref="P:Android.Database.ICursor.Extras" /><c>Bundle</c>.</para>
+            <see cref="P:Android.Database.ICursor.Extras" /> <see cref="T:Android.OS.Bundle" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/provider/CloudMediaProvider#onQueryAlbums(android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.provider.CloudMediaProvider.onQueryAlbums(android.os.Bundle)</code>.</a>
@@ -836,23 +857,25 @@
       </Parameters>
       <Docs>
         <param name="extras">containing keys to filter deleted media items:
-            &lt;ul&gt;
-            &lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraSyncGeneration" />&lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" />&lt;/ul&gt;</param>
-        <summary>Returns a <c>Cursor</c> representing all deleted media items in the entire media collection
+          <list type="bullet">
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraSyncGeneration" /></description></item>
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" /></description></item>
+          </list></param>
+        <summary>Returns a <see cref="T:Android.Database.ICursor" /> representing all deleted media items in the entire media collection
             within the current provider version as returned by <see cref="M:Android.Provider.CloudMediaProvider.OnGetMediaCollectionInfo(Android.OS.Bundle)" />.</summary>
         <returns>cursor representing deleted media items containing just the
             <see cref="F:Android.Provider.CloudMediaProviderContract.MediaColumns.Id" /> column</returns>
         <remarks>
-          <para>Returns a <c>Cursor</c> representing all deleted media items in the entire media collection
+          <para>Returns a <see cref="T:Android.Database.ICursor" /> representing all deleted media items in the entire media collection
             within the current provider version as returned by <see cref="M:Android.Provider.CloudMediaProvider.OnGetMediaCollectionInfo(Android.OS.Bundle)" />. These
             items can be optionally filtered by <c>extras</c>.</para>
           <para>The cloud media provider must set the
             <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraMediaCollectionId" /> as part of the returned
-            <see cref="P:Android.Database.ICursor.Extras" /><c>Bundle</c>. Not setting this is an error and invalidates the
-            returned <c>Cursor</c>.</para>
+            <see cref="P:Android.Database.ICursor.Extras" /> <see cref="T:Android.OS.Bundle" />. Not setting this is an error and invalidates the
+            returned <see cref="T:Android.Database.ICursor" />.</para>
           <para>If the provider handled any filters in <c>extras</c>, it must add the key to
             the <see cref="F:Android.Content.ContentResolver.ExtraHonoredArgs" /> as part of the returned
-            <see cref="P:Android.Database.ICursor.Extras" /><c>Bundle</c>.</para>
+            <see cref="P:Android.Database.ICursor.Extras" /> <see cref="T:Android.OS.Bundle" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/provider/CloudMediaProvider#onQueryDeletedMedia(android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.provider.CloudMediaProvider.onQueryDeletedMedia(android.os.Bundle)</code>.</a>
@@ -894,11 +917,15 @@
       </Parameters>
       <Docs>
         <param name="extras">containing keys to filter media items:
-            &lt;ul&gt;
-            &lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraSyncGeneration" />&lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" />&lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraAlbumId" />&lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageSize" />&lt;/ul&gt;</param>
+          <list type="bullet">
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraSyncGeneration" /></description></item>
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" /></description></item>
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraAlbumId" /></description></item>
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageSize" /></description></item>
+          </list></param>
         <summary>Returns a cursor representing all media items in the media collection optionally filtered by <c>extras</c> and sorted in reverse chronological order of <see cref="F:Android.Provider.CloudMediaProviderContract.MediaColumns.DateTakenMillis" />, i.e. most recent items first.</summary>
         <returns>cursor representing media items containing all
-            <c>CloudMediaProviderContract.MediaColumns</c> columns</returns>
+            <see cref="T:Android.Provider.CloudMediaProviderContract.MediaColumns" /> columns</returns>
         <remarks>
           <para>Returns a cursor representing all media items in the media collection optionally filtered by
             <c>extras</c> and sorted in reverse chronological order of
@@ -906,11 +933,11 @@
             first.</para>
           <para>The cloud media provider must set the
             <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraMediaCollectionId" /> as part of the returned
-            <see cref="P:Android.Database.ICursor.Extras" /><c>Bundle</c>. Not setting this is an error and invalidates the
-            returned <c>Cursor</c>.</para>
+            <see cref="P:Android.Database.ICursor.Extras" /> <see cref="T:Android.OS.Bundle" />. Not setting this is an error and invalidates the
+            returned <see cref="T:Android.Database.ICursor" />.</para>
           <para>If the cloud media provider handled any filters in <c>extras</c>, it must add the key to
             the <see cref="F:Android.Content.ContentResolver.ExtraHonoredArgs" /> as part of the returned
-            <see cref="P:Android.Database.ICursor.Extras" /><c>Bundle</c>.</para>
+            <see cref="P:Android.Database.ICursor.Extras" /> <see cref="T:Android.OS.Bundle" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/provider/CloudMediaProvider#onQueryMedia(android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.provider.CloudMediaProvider.onQueryMedia(android.os.Bundle)</code>.</a>
@@ -969,31 +996,32 @@
       <Docs>
         <param name="parentCategoryId">the ID of the parent category to filter media categories.</param>
         <param name="extras">containing keys to filter media categories:
-                                      &lt;ul&gt;
-                                      &lt;li&gt; <see cref="F:Android.Content.Intent.ExtraMimeTypes" />&lt;/ul&gt;</param>
+          <list type="bullet">
+            <item><description><see cref="F:Android.Content.Intent.ExtraMimeTypes" /></description></item>
+          </list></param>
         <param name="cancellationSignal">
-          <c>CancellationSignal</c> to check if request has been cancelled.</param>
-        <summary>Queries for the available MediaCategories under the given <c>parentCategoryId</c>,
-            filtered by <c>extras</c>.</summary>
-        <returns>cursor with <c>CloudMediaProviderContract.MediaCategoryColumns</c> columns</returns>
+          <see cref="T:Android.OS.CancellationSignal" /> to check if request has been cancelled.</param>
+        <summary>Queries for the available MediaCategories under the given <paramref name="parentCategoryId" />,
+            filtered by <paramref name="extras" />.</summary>
+        <returns>cursor with <see cref="T:Android.Provider.CloudMediaProviderContract.MediaCategoryColumns" /> columns</returns>
         <remarks>
-          <para>Queries for the available MediaCategories under the given <c>parentCategoryId</c>,
-            filtered by <c>extras</c>. The columns of MediaCategories are
-            in the class <c>CloudMediaProviderContract.MediaCategoryColumns</c>.</para>
-          <para>When <c>parentCategoryId</c> is null, this returns the root categories.</para>
+          <para>Queries for the available MediaCategories under the given <paramref name="parentCategoryId" />,
+            filtered by <paramref name="extras" />. The columns of MediaCategories are
+            in the class <see cref="T:Android.Provider.CloudMediaProviderContract.MediaCategoryColumns" />.</para>
+          <para>When <paramref name="parentCategoryId" /> is null, this returns the root categories.</para>
           <para>The order in which media categories are sorted in the cursor
             will be retained when displaying results to the user.</para>
           <para>The cloud media provider must set the
             <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraMediaCollectionId" /> as part of the returned cursor
-            by using <c>Cursor#setExtras</c>. Not setting this is an error and invalidates the
-            returned <c>Cursor</c>, meaning photo picker will not use the cursor for any operation.</para>
+            by using <see cref="P:Android.Database.ICursor.Extras" />. Not setting this is an error and invalidates the
+            returned <see cref="T:Android.Database.ICursor" />, meaning photo picker will not use the cursor for any operation.</para>
           <para>
-            <c>extras</c> may contain some key-value pairs which should be used to filter the results.
-            If the provider handled any filters in <c>extras</c>, it must add the key to
+            <paramref name="extras" /> may contain some key-value pairs which should be used to filter the results.
+            If the provider handled any filters in <paramref name="extras" />, it must add the key to
             the <see cref="F:Android.Content.ContentResolver.ExtraHonoredArgs" /> as part of the returned cursor by using
-            <c>Cursor#setExtras</c>. If not honored, photo picker will assume the result of the query is
+            <see cref="P:Android.Database.ICursor.Extras" />. If not honored, photo picker will assume the result of the query is
             without the extra being used.
-            Note: Currently this function does not pass any params in <c>extras</c>.</para>
+            Note: Currently this function does not pass any params in <paramref name="extras" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/provider/CloudMediaProvider#onQueryMediaCategories(java.lang.String,%20android.os.Bundle,%20android.os.CancellationSignal)" title="Reference documentation">Java documentation for <code>android.provider.CloudMediaProvider.onQueryMediaCategories(java.lang.String, android.os.Bundle, android.os.CancellationSignal)</code>.</a>
@@ -1045,38 +1073,42 @@
       <Docs>
         <param name="mediaSetId">the ID of the media set to filter media items.</param>
         <param name="extras">containing keys to filter media items:
-                                      &lt;ul&gt;
-                                      &lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" />&lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageSize" />&lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraSortOrder" />&lt;li&gt; <see cref="F:Android.Content.Intent.ExtraMimeTypes" />&lt;/ul&gt;</param>
+          <list type="bullet">
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" /></description></item>
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageSize" /></description></item>
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraSortOrder" /></description></item>
+            <item><description><see cref="F:Android.Content.Intent.ExtraMimeTypes" /></description></item>
+          </list></param>
         <param name="cancellationSignal">
-          <c>CancellationSignal</c> to check if request has been cancelled.</param>
+          <see cref="T:Android.OS.CancellationSignal" /> to check if request has been cancelled.</param>
         <summary>Queries for the available media items under a given <c>mediaSetId</c>,
             filtered by <c>extras</c>.</summary>
-        <returns>cursor representing <c>CloudMediaProviderContract.MediaColumns</c> columns</returns>
+        <returns>cursor representing <see cref="T:Android.Provider.CloudMediaProviderContract.MediaColumns" /> columns</returns>
         <remarks>
           <para>Queries for the available media items under a given <c>mediaSetId</c>,
             filtered by <c>extras</c>. The columns of Media are in the class
-            <c>CloudMediaProviderContract.MediaColumns</c>. <c>mediaSetId</c> is the ID given
+            <see cref="T:Android.Provider.CloudMediaProviderContract.MediaColumns" />. <c>mediaSetId</c> is the ID given
             as part of <see cref="F:Android.Provider.CloudMediaProviderContract.MediaSetColumns.Id" /></para>
           <para>The order in which media items are sorted in the cursor
             will be retained when displaying results to the user.</para>
           <para>The cloud media provider must set the
             <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraMediaCollectionId" /> as part of the returned
-            <c>Cursor</c> by using <c>Cursor#setExtras</c>.
+            <see cref="T:Android.Database.ICursor" /> by using <see cref="P:Android.Database.ICursor.Extras" />.
             Not setting this is an error and invalidates the
-            returned <c>Cursor</c>, meaning photo picker will not use the cursor for any operation.</para>
+            returned <see cref="T:Android.Database.ICursor" />, meaning photo picker will not use the cursor for any operation.</para>
           <para>
             <c>extras</c> may contain some key-value pairs which should be used to prepare the results.
             If the provider handled any filters in <c>extras</c>, it must add the key to
             the <see cref="F:Android.Content.ContentResolver.ExtraHonoredArgs" /> as part of the returned cursor by using
-            <c>Cursor#setExtras</c>. If not honored, photo picker will assume the result of the query is
+            <see cref="P:Android.Database.ICursor.Extras" />. If not honored, photo picker will assume the result of the query is
             without the extra being used.</para>
           <para>If the cloud media provider supports pagination, they can set
             <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" /> as the next page token,
-            as part of the returned cursor by using <c>Cursor#setExtras</c>.
+            as part of the returned cursor by using <see cref="P:Android.Database.ICursor.Extras" />.
             If a token is set, the OS will pass it as a  key-value pair in <c>extras</c>
             when querying for media for subsequent pages.
             The provider can keep returning pagination tokens in the returned cursor
-            by using <c>Cursor#setExtras</c> until the last page at which point it should not
+            by using <see cref="P:Android.Database.ICursor.Extras" /> until the last page at which point it should not
             set a token in the returned cursor.</para>
           <para>
             <format type="text/html">
@@ -1129,17 +1161,20 @@
       <Docs>
         <param name="mediaCategoryId">the ID of the media category to filter media sets.</param>
         <param name="extras">containing keys to filter media sets:
-                                      &lt;ul&gt;
-                                      &lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" />&lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageSize" />&lt;li&gt; <see cref="F:Android.Content.Intent.ExtraMimeTypes" />&lt;/ul&gt;</param>
+          <list type="bullet">
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" /></description></item>
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageSize" /></description></item>
+            <item><description><see cref="F:Android.Content.Intent.ExtraMimeTypes" /></description></item>
+          </list></param>
         <param name="cancellationSignal">
-          <c>CancellationSignal</c> to check if request has been cancelled.</param>
+          <see cref="T:Android.OS.CancellationSignal" /> to check if request has been cancelled.</param>
         <summary>Queries for the available MediaSets under a given <c>mediaCategoryId</c>,
             filtered by <c>extras</c>.</summary>
-        <returns>cursor representing <c>CloudMediaProviderContract.MediaSetColumns</c> columns</returns>
+        <returns>cursor representing <see cref="T:Android.Provider.CloudMediaProviderContract.MediaSetColumns" /> columns</returns>
         <remarks>
           <para>Queries for the available MediaSets under a given <c>mediaCategoryId</c>,
             filtered by <c>extras</c>. The columns of MediaSet are in the class
-            <c>CloudMediaProviderContract.MediaSetColumns</c>.</para>
+            <see cref="T:Android.Provider.CloudMediaProviderContract.MediaSetColumns" />.</para>
           <para>This returns MediaSets directly inside the given MediaCategoryId.
             If the passed mediaCategoryId has some more nested mediaCategories, the mediaSets inside
             the nested mediaCategories must not be returned in this response.</para>
@@ -1147,21 +1182,21 @@
             will be retained when displaying results to the user.</para>
           <para>The cloud media provider must set the
             <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraMediaCollectionId" /> as part of the returned cursor
-            by using <c>Cursor#setExtras</c> . Not setting this is an error and invalidates the
-            returned <c>Cursor</c>, meaning photo picker will not use the cursor for any operation.</para>
+            by using <see cref="P:Android.Database.ICursor.Extras" /> . Not setting this is an error and invalidates the
+            returned <see cref="T:Android.Database.ICursor" />, meaning photo picker will not use the cursor for any operation.</para>
           <para>
             <c>extras</c> may contain some key-value pairs which should be used to prepare the results.
             If the provider handled any filters in <c>extras</c>, it must add the key to
             the <see cref="F:Android.Content.ContentResolver.ExtraHonoredArgs" /> as part of the returned cursor by using
-            <c>Cursor#setExtras</c>. If not honored, photo picker will assume the result of the query is
+            <see cref="P:Android.Database.ICursor.Extras" />. If not honored, photo picker will assume the result of the query is
             without the extra being used.</para>
           <para>If the cloud media provider supports pagination, they can set
             <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" /> as the next page token,
-            as part of the returned cursor by using <c>Cursor#setExtras</c>.
+            as part of the returned cursor by using <see cref="P:Android.Database.ICursor.Extras" />.
             If a token is set, the OS will pass it as a  key-value pair in <c>extras</c>
             when querying for query media sets for subsequent pages.
             The provider can keep returning pagination tokens in the returned cursor
-            by using <c>Cursor#setExtras</c> until the last page at which point it should not
+            by using <see cref="P:Android.Database.ICursor.Extras" /> until the last page at which point it should not
             set a token in the returned cursor.</para>
           <para>
             <format type="text/html">
@@ -1214,32 +1249,33 @@
       <Docs>
         <param name="prefixText">the prefix text to filter search suggestions.</param>
         <param name="extras">containing keys to filter search suggestions.
-                                      &lt;ul&gt;
-                                      &lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageSize" />&lt;/ul&gt;</param>
+          <list type="bullet">
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageSize" /></description></item>
+          </list></param>
         <param name="cancellationSignal">
-          <c>CancellationSignal</c> to check if request has been cancelled.</param>
+          <see cref="T:Android.OS.CancellationSignal" /> to check if request has been cancelled.</param>
         <summary>Queries for the available SearchSuggestions based on a <c>prefixText</c>,
             filtered by <c>extras</c>.</summary>
         <returns>cursor representing search suggestions containing all
-            <c>CloudMediaProviderContract.SearchSuggestionColumns</c> columns</returns>
+            <see cref="T:Android.Provider.CloudMediaProviderContract.SearchSuggestionColumns" /> columns</returns>
         <remarks>
           <para>Queries for the available SearchSuggestions based on a <c>prefixText</c>,
             filtered by <c>extras</c>. The columns of SearchSuggestions are in the class
-            <c>CloudMediaProviderContract.SearchSuggestionColumns</c></para>
+            <see cref="T:Android.Provider.CloudMediaProviderContract.SearchSuggestionColumns" /></para>
           <para>If the user has not started typing, this is considered as zero state suggestion.
             In this case <c>prefixText</c> will be empty string.</para>
           <para>The order in which suggestions are sorted in the cursor
             will be retained when displaying results to the user.</para>
           <para>The cloud media provider must set the
             <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraMediaCollectionId" /> as part of the returned cursor
-            by using <c>Cursor#setExtras</c> . Not setting this is an error and invalidates the
-            returned <c>Cursor</c>, meaning photo picker will not use the cursor for any operation.</para>
+            by using <see cref="P:Android.Database.ICursor.Extras" /> . Not setting this is an error and invalidates the
+            returned <see cref="T:Android.Database.ICursor" />, meaning photo picker will not use the cursor for any operation.</para>
           <para>
             <c>extras</c> may contain some key-value pairs which should be used to prepare
             the results.
             If the provider handled any params in <c>extras</c>, it must add the key to
             the <see cref="F:Android.Content.ContentResolver.ExtraHonoredArgs" /> as part of the returned cursor by using
-            <c>Cursor#setExtras</c>. If not honored, photo picker will assume the result of the query is
+            <see cref="P:Android.Database.ICursor.Extras" />. If not honored, photo picker will assume the result of the query is
             without the extra being used.
             Note: Currently this function does not pass any key-value params in <c>extras</c>.</para>
           <para>Results may not be displayed if it takes longer than 300 milliseconds to get a response from
@@ -1295,25 +1331,29 @@
       <Docs>
         <param name="searchText">search text to be used.</param>
         <param name="extras">containing keys to manage the search results:
-                                      &lt;ul&gt;
-                                      &lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" />&lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageSize" />&lt;li&gt; <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraSortOrder" />&lt;li&gt; <see cref="F:Android.Content.Intent.ExtraMimeTypes" />&lt;/ul&gt;</param>
+          <list type="bullet">
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" /></description></item>
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageSize" /></description></item>
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraSortOrder" /></description></item>
+            <item><description><see cref="F:Android.Content.Intent.ExtraMimeTypes" /></description></item>
+          </list></param>
         <param name="cancellationSignal">
-          <c>CancellationSignal</c> to check if request has been cancelled.</param>
+          <see cref="T:Android.OS.CancellationSignal" /> to check if request has been cancelled.</param>
         <summary>Searches media items based on entered search text, managed by <c>extras</c> and
-            returns a cursor of <c>CloudMediaProviderContract.MediaColumns</c> based on the match.</summary>
-        <returns>cursor of <c>CloudMediaProviderContract.MediaColumns</c> based on the match.</returns>
+            returns a cursor of <see cref="T:Android.Provider.CloudMediaProviderContract.MediaColumns" /> based on the match.</summary>
+        <returns>cursor of <see cref="T:Android.Provider.CloudMediaProviderContract.MediaColumns" /> based on the match.</returns>
         <remarks>
           <para>Searches media items based on entered search text, managed by <c>extras</c> and
-            returns a cursor of <c>CloudMediaProviderContract.MediaColumns</c> based on the match.</para>
+            returns a cursor of <see cref="T:Android.Provider.CloudMediaProviderContract.MediaColumns" /> based on the match.</para>
           <para>The cloud media provider must set the
             <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraMediaCollectionId" /> as part of the returned cursor
-            by using <c>Cursor#setExtras</c> . Not setting this is an error and invalidates the
-            returned <c>Cursor</c>, meaning photo picker will not use the cursor for any operation.</para>
+            by using <see cref="P:Android.Database.ICursor.Extras" /> . Not setting this is an error and invalidates the
+            returned <see cref="T:Android.Database.ICursor" />, meaning photo picker will not use the cursor for any operation.</para>
           <para>
             <c>extras</c> may contain some key-value pairs which should be used to prepare the results.
             If the provider handled any params in <c>extras</c>, it must add the key to
             the <see cref="F:Android.Content.ContentResolver.ExtraHonoredArgs" /> as part of the returned cursor by using
-            <c>Cursor#setExtras</c>. If not honored, photo picker will assume the result of the query is
+            <see cref="P:Android.Database.ICursor.Extras" />. If not honored, photo picker will assume the result of the query is
             without the extra being used.</para>
           <para>An example user journey:</para>
           <list type="number">
@@ -1326,16 +1366,16 @@
             </item>
             <item>
               <description>User types completely and then enters search,
-                Photo picker calls: <c>onSearchMedia(searchText, extras)</c></description>
+                Photo picker calls: <see cref="M:Android.Provider.CloudMediaProvider.OnSearchMedia(System.String,Android.OS.Bundle,Android.OS.CancellationSignal)" /></description>
             </item>
           </list>
           <para>If the cloud media provider supports pagination, they can set
             <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" /> as the next page token,
-            as part of the returned cursor by using <c>Cursor#setExtras</c>.
+            as part of the returned cursor by using <see cref="P:Android.Database.ICursor.Extras" />.
             If a token is set, the OS will pass it as a key value pair in <c>extras</c>
             when querying for search media for subsequent pages.
             The provider can keep returning pagination tokens in the returned cursor
-            by using <c>Cursor#setExtras</c> until the last page at which point it should not
+            by using <see cref="P:Android.Database.ICursor.Extras" /> until the last page at which point it should not
             set a token in the returned cursor.</para>
           <para>Results may not be displayed if it takes longer than 3 seconds to get a paged response from
             the cloud media provider.</para>
@@ -1397,28 +1437,32 @@
       </Parameters>
       <Docs>
         <param name="suggestedMediaSetId">the media set ID of the suggestion that the user wants to search.</param>
-        <param name="fallbackSearchText">optional search text to be used when <c>suggestedMediaSetId</c>
+        <param name="fallbackSearchText">optional search text to be used when <paramref name="suggestedMediaSetId" />
                                        is not useful.</param>
         <param name="extras">containing keys to manage the search results:
-                                       &lt;ul&gt;
-                                       &lt;li&gt;<see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" />&lt;li&gt;<see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageSize" />&lt;li&gt;<see cref="F:Android.Provider.CloudMediaProviderContract.ExtraSortOrder" />&lt;li&gt; <see cref="F:Android.Content.Intent.ExtraMimeTypes" />&lt;/ul&gt;</param>
+          <list type="bullet">
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" /></description></item>
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageSize" /></description></item>
+            <item><description><see cref="F:Android.Provider.CloudMediaProviderContract.ExtraSortOrder" /></description></item>
+            <item><description><see cref="F:Android.Content.Intent.ExtraMimeTypes" /></description></item>
+          </list></param>
         <param name="cancellationSignal">
-          <c>CancellationSignal</c> to check if request has been cancelled.</param>
+          <see cref="T:Android.OS.CancellationSignal" /> to check if request has been cancelled.</param>
         <summary>Searches media items based on a selected suggestion, managed by <c>extras</c> and
-            returns a cursor of <c>CloudMediaProviderContract.MediaColumns</c> based on the match.</summary>
-        <returns>cursor of <c>CloudMediaProviderContract.MediaColumns</c> based on the match.</returns>
+            returns a cursor of <see cref="T:Android.Provider.CloudMediaProviderContract.MediaColumns" /> based on the match.</summary>
+        <returns>cursor of <see cref="T:Android.Provider.CloudMediaProviderContract.MediaColumns" /> based on the match.</returns>
         <remarks>
           <para>Searches media items based on a selected suggestion, managed by <c>extras</c> and
-            returns a cursor of <c>CloudMediaProviderContract.MediaColumns</c> based on the match.</para>
+            returns a cursor of <see cref="T:Android.Provider.CloudMediaProviderContract.MediaColumns" /> based on the match.</para>
           <para>The cloud media provider must set the
             <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraMediaCollectionId" /> as part of the returned cursor
-            by using <c>Cursor#setExtras</c> . Not setting this is an error and invalidates the
-            returned <c>Cursor</c>, meaning photo picker will not use the cursor for any operation.</para>
+            by using <see cref="P:Android.Database.ICursor.Extras" /> . Not setting this is an error and invalidates the
+            returned <see cref="T:Android.Database.ICursor" />, meaning photo picker will not use the cursor for any operation.</para>
           <para>
             <c>extras</c> may contain some key-value pairs which should be used to prepare the results.
             If the provider handled any params in <c>extras</c>, it must add the key to
             the <see cref="F:Android.Content.ContentResolver.ExtraHonoredArgs" /> as part of the returned cursor by using
-            <c>Cursor#setExtras</c>. If not honored, photo picker will assume the result of the query is
+            <see cref="P:Android.Database.ICursor.Extras" />. If not honored, photo picker will assume the result of the query is
             without the extra being used.</para>
           <para>An example user journey:</para>
           <list type="number">
@@ -1431,18 +1475,18 @@
             </item>
             <item>
               <description>User selects a suggestion, Photo picker calls:
-                <c>onSearchMedia(suggestedMediaSetId, fallbackSearchText, extras)</c>
+                <see cref="M:Android.Provider.CloudMediaProvider.OnSearchMedia(System.String,System.String,Android.OS.Bundle,Android.OS.CancellationSignal)" />
                 with the <c>suggestedMediaSetId</c> corresponding to the user chosen suggestion.
                 <see cref="F:Android.Provider.CloudMediaProviderContract.SearchSuggestionColumns.MediaSetId" /></description>
             </item>
           </list>
           <para>If the cloud media provider supports pagination, they can set
             <see cref="F:Android.Provider.CloudMediaProviderContract.ExtraPageToken" /> as the next page token,
-            as part of the returned cursor by using <c>Cursor#setExtras</c>.
+            as part of the returned cursor by using <see cref="P:Android.Database.ICursor.Extras" />.
             If a token is set, the OS will pass it as a key value pair in <c>extras</c>
             when querying for search media for subsequent pages.
             The provider can keep returning pagination tokens in the returned cursor
-            by using <c>Cursor#setExtras</c> until the last page at which point it should not
+            by using <see cref="P:Android.Database.ICursor.Extras" /> until the last page at which point it should not
             set a token in the returned cursor</para>
           <para>Results may not be displayed if it takes longer than 3 seconds to get a paged response from
             the cloud media provider.</para>
@@ -1734,12 +1778,12 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="uri">The URI that selects the cloud-media collection or search operation.</param>
-        <param name="projection">Not used to select columns; the selected cloud-media callback supplies the cursor.</param>
-        <param name="queryArgs">Arguments for the selected callback. Routing keys can be removed before the callback receives this bundle.</param>
-        <param name="cancellationSignal">The cancellation signal forwarded to category, media-set, suggestion, and search callbacks.</param>
+        <param name="uri"><see cref="T:Android.Net.Uri" />. This value cannot be <see langword="null" />.</param>
+        <param name="projection"><c>string[]</c>. This value may be <see langword="null" />.</param>
+        <param name="queryArgs"><see cref="T:Android.OS.Bundle" />. This value may be <see langword="null" />.</param>
+        <param name="cancellationSignal"><see cref="T:Android.OS.CancellationSignal" />. This value may be <see langword="null" />.</param>
         <summary>Implementation is provided by the parent class.</summary>
-        <returns>The cursor returned by the callback selected by the URI.</returns>
+        <returns><see cref="T:Android.Database.ICursor" />. This value cannot be <see langword="null" />.</returns>
         <remarks>
           <para>Implementation is provided by the parent class. Cannot be overridden.</para>
           <para>
