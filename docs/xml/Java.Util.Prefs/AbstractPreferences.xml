@@ -26,15 +26,15 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>This class provides a skeletal implementation of the <c>Preferences</c>
+    <summary>This class provides a skeletal implementation of the <see cref="T:Java.Util.Prefs.Preferences" />
             class, greatly easing the task of implementing it.</summary>
     <remarks>
-      <para>This class provides a skeletal implementation of the <c>Preferences</c>
+      <para>This class provides a skeletal implementation of the <see cref="T:Java.Util.Prefs.Preferences" />
             class, greatly easing the task of implementing it.</para>
-      <para>&lt;strong&gt;This class is for <c>Preferences</c> implementers only.
+      <para><b>This class is for <c>Preferences</c> implementers only.
             Normal users of the <c>Preferences</c> facility should have no need to
-            consult this documentation.  The <c>Preferences</c> documentation
-            should suffice.&lt;/strong&gt;</para>
+            consult this documentation.  The <see cref="T:Java.Util.Prefs.Preferences" /> documentation
+            should suffice.</b></para>
       <para>Implementors must override the nine abstract service-provider interface
             (SPI) methods: <see cref="M:Java.Util.Prefs.AbstractPreferences.GetSpi(System.String)" />, <see cref="M:Java.Util.Prefs.AbstractPreferences.PutSpi(System.String,System.String)" />,
             <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveSpi(System.String)" />, <see cref="M:Java.Util.Prefs.AbstractPreferences.ChildSpi(System.String)" />, <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNodeSpi" />, <see cref="M:Java.Util.Prefs.AbstractPreferences.KeysSpi" />, <see cref="M:Java.Util.Prefs.AbstractPreferences.ChildrenNamesSpi" />, <see cref="M:Java.Util.Prefs.AbstractPreferences.SyncSpi" /> and <see cref="M:Java.Util.Prefs.AbstractPreferences.FlushSpi" />.  All of the concrete methods specify
@@ -48,7 +48,7 @@
             intercepted by <see cref="M:Java.Util.Prefs.AbstractPreferences.Get(System.String,System.String)" />, which will return the specified
             default value to the caller.  The <c>removeNodeSpi, keysSpi,
             childrenNamesSpi, syncSpi</c> and <c>flushSpi</c> methods are specified
-            to throw <c>BackingStoreException</c>, and the implementation is required
+            to throw <see cref="T:Java.Util.Prefs.BackingStoreException" />, and the implementation is required
             to throw this checked exception if it is unable to perform the operation.
             The exception propagates outward, causing the corresponding API method
             to fail.</para>
@@ -68,7 +68,7 @@
             returning <c>true</c> would imply that all previous operations had
             successfully been made permanent.</para>
       <para>There is one circumstance under which <c>putSpi, removeSpi and
-            childSpi</c><i>should</i> throw an exception: if the caller lacks
+            childSpi</c> <i>should</i> throw an exception: if the caller lacks
             sufficient privileges on the underlying operating system to perform the
             requested operation.  This will, for instance, occur on most systems
             if a non-privileged user attempts to modify system preferences.
@@ -79,7 +79,7 @@
             circumstances, it would generally be undesirable to let the program
             continue executing as if these operations would become permanent at a later
             time.  While implementations are not required to throw an exception under
-            these circumstances, they are encouraged to do so.  A <c>SecurityException</c> would be appropriate.</para>
+            these circumstances, they are encouraged to do so.  A <see cref="T:Java.Lang.SecurityException" /> would be appropriate.</para>
       <para>Most of the SPI methods require the implementation to read or write
             information at a preferences node.  The implementor should beware of the
             fact that another VM may have concurrently deleted this node from the
@@ -91,7 +91,7 @@
             machine.  It is recognized that server-side <c>Preferences</c>
             implementations may have the user identity change from request to request,
             implicitly passed to <c>Preferences</c> methods via the use of a
-            static <c>ThreadLocal</c> instance.  Authors of such implementations are
+            static <see cref="T:Java.Lang.ThreadLocal" /> instance.  Authors of such implementations are
             <i>strongly</i> encouraged to determine the user at the time preferences
             are accessed (for example by the <see cref="M:Java.Util.Prefs.AbstractPreferences.Get(System.String,System.String)" /> or <see cref="M:Java.Util.Prefs.AbstractPreferences.Put(System.String,System.String)" /> method) rather than permanently associating a user
             with each <c>Preferences</c> instance.  The latter behavior conflicts
@@ -153,8 +153,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the name contains a slash character or is empty if <c>parent</c> is not <c>null</c>.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>name</c> contains a slash
+                (<c>'/'</c>),  or <c>parent</c> is <c>null</c> and
+                name isn't <c>""</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -247,10 +248,29 @@
         <Parameter Name="ncl" Type="Java.Util.Prefs.INodeChangeListener" />
       </Parameters>
       <Docs>
-        <param name="ncl">the listener to be registered.</param>
-        <summary>Registers a <c>NodeChangeListener</c> instance for this node, which will
- handle <c>NodeChangeEvent</c>s.</summary>
+        <param name="ncl">The <c>NodeChangeListener</c> to add.</param>
+        <summary>Registers the specified listener to receive <i>node change events</i>
+            for this node.</summary>
         <remarks>
+          <para>Registers the specified listener to receive <i>node change events</i>
+            for this node.  A node change event is generated when a child node is
+            added to or removed from this node.  (A single <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" />
+            invocation results in multiple <i>node change events</i>, one for every
+            node in the subtree rooted at the removed node.)</para>
+          <para>Events are only guaranteed for changes made within the same JVM
+            as the registered listener, though some implementations may generate
+            events for changes made outside this JVM.  Events may be generated
+            before the changes have become permanent.  Events are not generated
+            when indirect descendants of this node are added or removed; a
+            caller desiring such events must register with each descendant.</para>
+          <para>Few guarantees can be made regarding node creation.  Because nodes
+            are created implicitly upon access, it may not be feasible for an
+            implementation to determine whether a child node existed in the backing
+            store prior to access (for example, because the backing store is
+            unreachable or cached information is out of date).  Under these
+            circumstances, implementations are neither required to generate node
+            change events nor prohibited from doing so.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/prefs/AbstractPreferences#addNodeChangeListener(java.util.prefs.NodeChangeListener)" title="Reference documentation">Java documentation for <code>java.util.prefs.AbstractPreferences.addNodeChangeListener(java.util.prefs.NodeChangeListener)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -279,10 +299,24 @@
         <Parameter Name="pcl" Type="Java.Util.Prefs.IPreferenceChangeListener" />
       </Parameters>
       <Docs>
-        <param name="pcl">the listener to be registered.</param>
-        <summary>Registers a <c>PreferenceChangeListener</c> instance for this node,
- which will handle <c>PreferenceChangeEvent</c>s.</summary>
+        <param name="pcl">The preference change listener to add.</param>
+        <summary>Registers the specified listener to receive <i>preference change
+            events</i> for this preference node.</summary>
         <remarks>
+          <para>Registers the specified listener to receive <i>preference change
+            events</i> for this preference node.  A preference change event is
+            generated when a preference is added to this node, removed from this
+            node, or when the value associated with a preference is changed.
+            (Preference change events are <i>not</i> generated by the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method, which generates a <i>node change event</i>.
+            Preference change events <i>are</i> generated by the <c>clear</c>
+            method.)</para>
+          <para>Events are only guaranteed for changes made within the same JVM
+            as the registered listener, though some implementations may generate
+            events for changes made outside this JVM.  Events may be generated
+            before the changes have been made persistent.  Events are not generated
+            when preferences are modified in descendants of this node; a caller
+            desiring such events must register with each descendant.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/prefs/AbstractPreferences#addPreferenceChangeListener(java.util.prefs.PreferenceChangeListener)" title="Reference documentation">Java documentation for <code>java.util.prefs.AbstractPreferences.addPreferenceChangeListener(java.util.prefs.PreferenceChangeListener)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -385,7 +419,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException" />
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="ChildrenNamesSpi">
@@ -439,9 +477,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException">if the backing store is unavailable or causes an operation
-             failure.
-</exception>
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
       </Docs>
     </Member>
     <Member MemberName="ChildSpi">
@@ -549,7 +587,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException" />
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="ExportNode">
@@ -593,8 +635,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException" />
+        <exception cref="T:Java.IO.IOException">if writing to the specified output stream
+                results in an <c>IOException</c>.</exception>
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if preference data cannot be read from
+                backing store.</exception>
       </Docs>
     </Member>
     <Member MemberName="ExportSubtree">
@@ -638,8 +682,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException" />
+        <exception cref="T:Java.IO.IOException">if writing to the specified output stream
+                results in an <c>IOException</c>.</exception>
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if preference data cannot be read from
+                backing store.</exception>
       </Docs>
     </Member>
     <Member MemberName="Flush">
@@ -691,7 +737,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException" />
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
       </Docs>
     </Member>
     <Member MemberName="FlushSpi">
@@ -725,7 +773,7 @@
             has not yet been created.)  Note that this method should <i>not</i>
             flush the preferences in any subnodes of this node.  If the backing
             store naturally flushes an entire subtree at once, the implementer is
-            encouraged to override <see cref="M:Java.Util.Prefs.AbstractPreferences.Flush" />, rather than merely overriding this
+            encouraged to override flush(), rather than merely overriding this
             method.</para>
           <para>If this node throws a <c>BackingStoreException</c>, the exception
             will propagate out beyond the enclosing <see cref="M:Java.Util.Prefs.AbstractPreferences.Flush" /> invocation.</para>
@@ -741,9 +789,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException">if the backing store is unavailable or causes an operation
-             failure.
-</exception>
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
       </Docs>
     </Member>
     <Member MemberName="Get">
@@ -798,6 +846,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if key is <c>null</c>.  (A
+                <c>null</c> default <i>is</i> permitted.)</exception>
       </Docs>
     </Member>
     <Member MemberName="GetBoolean">
@@ -837,8 +889,8 @@
         <remarks>
           <para>Implements the <c>getBoolean</c> method as per the specification in
             <see cref="M:Java.Util.Prefs.Preferences.GetBoolean(System.String,System.Boolean)" />.</para>
-          <para>This implementation invokes <c>#get(String,String) &lt;tt&gt;get(key,
-            null)&lt;/tt&gt;</c>.  If the return value is non-null, it is compared with
+          <para>This implementation invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.Get(System.String,System.String)">get(key,
+            null)</see>.  If the return value is non-null, it is compared with
             <c>"true"</c> using <see cref="M:Java.Lang.String.EqualsIgnoreCase(System.String)" />.  If the
             comparison returns <c>true</c>, this invocation returns
             <c>true</c>.  Otherwise, the original return value is compared with
@@ -857,6 +909,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetByteArray">
@@ -908,6 +963,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.  (A
+                <c>null</c> value for <c>def</c> <i>is</i> permitted.)</exception>
       </Docs>
     </Member>
     <Member MemberName="GetChild">
@@ -968,9 +1027,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException">if the backing store is unavailable or causes an operation
-             failure.
-</exception>
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetDouble">
@@ -1010,8 +1069,8 @@
         <remarks>
           <para>Implements the <c>getDouble</c> method as per the specification in
             <see cref="M:Java.Util.Prefs.Preferences.GetDouble(System.String,System.Double)" />.</para>
-          <para>This implementation invokes <c>#get(String,String) &lt;tt&gt;get(key,
-            null)&lt;/tt&gt;</c>.  If the return value is non-null, the implementation
+          <para>This implementation invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.Get(System.String,System.String)">get(key,
+            null)</see>.  If the return value is non-null, the implementation
             attempts to translate it to an <c>double</c> with
             <see cref="M:Java.Lang.Double.ParseDouble(System.String)" />.  If the attempt succeeds, the return
             value is returned by this method.  Otherwise, <c>def</c> is returned.</para>
@@ -1027,6 +1086,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetFloat">
@@ -1066,8 +1128,8 @@
         <remarks>
           <para>Implements the <c>getFloat</c> method as per the specification in
             <see cref="M:Java.Util.Prefs.Preferences.GetFloat(System.String,System.Single)" />.</para>
-          <para>This implementation invokes <c>#get(String,String) &lt;tt&gt;get(key,
-            null)&lt;/tt&gt;</c>.  If the return value is non-null, the implementation
+          <para>This implementation invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.Get(System.String,System.String)">get(key,
+            null)</see>.  If the return value is non-null, the implementation
             attempts to translate it to an <c>float</c> with
             <see cref="M:Java.Lang.Float.ParseFloat(System.String)" />.  If the attempt succeeds, the return
             value is returned by this method.  Otherwise, <c>def</c> is returned.</para>
@@ -1083,6 +1145,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetInt">
@@ -1122,8 +1187,8 @@
         <remarks>
           <para>Implements the <c>getInt</c> method as per the specification in
             <see cref="M:Java.Util.Prefs.Preferences.GetInt(System.String,System.Int32)" />.</para>
-          <para>This implementation invokes <c>#get(String,String) &lt;tt&gt;get(key,
-            null)&lt;/tt&gt;</c>.  If the return value is non-null, the implementation
+          <para>This implementation invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.Get(System.String,System.String)">get(key,
+            null)</see>.  If the return value is non-null, the implementation
             attempts to translate it to an <c>int</c> with
             <see cref="M:Java.Lang.Integer.ParseInt(System.String)" />.  If the attempt succeeds, the return
             value is returned by this method.  Otherwise, <c>def</c> is returned.</para>
@@ -1139,6 +1204,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetLong">
@@ -1178,8 +1246,8 @@
         <remarks>
           <para>Implements the <c>getLong</c> method as per the specification in
             <see cref="M:Java.Util.Prefs.Preferences.GetLong(System.String,System.Int64)" />.</para>
-          <para>This implementation invokes <c>#get(String,String) &lt;tt&gt;get(key,
-            null)&lt;/tt&gt;</c>.  If the return value is non-null, the implementation
+          <para>This implementation invokes <see cref="M:Java.Util.Prefs.AbstractPreferences.Get(System.String,System.String)">get(key,
+            null)</see>.  If the return value is non-null, the implementation
             attempts to translate it to a <c>long</c> with
             <see cref="M:Java.Lang.Long.ParseLong(System.String)" />.  If the attempt succeeds, the return
             value is returned by this method.  Otherwise, <c>def</c> is returned.</para>
@@ -1195,6 +1263,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetSpi">
@@ -1430,7 +1501,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException" />
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="KeysSpi">
@@ -1484,9 +1559,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException">if the backing store is unavailable or causes an operation
-             failure.
-</exception>
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
       </Docs>
     </Member>
     <Member MemberName="Lock">
@@ -1678,7 +1753,7 @@
             identical to the one described for relative path names.  Dropping
             the lock on this node prior to commencing the traversal at the root
             node is essential to avoid the possibility of deadlock, as per the
-            <c>#lock locking invariant</c>.</para>
+            <see cref="P:Java.Util.Prefs.AbstractPreferences.Lock">locking invariant</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/prefs/AbstractPreferences#node(java.lang.String)" title="Reference documentation">Java documentation for <code>java.util.prefs.AbstractPreferences.node(java.lang.String)</code>.</a>
@@ -1691,6 +1766,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the path name is invalid (i.e.,
+                it contains multiple consecutive slash characters, or ends
+                with a slash character and is more than one character long).</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="NodeExists">
@@ -1737,7 +1817,15 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException" />
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the path name is invalid (i.e.,
+                it contains multiple consecutive slash characters, or ends
+                with a slash character and is more than one character long).</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method and
+                <c>pathname</c> is not the empty string (<c>""</c>).</exception>
       </Docs>
     </Member>
     <Member MemberName="Parent">
@@ -1782,6 +1870,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="Put">
@@ -1832,6 +1922,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">if key or value is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>key.length()</c> exceeds
+                <c>MAX_KEY_LENGTH</c> or if <c>value.length</c> exceeds
+                <c>MAX_VALUE_LENGTH</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="PutBoolean">
@@ -1880,6 +1976,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">if key is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>key.length()</c> exceeds
+                <c>MAX_KEY_LENGTH</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="PutByteArray">
@@ -1925,6 +2026,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">if key or value is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if key.length() exceeds MAX_KEY_LENGTH
+                or if value.length exceeds MAX_VALUE_LENGTH*3/4.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="PutDouble">
@@ -1973,6 +2079,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">if key is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>key.length()</c> exceeds
+                <c>MAX_KEY_LENGTH</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="PutFloat">
@@ -2021,6 +2132,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">if key is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>key.length()</c> exceeds
+                <c>MAX_KEY_LENGTH</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="PutInt">
@@ -2069,6 +2185,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">if key is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>key.length()</c> exceeds
+                <c>MAX_KEY_LENGTH</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="PutLong">
@@ -2117,6 +2238,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">if key is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>key.length()</c> exceeds
+                <c>MAX_KEY_LENGTH</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="PutSpi">
@@ -2212,6 +2338,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>..</exception>
       </Docs>
     </Member>
     <Member MemberName="RemoveNode">
@@ -2268,7 +2397,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException" />
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has already
+                been removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if this method is invoked on
+                the root node.</exception>
       </Docs>
     </Member>
     <Member MemberName="RemoveNodeChangeListener">
@@ -2294,9 +2429,11 @@
         <Parameter Name="ncl" Type="Java.Util.Prefs.INodeChangeListener" />
       </Parameters>
       <Docs>
-        <param name="ncl">the listener to be removed.</param>
-        <summary>Removes the given <c>NodeChangeListener</c> instance from this node.</summary>
+        <param name="ncl">The <c>NodeChangeListener</c> to remove.</param>
+        <summary>Removes the specified <c>NodeChangeListener</c>, so it no longer
+            receives change events.</summary>
         <remarks>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/prefs/AbstractPreferences#removeNodeChangeListener(java.util.prefs.NodeChangeListener)" title="Reference documentation">Java documentation for <code>java.util.prefs.AbstractPreferences.removeNodeChangeListener(java.util.prefs.NodeChangeListener)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -2351,9 +2488,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException">if the backing store is unavailable or causes an operation
-             failure.
-</exception>
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
       </Docs>
     </Member>
     <Member MemberName="RemovePreferenceChangeListener">
@@ -2379,10 +2516,11 @@
         <Parameter Name="pcl" Type="Java.Util.Prefs.IPreferenceChangeListener" />
       </Parameters>
       <Docs>
-        <param name="pcl">the listener to be removed.</param>
-        <summary>Removes the given <c>PreferenceChangeListener</c> instance from this
- node.</summary>
+        <param name="pcl">The preference change listener to remove.</param>
+        <summary>Removes the specified preference change listener, so it no longer
+            receives preference change events.</summary>
         <remarks>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/prefs/AbstractPreferences#removePreferenceChangeListener(java.util.prefs.PreferenceChangeListener)" title="Reference documentation">Java documentation for <code>java.util.prefs.AbstractPreferences.removePreferenceChangeListener(java.util.prefs.PreferenceChangeListener)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -2480,7 +2618,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException" />
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.AbstractPreferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="SyncSpi">
@@ -2514,7 +2656,7 @@
             Note that this method should <i>not</i> synchronize the preferences in
             any subnodes of this node.  If the backing store naturally syncs an
             entire subtree at once, the implementer is encouraged to override
-            <see cref="M:Java.Util.Prefs.AbstractPreferences.Sync" />, rather than merely overriding this method.</para>
+            sync(), rather than merely overriding this method.</para>
           <para>If this node throws a <c>BackingStoreException</c>, the exception
             will propagate out beyond the enclosing <see cref="M:Java.Util.Prefs.AbstractPreferences.Sync" /> invocation.</para>
           <para>
@@ -2529,9 +2671,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException">if the backing store is unavailable or causes an operation
-             failure.
-</exception>
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">
@@ -2623,10 +2765,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a string that identifies the user or system preference tree and the node's absolute path.</summary>
-        <returns>A string representation of this preferences node.</returns>
+        <summary>Returns the absolute path name of this preferences node.</summary>
+        <returns>a string representation of the object.</returns>
         <remarks>
-          <para>The returned string identifies whether this node belongs to the user or system preference tree and includes its absolute path name.</para>
+          <para>Returns the absolute path name of this preferences node.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/prefs/AbstractPreferences#toString()" title="Reference documentation">Java documentation for <code>java.util.prefs.AbstractPreferences.toString()</code>.</a>

@@ -54,9 +54,9 @@
             only restrictions on this name are that it cannot be the empty string, and
             it cannot contain the slash character ('/').</para>
       <para>The root node has an absolute path name of <c>"/"</c>.  Children of
-            the root node have absolute path names of <c>"/" + </c><i>&amp;lt;node
-            name&amp;gt;</i>.  All other nodes have absolute path names of <i>&amp;lt;parent's
-            absolute path name&amp;gt;</i><c> + "/" + </c><i>&amp;lt;node name&amp;gt;</i>.
+            the root node have absolute path names of <c>"/" + </c><i>&lt;node
+            name&gt;</i>.  All other nodes have absolute path names of <i>&lt;parent's
+            absolute path name&gt;</i><c> + "/" + </c><i>&lt;node name&gt;</i>.
             Note that all absolute path names begin with the slash character.</para>
       <para>A node <i>n</i>'s path name relative to its ancestor <i>a</i>
             is simply the string that must be appended to <i>a</i>'s absolute path name
@@ -107,7 +107,7 @@
             unavailable.  Several methods, like <c>flush</c>, have semantics that
             prevent them from operating if the backing store is unavailable.  Ordinary
             applications should have no need to invoke any of these methods, which can
-            be identified by the fact that they are declared to throw <c>BackingStoreException</c>.</para>
+            be identified by the fact that they are declared to throw <see cref="T:Java.Util.Prefs.BackingStoreException" />.</para>
       <para>The methods in this class may be invoked concurrently by multiple threads
             in a single JVM without the need for external synchronization, and the
             results will be equivalent to some serial execution.  If this class is used
@@ -121,92 +121,77 @@
             may be used to back up all or part of a preference tree, and
             subsequently restore from the backup.</para>
       <para>The XML document has the following DOCTYPE declaration:</para>
-      <code lang="text/java">{@code
-            &lt;!DOCTYPE preferences SYSTEM "http://java.sun.com/dtd/preferences.dtd"&gt;
-            }</code>
+      <code lang="text/java">&lt;!DOCTYPE preferences SYSTEM "http://java.sun.com/dtd/preferences.dtd"&gt;</code>
       <para>Note that the system URI (http://java.sun.com/dtd/preferences.dtd) is
             <i>not</i> accessed when exporting or importing preferences; it merely
             serves as a string to uniquely identify the DTD, which is:</para>
-      <code lang="text/java">{@code
-               &lt;?xml version="1.0" encoding="UTF-8"?&gt;
-            
-               &lt;!-- DTD for a Preferences tree. --&gt;
-            
-               &lt;!-- The preferences element is at the root of an XML document
-                    representing a Preferences tree. --&gt;
-               &lt;!ELEMENT preferences (root)&gt;
-            
-               &lt;!-- The preferences element contains an optional version attribute,
-                     which specifies version of DTD. --&gt;
-               &lt;!ATTLIST preferences EXTERNAL_XML_VERSION CDATA "0.0" &gt;
-            
-               &lt;!-- The root element has a map representing the root's preferences
-                    (if any), and one node for each child of the root (if any). --&gt;
-               &lt;!ELEMENT root (map, node*) &gt;
-            
-               &lt;!-- Additionally, the root contains a type attribute, which
-                    specifies whether it's the system or user root. --&gt;
-               &lt;!ATTLIST root
-                         type (system|user) #REQUIRED &gt;
-            
-               &lt;!-- Each node has a map representing its preferences (if any),
-                    and one node for each child (if any). --&gt;
-               &lt;!ELEMENT node (map, node*) &gt;
-            
-               &lt;!-- Additionally, each node has a name attribute --&gt;
-               &lt;!ATTLIST node
-                         name CDATA #REQUIRED &gt;
-            
-               &lt;!-- A map represents the preferences stored at a node (if any). --&gt;
-               &lt;!ELEMENT map (entry*) &gt;
-            
-               &lt;!-- An entry represents a single preference, which is simply
-                     a key-value pair. --&gt;
-               &lt;!ELEMENT entry EMPTY &gt;
-               &lt;!ATTLIST entry
-                         key   CDATA #REQUIRED
-                         value CDATA #REQUIRED &gt;
-            }</code>
-      <para>Every <c>Preferences</c> implementation must have an associated <c>PreferencesFactory</c> implementation.  Every Java(TM) SE implementation must provide
+      <code lang="text/java">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+
+
+
+
+&lt;!ELEMENT preferences (root)&gt;
+
+
+&lt;!ATTLIST preferences EXTERNAL_XML_VERSION CDATA "0.0" &gt;
+
+
+&lt;!ELEMENT root (map, node*) &gt;
+
+
+&lt;!ATTLIST root
+          type (system|user) #REQUIRED &gt;
+
+
+&lt;!ELEMENT node (map, node*) &gt;
+
+
+&lt;!ATTLIST node
+          name CDATA #REQUIRED &gt;
+
+
+&lt;!ELEMENT map (entry*) &gt;
+
+
+&lt;!ELEMENT entry EMPTY &gt;
+&lt;!ATTLIST entry
+          key   CDATA #REQUIRED
+          value CDATA #REQUIRED &gt;</code>
+      <para>Every <c>Preferences</c> implementation must have an associated <see cref="T:Java.Util.Prefs.IPreferencesFactory" /> implementation.  Every Java(TM) SE implementation must provide
             some means of specifying which <c>PreferencesFactory</c> implementation
             is used to generate the root preferences nodes.  This allows the
             administrator to replace the default preferences implementation with an
             alternative implementation.</para>
       <para>Implementation note: In Sun's JRE, the <c>PreferencesFactory</c>
-            implementation is located as follows:
-            
-            &lt;ol&gt;
-            
-            &lt;li&gt;</para>
-      <para>If the system property
+            implementation is located as follows:</para>
+      <list type="number">
+        <item>
+          <description>If the system property
             <c>java.util.prefs.PreferencesFactory</c> is defined, then it is
             taken to be the fully-qualified name of a class implementing the
             <c>PreferencesFactory</c> interface.  The class is loaded and
             instantiated; if this process fails then an unspecified error is
-            thrown.</para>
-      <para>&lt;/li&gt;
-            
-            &lt;li&gt;</para>
-      <para>If a <c>PreferencesFactory</c> implementation class file
+            thrown.</description>
+        </item>
+        <item>
+          <description>If a <c>PreferencesFactory</c> implementation class file
             has been installed in a jar file that is visible to the
-            <c>java.lang.ClassLoader#getSystemClassLoader system class loader</c>,
+            <see cref="P:Java.Lang.ClassLoader.SystemClassLoader">system class loader</see>,
             and that jar file contains a provider-configuration file named
             <c>java.util.prefs.PreferencesFactory</c> in the resource
             directory <c>META-INF/services</c>, then the first class name
             specified in that file is taken.  If more than one such jar file is
             provided, the first one found will be used.  The class is loaded
             and instantiated; if this process fails then an unspecified error
-            is thrown.</para>
-      <para>&lt;/li&gt;
-            
-            &lt;li&gt;</para>
-      <para>Finally, if neither the above-mentioned system property nor
+            is thrown.</description>
+        </item>
+        <item>
+          <description>Finally, if neither the above-mentioned system property nor
             an extension jar file is provided, then the system-wide default
             <c>PreferencesFactory</c> implementation for the underlying
-            platform is loaded and instantiated.</para>
-      <para>&lt;/li&gt;
-            
-            &lt;/ol&gt;</para>
+            platform is loaded and instantiated.</description>
+        </item>
+      </list>
       <para>Added in 1.4.</para>
       <para>
         <format type="text/html">
@@ -375,9 +360,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NullPointerException">if the given listener is <c>null</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>ncl</c> is null.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="AddPreferenceChangeListener">
@@ -432,9 +417,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NullPointerException">if the given listener is <c>null</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>pcl</c> is null.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="ChildrenNames">
@@ -483,10 +468,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException">if backing store is unavailable or causes an operation
-             failure.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="Clear">
@@ -532,10 +518,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException">if backing store is unavailable or causes an operation
-             failure.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="ExportNode">
@@ -569,9 +556,7 @@
             of the preferences contained in this node (but not its descendants).
             This XML document is, in effect, an offline backup of the node.</para>
           <para>The XML document will have the following DOCTYPE declaration:</para>
-          <code lang="text/java">{@code
-            &lt;!DOCTYPE preferences SYSTEM "http://java.sun.com/dtd/preferences.dtd"&gt;
-            }</code>
+          <code lang="text/java">&lt;!DOCTYPE preferences SYSTEM "http://java.sun.com/dtd/preferences.dtd"&gt;</code>
           <para>The UTF-8 character encoding will be used.</para>
           <para>This method is an exception to the general rule that the results of
             concurrently executing multiple methods in this class yields
@@ -592,11 +577,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while exporting.</exception>
-        <exception cref="T:Java.Util.Prefs.BackingStoreException">if the backing store is unavailable or causes an operation
-             failure.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.IO.IOException">if writing to the specified output stream
+                results in an <c>IOException</c>.</exception>
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if preference data cannot be read from
+                backing store.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="ExportNodeAsync">
@@ -668,9 +654,7 @@
             in this node and all of its descendants.  This XML document is, in
             effect, an offline backup of the subtree rooted at the node.</para>
           <para>The XML document will have the following DOCTYPE declaration:</para>
-          <code lang="text/java">{@code
-            &lt;!DOCTYPE preferences SYSTEM "http://java.sun.com/dtd/preferences.dtd"&gt;
-            }</code>
+          <code lang="text/java">&lt;!DOCTYPE preferences SYSTEM "http://java.sun.com/dtd/preferences.dtd"&gt;</code>
           <para>The UTF-8 character encoding will be used.</para>
           <para>This method is an exception to the general rule that the results of
             concurrently executing multiple methods in this class yields
@@ -691,11 +675,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while exporting.</exception>
-        <exception cref="T:Java.Util.Prefs.BackingStoreException">if the backing store is unavailable or causes an operation
-             failure.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.IO.IOException">if writing to the specified output stream
+                results in an <c>IOException</c>.</exception>
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if preference data cannot be read from
+                backing store.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="ExportSubtreeAsync">
@@ -786,9 +771,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException">if the backing store is unavailable or causes an operation
-             failure.
-</exception>
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
       </Docs>
     </Member>
     <Member MemberName="FlushAsync">
@@ -871,9 +856,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.</exception>
-        <exception cref="T:Java.Lang.NullPointerException">if the parameter <c>key</c> is <c>null</c>.
-</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.  (A
+                <c>null</c> value for <c>def</c> <i>is</i> permitted.)</exception>
       </Docs>
     </Member>
     <Member MemberName="GetBoolean">
@@ -939,9 +925,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.</exception>
-        <exception cref="T:Java.Lang.NullPointerException">if the parameter <c>key</c> is <c>null</c>.
-</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetByteArray">
@@ -982,7 +968,7 @@
         <remarks>
           <para>Returns the byte array value represented by the string associated with
             the specified key in this preference node.  Valid strings are
-            <i>Base64</i> encoded binary data, as defined in <see href="http://www.ietf.org/rfc/rfc2045.txt">RFC 2045</see>, Section 6.8,
+            <i>Base64</i> encoded binary data, as defined in RFC 2045, Section 6.8,
             with one minor change: the string must consist solely of characters
             from the <i>Base64 Alphabet</i>; no newline characters or
             extraneous characters are permitted.  This method is intended for use
@@ -1008,9 +994,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.</exception>
-        <exception cref="T:Java.Lang.NullPointerException">if the parameter <c>key</c> is <c>null</c>.
-</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.  (A
+                <c>null</c> value for <c>def</c> <i>is</i> permitted.)</exception>
       </Docs>
     </Member>
     <Member MemberName="GetDouble">
@@ -1053,8 +1040,8 @@
             specified key in this preference node.  The string is converted to an
             integer as by <see cref="M:Java.Lang.Double.ParseDouble(System.String)" />.  Returns the specified
             default if there is no value associated with the key, the backing store
-            is inaccessible, or if <see cref="M:Java.Lang.Double.ParseDouble(System.String)" /> would throw a
-            <c>NumberFormatException</c> if the associated value were passed.
+            is inaccessible, or if <c>Double.parseDouble(String)</c> would throw a
+            <see cref="T:Java.Lang.NumberFormatException" /> if the associated value were passed.
             This method is intended for use in conjunction with <see cref="M:Java.Util.Prefs.Preferences.PutDouble(System.String,System.Double)" />.</para>
           <para>If the implementation supports <i>stored defaults</i> and such a
             default exists, is accessible, and could be converted to a double
@@ -1072,9 +1059,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.</exception>
-        <exception cref="T:Java.Lang.NullPointerException">if the parameter <c>key</c> is <c>null</c>.
-</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetFloat">
@@ -1117,8 +1104,8 @@
             specified key in this preference node.  The string is converted to an
             integer as by <see cref="M:Java.Lang.Float.ParseFloat(System.String)" />.  Returns the specified
             default if there is no value associated with the key, the backing store
-            is inaccessible, or if <see cref="M:Java.Lang.Float.ParseFloat(System.String)" /> would throw a
-            <c>NumberFormatException</c> if the associated value were passed.
+            is inaccessible, or if <c>Float.parseFloat(String)</c> would throw a
+            <see cref="T:Java.Lang.NumberFormatException" /> if the associated value were passed.
             This method is intended for use in conjunction with <see cref="M:Java.Util.Prefs.Preferences.PutFloat(System.String,System.Single)" />.</para>
           <para>If the implementation supports <i>stored defaults</i> and such a
             default exists, is accessible, and could be converted to a float
@@ -1136,9 +1123,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.</exception>
-        <exception cref="T:Java.Lang.NullPointerException">if the parameter <c>key</c> is <c>null</c>.
-</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetInt">
@@ -1182,7 +1169,7 @@
             an integer as by <see cref="M:Java.Lang.Integer.ParseInt(System.String)" />.  Returns the
             specified default if there is no value associated with the key,
             the backing store is inaccessible, or if
-            <see cref="M:Java.Lang.Integer.ParseInt(System.String)" /> would throw a <c>NumberFormatException</c> if the associated value were passed.  This
+            <c>Integer.parseInt(String)</c> would throw a <see cref="T:Java.Lang.NumberFormatException" /> if the associated value were passed.  This
             method is intended for use in conjunction with <see cref="M:Java.Util.Prefs.Preferences.PutInt(System.String,System.Int32)" />.</para>
           <para>If the implementation supports <i>stored defaults</i> and such a
             default exists, is accessible, and could be converted to an int
@@ -1200,9 +1187,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.</exception>
-        <exception cref="T:Java.Lang.NullPointerException">if the parameter <c>key</c> is <c>null</c>.
-</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetLong">
@@ -1246,7 +1233,7 @@
             a long as by <see cref="M:Java.Lang.Long.ParseLong(System.String)" />.  Returns the
             specified default if there is no value associated with the key,
             the backing store is inaccessible, or if
-            <see cref="M:Java.Lang.Long.ParseLong(System.String)" /> would throw a <c>NumberFormatException</c> if the associated value were passed.  This
+            <c>Long.parseLong(String)</c> would throw a <see cref="T:Java.Lang.NumberFormatException" /> if the associated value were passed.  This
             method is intended for use in conjunction with <see cref="M:Java.Util.Prefs.Preferences.PutLong(System.String,System.Int64)" />.</para>
           <para>If the implementation supports <i>stored defaults</i> and such a
             default exists, is accessible, and could be converted to a long
@@ -1264,9 +1251,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.</exception>
-        <exception cref="T:Java.Lang.NullPointerException">if the parameter <c>key</c> is <c>null</c>.
-</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="ImportPreferences">
@@ -1304,9 +1291,7 @@
             the preferences described by the document inhabit preference nodes that
             do not exist, the nodes will be created.</para>
           <para>The XML document must have the following DOCTYPE declaration:</para>
-          <code lang="text/java">{@code
-            &lt;!DOCTYPE preferences SYSTEM "http://java.sun.com/dtd/preferences.dtd"&gt;
-            }</code>
+          <code lang="text/java">&lt;!DOCTYPE preferences SYSTEM "http://java.sun.com/dtd/preferences.dtd"&gt;</code>
           <para>(This method is designed for use in conjunction with
             <see cref="M:Java.Util.Prefs.Preferences.ExportNode(System.IO.Stream)" /> and
             <see cref="M:Java.Util.Prefs.Preferences.ExportSubtree(System.IO.Stream)" />.</para>
@@ -1327,10 +1312,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.InvalidPreferencesFormatException">if the data read from the given input stream is not from a
-             valid XML document.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while importing.
-</exception>
+        <exception cref="T:Java.Util.Prefs.InvalidPreferencesFormatException">Data on input stream does not
+                constitute a valid XML document with the mandated document type.</exception>
+        <exception cref="T:Java.IO.IOException">if reading from the specified input stream
+                results in an <c>IOException</c>.</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager is present and
+                it denies <c>RuntimePermission("preferences")</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="ImportPreferencesAsync">
@@ -1489,10 +1476,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException">if the backing store is unavailable or causes an operation
-             failure.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="MaxKeyLength">
@@ -1697,10 +1685,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the path name is invalid.</exception>
-        <exception cref="T:Java.Lang.NullPointerException">if the given path is <c>null</c>.
-</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the path name is invalid (i.e.,
+                it contains multiple consecutive slash characters, or ends
+                with a slash character and is more than one character long).</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if path name is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="NodeExists">
@@ -1753,13 +1743,16 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed and the path is not an empty
-             string.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the path name is invalid.</exception>
-        <exception cref="T:Java.Lang.NullPointerException">if the given path is <c>null</c>.</exception>
-        <exception cref="T:Java.Util.Prefs.BackingStoreException">if the backing store is unavailable or causes an operation
-             failure.
-</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method and
+                <c>pathName</c> is not the empty string (<c>""</c>).</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the path name is invalid (i.e.,
+                it contains multiple consecutive slash characters, or ends
+                with a slash character and is more than one character long).</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if path name is <c>null</c>.</exception>
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
       </Docs>
     </Member>
     <Member MemberName="Parent">
@@ -1801,8 +1794,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="Put">
@@ -1848,10 +1841,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NullPointerException">if the given key or value is <c>null</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the given key's length is bigger than <c>MAX_KEY_LENGTH</c> or the value's length is bigger than <c>MAX_VALUE_LENGTH</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if key or value is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>key.length()</c> exceeds
+                <c>MAX_KEY_LENGTH</c> or if <c>value.length</c> exceeds
+                <c>MAX_VALUE_LENGTH</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="PutBoolean">
@@ -1900,10 +1895,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NullPointerException">if the given key is <c>null</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the given key's length is bigger than <c>MAX_KEY_LENGTH</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>key.length()</c> exceeds
+                <c>MAX_KEY_LENGTH</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="PutByteArray">
@@ -1937,7 +1933,7 @@
         <remarks>
           <para>Associates a string representing the specified byte array with the
             specified key in this preference node.  The associated string is
-            the <i>Base64</i> encoding of the byte array, as defined in <see href="http://www.ietf.org/rfc/rfc2045.txt">RFC 2045</see>, Section 6.8,
+            the <i>Base64</i> encoding of the byte array, as defined in RFC 2045, Section 6.8,
             with one minor change: the string will consist solely of characters
             from the <i>Base64 Alphabet</i>; it will not contain any newline
             characters.  Note that the maximum length of the byte array is limited
@@ -1957,11 +1953,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NullPointerException">if the given key or value is <c>null</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the given key's length is bigger than <c>MAX_KEY_LENGTH</c> or value's length is bigger than three
-             quarters of <c>MAX_KEY_LENGTH</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if key or value is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if key.length() exceeds MAX_KEY_LENGTH
+                or if value.length exceeds MAX_VALUE_LENGTH*3/4.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="PutDouble">
@@ -2010,10 +2006,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NullPointerException">if the given key is <c>null</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the given key's length is bigger than <c>MAX_KEY_LENGTH</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>key.length()</c> exceeds
+                <c>MAX_KEY_LENGTH</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="PutFloat">
@@ -2062,10 +2059,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NullPointerException">if the given key is <c>null</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the given key's length is bigger than <c>MAX_KEY_LENGTH</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>key.length()</c> exceeds
+                <c>MAX_KEY_LENGTH</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="PutInt">
@@ -2114,10 +2112,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NullPointerException">if the given key is <c>null</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the given key's length is bigger than <c>MAX_KEY_LENGTH</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>key.length()</c> exceeds
+                <c>MAX_KEY_LENGTH</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="PutLong">
@@ -2166,10 +2165,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NullPointerException">if the given key is <c>null</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the given key's length is bigger than <c>MAX_KEY_LENGTH</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>key.length()</c> exceeds
+                <c>MAX_KEY_LENGTH</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="Remove">
@@ -2217,9 +2217,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NullPointerException">if the given key is <c>null</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>key</c> is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="RemoveNode">
@@ -2250,9 +2250,9 @@
             any preferences contained in the removed nodes.  Once a node has been
             removed, attempting any method other than <see cref="M:Java.Util.Prefs.Preferences.Name" />,
             <see cref="M:Java.Util.Prefs.Preferences.AbsolutePath" />, <see cref="P:Java.Util.Prefs.Preferences.IsUserNode" />, <see cref="M:Java.Util.Prefs.Preferences.Flush" /> or
-            <c>#node(String) nodeExists("")</c> on the corresponding
+            <see cref="M:Java.Util.Prefs.Preferences.Node(System.String)">nodeExists("")</see> on the corresponding
             <c>Preferences</c> instance will fail with an
-            <c>IllegalStateException</c>.  (The methods defined on <c>Object</c>
+            <c>IllegalStateException</c>.  (The methods defined on <see cref="T:Java.Lang.Object" />
             can still be invoked on a node after it has been removed; they will not
             throw <c>IllegalStateException</c>.)</para>
           <para>The removal is not guaranteed to be persistent until the
@@ -2275,11 +2275,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException">if the backing store is unavailable or causes an operation
-             failure.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.</exception>
-        <exception cref="T:Java.Lang.UnsupportedOperationException">if this is a root node.
-</exception>
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has already
+                been removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if this method is invoked on
+                the root node.</exception>
       </Docs>
     </Member>
     <Member MemberName="RemoveNodeChangeListener">
@@ -2323,9 +2325,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the given listener is <c>null</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>ncl</c> was not a registered
+                <c>NodeChangeListener</c> on this node.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="RemovePreferenceChangeListener">
@@ -2369,9 +2372,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the given listener is <c>null</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>pcl</c> was not a registered
+                preference change listener on this node.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="Sync">
@@ -2417,10 +2421,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.Prefs.BackingStoreException">if the backing store is unavailable or causes an operation
-             failure.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this node has been removed.
-</exception>
+        <exception cref="T:Java.Util.Prefs.BackingStoreException">if this operation cannot be completed
+                due to a failure in the backing store, or inability to
+                communicate with it.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this node (or an ancestor) has been
+                removed with the <see cref="M:Java.Util.Prefs.Preferences.RemoveNode" /> method.</exception>
       </Docs>
     </Member>
     <Member MemberName="SyncAsync">
@@ -2524,6 +2529,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>c</c> is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager is present and
+                it denies <c>RuntimePermission("preferences")</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="SystemRoot">
@@ -2570,6 +2578,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">If a security manager is present and
+                it denies <c>RuntimePermission("preferences")</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">
@@ -2664,7 +2674,7 @@
         <summary>Returns a string representation of this preferences node,
             as if computed by the expression:<c>(this.isUserNode() ? "User" :
             "System") + " Preference Node: " + this.absolutePath()</c>.</summary>
-        <returns>A string representation of this preferences node.</returns>
+        <returns>a string representation of the object.</returns>
         <remarks>
           <para>Returns a string representation of this preferences node,
             as if computed by the expression:<c>(this.isUserNode() ? "User" :
@@ -2756,6 +2766,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>c</c> is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager is present and
+                it denies <c>RuntimePermission("preferences")</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="UserRoot">
@@ -2802,6 +2815,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">If a security manager is present and
+                it denies <c>RuntimePermission("preferences")</c>.</exception>
       </Docs>
     </Member>
   </Members>

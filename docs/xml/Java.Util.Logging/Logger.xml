@@ -72,7 +72,7 @@
       <para>Each Logger may have a <c>ResourceBundle</c> associated with it.
             The <c>ResourceBundle</c> may be specified by name, using the
             <see cref="M:Java.Util.Logging.Logger.GetLogger(System.String,System.String)" /> factory
-            method, or by value - using the <c>#setResourceBundle(java.util.ResourceBundle) setResourceBundle</c> method.
+            method, or by value - using the <see cref="P:Java.Util.Logging.Logger.ResourceBundle" /> method.
             This bundle will be used for localizing logging messages.
             If a Logger does not have its own <c>ResourceBundle</c> or resource bundle
             name, then it will inherit the <c>ResourceBundle</c> or resource bundle name
@@ -84,54 +84,50 @@
             the msg string, then the msg string is replaced by the localized value.
             Otherwise the original msg string is used.  Typically, formatters use
             java.text.MessageFormat style formatting to format parameters, so
-            for example a format string "{0}{1}" would format two parameters
+            for example a format string "{0} {1}" would format two parameters
             as strings.</para>
       <para>A set of methods alternatively take a "msgSupplier" instead of a "msg"
-            argument.  These methods take a <c>Supplier</c><c>&lt;String&gt;</c> function
+            argument.  These methods take a <see cref="T:Java.Util.Functions.ISupplier" /><c>&lt;String&gt;</c> function
             which is invoked to construct the desired log message only when the message
             actually is to be logged based on the effective log level thus eliminating
             unnecessary message construction. For example, if the developer wants to
             log system health status for diagnosis, with the String-accepting version,
             the code would look like:</para>
-      <code lang="text/java">&lt;code&gt;
-            
-               class DiagnosisMessages {
-                 static String systemHealthStatus() {
-                   // collect system health information
-                   ...
-                 }
-               }
-               ...
-               logger.log(Level.FINER, DiagnosisMessages.systemHealthStatus());
-            &lt;/code&gt;</code>
+      <code lang="text/java">class DiagnosisMessages {
+  static String systemHealthStatus() {
+    // collect system health information
+    ...
+  }
+}
+...
+logger.log(Level.FINER, DiagnosisMessages.systemHealthStatus());</code>
       <para>With the above code, the health status is collected unnecessarily even when
             the log level FINER is disabled. With the Supplier-accepting version as
             below, the status will only be collected when the log level FINER is
             enabled.</para>
-      <code lang="text/java">&lt;code&gt;
-            
-               logger.log(Level.FINER, DiagnosisMessages::systemHealthStatus);
-            &lt;/code&gt;</code>
+      <code lang="text/java">logger.log(Level.FINER, DiagnosisMessages::systemHealthStatus);</code>
       <para>When looking for a <c>ResourceBundle</c>, the logger will first look at
-            whether a bundle was specified using <c>#setResourceBundle(java.util.ResourceBundle) setResourceBundle</c>, and then
-            only whether a resource bundle name was specified through the <c>#getLogger(java.lang.String, java.lang.String) getLogger</c> factory method.
+            whether a bundle was specified using <see cref="P:Java.Util.Logging.Logger.ResourceBundle" />, and then
+            only whether a resource bundle name was specified through the <see cref="M:Java.Util.Logging.Logger.GetLogger(System.String,System.String)" /> factory method.
             If no <c>ResourceBundle</c> or no resource bundle name is found,
             then it will use the nearest <c>ResourceBundle</c> or resource bundle
-            name inherited from its parent tree.&lt;br&gt;
+            name inherited from its parent tree.
+
             When a <c>ResourceBundle</c> was inherited or specified through the
-            <c>#setResourceBundle(java.util.ResourceBundle) setResourceBundle</c> method, then
+            <see cref="P:Java.Util.Logging.Logger.ResourceBundle" /> method, then
             that <c>ResourceBundle</c> will be used. Otherwise if the logger only
             has or inherited a resource bundle name, then that resource bundle name
             will be mapped to a <c>ResourceBundle</c> object, using the default Locale
             at the time of logging.
-            &lt;br id="ResourceBundleMapping"&gt;When mapping resource bundle names to
+
+            When mapping resource bundle names to
             <c>ResourceBundle</c> objects, the logger will first try to use the
-            Thread's java.lang.Thread#getContextClassLoader() context class
-            loader to map the given resource bundle name to a <c>ResourceBundle</c>.
+            Thread's <see cref="P:Java.Lang.Thread.ContextClassLoader">context class
+            loader</see> to map the given resource bundle name to a <c>ResourceBundle</c>.
             If the thread context class loader is <c>null</c>, it will try the
-            java.lang.ClassLoader#getSystemClassLoader() system class loader
+            <see cref="P:Java.Lang.ClassLoader.SystemClassLoader">system class loader</see>
             instead.  If the <c>ResourceBundle</c> is still not found, it will use the
-            class loader of the first caller of the <c>#getLogger(java.lang.String, java.lang.String) getLogger</c> factory method.</para>
+            class loader of the first caller of the <see cref="M:Java.Util.Logging.Logger.GetLogger(System.String,System.String)" /> factory method.</para>
       <para>Formatting (including localization) is the responsibility of
             the output Handler, which will typically call a Formatter.</para>
       <para>Note that formatting need not occur synchronously.  It may be delayed
@@ -140,29 +136,29 @@
       <list type="bullet">
         <item>
           <description>There are a set of "log" methods that take a log level, a message
-                string, and optionally some parameters to the message string.</description>
+            string, and optionally some parameters to the message string.</description>
         </item>
         <item>
           <description>There are a set of "logp" methods (for "log precise") that are
-                like the "log" methods, but also take an explicit source class name
-                and method name.</description>
+            like the "log" methods, but also take an explicit source class name
+            and method name.</description>
         </item>
         <item>
           <description>There are a set of "logrb" method (for "log with resource bundle")
-                that are like the "logp" method, but also take an explicit resource
-                bundle object for use in localizing the log message.</description>
+            that are like the "logp" method, but also take an explicit resource
+            bundle object for use in localizing the log message.</description>
         </item>
         <item>
           <description>There are convenience methods for tracing method entries (the
-                "entering" methods), method returns (the "exiting" methods) and
-                throwing exceptions (the "throwing" methods).</description>
+            "entering" methods), method returns (the "exiting" methods) and
+            throwing exceptions (the "throwing" methods).</description>
         </item>
         <item>
           <description>Finally, there are a set of convenience methods for use in the
-                very simplest cases, when a developer simply wants to log a
-                simple string at a given log level.  These methods are named
-                after the standard Level names ("severe", "warning", "info", etc.)
-                and take a single argument, a message string.</description>
+            very simplest cases, when a developer simply wants to log a
+            simple string at a given log level.  These methods are named
+            after the standard Level names ("severe", "warning", "info", etc.)
+            and take a single argument, a message string.</description>
         </item>
       </list>
       <para>For the methods that do not take an explicit source name and
@@ -179,11 +175,11 @@
             the namespace.  Therefore, any subclasses of Logger (unless they
             are implemented in conjunction with a new LogManager class) should
             take care to obtain a Logger instance from the LogManager class and
-            should delegate operations such as "isLoggable" and "<see cref="M:Java.Util.Logging.Logger.Log(Java.Util.Logging.LogRecord)" />"
+            should delegate operations such as "isLoggable" and "log(LogRecord)"
             to that instance.  Note that in order to intercept all logging
-            output, subclasses need only override the <see cref="M:Java.Util.Logging.Logger.Log(Java.Util.Logging.LogRecord)" /> method.
+            output, subclasses need only override the log(LogRecord) method.
             All the other logging methods are implemented as calls on this
-            <see cref="M:Java.Util.Logging.Logger.Log(Java.Util.Logging.LogRecord)" /> method.</para>
+            log(LogRecord) method.</para>
       <para>Added in 1.4.</para>
       <para>
         <format type="text/html">
@@ -267,8 +263,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.MissingResourceException">if the specified resource bundle can not be loaded.
-</exception>
+        <exception cref="T:Java.Util.MissingResourceException">if the resourceBundleName is non-null and
+                no corresponding resource can be found.</exception>
       </Docs>
     </Member>
     <Member MemberName="AddHandler">
@@ -317,6 +313,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists,
+                this logger is not anonymous, and the caller
+                does not have LoggingPermission("control").</exception>
       </Docs>
     </Member>
     <Member MemberName="AnonymousLogger">
@@ -1147,9 +1146,8 @@
             to have the root logger ("") as its parent.  This means that
             by default it inherits its effective level and handlers
             from the root logger.  Changing its parent via the
-            <c>#setParent(java.util.logging.Logger) setParent</c> method
+            <see cref="P:Java.Util.Logging.Logger.Parent" /> method
             will still require the security permission specified by that method.</para>
-          <para />
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/logging/Logger#getAnonymousLogger(java.lang.String)" title="Reference documentation">Java documentation for <code>java.util.logging.Logger.getAnonymousLogger(java.lang.String)</code>.</a>
@@ -1162,8 +1160,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Util.MissingResourceException">if the specified resource bundle can not be loaded.
-</exception>
+        <exception cref="T:Java.Util.MissingResourceException">if the resourceBundleName is non-null and
+                no corresponding resource can be found.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetHandlers">
@@ -1274,6 +1272,7 @@
         <since version="Added in API level 1" />
         <exception cref="T:Java.Util.MissingResourceException">If the specified resource bundle can not be loaded.
 </exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the name is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetLogger">
@@ -1355,10 +1354,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the logger identified by <c>name</c> is associated with a
-             resource bundle and its name is not equal to
-             <c>resourceBundleName</c>.</exception>
-        <exception cref="T:Java.Util.MissingResourceException">if the name of the resource bundle cannot be found.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the Logger already exists and uses
+                a different resource bundle name; or if
+                <c>resourceBundleName</c> is <c>null</c> but the named
+                logger has a resource bundle set.</exception>
+        <exception cref="T:Java.Util.MissingResourceException">if the resourceBundleName is non-null and
+                no corresponding resource can be found.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the name is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="Global">
@@ -1911,12 +1913,11 @@
           <para>Log a lazily constructed message, with associated Throwable information.</para>
           <para>If the logger is currently enabled for the given message level then the
             message is constructed by invoking the provided supplier function. The
-            message and the given <c>Throwable</c> are then stored in a <c>LogRecord</c> which is forwarded to all registered output handlers.</para>
+            message and the given <see cref="T:Java.Lang.Throwable" /> are then stored in a <see cref="T:Java.Util.Logging.LogRecord" /> which is forwarded to all registered output handlers.</para>
           <para>Note that the thrown argument is stored in the LogRecord thrown
             property, rather than the LogRecord parameters property.  Thus it is
             processed specially by output Formatters and is not treated
             as a formatting parameter to the LogRecord message property.</para>
-          <para />
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -2309,12 +2310,11 @@
             with associated Throwable information.</para>
           <para>If the logger is currently enabled for the given message level then the
             message is constructed by invoking the provided supplier function. The
-            message and the given <c>Throwable</c> are then stored in a <c>LogRecord</c> which is forwarded to all registered output handlers.</para>
+            message and the given <see cref="T:Java.Lang.Throwable" /> are then stored in a <see cref="T:Java.Util.Logging.LogRecord" /> which is forwarded to all registered output handlers.</para>
           <para>Note that the thrown argument is stored in the LogRecord thrown
             property, rather than the LogRecord parameters property.  Thus it is
             processed specially by output Formatters and is not treated
             as a formatting parameter to the LogRecord message property.</para>
-          <para />
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -2581,10 +2581,7 @@
           <para>The msg string is localized using the named resource bundle.  If the
             resource bundle name is null, or an empty String or invalid
             then the msg string is not localized.</para>
-          <para />
-          <para>This member is deprecated. Use <c>#logrb(java.util.logging.Level, java.lang.String,
-            java.lang.String, java.util.ResourceBundle, java.lang.String,
-            java.lang.Object...)</c> instead.</para>
+          <para>This member is deprecated. Use <see cref="M:Java.Util.Logging.Logger.Logrb(Java.Util.Logging.Level,System.String,System.String,Java.Util.ResourceBundle,System.String,Java.Lang.Object[])" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/logging/Logger#logrb(java.util.logging.Level,%20java.lang.String,%20java.lang.String,%20java.lang.String,%20java.lang.String)" title="Reference documentation">Java documentation for <code>java.util.logging.Logger.logrb(java.util.logging.Level, java.lang.String, java.lang.String, java.lang.String, java.lang.String)</code>.</a>
@@ -2650,13 +2647,23 @@
       </Parameters>
       <Docs>
         <param name="level">One of the message level identifiers, e.g., SEVERE</param>
-        <param name="sourceClass">name of class that issued the logging request</param>
-        <param name="sourceMethod">name of method that issued the logging request</param>
-        <param name="bundle">The resource bundle used to localize <paramref name="msg" />; can be <c>null</c>.</param>
+        <param name="sourceClass">Name of the class that issued the logging request</param>
+        <param name="sourceMethod">Name of the method that issued the logging request</param>
+        <param name="bundle">Resource bundle to localize <c>msg</c>,
+                can be <c>null</c>.</param>
         <param name="msg">The string message (or a key in the message catalog)</param>
-        <param name="params">The optional parameters to the log message.</param>
-        <summary>Logs a message with the source class, source method, resource bundle, and optional message parameters.</summary>
+        <param name="params">Parameters to the message (optional, may be none).</param>
+        <summary>Log a message, specifying source class, method, and resource bundle,
+            with an optional list of message parameters.</summary>
         <remarks>
+          <para>Log a message, specifying source class, method, and resource bundle,
+            with an optional list of message parameters.</para>
+          <para>If the logger is currently enabled for the given message
+            level then a corresponding LogRecord is created and forwarded
+            to all the registered output Handler objects.</para>
+          <para>The <c>msg</c> string is localized using the given resource bundle.
+            If the resource bundle is <c>null</c>, then the <c>msg</c> string is not
+            localized.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/logging/Logger#logrb(java.util.logging.Level,%20java.lang.String,%20java.lang.String,%20java.util.ResourceBundle,%20java.lang.String,%20java.lang.Object[])" title="Reference documentation">Java documentation for <code>java.util.logging.Logger.logrb(java.util.logging.Level, java.lang.String, java.lang.String, java.util.ResourceBundle, java.lang.String, java.lang.Object...)</code>.</a>
@@ -2803,10 +2810,7 @@
           <para>The msg string is localized using the named resource bundle.  If the
             resource bundle name is null, or an empty String or invalid
             then the msg string is not localized.</para>
-          <para />
-          <para>This member is deprecated. Use <c>#logrb(java.util.logging.Level, java.lang.String,
-              java.lang.String, java.util.ResourceBundle, java.lang.String,
-              java.lang.Object...)</c> instead</para>
+          <para>This member is deprecated. Use <see cref="M:Java.Util.Logging.Logger.Logrb(Java.Util.Logging.Level,System.String,System.String,Java.Util.ResourceBundle,System.String,Java.Lang.Object[])" /> instead</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/logging/Logger#logrb(java.util.logging.Level,%20java.lang.String,%20java.lang.String,%20java.lang.String,%20java.lang.String,%20java.lang.Object)" title="Reference documentation">Java documentation for <code>java.util.logging.Logger.logrb(java.util.logging.Level, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.Object)</code>.</a>
@@ -2885,10 +2889,7 @@
           <para>The msg string is localized using the named resource bundle.  If the
             resource bundle name is null, or an empty String or invalid
             then the msg string is not localized.</para>
-          <para />
-          <para>This member is deprecated. Use <c>#logrb(java.util.logging.Level, java.lang.String,
-                 java.lang.String, java.util.ResourceBundle, java.lang.String,
-                 java.lang.Object...)</c> instead.</para>
+          <para>This member is deprecated. Use <see cref="M:Java.Util.Logging.Logger.Logrb(Java.Util.Logging.Level,System.String,System.String,Java.Util.ResourceBundle,System.String,Java.Lang.Object[])" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/logging/Logger#logrb(java.util.logging.Level,%20java.lang.String,%20java.lang.String,%20java.lang.String,%20java.lang.String,%20java.lang.Object[])" title="Reference documentation">Java documentation for <code>java.util.logging.Logger.logrb(java.util.logging.Level, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.Object[])</code>.</a>
@@ -2964,10 +2965,7 @@
             property, rather than the LogRecord parameters property.  Thus it is
             processed specially by output Formatters and is not treated
             as a formatting parameter to the LogRecord message property.</para>
-          <para />
-          <para>This member is deprecated. Use <c>#logrb(java.util.logging.Level, java.lang.String,
-                java.lang.String, java.util.ResourceBundle, java.lang.String,
-                java.lang.Throwable)</c> instead.</para>
+          <para>This member is deprecated. Use <see cref="M:Java.Util.Logging.Logger.Logrb(Java.Util.Logging.Level,System.String,System.String,Java.Util.ResourceBundle,System.String,Java.Lang.Throwable)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/logging/Logger#logrb(java.util.logging.Level,%20java.lang.String,%20java.lang.String,%20java.lang.String,%20java.lang.String,%20java.lang.Throwable)" title="Reference documentation">Java documentation for <code>java.util.logging.Logger.logrb(java.util.logging.Level, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.Throwable)</code>.</a>
@@ -3120,6 +3118,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists,
+                this logger is not anonymous, and the caller
+                does not have LoggingPermission("control").</exception>
       </Docs>
     </Member>
     <Member MemberName="ResourceBundle">
