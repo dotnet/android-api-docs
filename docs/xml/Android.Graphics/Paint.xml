@@ -65,14 +65,7 @@
         <summary>Create a new paint with default settings.</summary>
         <remarks>
           <para>Create a new paint with default settings.</para>
-          <para>On devices running <see cref="F:Android.OS.BuildVersionCodes.O" /> and below, hardware
-            accelerated drawing always acts as if <see cref="F:Android.Graphics.PaintFlags.FilterBitmap" /> is set.
-            On devices running <see cref="F:Android.OS.BuildVersionCodes.Q" /> and above,
-            <c>FILTER_BITMAP_FLAG</c> is set by this constructor, and it can be
-            cleared with <c>#setFlags</c> or <c>#setFilterBitmap</c>.
-            On devices running <see cref="F:Android.OS.BuildVersionCodes.S" /> and above, <c>ANTI_ALIAS_FLAG</c>
-            is set by this constructor, and it can be cleared with <c>#setFlags</c> or
-            <c>#setAntiAlias</c>.</para>
+          <para>On devices running <see cref="F:Android.OS.BuildVersionCodes.O" /> and below, hardware accelerated drawing always acts as if <see cref="F:Android.Graphics.PaintFlags.FilterBitmap" /> is set. On devices running <see cref="F:Android.OS.BuildVersionCodes.Q" /> and above, <c>FILTER_BITMAP_FLAG</c> is set by this constructor, and it can be cleared with <see cref="P:Android.Graphics.Paint.Flags" /> or <see cref="P:Android.Graphics.Paint.FilterBitmap" />. On devices running <see cref="F:Android.OS.BuildVersionCodes.S" /> and above, <c>ANTI_ALIAS_FLAG</c> is set by this constructor, and it can be cleared with <see cref="P:Android.Graphics.Paint.Flags" /> or <see cref="P:Android.Graphics.Paint.AntiAlias" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#Paint()" title="Reference documentation">Java documentation for <code>android.graphics.Paint.Paint()</code>.</a>
@@ -158,14 +151,8 @@
         <param name="flags">initial flag bits, as if they were passed via setFlags().</param>
         <summary>Create a new paint with the specified flags.</summary>
         <remarks>
-          <para>Create a new paint with the specified flags. Use setFlags() to change
-            these after the paint is created.</para>
-          <para>On devices running <see cref="F:Android.OS.BuildVersionCodes.O" /> and below, hardware
-            accelerated drawing always acts as if <see cref="F:Android.Graphics.PaintFlags.FilterBitmap" /> is set.
-            On devices running <see cref="F:Android.OS.BuildVersionCodes.Q" /> and above,
-            <c>FILTER_BITMAP_FLAG</c> is always set by this constructor, regardless
-            of the value of <c>flags</c>. It can be cleared with <c>#setFlags</c> or
-            <c>#setFilterBitmap</c>.</para>
+          <para>Create a new paint with the specified flags. Use <see cref="P:Android.Graphics.Paint.Flags" /> to change these after the paint is created.</para>
+          <para>On devices running <see cref="F:Android.OS.BuildVersionCodes.O" /> and below, hardware accelerated drawing always acts as if <see cref="F:Android.Graphics.PaintFlags.FilterBitmap" /> is set. On devices running <see cref="F:Android.OS.BuildVersionCodes.Q" /> and above, <c>FILTER_BITMAP_FLAG</c> is always set by this constructor, regardless of the value of <paramref name="flags" />. It can be cleared with <see cref="P:Android.Graphics.Paint.Flags" /> or <see cref="P:Android.Graphics.Paint.FilterBitmap" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#Paint(int)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.Paint(int)</code>.</a>
@@ -461,8 +448,7 @@
         <param name="measuredWidth">Optional. If not null, returns the actual width
                                 measured.</param>
         <summary>Measure the text, stopping early if the measured width exceeds maxWidth.</summary>
-        <returns>The number of chars that were measured. Will always be &lt;=
-                    abs(count).</returns>
+        <returns>The number of chars that were measured. Will always be &lt;= abs(count).</returns>
         <remarks>
           <para>Measure the text, stopping early if the measured width exceeds maxWidth.
             Return the number of chars that were measured, and if measuredWidth is
@@ -1629,10 +1615,10 @@
       </Parameters>
       <Docs>
         <param name="other">A <c>Paint</c> object.</param>
-        <summary>Returns true of the passed <c>Paint</c> will have the same effect on text measurement</summary>
+        <summary>Returns true of the passed <see cref="T:Android.Graphics.Paint" /> will have the same effect on text measurement</summary>
         <returns>true if the other <c>Paint</c> has the same effect on text measurement.</returns>
         <remarks>
-          <para>Returns true of the passed <c>Paint</c> will have the same effect on text measurement</para>
+          <para>Returns true of the passed <see cref="T:Android.Graphics.Paint" /> will have the same effect on text measurement</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#equalsForTextMeasurement(android.graphics.Paint)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.equalsForTextMeasurement(android.graphics.Paint)</code>.</a>
@@ -2094,10 +2080,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Allocates a new FontMetrics object, and then calls getFontMetrics(fm)
-            with it, returning the object.</summary>
+        <summary>Allocates a new FontMetrics object, and then calls getFontMetrics(fm) with it, returning the object.</summary>
         <returns>A new object containing floating-point metrics for this paint's font settings.</returns>
         <remarks>
+          <para>Allocates a new FontMetrics object, and then calls getFontMetrics(fm) with it, returning the object.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#getFontMetrics()" title="Reference documentation">Java documentation for <code>android.graphics.Paint.getFontMetrics()</code>.</a>
@@ -2137,9 +2123,13 @@
       <Docs>
         <param name="metrics">If this object is not null, its fields are filled with
                 the appropriate values given the paint's text attributes.</param>
-        <summary>Returns the font's recommended interline spacing and, if provided, fills the font metrics object.</summary>
+        <summary>Return the font's recommended interline spacing, given the Paint's settings for typeface, textSize, etc.</summary>
         <returns>the font's recommended interline spacing.</returns>
         <remarks>
+          <para>Return the font's recommended interline spacing, given the Paint's settings for typeface, textSize, etc.
+            If <paramref name="metrics" /> is not null, return the fontmetric values in it.</para>
+          <para>Note that these are the values for the main typeface, and actual text rendered may need a larger
+            set of values because fallback fonts may get used in rendering the text.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#getFontMetrics(android.graphics.Paint.FontMetrics)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.getFontMetrics(android.graphics.Paint.FontMetrics)</code>.</a>
@@ -2186,9 +2176,17 @@
       </Parameters>
       <Docs>
         <param name="metrics">an output parameter. All members will be set by calling this function. This value cannot be null.</param>
-        <summary>Gets font metrics for the paint's configured text locales.</summary>
+        <summary>Get the font metrics used for the locale Obtain the metrics of the font that is used for the specified locale by <see cref="P:Android.Graphics.Paint.TextLocales" />.</summary>
         <remarks>
-          <para>Gets font metrics for the paint's configured text locales. If multiple locales are specified, the minimum ascent and maximum descent will be set. This API is useful for determining the default line height of the empty text field, e.g. EditText. Note, if the Typeface is created from the custom font files, its metrics are reserved, i.e. the ascent will be the custom font's ascent or smaller, the descent will be the custom font's descent or larger. Note, if the Typeface is a system fallback, e.g. Typeface.SERIF, the default font's metrics are reserved, i.e. the ascent will be the serif font's ascent or smaller, the descent will be the serif font's descent or larger.</para>
+          <para>Get the font metrics used for the locale Obtain the metrics of the font that is used for
+            the specified locale by <see cref="P:Android.Graphics.Paint.TextLocales" />. If multiple locales
+            are specified, the minimum ascent and maximum descent will be set. This API is useful for
+            determining the default line height of the empty text field, e.g. <see cref="T:Android.Widget.EditText" />.
+            Note, if the <see cref="T:Android.Graphics.Typeface" /> is created from the custom font files, its metrics
+            are reserved, i.e. the ascent will be the custom font's ascent or smaller, the descent will be the
+            custom font's descent or larger. Note, if the <see cref="T:Android.Graphics.Typeface" /> is a system fallback,
+            e.g. <see cref="P:Android.Graphics.Typeface.Serif" />, the default font's metrics are reserved, i.e.
+            the ascent will be the serif font's ascent or smaller, the descent will be the serif font's descent or larger.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/Paint#getFontMetricsForLocale(android.graphics.Paint.FontMetrics)" title="Reference documentation">Android reference for <code>android.graphics.Paint.getFontMetricsForLocale</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -2215,9 +2213,8 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Return the font's interline spacing, given the Paint's settings for
-            typeface, textSize, etc.</summary>
-        <returns>the font's interline spacing.</returns>
+        <summary>Returns a new object containing integer font metrics.</summary>
+        <returns>A new <see cref="T:Android.Graphics.Paint.FontMetricsInt" /> for this paint's font settings.</returns>
         <remarks>
           <para>
             <format type="text/html">
@@ -2257,10 +2254,15 @@
       </Parameters>
       <Docs>
         <param name="fmi">An optional object to receive integer font metrics.</param>
-        <summary>Return the font's interline spacing, given the Paint's settings for
-            typeface, textSize, etc.</summary>
+        <summary>Return the font's interline spacing, given the Paint's settings for typeface, textSize, etc.</summary>
         <returns>the font's interline spacing.</returns>
         <remarks>
+          <para>Return the font's interline spacing, given the Paint's settings for typeface, textSize, etc.
+            If metrics is not null, return the fontmetric values in it. Note: all values
+            have been converted to integers from floats, in such a way has to make the answers useful for both
+            spacing and clipping. If you want more control over the rounding, call <see cref="M:Android.Graphics.Paint.GetFontMetrics" />.</para>
+          <para>Note that these are the values for the main typeface, and actual text rendered may need a larger
+            set of values because fallback fonts may get used in rendering the text.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#getFontMetricsInt(android.graphics.Paint.FontMetricsInt)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.getFontMetricsInt(android.graphics.Paint.FontMetricsInt)</code>.</a>
@@ -2319,9 +2321,9 @@
         <param name="contextCount">a length of the context to be used. Value is 0 or greater</param>
         <param name="isRtl">true if measuring on RTL context, otherwise false.</param>
         <param name="outMetrics">the output font metrics. This value cannot be null.</param>
-        <summary>Fills font metrics for the given text.</summary>
+        <summary>Returns the font metrics value for the given text.</summary>
         <remarks>
-          <para>Fills font metrics for the given text. If the text is rendered with multiple font files, the ascent and descent are large enough for drawing all font files. The context range is used for shaping context. Some script, e.g. Arabic or Devanagari, changes letter shape based on its location or surrounding characters.</para>
+          <para>Returns the font metrics value for the given text. If the text is rendered with multiple font files, this function returns the large ascent and descent that are enough for drawing all font files. The context range is used for shaping context. Some script, e.g. Arabic or Devanagari, changes letter shape based on its location or surrounding characters.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/Paint#getFontMetricsInt(java.lang.CharSequence,%20int,%20int,%20int,%20int,%20boolean,%20android.graphics.Paint.FontMetricsInt)" title="Reference documentation">Android reference for <code>android.graphics.Paint.getFontMetricsInt</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -2371,9 +2373,9 @@
         <param name="contextCount">a length of the context to be used. Value is 0 or greater</param>
         <param name="isRtl">true if measuring on RTL context, otherwise false.</param>
         <param name="outMetrics">the output font metrics. This value cannot be null.</param>
-        <summary>Fills font metrics for the given text.</summary>
+        <summary>Returns the font metrics value for the given text.</summary>
         <remarks>
-          <para>Fills font metrics for the given text. If the text is rendered with multiple font files, the ascent and descent are large enough for drawing all font files. The context range is used for shaping context. Some script, e.g. Arabic or Devanagari, changes letter shape based on its location or surrounding characters.</para>
+          <para>Returns the font metrics value for the given text. If the text is rendered with multiple font files, this function returns the large ascent and descent that are enough for drawing all font files. The context range is used for shaping context. Some script, e.g. Arabic or Devanagari, changes letter shape based on its location or surrounding characters.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/Paint#getFontMetricsInt(char[],%20int,%20int,%20int,%20int,%20boolean,%20android.graphics.Paint.FontMetricsInt)" title="Reference documentation">Android reference for <code>android.graphics.Paint.getFontMetricsInt</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -2412,15 +2414,19 @@
         <Parameter Name="outMetrics" Type="Android.Graphics.Paint+FontMetricsInt" />
       </Parameters>
       <Docs>
-        <param name="text">The text whose font metrics are measured.</param>
-        <param name="start">The index of the first UTF-16 code unit in the measured range.</param>
-        <param name="count">The number of UTF-16 code units in the measured range.</param>
-        <param name="contextStart">The index of the first UTF-16 code unit in the shaping context.</param>
-        <param name="contextCount">The number of UTF-16 code units in the shaping context.</param>
-        <param name="isRtl"><see langword="true" /> for right-to-left shaping; <see langword="false" /> for left-to-right shaping.</param>
-        <param name="outMetrics">The object that receives the integer font metrics.</param>
-        <summary>Fills integer font metrics for a text range shaped with the supplied context.</summary>
-        <remarks><para>Offsets and counts use UTF-16 code units. A zero count selects the paint's default metrics after argument validation.</para></remarks>
+        <param name="text">a text to be measured. This value cannot be null.</param>
+        <param name="start">a starting offset in the text. Value is 0 or greater</param>
+        <param name="count">a length of the text to be measured. Value is 0 or greater</param>
+        <param name="contextStart">a context starting offset in the text. Value is 0 or greater</param>
+        <param name="contextCount">a length of the context to be used. Value is 0 or greater</param>
+        <param name="isRtl">true if measuring on RTL context, otherwise false.</param>
+        <param name="outMetrics">the output font metrics. This value cannot be null.</param>
+        <summary>Returns the font metrics value for the given text.</summary>
+        <remarks>
+          <para>Returns the font metrics value for the given text. If the text is rendered with multiple font files, this function returns the large ascent and descent that are enough for drawing all font files. The context range is used for shaping context. Some script, e.g. Arabic or Devanagari, changes letter shape based on its location or surrounding characters.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/Paint#getFontMetricsInt(java.lang.CharSequence,%20int,%20int,%20int,%20int,%20boolean,%20android.graphics.Paint.FontMetricsInt)" title="Reference documentation">Android reference for <code>android.graphics.Paint.getFontMetricsInt</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+        </remarks>
       </Docs>
     </Member>
     <Member MemberName="GetFontMetricsIntForLocale">
@@ -2455,9 +2461,17 @@
       </Parameters>
       <Docs>
         <param name="metrics">an output parameter. All members will be set by calling this function. This value cannot be null.</param>
-        <summary>Gets font metrics for the paint's configured text locales.</summary>
+        <summary>Get the font metrics used for the locale Obtain the metrics of the font that is used for the specified locale by <see cref="P:Android.Graphics.Paint.TextLocales" />.</summary>
         <remarks>
-          <para>Gets font metrics for the paint's configured text locales. If multiple locales are specified, the minimum ascent and maximum descent will be set. This API is useful for determining the default line height of the empty text field, e.g. EditText. Note, if the Typeface is created from the custom font files, its metrics are reserved, i.e. the ascent will be the custom font's ascent or smaller, the descent will be the custom font's descent or larger. Note, if the Typeface is a system fallback, e.g. Typeface.SERIF, the default font's metrics are reserved, i.e. the ascent will be the serif font's ascent or smaller, the descent will be the serif font's descent or larger.</para>
+          <para>Get the font metrics used for the locale Obtain the metrics of the font that is used for
+            the specified locale by <see cref="P:Android.Graphics.Paint.TextLocales" />. If multiple locales
+            are specified, the minimum ascent and maximum descent will be set. This API is useful for
+            determining the default line height of the empty text field, e.g. <see cref="T:Android.Widget.EditText" />.
+            Note, if the <see cref="T:Android.Graphics.Typeface" /> is created from the custom font files, its metrics
+            are reserved, i.e. the ascent will be the custom font's ascent or smaller, the descent will be the
+            custom font's descent or larger. Note, if the <see cref="T:Android.Graphics.Typeface" /> is a system fallback,
+            e.g. <see cref="P:Android.Graphics.Typeface.Serif" />, the default font's metrics are reserved, i.e.
+            the ascent will be the serif font's ascent or smaller, the descent will be the serif font's descent or larger.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/Paint#getFontMetricsIntForLocale(android.graphics.Paint.FontMetricsInt)" title="Reference documentation">Android reference for <code>android.graphics.Paint.getFontMetricsIntForLocale</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -2506,6 +2520,8 @@
         <summary>Finds a cursor offset for an advance within a direction-specific text run.</summary>
         <returns>index of offset</returns>
         <remarks>
+          <para>For the shaping context and cursor boundary rules, see
+            <see cref="M:Android.Graphics.Paint.GetOffsetForAdvance(System.Char[],System.Int32,System.Int32,System.Int32,System.Int32,System.Boolean,System.Single)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#getOffsetForAdvance(java.lang.CharSequence,%20int,%20int,%20int,%20int,%20boolean,%20float)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.getOffsetForAdvance(java.lang.CharSequence, int, int, int, int, boolean, float)</code>.</a>
@@ -2566,7 +2582,7 @@
           <para>Get the character offset within the string whose position is closest to the specified
             horizontal position.</para>
           <para>The returned value is generally the value of <c>offset</c> for which
-            <c>#getRunAdvance</c> yields a result most closely approximating <c>advance</c>,
+            <c>GetRunAdvance</c> yields a result most closely approximating <paramref name="advance" />,
             and which is also on a grapheme cluster boundary. As such, it is the preferred method
             for positioning a cursor in response to a touch or pointer event. The grapheme cluster
             boundaries are based on
@@ -2629,6 +2645,8 @@
         <summary>Returns the character offset corresponding to the specified advance.</summary>
         <returns>index of offset</returns>
         <remarks>
+          <para>For the shaping context and cursor boundary rules, see
+            <see cref="M:Android.Graphics.Paint.GetOffsetForAdvance(System.Char[],System.Int32,System.Int32,System.Int32,System.Int32,System.Boolean,System.Single)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#getOffsetForAdvance(java.lang.CharSequence,%20int,%20int,%20int,%20int,%20boolean,%20float)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.getOffsetForAdvance(java.lang.CharSequence, int, int, int, int, boolean, float)</code>.</a>
@@ -2685,6 +2703,8 @@
         <summary>Measures the advance from the start of a shaped text run to a specified offset.</summary>
         <returns>width measurement between start and offset</returns>
         <remarks>
+          <para>For the shaping context and index requirements, see
+            <see cref="M:Android.Graphics.Paint.GetRunAdvance(System.Char[],System.Int32,System.Int32,System.Int32,System.Int32,System.Boolean,System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#getRunAdvance(java.lang.CharSequence,%20int,%20int,%20int,%20int,%20boolean,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.getRunAdvance(java.lang.CharSequence, int, int, int, int, boolean, int)</code>.</a>
@@ -2812,6 +2832,8 @@
         <summary>Returns the width measurement between start and offset.</summary>
         <returns>width measurement between start and offset</returns>
         <remarks>
+          <para>For the shaping context and index requirements, see
+            <see cref="M:Android.Graphics.Paint.GetRunAdvance(System.Char[],System.Int32,System.Int32,System.Int32,System.Int32,System.Boolean,System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#getRunAdvance(java.lang.CharSequence,%20int,%20int,%20int,%20int,%20boolean,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.getRunAdvance(java.lang.CharSequence, int, int, int, int, boolean, int)</code>.</a>
@@ -2883,6 +2905,8 @@
         <summary>Measures character advances and the advance to an offset within a shaped text run.</summary>
         <returns>width measurement between start and offset</returns>
         <remarks>
+          <para>For the shaping context and run boundaries, see
+            <see cref="M:Android.Graphics.Paint.GetRunCharacterAdvance(System.Char[],System.Int32,System.Int32,System.Int32,System.Int32,System.Boolean,System.Int32,System.Single[],System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#getRunCharacterAdvance(java.lang.CharSequence,%20int,%20int,%20int,%20int,%20boolean,%20int,%20float[],%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.getRunCharacterAdvance(java.lang.CharSequence, int, int, int, int, boolean, int, float[], int)</code>.</a>
@@ -2894,6 +2918,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if a) contextStart or contextEnd is out of array's range or contextStart is larger than contextEnd, b) start or end is not within the range [contextStart, contextEnd), or end is larger than start, c) offset is not within the range [start, end), d) advances.length - advanceIndex is smaller than the run length, which equals to end - start.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetRunCharacterAdvance">
@@ -2951,12 +2976,10 @@
         <param name="offset">index of caret position</param>
         <param name="advances">the array that receives the computed character advances</param>
         <param name="advancesIndex">the start index from which the advances array is filled</param>
-        <summary>Measure the advance of each character within a run of text and also return the cursor
-            position within the run.</summary>
+        <summary>Measure the advance of each character within a run of text and also return the cursor position within the run.</summary>
         <returns>width measurement between start and offset</returns>
         <remarks>
-          <para>Measure the advance of each character within a run of text and also return the cursor
-            position within the run.</para>
+          <para>Measure the advance of each character within a run of text and also return the cursor position within the run.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#getRunCharacterAdvance(char[],%20int,%20int,%20int,%20int,%20boolean,%20int,%20float[],%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.getRunCharacterAdvance(char[], int, int, int, int, boolean, int, float[], int)</code>.</a>
@@ -2968,6 +2991,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if a) contextStart or contextEnd is out of array's range or contextStart is larger than contextEnd, b) start or end is not within the range [contextStart, contextEnd), or start is larger than end, c) offset is not within the range [start, end), d) advances.length - advanceIndex is smaller than the length of the run, which equals to end - start.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetRunCharacterAdvance">
@@ -3021,9 +3045,11 @@
         <param name="offset">index of caret position</param>
         <param name="advances">the array that receives the computed character advances</param>
         <param name="advancesIndex">the start index from which the advances array is filled</param>
-        <summary>Returns the width measurement between start and offset; the advances array receives the computed character advances.</summary>
+        <summary>Measures character advances and the advance to an offset within a shaped text run.</summary>
         <returns>width measurement between start and offset</returns>
         <remarks>
+          <para>For the shaping context and run boundaries, see
+            <see cref="M:Android.Graphics.Paint.GetRunCharacterAdvance(System.Char[],System.Int32,System.Int32,System.Int32,System.Int32,System.Boolean,System.Int32,System.Single[],System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#getRunCharacterAdvance(java.lang.CharSequence,%20int,%20int,%20int,%20int,%20boolean,%20int,%20float[],%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.getRunCharacterAdvance(java.lang.CharSequence, int, int, int, int, boolean, int, float[], int)</code>.</a>
@@ -3035,6 +3061,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if a) contextStart or contextEnd is out of array's range or contextStart is larger than contextEnd, b) start or end is not within the range [contextStart, contextEnd), or end is larger than start, c) offset is not within the range [start, end), d) advances.length - advanceIndex is smaller than the run length, which equals to end - start.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetStyle">
@@ -3117,13 +3144,7 @@
         <param name="bounds">returns the unioned bounds of all the text. Must be allocated by the caller</param>
         <summary>Retrieve the text boundary box and store to bounds.</summary>
         <remarks>
-          <para>Retrieve the text boundary box and store to bounds.
-
-            Return in bounds (allocated by the caller) the smallest rectangle that
-            encloses all of the characters, with an implied origin at (0,0).
-
-            Note that styles are ignored even if you pass <c>android.text.Spanned</c> instance.
-            Use <c>android.text.StaticLayout</c> for measuring bounds of <c>android.text.Spanned</c>.</para>
+          <para>Retrieve the text boundary box and store to bounds. Return in bounds (allocated by the caller) the smallest rectangle that encloses all of the characters, with an implied origin at (0,0). Note that styles are ignored even if you pass <c>android.text.Spanned</c> instance. Use <see cref="T:Android.Text.StaticLayout" /> for measuring bounds of <c>android.text.Spanned</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#getTextBounds(java.lang.CharSequence,%20int,%20int,%20android.graphics.Rect)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.getTextBounds(java.lang.CharSequence, int, int, android.graphics.Rect)</code>.</a>
@@ -3271,9 +3292,7 @@
         <param name="path">the path to receive the data describing the text. Must be allocated by the caller</param>
         <summary>Return the path (outline) for the specified text.</summary>
         <remarks>
-          <para>Return the path (outline) for the specified text.
-            Note: just like Canvas.drawText, this will respect the Align setting in
-            the paint.</para>
+          <para>Return the path (outline) for the specified text. Note: just like Canvas.drawText, this will respect the Align setting in the paint.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#getTextPath(char[],%20int,%20int,%20float,%20float,%20android.graphics.Path)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.getTextPath(char[], int, int, float, float, android.graphics.Path)</code>.</a>
@@ -3324,9 +3343,7 @@
         <param name="path">the path to receive the data describing the text. Must be allocated by the caller</param>
         <summary>Return the path (outline) for the specified text.</summary>
         <remarks>
-          <para>Return the path (outline) for the specified text.
-            Note: just like Canvas.drawText, this will respect the Align setting
-            in the paint.</para>
+          <para>Return the path (outline) for the specified text. Note: just like Canvas.drawText, this will respect the Align setting in the paint.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#getTextPath(java.lang.String,%20int,%20int,%20float,%20float,%20android.graphics.Path)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.getTextPath(java.lang.String, int, int, float, float, android.graphics.Path)</code>.</a>
@@ -3675,8 +3692,7 @@
       </Parameters>
       <Docs>
         <param name="text">The text to measure</param>
-        <param name="widths">array to receive the advance widths of the characters.
-                          Must be at least a large as the text.</param>
+        <param name="widths">array to receive the advance widths of the characters. Must be at least a large as the text.</param>
         <summary>Return the advance widths for the characters in the string.</summary>
         <returns>the number of code units in the specified text.</returns>
         <remarks>
@@ -3724,8 +3740,7 @@
         <param name="text">The text to measure. Cannot be null.</param>
         <param name="start">The index of the first char to to measure</param>
         <param name="end">The end of the text slice to measure</param>
-        <param name="widths">array to receive the advance widths of the characters.
-                            Must be at least a large as (end - start).</param>
+        <param name="widths">array to receive the advance widths of the characters. Must be at least a large as (end - start).</param>
         <summary>Return the advance widths for the characters in the string.</summary>
         <returns>the actual number of widths returned.</returns>
         <remarks>
@@ -3773,8 +3788,7 @@
         <param name="text">The text to measure. Cannot be null.</param>
         <param name="index">The index of the first char to to measure</param>
         <param name="count">The number of chars starting with index to measure</param>
-        <param name="widths">array to receive the advance widths of the characters.
-                            Must be at least a large as count.</param>
+        <param name="widths">array to receive the advance widths of the characters. Must be at least a large as count.</param>
         <summary>Return the advance widths for the characters in the string.</summary>
         <returns>the actual number of widths returned.</returns>
         <remarks>
@@ -3822,8 +3836,7 @@
         <param name="text">The text to measure. Cannot be null.</param>
         <param name="start">The index of the first char to to measure</param>
         <param name="end">The end of the text slice to measure</param>
-        <param name="widths">array to receive the advance widths of the characters.
-                          Must be at least a large as the text.</param>
+        <param name="widths">array to receive the advance widths of the characters. Must be at least a large as the text.</param>
         <summary>Return the advance widths for the characters in the string.</summary>
         <returns>the number of code units in the specified text.</returns>
         <remarks>
@@ -4591,9 +4604,9 @@
         <param name="r">The new red component (0..255) of the paint's color.</param>
         <param name="g">The new green component (0..255) of the paint's color.</param>
         <param name="b">The new blue component (0..255) of the paint's color.</param>
-        <summary>Helper to setColor(), that takes a,r,g,b and constructs the color int</summary>
+        <summary>Helper to <see cref="P:Android.Graphics.Paint.Color" />, that takes a,r,g,b and constructs the color int</summary>
         <remarks>
-          <para>Helper to setColor(), that takes a,r,g,b and constructs the color int</para>
+          <para>Helper to <see cref="P:Android.Graphics.Paint.Color" />, that takes a,r,g,b and constructs the color int</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#setARGB(int,%20int,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.setARGB(int, int, int, int)</code>.</a>
@@ -4635,15 +4648,13 @@
         <Parameter Name="color" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="color">The new color (including alpha and <c>ColorSpace</c>)
-                 to set in the paint.</param>
+        <param name="color">The new color (including alpha and <see cref="T:Android.Graphics.ColorSpace" />) to set in the paint.</param>
         <summary>Set the paint's color with a <c>ColorLong</c>.</summary>
         <remarks>
-          <para>Set the paint's color with a <c>ColorLong</c>. Note that the color is
-            a long with an encoded <c>ColorSpace</c> as well as alpha and r,g,b.
-            These values are not premultiplied, meaning that alpha can be any value,
-            regardless of the values of r,g,b. See the <c>Color</c> class for more
-            details.</para>
+          <para>Set the paint's color with a <c>ColorLong</c>. Note that the color is a long with an encoded
+            <see cref="T:Android.Graphics.ColorSpace" /> as well as alpha and r,g,b. These values are not
+            premultiplied, meaning that alpha can be any value, regardless of the values of r,g,b.
+            See the <see cref="T:Android.Graphics.ColorObject" /> class for more details.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#setColor(long)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.setColor(long)</code>.</a>
@@ -4655,6 +4666,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the color space encoded in the <c>ColorLong</c> is invalid or unknown.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetColorFilter">
@@ -4680,7 +4692,7 @@
         <Parameter Name="filter" Type="Android.Graphics.ColorFilter" />
       </Parameters>
       <Docs>
-        <param name="filter">May be null. The new filter to be installed in the paint</param>
+        <param name="filter">May be <see langword="null" />. The new filter to be installed in the paint</param>
         <summary>Set or clear the paint's colorfilter, returning the parameter.</summary>
         <returns>filter</returns>
         <remarks>
@@ -4733,31 +4745,13 @@
                     typeface. This function also returns true for empty settings string. Otherwise
                     returns false</returns>
         <remarks>
-          <para>Sets TrueType or OpenType font variation settings. The settings string is constructed from
-            multiple pairs of axis tag and style values. The axis tag must contain four ASCII characters
-            and must be wrapped with single quotes (U+0027) or double quotes (U+0022). Axis strings that
-            are longer or shorter than four characters, or contain characters outside of U+0020..U+007E
-            are invalid. If a specified axis name is not defined in the font, the settings will be
-            ignored.
-
-            Examples,
-            &lt;ul&gt;
-            &lt;li&gt;Set font width to 150.</para>
-          <code lang="text/java">&lt;code&gt;
-              Paint paint = new Paint();
-              paint.setFontVariationSettings("'wdth' 150");
-            &lt;/code&gt;
-            </code>
-          <para>&lt;/li&gt;
-
-            &lt;li&gt;Set the font slant to 20 degrees and ask for italic style.</para>
-          <code lang="text/java">&lt;code&gt;
-              Paint paint = new Paint();
-              paint.setFontVariationSettings("'slnt' 20, 'ital' 1");
-            &lt;/code&gt;
-            </code>
-          <para>&lt;/li&gt;
-            &lt;/ul&gt;</para>
+          <para>Sets TrueType or OpenType font variation settings. The settings string is constructed from multiple pairs of axis tag and style values. The axis tag must contain four ASCII characters and must be wrapped with single quotes (U+0027) or double quotes (U+0022). Axis strings that are longer or shorter than four characters, or contain characters outside of U+0020..U+007E are invalid. If a specified axis name is not defined in the font, the settings will be ignored. Examples,</para>
+          <para>Set font width to 150.</para>
+          <code lang="csharp">using var paint = new Paint();
+paint.SetFontVariationSettings("'wdth' 150");</code>
+          <para>Set the font slant to 20 degrees and ask for italic style.</para>
+          <code lang="csharp">using var paint = new Paint();
+paint.SetFontVariationSettings("'slnt' 20, 'ital' 1");</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Paint#setFontVariationSettings(java.lang.String)" title="Reference documentation">Java documentation for <code>android.graphics.Paint.setFontVariationSettings(java.lang.String)</code>.</a>
@@ -4769,6 +4763,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If given string is not a valid font variation settings format</exception>
       </Docs>
     </Member>
     <Member MemberName="SetMaskFilter">
@@ -5046,7 +5041,7 @@
         <param name="radius">The shadow blur radius; non-positive values remove the native shadow layer.</param>
         <param name="dx">The horizontal shadow offset.</param>
         <param name="dy">The vertical shadow offset.</param>
-        <param name="shadowColor">The packed color-long shadow color, including its encoded color space.</param>
+        <param name="shadowColor">The packed 64-bit shadow color, including its encoded color space.</param>
         <summary>This draws a shadow layer below the main layer, with the specified
             offset and color, and blur radius.</summary>
         <remarks>
@@ -5069,6 +5064,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the color space encoded in the <c>ColorLong</c> is invalid or unknown.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetStyle">

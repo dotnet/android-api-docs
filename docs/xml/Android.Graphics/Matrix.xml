@@ -302,10 +302,10 @@
       </Parameters>
       <Docs>
         <param name="inverse">The matrix that receives the inverse when inversion succeeds. The base Android implementation throws if this argument is null.</param>
-        <summary>If this matrix can be inverted, store its inverse in the supplied matrix and return true.</summary>
+        <summary>If this matrix can be inverted, return true and if inverse is not null, set inverse to be the inverse of this matrix.</summary>
         <returns><see langword="true" /> if an inverse is computed into <paramref name="inverse" />; <see langword="false" /> if this matrix cannot be inverted.</returns>
         <remarks>
-          <para>If this matrix can be inverted, store its inverse in the supplied matrix and return true. If this matrix cannot be inverted, return false. The destination can be modified even when the method returns false.</para>
+          <para>If this matrix can be inverted, return true and if inverse is not null, set inverse to be the inverse of this matrix. If this matrix cannot be inverted, ignore inverse and return false.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Matrix#invert(android.graphics.Matrix)" title="Reference documentation">Java documentation for <code>android.graphics.Matrix.invert(android.graphics.Matrix)</code>.</a>
@@ -551,9 +551,9 @@
       </Parameters>
       <Docs>
         <param name="dst">The array of dst points (x,y pairs)</param>
-        <param name="dstIndex">The index of the first [x,y] pair of dst floats</param>
+        <param name="dstIndex">The index of the first [x,y] pair of <paramref name="dst" /> floats</param>
         <param name="src">The array of src points (x,y pairs)</param>
-        <param name="srcIndex">The index of the first [x,y] pair of src floats</param>
+        <param name="srcIndex">The index of the first [x,y] pair of <paramref name="src" /> floats</param>
         <param name="pointCount">The number of points (x,y pairs) to transform</param>
         <summary>Apply this matrix to the array of 2D points specified by src, and write the transformed
             points into the array of points specified by dst.</summary>
@@ -828,9 +828,9 @@
       </Parameters>
       <Docs>
         <param name="dst">The array of dst vectors (x,y pairs)</param>
-        <param name="dstIndex">The index of the first [x,y] pair of dst floats</param>
+        <param name="dstIndex">The index of the first [x,y] pair of <paramref name="dst" /> floats</param>
         <param name="src">The array of src vectors (x,y pairs)</param>
-        <param name="srcIndex">The index of the first [x,y] pair of src floats</param>
+        <param name="srcIndex">The index of the first [x,y] pair of <paramref name="src" /> floats</param>
         <param name="vectorCount">The number of vectors (x,y pairs) to transform</param>
         <summary>Apply this matrix to the array of 2D vectors specified by src, and write the transformed
             vectors into the array of vectors specified by dst.</summary>
@@ -1968,15 +1968,13 @@
       <Docs>
         <param name="a">The left-hand matrix factor in <c>a * b</c>.</param>
         <param name="b">The right-hand matrix factor in <c>a * b</c>.</param>
-        <summary>Set the matrix to the concatenation of the two specified matrices.</summary>
-        <returns>The base implementation returns <see langword="true" /> after normal completion.</returns>
+        <summary>Set the matrix to the concatenation of the two specified matrices and return true.</summary>
+        <returns>The base implementation returns <see langword="true" /> after normal completion on Android 3.0
+          (API level 11) and later. On earlier versions, it returns <see langword="true" /> only if the result can be represented.</returns>
         <remarks>
-          <para>Set the matrix to the concatenation of the two specified matrices.</para>
-          <para>Either of the two matrices may also be the target matrix, that is
-            <c>matrixA.setConcat(matrixA, matrixB);</c> is valid.</para>
-          <para>In <see cref="F:Android.OS.BuildVersionCodes.GingerbreadMr1" /> and below, this function returns
-            true only if the result can be represented. In
-            <see cref="F:Android.OS.BuildVersionCodes.Honeycomb" /> and above, it always returns true.</para>
+          <para>Set the matrix to the concatenation of the two specified matrices and return true.</para>
+          <para>Either of the two matrices may also be the target matrix, that is <c>matrixA.SetConcat(matrixA, matrixB);</c> is valid.</para>
+          <para>In <see cref="F:Android.OS.BuildVersionCodes.GingerbreadMr1" /> and below, this function returns true only if the result can be represented. In <see cref="F:Android.OS.BuildVersionCodes.Honeycomb" /> and above, it always returns true.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Matrix#setConcat(android.graphics.Matrix,%20android.graphics.Matrix)" title="Reference documentation">Java documentation for <code>android.graphics.Matrix.setConcat(android.graphics.Matrix, android.graphics.Matrix)</code>.</a>
@@ -2019,9 +2017,9 @@
       </Parameters>
       <Docs>
         <param name="src">The array of src [x,y] pairs (points)</param>
-        <param name="srcIndex">Index of the first pair of src values</param>
+        <param name="srcIndex">Index of the first pair of <paramref name="src" /> values</param>
         <param name="dst">The array of dst [x,y] pairs (points)</param>
-        <param name="dstIndex">Index of the first pair of dst values</param>
+        <param name="dstIndex">Index of the first pair of <paramref name="dst" /> values</param>
         <param name="pointCount">The number of pairs/points to be used. Must be [0..4]</param>
         <summary>Set the matrix such that the specified src points would map to the specified dst points.</summary>
         <returns>true if the matrix was set to the specified transformation</returns>
@@ -2072,8 +2070,8 @@
         <param name="dst">the destination rectangle to map to.</param>
         <param name="stf">the ScaleToFit option</param>
         <summary>Set the matrix to the scale and translate values that map the source rectangle to the
-            destination rectangle, returning true if the the result can be represented.</summary>
-        <returns>true if the matrix can be represented by the rectangle mapping.</returns>
+          destination rectangle, returning <see langword="true" /> if the result can be represented.</summary>
+        <returns><see langword="true" /> if the matrix can be represented by the rectangle mapping.</returns>
         <remarks>
           <para>
             <format type="text/html">
@@ -2523,7 +2521,7 @@
         <remarks>
           <para>Copy 9 values from the array into the matrix. Depending on the implementation of Matrix,
             these may be transformed into 16.16 integers in the Matrix, such that a subsequent call to
-            getValues() will not yield exactly the same values.</para>
+            <see cref="M:Android.Graphics.Matrix.GetValues(System.Single[])" /> will not yield exactly the same values.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Matrix#setValues(float[])" title="Reference documentation">Java documentation for <code>android.graphics.Matrix.setValues(float[])</code>.</a>

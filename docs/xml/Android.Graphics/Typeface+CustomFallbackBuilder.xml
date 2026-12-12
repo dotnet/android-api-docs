@@ -42,48 +42,51 @@
             processed only when no matching font is found in the custom font fallback.</para>
       <para>Examples,
             1) Create Typeface from single ttf file.</para>
-      <code lang="text/java">&lt;code&gt;
-            Font font = new Font.Builder("your_font_file.ttf").build();
-            FontFamily family = new FontFamily.Builder(font).build();
-            Typeface typeface = new Typeface.CustomFallbackBuilder(family).build();
-            &lt;/code&gt;
-            </code>
+      <para>These examples load font files from the app's assets.</para>
+      <code lang="csharp">using var fontBuilder = new Font.Builder(assets, "your_font_file.ttf");
+using var font = fontBuilder.Build();
+using var familyBuilder = new FontFamily.Builder(font);
+using var family = familyBuilder.Build();
+using var typefaceBuilder = new Typeface.CustomFallbackBuilder(family);
+using var typeface = typefaceBuilder.Build();</code>
       <para>2) Create Typeface from multiple font files and select bold style by default.</para>
-      <code lang="text/java">&lt;code&gt;
-            Font regularFont = new Font.Builder("regular.ttf").build();
-            Font boldFont = new Font.Builder("bold.ttf").build();
-            FontFamily family = new FontFamily.Builder(regularFont)
-                .addFont(boldFont).build();
-            Typeface typeface = new Typeface.CustomFallbackBuilder(family)
-                .setWeight(Font.FONT_WEIGHT_BOLD)  // Set bold style as the default style.
-                                                   // If the font family doesn't have bold style font,
-                                                   // system will select the closest font.
-                .build();
-            &lt;/code&gt;
-            </code>
+      <code lang="csharp">using var regularBuilder = new Font.Builder(assets, "regular.ttf");
+using var boldBuilder = new Font.Builder(assets, "bold.ttf");
+using var regular = regularBuilder.Build();
+using var bold = boldBuilder.Build();
+using var familyBuilder = new FontFamily.Builder(regular);
+using var family = familyBuilder.AddFont(bold).Build();
+using var style = new FontStyle(FontStyle.FontWeightBold, FontSlant.Upright);
+using var typefaceBuilder = new Typeface.CustomFallbackBuilder(family);
+using var typeface = typefaceBuilder
+    .SetStyle(style)  // Set bold style as the default style.
+                      // If the font family doesn't have bold style font,
+                      // system will select the closest font.
+    .Build();</code>
       <para>3) Create Typeface from single ttf file and if that font does not have glyph for the
             characters, use "serif" font family instead.</para>
-      <code lang="text/java">&lt;code&gt;
-            Font font = new Font.Builder("your_font_file.ttf").build();
-            FontFamily family = new FontFamily.Builder(font).build();
-            Typeface typeface = new Typeface.CustomFallbackBuilder(family)
-                .setSystemFallback("serif")  // Set serif font family as the fallback.
-                .build();
-            &lt;/code&gt;
-            </code>
+      <code lang="csharp">using var fontBuilder = new Font.Builder(assets, "your_font_file.ttf");
+using var font = fontBuilder.Build();
+using var familyBuilder = new FontFamily.Builder(font);
+using var family = familyBuilder.Build();
+using var typefaceBuilder = new Typeface.CustomFallbackBuilder(family);
+using var typeface = typefaceBuilder
+    .SetSystemFallback("serif")  // Set serif font family as the fallback.
+    .Build();</code>
       <para>4) Create Typeface from single ttf file and set another ttf file for the fallback.</para>
-      <code lang="text/java">&lt;code&gt;
-            Font font = new Font.Builder("English.ttf").build();
-            FontFamily family = new FontFamily.Builder(font).build();
-            
-            Font fallbackFont = new Font.Builder("Arabic.ttf").build();
-            FontFamily fallbackFamily = new FontFamily.Builder(fallbackFont).build();
-            Typeface typeface = new Typeface.CustomFallbackBuilder(family)
-                .addCustomFallback(fallbackFamily)  // Specify fallback family.
-                .setSystemFallback("serif")  // Set serif font family as the fallback.
-                .build();
-            &lt;/code&gt;
-            </code>
+      <code lang="csharp">using var englishBuilder = new Font.Builder(assets, "English.ttf");
+using var arabicBuilder = new Font.Builder(assets, "Arabic.ttf");
+using var english = englishBuilder.Build();
+using var arabic = arabicBuilder.Build();
+using var familyBuilder = new FontFamily.Builder(english);
+using var fallbackBuilder = new FontFamily.Builder(arabic);
+using var family = familyBuilder.Build();
+using var fallbackFamily = fallbackBuilder.Build();
+using var typefaceBuilder = new Typeface.CustomFallbackBuilder(family);
+using var typeface = typefaceBuilder
+    .AddCustomFallback(fallbackFamily)  // Specify fallback family.
+    .SetSystemFallback("serif")  // Set serif font family as the fallback.
+    .Build();</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/Typeface.CustomFallbackBuilder" title="Reference documentation">Java documentation for <code>android.graphics.Typeface.CustomFallbackBuilder</code>.</a>
@@ -169,10 +172,12 @@
         <summary>Append a font family to the end of the custom font fallback.</summary>
         <returns>The builder after appending the custom fallback family.</returns>
         <remarks>
-          <para>Append a font family to the end of the custom font fallback. You can set up to 64 custom fallback families including the first font family you passed to the constructor. For more information about fallback, see class description.</para>
+          <para>Append a font family to the end of the custom font fallback. You can set up to 64 custom fallback families
+            including the first font family you passed to the constructor. For more information about fallback, see class description.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/Typeface.CustomFallbackBuilder#addCustomFallback(android.graphics.fonts.FontFamily)" title="Reference documentation">Android reference for <code>android.graphics.Typeface.CustomFallbackBuilder.addCustomFallback</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if you give more than 64 custom fallback families</exception>
       </Docs>
     </Member>
     <Member MemberName="Build">
@@ -322,7 +327,7 @@
         <summary>Sets a font style of the Typeface.</summary>
         <returns>The builder after setting the requested font style.</returns>
         <remarks>
-          <para>Sets a font style of the Typeface. If the font family doesn't have a font of the given style, the system selects the closest font from the family. For example, if a family has only two non-variable fonts of weights 300 and 700 with the same slant, a requested weight of 400 selects the font of weight 300 when its slant also matches.</para>
+          <para>Sets a font style of the Typeface. If the font family doesn't have a font of given style, system will select the closest font from font family. For example, if a font family has fonts of 300 weight and 700 weight then setWeight(400) is called, system will select the font of 300 weight.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/Typeface.CustomFallbackBuilder#setStyle(android.graphics.fonts.FontStyle)" title="Reference documentation">Android reference for <code>android.graphics.Typeface.CustomFallbackBuilder.setStyle</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -359,8 +364,11 @@
         <summary>Sets a system fallback by name.</summary>
         <returns>The builder after setting the system fallback family.</returns>
         <remarks>
-          <para>Sets a system fallback by name. You can specify generic font family names or OEM specific family names. If the system don't have a specified fallback, the default fallback is used instead. For more information about generic font families, see CSS specification For more information about fallback, see class description.</para>
-          <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/Typeface.CustomFallbackBuilder#setSystemFallback(java.lang.String)" title="Reference documentation">Android reference for <code>android.graphics.Typeface.CustomFallbackBuilder.setSystemFallback</code>.</a></format></para>
+          <para>Sets a system fallback by name. You can specify generic font family names or OEM specific family names.
+            If the system don't have a specified fallback, the default fallback is used instead.
+            For more information about generic font families, see <see href="https://www.w3.org/TR/css-fonts-4/#generic-font-families">CSS specification</see>
+            For more information about fallback, see class description.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/Typeface.CustomFallbackBuilder#setSystemFallback(java.lang.String)" title="Reference documentation">Java documentation for <code>android.graphics.Typeface.CustomFallbackBuilder.setSystemFallback(java.lang.String)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>

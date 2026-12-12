@@ -80,8 +80,10 @@
       <Docs>
         <param name="annotation">the <c>PdfAnnotation</c> object to add</param>
         <summary>Adds the given annotation to the page.</summary>
-        <returns>The non-negative ID of the added annotation.</returns>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The annotation cannot be added.</exception>
+        <returns>id of the added annotation, or -1 if the annotation cannot be added. The id is guaranteed to be non-negative
+          if the annotation is added successfully.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the provided annotation is of unsupported type i.e.- <see cref="F:Android.Graphics.Pdf.Component.PdfAnnotationTypeEnum.Unknown" /> or if the add operation failed.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if <see cref="T:Android.Graphics.Pdf.PdfRenderer" /> or <see cref="T:Android.Graphics.Pdf.PdfRenderer.Page" /> is closed before invocation.</exception>
         <remarks>
           <para>Adds the given annotation to the page. The annotation should be of supported type.
             See <c>PdfAnnotationType</c> for the supported types</para>
@@ -131,8 +133,10 @@
       <Docs>
         <param name="pageObject">the <c>PdfPageObject</c> object to add.</param>
         <summary>Adds the given <c>PdfPageObject</c> to the page.</summary>
-        <returns>The non-negative ID of the added page object.</returns>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The page object cannot be added.</exception>
+        <returns>id of the added page object, or -1 if the page object cannot be added. The id is guaranteed to be non-negative
+          if the page object is added successfully.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the provided <see cref="T:Android.Graphics.Pdf.Component.PdfPageObject" /> is of unsupported type i.e. <see cref="F:Android.Graphics.Pdf.Component.PdfPageObjectTypeEnum.Unknown" /> or if the add operation failed.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if the <see cref="T:Android.Graphics.Pdf.PdfRenderer.Page" /> is closed before invocation.</exception>
         <remarks>
           <para>Adds the given <c>PdfPageObject</c> to the page.</para>
           <para>
@@ -180,16 +184,14 @@
       </Parameters>
       <Docs>
         <param name="editRecord">the <c>FormEditRecord</c> to be applied</param>
-        <summary>Applies a <c>FormEditRecord</c> to the PDF.</summary>
+        <summary>Applies a <see cref="T:Android.Graphics.Pdf.Models.FormEditRecord" /> to the PDF.</summary>
         <returns>Rectangular areas of the page bitmap that have been invalidated by this action.</returns>
         <remarks>
-          <para>Applies a <c>FormEditRecord</c> to the PDF.</para>
-          <para>Apps must call <see cref="M:Android.Graphics.Pdf.PdfRenderer.Page.Render(Android.Graphics.Bitmap,Android.Graphics.Rect,Android.Graphics.Matrix,Android.Graphics.Pdf.RenderParams)" /> to render new
-            bitmaps for the corresponding areas of the page.</para>
-          <para>For click type <c>FormEditRecord</c>s, performs a click on <see cref="P:Android.Graphics.Pdf.Models.FormEditRecord.ClickPoint" /></para>
-          <para>For set text type <c>FormEditRecord</c>s, sets the text value of the form widget.</para>
-          <para>For set indices type <c>FormEditRecord</c>s, sets the <see cref="M:Android.Graphics.Pdf.Models.FormEditRecord.GetSelectedIndices" /> as selected and all others as unselected for the
-            form widget indicated by the record.</para>
+          <para>Applies a <see cref="T:Android.Graphics.Pdf.Models.FormEditRecord" /> to the PDF.</para>
+          <para>Apps must call <see cref="M:Android.Graphics.Pdf.PdfRenderer.Page.Render(Android.Graphics.Bitmap,Android.Graphics.Rect,Android.Graphics.Matrix,Android.Graphics.Pdf.RenderParams)" /> to render new bitmaps for the corresponding areas of the page.</para>
+          <para>For click type <see cref="T:Android.Graphics.Pdf.Models.FormEditRecord" />s, performs a click on <see cref="P:Android.Graphics.Pdf.Models.FormEditRecord.ClickPoint" /></para>
+          <para>For set text type <see cref="T:Android.Graphics.Pdf.Models.FormEditRecord" />s, sets the text value of the form widget.</para>
+          <para>For set indices type <see cref="T:Android.Graphics.Pdf.Models.FormEditRecord" />s, sets the <see cref="M:Android.Graphics.Pdf.Models.FormEditRecord.GetSelectedIndices" /> as selected and all others as unselected for the form widget indicated by the record.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/pdf/PdfRenderer.Page#applyEdit(android.graphics.pdf.models.FormEditRecord)" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfRenderer.Page.applyEdit(android.graphics.pdf.models.FormEditRecord)</code>.</a>
@@ -201,6 +203,8 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the provided <see cref="T:Android.Graphics.Pdf.Models.FormEditRecord" /> cannot be applied to the widget indicated by the index, or if the index does not correspond to a widget on the page.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">If the document is already closed. If the page is already closed.</exception>
       </Docs>
     </Member>
     <Member MemberName="Close">
@@ -313,12 +317,11 @@
         <Parameter Name="widgetIndex" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="widgetIndex">the index of the widget within the page's widget annotations array in
-                               the PDF document, available from the widget index in results of
-                               <see cref="M:Android.Graphics.Pdf.PdfRenderer.Page.GetFormWidgetInfos(System.Int32[])" /> or
-                               <see cref="M:Android.Graphics.Pdf.PdfRenderer.Page.GetFormWidgetInfoAtPosition(System.Int32,System.Int32)" />.</param>
+        <param name="widgetIndex">the index of the widget within the page's widget annotations array in the PDF document, available on results of previous calls to <see cref="M:Android.Graphics.Pdf.PdfRenderer.Page.GetFormWidgetInfos(System.Int32[])" /> or <see cref="M:Android.Graphics.Pdf.PdfRenderer.Page.GetFormWidgetInfoAtPosition(System.Int32,System.Int32)" /> via <see cref="P:Android.Graphics.Pdf.Models.FormWidgetInfo.WidgetIndex" />.</param>
         <summary>Returns information about the widget with <c>widgetIndex</c>.</summary>
         <returns>Information about the form widget at <paramref name="widgetIndex" />.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if there is no form widget at the provided index.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if the renderer or page is closed</exception>
         <remarks>
           <para>Returns information about the widget with <c>widgetIndex</c>.</para>
           <para>
@@ -366,6 +369,8 @@
         <param name="y">the y position of the widget on the page, in points</param>
         <summary>Returns information about the widget at the given point.</summary>
         <returns>Information about the form widget at the point specified by <paramref name="x" /> and <paramref name="y" />, in page points.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if there is no form widget at the provided position.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if the renderer or page is closed</exception>
         <remarks>
           <para>Returns information about the widget at the given point.</para>
           <para>
@@ -412,6 +417,7 @@
         <summary>Returns information about all form widgets of the specified types on the page, or an
             empty list if there are no form widgets of the specified types on the page.</summary>
         <returns>Information about the form widgets that match <paramref name="types" />, or an empty list if none match. An empty <paramref name="types" /> array selects all form widgets on the page.</returns>
+        <exception cref="T:Java.Lang.IllegalStateException">if the renderer or page is closed</exception>
         <remarks>
           <para>Returns information about all form widgets of the specified types on the page, or an
             empty list if there are no form widgets of the specified types on the page.</para>
@@ -472,12 +478,14 @@
                          If this array is empty, known supported <c>PdfPageObjectType</c>s will be
                          considered.</param>
         <summary>Retrieves the top-most page object at a specified position.</summary>
-        <returns>A <c>Pair</c> containing:
-            &lt;ul&gt;
-            &lt;li&gt;An <c>Integer</c> representing the unique ID of the page object.
-            &lt;li&gt;A <c>PdfPageObject</c> representing the found page object.&lt;/li&gt;
-            &lt;/ul&gt;
-            Returns null if no page object is found at the given position.</returns>
+        <returns>
+          <para>A <see cref="T:Android.Util.Pair" /> containing:</para>
+          <list type="bullet">
+            <item><description>An <see cref="T:Java.Lang.Integer" /> representing the unique ID of the page object.</description></item>
+            <item><description>A <see cref="T:Android.Graphics.Pdf.Component.PdfPageObject" /> representing the found page object.</description></item>
+          </list>
+          <para>Returns <see langword="null" /> if no page object is found at the given position.</para>
+        </returns>
         <remarks>
           <para>Retrieves the top-most page object at a specified position.</para>
           <para>
@@ -491,6 +499,8 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if the <see cref="T:Android.Graphics.Pdf.PdfRenderer.Page" /> is closed before invocation.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the provided type(s) are not supported.</exception>
       </Docs>
     </Member>
     <Member MemberName="GotoLinks">
@@ -885,6 +895,8 @@
       <Docs>
         <param name="annotationId">id of the annotation to remove from the page</param>
         <summary>Removes the annotation with the specified id.</summary>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if annotationId is negative or invalid or if the remove operation failed.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if <see cref="T:Android.Graphics.Pdf.PdfRenderer" /> or <see cref="T:Android.Graphics.Pdf.PdfRenderer.Page" /> is closed before invocation or if annotation is failed to get removed from the page.</exception>
         <remarks>
           <para>Removes the annotation with the specified id.</para>
           <para>
@@ -933,6 +945,8 @@
       <Docs>
         <param name="objectId">the id of the page object to remove from the page.</param>
         <summary>Removes the <c>PdfPageObject</c> with the specified ID.</summary>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the provided objectId is negative or invalid or if the remove operation failed.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if the page object cannot be removed.</exception>
         <remarks>
           <para>Removes the <c>PdfPageObject</c> with the specified ID.</para>
           <para>
@@ -1003,23 +1017,11 @@
         <summary>Renders a page to a bitmap.</summary>
         <remarks>
           <para>Renders a page to a bitmap.</para>
-          <para>You may optionally specify a rectangular clip in the bitmap bounds. No rendering
-            outside the clip will be performed, hence it is your responsibility to initialize
-            the bitmap outside the clip.</para>
-          <para>You may optionally specify a matrix to transform the content from page coordinates
-            which are in points (1/72") to bitmap coordinates which are in pixels. If this
-            matrix is not provided this method will apply a transformation that will fit the
-            whole page to the destination clip if provided or the destination bitmap if no
-            clip is provided.</para>
-          <para>The clip and transformation are useful for implementing tile rendering where the
-            destination bitmap contains a portion of the image, for example when zooming.
-            Another useful application is for printing where the size of the bitmap holding
-            the page is too large and a client can render the page in stripes.</para>
-          <para><b>Note: </b> The destination bitmap format must be
-            <c>Config#ARGB_8888 ARGB</c>.</para>
-          <para><b>Note: </b> The optional transformation matrix must be affine as per
-            <c>android.graphics.Matrix#isAffine() Matrix.isAffine()</c>. Hence, you can specify
-            rotation, scaling, translation but not a perspective transformation.</para>
+          <para>You may optionally specify a rectangular clip in the bitmap bounds. No rendering outside the clip will be performed, hence it is your responsibility to initialize the bitmap outside the clip.</para>
+          <para>You may optionally specify a matrix to transform the content from page coordinates which are in points (1/72") to bitmap coordinates which are in pixels. If this matrix is not provided this method will apply a transformation that will fit the whole page to the destination clip if provided or the destination bitmap if no clip is provided.</para>
+          <para>The clip and transformation are useful for implementing tile rendering where the destination bitmap contains a portion of the image, for example when zooming. Another useful application is for printing where the size of the bitmap holding the page is too large and a client can render the page in stripes.</para>
+          <para><b>Note: </b> The destination bitmap format must be <see cref="P:Android.Graphics.Bitmap.Config.Argb8888">ARGB</see>.</para>
+          <para><b>Note: </b> The optional transformation matrix must be affine as per <see cref="P:Android.Graphics.Matrix.IsAffine">Matrix.IsAffine</see>. Hence, you can specify rotation, scaling, translation but not a perspective transformation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/pdf/PdfRenderer.Page#render(android.graphics.Bitmap,%20android.graphics.Rect,%20android.graphics.Matrix,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfRenderer.Page.render(android.graphics.Bitmap, android.graphics.Rect, android.graphics.Matrix, int)</code>.</a>
@@ -1078,21 +1080,14 @@
       </Parameters>
       <Docs>
         <param name="destination">Destination bitmap to write to.</param>
-        <param name="destClip">If null, default zoom is applied. In case the value is non-null, the
-                               value specifies the top top-left corner of the tile.</param>
+        <param name="destClip">If null, default zoom is applied. In case the value is non-null, the value specifies the top top-left corner of the tile.</param>
         <param name="transform">Applied to scale the bitmap up/down from default 1/72 points.</param>
-        <param name="params">Render params for the changing display mode, and / or to control the
-                               appearance of annotations and PDF form content</param>
+        <param name="params">Render params for the changing display mode, and / or to control the appearance of annotations and PDF form content</param>
         <summary>Renders a page to a bitmap.</summary>
         <remarks>
-          <para>Renders a page to a bitmap. In case of default zoom, the <c>Bitmap</c> dimensions will
-            be equal to the page dimensions. In this case, <c>Rect</c> parameter can be null.</para>
-          <para>In case of zoom, the <c>Rect</c> parameter needs to be specified which represents
-            the offset from top and left for tile generation purposes. In this case, the
-            <c>Bitmap</c> dimensions should be equal to the tile dimensions.</para>
-          <para><b>Note:</b> The method will take care of closing the bitmap. Should be
-            invoked
-            on the <c>android.annotation.WorkerThread</c> as it is long-running task.</para>
+          <para>Renders a page to a bitmap. In case of default zoom, the <see cref="T:Android.Graphics.Bitmap" /> dimensions will be equal to the page dimensions. In this case, <see cref="T:Android.Graphics.Rect" /> parameter can be null.</para>
+          <para>In case of zoom, the <see cref="T:Android.Graphics.Rect" /> parameter needs to be specified which represents the offset from top and left for tile generation purposes. In this case, the <see cref="T:Android.Graphics.Bitmap" /> dimensions should be equal to the tile dimensions.</para>
+          <para><b>Note:</b> The method will take care of closing the bitmap. Should be invoked on the <c>android.annotation.WorkerThread</c> as it is long-running task.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/pdf/PdfRenderer.Page#render(android.graphics.Bitmap,%20android.graphics.Rect,%20android.graphics.Matrix,%20android.graphics.pdf.RenderParams)" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfRenderer.Page.render(android.graphics.Bitmap, android.graphics.Rect, android.graphics.Matrix, android.graphics.pdf.RenderParams)</code>.</a>
@@ -1104,6 +1099,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the document/page is closed before invocation.</exception>
       </Docs>
     </Member>
     <Member MemberName="RenderModeForDisplay">
@@ -1237,6 +1233,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the document/page is closed before invocation.</exception>
       </Docs>
     </Member>
     <Member MemberName="SelectContent">
@@ -1275,20 +1272,11 @@
       <Docs>
         <param name="start">boundary where the selection starts (inclusive)</param>
         <param name="stop">boundary where the selection stops (exclusive)</param>
-        <summary>Return a <c>PageSelection</c> which represents the selected content that spans between
-            the two boundaries.</summary>
+        <summary>Return a <see cref="T:Android.Graphics.Pdf.Models.Selection.PageSelection" /> which represents the selected content that spans between the two boundaries.</summary>
         <returns>collection of the selected content for text, images, etc.</returns>
         <remarks>
-          <para>Return a <c>PageSelection</c> which represents the selected content that spans between
-            the two boundaries. The boundaries can be either exactly defined with text indexes, or
-            approximately defined with points on the page. The resulting selection will also be
-            exactly defined with both indexes and points. If the start and stop boundary are both at
-            the same point, selects the word at that point. In case the selection from the given
-            boundaries result in an empty space, then the method returns <c>null</c>. The start and
-            stop <c>SelectionBoundary</c> in <c>PageSelection</c> resolves to the "nearest" index
-            when returned.</para>
-          <para><b>Note:</b> Should be invoked on a <c>android.annotation.WorkerThread</c>
-            as it is long-running task.</para>
+          <para>Return a <see cref="T:Android.Graphics.Pdf.Models.Selection.PageSelection" /> which represents the selected content that spans between the two boundaries. The boundaries can be either exactly defined with text indexes, or approximately defined with points on the page. The resulting selection will also be exactly defined with both indexes and points. If the start and stop boundary are both at the same point, selects the word at that point. In case the selection from the given boundaries result in an empty space, then the method returns <see langword="null" />. The start and stop <see cref="T:Android.Graphics.Pdf.Models.Selection.SelectionBoundary" /> in <see cref="T:Android.Graphics.Pdf.Models.Selection.PageSelection" /> resolves to the "nearest" index when returned.</para>
+          <para><b>Note:</b> Should be invoked on a <c>android.annotation.WorkerThread</c> as it is long-running task.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/pdf/PdfRenderer.Page#selectContent(android.graphics.pdf.models.selection.SelectionBoundary,%20android.graphics.pdf.models.selection.SelectionBoundary)" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfRenderer.Page.selectContent(android.graphics.pdf.models.selection.SelectionBoundary, android.graphics.pdf.models.selection.SelectionBoundary)</code>.</a>
@@ -1438,8 +1426,9 @@
         <param name="annotationId">id corresponding to which the annotation is to be updated</param>
         <param name="annotation">the annotation to update</param>
         <summary>Update the given <c>PdfAnnotation</c> to the page.</summary>
-        <returns><see langword="true" /> if the annotation is updated.</returns>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The annotation cannot be updated.</exception>
+        <returns><see langword="true" /> if annotation is updated, <see langword="false" /> otherwise</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the provided annotation is of unsupported type i.e. <see cref="F:Android.Graphics.Pdf.Component.PdfAnnotationTypeEnum.Unknown" /> or if the provided annotationId is negative or if <see cref="T:Android.Graphics.Pdf.Component.PdfAnnotationTypeEnum" /> of the provided annotation is different from the original annotation's type</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if <see cref="T:Android.Graphics.Pdf.PdfRenderer" /> or <see cref="T:Android.Graphics.Pdf.PdfRenderer.Page" /> is closed before invocation</exception>
         <remarks>
           <para>Update the given <c>PdfAnnotation</c> to the page.</para>
           <para>Note: The <c>PdfAnnotationType</c> of the provided annotation must be the same as the
@@ -1492,8 +1481,9 @@
         <param name="objectId">The unique identifier of the page object to update.</param>
         <param name="pageObject">The <c>PdfPageObject</c> object to update.</param>
         <summary>Update the given <c>PdfPageObject</c> to the page.</summary>
-        <returns><see langword="true" /> if the page object is updated.</returns>
-        <exception cref="T:Java.Lang.IllegalArgumentException">The page object cannot be updated.</exception>
+        <returns><see langword="true" /> if page object is updated, <see langword="false" /> otherwise.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the provided <see cref="T:Android.Graphics.Pdf.Component.PdfPageObject" /> is unsupported or if the <see cref="T:Android.Graphics.Pdf.Component.PdfPageObjectTypeEnum" /> of the provided pageObject is different from the original pageObject's type.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if the <see cref="T:Android.Graphics.Pdf.PdfRenderer.Page" /> is closed before invocation.</exception>
         <remarks>
           <para>Update the given <c>PdfPageObject</c> to the page.</para>
           <para>Note: This method only updates the parameters of the PageObject whose setters

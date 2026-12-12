@@ -26,9 +26,24 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>{</summary>
+    <summary>A connector transforms colors from a source color space to a destination color space.</summary>
     <remarks>
-      <para>{</para>
+      <para>A connector transforms colors from a source color space to a destination color space.</para>
+      <para>A source color space is connected to a destination color space using the color transform \(C\)
+        computed from their respective transforms noted \(T_{src}\) and \(T_{dst}\) in the following equation:</para>
+      <para>$$C = T^{-1}_{dst} . T_{src}$$</para>
+      <para>The transform \(C\) shown above is only valid when the source and destination color spaces have the same profile connection space (PCS).
+        We know that instances of <see cref="T:Android.Graphics.ColorSpace" /> always use CIE XYZ as their PCS but their white points might differ.
+        When they do, we must perform a chromatic adaptation of the color spaces' transforms. To do so, we use the von Kries method described
+        in the documentation of <see cref="T:Android.Graphics.ColorSpace.Adaptation" />, using the CIE standard illuminant
+        <see cref="P:Android.Graphics.ColorSpace.IlluminantD50">D50</see> as the target white point.</para>
+      <para>Example of conversion from <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> to
+        <see cref="P:Android.Graphics.ColorSpace.Named.DciP3">DCI-P3</see>:</para>
+      <code lang="csharp">ColorSpace.Connector connector = ColorSpace.Connect(
+    ColorSpace.Get(ColorSpace.Named.Srgb!),
+    ColorSpace.Get(ColorSpace.Named.DciP3!));
+float[] p3 = connector.Transform(1.0f, 0.0f, 0.0f);
+// p3 contains { 0.9473, 0.2740, 0.2076 }</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/ColorSpace.Connector" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace.Connector</code>.</a>
@@ -308,8 +323,7 @@
                        and that will hold the result of the transform</param>
         <summary>Transforms the specified color from the source color space
             to a color in the destination color space.</summary>
-        <returns>The v array passed as a parameter, containing the specified color
-                    transformed from the source space to the destination space</returns>
+        <returns>A new array containing the same values as <paramref name="v" /> after the color-space conversion.</returns>
         <remarks>
           <para>Transforms the specified color from the source color space
             to a color in the destination color space.</para>
@@ -367,7 +381,7 @@
             to a color in the destination color space. This convenience
             method assumes a source color model with 3 components
             (typically RGB). To transform from color models with more than
-            3 components, such as <c>Model#CMYK CMYK</c>, use
+            3 components, such as <see cref="P:Android.Graphics.ColorSpace.Model.Cmyk" />, use
             <see cref="M:Android.Graphics.ColorSpace.Connector.Transform(System.Single[])" /> instead.</para>
           <para>
             <format type="text/html">
