@@ -42,12 +42,11 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>A channel that can be multiplexed via a <c>Selector</c>.</summary>
+    <summary>A channel that can be multiplexed via a <see cref="T:Java.Nio.Channels.Selector" />.</summary>
     <remarks>
-      <para>A channel that can be multiplexed via a <c>Selector</c>.</para>
+      <para>A channel that can be multiplexed via a <see cref="T:Java.Nio.Channels.Selector" />.</para>
       <para>In order to be used with a selector, an instance of this class must
-            first be <i>registered</i> via the <c>#register(Selector,int,Object)
-            register</c> method.  This method returns a new <c>SelectionKey</c> object
+            first be <i>registered</i> via the <see cref="M:Java.Nio.Channels.SelectableChannel.Register(Java.Nio.Channels.Selector,Java.Nio.Channels.Operations,Java.Lang.Object)" /> method.  This method returns a new <see cref="T:Java.Nio.Channels.SelectionKey" /> object
             that represents the channel's registration with the selector.</para>
       <para>Once registered with a selector, a channel remains registered until it
             is <i>deregistered</i>.  This involves deallocating whatever resources were
@@ -55,25 +54,24 @@
       <para>A channel cannot be deregistered directly; instead, the key representing
             its registration must be <i>cancelled</i>.  Cancelling a key requests that
             the channel be deregistered during the selector's next selection operation.
-            A key may be cancelled explicitly by invoking its <c>SelectionKey#cancel() cancel</c> method.  All of a channel's keys are cancelled
-            implicitly when the channel is closed, whether by invoking its <c>Channel#close close</c> method or by interrupting a thread blocked in an I/O
+            A key may be cancelled explicitly by invoking its <see cref="M:Java.Nio.Channels.SelectionKey.Cancel" /> method.  All of a channel's keys are cancelled
+            implicitly when the channel is closed, whether by invoking its <see cref="M:Java.Nio.Channels.IChannel.Close" /> method or by interrupting a thread blocked in an I/O
             operation upon the channel.</para>
       <para>If the selector itself is closed then the channel will be deregistered,
             and the key representing its registration will be invalidated, without
             further delay.</para>
       <para>A channel may be registered at most once with any particular selector.</para>
       <para>Whether or not a channel is registered with one or more selectors may be
-            determined by invoking the <c>#isRegistered isRegistered</c> method.</para>
+            determined by invoking the <see cref="P:Java.Nio.Channels.SelectableChannel.IsRegistered" /> method.</para>
       <para>Selectable channels are safe for use by multiple concurrent
             threads.</para>
-      <para>"bm"&gt;&lt;h2&gt;Blocking mode&lt;/h2&gt;
-            
-            A selectable channel is either in <i>blocking</i> mode or in
+      <para><b>Blocking mode</b></para>
+      <para>A selectable channel is either in <i>blocking</i> mode or in
             <i>non-blocking</i> mode.  In blocking mode, every I/O operation invoked
             upon the channel will block until it completes.  In non-blocking mode an I/O
             operation will never block and may transfer fewer bytes than were requested
             or possibly no bytes at all.  The blocking mode of a selectable channel may
-            be determined by invoking its <c>#isBlocking isBlocking</c> method.</para>
+            be determined by invoking its <see cref="P:Java.Nio.Channels.SelectableChannel.IsBlocking" /> method.</para>
       <para>Newly-created selectable channels are always in blocking mode.
             Non-blocking mode is most useful in conjunction with selector-based
             multiplexing.  A channel must be placed into non-blocking mode before being
@@ -171,12 +169,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Retrieves the object upon which the <c>#configureBlocking
-            configureBlocking</c> and <c>#register register</c> methods synchronize.</summary>
+        <summary>Retrieves the object upon which the <see cref="M:Java.Nio.Channels.SelectableChannel.ConfigureBlocking(System.Boolean)" /> and register methods synchronize.</summary>
         <returns>The blocking-mode lock object</returns>
         <remarks>
-          <para>Retrieves the object upon which the <c>#configureBlocking
-            configureBlocking</c> and <c>#register register</c> methods synchronize.
+          <para>Retrieves the object upon which the <see cref="M:Java.Nio.Channels.SelectableChannel.ConfigureBlocking(System.Boolean)" /> and <c>register</c> methods synchronize.
             This is often useful in the implementation of adaptors that require a
             specific blocking mode to be maintained for a short period of time.</para>
           <para>
@@ -224,13 +220,13 @@
         <remarks>
           <para>Adjusts this channel's blocking mode.</para>
           <para>If this channel is registered with one or more selectors then an
-            attempt to place it into blocking mode will cause an <c>IllegalBlockingModeException</c> to be thrown.</para>
+            attempt to place it into blocking mode will cause an <see cref="T:Java.Nio.Channels.IllegalBlockingModeException" /> to be thrown.</para>
           <para>This method may be invoked at any time.  The new blocking mode will
             only affect I/O operations that are initiated after this method returns.
             For some implementations this may require blocking until all pending I/O
             operations are complete.</para>
           <para>If this method is invoked while another invocation of this method or
-            of the <c>#register(Selector, int) register</c> method is in progress
+            of the <see cref="M:Java.Nio.Channels.SelectableChannel.Register(Java.Nio.Channels.Selector,Java.Nio.Channels.Operations)" /> method is in progress
             then it will first block until the other operation is complete.</para>
           <para>
             <format type="text/html">
@@ -244,11 +240,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">if this channel is closed.</exception>
-        <exception cref="T:Java.Nio.Channels.IllegalBlockingModeException">if <c>block</c> is <c>true</c> and this channel has been
-             registered with at least one selector.</exception>
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs.
-</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.Nio.Channels.IllegalBlockingModeException">If <c>block</c> is <c>true</c> and this channel is
+                registered with one or more selectors</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="IsBlocking">
@@ -497,14 +492,10 @@
         <remarks>
           <para>Registers this channel with the given selector, returning a selection
             key.</para>
-          <para>An invocation of this convenience method of the form
-            
-            &lt;blockquote&gt;<c>sc.register(sel, ops)</c>&lt;/blockquote&gt;
-            
-            behaves in exactly the same way as the invocation
-            
-            &lt;blockquote&gt;<c>sc.</c><c>#register(java.nio.channels.Selector,int,java.lang.Object)
-            register(sel, ops, null)</c>&lt;/blockquote&gt;</para>
+          <para>An invocation of this convenience method of the form</para>
+          <para><c>sc.register(sel, ops)</c></para>
+          <para>behaves in exactly the same way as the invocation</para>
+          <para><c>sc.</c><see cref="M:Java.Nio.Channels.SelectableChannel.Register(Java.Nio.Channels.Selector,Java.Nio.Channels.Operations,Java.Lang.Object)">register(sel, ops, null)</see></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/SelectableChannel#register(java.nio.channels.Selector,%20int)" title="Reference documentation">Java documentation for <code>java.nio.channels.SelectableChannel.register(java.nio.channels.Selector, int)</code>.</a>
@@ -517,13 +508,16 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">if the channel is closed.</exception>
-        <exception cref="T:Java.Nio.Channels.IllegalBlockingModeException">if the channel is in blocking mode.</exception>
-        <exception cref="T:Java.Nio.Channels.IllegalSelectorException">if this channel does not have the same provider as the given
-             selector.</exception>
-        <exception cref="T:Java.Nio.Channels.CancelledKeyException">if this channel is registered but its key has been canceled.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the operation given is not supported by this channel.
-</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.Nio.Channels.IllegalBlockingModeException">If this channel is in blocking mode</exception>
+        <exception cref="T:Java.Nio.Channels.IllegalSelectorException">If this channel was not created by the same provider
+                as the given selector</exception>
+        <exception cref="T:Java.Nio.Channels.CancelledKeyException">If this channel is currently registered with the given selector
+                but the corresponding key has already been cancelled</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If a bit in <c>ops</c> does not correspond to an operation
+                that is supported by this channel, that is, if <c>set &amp;
+                ~validOps() != 0</c></exception>
+        <exception cref="T:Java.Nio.Channels.ClosedSelectorException">If the selector is closed</exception>
       </Docs>
     </Member>
     <Member MemberName="Register">
@@ -571,9 +565,9 @@
           <para>If this channel is currently registered with the given selector then
             the selection key representing that registration is returned.  The key's
             interest set will have been changed to <c>ops</c>, as if by invoking
-            the <c>SelectionKey#interestOps(int) interestOps(int)</c> method.  If
+            the <see cref="M:Java.Nio.Channels.SelectionKey.InterestOps(Java.Nio.Channels.Operations)">interestOps(int)</see> method.  If
             the <c>att</c> argument is not <c>null</c> then the key's attachment
-            will have been set to that value.  A <c>CancelledKeyException</c> will
+            will have been set to that value.  A <see cref="T:Java.Nio.Channels.CancelledKeyException" /> will
             be thrown if the key has already been cancelled.</para>
           <para>Otherwise this channel has not yet been registered with the given
             selector, so it is registered and the resulting new key is returned.
@@ -583,7 +577,7 @@
             while a selection operation is in progress then it has no effect upon
             that operation; the new registration or change to the key's interest set
             will be seen by the next selection operation.  If this method is invoked
-            while an invocation of <c>#configureBlocking(boolean) configureBlocking</c>
+            while an invocation of <see cref="M:Java.Nio.Channels.SelectableChannel.ConfigureBlocking(System.Boolean)" />
             is in progress then it will block until the channel's blocking mode has
             been adjusted.</para>
           <para>If this channel is closed while this operation is in progress then
@@ -601,13 +595,16 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">if this channel is closed.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>ops</c> is not supported by this channel.</exception>
-        <exception cref="T:Java.Nio.Channels.IllegalBlockingModeException">if this channel is in blocking mode.</exception>
-        <exception cref="T:Java.Nio.Channels.IllegalSelectorException">if this channel does not have the same provider as the given
-             selector.</exception>
-        <exception cref="T:Java.Nio.Channels.CancelledKeyException">if this channel is registered but its key has been canceled.
-</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If a bit in the <c>ops</c> set does not correspond to an
+                operation that is supported by this channel, that is, if
+                <c>set &amp; ~validOps() != 0</c></exception>
+        <exception cref="T:Java.Nio.Channels.IllegalBlockingModeException">If this channel is in blocking mode</exception>
+        <exception cref="T:Java.Nio.Channels.IllegalSelectorException">If this channel was not created by the same provider
+                as the given selector</exception>
+        <exception cref="T:Java.Nio.Channels.CancelledKeyException">If this channel is currently registered with the given selector
+                but the corresponding key has already been cancelled</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedSelectorException">If the selector is closed</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">

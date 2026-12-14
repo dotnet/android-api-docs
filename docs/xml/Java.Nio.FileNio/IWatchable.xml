@@ -30,11 +30,11 @@
     <remarks>
       <para>An object that may be registered with a watch service so that it can be
             <i>watched</i> for changes and events.</para>
-      <para>This interface defines the <c>#register register</c> method to register
-            the object with a <c>WatchService</c> returning a <c>WatchKey</c> to
+      <para>This interface defines the <c>register</c> method to register
+            the object with a <see cref="T:Java.Nio.FileNio.IWatchService" /> returning a <see cref="T:Java.Nio.FileNio.IWatchKey" /> to
             represent the registration. An object may be registered with more than one
             watch service. Registration with a watch service is cancelled by invoking the
-            key's <c>WatchKey#cancel cancel</c> method.</para>
+            key's <see cref="M:Java.Nio.FileNio.IWatchKey.Cancel" /> method.</para>
       <para>Added in 1.7.</para>
       <para>
         <format type="text/html">
@@ -98,6 +98,10 @@
         <returns>a key representing the registration of this object with the
                      given watch service</returns>
         <remarks>
+          <para>Registers an object with a watch service.</para>
+          <para>An invocation of this method behaves in exactly the same way as the
+            invocation</para>
+          <code lang="text/java">watchable.register(watcher, events, new WatchEvent.Modifier[0]);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Watchable#register(java.nio.file.WatchService,%20java.nio.file.Kind)" title="Reference documentation">Java documentation for <code>java.nio.file.Watchable.register(java.nio.file.WatchService, java.nio.file.Kind)</code>.</a>
@@ -109,6 +113,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if unsupported events are specified</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if an invalid of combination of events are specified</exception>
+        <exception cref="T:Java.Nio.FileNio.ClosedWatchServiceException">if the watch service is closed</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager is installed and it denies an unspecified
+                permission required to monitor this object. Implementations of
+                this interface should specify the permission checks.</exception>
       </Docs>
     </Member>
     <Member MemberName="Register">
@@ -169,6 +180,19 @@
         <returns>a key representing the registration of this object with the
                      given watch service</returns>
         <remarks>
+          <para>Registers an object with a watch service.</para>
+          <para>If the file system object identified by this object is currently
+            registered with the watch service then the watch key, representing that
+            registration, is returned after changing the event set or modifiers to
+            those specified by the <c>events</c> and <c>modifiers</c> parameters.
+            Changing the event set does not cause pending events for the object to be
+            discarded. Objects are automatically registered for the <see cref="P:Java.Nio.FileNio.StandardWatchEventKinds.Overflow" /> event. This event is not
+            required to be present in the array of events.</para>
+          <para>Otherwise the file system object has not yet been registered with the
+            given watch service, so it is registered and the resulting new key is
+            returned.</para>
+          <para>Implementations of this interface should specify the events they
+            support.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Watchable#register(java.nio.file.WatchService,%20java.nio.file.WatchEvent.Kind%3C?%3E%5B%5D,%20java.nio.file.WatchEvent.Modifier...)" title="Reference documentation">Java documentation for <code>java.nio.file.Watchable.register(java.nio.file.WatchService, java.nio.file.WatchEvent.Kind&lt;?&gt;[], java.nio.file.WatchEvent.Modifier...)</code>.</a>
@@ -181,6 +205,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if unsupported events or modifiers are specified</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if an invalid of combination of events are modifiers are specified</exception>
+        <exception cref="T:Java.Nio.FileNio.ClosedWatchServiceException">if the watch service is closed</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager is installed and it denies an unspecified
+                permission required to monitor this object. Implementations of
+                this interface should specify the permission checks.</exception>
       </Docs>
     </Member>
   </Members>

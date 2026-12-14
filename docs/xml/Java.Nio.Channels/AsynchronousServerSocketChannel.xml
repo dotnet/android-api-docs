@@ -56,8 +56,8 @@
             <c>#open open</c> method of this class.
             A newly-created asynchronous server-socket channel is open but not yet bound.
             It can be bound to a local address and configured to listen for connections
-            by invoking the <c>#bind(SocketAddress,int) bind</c> method. Once bound,
-            the <c>#accept(Object,CompletionHandler) accept</c> method
+            by invoking the <see cref="M:Java.Nio.Channels.AsynchronousServerSocketChannel.Bind(Java.Net.SocketAddress,System.Int32)" /> method. Once bound,
+            the <see cref="M:Java.Nio.Channels.AsynchronousServerSocketChannel.Accept(Java.Lang.Object,Java.Nio.Channels.ICompletionHandler)" /> method
             is used to initiate the accepting of connections to the channel's socket.
             An attempt to invoke the <c>accept</c> method on an unbound channel will
             cause a <c>NotYetBoundException</c> to be thrown.</para>
@@ -65,8 +65,7 @@
             though at most one accept operation can be outstanding at any time.
             If a thread initiates an accept operation before a previous accept operation
             has completed then an <c>AcceptPendingException</c> will be thrown.</para>
-      <para>Socket options are configured using the <c>#setOption(SocketOption,Object)
-            setOption</c> method. Channels of this type support the following options:
+      <para>Socket options are configured using the <see cref="M:Java.Nio.Channels.AsynchronousServerSocketChannel.SetOption(Java.Net.ISocketOption,Java.Lang.Object)" /> method. Channels of this type support the following options:
             &lt;blockquote&gt;
             &lt;table class="striped"&gt;
             &lt;caption style="display:none"&gt;Socket options&lt;/caption&gt;
@@ -78,11 +77,11 @@
             &lt;/thead&gt;
             &lt;tbody&gt;
               &lt;tr&gt;
-                &lt;th scope="row"&gt; <c>java.net.StandardSocketOptions#SO_RCVBUF SO_RCVBUF</c>&lt;/th&gt;
+                &lt;th scope="row"&gt; <see cref="P:Java.Net.StandardSocketOptions.SoRcvbuf" />&lt;/th&gt;
                 &lt;td&gt; The size of the socket receive buffer &lt;/td&gt;
               &lt;/tr&gt;
               &lt;tr&gt;
-                &lt;th scope="row"&gt; <c>java.net.StandardSocketOptions#SO_REUSEADDR SO_REUSEADDR</c>&lt;/th&gt;
+                &lt;th scope="row"&gt; <see cref="P:Java.Net.StandardSocketOptions.SoReuseaddr" />&lt;/th&gt;
                 &lt;td&gt; Re-use address &lt;/td&gt;
               &lt;/tr&gt;
             &lt;/tbody&gt;
@@ -216,7 +215,7 @@
             connection made to this channel's socket. The method behaves in exactly
             the same manner as the <see cref="M:Java.Nio.Channels.AsynchronousServerSocketChannel.Accept(Java.Lang.Object,Java.Nio.Channels.ICompletionHandler)" /> method
             except that instead of specifying a completion handler, this method
-            returns a <c>Future</c> representing the pending result. The <c>Future</c>'s <c>Future#get() get</c> method returns the <c>AsynchronousSocketChannel</c> to the new connection on successful completion.</para>
+            returns a <c>Future</c> representing the pending result. The <c>Future</c>'s <see cref="M:Java.Util.Concurrent.IFuture.Get" /> method returns the <see cref="T:Java.Nio.Channels.AsynchronousSocketChannel" /> to the new connection on successful completion.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/AsynchronousServerSocketChannel#accept()" title="Reference documentation">Java documentation for <code>java.nio.channels.AsynchronousServerSocketChannel.accept()</code>.</a>
@@ -228,6 +227,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.Channels.AcceptPendingException">If an accept operation is already in progress on this channel</exception>
+        <exception cref="T:Java.Nio.Channels.NotYetBoundException">If this channel's socket has not yet been bound</exception>
       </Docs>
     </Member>
     <Member MemberName="Accept">
@@ -272,18 +273,18 @@
             connection made to this channel's socket. The <c>handler</c> parameter is
             a completion handler that is invoked when a connection is accepted (or
             the operation fails). The result passed to the completion handler is
-            the <c>AsynchronousSocketChannel</c> to the new connection.</para>
-          <para>When a new connection is accepted then the resulting <c>AsynchronousSocketChannel</c> will be bound to the same <c>AsynchronousChannelGroup</c> as this channel. If the group is <c>AsynchronousChannelGroup#isShutdown shutdown</c> and a connection is accepted,
-            then the connection is closed, and the operation completes with an <c>IOException</c> and cause <c>ShutdownChannelGroupException</c>.</para>
+            the <see cref="T:Java.Nio.Channels.AsynchronousSocketChannel" /> to the new connection.</para>
+          <para>When a new connection is accepted then the resulting <c>AsynchronousSocketChannel</c> will be bound to the same <see cref="T:Java.Nio.Channels.AsynchronousChannelGroup" /> as this channel. If the group is <see cref="P:Java.Nio.Channels.AsynchronousChannelGroup.IsShutdown">shutdown</see> and a connection is accepted,
+            then the connection is closed, and the operation completes with an <c>IOException</c> and cause <see cref="T:Java.Nio.Channels.ShutdownChannelGroupException" />.</para>
           <para>To allow for concurrent handling of new connections, the completion
             handler is not invoked directly by the initiating thread when a new
             connection is accepted immediately (see Threading).</para>
           <para>If a security manager has been installed then it verifies that the
             address and port number of the connection's remote endpoint are permitted
-            by the security manager's <c>SecurityManager#checkAccept checkAccept</c>
+            by the security manager's <see cref="M:Java.Lang.SecurityManager.CheckAccept(System.String,System.Int32)" />
             method. The permission check is performed with privileges that are restricted
             by the calling context of this method. If the permission check fails then
-            the connection is closed and the operation completes with a <c>SecurityException</c>.</para>
+            the connection is closed and the operation completes with a <see cref="T:Java.Lang.SecurityException" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/AsynchronousServerSocketChannel#accept(A,%20java.nio.channels.CompletionHandler%3Cjava.nio.channels.AsynchronousSocketChannel,%20?%20super%20A%3E)" title="Reference documentation">Java documentation for <code>java.nio.channels.AsynchronousServerSocketChannel.accept(A, java.nio.channels.CompletionHandler&lt;java.nio.channels.AsynchronousSocketChannel, ? super A&gt;)</code>.</a>
@@ -295,6 +296,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.Channels.AcceptPendingException">If an accept operation is already in progress on this channel</exception>
+        <exception cref="T:Java.Nio.Channels.NotYetBoundException">If this channel's socket has not yet been bound</exception>
+        <exception cref="T:Java.Nio.Channels.ShutdownChannelGroupException">If the channel group has terminated</exception>
       </Docs>
     </Member>
     <Member MemberName="Bind">
@@ -348,6 +352,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.Channels.AlreadyBoundException">If the socket is already bound</exception>
+        <exception cref="T:Java.Nio.Channels.UnsupportedAddressTypeException">If the type of the given address is not supported</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager is installed and it denies an unspecified
+                permission. An implementation of this interface should specify
+                any required permissions.</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If the channel is closed</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Bind">
@@ -407,6 +418,11 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.Channels.AlreadyBoundException">If the socket is already bound</exception>
+        <exception cref="T:Java.Nio.Channels.UnsupportedAddressTypeException">If the type of the given address is not supported</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager has been installed and its <see cref="M:Java.Lang.SecurityManager.CheckListen(System.Int32)" /> method denies the operation</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If the channel is closed</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Close">
@@ -441,10 +457,10 @@
         <remarks>
           <para>Closes this channel.</para>
           <para>Any outstanding asynchronous operations upon this channel will
-            complete with the exception <c>AsynchronousCloseException</c>. After a
+            complete with the exception <see cref="T:Java.Nio.Channels.AsynchronousCloseException" />. After a
             channel is closed, further attempts to initiate asynchronous I/O
-            operations complete immediately with cause <c>ClosedChannelException</c>.</para>
-          <para>This method otherwise behaves exactly as specified by the <c>Channel</c> interface.</para>
+            operations complete immediately with cause <see cref="T:Java.Nio.Channels.ClosedChannelException" />.</para>
+          <para>This method otherwise behaves exactly as specified by the <see cref="T:Java.Nio.Channels.IChannel" /> interface.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/AsynchronousChannel#close()" title="Reference documentation">Java documentation for <code>java.nio.channels.AsynchronousChannel.close()</code>.</a>
@@ -456,6 +472,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="IsOpen">
@@ -669,8 +686,7 @@
         <returns>A new asynchronous server socket channel</returns>
         <remarks>
           <para>Opens an asynchronous server-socket channel.</para>
-          <para>The new channel is created by invoking the <c>java.nio.channels.spi.AsynchronousChannelProvider#openAsynchronousServerSocketChannel
-            openAsynchronousServerSocketChannel</c> method on the <c>java.nio.channels.spi.AsynchronousChannelProvider</c> object that created
+          <para>The new channel is created by invoking the <see cref="M:Java.Nio.Channels.Spi.AsynchronousChannelProvider.OpenAsynchronousServerSocketChannel(Java.Nio.Channels.AsynchronousChannelGroup)" /> method on the <see cref="T:Java.Nio.Channels.Spi.AsynchronousChannelProvider" /> object that created
             the given group. If the group parameter is <c>null</c> then the
             resulting channel is created by the system-wide default provider, and
             bound to the <i>default group</i>.</para>
@@ -780,6 +796,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the value is not a valid value for this socket option</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">

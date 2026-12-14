@@ -35,17 +35,17 @@
             events. For example a file manager may use a watch service to monitor a
             directory for changes so that it can update its display of the list of files
             when files are created or deleted.</para>
-      <para>A <c>Watchable</c> object is registered with a watch service by invoking
-            its <c>Watchable#register register</c> method, returning a <c>WatchKey</c>
+      <para>A <see cref="T:Java.Nio.FileNio.IWatchable" /> object is registered with a watch service by invoking
+            its <c>register</c> method, returning a <see cref="T:Java.Nio.FileNio.IWatchKey" />
             to represent the registration. When an event for an object is detected the
             key is <i>signalled</i>, and if not currently signalled, it is queued to
             the watch service so that it can be retrieved by consumers that invoke the
-            <c>#poll() poll</c> or <c>#take() take</c> methods to retrieve keys
+            <see cref="M:Java.Nio.FileNio.IWatchService.Poll" /> or <see cref="M:Java.Nio.FileNio.IWatchService.Take" /> methods to retrieve keys
             and process events. Once the events have been processed the consumer
-            invokes the key's <c>WatchKey#reset reset</c> method to reset the key which
+            invokes the key's <see cref="M:Java.Nio.FileNio.IWatchKey.Reset" /> method to reset the key which
             allows the key to be signalled and re-queued with further events.</para>
       <para>Registration with a watch service is cancelled by invoking the key's
-            <c>WatchKey#cancel cancel</c> method. A key that is queued at the time that
+            <see cref="M:Java.Nio.FileNio.IWatchKey.Cancel" /> method. A key that is queued at the time that
             it is cancelled remains in the queue until it is retrieved. Depending on the
             object, a key may be cancelled automatically. For example, suppose a
             directory is watched and the watch service detects that it has been deleted
@@ -56,19 +56,18 @@
       <para>A watch service is safe for use by multiple concurrent consumers. To
             ensure that only one consumer processes the events for a particular object at
             any time then care should be taken to ensure that the key's <c>reset</c>
-            method is only invoked after its events have been processed. The <c>#close close</c> method may be invoked at any time to close the service causing
+            method is only invoked after its events have been processed. The <see cref="M:Java.Nio.FileNio.IWatchService.Close" /> method may be invoked at any time to close the service causing
             any threads waiting to retrieve keys, to throw <c>ClosedWatchServiceException</c>.</para>
       <para>File systems may report events faster than they can be retrieved or
             processed and an implementation may impose an unspecified limit on the number
             of events that it may accumulate. Where an implementation <i>knowingly</i>
-            discards events then it arranges for the key's <c>WatchKey#pollEvents
-            pollEvents</c> method to return an element with an event type of <c>StandardWatchEventKinds#OVERFLOW OVERFLOW</c>. This event can be used by the
+            discards events then it arranges for the key's <see cref="M:Java.Nio.FileNio.IWatchKey.PollEvents" /> method to return an element with an event type of <see cref="P:Java.Nio.FileNio.StandardWatchEventKinds.Overflow" />. This event can be used by the
             consumer as a trigger to re-examine the state of the object.</para>
       <para>When an event is reported to indicate that a file in a watched directory
             has been modified then there is no guarantee that the program (or programs)
             that have modified the file have completed. Care should be taken to coordinate
             access with other programs that may be updating the file.
-            The <c>java.nio.channels.FileChannel FileChannel</c> class defines methods
+            The <see cref="T:Java.Nio.Channels.FileChannel" /> class defines methods
             to lock regions of a file against access by other programs.</para>
       <para><b>Platform dependencies</b></para>
       <para>The implementation that observes events from the file system is intended
@@ -77,7 +76,7 @@
             facility is not available. Consequently, many of the details on how events
             are detected, their timeliness, and whether their ordering is preserved are
             highly implementation specific. For example, when a file in a watched
-            directory is modified then it may result in a single <c>StandardWatchEventKinds#ENTRY_MODIFY ENTRY_MODIFY</c> event in some
+            directory is modified then it may result in a single <see cref="P:Java.Nio.FileNio.StandardWatchEventKinds.EntryModify" /> event in some
             implementations but several events in other implementations. Short-lived
             files (meaning files that are deleted very quickly after they are created)
             may not be detected by primitive implementations that periodically poll the
@@ -131,12 +130,11 @@
         <summary>Closes this watch service.</summary>
         <remarks>
           <para>Closes this watch service.</para>
-          <para>If a thread is currently blocked in the <c>#take take</c> or <c>#poll(long,TimeUnit) poll</c> methods waiting for a key to be queued then
-            it immediately receives a <c>ClosedWatchServiceException</c>. Any
-            valid keys associated with this watch service are <c>WatchKey#isValid
-            invalidated</c>.</para>
+          <para>If a thread is currently blocked in the <see cref="M:Java.Nio.FileNio.IWatchService.Take" /> or <see cref="M:Java.Nio.FileNio.IWatchService.Poll(System.Int64,Java.Util.Concurrent.TimeUnit)" /> methods waiting for a key to be queued then
+            it immediately receives a <see cref="T:Java.Nio.FileNio.ClosedWatchServiceException" />. Any
+            valid keys associated with this watch service are <see cref="P:Java.Nio.FileNio.IWatchKey.IsValid">invalidated</see>.</para>
           <para>After a watch service is closed, any further attempt to invoke
-            operations upon it will throw <c>ClosedWatchServiceException</c>.
+            operations upon it will throw <see cref="T:Java.Nio.FileNio.ClosedWatchServiceException" />.
             If this watch service is already closed then invoking this method
             has no effect.</para>
           <para>
@@ -150,6 +148,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Poll">
@@ -198,6 +197,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.FileNio.ClosedWatchServiceException">if this watch service is closed</exception>
       </Docs>
     </Member>
     <Member MemberName="Poll">
@@ -252,6 +252,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.FileNio.ClosedWatchServiceException">if this watch service is closed, or it is closed while waiting
+                for the next key</exception>
+        <exception cref="T:Java.Lang.InterruptedException">if interrupted while waiting</exception>
       </Docs>
     </Member>
     <Member MemberName="Take">
@@ -298,6 +301,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.FileNio.ClosedWatchServiceException">if this watch service is closed, or it is closed while waiting
+                for the next key</exception>
+        <exception cref="T:Java.Lang.InterruptedException">if interrupted while waiting</exception>
       </Docs>
     </Member>
   </Members>

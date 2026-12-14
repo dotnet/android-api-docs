@@ -48,64 +48,62 @@
     <remarks>
       <para>Provides an interface to a file system and is the factory for objects to
             access files and other objects in the file system.</para>
-      <para>The default file system, obtained by invoking the <c>FileSystems#getDefault
-            FileSystems.getDefault</c> method, provides access to the file system that is
-            accessible to the Java virtual machine. The <c>FileSystems</c> class defines
+      <para>The default file system, obtained by invoking the <see cref="P:Java.Nio.FileNio.FileSystems.Default" /> method, provides access to the file system that is
+            accessible to the Java virtual machine. The <see cref="T:Java.Nio.FileNio.FileSystems" /> class defines
             methods to create file systems that provide access to other types of (custom)
             file systems.</para>
-      <para>A file system is the factory for several types of objects:
-            
-            &lt;ul&gt;
-              &lt;li&gt;</para>
-      <para>The <c>#getPath getPath</c> method converts a system dependent
-                <i>path string</i>, returning a <c>Path</c> object that may be used
-                to locate and access a file.</para>
-      <para>&lt;/li&gt;
-              &lt;li&gt;</para>
-      <para>The <c>#getPathMatcher  getPathMatcher</c> method is used
-                to create a <c>PathMatcher</c> that performs match operations on
-                paths.</para>
-      <para>&lt;/li&gt;
-              &lt;li&gt;</para>
-      <para>The <c>#getFileStores getFileStores</c> method returns an iterator
-                over the underlying <c>FileStore file-stores</c>.</para>
-      <para>&lt;/li&gt;
-              &lt;li&gt;</para>
-      <para>The <c>#getUserPrincipalLookupService getUserPrincipalLookupService</c>
-                method returns the <c>UserPrincipalLookupService</c> to lookup users or
-                groups by name.</para>
-      <para>&lt;/li&gt;
-              &lt;li&gt;</para>
-      <para>The <c>#newWatchService newWatchService</c> method creates a
-                <c>WatchService</c> that may be used to watch objects for changes and
-                events.</para>
-      <para>&lt;/li&gt;
-            &lt;/ul&gt;</para>
+      <para>A file system is the factory for several types of objects:</para>
+      <list type="bullet">
+        <item>
+          <description>The <see cref="M:Java.Nio.FileNio.FileSystem.GetPath(System.String,System.String[])" /> method converts a system dependent
+            <i>path string</i>, returning a <see cref="T:Java.Nio.FileNio.IPath" /> object that may be used
+            to locate and access a file.</description>
+        </item>
+        <item>
+          <description>The <see cref="M:Java.Nio.FileNio.FileSystem.GetPathMatcher(System.String)" /> method is used
+            to create a <see cref="T:Java.Nio.FileNio.IPathMatcher" /> that performs match operations on
+            paths.</description>
+        </item>
+        <item>
+          <description>The <see cref="P:Java.Nio.FileNio.FileSystem.FileStores" /> method returns an iterator
+            over the underlying <see cref="T:Java.Nio.FileNio.FileStore">file-stores</see>.</description>
+        </item>
+        <item>
+          <description>The <see cref="P:Java.Nio.FileNio.FileSystem.UserPrincipalLookupService" />
+            method returns the <see cref="T:Java.Nio.FileNio.Attributes.UserPrincipalLookupService" /> to lookup users or
+            groups by name.</description>
+        </item>
+        <item>
+          <description>The <see cref="M:Java.Nio.FileNio.FileSystem.NewWatchService" /> method creates a
+            <see cref="T:Java.Nio.FileNio.IWatchService" /> that may be used to watch objects for changes and
+            events.</description>
+        </item>
+      </list>
       <para>File systems vary greatly. In some cases the file system is a single
             hierarchy of files with one top-level root directory. In other cases it may
             have several distinct file hierarchies, each with its own top-level root
-            directory. The <c>#getRootDirectories getRootDirectories</c> method may be
+            directory. The <see cref="P:Java.Nio.FileNio.FileSystem.RootDirectories" /> method may be
             used to iterate over the root directories in the file system. A file system
-            is typically composed of one or more underlying <c>FileStore file-stores</c>
+            is typically composed of one or more underlying <see cref="T:Java.Nio.FileNio.FileStore">file-stores</see>
             that provide the storage for the files. Theses file stores can also vary in
             the features they support, and the file attributes or <i>meta-data</i> that
             they associate with files.</para>
       <para>A file system is open upon creation and can be closed by invoking its
-            <c>#close() close</c> method. Once closed, any further attempt to access
-            objects in the file system cause <c>ClosedFileSystemException</c> to be
-            thrown. File systems created by the default <c>FileSystemProvider provider</c>
+            <see cref="M:Java.Nio.FileNio.FileSystem.Close" /> method. Once closed, any further attempt to access
+            objects in the file system cause <see cref="T:Java.Nio.FileNio.ClosedFileSystemException" /> to be
+            thrown. File systems created by the default <see cref="T:Java.Nio.FileNio.Spi.FileSystemProvider">provider</see>
             cannot be closed.</para>
       <para>A <c>FileSystem</c> can provide read-only or read-write access to the
             file system. Whether or not a file system provides read-only access is
             established when the <c>FileSystem</c> is created and can be tested by invoking
-            its <c>#isReadOnly() isReadOnly</c> method. Attempts to write to file stores
-            by means of an object associated with a read-only file system throws <c>ReadOnlyFileSystemException</c>.</para>
-      <para>File systems are safe for use by multiple concurrent threads. The <c>#close close</c> method may be invoked at any time to close a file system but
+            its <see cref="P:Java.Nio.FileNio.FileSystem.IsReadOnly" /> method. Attempts to write to file stores
+            by means of an object associated with a read-only file system throws <see cref="T:Java.Nio.FileNio.ReadOnlyFileSystemException" />.</para>
+      <para>File systems are safe for use by multiple concurrent threads. The <see cref="M:Java.Nio.FileNio.FileSystem.Close" /> method may be invoked at any time to close a file system but
             whether a file system is <i>asynchronously closeable</i> is provider specific
             and therefore unspecified. In other words, if a thread is accessing an
             object in a file system, and another thread invokes the <c>close</c> method
             then it may require to block until the first operation is complete. Closing
-            a file system causes all open channels, watch services, and other <c>Closeable closeable</c> objects associated with the file system to be closed.</para>
+            a file system causes all open channels, watch services, and other <see cref="T:Java.IO.ICloseable" /> objects associated with the file system to be closed.</para>
       <para>Added in 1.7.</para>
       <para>
         <format type="text/html">
@@ -212,11 +210,11 @@
           <para>Closes this file system.</para>
           <para>After a file system is closed then all subsequent access to the file
             system, either by methods defined by this class or on objects associated
-            with this file system, throw <c>ClosedFileSystemException</c>. If the
+            with this file system, throw <see cref="T:Java.Nio.FileNio.ClosedFileSystemException" />. If the
             file system is already closed then invoking this method has no effect.</para>
-          <para>Closing a file system will close all open <c>java.nio.channels.Channel channels</c>, <c>DirectoryStream directory-streams</c>,
-            <c>WatchService watch-service</c>, and other closeable objects associated
-            with this file system. The <c>FileSystems#getDefault default</c> file
+          <para>Closing a file system will close all open <see cref="T:Java.Nio.Channels.IChannel">channels</see>, <see cref="T:Java.Nio.FileNio.IDirectoryStream">directory-streams</see>,
+            <see cref="T:Java.Nio.FileNio.IWatchService">watch-service</see>, and other closeable objects associated
+            with this file system. The <see cref="P:Java.Nio.FileNio.FileSystems.Default">default</see> file
             system cannot be closed.</para>
           <para>
             <format type="text/html">
@@ -229,6 +227,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">Thrown in the case of the default file system</exception>
       </Docs>
     </Member>
     <Member MemberName="FileStores">
@@ -315,6 +315,39 @@
             a path string, to a <c>Path</c>.</summary>
         <returns>the resulting <c>Path</c></returns>
         <remarks>
+          <para>Converts a path string, or a sequence of strings that when joined form
+            a path string, to a <c>Path</c>. If <c>more</c> does not specify any
+            elements then the value of the <c>first</c> parameter is the path string
+            to convert. If <c>more</c> specifies one or more elements then each
+            non-empty string, including <c>first</c>, is considered to be a sequence
+            of name elements (see <see cref="T:Java.Nio.FileNio.IPath" />) and is joined to form a path string.
+            The details as to how the Strings are joined is provider specific but
+            typically they will be joined using the <see cref="P:Java.Nio.FileNio.FileSystem.Separator">name-separator</see> as the separator. For example, if the name separator is
+            "<c>/</c>" and <c>getPath("/foo","bar","gus")</c> is invoked, then the
+            path string <c>"/foo/bar/gus"</c> is converted to a <c>Path</c>.
+            A <c>Path</c> representing an empty path is returned if <c>first</c>
+            is the empty string and <c>more</c> does not contain any non-empty
+            strings.</para>
+          <para>The parsing and conversion to a path object is inherently
+            implementation dependent. In the simplest case, the path string is rejected,
+            and <see cref="T:Java.Nio.FileNio.InvalidPathException" /> thrown, if the path string contains
+            characters that cannot be converted to characters that are <i>legal</i>
+            to the file store. For example, on UNIX systems, the NUL (\u0000)
+            character is not allowed to be present in a path. An implementation may
+            choose to reject path strings that contain names that are longer than those
+            allowed by any file store, and where an implementation supports a complex
+            path syntax, it may choose to reject path strings that are <i>badly
+            formed</i>.</para>
+          <para>In the case of the default provider, path strings are parsed based
+            on the definition of paths at the platform or virtual file system level.
+            For example, an operating system may not allow specific characters to be
+            present in a file name, but a specific underlying file store may impose
+            different or additional restrictions on the set of legal
+            characters.</para>
+          <para>This method throws <see cref="T:Java.Nio.FileNio.InvalidPathException" /> when the path string
+            cannot be converted to a path. Where possible, and where applicable,
+            the exception is created with an <see cref="P:Java.Nio.FileNio.InvalidPathException.Index">index</see> value indicating the first position in the <c>path</c> parameter
+            that caused the path string to be rejected.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/FileSystem#getPath(java.lang.String,%20java.lang.String[])" title="Reference documentation">Java documentation for <code>java.nio.file.FileSystem.getPath(java.lang.String, java.lang.String[])</code>.</a>
@@ -326,6 +359,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.FileNio.InvalidPathException">If the path string cannot be converted</exception>
       </Docs>
     </Member>
     <Member MemberName="GetPathMatcher">
@@ -357,7 +391,7 @@
       <Docs>
         <param name="syntaxAndPattern">The syntax and pattern</param>
         <summary>Returns a <c>PathMatcher</c> that performs match operations on the
-            <c>String</c> representation of <c>Path</c> objects by interpreting a
+            <c>String</c> representation of <see cref="T:Java.Nio.FileNio.IPath" /> objects by interpreting a
             given pattern.</summary>
         <returns>A path matcher that may be used to match paths against the pattern</returns>
         <remarks>
@@ -419,7 +453,7 @@
             &lt;ul&gt;
               &lt;li&gt;</para>
           <para>The <c>*</c> character matches zero or more <c>Character
-              characters</c> of a <c>Path#getName(int) name</c> component without
+              characters</c> of a <see cref="M:Java.Nio.FileNio.IPath.GetName(System.Int32)">name</see> component without
               crossing directory boundaries.</para>
           <para>&lt;/li&gt;
             
@@ -471,11 +505,11 @@
             
               &lt;li&gt;</para>
           <para>All other characters match themselves in an implementation
-              dependent manner. This includes characters representing any <c>FileSystem#getSeparator name-separators</c>.</para>
+              dependent manner. This includes characters representing any <see cref="P:Java.Nio.FileNio.FileSystem.Separator">name-separators</see>.</para>
           <para>&lt;/li&gt;
             
               &lt;li&gt;</para>
-          <para>The matching of <c>Path#getRoot root</c> components is highly
+          <para>The matching of <see cref="P:Java.Nio.FileNio.IPath.Root">root</see> components is highly
               implementation-dependent and is not specified.</para>
           <para>&lt;/li&gt;
             
@@ -655,10 +689,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Constructs a new <c>WatchService</c><i>(optional operation)</i>.</summary>
+        <summary>Constructs a new <see cref="T:Java.Nio.FileNio.IWatchService" /> <i>(optional operation)</i>.</summary>
         <returns>a new watch service</returns>
         <remarks>
-          <para>Constructs a new <c>WatchService</c><i>(optional operation)</i>.</para>
+          <para>Constructs a new <see cref="T:Java.Nio.FileNio.IWatchService" /> <i>(optional operation)</i>.</para>
           <para>This method constructs a new watch service that may be used to watch
             registered objects for changes and events.</para>
           <para>
@@ -672,6 +706,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">If this <c>FileSystem</c> does not support watching file system
+                objects for changes and events. This exception is not thrown
+                by <c>FileSystems</c> created by the default provider.</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Provider">
@@ -813,18 +851,17 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns the set of the <c>FileAttributeView#name names</c> of the file
+        <summary>Returns the set of the <see cref="M:Java.Nio.FileNio.Attributes.IAttributeView.Name">names</see> of the file
             attribute views supported by this <c>FileSystem</c>.</summary>
         <returns>An unmodifiable set of the names of the supported file attribute
                      views</returns>
         <remarks>
-          <para>Returns the set of the <c>FileAttributeView#name names</c> of the file
+          <para>Returns the set of the <see cref="M:Java.Nio.FileNio.Attributes.IAttributeView.Name">names</see> of the file
             attribute views supported by this <c>FileSystem</c>.</para>
-          <para>The <c>BasicFileAttributeView</c> is required to be supported and
+          <para>The <see cref="T:Java.Nio.FileNio.Attributes.IBasicFileAttributeView" /> is required to be supported and
             therefore the set contains at least one element, "basic".</para>
-          <para>The <c>FileStore#supportsFileAttributeView(String)
-            supportsFileAttributeView(String)</c> method may be used to test if an
-            underlying <c>FileStore</c> supports the file attributes identified by a
+          <para>The <see cref="M:Java.Nio.FileNio.FileStore.SupportsFileAttributeView(System.String)">supportsFileAttributeView(String)</see> method may be used to test if an
+            underlying <see cref="T:Java.Nio.FileNio.FileStore" /> supports the file attributes identified by a
             file attribute view.</para>
           <para>
             <format type="text/html">
