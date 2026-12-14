@@ -327,14 +327,6 @@
 </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if any of the following occurs:<list type="bullet"><item><description><c>ids</c> is <c>null</c></description></item><item><description><c>ids</c> is empty</description></item><item><description><c>ids</c> contains a <c>null</c> element</description></item><item><description><c>authentication</c> is <c>null</c>, but either or both of
-                <c>presentations.getPresentation()</c> and
-                <c>presentations.getInlinePresentation()</c> is non-<c>null</c></description></item><item><description><c>authentication</c> is non-{<c>null</c>, but both
-                <c>presentations.getPresentation()</c> and
-                <c>presentations.getInlinePresentation()</c> are <c>null</c></description></item></list><para>
-                @throws IllegalStateException if a <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetHeader(Android.Widget.RemoteViews)">header</see> or a
-                <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetFooter(Android.Widget.RemoteViews)">footer</see> are already set for this builder.
-                @return This builder.</para></exception>
       </Docs>
     </Member>
     <Member MemberName="SetAuthentication">
@@ -390,56 +382,19 @@
         <summary>Triggers a custom UI before autofilling the screen with any data set in this response.</summary>
         <returns>This builder.</returns>
         <remarks>
-          <para>Triggers a custom UI before autofilling the screen with any data set in this
-            response.</para>
-          <para><b>Note:</b> Although the name of this method suggests that it should be used just for
-            authentication flow, it can be used for other advanced flows; see <see cref="T:Android.Service.Autofill.AutofillService" />
-            for examples.</para>
-          <para>This is typically useful when a user interaction is required to unlock their
-            data vault if you encrypt the data set labels and data set data. It is recommended
-            to encrypt only the sensitive data and not the data set labels which would allow
-            auth on the data set level leading to a better user experience. Note that if you
-            use sensitive data as a label, for example an email address, then it should also
-            be encrypted. The provided <see cref="T:Android.App.PendingIntent">intent</see> must be an
-            <see cref="T:Android.App.Activity" /> which implements your authentication flow. Also if you provide an auth
-            intent you also need to specify the presentation view to be shown in the fill UI
-            for the user to trigger your authentication flow.</para>
-          <para>When a user triggers autofill, the system launches the provided intent
-            whose extras will have the
-            <see cref="F:Android.Views.Autofill.AutofillManager.ExtraAssistStructure">screen
-            content</see> and your <see cref="F:Android.Views.Autofill.AutofillManager.ExtraClientState">client state</see>. Once you complete your authentication flow you should set the
-            <see cref="T:Android.App.Activity" /> result to <see cref="F:Android.App.Result.Ok" /> and set the
-            <see cref="F:Android.Views.Autofill.AutofillManager.ExtraAuthenticationResult" /> extra
-            with the fully populated <see cref="T:Android.Service.Autofill.FillResponse">response</see> (or <c>null</c> if the screen
-            cannot be autofilled).</para>
-          <para><b>IMPORTANT</b>: Extras must be non-null on the intent being set for Android 12
-            otherwise it will cause a crash. Do not use <see cref="M:Android.App.Activity.SetResult(Android.App.Result)" />, instead use
-            <see cref="M:Android.App.Activity.SetResult(Android.App.Result,Android.Content.Intent)" /> with non-null extras. Consider setting
-            <see cref="F:Android.Views.Autofill.AutofillManager.ExtraAuthenticationResult" /> to null or use
-            <see cref="P:Android.OS.Bundle.Empty" /> with <see cref="M:Android.Content.Intent.PutExtras(Android.OS.Bundle)" /> on the intent when
-            finishing activity to avoid crash).</para>
-          <para>For example, if you provided an empty <see cref="T:Android.Service.Autofill.FillResponse">response</see> because the
-            user's data was locked and marked that the response needs an authentication then
-            in the response returned if authentication succeeds you need to provide all
-            available data sets some of which may need to be further authenticated, for
-            example a credit card whose CVV needs to be entered.</para>
-          <para>If you provide an authentication intent you must also provide a presentation
-            which is used to visualize the response for triggering the authentication
-            flow.</para>
-          <para><b>Note:</b> Do not make the provided pending intent
-            immutable by using <c>android.app.PendingIntent.FLAG_IMMUTABLE</c> as the
-            platform needs to fill in the authentication arguments.</para>
-          <para>Theme does not work with RemoteViews layout. Avoid hardcoded text color
-            or background color: Autofill on different platforms may have different themes.</para>
-          <para>This member is deprecated. Use
-            <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetAuthentication(Android.Views.Autofill.AutofillId[],Android.Content.IntentSender,Android.Service.Autofill.Presentations)" />
-            instead.</para>
+          <para>This method was deprecated in API level 33. Use <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetAuthentication(Android.Views.Autofill.AutofillId[],Android.Content.IntentSender,Android.Service.Autofill.Presentations)" /> instead.</para>
+          <para>Triggers a custom UI before autofilling the screen with any data set in this response.</para>
+          <para>Note: Although the name of this method suggests that it should be used just for authentication flow, it can be used for other advanced flows; see AutofillService for examples.</para>
+          <para>This is typically useful when a user interaction is required to unlock their data vault if you encrypt the data set labels and data set data. It is recommended to encrypt only the sensitive data and not the data set labels which would allow auth on the data set level leading to a better user experience. Note that if you use sensitive data as a label, for example an email address, then it should also be encrypted. The provided intent must be an Activity which implements your authentication flow. Also if you provide an auth intent you also need to specify the presentation view to be shown in the fill UI for the user to trigger your authentication flow.</para>
+          <para>When a user triggers autofill, the system launches the provided intent whose extras will have the screen content and your client state. Once you complete your authentication flow you should set the Activity result to Activity.RESULT_OK and set the AutofillManager.EXTRA_AUTHENTICATION_RESULT extra with the fully populated response (or null if the screen cannot be autofilled).</para>
+          <para>IMPORTANT: Extras must be non-null on the intent being set for Android 12 otherwise it will cause a crash. Do not use <see cref="M:Android.App.Activity.SetResult(Android.App.Result)" />, instead use <see cref="M:Android.App.Activity.SetResult(Android.App.Result,Android.Content.Intent)" /> with non-null extras. Consider setting AutofillManager.EXTRA_AUTHENTICATION_RESULT to null or use Bundle.EMPTY with <see cref="M:Android.Content.Intent.PutExtras(Android.OS.Bundle)" /> on the intent when finishing activity to avoid crash).</para>
+          <para>For example, if you provided an empty response because the user's data was locked and marked that the response needs an authentication then in the response returned if authentication succeeds you need to provide all available data sets some of which may need to be further authenticated, for example a credit card whose CVV needs to be entered.</para>
+          <para>If you provide an authentication intent you must also provide a presentation which is used to visualize the response for triggering the authentication flow.</para>
+          <para>Note: Do not make the provided pending intent immutable by using PendingIntent.FLAG_IMMUTABLE as the platform needs to fill in the authentication arguments.</para>
+          <para>Theme does not work with RemoteViews layout. Avoid hardcoded text color or background color: Autofill on different platforms may have different themes.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/autofill/FillResponse.Builder#setAuthentication(android.view.autofill.AutofillId[],%20android.content.IntentSender,%20android.widget.RemoteViews)" title="Reference documentation">Android reference for <code>android.service.autofill.FillResponse.Builder.setAuthentication</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if any of the following occurs:<list type="bullet"><item><description><c>ids</c> is <c>null</c></description></item><item><description><c>ids</c> is empty</description></item><item><description><c>ids</c> contains a <c>null</c> element</description></item><item><description>both <c>authentication</c> and <c>presentation</c> are <c>null</c></description></item><item><description>both <c>authentication</c> and <c>presentation</c> are non-<c>null</c></description></item></list></exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if a <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetHeader(Android.Widget.RemoteViews)">header</see> or a
-                <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetFooter(Android.Widget.RemoteViews)">footer</see> are already set for this builder.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetAuthentication">
@@ -500,20 +455,11 @@
         <summary>Triggers a custom UI before autofilling the screen with any data set in this response.</summary>
         <returns>This builder. This value cannot be null.</returns>
         <remarks>
-          <para>Triggers a custom UI before autofilling the screen with any data set in this
-            response.</para>
-          <para><b>Note:</b> Although the name of this method suggests that it should be used just for
-            authentication flow, it can be used for other advanced flows; see <see cref="T:Android.Service.Autofill.AutofillService" />
-            for examples.</para>
-          <para>This method is similar to
-            <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetAuthentication(Android.Views.Autofill.AutofillId[],Android.Content.IntentSender,Android.Widget.RemoteViews)" />, but also accepts
-            an <see cref="T:Android.Service.Autofill.InlinePresentation" /> presentation which is required for authenticating through
-            the inline autofill flow.</para>
-          <para><b>Note:</b> <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetHeader(Android.Widget.RemoteViews)" /> or <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetFooter(Android.Widget.RemoteViews)" /> does
-            not work with <see cref="T:Android.Service.Autofill.InlinePresentation" />.</para>
-          <para>This member is deprecated. Use
-            <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetAuthentication(Android.Views.Autofill.AutofillId[],Android.Content.IntentSender,Android.Service.Autofill.Presentations)" />
-            instead.</para>
+          <para>This method was deprecated in API level 33. Use <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetAuthentication(Android.Views.Autofill.AutofillId[],Android.Content.IntentSender,Android.Service.Autofill.Presentations)" /> instead.</para>
+          <para>Triggers a custom UI before autofilling the screen with any data set in this response.</para>
+          <para>Note: Although the name of this method suggests that it should be used just for authentication flow, it can be used for other advanced flows; see AutofillService for examples.</para>
+          <para>This method is similar to <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetAuthentication(Android.Views.Autofill.AutofillId[],Android.Content.IntentSender,Android.Widget.RemoteViews)" />, but also accepts an InlinePresentation presentation which is required for authenticating through the inline autofill flow.</para>
+          <para>Note: <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetHeader(Android.Widget.RemoteViews)" /> or <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetFooter(Android.Widget.RemoteViews)" /> does not work with InlinePresentation.</para>
           <para>
   <format type="text/html">
     <a href="https://developer.android.com/reference/android/service/autofill/FillResponse.Builder#setAuthentication(android.view.autofill.AutofillId[],%20android.content.IntentSender,%20android.widget.RemoteViews,%20android.service.autofill.InlinePresentation)" title="Reference documentation">Android reference for <code>android.service.autofill.FillResponse.Builder.setAuthentication</code>.</a>
@@ -521,10 +467,6 @@
 </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if any of the following occurs:<list type="bullet"><item><description><c>ids</c> is <c>null</c></description></item><item><description><c>ids</c> is empty</description></item><item><description><c>ids</c> contains a <c>null</c> element</description></item><item><description>both <c>authentication</c> and <c>presentation</c> are <c>null</c></description></item><item><description>both <c>authentication</c> and <c>presentation</c> are non-<c>null</c></description></item><item><description>both <c>authentication</c> and <c>inlinePresentation</c> are <c>null</c></description></item><item><description>both <c>authentication</c> and <c>inlinePresentation</c> are
-                non-<c>null</c></description></item></list></exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if a <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetHeader(Android.Widget.RemoteViews)">header</see> or a
-                <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetFooter(Android.Widget.RemoteViews)">footer</see> are already set for this builder.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetAuthentication">
@@ -587,14 +529,9 @@
         <summary>Triggers a custom UI before autofilling the screen with any data set in this response.</summary>
         <returns>This builder.</returns>
         <remarks>
-          <para>Triggers a custom UI before autofilling the screen with any data set in this
-            response.</para>
-          <para>This method like
-            <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetAuthentication(Android.Views.Autofill.AutofillId[],Android.Content.IntentSender,Android.Widget.RemoteViews,Android.Service.Autofill.InlinePresentation)" />
-            but allows setting an <see cref="T:Android.Service.Autofill.InlinePresentation" /> for the inline suggestion tooltip.</para>
-          <para>This member is deprecated. Use
-            <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetAuthentication(Android.Views.Autofill.AutofillId[],Android.Content.IntentSender,Android.Service.Autofill.Presentations)" />
-            instead.</para>
+          <para>This method was deprecated in API level 33. Use <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetAuthentication(Android.Views.Autofill.AutofillId[],Android.Content.IntentSender,Android.Service.Autofill.Presentations)" /> instead.</para>
+          <para>Triggers a custom UI before autofilling the screen with any data set in this response.</para>
+          <para>This method is like <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetAuthentication(Android.Views.Autofill.AutofillId[],Android.Content.IntentSender,Android.Widget.RemoteViews,Android.Service.Autofill.InlinePresentation)" /> but allows setting an InlinePresentation for the inline suggestion tooltip.</para>
           <para>
   <format type="text/html">
     <a href="https://developer.android.com/reference/android/service/autofill/FillResponse.Builder#setAuthentication(android.view.autofill.AutofillId[],%20android.content.IntentSender,%20android.widget.RemoteViews,%20android.service.autofill.InlinePresentation,%20android.service.autofill.InlinePresentation)" title="Reference documentation">Android reference for <code>android.service.autofill.FillResponse.Builder.setAuthentication</code>.</a>
