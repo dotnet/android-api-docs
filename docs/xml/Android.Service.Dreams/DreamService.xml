@@ -46,17 +46,25 @@
             desk dock. Dreams provide another modality for apps to express themselves, tailored for
             an exhibition/lean-back experience.</para>
       <para>The <c>DreamService</c> lifecycle is as follows:</para>
-      <para>&lt;ol&gt;
-              &lt;li&gt;<see cref="M:Android.Service.Dreams.DreamService.OnAttachedToWindow" /></para>
-      <para>Use this for initial setup, such as calling <c>#setContentView setContentView()</c>.&lt;/li&gt;
-              &lt;li&gt;<see cref="M:Android.Service.Dreams.DreamService.OnDreamingStarted" /></para>
-      <para>Your dream has started, so you should begin animations or other behaviors here.&lt;/li&gt;
-              &lt;li&gt;<see cref="M:Android.Service.Dreams.DreamService.OnDreamingStopped" /></para>
-      <para>Use this to stop the things you started in <see cref="M:Android.Service.Dreams.DreamService.OnDreamingStarted" />.&lt;/li&gt;
-              &lt;li&gt;<see cref="M:Android.Service.Dreams.DreamService.OnDetachedFromWindow" /></para>
-      <para>Use this to dismantle resources (for example, detach from handlers
-                   and listeners).&lt;/li&gt;
-            &lt;/ol&gt;</para>
+      <list type="number">
+        <item>
+          <description><see cref="M:Android.Service.Dreams.DreamService.OnAttachedToWindow" />
+            Use this for initial setup, such as calling <c>setContentView()</c>.</description>
+        </item>
+        <item>
+          <description><see cref="M:Android.Service.Dreams.DreamService.OnDreamingStarted" />
+            Your dream has started, so you should begin animations or other behaviors here.</description>
+        </item>
+        <item>
+          <description><see cref="M:Android.Service.Dreams.DreamService.OnDreamingStopped" />
+            Use this to stop the things you started in <see cref="M:Android.Service.Dreams.DreamService.OnDreamingStarted" />.</description>
+        </item>
+        <item>
+          <description><see cref="M:Android.Service.Dreams.DreamService.OnDetachedFromWindow" />
+            Use this to dismantle resources (for example, detach from handlers
+            and listeners).</description>
+        </item>
+      </list>
       <para>In addition, onCreate and onDestroy (from the Service interface) will also be called, but
             initialization and teardown should be done by overriding the hooks above.</para>
       <para>To be available to the system, your <c>DreamService</c> should be declared in the
@@ -64,62 +72,58 @@
             your app manifest file with the <see cref="F:Android.Manifest.Permission.BindDreamService" />
             permission):</para>
       <code lang="text/java">&lt;service
-                android:name=".MyDream"
-                android:exported="true"
-                android:icon="@drawable/my_icon"
-                android:label="@string/my_dream_label"
-                android:permission="android.permission.BIND_DREAM_SERVICE"&gt;
-            
-                &lt;intent-filter&gt;
-                    &lt;action android:name="android.service.dreams.DreamService" /&gt;
-                    &lt;category android:name="android.intent.category.DEFAULT" /&gt;
-                &lt;/intent-filter&gt;
-            
-                &lt;!-- Point to additional information for this dream (optional) --&gt;
-                &lt;meta-data
-                    android:name="android.service.dream"
-                    android:resource="@xml/my_dream" /&gt;
-            &lt;/service&gt;
-            </code>
+    android:name=".MyDream"
+    android:exported="true"
+    android:icon="@drawable/my_icon"
+    android:label="@string/my_dream_label"
+    android:permission="android.permission.BIND_DREAM_SERVICE"&gt;
+
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.service.dreams.DreamService" /&gt;
+        &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+    &lt;/intent-filter&gt;
+
+    &lt;!-- Point to additional information for this dream (optional) --&gt;
+    &lt;meta-data
+        android:name="android.service.dream"
+        android:resource="@xml/my_dream" /&gt;
+&lt;/service&gt;</code>
       <para>If specified with the <c>&lt;meta-data&gt;</c> element,
             additional information for the dream is defined using the
-            <c>android.R.styleable#Dream &lt;dream&gt;</c> element in a separate XML file.
+            <c>&lt;dream&gt;</c> element in a separate XML file.
             For example:</para>
       <para>res/xml/my_dream.xml</para>
       <code lang="text/java">&lt;dream xmlns:android="http://schemas.android.com/apk/res/android"
-                android:previewImage="@drawable/screensaver_preview"
-                android:showClockAndComplications="true"
-                android:settingsActivity="com.example.app/.MyDreamSettingsActivity" /&gt;
-            </code>
-      <para>
-        <c>android:previewImage</c> specifies a preview image to display in the screensavers
+    android:previewImage="@drawable/screensaver_preview"
+    android:showClockAndComplications="true"
+    android:settingsActivity="com.example.app/.MyDreamSettingsActivity" /&gt;</code>
+      <para><c>android:previewImage</c> specifies a preview image to display in the screensavers
             grid in Settings. <c>android:settingsActivity</c> makes a Settings button available
             alongside your dream's listing in the system settings, which when pressed opens the specified
             activity. <c>android:showClockAndComplications</c> can be set to <c>true</c> to
             indicate that a clock and other complications may be shown above the screensaver. (This is
             currently only available on large-screen devices.)</para>
       <para>Interactive screensavers that require users to swipe near areas reserved for system gestures
-            can use the <c>Window#setSystemGestureExclusionRects</c> API to exclude areas that overlap
+            can use the <see cref="P:Android.Views.Window.SystemGestureExclusionRects" /> API to exclude areas that overlap
             system gesture areas. See <see href="https://developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav#games">
             https://developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav#games</see> for
             more information.</para>
-      <para>To specify your dream layout, call <c>#setContentView</c>, typically during the
+      <para>To specify your dream layout, call <c>setContentView</c>, typically during the
             <see cref="M:Android.Service.Dreams.DreamService.OnAttachedToWindow" /> callback. For example:</para>
       <code lang="text/java">public class MyDream extends DreamService {
-            
-                &#64;Override
-                public void onAttachedToWindow() {
-                    super.onAttachedToWindow();
-            
-                    // Exit dream upon user touch
-                    setInteractive(false);
-                    // Hide system UI
-                    setFullscreen(true);
-                    // Set the dream layout
-                    setContentView(R.layout.dream);
-                }
-            }
-            </code>
+
+    @Override
+    public void onAttachedToWindow() {
+        super.onAttachedToWindow();
+
+        // Exit dream upon user touch
+        setInteractive(false);
+        // Hide system UI
+        setFullscreen(true);
+        // Set the dream layout
+        setContentView(R.layout.dream);
+    }
+}</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/service/dreams/DreamService" title="Reference documentation">Java documentation for <code>android.service.dreams.DreamService</code>.</a>
@@ -208,6 +212,8 @@
         <param name="params">Layout parameters for the view.</param>
         <summary>Adds a view to the Dream's window, leaving other content views in place.</summary>
         <remarks>
+          <para>Adds a view to the Dream's window, leaving other content views in place.</para>
+          <para>Note: Requires a window, do not call before <see cref="M:Android.Service.Dreams.DreamService.OnAttachedToWindow" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/dreams/DreamService#addContentView(android.view.View,%20android.view.ViewGroup.LayoutParams)" title="Reference documentation">Java documentation for <code>android.service.dreams.DreamService.addContentView(android.view.View, android.view.ViewGroup.LayoutParams)</code>.</a>
@@ -565,10 +571,11 @@
       </Parameters>
       <Docs>
         <param name="id">the ID to search for</param>
-        <summary>Finds a view with the given ID in the dream's window.</summary>
+        <summary>Finds a view that was identified by the id attribute from the XML that
+            was processed in <see cref="M:Android.App.Service.OnCreate" />.</summary>
         <returns>The view if found or null otherwise.</returns>
         <remarks>
-          <para>Finds a view with the given ID in the dream's window.</para>
+          <para>Finds a view that was identified by the id attribute from the XML that was processed in <see cref="M:Android.App.Service.OnCreate" />.</para>
           <para>Note: Requires a window, do not call before <see cref="M:Android.Service.Dreams.DreamService.OnAttachedToWindow" /></para>
           <para><b>Note:</b> This method is not generic. Cast the result to the view type that you expect.</para>
           <para>
@@ -951,13 +958,21 @@
       </Parameters>
       <Docs>
         <param name="intent">The Intent that was used to bind to this service,
- as given to <see cref="M:Android.Content.Context.BindService(Android.Content.Intent,Android.Content.IServiceConnection,Android.Content.Bind)" />.  Note that any extras that were included with
- the Intent at that point will <i>not</i> be seen here.</param>
+                as given to <c>Context.bindService</c>.  Note that any extras that were included with
+                the Intent at that point will <i>not</i> be seen here.</param>
         <summary>Return the communication channel to the service.</summary>
         <returns>Return an IBinder through which clients can call on to the service.</returns>
         <remarks>
-          <para>Return the communication channel to the service. The returned IBinder is usually for a complex interface that has been described using aidl.</para>
-          <para>Note that unlike other application components, calls on to the IBinder interface returned here may not happen on the main thread of the process. More information about the main thread can be found in Processes and Threads.</para>
+          <para>Return the communication channel to the service.  May return null if
+            clients can not bind to the service.  The returned
+            <see cref="T:Android.OS.IBinder" /> is usually for a complex interface
+            that has been <see href="https://developer.android.com/guide/components/aidl.html">described using
+            aidl</see>.</para>
+          <para><i>Note that unlike other application components, calls on to the
+            IBinder interface returned here may not happen on the main thread
+            of the process</i>.  More information about the main thread can be found in
+            <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html">Processes and
+            Threads</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/dreams/DreamService#onBind(android.content.Intent)" title="Reference documentation">Java documentation for <code>android.service.dreams.DreamService.onBind(android.content.Intent)</code>.</a>
@@ -1442,7 +1457,7 @@
       <Parameters />
       <Docs>
         <summary>Called when the user signals the desire to start a search.</summary>
-        <returns><see langword="true" /> if the search is launched; otherwise, <see langword="false" />. The default implementation returns <see langword="false" />.</returns>
+        <returns>true if search launched, false if activity refuses (blocks)</returns>
         <remarks>
           <para>Called when the user signals the desire to start a search.</para>
           <para>
@@ -1489,9 +1504,9 @@
         <Parameter Name="e" Type="Android.Views.SearchEvent" />
       </Parameters>
       <Docs>
-        <param name="e">The event that describes the signal to start a search.</param>
+        <param name="e">A <see cref="T:Android.Views.SearchEvent" /> describing the signal to start a search.</param>
         <summary>Called when the user signals the desire to start a search.</summary>
-        <returns><see langword="true" /> if the search is launched; otherwise, <see langword="false" />. The default implementation returns the result of the parameterless <see cref="M:Android.Service.Dreams.DreamService.OnSearchRequested" /> method.</returns>
+        <returns>true if search launched, false if activity refuses (blocks)</returns>
         <remarks>
           <para>Called when the user signals the desire to start a search.</para>
           <para>
@@ -1580,6 +1595,7 @@
         <param name="attrs">The changed attributes of the dream's window.</param>
         <summary>This is called whenever the current window attributes change.</summary>
         <remarks>
+          <para>This is called whenever the current window attributes change.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/dreams/DreamService#onWindowAttributesChanged(android.view.WindowManager.LayoutParams)" title="Reference documentation">Java documentation for <code>android.service.dreams.DreamService.onWindowAttributesChanged(android.view.WindowManager.LayoutParams)</code>.</a>
@@ -1670,6 +1686,12 @@
         <summary>Called when an action mode is being started for this window.</summary>
         <returns>The ActionMode that was started, or null if the system should present it</returns>
         <remarks>
+          <para>Called when an action mode is being started for this window. Gives the
+            callback an opportunity to handle the action mode in its own unique and
+            beautiful way. If this method returns null the system can choose a way
+            to present the mode or choose not to start the mode at all. This is equivalent
+            to <see cref="M:Android.Service.Dreams.DreamService.OnWindowStartingActionMode(Android.Views.ActionMode.ICallback,Android.Views.ActionModeType)" />
+            with type <see cref="F:Android.Views.ActionModeType.Primary" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/dreams/DreamService#onWindowStartingActionMode(android.view.ActionMode.Callback)" title="Reference documentation">Java documentation for <code>android.service.dreams.DreamService.onWindowStartingActionMode(android.view.ActionMode.Callback)</code>.</a>
@@ -1727,6 +1749,10 @@
         <summary>Called when an action mode is being started for this window.</summary>
         <returns>The ActionMode that was started, or null if the system should present it</returns>
         <remarks>
+          <para>Called when an action mode is being started for this window. Gives the
+            callback an opportunity to handle the action mode in its own unique and
+            beautiful way. If this method returns null the system can choose a way
+            to present the mode or choose not to start the mode at all.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/dreams/DreamService#onWindowStartingActionMode(android.view.ActionMode.Callback,%20int)" title="Reference documentation">Java documentation for <code>android.service.dreams.DreamService.onWindowStartingActionMode(android.view.ActionMode.Callback, int)</code>.</a>
@@ -1776,12 +1802,12 @@
       </Parameters>
       <Docs>
         <param name="id">the ID to search for</param>
-        <summary>Finds a view with the given ID in the dream's window, or throws an IllegalArgumentException if the ID is invalid or there is no
+        <summary>Finds a view that was identified by the id attribute from the XML that was processed in
+            <see cref="M:Android.App.Service.OnCreate" />, or throws an IllegalArgumentException if the ID is invalid or there is no
             matching view in the hierarchy.</summary>
         <returns>a view with given ID</returns>
         <remarks>
-          <para>Finds a view with the given ID in the dream's window, or throws an IllegalArgumentException if the ID is invalid or there is no
-            matching view in the hierarchy.</para>
+          <para>Finds a view that was identified by the id attribute from the XML that was processed in <see cref="M:Android.App.Service.OnCreate" />, or throws an IllegalArgumentException if the ID is invalid or there is no matching view in the hierarchy.</para>
           <para>Note: Requires a window, do not call before <see cref="M:Android.Service.Dreams.DreamService.OnAttachedToWindow" /></para>
           <para><b>Note:</b> This method is not generic. Cast the result to the view type that you expect.</para>
           <para>
@@ -2015,8 +2041,15 @@
       <Docs>
         <param name="view">The desired content to display.</param>
         <param name="params">Layout parameters for the view.</param>
-        <summary>Inflates a layout resource and set it to be the content view for this Dream.</summary>
+        <summary>Sets a view to be the content view for this Dream.</summary>
         <remarks>
+          <para>Sets a view to be the content view for this Dream.
+            Behaves similarly to
+            <see cref="M:Android.App.Activity.SetContentView(Android.Views.View,Android.Views.ViewGroup.LayoutParams)" />
+            in an activity.</para>
+          <para>Note: This requires a window, so you should usually call it during
+            <see cref="M:Android.Service.Dreams.DreamService.OnAttachedToWindow" /> and never earlier (you <b>cannot</b> call it
+            during <see cref="M:Android.App.Service.OnCreate" />).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/dreams/DreamService#setContentView(android.view.View,%20android.view.ViewGroup.LayoutParams)" title="Reference documentation">Java documentation for <code>android.service.dreams.DreamService.setContentView(android.view.View, android.view.ViewGroup.LayoutParams)</code>.</a>
