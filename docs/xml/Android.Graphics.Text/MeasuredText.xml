@@ -34,17 +34,15 @@
     <remarks>
       <para>Result of text shaping of the single paragraph string.</para>
       <para />
-      <code lang="text/java">&lt;code&gt;
-            Paint paint = new Paint();
-            Paint bigPaint = new Paint();
-            bigPaint.setTextSize(paint.getTextSize() * 2.0);
-            String text = "Hello, Android.";
-            MeasuredText mt = new MeasuredText.Builder(text.toCharArray())
-                 .appendStyleRun(paint, 7, false)  // Use paint for "Hello, "
-                 .appendStyleRun(bigPaint, 8, false)  // Use bigPaint for "Android."
-                 .build();
-            &lt;/code&gt;
-            </code>
+      <code lang="csharp">using var paint = new Paint();
+using var bigPaint = new Paint { TextSize = paint.TextSize * 2 };
+const string greeting = "Hello, ";
+const string name = "Android.";
+using var builder = new MeasuredText.Builder((greeting + name).ToCharArray());
+using var measuredText = builder
+    .AppendStyleRun(paint, greeting.Length, isRtl: false)  // Use paint for "Hello, "
+    .AppendStyleRun(bigPaint, name.Length, isRtl: false)  // Use bigPaint for "Android."
+    .Build();</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/text/MeasuredText" title="Reference documentation">Java documentation for <code>android.graphics.text.MeasuredText</code>.</a>
@@ -203,14 +201,12 @@
         <Parameter Name="outMetrics" Type="Android.Graphics.Paint+FontMetricsInt" />
       </Parameters>
       <Docs>
-        <param name="start">The inclusive start index, in UTF-16 code units. It must be non-negative and no greater than <paramref name="end" />.</param>
-        <param name="end">The exclusive end index, in UTF-16 code units. It must not exceed the paragraph's UTF-16 length.</param>
-        <param name="outMetrics">The non-null object that receives the font ascent, descent, top, and bottom values, in pixels.</param>
+        <param name="start">an inclusive start index of the range</param>
+        <param name="end">an exclusive end index of the range</param>
+        <param name="outMetrics">an output metrics object</param>
         <summary>Retrieves the font metrics of the given range</summary>
         <remarks>
           <para>Retrieves the font metrics of the given range</para>
-          <para>The ascent and descent describe the requested range. The top and bottom values also include the paragraph-wide font limits collected from its style runs. This method does not set the leading value.</para>
-          <para>Vertical metrics use baseline-relative coordinates in pixels: ascent is above the baseline and is normally negative, while descent is below the baseline and is normally positive.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/text/MeasuredText#getFontMetricsInt(int,%20int,%20android.graphics.Paint.FontMetricsInt)" title="Reference documentation">Android reference for <code>android.graphics.text.MeasuredText.getFontMetricsInt</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>

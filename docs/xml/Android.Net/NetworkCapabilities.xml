@@ -41,7 +41,17 @@
   <Docs since="21">
     <summary>Representation of the capabilities of an active network.</summary>
     <remarks>
-      <para />
+      <para>Representation of the capabilities of an active network.</para>
+      <para>@see <see href="https://developer.android.com/training/basics/network-ops/reading-network-state">this general guide</see> on how to use NetworkCapabilities and related classes.</para>
+      <para>NetworkCapabilities represent what a network can do and what itscharacteristics are like. The principal attribute of NetworkCapabilitiesis in the capabilities bits, which are checked with<see cref="M:Android.Net.NetworkCapabilities.HasCapability(Android.Net.NetCapability)">hasCapability(int)</see>. See the list of capabilities and each capability for a description of what it means.</para>
+      <para>Some prime examples include <c>NET_CAPABILITY_MMS</c>, which means that the network is capable of sending MMS. A network without this capability is not capable of sending MMS.</para>
+      <para>The <c>NET_CAPABILITY_INTERNET</c> capability means that the network is configured to reach the general Internet. It may or may not actually provide connectivity ; the <c>NET_CAPABILITY_VALIDATED</c> bit indicates that the system found actual connectivity to the general Internet the last time it checked. Apps interested in actual connectivity should usually look at both these capabilities.</para>
+      <para>The <c>NET_CAPABILITY_NOT_METERED</c> capability is set for networks that do not bill the user for consumption of bytes. Applications are encouraged to consult this to determine appropriate usage, and to limit usage of metered network where possible, including deferring big downloads until such a time that an unmetered network is connected. Also see <see cref="T:Android.App.Job.JobScheduler" /> to help with scheduling such downloads, in particular <see cref="M:Android.App.Job.JobInfo.Builder.SetRequiredNetwork(Android.Net.NetworkRequest)">android.app.job.JobInfo.Builder.setRequiredNetwork(NetworkRequest)</see>.</para>
+      <para>NetworkCapabilities contain a number of other capabilities that represent what modern networks can and can't do. Look up the individual capabilities in this class to learn about each of them.</para>
+      <para>NetworkCapabilities typically represent attributes that can apply to any network. The attributes that apply only to specific transports like cellular or Wi-Fi can be found in the specifier (for requestable attributes) or in the transport info (for non-requestable ones). See <see cref="P:Android.Net.NetworkCapabilities.NetworkSpecifier">getNetworkSpecifier()</see> and <see cref="P:Android.Net.NetworkCapabilities.TransportInfo">getTransportInfo()</see>. An app would downcast these to the specific class for the transport they need if they are interested in transport-specific attributes. Also see <see cref="T:Android.Net.Wifi.WifiNetworkSpecifier" /> or <see cref="T:Android.Net.Wifi.WifiInfo" /> for some examples of each of these.</para>
+      <para>NetworkCapabilities also contains other attributes like the estimated upstream and downstream bandwidth and the specific transport of that network (e.g. <see cref="F:Android.Net.TransportType.Cellular">TRANSPORT_CELLULAR</see>). Generally, apps should normally have little reason to check for the type of transport ; for example, to query whether a network costs money to the user, do not look at the transport, but instead look at the absence or presence of <see cref="F:Android.Net.NetCapability.NotMetered">NET_CAPABILITY_NOT_METERED</see> which will correctly account for metered Wi-Fis and free of charge cell connections.</para>
+      <para>The system communicates with apps about connected networks and uses NetworkCapabilities to express these capabilities about these networks. Apps should register callbacks with the <c>ConnectivityManager.requestNetwork</c> or <c>ConnectivityManager.registerNetworkCallback</c> family of methods to learn about the capabilities of a network on a continuous basis and be able to react to changes to capabilities. For quick debugging Android also provides <see cref="M:Android.Net.ConnectivityManager.GetNetworkCapabilities(Android.Net.Network)">ConnectivityManager.getNetworkCapabilities(Network)</see>, but the dynamic nature of networking makes this ill-suited to production code since capabilities obtained in this way can go stale immediately.</para>
+      <para>Also see <see cref="T:Android.Net.NetworkRequest" /> which uses the same capabilities together with <c>ConnectivityManager.requestNetwork</c> for how to request the system brings up the kind of network your application needs.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/net/NetworkCapabilities" title="Reference documentation">Java documentation for <code>android.net.NetworkCapabilities</code>.</a>
@@ -188,8 +198,9 @@
       <Docs>
         <summary>Describe the kinds of special objects contained in this Parcelable's
  marshalled representation.</summary>
-        <returns>A bitmask indicating the special object types in the marshaled representation: 0 or <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor" />.</returns>
+        <returns>a bitmask indicating the set of special object types marshaled by this Parcelable object instance. Value is either <c>0</c> or <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor">CONTENTS_FILE_DESCRIPTOR</see></returns>
         <remarks>
+          <para>Describe the kinds of special objects contained in this Parcelable instance's marshaled representation. For example, if the object will include a file descriptor in the output of <see cref="M:Android.OS.IParcelable.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)">writeToParcel(Parcel,int)</see>, the return value of this method must include the <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor">CONTENTS_FILE_DESCRIPTOR</see> bit.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -225,7 +236,7 @@
       <Parameters />
       <Docs>
         <summary>Gets all the capabilities set on this <c>NetworkCapability</c> instance.</summary>
-        <returns>an array of capability values for this instance.</returns>
+        <returns>an array of capability values for this instance. This value cannot be null.</returns>
         <remarks>
           <para>Gets all the capabilities set on this <c>NetworkCapability</c> instance.</para>
           <para>
@@ -267,7 +278,7 @@
       <Parameters />
       <Docs>
         <summary>Get enteprise identifiers set.</summary>
-        <returns>all the enterprise capabilities identifier set.</returns>
+        <returns>all the enterprise capabilities identifier set. This value cannot be null.</returns>
         <remarks>
           <para>Get enteprise identifiers set.
             
@@ -2450,7 +2461,7 @@
             permission. If the app targets SDK version greater than or equal to
             <see cref="F:Android.OS.BuildVersionCodes.S" />, then they also need to use
             <see cref="F:Android.Net.NetworkCallbackFlags.IncludeLocationInfo" /> to get the info in their callback. If the
-            apps targets SDK version equal to {<see cref="F:Android.OS.BuildVersionCodes.R" />, this field will always be
+            app targets SDK version <see cref="F:Android.OS.BuildVersionCodes.R" />, this field will always be
             included. The app will be blamed for location access if this field is included.</para>
           <para>
             <format type="text/html">
@@ -3192,12 +3203,17 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="dest">The Parcel in which the object should be written.</param>
+        <param name="dest">The Parcel in which the object should be written. This value cannot be null.</param>
         <param name="flags">Additional flags about how the object should be written.
  May be 0 or <see cref="F:Android.OS.ParcelableWriteFlags.ReturnValue" />.
 </param>
         <summary>Flatten this object in to a Parcel.</summary>
         <remarks>
+          <para>
+            <format type="text/html">
+              <a href="https://developer.android.com/reference/android/net/NetworkCapabilities#writeToParcel(android.os.Parcel,%20int)" title="Reference documentation">Java documentation for <code>android.net.NetworkCapabilities.writeToParcel(android.os.Parcel,int)</code>.</a>
+            </format>
+          </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
