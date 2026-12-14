@@ -52,15 +52,15 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>You can use this adapter to provide views for an <c>AdapterView</c>,
+    <summary>You can use this adapter to provide views for an <see cref="T:Android.Widget.AdapterView" />,
             Returns a view for each object in a collection of data objects you
             provide, and can be used with list-based user interface widgets such as
-            <c>ListView</c> or <c>Spinner</c>.</summary>
+            <see cref="T:Android.Widget.ListView" /> or <see cref="T:Android.Widget.Spinner" />.</summary>
     <remarks>
       <para>You can use this adapter to provide views for an <c>AdapterView</c>,
             Returns a view for each object in a collection of data objects you
             provide, and can be used with list-based user interface widgets such as
-            <c>ListView</c> or <c>Spinner</c>.</para>
+            <see cref="T:Android.Widget.ListView" /> or <c>Spinner</c>.</para>
       <para>By default, the array adapter creates a view by calling <see cref="M:Java.Lang.Object.ToString" /> on each
             data object in the collection you provide, and places the result in a TextView.
             You may also customize what type of view is used for the data object in the collection.
@@ -197,6 +197,7 @@
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>The binding copies the managed array into a separate Java array. Changing a slot in the supplied managed array does not replace the adapter item.</para>
         </remarks>
       </Docs>
     </Member>
@@ -239,6 +240,7 @@
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>The binding copies a managed list into a separate Java list. If you supply an <see cref="T:Android.Runtime.JavaList" /> instead, the adapter initially shares its underlying list.</para>
         </remarks>
       </Docs>
     </Member>
@@ -327,6 +329,7 @@
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>The binding copies the managed array into a separate Java array. Changing a slot in the supplied managed array does not replace the adapter item.</para>
         </remarks>
       </Docs>
     </Member>
@@ -371,6 +374,7 @@
                     <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>The binding copies a managed list into a separate Java list. If you supply an <see cref="T:Android.Runtime.JavaList" /> instead, the adapter initially shares its underlying list.</para>
         </remarks>
       </Docs>
     </Member>
@@ -403,6 +407,7 @@
       <Docs>
         <param name="object">The object to add at the end of the array.</param>
         <summary>Adds the specified object at the end of the array.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the underlying data collection is immutable</exception>
         <remarks>
           <para>Adds the specified object at the end of the array.</para>
           <para>
@@ -454,6 +459,7 @@
       <Docs>
         <param name="items">The items to add at the end of the array.</param>
         <summary>Adds the specified items at the end of the array.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the underlying data collection is immutable</exception>
         <remarks>
           <para>Adds the specified items at the end of the array.</para>
           <para>
@@ -494,6 +500,10 @@
       <Docs>
         <param name="collection">The Collection to add at the end of the array.</param>
         <summary>Adds the specified Collection at the end of the array.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>addAll</c> operation is not supported by this list</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the class of an element of the specified collection prevents it from being added to this list</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified collection contains one or more null elements and this list does not permit null elements, or if the specified collection is null</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if some property of an element of the specified collection prevents it from being added to this list</exception>
         <remarks>
           <para>Adds the specified Collection at the end of the array.</para>
           <para>
@@ -531,6 +541,7 @@
       <Parameters />
       <Docs>
         <summary>Remove all elements from the list.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the underlying data collection is immutable</exception>
         <remarks>
           <para>Remove all elements from the list.</para>
           <para>
@@ -801,10 +812,11 @@
       <Docs>
         <summary>Gets a string representation of the adapter data that can help AutofillService autofill the view backed by the adapter.</summary>
         <returns>values from the string array used by <c>#createFromResource(Context, int, int)</c>,
-            or <c>null</c> if object was created otherwsie or if contents were dynamically changed after
+            or <see langword="null" /> if object was created otherwsie or if contents were dynamically changed after
             creation.</returns>
         <remarks>
-          <para>See the Android reference documentation for this member.</para>
+          <para>Gets a string representation of the adapter data that can help <c>android.service.autofill.AutofillService</c> autofill the view backed by the adapter. </para>
+          <para>It should only be set (i.e., non-<c>null</c> if the values do not represent PII (Personally Identifiable Information - sensitive data such as email addresses, credit card numbers, passwords, etc...). For example, it's ok to return a list of month names, but not a list of usernames. A good rule of thumb is that if the adapter data comes from static resources, such data is not PII - see <see cref="M:Android.Views.ViewStructure.SetDataIsSensitive(System.Boolean)" /> for more info.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ArrayAdapter#getAutofillOptions()" title="Reference documentation">Java documentation for <code>android.widget.ArrayAdapter.getAutofillOptions()</code>.</a>
@@ -854,10 +866,11 @@
       <Docs>
         <summary>Gets the autofill options formatted.</summary>
         <returns>values from the string array used by <c>#createFromResource(Context, int, int)</c>,
-            or <c>null</c> if object was created otherwsie or if contents were dynamically changed after
+            or <see langword="null" /> if object was created otherwsie or if contents were dynamically changed after
             creation.</returns>
         <remarks>
-          <para>See the Android reference documentation for this member.</para>
+          <para>Gets a string representation of the adapter data that can help <c>android.service.autofill.AutofillService</c> autofill the view backed by the adapter. </para>
+          <para>It should only be set (i.e., non-<c>null</c> if the values do not represent PII (Personally Identifiable Information - sensitive data such as email addresses, credit card numbers, passwords, etc...). For example, it's ok to return a list of month names, but not a list of usernames. A good rule of thumb is that if the adapter data comes from static resources, such data is not PII - see <see cref="M:Android.Views.ViewStructure.SetDataIsSensitive(System.Boolean)" /> for more info.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ArrayAdapter#getAutofillOptions()" title="Reference documentation">Java documentation for <code>android.widget.ArrayAdapter.getAutofillOptions()</code>.</a>
@@ -1048,12 +1061,13 @@
         <summary>Get a View that displays the data at the specified position in the data set.</summary>
         <returns>A <see cref="T:Android.Views.View" /> corresponding to the data at the specified position.</returns>
         <remarks>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>Get a View that displays the data at the specified position in the data set. You can either create a View manually or inflate it from an XML layout file. When the View is inflated, the parent View (GridView, ListView...) will apply default layout parameters unless you use <see cref="M:Android.Views.LayoutInflater.Inflate(System.Int32,Android.Views.ViewGroup,System.Boolean)" /> to specify a root view and to prevent attachment to the root.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/widget/ArrayAdapter#getView(int,%20android.view.View,%20android.view.ViewGroup)" title="Reference documentation">Java documentation for <code>ArrayAdapter</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
       </Docs>
@@ -1089,6 +1103,7 @@
         <param name="object">The object to insert into the array.</param>
         <param name="index">The index at which the object must be inserted.</param>
         <summary>Inserts the specified object at the specified index in the array.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the underlying data collection is immutable</exception>
         <remarks>
           <para>Inserts the specified object at the specified index in the array.</para>
           <para>
@@ -1190,6 +1205,7 @@
       <Docs>
         <param name="object">The object to remove.</param>
         <summary>Removes the specified object from the array.</summary>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the underlying data collection is immutable</exception>
         <remarks>
           <para>Removes the specified object from the array.</para>
           <para>
@@ -1275,8 +1291,8 @@
             <see cref="M:Android.Widget.ArrayAdapter.AddAll(Java.Lang.Object[])" />, <c>#insert</c>, <c>#remove</c>, <see cref="M:Android.Widget.ArrayAdapter.Clear" />,
             <c>#sort(Comparator)</c>) automatically call <see cref="M:Android.Widget.BaseAdapter.NotifyDataSetChanged" />.</summary>
         <remarks>
-          <para>Control whether methods that change the list (<c>#add</c>, <see cref="M:Android.Widget.ArrayAdapter.AddAll(System.Collections.ICollection)" />,
-            <see cref="M:Android.Widget.ArrayAdapter.AddAll(Java.Lang.Object[])" />, <c>#insert</c>, <c>#remove</c>, <see cref="M:Android.Widget.ArrayAdapter.Clear" />,
+          <para>Control whether methods that change the list (<see cref="M:Android.Widget.ArrayAdapter.Add(Java.Lang.Object)" />, <see cref="M:Android.Widget.ArrayAdapter.AddAll(System.Collections.ICollection)" />,
+            <see cref="M:Android.Widget.ArrayAdapter.AddAll(Java.Lang.Object[])" />, <see cref="M:Android.Widget.ArrayAdapter.Insert(Java.Lang.Object,System.Int32)" />, <see cref="M:Android.Widget.ArrayAdapter.Remove(Java.Lang.Object)" />, <see cref="M:Android.Widget.ArrayAdapter.Clear" />,
             <c>#sort(Comparator)</c>) automatically call <see cref="M:Android.Widget.BaseAdapter.NotifyDataSetChanged" />.  If set to
             false, caller must manually call <see cref="M:Android.Widget.BaseAdapter.NotifyDataSetChanged" /> to have the changes
             reflected in the attached view.

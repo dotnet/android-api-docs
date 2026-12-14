@@ -33,21 +33,20 @@
     <summary>
       <c>Cleaner</c> manages a set of object references and corresponding cleaning actions.</summary>
     <remarks>
-      <para>
-        <c>Cleaner</c> manages a set of object references and corresponding cleaning actions.</para>
-      <para>Cleaning actions are <c>#register(Object object, Runnable action) registered</c>
+      <para><c>Cleaner</c> manages a set of object references and corresponding cleaning actions.</para>
+      <para>Cleaning actions are <see cref="M:Java.Lang.Ref.Cleaner.Register(Java.Lang.Object,Java.Lang.IRunnable)">registered</see>
             to run after the cleaner is notified that the object has become
             phantom reachable.
-            The cleaner uses <c>PhantomReference</c> and <c>ReferenceQueue</c> to be
+            The cleaner uses <see cref="T:Java.Lang.Ref.PhantomReference" /> and <see cref="T:Java.Lang.Ref.ReferenceQueue" /> to be
             notified when the reachability
             changes.</para>
       <para>Each cleaner operates independently, managing the pending cleaning actions
             and handling threading and termination when the cleaner is no longer in use.
             Registering an object reference and corresponding cleaning action returns
-            a <c>Cleanable Cleanable</c>. The most efficient use is to explicitly invoke
-            the <c>Cleanable#clean clean</c> method when the object is closed or
+            a <see cref="T:Java.Lang.Ref.Cleaner.ICleanable" />. The most efficient use is to explicitly invoke
+            the <see cref="M:Java.Lang.Ref.Cleaner.ICleanable.Clean" /> method when the object is closed or
             no longer needed.
-            The cleaning action is a <c>Runnable</c> to be invoked at most once when
+            The cleaning action is a <see cref="T:Java.Lang.IRunnable" /> to be invoked at most once when
             the object has become phantom reachable unless it has already been explicitly cleaned.
             Note that the cleaning action must not refer to the object being registered.
             If so, the object will not become phantom reachable and the cleaning action
@@ -56,12 +55,12 @@
             by a thread associated with the cleaner.
             The thread runs until all registered cleaning actions have
             completed and the cleaner itself is reclaimed by the garbage collector.</para>
-      <para>The behavior of cleaners during <c>System#exit(int) System.exit</c>
+      <para>The behavior of cleaners during <see cref="M:Java.Lang.JavaSystem.Exit(System.Int32)" />
             is implementation specific. No guarantees are made relating
             to whether cleaning actions are invoked or not.</para>
       <para>Unless otherwise noted, passing a <c>null</c> argument to a constructor or
             method in this class will cause a
-            <c>java.lang.NullPointerException NullPointerException</c> to be thrown.</para>
+            <see cref="T:Java.Lang.NullPointerException" /> to be thrown.</para>
       <para>Added in 9.</para>
       <para>
         <format type="text/html">
@@ -109,13 +108,13 @@
         <returns>a new <c>Cleaner</c></returns>
         <remarks>
           <para>Returns a new <c>Cleaner</c>.</para>
-          <para>The cleaner creates a <c>Thread#setDaemon(boolean) daemon thread</c>
+          <para>The cleaner creates a <see cref="P:Java.Lang.Thread.Daemon">daemon thread</see>
             to process the phantom reachable objects and to invoke cleaning actions.
-            The java.lang.Thread#getContextClassLoader context class loader
+            The <see cref="P:Java.Lang.Thread.ContextClassLoader">context class loader</see>
             of the thread is set to the
-            <c>ClassLoader#getSystemClassLoader() system class loader</c>.
+            <see cref="P:Java.Lang.ClassLoader.SystemClassLoader">system class loader</see>.
             The thread has no permissions, enforced only if a
-            <c>java.lang.System#setSecurityManager(SecurityManager) SecurityManager is set</c>.</para>
+            <see cref="P:Java.Lang.JavaSystem.SecurityManager">SecurityManager is set</see>.</para>
           <para>All exceptions thrown by the cleaning actions in this thread are ignored.</para>
           <para>The cleaner terminates when it is phantom reachable and all of the
             registered cleaning actions are complete.</para>
@@ -130,6 +129,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">if the current thread is not allowed to
+                create or start the thread.</exception>
       </Docs>
     </Member>
     <Member MemberName="Create">
@@ -169,10 +170,10 @@
         <returns>a new <c>Cleaner</c></returns>
         <remarks>
           <para>Returns a new <c>Cleaner</c> using a <c>Thread</c> from the <c>ThreadFactory</c>.</para>
-          <para>A thread from the thread factory's <c>ThreadFactory#newThread(Runnable) newThread</c>
-            method is set to be a <c>Thread#setDaemon(boolean) daemon thread</c>
+          <para>A thread from the thread factory's <see cref="M:Java.Util.Concurrent.IThreadFactory.NewThread(Java.Lang.IRunnable)" />
+            method is set to be a <see cref="P:Java.Lang.Thread.Daemon">daemon thread</see>
             and started to process phantom reachable objects and invoke cleaning actions.
-            On each call the <c>ThreadFactory#newThread(Runnable) thread factory</c>
+            On each call the <see cref="M:Java.Util.Concurrent.IThreadFactory.NewThread(Java.Lang.IRunnable)">thread factory</see>
             must provide a Thread that is suitable for performing the cleaning actions.</para>
           <para>The cleaner terminates when it is phantom reachable and all of the
             registered cleaning actions are complete.</para>
@@ -187,6 +188,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalThreadStateException">if the thread from the thread
+                factory was <see cref="P:Java.Lang.Thread.State.New">not a new thread</see>.</exception>
+        <exception cref="T:Java.Lang.SecurityException">if the current thread is not allowed to
+                create or start the thread.</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">

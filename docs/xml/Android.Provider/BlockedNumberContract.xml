@@ -36,9 +36,9 @@
             the supported URIs and columns.</para>
       <para><b>Overview</b></para>
       <para>The content provider exposes a table containing blocked numbers. The columns and URIs for
-            accessing this table are defined by the <c>BlockedNumbers</c> class. Messages, and calls from
+            accessing this table are defined by the <see cref="T:Android.Provider.BlockedNumberContract.BlockedNumbers" /> class. Messages, and calls from
             blocked numbers are discarded by the platform. Notifications upon provider changes can be
-            received using a <c>android.database.ContentObserver</c>.</para>
+            received using a <see cref="T:Android.Database.ContentObserver" />.</para>
       <para>The platform will not block messages, and calls from emergency numbers as defined by
             <see cref="M:Android.Telephony.PhoneNumberUtils.IsEmergencyNumber(System.String)" />. If the user contacts
             emergency services, number blocking is disabled by the platform for a duration defined by
@@ -46,7 +46,7 @@
       <para><b>Permissions</b></para>
       <para>Only the system, the default SMS application, and the default phone app
             (See <see cref="P:Android.Telecom.TelecomManager.DefaultDialerPackage" />), and carrier apps
-            (See <c>android.service.carrier.CarrierService</c>) can read, and write to the blockednumber
+            (See <see cref="T:Android.Service.Carrier.CarrierService" />) can read, and write to the blockednumber
             provider. However, <see cref="M:Android.Provider.BlockedNumberContract.CanCurrentUserBlockNumbers(Android.Content.Context)" /> can be accessed by any
             application.</para>
       <para><b>Data</b></para>
@@ -57,10 +57,8 @@
             column. The platform blocks calls, and messages from an address if it is present in in the
             <see cref="F:Android.Provider.BlockedNumberContract.BlockedNumbers.ColumnOriginalNumber" /> column or if the E164 version of the address
             matches the <see cref="F:Android.Provider.BlockedNumberContract.BlockedNumbers.ColumnE164Number" /> column.</para>
-      <para>&lt;h3&gt; Operations &lt;/h3&gt;
-            &lt;dl&gt;
-            &lt;dt&gt;&lt;b&gt;Insert&lt;/b&gt;&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <para><b>Operations</b></para>
+      <para><b>Insert</b></para>
       <para>
         <see cref="F:Android.Provider.BlockedNumberContract.BlockedNumbers.ColumnOriginalNumber" /> is a required column that needs to be populated.
             Apps can optionally provide the <see cref="F:Android.Provider.BlockedNumberContract.BlockedNumbers.ColumnE164Number" /> which is the phone
@@ -71,52 +69,41 @@
             <see cref="F:Android.Provider.BlockedNumberContract.BlockedNumbers.ColumnOriginalNumber" /> column) will result in replacing the existing
             blocked number.</para>
       <para>Examples:</para>
-      <code lang="text/java">ContentValues values = new ContentValues();
-            values.put(BlockedNumbers.COLUMN_ORIGINAL_NUMBER, "1234567890");
-            Uri uri = getContentResolver().insert(BlockedNumbers.CONTENT_URI, values);
+      <code lang="csharp">var values = new ContentValues();
+            values.Put(BlockedNumberContract.BlockedNumbers.ColumnOriginalNumber, "1234567890");
+            var uri = resolver.Insert(BlockedNumberContract.BlockedNumbers.ContentUri!, values);
             </code>
-      <code lang="text/java">ContentValues values = new ContentValues();
-            values.put(BlockedNumbers.COLUMN_ORIGINAL_NUMBER, "1234567890");
-            values.put(BlockedNumbers.COLUMN_E164_NUMBER, "+11234567890");
-            Uri uri = getContentResolver().insert(BlockedNumbers.CONTENT_URI, values);
+      <code lang="csharp">var values = new ContentValues();
+            values.Put(BlockedNumberContract.BlockedNumbers.ColumnOriginalNumber, "1234567890");
+            values.Put(BlockedNumberContract.BlockedNumbers.ColumnE164Number, "+11234567890");
+            var uri = resolver.Insert(BlockedNumberContract.BlockedNumbers.ContentUri!, values);
             </code>
-      <code lang="text/java">ContentValues values = new ContentValues();
-            values.put(BlockedNumbers.COLUMN_ORIGINAL_NUMBER, "12345@abdcde.com");
-            Uri uri = getContentResolver().insert(BlockedNumbers.CONTENT_URI, values);
+      <code lang="csharp">var values = new ContentValues();
+            values.Put(BlockedNumberContract.BlockedNumbers.ColumnOriginalNumber, "12345@abdcde.com");
+            var uri = resolver.Insert(BlockedNumberContract.BlockedNumbers.ContentUri!, values);
             </code>
-      <para>&lt;/p&gt;
-            &lt;/dd&gt;
-            &lt;dt&gt;&lt;b&gt;Update&lt;/b&gt;&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <para><b>Update</b></para>
       <para>Updates are not supported. Use Delete, and Insert instead.</para>
-      <para>&lt;/dd&gt;
-            &lt;dt&gt;&lt;b&gt;Delete&lt;/b&gt;&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <para><b>Delete</b></para>
       <para>Deletions can be performed as follows:</para>
-      <code lang="text/java">ContentValues values = new ContentValues();
-            values.put(BlockedNumbers.COLUMN_ORIGINAL_NUMBER, "1234567890");
-            Uri uri = getContentResolver().insert(BlockedNumbers.CONTENT_URI, values);
-            getContentResolver().delete(uri, null, null);
+      <code lang="csharp">var values = new ContentValues();
+            values.Put(BlockedNumberContract.BlockedNumbers.ColumnOriginalNumber, "1234567890");
+            var uri = resolver.Insert(BlockedNumberContract.BlockedNumbers.ContentUri!, values);
+            if (uri != null)
+                resolver.Delete(uri, null, null);
             </code>
       <para>To check if a particular number is blocked, use the method
-            <see cref="M:Android.Provider.BlockedNumberContract.IsBlocked(Android.Content.Context,System.String)" />.
-            &lt;/p&gt;
-            &lt;/dd&gt;
-            &lt;dt&gt;&lt;b&gt;Query&lt;/b&gt;&lt;/dt&gt;
-            &lt;dd&gt;</para>
+            <see cref="M:Android.Provider.BlockedNumberContract.IsBlocked(Android.Content.Context,System.String)" />.</para>
+      <para><b>Query</b></para>
       <para>All blocked numbers can be enumerated as follows:</para>
-      <code lang="text/java">Cursor c = getContentResolver().query(BlockedNumbers.CONTENT_URI,
-                     new String[]{BlockedNumbers.COLUMN_ID, BlockedNumbers.COLUMN_ORIGINAL_NUMBER,
-                     BlockedNumbers.COLUMN_E164_NUMBER}, null, null, null);
+      <code lang="csharp">var cursor = resolver.Query(BlockedNumberContract.BlockedNumbers.ContentUri!,
+                new[] { BlockedNumberContract.BlockedNumbers.ColumnId,
+                    BlockedNumberContract.BlockedNumbers.ColumnOriginalNumber,
+                    BlockedNumberContract.BlockedNumbers.ColumnE164Number }, null, null, null);
             </code>
-      <para>&lt;/p&gt;
-            &lt;/dd&gt;
-            &lt;dt&gt;&lt;b&gt;Unblock&lt;/b&gt;&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <para><b>Unblock</b></para>
       <para>Use the method <see cref="M:Android.Provider.BlockedNumberContract.Unblock(Android.Content.Context,System.String)" /> to unblock numbers.</para>
-      <para>&lt;/dd&gt;
-            
-            &lt;h3&gt; Multi-user &lt;/h3&gt;</para>
+      <para><b>Multi-user</b></para>
       <para>Apps must use the method <see cref="M:Android.Provider.BlockedNumberContract.CanCurrentUserBlockNumbers(Android.Content.Context)" /> before performing any
             operation on the blocked number provider. If <see cref="M:Android.Provider.BlockedNumberContract.CanCurrentUserBlockNumbers(Android.Content.Context)" /> returns
             <c>false</c>, all operations on the provider will fail with a <c>SecurityException</c>. The
@@ -277,7 +264,7 @@
         <Parameter Name="context" Type="Android.Content.Context" />
       </Parameters>
       <Docs>
-        <param name="context">The context whose resolver sends the request to the blocked-number provider.</param>
+        <param name="context"><see cref="T:Android.Content.Context" /></param>
         <summary>Checks if blocking numbers is supported for the current user.</summary>
         <returns>
           <c>true</c> if the current user can block numbers.</returns>
@@ -329,8 +316,8 @@
         <Parameter Name="phoneNumber" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="context">The context whose resolver sends the request to the blocked-number provider.</param>
-        <param name="phoneNumber">The phone-number text sent unchanged to the provider for the block lookup.</param>
+        <param name="context"><see cref="T:Android.Content.Context" /></param>
+        <param name="phoneNumber">string</param>
         <summary>Returns whether a given number is in the blocked list.</summary>
         <returns>
           <c>true</c> if the <c>phoneNumber</c> is blocked.</returns>
@@ -340,7 +327,7 @@
             <see cref="F:Android.Provider.BlockedNumberContract.BlockedNumbers.ColumnOriginalNumber" /> column, and the E164 representation of the
             <c>phoneNumber</c> with the <see cref="F:Android.Provider.BlockedNumberContract.BlockedNumbers.ColumnE164Number" /> column.</para>
           <para>Note that if the <see cref="M:Android.Provider.BlockedNumberContract.CanCurrentUserBlockNumbers(Android.Content.Context)" /> is <c>false</c> for the user
-            context <c>context</c>, this method will throw a <c>SecurityException</c>.</para>
+            context <c>context</c>, this method will throw a <see cref="T:Java.Lang.SecurityException" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/provider/BlockedNumberContract#isBlocked(android.content.Context,%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.provider.BlockedNumberContract.isBlocked(android.content.Context, java.lang.String)</code>.</a>
@@ -476,8 +463,8 @@
         <Parameter Name="phoneNumber" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="context">The context whose resolver sends the request to the blocked-number provider.</param>
-        <param name="phoneNumber">The phone-number text sent unchanged to the provider for unblocking.</param>
+        <param name="context"><see cref="T:Android.Content.Context" /></param>
+        <param name="phoneNumber">string</param>
         <summary>Unblocks the <c>phoneNumber</c> if it is blocked.</summary>
         <returns>the number of rows deleted in the blocked number provider as a result of unblock.</returns>
         <remarks>
@@ -490,7 +477,7 @@
             <see cref="M:Android.Content.ContentProvider.Delete(Android.Net.Uri,System.String,System.String[])" /> with
             <see cref="P:Android.Provider.BlockedNumberContract.BlockedNumbers.ContentUri" /> URI.</para>
           <para>Note that if the <see cref="M:Android.Provider.BlockedNumberContract.CanCurrentUserBlockNumbers(Android.Content.Context)" /> is <c>false</c> for the user
-            context <c>context</c>, this method will throw a <c>SecurityException</c>.</para>
+            context <c>context</c>, this method will throw a <see cref="T:Java.Lang.SecurityException" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/provider/BlockedNumberContract#unblock(android.content.Context,%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.provider.BlockedNumberContract.unblock(android.content.Context, java.lang.String)</code>.</a>

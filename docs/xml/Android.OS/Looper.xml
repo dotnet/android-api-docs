@@ -37,21 +37,27 @@
       <para>This is a typical example of the implementation of a Looper thread,
             using the separation of <see cref="M:Android.OS.Looper.Prepare" /> and <see cref="M:Android.OS.Looper.Loop" /> to create an
             initial Handler to communicate with the Looper.</para>
-      <code lang="text/java">class LooperThread extends Thread {
-                 public Handler mHandler;
-            
-                 public void run() {
-                     Looper.prepare();
-            
-                     mHandler = new Handler(Looper.myLooper()) {
-                         public void handleMessage(Message msg) {
-                             // process incoming messages here
-                         }
-                     };
-            
-                     Looper.loop();
-                 }
-             }</code>
+      <code lang="csharp">class LooperThread : Java.Lang.Thread
+{
+    public Android.OS.Handler mHandler;
+
+    public override void Run()
+    {
+        Android.OS.Looper.Prepare();
+
+        mHandler = new LooperHandler(Android.OS.Looper.MyLooper());
+
+        Android.OS.Looper.Loop();
+    }
+
+    class LooperHandler(Android.OS.Looper looper) : Android.OS.Handler(looper)
+    {
+        public override void HandleMessage(Android.OS.Message msg)
+        {
+            // process incoming messages here
+        }
+    }
+}</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/os/Looper" title="Reference documentation">Java documentation for <code>android.os.Looper</code>.</a>

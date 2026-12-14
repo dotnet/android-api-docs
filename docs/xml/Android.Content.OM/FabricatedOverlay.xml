@@ -35,29 +35,29 @@
     <remarks>
       <para>FabricatedOverlay describes the content of Fabricated Runtime Resource Overlay (FRRO) that is
             used to overlay the app's resources. The app should register the <c>FabricatedOverlay</c>
-            instance in an <c>OverlayManagerTransaction</c> by calling <see cref="M:Android.Content.OM.OverlayManagerTransaction.RegisterFabricatedOverlay(Android.Content.OM.FabricatedOverlay)" />. The FRRO is
+            instance in an
+            <see cref="T:Android.Content.OM.OverlayManagerTransaction" /> by calling
+            <see cref="M:Android.Content.OM.OverlayManagerTransaction.RegisterFabricatedOverlay(Android.Content.OM.FabricatedOverlay)" />. The FRRO is
             created once the transaction is committed successfully.</para>
       <para>The app creates a FabricatedOverlay to describe the how to overlay string, integer, and file
             type resources. Before creating any frro, please define a target overlayable in <c>res/values/overlayable.xml</c> that describes what kind of resources can be overlaid, what kind of
             roles or applications can overlay the resources. Here is an example.</para>
-      <code lang="text/java">{@code
-            &lt;overlayable name="SignatureOverlayable" actor="overlay://theme"&gt;
-                &lt;!-- The app with the same signature can overlay the below resources --&gt;
-                &lt;policy type="signature"&gt;
-                    &lt;item type="color" name="mycolor" /&gt;
-                    &lt;item type="string" name="mystring" /&gt;
-                &lt;/policy&gt;
-            &lt;/overlayable&gt;
-            }</code>
+      <code lang="xml">&lt;overlayable name="SignatureOverlayable" actor="overlay://theme"&gt;
+    &lt;!-- The app with the same signature can overlay the below resources --&gt;
+    &lt;policy type="signature"&gt;
+        &lt;item type="color" name="mycolor" /&gt;
+        &lt;item type="string" name="mystring" /&gt;
+    &lt;/policy&gt;
+&lt;/overlayable&gt;</code>
       <para>The overlay must assign the target overlayable name just like the above example by calling
             <see cref="M:Android.Content.OM.FabricatedOverlay.SetTargetOverlayable(System.String)" />. Here is an example:</para>
-      <code lang="text/java">{@code
-            FabricatedOverlay fabricatedOverlay = new FabricatedOverlay("overlay_name",
-                                                                        context.getPackageName());
-            fabricatedOverlay.setTargetOverlayable("SignatureOverlayable")
-            fabricatedOverlay.setResourceValue("mycolor", TypedValue.TYPE_INT_COLOR_ARGB8, Color.White)
-            fabricatedOverlay.setResourceValue("mystring", TypedValue.TYPE_STRING, "Hello")
-            }</code>
+      <code lang="csharp">var packageName = context.PackageName
+    ?? throw new System.InvalidOperationException("The context has no package name.");
+var fabricatedOverlay = new FabricatedOverlay("overlay_name", packageName);
+fabricatedOverlay.SetTargetOverlayable("SignatureOverlayable");
+fabricatedOverlay.SetResourceValue($"{packageName}:color/mycolor", (int)Android.Util.DataType.IntColorArgb8,
+    Android.Graphics.Color.White.ToArgb(), null);
+fabricatedOverlay.SetResourceValue($"{packageName}:string/mystring", (int)Android.Util.DataType.String, "Hello", null);</code>
       <para>The app can create any <c>FabricatedOverlay</c> instance by calling the following APIs.</para>
       <list type="bullet">
         <item>
@@ -458,6 +458,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="resourceName" /> is invalid.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetResourceValue">
@@ -701,7 +702,6 @@
             The target package defines may define several overlayables.</summary>
         <remarks>
           <para>Set the target overlayable name of the overlay
-
             The target package defines may define several overlayables. The <c>FabricatedOverlay</c>
             should specify which overlayable to be overlaid.</para>
           <para>

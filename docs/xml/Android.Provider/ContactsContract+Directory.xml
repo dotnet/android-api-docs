@@ -30,14 +30,13 @@
             the same API as the main Contacts Provider.  However, there is no expectation that
             every directory provider will implement this Contract in its entirety.  If a
             directory provider does not have an implementation for a specific request, it
-            should throw an UnsupportedOperationException.</para>
+            should throw an <see cref="T:Java.Lang.UnsupportedOperationException" />.</para>
       <para>The most important use case for Directories is search.  A Directory provider is
-            expected to support at least <c>ContactsContract.Contacts#CONTENT_FILTER_URI
-            Contacts.CONTENT_FILTER_URI</c>.  If a Directory provider wants to participate
+            expected to support at least <see cref="P:Android.Provider.ContactsContract.Contacts.ContentFilterUri" />.  If a Directory provider wants to participate
             in email and phone lookup functionalities, it should also implement
-            <c>CommonDataKinds.Email#CONTENT_FILTER_URI CommonDataKinds.Email.CONTENT_FILTER_URI</c>
+            <see cref="P:Android.Provider.ContactsContract.CommonDataKinds.Email.ContentFilterUri" />
             and
-            <c>CommonDataKinds.Phone#CONTENT_FILTER_URI CommonDataKinds.Phone.CONTENT_FILTER_URI</c>.</para>
+            <see cref="P:Android.Provider.ContactsContract.CommonDataKinds.Phone.ContentFilterUri" />.</para>
       <para>A directory provider should return NULL for every projection field it does not
             recognize, rather than throwing an exception.  This way it will not be broken
             if ContactsContract is extended with new fields in the future.</para>
@@ -80,7 +79,7 @@
       <para>It always has at least these two rows:</para>
       <list type="bullet">
         <item>
-          <description>The local directory. It has <c>Directory#_ID Directory._ID</c> =
+          <description>The local directory. It has <see cref="F:Android.Provider.ContactsContract.Directory.InterfaceConsts.Id" /> =
             <see cref="F:Android.Provider.ContactsContract.Directory.Default" />. This directory can be used to access locally
             stored contacts. The same can be achieved by omitting the <c>directory=</c>
             parameter altogether.</description>
@@ -90,30 +89,33 @@
             <see cref="F:Android.Provider.ContactsContract.Directory.LocalInvisible" />.</description>
         </item>
       </list>
-      <para>Custom Directories are discovered by the Contacts Provider following this procedure:
-            &lt;ul&gt;
-            &lt;li&gt;It finds all installed content providers with meta data identifying them
+      <para>Custom Directories are discovered by the Contacts Provider following this procedure:</para>
+      <list type="bullet">
+        <item>
+          <description>
+            <para>It finds all installed content providers with meta data identifying them
             as directory providers in AndroidManifest.xml:
             <c>
             &lt;meta-data android:name="android.content.ContactDirectory"
                           android:value="true" /&gt;
             </c></para>
-      <para>This tag should be placed inside the corresponding content provider declaration.</para>
-      <para>&lt;/li&gt;
-            &lt;li&gt;
-            Then Contacts Provider sends a <c>Directory#CONTENT_URI Directory.CONTENT_URI</c>
+            <para>This tag should be placed inside the corresponding content provider declaration.</para>
+          </description>
+        </item>
+        <item>
+          <description>Then Contacts Provider sends a <see cref="P:Android.Provider.ContactsContract.Directory.ContentUri" />
             query to each of the directory authorities.  A directory provider must implement
             this query and return a list of directories.  Each directory returned by
             the provider must have a unique combination for the <see cref="F:Android.Provider.ContactsContract.Directory.AccountName" /> and
             <see cref="F:Android.Provider.ContactsContract.Directory.AccountType" /> columns (nulls are allowed).  Since directory IDs are assigned
-            automatically, the _ID field will not be part of the query projection.
-            &lt;/li&gt;
-            &lt;li&gt;Contacts Provider compiles directory lists received from all directory
+            automatically, the _ID field will not be part of the query projection.</description>
+        </item>
+        <item>
+          <description>Contacts Provider compiles directory lists received from all directory
             providers into one, assigns each individual directory a globally unique ID and
-            stores all directory records in the Directory table.
-            &lt;/li&gt;
-            &lt;/ul&gt;
-            &lt;/p&gt;</para>
+            stores all directory records in the Directory table.</description>
+        </item>
+      </list>
       <para>Contacts Provider automatically interrogates newly installed or replaced packages.
             Thus simply installing a package containing a directory provider is sufficient
             to have that provider registered.  A package supplying a directory provider does

@@ -32,7 +32,74 @@
   <Docs>
     <summary>Defines the contract between client applications, People Directory applications (such as VoIP and
             messaging services), and the system's People Provider.</summary>
-    <remarks><para>Use <see cref="M:Android.Provider.PeopleContract.CreatePeopleInteractionRequest(Android.Content.ContentResolver,System.String,Android.OS.Bundle)" /> to request the provider's pending intent for an interaction type and target query. Obtaining the intent does not launch the interaction.</para></remarks>
+    <remarks>
+      <para>The People Provider acts as a central aggregator and caching repository for person and group
+        identities across installed applications known as "People Directories". This contract establishes
+        standard procedures for two primary developer audiences:</para>
+      <list type="bullet">
+        <item><description><b>People Directory applications (VoIP and Messaging Applications):</b> Applications that supply contact definitions to the system by declaring a <see cref="T:Android.Content.ContentProvider" /> registered with the manifest property <see cref="F:Android.Provider.PeopleContract.Directory.DirectoryProperty" />. People Directory applications notify the system of data changes via <see cref="M:Android.Provider.PeopleContract.Directory.NotifyChange(Android.Content.Context,Android.Net.Uri,Android.OS.Bundle,Android.OS.CancellationSignal)" /> and handle interaction requests via <see cref="F:Android.Provider.PeopleContract.Intents.ActionStartPeopleInteraction" />.</description></item>
+        <item><description><b>Client applications (Queriers):</b> Applications (such as dialers, contacts apps, or system UI) that query available directories, retrieve aggregated person and group records, observe data changes, and request secure interaction intents (such as messaging, audio calling, or video calling).</description></item>
+      </list>
+      <para><b>Overview</b></para>
+      <para>The interaction between People Directories, the People Provider, and client applications
+        follows a standard lifecycle:</para>
+      <list type="number">
+        <item><description><b>Query:</b> A client application queries the People Provider with <see cref="P:Android.Provider.PeopleContract.Persons.ContentUri" /> or <see cref="P:Android.Provider.PeopleContract.Groups.ContentUri" /> for person or group records.</description></item>
+        <item><description><b>Database lookup and fetch:</b> The People Provider immediately returns any records from the local database. If target records from a specific People Directory are missing or expired, the People Provider triggers debounced, scheduled background maintenance jobs to fetch data from the registered People Directory. Note that these scheduled jobs may not run immediately.</description></item>
+        <item><description><b>Backfill and notify:</b> The People Provider stores the returned records in its local database and alerts the client application via a <see cref="T:Android.Database.ContentObserver" /> on the notification URI (see <see cref="F:Android.Provider.PeopleContract.ExtraNotificationUri" />). The client application then re-queries to retrieve the updated records from the local database.</description></item>
+        <item><description><b>Interaction:</b> To start an interaction (such as messaging, audio calling, or video calling), the client application requests a <see cref="T:Android.App.PendingIntent" /> from the People Provider (see <see cref="M:Android.Provider.PeopleContract.CreatePeopleInteractionRequest(Android.Content.ContentResolver,System.String,Android.OS.Bundle)" />), which routes the request securely to the target People Directory application's interaction Activity.</description></item>
+      </list>
+      <para><b>Implementing a People Directory</b></para>
+      <para>For applications wishing to integrate as a People Directory and surface their user network in
+        system calling and messaging flows, follow these implementation requirements:</para>
+      <list type="number">
+        <item><description>
+          <para><b>Manifest Declaration:</b> Declare an exported <see cref="T:Android.Content.ContentProvider" /> in your package manifest. Within the provider declaration, include a <c>&lt;property&gt;</c> tag for <see cref="F:Android.Provider.PeopleContract.Directory.DirectoryProperty" /> set to <see langword="true" /> so the system discovers your service during app scanning:</para>
+          <code lang="xml"><![CDATA[
+<provider android:name=".MyPeopleDirectoryProvider"
+          android:authorities="com.example.app.people"
+          android:exported="true">
+    <property android:name="android.content.PeopleDirectory" android:value="true" />
+</provider>]]></code>
+          <para>You could also use <c>android:readPermission="android.permission.BIND_DIRECTORY_SEARCH"</c> to restrict access to the directory to the system only.</para>
+          <para><b>Note:</b> An application may register at most one People Directory. Packages
+            declaring multiple directory providers are ignored by the system.</para>
+        </description></item>
+        <item><description>
+          <para><b>Fulfilling Queries:</b> When the system queries your provider, it invokes <see cref="M:Android.Content.ContentProvider.Query(Android.Net.Uri,System.String[],Android.OS.Bundle,Android.OS.CancellationSignal)" /> against paths matching <see cref="P:Android.Provider.PeopleContract.Persons.ContentUri" /> or <see cref="P:Android.Provider.PeopleContract.Groups.ContentUri" /> under your authority. The query bundle contains <see cref="F:Android.Provider.PeopleContract.QueryArgQueries" />, a list of sub-query argument bundles specifying the matching criteria (for example, phone numbers, email addresses, or lookup keys via <see cref="F:Android.Provider.PeopleContract.QueryArgSelectionType" /> and <see cref="F:Android.Provider.PeopleContract.QueryArgSelectionValue" />). Your provider must match these criteria against its app database and return an <see cref="T:Android.Database.ICursor" /> populating standard columns:</para>
+          <list type="bullet">
+            <item><description>For <see cref="P:Android.Provider.PeopleContract.Persons.ContentUri" />, return: <see cref="F:Android.Provider.PeopleContract.Persons.LookupKey" /> (required, stable opaque key), <see cref="F:Android.Provider.PeopleContract.Persons.DisplayName" />, <see cref="F:Android.Provider.PeopleContract.Persons.PhotoUri" />, <see cref="F:Android.Provider.PeopleContract.Persons.Capability" /> (bitmask of <see cref="T:Android.Provider.PeopleContract.Capability" /> flags), as well as <see cref="F:Android.Provider.PeopleContract.QueryArgSelectionType" /> and <see cref="F:Android.Provider.PeopleContract.QueryArgSelectionValue" /> corresponding to the matched query request.</description></item>
+            <item><description>For <see cref="P:Android.Provider.PeopleContract.Groups.ContentUri" />, return: <see cref="F:Android.Provider.PeopleContract.Groups.LookupKey" />, <see cref="F:Android.Provider.PeopleContract.Groups.DisplayName" />, along with <see cref="F:Android.Provider.PeopleContract.QueryArgSelectionType" /> and <see cref="F:Android.Provider.PeopleContract.QueryArgSelectionValue" />.</description></item>
+          </list>
+        </description></item>
+        <item><description><b>Change Notifications:</b> Call <see cref="M:Android.Provider.PeopleContract.Directory.NotifyChange(Android.Content.Context,Android.Net.Uri,Android.OS.Bundle,Android.OS.CancellationSignal)" /> whenever a person or group record is added, modified, or removed in your service so the provider can update its local database. Call <see cref="M:Android.Provider.PeopleContract.Directory.RequestRefresh(Android.Content.Context,Android.OS.CancellationSignal)" /> after large-scale state changes (such as completing an account sync or user log-outs).</description></item>
+        <item><description>
+          <para><b>Handling User Interactions:</b> Declare an <see cref="T:Android.App.Activity" /> in your manifest with an intent filter matching <see cref="F:Android.Provider.PeopleContract.Intents.ActionStartPeopleInteraction" />. This Activity must declare <c>android:exported="true"</c> in the manifest to allow the People Provider to discover and launch it. It is highly recommended to protect this Activity by setting <see cref="P:Android.App.ActivityAttribute.Permission" /> to <c>android.permission.BIND_DIRECTORY_SEARCH</c> to restrict the creation of the Activity's <see cref="T:Android.App.PendingIntent" /> to the system only, so that it shares the same restriction as queries to the People Directory.</para>
+          <para>When launched by a client's <see cref="T:Android.App.PendingIntent" />, read <see cref="F:Android.Provider.PeopleContract.Intents.ExtraPeopleInteractionType" /> (such as voice call, video call, or message) and <see cref="F:Android.Provider.PeopleContract.Intents.ExtraPeopleQueryArgs" /> from the intent. To extract the target record from the query arguments bundle, retrieve the query list via <see cref="M:Android.OS.Bundle.GetParcelableArrayList(System.String,Java.Lang.Class)" /> for <see cref="F:Android.Provider.PeopleContract.QueryArgQueries" /> with <see cref="T:Android.OS.Bundle" /> as the element type and inspect <see cref="F:Android.Provider.PeopleContract.QueryArgSelectionType" /> and <see cref="F:Android.Provider.PeopleContract.QueryArgSelectionValue" /> to route the user directly into the communication session.</para>
+        </description></item>
+      </list>
+      <para><b>Query and notification</b></para>
+      <para>Unlike traditional content providers that accept SQL-style selection strings, the People
+        Provider provides a unified, read-only query interface. Clients <b>must</b> perform queries using
+        <see cref="M:Android.Content.ContentResolver.Query(Android.Net.Uri,System.String[],Android.OS.Bundle,Android.OS.CancellationSignal)" />, passing structured
+        query arguments (constructed via <see cref="T:Android.Provider.PeopleContract.Persons.Query.Builder" /> or <see cref="T:Android.Provider.PeopleContract.Groups.Query.Builder" />)
+        in the query <see cref="T:Android.OS.Bundle" />. Traditional selection-string query overloads (i.e. those using
+        selection and selectionArgs instead of the query Bundle), as well as modification operations
+        (<c>Insert</c>, <c>Update</c>, and <c>Delete</c>), are unsupported and will throw an <see cref="T:Java.Lang.UnsupportedOperationException" />.</para>
+      <para><b>Background maintenance mechanism:</b> When a client performs a query, the People Provider
+        returns records from its local database immediately. If the requested data is missing or expired,
+        the provider enqueues debounced, scheduled maintenance jobs to backfill data from the target
+        People Directory into the local database. These scheduled jobs may not run immediately; for
+        example, global directory syncs and heavy targeted refreshes may be deferred to run when the
+        device is idle and charging. Because initial query results may be empty or incomplete prior to
+        maintenance job completion, client applications may register a <see cref="T:Android.Database.ContentObserver" /> on the URI returned in the cursor's extras under <see cref="F:Android.Provider.PeopleContract.ExtraNotificationUri" /> (or on <see cref="P:Android.Provider.PeopleContract.ContentNotificationUri" />). When the local database is
+        updated, the observer is notified, allowing the client to re-query and display the updated
+        records.</para>
+      <para><b>Permissions</b></para>
+      <para>Reading data from the People Provider requires the <see cref="F:Android.Manifest.Permission.ManageContacts" /> permission.</para>
+      <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/PeopleContract" title="Reference documentation">Android reference for <code>android.provider.PeopleContract</code>.</a></format></para>
+      <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+    </remarks>
   </Docs>
   <Members>
     <Member MemberName="Authority">
@@ -171,16 +238,38 @@
         <Parameter Name="queryArgs" Type="Android.OS.Bundle" />
       </Parameters>
       <Docs>
-        <param name="resolver">The <c>ContentResolver</c> used to interact with the People Provider.</param>
-        <param name="interactionType">The desired type of communication, which must be one of the <c>PEOPLE_INTERACTION_TYPE_*</c> constants defined in <c>Intents</c>.</param>
-        <param name="queryArgs">A query arguments <c>Bundle</c> identifying the target person or group.
-                This bundle must contain exactly one target sub-query generated using <c>Persons.Query.Builder</c> or <c>Groups.Query.Builder</c>.</param>
-        <summary>Creates a <c>PendingIntent</c> that allows a client application to initiate an interactive
+        <param name="resolver">The <see cref="T:Android.Content.ContentResolver" /> used to interact with the People Provider.</param>
+        <param name="interactionType">The desired type of communication, which must be one of the <c>PeopleInteractionType*</c> constants defined in <see cref="T:Android.Provider.PeopleContract.Intents" />.</param>
+        <param name="queryArgs">A query arguments <see cref="T:Android.OS.Bundle" /> identifying the target person or group.
+                This bundle must contain exactly one target sub-query generated using <see cref="T:Android.Provider.PeopleContract.Persons.Query.Builder" /> (e.g. via <see cref="M:Android.Provider.PeopleContract.Persons.Query.Builder.AddLookupQuery(System.String,System.Collections.Generic.IList{System.String})" />, <see cref="M:Android.Provider.PeopleContract.Persons.Query.Builder.AddPhoneQuery(System.String,System.Collections.Generic.IList{System.String})" />, <see cref="M:Android.Provider.PeopleContract.Persons.Query.Builder.AddEmailQuery(System.String,System.Collections.Generic.IList{System.String})" />, or <see cref="M:Android.Provider.PeopleContract.Persons.Query.Builder.AddGroupQuery(System.String,System.Collections.Generic.IList{System.String})" />).</param>
+        <summary>Creates a <see cref="T:Android.App.PendingIntent" /> that allows a client application to initiate an interactive
             communication session (such as messaging, audio calling, or video calling) with a person or
             group in a target People Directory application.</summary>
-        <returns>A <c>PendingIntent</c> configured to launch the interaction Activity in the target
-                directory application, or <c>null</c> if the request could not be processed.</returns>
-        <remarks><para>All three arguments must be non-null. The helper packages the interaction type and query arguments into a provider call. It returns null if the result bundle is absent or contains no pending intent; it does not start the returned intent.</para></remarks>
+        <returns>A <see cref="T:Android.App.PendingIntent" /> configured to launch the interaction Activity in the target
+                directory application, or <see langword="null" /> if the request could not be processed.</returns>
+        <remarks>
+          <para><b>For client applications:</b> Clients invoke this method with the desired interaction
+            type and a <paramref name="queryArgs" /> bundle identifying the target person or group. The <paramref name="queryArgs" /> bundle must be constructed using <see cref="T:Android.Provider.PeopleContract.Persons.Query.Builder" /> and contain exactly
+            one target sub-query targeting a single People Directory application. Clients can identify
+            targets using:</para>
+          <list type="bullet">
+            <item><description><see cref="M:Android.Provider.PeopleContract.Persons.Query.Builder.AddLookupQuery(System.String,System.Collections.Generic.IList{System.String})" />: To target a specific person by their lookup key.</description></item>
+            <item><description><see cref="M:Android.Provider.PeopleContract.Persons.Query.Builder.AddPhoneQuery(System.String,System.Collections.Generic.IList{System.String})" />: To target a person by phone number.</description></item>
+            <item><description><see cref="M:Android.Provider.PeopleContract.Persons.Query.Builder.AddEmailQuery(System.String,System.Collections.Generic.IList{System.String})" />: To target a person by email address.</description></item>
+            <item><description><see cref="M:Android.Provider.PeopleContract.Persons.Query.Builder.AddGroupQuery(System.String,System.Collections.Generic.IList{System.String})" />: To target a communication session with a group by group lookup key.</description></item>
+          </list>
+          <para>The returned <see cref="T:Android.App.PendingIntent" /> is minted under the People Provider's identity, enabling secure initiation of communication flows. Obtaining the intent does not launch the interaction.</para>
+          <para><b>For People Directory applications:</b> People Directory applications do not call this
+            method. To support interaction requests, People Directory applications must declare an
+            Activity in their manifest capable of handling <see cref="F:Android.Provider.PeopleContract.Intents.ActionStartPeopleInteraction" />. When the generated <see cref="T:Android.App.PendingIntent" /> is
+            launched by a client, the People Directory application receives an Intent containing <see cref="F:Android.Provider.PeopleContract.Intents.ExtraPeopleInteractionType" /> and <see cref="F:Android.Provider.PeopleContract.Intents.ExtraPeopleQueryArgs" />. Based
+            upon the <see cref="F:Android.Provider.PeopleContract.Intents.ExtraPeopleInteractionType" /> and <see cref="F:Android.Provider.PeopleContract.Intents.ExtraPeopleQueryArgs" />, People Directory applications should inspect the selection
+            type and values to start the desired communication session for the matching person or group.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/PeopleContract#createPeopleInteractionRequest(android.content.ContentResolver,%20java.lang.String,%20android.os.Bundle)" title="Reference documentation">Android reference for <code>android.provider.PeopleContract.createPeopleInteractionRequest</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+        </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="queryArgs" /> is malformed, does not contain exactly one target sub-query, or specifies a target package that is not recognized as a registered People Directory or does not handle <see cref="F:Android.Provider.PeopleContract.Intents.ActionStartPeopleInteraction" />.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if any argument is <see langword="null" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="ExtraNotificationUri">

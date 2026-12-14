@@ -33,10 +33,9 @@
             locate or generate data that constitutes a definition for the class.  A
             typical strategy is to transform the name into a file name and then read a
             "class file" of that name from a file system.</para>
-      <para>Every <c>java.lang.Class Class</c> object contains a <c>Class#getClassLoader() reference</c> to the <c>ClassLoader</c> that defined
+      <para>Every <see cref="T:Java.Lang.Class" /> object contains a <see cref="P:Java.Lang.Class.ClassLoader">reference</see> to the <c>ClassLoader</c> that defined
             it.</para>
-      <para>
-        <c>Class</c> objects for array classes are not created by class
+      <para><c>Class</c> objects for array classes are not created by class
             loaders, but are created automatically as required by the Java runtime.
             The class loader for an array class, as returned by <see cref="P:Java.Lang.Class.ClassLoader" /> is the same as the class loader for its element
             type; if the element type is a primitive type, then the array class has no
@@ -60,7 +59,7 @@
             for the class or resource to its parent class loader before attempting to
             find the class or resource itself.</para>
       <para>Class loaders that support concurrent loading of classes are known as
-            &lt;em&gt;<c>#isRegisteredAsParallelCapable() parallel capable</c>&lt;/em&gt; class
+            <i><c>#isRegisteredAsParallelCapable() parallel capable</c></i> class
             loaders and are required to register themselves at their class initialization
             time by invoking the <c>#registerAsParallelCapable ClassLoader.registerAsParallelCapable</c>
             method. Note that the <c>ClassLoader</c> class is registered as parallel
@@ -69,88 +68,73 @@
             In environments in which the delegation model is not strictly
             hierarchical, class loaders need to be parallel capable, otherwise class
             loading can lead to deadlocks because the loader lock is held for the
-            duration of the class loading process (see <c>#loadClass
-            loadClass</c> methods).
-            
-            &lt;h2&gt; "builtinLoaders"&gt;Run-time Built-in Class Loaders&lt;/h2&gt;
-            
-            The Java run-time has the following built-in class loaders:
-            
-            &lt;ul&gt;
-            &lt;li&gt;</para>
-      <para>Bootstrap class loader.
-                It is the virtual machine's built-in class loader, typically represented
-                as <c>null</c>, and does not have a parent.&lt;/li&gt;
-            &lt;li&gt;</para>
-      <para>#getSystemClassLoader() System class loader.
-                It is also known as <i>application class loader</i> and is distinct
-                from the platform class loader.
-                The system class loader is typically used to define classes on the
-                application class path, module path, and JDK-specific tools.
-                The platform class loader is the parent or an ancestor of the system class
-                loader, so the system class loader can load platform classes by delegating
-                to its parent.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+            duration of the class loading process (see <c>loadClass</c> methods).</para>
+      <para><b>Run-time Built-in Class Loaders</b></para>
+      <para>The Java run-time has the following built-in class loaders:</para>
+      <list type="bullet">
+        <item>
+          <description>Bootstrap class loader.
+            It is the virtual machine's built-in class loader, typically represented
+            as <c>null</c>, and does not have a parent.</description>
+        </item>
+        <item>
+          <description><see cref="P:Java.Lang.ClassLoader.SystemClassLoader">System class loader</see>.
+            It is also known as <i>application class loader</i> and is distinct
+            from the platform class loader.
+            The system class loader is typically used to define classes on the
+            application class path, module path, and JDK-specific tools.
+            The platform class loader is the parent or an ancestor of the system class
+            loader, so the system class loader can load platform classes by delegating
+            to its parent.</description>
+        </item>
+      </list>
       <para>Normally, the Java virtual machine loads classes from the local file
             system in a platform-dependent manner.
             However, some classes may not originate from a file; they may originate
             from other sources, such as the network, or they could be constructed by an
-            application.  The method <c>#defineClass(String, byte[], int, int)
-            defineClass</c> converts an array of bytes into an instance of class
+            application.  The method <see cref="M:Java.Lang.ClassLoader.DefineClass(System.String,System.Byte[],System.Int32,System.Int32)" /> converts an array of bytes into an instance of class
             <c>Class</c>. Instances of this newly defined class can be created using
-            <c>Class#newInstance Class.newInstance</c>.</para>
+            <see cref="M:Java.Lang.Class.NewInstance" />.</para>
       <para>The methods and constructors of objects created by a class loader may
             reference other classes.  To determine the class(es) referred to, the Java
-            virtual machine invokes the <c>#loadClass loadClass</c> method of
+            virtual machine invokes the <c>loadClass</c> method of
             the class loader that originally created the class.</para>
       <para>For example, an application could create a network class loader to
-            download class files from a server.  Sample code might look like:
-            
-            &lt;blockquote&gt;</para>
-      <code lang="text/java">ClassLoader loader&amp;nbsp;= new NetworkClassLoader(host,&amp;nbsp;port);
-              Object main&amp;nbsp;= loader.loadClass("Main", true).newInstance();
-                  &amp;nbsp;.&amp;nbsp;.&amp;nbsp;.
-            </code>
-      <para>&lt;/blockquote&gt;</para>
-      <para>The network class loader subclass must define the methods <c>#findClass findClass</c> and <c>loadClassData</c> to load a class
+            download class files from a server.  Sample code might look like:</para>
+      <code lang="text/java">ClassLoader loader = new NetworkClassLoader(host, port);
+Object main = loader.loadClass("Main", true).newInstance();
+     . . .</code>
+      <para>The network class loader subclass must define the methods <see cref="M:Java.Lang.ClassLoader.FindClass(System.String)" /> and <c>loadClassData</c> to load a class
             from the network.  Once it has downloaded the bytes that make up the class,
-            it should use the method <c>#defineClass defineClass</c> to
-            create a class instance.  A sample implementation is:
-            
-            &lt;blockquote&gt;</para>
+            it should use the method <c>defineClass</c> to
+            create a class instance.  A sample implementation is:</para>
       <code lang="text/java">class NetworkClassLoader extends ClassLoader {
-                    String host;
-                    int port;
-            
-                    public Class findClass(String name) {
-                        byte[] b = loadClassData(name);
-                        return defineClass(name, b, 0, b.length);
-                    }
-            
-                    private byte[] loadClassData(String name) {
-                        // load the class data from the connection
-                        &amp;nbsp;.&amp;nbsp;.&amp;nbsp;.
-                    }
-                }
-            </code>
-      <para>&lt;/blockquote&gt;
-            
-            &lt;h3&gt; "binary-name"&gt;Binary names&lt;/h3&gt;</para>
+    String host;
+    int port;
+
+    public Class findClass(String name) {
+        byte[] b = loadClassData(name);
+        return defineClass(name, b, 0, b.length);
+    }
+
+    private byte[] loadClassData(String name) {
+        // load the class data from the connection
+         . . .
+    }
+}</code>
+      <para><b>Binary names</b></para>
       <para>Any class name provided as a <c>String</c> parameter to methods in
             <c>ClassLoader</c> must be a binary name as defined by
-            &lt;cite&gt;The Java Language Specification&lt;/cite&gt;.</para>
-      <para>Examples of valid class names include:
-            &lt;blockquote&gt;</para>
+            <i>The Java Language Specification</i>.</para>
+      <para>Examples of valid class names include:</para>
       <code lang="text/java">"java.lang.String"
-              "javax.swing.JSpinner$DefaultEditor"
-              "java.security.KeyStore$Builder$FileBuilder$1"
-              "java.net.URLClassLoader$3$1"
-            </code>
-      <para>&lt;/blockquote&gt;</para>
+"javax.swing.JSpinner$DefaultEditor"
+"java.security.KeyStore$Builder$FileBuilder$1"
+"java.net.URLClassLoader$3$1"</code>
       <para>Any package name provided as a <c>String</c> parameter to methods in
             <c>ClassLoader</c> must be either the empty string (denoting an unnamed package)
             or a fully qualified name as defined by
-            &lt;cite&gt;The Java Language Specification&lt;/cite&gt;.</para>
+            <i>The Java Language Specification</i>.</para>
       <para>Added in 1.0.</para>
       <para>
         <format type="text/html">
@@ -184,14 +168,11 @@
       <Parameters />
       <Docs>
         <summary>Creates a new class loader using the <c>ClassLoader</c> returned by
-            the method <c>#getSystemClassLoader()
-            getSystemClassLoader()</c> as the parent class loader.</summary>
+            the method <see cref="P:Java.Lang.ClassLoader.SystemClassLoader" /> as the parent class loader.</summary>
         <remarks>
           <para>Creates a new class loader using the <c>ClassLoader</c> returned by
-            the method <c>#getSystemClassLoader()
-            getSystemClassLoader()</c> as the parent class loader.</para>
-          <para>If there is a security manager, its <c>SecurityManager#checkCreateClassLoader()
-            checkCreateClassLoader</c> method is invoked.  This may result in
+            the method <see cref="P:Java.Lang.ClassLoader.SystemClassLoader" /> as the parent class loader.</para>
+          <para>If there is a security manager, its <see cref="M:Java.Lang.SecurityManager.CheckCreateClassLoader" /> method is invoked.  This may result in
             a security exception.</para>
           <para>
             <format type="text/html">
@@ -205,6 +186,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">If a security manager exists and its
+                <c>checkCreateClassLoader</c> method doesn't allow creation
+                of a new class loader.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -233,7 +217,7 @@
         <remarks>
           <para>Creates a new class loader using the specified parent class loader for
             delegation.</para>
-          <para>If there is a security manager, its <c>SecurityManager#checkCreateClassLoader() checkCreateClassLoader</c> method
+          <para>If there is a security manager, its <see cref="M:Java.Lang.SecurityManager.CheckCreateClassLoader" /> method
             is invoked.  This may result in a security exception.</para>
           <para>Added in 1.2.</para>
           <para>
@@ -248,6 +232,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">If a security manager exists and its
+                <c>checkCreateClassLoader</c> method doesn't allow creation
+                of a new class loader.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -361,8 +348,7 @@
           <para>Converts an array of bytes into an instance of class <c>Class</c>.
             Before the <c>Class</c> can be used it must be resolved.  This method
             is deprecated in favor of the version that takes a binary name as its first argument, and is more secure.</para>
-          <para>This member is deprecated. Replaced by <c>#defineClass(String, byte[], int, int)
-            defineClass(String, byte[], int, int)</c></para>
+          <para>This member is deprecated. Replaced by <see cref="M:Java.Lang.ClassLoader.DefineClass(System.String,System.Byte[],System.Int32,System.Int32)">defineClass(String, byte[], int, int)</see></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ClassLoader#defineClass(byte[],%20int,%20int)" title="Reference documentation">Java documentation for <code>java.lang.ClassLoader.defineClass(byte[], int, int)</code>.</a>
@@ -375,10 +361,14 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassFormatError">if <c>classRep</c> does not contain a valid class.</exception>
-        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>offset </c>, <c>length </c> or if
-             <c>offset + length</c> is greater than the length of
-             <c>classRep</c>.</exception>
+        <exception cref="T:Java.Lang.ClassFormatError">If the data did not contain a valid class</exception>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">If either <c>off</c> or <c>len</c> is negative, or if
+                <c>off+len</c> is greater than <c>b.length</c>.</exception>
+        <exception cref="T:Java.Lang.SecurityException">If an attempt is made to add this class to a package that
+                contains classes that were signed by a different set of
+                certificates than this class, or if an attempt is made
+                to define a class in a package with a fully-qualified name
+                that starts with "<c>java.</c>".</exception>
       </Docs>
     </Member>
     <Member MemberName="DefineClass">
@@ -412,36 +402,28 @@
                     <c>b.position()</c> through <c>b.position() + b.limit() -1</c> should have the format of a valid class file as defined by
                     &lt;cite&gt;The Java Virtual Machine Specification&lt;/cite&gt;.</param>
         <param name="protectionDomain">The <c>ProtectionDomain</c> of the class, or <c>null</c>.</param>
-        <summary>Converts a <c>java.nio.ByteBuffer ByteBuffer</c> into an instance
+        <summary>Converts a <see cref="T:Java.Nio.ByteBuffer" /> into an instance
             of class <c>Class</c>, with the given <c>ProtectionDomain</c>.</summary>
         <returns>The <c>Class</c> object created from the data,
                      and <c>ProtectionDomain</c>.</returns>
         <remarks>
-          <para>Converts a <c>java.nio.ByteBuffer ByteBuffer</c> into an instance
+          <para>Converts a <see cref="T:Java.Nio.ByteBuffer" /> into an instance
             of class <c>Class</c>, with the given <c>ProtectionDomain</c>.
             If the given <c>ProtectionDomain</c> is <c>null</c>, then a default
             protection domain will be assigned to the class as
-            specified in the documentation for <c>#defineClass(String, byte[],
-            int, int)</c>.  Before the class can be used it must be resolved.</para>
+            specified in the documentation for <see cref="M:Java.Lang.ClassLoader.DefineClass(System.String,System.Byte[],System.Int32,System.Int32)" />.  Before the class can be used it must be resolved.</para>
           <para>The rules about the first class defined in a package determining the
             set of certificates for the package, the restrictions on class names,
             and the defined package of the class
             are identical to those specified in the documentation for <see cref="M:Java.Lang.ClassLoader.DefineClass(System.String,System.Byte[],System.Int32,System.Int32,Java.Security.ProtectionDomain)" />.</para>
           <para>An invocation of this method of the form
-            <i>cl</i><c>.defineClass(</c><i>name</i><c>,</c><i>bBuffer</i><c>,</c><i>pd</i><c>)</c> yields exactly the same
+            <i>cl</i><c>.defineClass(</c><i>name</i><c>,</c>
+            <i>bBuffer</i><c>,</c> <i>pd</i><c>)</c> yields exactly the same
             result as the statements</para>
-          <para>
-            <c>
-            ...&lt;br&gt;
-            byte[] temp = new byte[bBuffer.{@link
-            java.nio.ByteBuffer#remaining remaining}()];&lt;br&gt;
-                bBuffer.{@link java.nio.ByteBuffer#get(byte[])
-            get}(temp);&lt;br&gt;
-                return {@link #defineClass(String, byte[], int, int, ProtectionDomain)
-            cl.defineClass}(name, temp, 0,
-            temp.length, pd);&lt;br&gt;
-            </c>
-          </para>
+          <code lang="text/java">...
+byte[] temp = new byte[bBuffer.remaining()];
+bBuffer.get(temp);
+return cl.defineClass(name, temp, 0, temp.length, pd);</code>
           <para>Added in 1.5.</para>
           <para>
             <format type="text/html">
@@ -455,10 +437,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassFormatError">if <c>b</c> does not contain a valid class.</exception>
-        <exception cref="T:Java.Lang.NoClassDefFoundError">if <c>className</c> is not equal to the name of the class
-             contained in <c>b</c>.
-</exception>
+        <exception cref="T:Java.Lang.ClassFormatError">If the data did not contain a valid class.</exception>
+        <exception cref="T:Java.Lang.NoClassDefFoundError">If <c>name</c> is not <c>null</c> and not equal to the
+                binary name of the class specified by <c>b</c></exception>
+        <exception cref="T:Java.Lang.SecurityException">If an attempt is made to add this class to a package that
+                contains classes that were signed by a different set of
+                certificates than this class, or if <c>name</c> begins with
+                "<c>java.</c>".</exception>
       </Docs>
     </Member>
     <Member MemberName="DefineClass">
@@ -501,24 +486,21 @@
         <remarks>
           <para>Converts an array of bytes into an instance of class <c>Class</c>.
             Before the <c>Class</c> can be used it must be resolved.</para>
-          <para>This method assigns a default <c>java.security.ProtectionDomain
-            ProtectionDomain</c> to the newly defined class.  The
+          <para>This method assigns a default <see cref="T:Java.Security.ProtectionDomain" /> to the newly defined class.  The
             <c>ProtectionDomain</c> is effectively granted the same set of
-            permissions returned when <c>java.security.Policy#getPermissions(java.security.CodeSource)
-            Policy.getPolicy().getPermissions(new CodeSource(null, null))</c>
+            permissions returned when <see cref="M:Java.Security.Policy.GetPermissions(Java.Security.CodeSource)">Policy.getPolicy().getPermissions(new CodeSource(null, null))</see>
             is invoked.  The default protection domain is created on the first invocation
-            of <c>#defineClass(String, byte[], int, int) defineClass</c>,
+            of <see cref="M:Java.Lang.ClassLoader.DefineClass(System.String,System.Byte[],System.Int32,System.Int32)" />,
             and re-used on subsequent invocations.</para>
           <para>To assign a specific <c>ProtectionDomain</c> to the class, use
-            the <c>#defineClass(String, byte[], int, int,
-            java.security.ProtectionDomain) defineClass</c> method that takes a
+            the <see cref="M:Java.Lang.ClassLoader.DefineClass(System.String,System.Byte[],System.Int32,System.Int32,Java.Security.ProtectionDomain)" /> method that takes a
             <c>ProtectionDomain</c> as one of its arguments.</para>
           <para>This method defines a package in this class loader corresponding to the
             package of the <c>Class</c> (if such a package has not already been defined
             in this class loader). The name of the defined package is derived from
             the binary name of the class specified by
             the byte array <c>b</c>.
-            Other properties of the defined package are as specified by <c>Package</c>.</para>
+            Other properties of the defined package are as specified by <see cref="T:Java.Lang.Package" />.</para>
           <para>Added in 1.1.</para>
           <para>
             <format type="text/html">
@@ -532,11 +514,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassFormatError">if <c>classRep</c> does not contain a valid class.</exception>
-        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>offset </c>, <c>length </c> or if
-             <c>offset + length</c> is greater than the length of
-             <c>classRep</c>.
-</exception>
+        <exception cref="T:Java.Lang.ClassFormatError">If the data did not contain a valid class</exception>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">If either <c>off</c> or <c>len</c> is negative, or if
+                <c>off+len</c> is greater than <c>b.length</c>.</exception>
+        <exception cref="T:Java.Lang.SecurityException">If an attempt is made to add this class to a package that
+                contains classes that were signed by a different set of
+                certificates than this class (which is unsigned), or if
+                <c>name</c> begins with "<c>java.</c>".</exception>
       </Docs>
     </Member>
     <Member MemberName="DefineClass">
@@ -589,7 +573,7 @@
           <para>The first class defined in a package determines the exact set of
             certificates that all subsequent classes defined in that package must
             contain.  The set of certificates for a class is obtained from the
-            <c>java.security.CodeSource CodeSource</c> within the
+            <see cref="T:Java.Security.CodeSource" /> within the
             <c>ProtectionDomain</c> of the class.  Any classes added to that
             package must contain the same set of certificates or a
             <c>SecurityException</c> will be thrown.  Note that if
@@ -602,7 +586,7 @@
             in this class loader). The name of the defined package is derived from
             the binary name of the class specified by
             the byte array <c>b</c>.
-            Other properties of the defined package are as specified by <c>Package</c>.</para>
+            Other properties of the defined package are as specified by <see cref="T:Java.Lang.Package" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ClassLoader#defineClass(java.lang.String,%20byte[],%20int,%20int,%20java.security.ProtectionDomain)" title="Reference documentation">Java documentation for <code>java.lang.ClassLoader.defineClass(java.lang.String, byte[], int, int, java.security.ProtectionDomain)</code>.</a>
@@ -615,13 +599,16 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassFormatError">if <c>classRep</c> does not contain a valid class.</exception>
-        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>offset </c>, <c>length </c> or if
-             <c>offset + length</c> is greater than the length of
-             <c>classRep</c>.</exception>
-        <exception cref="T:Java.Lang.NoClassDefFoundError">if <c>className</c> is not equal to the name of the class
-             contained in <c>classRep</c>.
-</exception>
+        <exception cref="T:Java.Lang.ClassFormatError">If the data did not contain a valid class</exception>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">If either <c>off</c> or <c>len</c> is negative, or if
+                <c>off+len</c> is greater than <c>b.length</c>.</exception>
+        <exception cref="T:Java.Lang.NoClassDefFoundError">If <c>name</c> is not <c>null</c> and not equal to the
+                binary name of the class specified by <c>b</c></exception>
+        <exception cref="T:Java.Lang.SecurityException">If an attempt is made to add this class to a package that
+                contains classes that were signed by a different set of
+                certificates than this class, or if <c>name</c> begins with
+                "<c>java.</c>" and this class loader is not the platform
+                class loader or its ancestor.</exception>
       </Docs>
     </Member>
     <Member MemberName="DefinePackage">
@@ -662,8 +649,8 @@
         <param name="implVersion">The implementation version</param>
         <param name="implVendor">The implementation vendor</param>
         <param name="sealBase">If not <c>null</c>, then this package is sealed with
-                    respect to the given code source <c>java.net.URL URL</c>
-                    object.  Otherwise, the package is not sealed.</param>
+                respect to the given code source <see cref="T:Java.Net.URL" />
+                object.  Otherwise, the package is not sealed.</param>
         <summary>Defines a package by name in this <c>ClassLoader</c>.</summary>
         <returns>The newly defined <c>Package</c> object</returns>
         <remarks>
@@ -674,10 +661,10 @@
             such as version information, then the class loader should call this
             <c>definePackage</c> method before calling <c>defineClass</c>.
             Otherwise, the
-            <c>#defineClass(String, byte[], int, int, ProtectionDomain) defineClass</c>
+            <see cref="M:Java.Lang.ClassLoader.DefineClass(System.String,System.Byte[],System.Int32,System.Int32,Java.Security.ProtectionDomain)" />
             method will define a package in this class loader corresponding to the package
             of the newly defined class; the properties of this defined package are
-            specified by <c>Package</c>.</para>
+            specified by <see cref="T:Java.Lang.Package" />.</para>
           <para>Added in 1.2.</para>
           <para>
             <format type="text/html">
@@ -691,8 +678,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if a package with the specified name already exists.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if a package of the given <c>name</c> is already
+                defined by this class loader</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>name</c> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="FindClass">
@@ -725,7 +713,7 @@
           <para>Finds the class with the specified binary name.
             This method should be overridden by class loader implementations that
             follow the delegation model for loading classes, and will be invoked by
-            the <c>#loadClass loadClass</c> method after checking the
+            the <c>loadClass</c> method after checking the
             parent class loader for the requested class.</para>
           <para>Added in 1.2.</para>
           <para>
@@ -740,8 +728,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassNotFoundException">if the class cannot be found.
-</exception>
+        <exception cref="T:Java.Lang.ClassNotFoundException">If the class could not be found</exception>
       </Docs>
     </Member>
     <Member MemberName="FindLibrary">
@@ -913,16 +900,16 @@
       </Parameters>
       <Docs>
         <param name="name">The resource name</param>
-        <summary>Returns an enumeration of <c>java.net.URL URL</c> objects
+        <summary>Returns an enumeration of <see cref="T:Java.Net.URL" /> objects
             representing all the resources with the given name.</summary>
-        <returns>An enumeration of <c>java.net.URL URL</c> objects for
-                     the resource. If no resources could  be found, the enumeration
-                     will be empty. Resources for which a <c>URL</c> cannot be
-                     constructed, are in a package that is not opened unconditionally,
-                     or access to the resource is denied by the security manager,
-                     are not returned in the enumeration.</returns>
+        <returns>An enumeration of <see cref="T:Java.Net.URL" /> objects for
+                the resource. If no resources could  be found, the enumeration
+                will be empty. Resources for which a <c>URL</c> cannot be
+                constructed, are in a package that is not opened unconditionally,
+                or access to the resource is denied by the security manager,
+                are not returned in the enumeration.</returns>
         <remarks>
-          <para>Returns an enumeration of <c>java.net.URL URL</c> objects
+          <para>Returns an enumeration of <see cref="T:Java.Net.URL" /> objects
             representing all the resources with the given name. Class loader
             implementations should override this method.</para>
           <para>Added in 1.2.</para>
@@ -938,8 +925,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs.
-</exception>
+        <exception cref="T:Java.IO.IOException">If I/O errors occur</exception>
       </Docs>
     </Member>
     <Member MemberName="FindSystemClass">
@@ -989,8 +975,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassNotFoundException">if the class can not be found.
-</exception>
+        <exception cref="T:Java.Lang.ClassNotFoundException">If the class could not be found</exception>
       </Docs>
     </Member>
     <Member MemberName="GetPackage">
@@ -1052,6 +1037,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>name</c> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetPackages">
@@ -1155,6 +1141,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">If <c>name</c> is <c>null</c></exception>
         <altmember cref="M:Java.Lang.Class.GetResource(System.String)" />
       </Docs>
     </Member>
@@ -1203,6 +1190,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">If <c>name</c> is <c>null</c></exception>
         <altmember cref="M:Java.Lang.Class.GetResourceAsStream(System.String)" />
       </Docs>
     </Member>
@@ -1231,12 +1219,12 @@
       <Docs>
         <param name="name">The resource name</param>
         <summary>Finds all the resources with the given name.</summary>
-        <returns>An enumeration of <c>java.net.URL URL</c> objects for the
-                     resource. If no resources could be found, the enumeration will
-                     be empty. Resources for which a <c>URL</c> cannot be
-                     constructed, are in a package that is not opened
-                     unconditionally, or access to the resource is denied by the
-                     security manager, are not returned in the enumeration.</returns>
+        <returns>An enumeration of <see cref="T:Java.Net.URL" /> objects for the
+                resource. If no resources could be found, the enumeration will
+                be empty. Resources for which a <c>URL</c> cannot be
+                constructed, are in a package that is not opened
+                unconditionally, or access to the resource is denied by the
+                security manager, are not returned in the enumeration.</returns>
         <remarks>
           <para>Finds all the resources with the given name. A resource is some data
             (images, audio, text, etc) that can be accessed by class code in a way
@@ -1256,8 +1244,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs.
-</exception>
+        <exception cref="T:Java.IO.IOException">If I/O errors occur</exception>
+        <exception cref="T:Java.Lang.NullPointerException">If <c>name</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="GetSystemResource">
@@ -1286,10 +1274,10 @@
         <param name="name">The resource name</param>
         <summary>Find a resource of the specified name from the search path used to load
             classes.</summary>
-        <returns>A <c>java.net.URL URL</c> to the resource; <c>null</c> if the resource could not be found, a URL could not be
-                     constructed to locate the resource, the resource is in a package
-                     that is not opened unconditionally or access to the resource is
-                     denied by the security manager.</returns>
+        <returns>A <see cref="T:Java.Net.URL" /> to the resource; <c>         null</c> if the resource could not be found, a URL could not be
+                constructed to locate the resource, the resource is in a package
+                that is not opened unconditionally or access to the resource is
+                denied by the security manager.</returns>
         <remarks>
           <para>Find a resource of the specified name from the search path used to load
             classes.  This method locates the resource through the system class
@@ -1386,16 +1374,16 @@
         <param name="name">The resource name</param>
         <summary>Finds all resources of the specified name from the search path used to
             load classes.</summary>
-        <returns>An enumeration of <c>java.net.URL URL</c> objects for
-                     the resource. If no resources could  be found, the enumeration
-                     will be empty. Resources for which a <c>URL</c> cannot be
-                     constructed, are in a package that is not opened unconditionally,
-                     or access to the resource is denied by the security manager,
-                     are not returned in the enumeration.</returns>
+        <returns>An enumeration of <see cref="T:Java.Net.URL" /> objects for
+                the resource. If no resources could  be found, the enumeration
+                will be empty. Resources for which a <c>URL</c> cannot be
+                constructed, are in a package that is not opened unconditionally,
+                or access to the resource is denied by the security manager,
+                are not returned in the enumeration.</returns>
         <remarks>
           <para>Finds all resources of the specified name from the search path used to
             load classes.  The resources thus found are returned as an
-            <c>java.util.Enumeration Enumeration</c> of <c>java.net.URL URL</c> objects.</para>
+            <see cref="T:Java.Util.IEnumeration" /> of <see cref="T:Java.Net.URL" /> objects.</para>
           <para>The search order is described in the documentation for <see cref="M:Java.Lang.ClassLoader.GetSystemResource(System.String)" />.</para>
           <para>Added in 1.2.</para>
           <para>
@@ -1410,8 +1398,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs.
-</exception>
+        <exception cref="T:Java.IO.IOException">If I/O errors occur</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
@@ -1482,8 +1469,8 @@
           <para>Loads the class with the specified binary name.
             This method searches for classes in the same manner as the <see cref="M:Java.Lang.ClassLoader.LoadClass(System.String,System.Boolean)" /> method.  It is invoked by the Java virtual
             machine to resolve class references.  Invoking this method is equivalent
-            to invoking <c>#loadClass(String, boolean) loadClass(name,
-            false)</c>.</para>
+            to invoking <see cref="M:Java.Lang.ClassLoader.LoadClass(System.String,System.Boolean)">loadClass(name,
+            false)</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ClassLoader#loadClass(java.lang.String)" title="Reference documentation">Java documentation for <code>java.lang.ClassLoader.loadClass(java.lang.String)</code>.</a>
@@ -1496,8 +1483,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassNotFoundException">if the class can not be found.
-</exception>
+        <exception cref="T:Java.Lang.ClassNotFoundException">If the class was not found</exception>
       </Docs>
     </Member>
     <Member MemberName="LoadClass">
@@ -1525,35 +1511,30 @@
       </Parameters>
       <Docs>
         <param name="name">The binary name of the class</param>
-        <param name="resolve">If <c>true</c>, the caller requests class resolution. The Android base implementation ignores this value.</param>
+        <param name="resolve">If <c>true</c> then resolve the class</param>
         <summary>Loads the class with the specified binary name.</summary>
         <returns>The resulting <c>Class</c> object</returns>
         <remarks>
           <para>Loads the class with the specified binary name.  The
             default implementation of this method searches for classes in the
-            following order:
-            
-            &lt;ol&gt;
-            
-              &lt;li&gt;</para>
-          <para>Invoke <see cref="M:Java.Lang.ClassLoader.FindLoadedClass(System.String)" /> to check if the class
-              has already been loaded.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>Invoke the <c>#loadClass(String) loadClass</c> method
-              on the parent class loader.  If the parent is <c>null</c> the class
-              loader built into the virtual machine is used, instead.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>Invoke the <see cref="M:Java.Lang.ClassLoader.FindClass(System.String)" /> method to find the
-              class.</para>
-          <para>&lt;/li&gt;
-            
-            &lt;/ol&gt;</para>
-          <para>The Android base implementation ignores the
-            <c>resolve</c> flag and does not call <see cref="M:Java.Lang.ClassLoader.ResolveClass(Java.Lang.Class)" />. It returns the <c>Class</c> object found by the above steps.</para>
+            following order:</para>
+          <list type="number">
+            <item>
+              <description>Invoke <see cref="M:Java.Lang.ClassLoader.FindLoadedClass(System.String)" /> to check if the class
+                has already been loaded.</description>
+            </item>
+            <item>
+              <description>Invoke the <see cref="M:Java.Lang.ClassLoader.LoadClass(System.String)" /> method
+                on the parent class loader.  If the parent is <c>null</c> the class
+                loader built into the virtual machine is used, instead.</description>
+            </item>
+            <item>
+              <description>Invoke the <see cref="M:Java.Lang.ClassLoader.FindClass(System.String)" /> method to find the
+                class.</description>
+            </item>
+          </list>
+          <para>If the class was found using the above steps, and the
+            <c>resolve</c> flag is true, this method will then invoke the <see cref="M:Java.Lang.ClassLoader.ResolveClass(Java.Lang.Class)" /> method on the resulting <c>Class</c> object.</para>
           <para>Subclasses of <c>ClassLoader</c> are encouraged to override <see cref="M:Java.Lang.ClassLoader.FindClass(System.String)" />, rather than this method.</para>
           <para>
             <format type="text/html">
@@ -1567,8 +1548,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassNotFoundException">if the class can not be found.
-</exception>
+        <exception cref="T:Java.Lang.ClassNotFoundException">If the class could not be found</exception>
       </Docs>
     </Member>
     <Member MemberName="LoadClassAsync">
@@ -1779,6 +1759,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">If <c>c</c> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetClassAssertionStatus">
@@ -1914,9 +1895,10 @@
       </Parameters>
       <Docs>
         <param name="packageName">The name of the package whose package default assertion status
-                    is to be set. A <c>null</c> value indicates the unnamed
-                    package that is "current"
-                    (see section {</param>
+                is to be set. A <c>null</c> value indicates the unnamed
+                package that is "current"
+                (see section <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.4.2">7.4.2</a></format> of
+                <i>The Java Language Specification</i>.)</param>
         <param name="enabled">
           <c>true</c> if classes loaded by this classloader and
                     belonging to the named package or any of its subpackages will

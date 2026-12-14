@@ -33,8 +33,16 @@
     <summary>Exception thrown when the provided ECH (Encrypted Client Hello) config does not match the server.</summary>
     <remarks>
       <para>Exception thrown when the provided ECH (Encrypted Client Hello) config does not match the server.</para>
-      <para>Before using the retry configuration, clients must verify that the server certificate is valid for <see cref="P:Android.Net.Ssl.EchConfigMismatchException.PublicHostname" />. If that hostname is null, any provided retry configuration must be ignored.</para>
-      <para>Clients can then attempt to establish a new connection, using the provided retry EchConfigList, if available. A retry EchConfigList may not be available if the server has not provided any.</para>
+      <para>Before accessing the retry configuration, clients <b>must</b> verify that the server's certificate is valid for the hostname returned by <see cref="P:Android.Net.Ssl.EchConfigMismatchException.PublicHostname">getPublicHostname()</see>. If the returned hostname is <c>null</c>, any provided retry configuration must be ignored. Whether the client has to perform this check itself depends on how the connection was configured:</para>
+      <list type="bullet">
+        <item>
+          <description>If HTTPS endpoint identification was enabled, by calling <see cref="P:Javax.Net.Ssl.SSLParameters.EndpointIdentificationAlgorithm">javax.net.ssl.SSLParameters.setEndpointIdentificationAlgorithm(String)</see> with <c>"HTTPS"</c>, and the platform's default <see cref="T:Javax.Net.Ssl.ITrustManager">TrustManager</see> is used, the certificate has already been verified against <see cref="P:Android.Net.Ssl.EchConfigMismatchException.PublicHostname">getPublicHostname()</see> during the handshake, so no further hostname check is needed. If the certificate is not valid for the public hostname, this exception is not thrown; the handshake instead fails with an <see cref="T:Javax.Net.Ssl.SSLHandshakeException" /> whose cause is a <see cref="T:Java.Security.Cert.CertificateException" />.</description>
+        </item>
+        <item>
+          <description>Otherwise, clients must check the hostname themselves, for example by passing <see cref="P:Android.Net.Ssl.EchConfigMismatchException.PublicHostname">getPublicHostname()</see> and the connection's <see cref="T:Javax.Net.Ssl.ISSLSession">SSLSession</see> to their preferred <see cref="T:Javax.Net.Ssl.IHostnameVerifier">HostnameVerifier</see>.</description>
+        </item>
+      </list>
+      <para>Clients can then attempt to establish a new connection, using the provided retry <see cref="T:Android.Net.Ssl.EchConfigList" />, if available. A retry <see cref="T:Android.Net.Ssl.EchConfigList" /> may not be available if the server has not provided any.</para>
       <para><format type="text/html"><a href="https://developer.android.com/reference/android/net/ssl/EchConfigMismatchException" title="Reference documentation">Android reference for <code>android.net.ssl.EchConfigMismatchException</code>.</a></format></para>
       <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
     </remarks>
@@ -56,7 +64,7 @@
       </Parameters>
       <Docs>
         <param name="javaReference">A JNI reference to the Java object.</param>
-        <param name="transfer">Specifies how the runtime handles the JNI reference, including its release and peer registration.</param>
+        <param name="transfer">Specifies whether the runtime releases the supplied JNI reference.</param>
         <summary>Creates a managed instance that represents an existing Java object.</summary>
         <remarks>
           <para>The runtime calls this constructor to create a managed representation of an existing Java object.</para>
