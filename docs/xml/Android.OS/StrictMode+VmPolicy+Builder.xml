@@ -22,8 +22,19 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>Creates <format type="text/html"><a href="https://docs.microsoft.com/en-us/search/index?search='T:Android OS StrictMode+VmPolicy';scope=Xamarin" title="T:Android.OS.StrictMode+VmPolicy">T:Android.OS.StrictMode+VmPolicy</a></format> instances.</summary>
+    <summary>Creates <see cref="T:Android.OS.StrictMode.VmPolicy" /> instances.</summary>
     <remarks>
+      <para>Creates <see cref="T:Android.OS.StrictMode.VmPolicy" /> instances. Methods whose names start with <c>detect</c> specify
+        what problems we should look for. Methods whose names start with <c>penalty</c> specify
+        what we should do when we detect a problem.</para>
+      <para>You can call as many <c>detect</c> and <c>penalty</c> methods as you like. Currently
+        order is insignificant: all penalties apply to all detected problems.</para>
+      <para>For example, detect everything and log anything that's found:</para>
+      <code lang="csharp">var policy = new Android.OS.StrictMode.VmPolicy.Builder()
+    .DetectAll()
+    .PenaltyLog()
+    .Build();
+Android.OS.StrictMode.SetVmPolicy(policy);</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/os/StrictMode.VmPolicy.Builder" title="Reference documentation">Android platform documentation</a>
@@ -128,6 +139,7 @@
         <summary>Construct the VmPolicy instance.</summary>
         <returns>The requested value.</returns>
         <remarks>
+          <para>Note: if no penalties are enabled before calling <c>build</c>, <see cref="M:Android.OS.StrictMode.VmPolicy.Builder.PenaltyLog" /> is implicitly set.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -196,6 +208,8 @@
         <summary>Detect everything that's potentially suspect.</summary>
         <returns>The returned value is non-null.</returns>
         <remarks>
+          <para>In the Honeycomb release this includes leaks of SQLite cursors, Activities, and
+            other closable objects but will likely expand in future releases.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -235,6 +249,13 @@
         <returns>The requested value.</returns>
         <remarks>
           <para>Detects when your app is blocked from launching a background activity or a PendingIntent created by your app cannot be launched.</para>
+          <para>Starting an activity requires <format type="text/html"><a href="https://developer.android.com/guide/components/activities/background-starts">specific permissions</a></format> which may depend on the state at runtime and especially
+            in case of <see cref="T:Android.App.PendingIntent" /> starts on the collaborating app.
+            If the activity start is blocked methods like <see cref="M:Android.Content.Context.StartActivity(Android.Content.Intent)" />
+            or <see cref="M:Android.App.PendingIntent.Send" /> have no way to return that information. Instead you
+            can use this strct mode feature to detect blocked starts.</para>
+          <para>Note that in some cases blocked starts may be unavoidable, e.g. when the user clicks
+            the home button while the app tries to start a new activity.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/StrictMode.VmPolicy.Builder#detectBlockedBackgroundActivityLaunch()" title="Reference documentation">Java documentation for <code>android.os.StrictMode.VmPolicy.Builder.detectBlockedBackgroundActivityLaunch()</code>.</a>
@@ -272,6 +293,15 @@
         <summary>Detects any network traffic from the calling app which is not wrapped in SSL/TLS.</summary>
         <returns>The requested value.</returns>
         <remarks>
+          <para>This can help you detect places that your app is inadvertently sending cleartext
+            data across the network.</para>
+          <para>Using <see cref="M:Android.OS.StrictMode.VmPolicy.Builder.PenaltyDeath" /> or <see cref="M:Android.OS.StrictMode.VmPolicy.Builder.PenaltyDeathOnCleartextNetwork" /> will
+            block further traffic on that socket to prevent accidental data leakage, in addition
+            to crashing your process.</para>
+          <para>Using <see cref="M:Android.OS.StrictMode.VmPolicy.Builder.PenaltyDropBox" /> will log the raw contents of the packet that
+            triggered the violation.</para>
+          <para>This inspects both IPv4/IPv6 and TCP/UDP network traffic, but it may be subject to
+            false positives, such as when STARTTLS protocols or HTTP proxies are used.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -381,6 +411,11 @@
  app.</summary>
         <returns>The requested value.</returns>
         <remarks>
+          <para>This exposure is discouraged since the receiving app may not have access to the
+            shared path. For example, the receiving app may not have requested the <see cref="F:Android.Manifest.Permission.ReadExternalStorage" /> runtime permission, or the
+            platform may be sharing the <see cref="T:Android.Net.Uri" /> across user profile boundaries.</para>
+          <para>Instead, apps should use <c>content://</c> Uris so the platform can extend
+            temporary permission for the receiving app to access the resource.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -420,6 +455,16 @@
         <returns>The returned value is non-null.</returns>
         <remarks>
           <para>Detects any implicit reliance on Direct Boot automatic filtering of PackageManager values.</para>
+          <para>Violations are only triggered
+            when implicit calls are made while the user is locked.</para>
+          <para>Apps becoming Direct Boot aware need to carefully inspect each
+            query site and explicitly decide which combination of flags they
+            want to use:</para>
+          <list type="bullet">
+            <item><description><see cref="F:Android.Content.PM.PackageInfoFlags.MatchDirectBootAware" /></description></item>
+            <item><description><see cref="F:Android.Content.PM.PackageInfoFlags.MatchDirectBootUnaware" /></description></item>
+            <item><description><see cref="F:Android.Content.PM.PackageManager.MatchDirectBootAuto" /></description></item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/StrictMode.VmPolicy.Builder#detectImplicitDirectBoot()" title="Reference documentation">Java documentation for <code>android.os.StrictMode.VmPolicy.Builder.detectImplicitDirectBoot()</code>.</a>
@@ -529,6 +574,8 @@
  without having been closed.</summary>
         <returns>The returned value is non-null.</returns>
         <remarks>
+          <para>You always want to explicitly close such objects to avoid unnecessary resources
+            leaks.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -601,6 +648,8 @@
  SQLite object is finalized without having been closed.</summary>
         <returns>The returned value is non-null.</returns>
         <remarks>
+          <para>You always want to explicitly close your SQLite cursors to avoid unnecessary
+            database contention and temporary memory leaks.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -678,6 +727,21 @@
         <returns>The requested value.</returns>
         <remarks>
           <para>Detects when your app sends an unsafe Intent . Violations may indicate security vulnerabilities in the design of your app, where a malicious app could trick you into granting Uri permissions or launching unexported components.</para>
+          <para>Here
+            are some typical design patterns that can be used to safely
+            resolve these violations:</para>
+          <list type="bullet">
+            <item><description>If you are sending an implicit intent to an unexported component, you should make it an explicit intent by using <see cref="M:Android.Content.Intent.SetPackage(System.String)" />, <c>Intent.SetClassName</c> or <see cref="M:Android.Content.Intent.SetComponent(Android.Content.ComponentName)" />.</description></item>
+            <item><description>If you are unparceling and sending an intent from the intent delivered, The ideal approach is to migrate to using a <see cref="T:Android.App.PendingIntent" />, which ensures that your launch is performed using the identity of the original creator, completely avoiding the security issues described above.</description></item>
+            <item><description>If using a <see cref="T:Android.App.PendingIntent" /> isn't feasible, an alternative approach is to create a brand new <see cref="T:Android.Content.Intent" /> and carefully copy only specific values from the original <see cref="T:Android.Content.Intent" /> after careful validation.</description></item>
+          </list>
+          <para>Note that this <i>may</i> detect false-positives if your app
+            sends itself an <see cref="T:Android.Content.Intent" /> which is first routed through the
+            OS, such as using <c>Intent.CreateChooser</c>. In these cases,
+            careful inspection is required to determine if the return point
+            into your app is appropriately protected with a signature
+            permission or marked as unexported. If the return point is not
+            protected, your app is likely vulnerable to malicious apps.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/StrictMode.VmPolicy.Builder#detectUnsafeIntentLaunch()" title="Reference documentation">Java documentation for <code>android.os.StrictMode.VmPolicy.Builder.detectUnsafeIntentLaunch()</code>.</a>
@@ -816,6 +880,9 @@
         <summary>Crashes the whole process on violation.</summary>
         <returns>The returned value is non-null.</returns>
         <remarks>
+          <para>This penalty runs at the end of all enabled
+            penalties so you'll still get your logging or other violations before the process
+            dies.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -926,6 +993,8 @@
  violation.</summary>
         <returns>The returned value is non-null.</returns>
         <remarks>
+          <para>Intended mostly for platform
+            integrators doing beta user field data collection.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">
@@ -1160,6 +1229,8 @@
  at once.</summary>
         <returns>The returned value is non-null.</returns>
         <remarks>
+          <para>Helps
+            to prevent object leaks.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
           <para>
             <format type="text/html">

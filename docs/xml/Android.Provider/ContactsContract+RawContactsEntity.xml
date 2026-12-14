@@ -32,126 +32,114 @@
             a one row for each data row. If the raw contact has no data rows, the
             cursor will still contain one row with the raw contact-level information
             and nulls for data columns.</para>
-      <code lang="text/java">Uri entityUri = ContentUris.withAppendedId(RawContactsEntity.CONTENT_URI, rawContactId);
-            Cursor c = getContentResolver().query(entityUri,
-                     new String[]{
-                         RawContactsEntity.SOURCE_ID,
-                         RawContactsEntity.DATA_ID,
-                         RawContactsEntity.MIMETYPE,
-                         RawContactsEntity.DATA1
-                     }, null, null, null);
-            try {
-                while (c.moveToNext()) {
-                    String sourceId = c.getString(0);
-                    if (!c.isNull(1)) {
-                        String mimeType = c.getString(2);
-                        String data = c.getString(3);
-                        ...
-                    }
-                }
-            } finally {
-                c.close();
-            }
-            </code>
-      <para>&lt;h3&gt;Columns&lt;/h3&gt;
+      <code lang="csharp"><![CDATA[
+static void ReadEntity(Android.Content.ContentResolver resolver, long rawContactId,
+    System.Action<string?, string?, string?> readData)
+{
+    using var cursor = resolver.Query(Android.Provider.ContactsContract.RawContactsEntity.ContentUri!,
+        new[] {
+            Android.Provider.ContactsContract.ISyncColumns.SourceId,
+            Android.Provider.ContactsContract.RawContactsEntity.DataId,
+            Android.Provider.ContactsContract.IDataColumns.Mimetype,
+            Android.Provider.ContactsContract.IDataColumns.Data1
+        },
+        Android.Provider.IBaseColumns.Id + "=?",
+        new[] { rawContactId.ToString(System.Globalization.CultureInfo.InvariantCulture) },
+        null);
+    if (cursor is null)
+        return;
+
+    try
+    {
+        while (cursor.MoveToNext())
+        {
+            if (!cursor.IsNull(1))
+                readData(cursor.GetString(0), cursor.GetString(2), cursor.GetString(3));
+        }
+    }
+    finally
+    {
+        cursor.Close();
+    }
+}
+]]></code>
+      <para><b>Columns</b></para>
+      <para>
             RawContactsEntity has a combination of RawContact and Data columns.
             
-            &lt;table class="jd-sumtable"&gt;
-            &lt;tr&gt;
-            &lt;th colspan='4'&gt;RawContacts&lt;/th&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td style="width: 7em;"&gt;long&lt;/td&gt;
-            &lt;td style="width: 20em;"&gt;<c>#_ID</c>&lt;/td&gt;
-            &lt;td style="width: 5em;"&gt;read-only&lt;/td&gt;
-            &lt;td&gt;Raw contact row ID. See <c>RawContacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;long&lt;/td&gt;
-            &lt;td&gt;<c>#CONTACT_ID</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>RawContacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;int&lt;/td&gt;
-            &lt;td&gt;<c>#AGGREGATION_MODE</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>RawContacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;int&lt;/td&gt;
-            &lt;td&gt;<c>#DELETED</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>RawContacts</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;/table&gt;
-            
-            &lt;table class="jd-sumtable"&gt;
-            &lt;tr&gt;
-            &lt;th colspan='4'&gt;Data&lt;/th&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td style="width: 7em;"&gt;long&lt;/td&gt;
-            &lt;td style="width: 20em;"&gt;<see cref="F:Android.Provider.ContactsContract.RawContactsEntity.DataId" />&lt;/td&gt;
-            &lt;td style="width: 5em;"&gt;read-only&lt;/td&gt;
-            &lt;td&gt;Data row ID. It will be null if the raw contact has no data rows.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;String&lt;/td&gt;
-            &lt;td&gt;<c>#MIMETYPE</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Data</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;int&lt;/td&gt;
-            &lt;td&gt;<c>#IS_PRIMARY</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Data</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;int&lt;/td&gt;
-            &lt;td&gt;<c>#IS_SUPER_PRIMARY</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Data</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;int&lt;/td&gt;
-            &lt;td&gt;<c>#DATA_VERSION</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Data</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;Any type&lt;/td&gt;
-            &lt;td&gt;
-            <c>#DATA1</c>&lt;br&gt;
-            <c>#DATA2</c>&lt;br&gt;
-            <c>#DATA3</c>&lt;br&gt;
-            <c>#DATA4</c>&lt;br&gt;
-            <c>#DATA5</c>&lt;br&gt;
-            <c>#DATA6</c>&lt;br&gt;
-            <c>#DATA7</c>&lt;br&gt;
-            <c>#DATA8</c>&lt;br&gt;
-            <c>#DATA9</c>&lt;br&gt;
-            <c>#DATA10</c>&lt;br&gt;
-            <c>#DATA11</c>&lt;br&gt;
-            <c>#DATA12</c>&lt;br&gt;
-            <c>#DATA13</c>&lt;br&gt;
-            <c>#DATA14</c>&lt;br&gt;
-            <c>#DATA15</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Data</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td&gt;Any type&lt;/td&gt;
-            &lt;td&gt;
-            <c>#SYNC1</c>&lt;br&gt;
-            <c>#SYNC2</c>&lt;br&gt;
-            <c>#SYNC3</c>&lt;br&gt;
-            <c>#SYNC4</c>&lt;/td&gt;
-            &lt;td&gt;read-only&lt;/td&gt;
-            &lt;td&gt;See <c>ContactsContract.Data</c>.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;/table&gt;</para>
+            </para>
+      <list type="table">
+        <listheader><term>RawContacts</term><description>Description</description></listheader>
+        <item>
+          <term><see cref="F:Android.Provider.IBaseColumns.Id" /></term>
+          <description>
+            <para>long; read-only. Raw contact row ID. See <see cref="T:Android.Provider.ContactsContract.RawContacts" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IRawContactsColumns.ContactId" /></term>
+          <description>
+            <para>long; read-only. See <see cref="T:Android.Provider.ContactsContract.RawContacts" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IRawContactsColumns.AggregationMode" /></term>
+          <description>
+            <para>int; read-only. See <see cref="T:Android.Provider.ContactsContract.RawContacts" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IRawContactsColumns.Deleted" /></term>
+          <description>
+            <para>int; read-only. See <see cref="T:Android.Provider.ContactsContract.RawContacts" />.</para>
+          </description>
+        </item>
+      </list>
+      <list type="table">
+        <listheader><term>Data</term><description>Description</description></listheader>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.RawContactsEntity.DataId" /></term>
+          <description>
+            <para>long; read-only. Data row ID. It will be null if the raw contact has no data rows.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IDataColumns.Mimetype" /></term>
+          <description>
+            <para>String; read-only. See <see cref="T:Android.Provider.ContactsContract.Data" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IDataColumns.IsPrimary" /></term>
+          <description>
+            <para>int; read-only. See <see cref="T:Android.Provider.ContactsContract.Data" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IDataColumns.IsSuperPrimary" /></term>
+          <description>
+            <para>int; read-only. See <see cref="T:Android.Provider.ContactsContract.Data" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IDataColumns.DataVersion" /></term>
+          <description>
+            <para>int; read-only. See <see cref="T:Android.Provider.ContactsContract.Data" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IDataColumns.Data1" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data2" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data3" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data4" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data5" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data6" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data7" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data8" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data9" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data10" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data11" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data12" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data13" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data14" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Data15" /></term>
+          <description>
+            <para>Any type; read-only. See <see cref="T:Android.Provider.ContactsContract.Data" />.</para>
+          </description>
+        </item>
+        <item>
+          <term><see cref="F:Android.Provider.ContactsContract.IDataColumns.Sync1" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Sync2" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Sync3" />, <see cref="F:Android.Provider.ContactsContract.IDataColumns.Sync4" /></term>
+          <description>
+            <para>Any type; read-only. See <see cref="T:Android.Provider.ContactsContract.Data" />.</para>
+          </description>
+        </item>
+      </list>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/provider/ContactsContract.RawContactsEntity" title="Reference documentation">Java documentation for <code>android.provider.ContactsContract.RawContactsEntity</code>.</a>

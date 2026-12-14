@@ -29,7 +29,7 @@
             individual calendars. &lt;h3&gt;Operations&lt;/h3&gt; All operations can be done
             either as an app or as a sync adapter. To perform an operation as a sync
             adapter <see cref="F:Android.Provider.CalendarContract.CallerIsSyncadapter" /> should be set to true and
-            <c>#ACCOUNT_NAME</c> and <c>#ACCOUNT_TYPE</c> must be set in the Uri
+            <see cref="F:Android.Provider.CalendarContract.ISyncColumns.AccountName" /> and <see cref="F:Android.Provider.CalendarContract.ISyncColumns.AccountType" /> must be set in the Uri
             parameters. See
             <see cref="M:Android.Net.Uri.Builder.AppendQueryParameter(System.String,System.String)" />
             for details on adding parameters. Sync adapters have write access to more
@@ -38,87 +38,87 @@
             calendars should be done as a sync adapter. For the most part, apps
             should only update calendars (such as changing the color or display
             name). If a local calendar is required an app can do so by inserting as a
-            sync adapter and using an <c>#ACCOUNT_TYPE</c> of
+            sync adapter and using an <see cref="F:Android.Provider.CalendarContract.ISyncColumns.AccountType" /> of
             <see cref="F:Android.Provider.CalendarContract.AccountTypeLocal" /> .
             &lt;dl&gt;
             &lt;dt&gt;&lt;b&gt;Insert&lt;/b&gt;&lt;/dt&gt;
             &lt;dd&gt;When inserting a new calendar the following fields must be included:
             &lt;ul&gt;
-            &lt;li&gt;<c>#ACCOUNT_NAME</c>&lt;/li&gt;
-            &lt;li&gt;<c>#ACCOUNT_TYPE</c>&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ISyncColumns.AccountName" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ISyncColumns.AccountType" />&lt;/li&gt;
             &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.Calendars.Name" />&lt;/li&gt;
-            &lt;li&gt;<c>#CALENDAR_DISPLAY_NAME</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CALENDAR_COLOR</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CALENDAR_ACCESS_LEVEL</c>&lt;/li&gt;
-            &lt;li&gt;<c>#OWNER_ACCOUNT</c>&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.CalendarDisplayName" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.CalendarColor" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.CalendarAccessLevel" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.OwnerAccount" />&lt;/li&gt;
             &lt;/ul&gt;
             The following fields are not required when inserting a Calendar but are
             generally a good idea to include:
             &lt;ul&gt;
-            &lt;li&gt;<c>#SYNC_EVENTS</c> set to 1&lt;/li&gt;
-            &lt;li&gt;<c>#CALENDAR_TIME_ZONE</c>&lt;/li&gt;
-            &lt;li&gt;<c>#ALLOWED_REMINDERS</c>&lt;/li&gt;
-            &lt;li&gt;<c>#ALLOWED_AVAILABILITY</c>&lt;/li&gt;
-            &lt;li&gt;<c>#ALLOWED_ATTENDEE_TYPES</c>&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.SyncEvents" /> set to 1&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.CalendarTimeZone" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.AllowedReminders" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.AllowedAvailability" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.AllowedAttendeeTypes" />&lt;/li&gt;
             &lt;/ul&gt;
             &lt;dt&gt;&lt;b&gt;Update&lt;/b&gt;&lt;/dt&gt;
-            &lt;dd&gt;To perform an update on a calendar the <c>#_ID</c> of the calendar
+            &lt;dd&gt;To perform an update on a calendar the <see cref="F:Android.Provider.IBaseColumns.Id" /> of the calendar
             should be provided either as an appended id to the Uri (
             <see cref="M:Android.Content.ContentUris.WithAppendedId(Android.Net.Uri,System.Int64)" />) or as the first selection item--the
             selection should start with "_id=?" and the first selectionArg should be
             the _id of the calendar. Calendars may also be updated using a selection
-            without the id. In general, the <c>#ACCOUNT_NAME</c> and
-            <c>#ACCOUNT_TYPE</c> should not be changed after a calendar is created
+            without the id. In general, the <see cref="F:Android.Provider.CalendarContract.ISyncColumns.AccountName" /> and
+            <see cref="F:Android.Provider.CalendarContract.ISyncColumns.AccountType" /> should not be changed after a calendar is created
             as this can cause issues for sync adapters.
             &lt;dt&gt;&lt;b&gt;Delete&lt;/b&gt;&lt;/dt&gt;
-            &lt;dd&gt;Calendars can be deleted either by the <c>#_ID</c> as an appended id
+            &lt;dd&gt;Calendars can be deleted either by the <see cref="F:Android.Provider.IBaseColumns.Id" /> as an appended id
             on the Uri or using any standard selection. Deleting a calendar should
             generally be handled by a sync adapter as it will remove the calendar
             from the database and all associated data (aka events).&lt;/dd&gt;
             &lt;dt&gt;&lt;b&gt;Query&lt;/b&gt;&lt;/dt&gt;
             &lt;dd&gt;Querying the Calendars table will get you all information about a set
             of calendars. There will be one row returned for each calendar that
-            matches the query selection, or at most a single row if the <c>#_ID</c>
+            matches the query selection, or at most a single row if the <see cref="F:Android.Provider.IBaseColumns.Id" />
             is appended to the Uri.&lt;/dd&gt;
             &lt;/dl&gt;
             &lt;h3&gt;Calendar Columns&lt;/h3&gt; The following Calendar columns are writable by
             both an app and a sync adapter.
             &lt;ul&gt;
             &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.Calendars.Name" />&lt;/li&gt;
-            &lt;li&gt;<c>#CALENDAR_DISPLAY_NAME</c>&lt;/li&gt;
-            &lt;li&gt;<c>#VISIBLE</c>&lt;/li&gt;
-            &lt;li&gt;<c>#SYNC_EVENTS</c>&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.CalendarDisplayName" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.Visible" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.SyncEvents" />&lt;/li&gt;
             &lt;/ul&gt;
             The following Calendars columns are writable only by a sync adapter
             &lt;ul&gt;
-            &lt;li&gt;<c>#ACCOUNT_NAME</c>&lt;/li&gt;
-            &lt;li&gt;<c>#ACCOUNT_TYPE</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CALENDAR_COLOR</c>&lt;/li&gt;
-            &lt;li&gt;<c>#_SYNC_ID</c>&lt;/li&gt;
-            &lt;li&gt;<c>#DIRTY</c>&lt;/li&gt;
-            &lt;li&gt;<c>#MUTATORS</c>&lt;/li&gt;
-            &lt;li&gt;<c>#OWNER_ACCOUNT</c>&lt;/li&gt;
-            &lt;li&gt;<c>#MAX_REMINDERS</c>&lt;/li&gt;
-            &lt;li&gt;<c>#ALLOWED_REMINDERS</c>&lt;/li&gt;
-            &lt;li&gt;<c>#ALLOWED_AVAILABILITY</c>&lt;/li&gt;
-            &lt;li&gt;<c>#ALLOWED_ATTENDEE_TYPES</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CAN_MODIFY_TIME_ZONE</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CAN_ORGANIZER_RESPOND</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CAN_PARTIALLY_UPDATE</c>&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ISyncColumns.AccountName" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ISyncColumns.AccountType" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.CalendarColor" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ISyncColumns.SyncId" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ISyncColumns.Dirty" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ISyncColumns.Mutators" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.OwnerAccount" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.MaxReminders" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.AllowedReminders" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.AllowedAvailability" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.AllowedAttendeeTypes" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.CanModifyTimeZone" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.CanOrganizerRespond" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ISyncColumns.CanPartiallyUpdate" />&lt;/li&gt;
             &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.Calendars.CalendarLocation" />&lt;/li&gt;
-            &lt;li&gt;<c>#CALENDAR_TIME_ZONE</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CALENDAR_ACCESS_LEVEL</c>&lt;/li&gt;
-            &lt;li&gt;<c>#DELETED</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CAL_SYNC1</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CAL_SYNC2</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CAL_SYNC3</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CAL_SYNC4</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CAL_SYNC5</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CAL_SYNC6</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CAL_SYNC7</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CAL_SYNC8</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CAL_SYNC9</c>&lt;/li&gt;
-            &lt;li&gt;<c>#CAL_SYNC10</c>&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.CalendarTimeZone" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarColumns.CalendarAccessLevel" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ISyncColumns.Deleted" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarSyncColumns.CalSync1" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarSyncColumns.CalSync2" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarSyncColumns.CalSync3" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarSyncColumns.CalSync4" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarSyncColumns.CalSync5" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarSyncColumns.CalSync6" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarSyncColumns.CalSync7" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarSyncColumns.CalSync8" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarSyncColumns.CalSync9" />&lt;/li&gt;
+            &lt;li&gt;<see cref="F:Android.Provider.CalendarContract.ICalendarSyncColumns.CalSync10" />&lt;/li&gt;
             &lt;/ul&gt;</para>
       <para>
         <format type="text/html">

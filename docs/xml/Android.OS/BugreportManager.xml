@@ -75,8 +75,10 @@
       <Parameters />
       <Docs>
         <summary>Cancels the currently running bugreport.</summary>
+        <exception cref="T:Java.Lang.SecurityException">if trying to cancel another app's bugreport in progress</exception>
         <remarks>
           <para>Cancels the currently running bugreport.</para>
+          <para>This method may take several seconds to complete, so it should only be called from a worker thread.</para>
           <para>Apps are only able to cancel their own bugreports. App A cannot cancel a bugreport started
             by app B.</para>
           <para>Requires permission: <see cref="F:Android.Manifest.Permission.Dump" /> or that the calling app has
@@ -160,6 +162,24 @@
         <param name="callback">callback for progress and status updates.</param>
         <summary>Starts a connectivity bugreport.</summary>
         <remarks>
+          <para>This method may take several seconds to complete, so it should only be called from a worker thread.</para>
+          <para>The connectivity bugreport is a specialized version of bugreport that only includes
+            information specifically for debugging connectivity-related issues (e.g. telephony, wi-fi,
+            and IP networking issues). It is intended primarily for use by OEMs and network providers
+            such as mobile network operators. In addition to generally excluding information that isn't
+            targeted to connectivity debugging, this type of bugreport excludes PII and sensitive
+            information that isn't strictly necessary for connectivity debugging.</para>
+          <para>The calling app MUST have a context-specific reason for requesting a connectivity
+            bugreport, such as detecting a connectivity-related issue. This API SHALL NOT be used to
+            perform random sampling from a fleet of public end-user devices.</para>
+          <para>Calling this API will cause the system to ask the user for consent every single time. The
+            bugreport artifacts will be copied over to the given file descriptors only if the user
+            consents to sharing with the calling app.</para>
+          <para>This starts a bugreport in the background. However the call itself can take several
+            seconds to return in the worst case. <paramref name="callback" /> will receive progress and status
+            updates.</para>
+          <para>Requires that the calling app has carrier privileges (see
+            <see cref="P:Android.Telephony.TelephonyManager.HasCarrierPrivileges" />) on any active subscription.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/BugreportManager#startConnectivityBugreport(android.os.ParcelFileDescriptor,%20java.util.concurrent.Executor,%20android.os.BugreportManager.BugreportCallback)" title="Reference documentation">Java documentation for <code>android.os.BugreportManager.startConnectivityBugreport(android.os.ParcelFileDescriptor, java.util.concurrent.Executor, android.os.BugreportManager.BugreportCallback)</code>.</a>

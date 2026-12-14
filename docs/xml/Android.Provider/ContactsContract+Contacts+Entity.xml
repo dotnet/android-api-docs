@@ -26,8 +26,28 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>Defines the per-contact entity directory that returns raw-contact and data rows in one consistent query.</summary>
+    <summary>A sub-directory of a contact that contains all of its
+            <see cref="T:Android.Provider.ContactsContract.RawContacts" /> as well as
+            <see cref="T:Android.Provider.ContactsContract.Data" /> rows.</summary>
     <remarks>
+      <para>To access this directory append
+            <see cref="F:Android.Provider.ContactsContract.Contacts.Entity.ContentDirectory" /> to the contact URI.</para>
+      <para>Entity has three ID fields: <c>CONTACT_ID</c> for the contact,
+            <see cref="F:Android.Provider.ContactsContract.Contacts.Entity.RawContactId" /> for the raw contact and
+            <see cref="F:Android.Provider.ContactsContract.Contacts.Entity.DataId" /> for
+            the data rows. Entity always contains at least one row per
+            constituent raw contact, even if there are no actual data rows. In
+            this case the <see cref="F:Android.Provider.ContactsContract.Contacts.Entity.DataId" /> field will be null.</para>
+      <para>Entity reads all data for the entire contact in one transaction, to
+            guarantee consistency.  There is significant data duplication
+            in the Entity (each row repeats all Contact columns and all RawContact
+            columns), so the benefits of transactional consistency should be weighed
+            against the cost of transferring large amounts of denormalized data
+            from the Provider.</para>
+      <para>To reduce the amount of data duplication the contacts provider and directory
+            providers implementing this protocol are allowed to provide common Contacts
+            and RawContacts fields in the first row returned for each raw contact only and
+            leave them as null in subsequent rows.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/provider/ContactsContract$Contacts$Entity" title="Reference documentation">Android platform documentation</a>

@@ -29,6 +29,60 @@
     <summary>A <format type="text/html"><i>read-only</i></format> sub-directory of a single contact that contains
  the contact's primary photo.</summary>
     <remarks>
+      <para>The photo may be stored in up to two ways -
+            the default "photo" is a thumbnail-sized image stored directly in the data
+            row, while the "display photo", if present, is a larger version stored as
+            a file.</para>
+      <para>Usage example:</para>
+      <para><b>Retrieving the thumbnail-sized photo</b></para>
+      <code lang="csharp"><![CDATA[
+static System.IO.Stream? OpenPhoto(Android.Content.ContentResolver resolver, long contactId)
+{
+    var contactUri = Android.Content.ContentUris.WithAppendedId(
+        Android.Provider.ContactsContract.Contacts.ContentUri!, contactId);
+    var photoUri = Android.Net.Uri.WithAppendedPath(
+        contactUri, Android.Provider.ContactsContract.Contacts.Photo.ContentDirectory)!;
+    using var cursor = resolver.Query(photoUri, new[] {
+        Android.Provider.ContactsContract.Contacts.Photo.PhotoColumnId
+    }, null, null, null);
+    if (cursor is null)
+        return null;
+
+    try
+    {
+        if (cursor.MoveToFirst() && cursor.GetBlob(0) is byte[] data)
+            return new System.IO.MemoryStream(data);
+        return null;
+    }
+    finally
+    {
+        cursor.Close();
+    }
+}
+]]></code>
+      <para><b>Retrieving the larger photo version</b></para>
+      <code lang="csharp"><![CDATA[
+static System.IO.Stream? OpenDisplayPhoto(Android.Content.ContentResolver resolver, long contactId)
+{
+    var contactUri = Android.Content.ContentUris.WithAppendedId(
+        Android.Provider.ContactsContract.Contacts.ContentUri!, contactId);
+    var photoUri = Android.Net.Uri.WithAppendedPath(
+        contactUri, Android.Provider.ContactsContract.Contacts.Photo.DisplayPhoto)!;
+    try
+    {
+        return resolver.OpenAssetFileDescriptor(photoUri, "r")?.CreateInputStream();
+    }
+    catch (Java.IO.IOException)
+    {
+        return null;
+    }
+}
+]]></code>
+      <para>You may also consider using the convenience method
+            <see cref="M:Android.Provider.ContactsContract.Contacts.OpenContactPhotoInputStream(Android.Content.ContentResolver,Android.Net.Uri,System.Boolean)" />
+            to retrieve the raw photo contents of either the thumbnail-sized or the full-sized photo.</para>
+      <para>This directory can be used either with a <see cref="P:Android.Provider.ContactsContract.Contacts.ContentUri" /> or
+            <see cref="P:Android.Provider.ContactsContract.Contacts.ContentLookupUri" />.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/provider/ContactsContract$Contacts$Photo" title="Reference documentation">Android platform documentation</a>

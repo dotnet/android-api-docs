@@ -30,14 +30,38 @@
   <Docs since="1">
     <summary>Indicates the contexts in which an annotation interface is applicable.</summary>
     <remarks>
-      <para>Indicates the contexts in which an annotation interface is applicable.
-            Declaration contexts are specified in section 9.6.4.1 of the Java Language
-            Specification and represented by <c>ElementType</c> constants. Type-use
-            contexts are described in section 4.11 by <c>ElementType.TYPE_USE</c>.</para>
-      <para>Without a <c>Target</c> meta-annotation, an annotation interface can be
-            used as a modifier on any declaration. When present, the compiler enforces
-            the usage restrictions represented by its <c>ElementType</c> constants in
-            accordance with section 9.7.4 of the Java Language Specification.</para>
+      <para>Indicates the contexts in which an annotation interface is applicable. The
+            declaration contexts and type contexts in which an annotation interface may
+            be applicable are specified in JLS <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html#jls-9.6.4.1">9.6.4.1</a></format>, and denoted in source code by
+            enum constants of <see cref="T:Java.Lang.Annotation.ElementType" />.</para>
+      <para>If an <c>@Target</c> meta-annotation is not present on an annotation
+            interface <c>T</c>, then an annotation of type <c>T</c> may be written as
+            a modifier for any declaration.</para>
+      <para>If an <c>@Target</c> meta-annotation is present, the compiler will enforce
+            the usage restrictions indicated by <c>ElementType</c>
+            enum constants, in line with JLS <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html#jls-9.7.4">9.7.4</a></format>.</para>
+      <para>For example, this <c>@Target</c> meta-annotation indicates that the
+            declared interface is itself a meta-annotation interface.  It can only be
+            used on annotation interface declarations:</para>
+      <code lang="text/java">@Target(ElementType.ANNOTATION_TYPE)
+public @interface MetaAnnotationType {
+    ...
+}</code>
+      <para>This <c>@Target</c> meta-annotation indicates that the declared class or
+            interface is intended solely for use as a member class or interface in
+            complex annotation interface declarations.  It cannot be used to annotate
+            anything directly:</para>
+      <code lang="text/java">@Target({})
+public @interface MemberInterface {
+    ...
+}</code>
+      <para>It is a compile-time error for a single <c>ElementType</c> constant to
+            appear more than once in an <c>@Target</c> annotation.  For example, the
+            following <c>@Target</c> meta-annotation is illegal:</para>
+      <code lang="text/java">@Target({ElementType.FIELD, ElementType.METHOD, ElementType.FIELD})
+public @interface Bogus {
+    ...
+}</code>
       <para>Added in 1.5.</para>
       <para>
         <format type="text/html">

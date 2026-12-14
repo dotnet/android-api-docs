@@ -48,19 +48,19 @@
             can be thrown by the Java <c>throw</c> statement. Similarly, only
             this class or one of its subclasses can be the argument type in a
             <c>catch</c> clause.
-            
+
             For the purposes of compile-time checking of exceptions, <c>Throwable</c> and any subclass of <c>Throwable</c> that is not also a
-            subclass of either <c>RuntimeException</c> or <c>Error</c> are
+            subclass of either <see cref="T:Java.Lang.RuntimeException" /> or <see cref="T:Java.Lang.Error" /> are
             regarded as checked exceptions.</para>
-      <para>Instances of two subclasses, <c>java.lang.Error</c> and
-            <c>java.lang.Exception</c>, are conventionally used to indicate
+      <para>Instances of two subclasses, <see cref="T:Java.Lang.Error" /> and
+            <see cref="T:Java.Lang.Exception" />, are conventionally used to indicate
             that exceptional situations have occurred. Typically, these instances
             are freshly created in the context of the exceptional situation so
             as to include relevant information (such as stack trace data).</para>
       <para>A throwable contains a snapshot of the execution stack of its
             thread at the time it was created. It can also contain a message
             string that gives more information about the error. Over time, a
-            throwable can Throwable#addSuppressed suppress other
+            throwable can <see cref="M:Java.Lang.Throwable.AddSuppressed(Java.Lang.Throwable)">suppress</see> other
             throwables from being propagated.  Finally, the throwable can also
             contain a <i>cause</i>: another throwable that caused this
             throwable to be constructed.  The recording of this causal information
@@ -83,10 +83,9 @@
       <para>A second reason that a throwable may have a cause is that the method
             that throws it must conform to a general-purpose interface that does not
             permit the method to throw the cause directly.  For example, suppose
-            a persistent collection conforms to the <c>java.util.Collection
-            Collection</c> interface, and that its persistence is implemented atop
+            a persistent collection conforms to the <see cref="T:Java.Util.ICollection" /> interface, and that its persistence is implemented atop
             <c>java.io</c>.  Suppose the internals of the <c>add</c> method
-            can throw an <c>java.io.IOException IOException</c>.  The implementation
+            can throw an <see cref="T:Java.IO.IOException" />.  The implementation
             can communicate the details of the <c>IOException</c> to its caller
             while conforming to the <c>Collection</c> interface by wrapping the
             <c>IOException</c> in an appropriate unchecked exception.  (The
@@ -98,7 +97,7 @@
             wish to allow causes to be associated with them should provide constructors
             that take a cause and delegate (perhaps indirectly) to one of the
             <c>Throwable</c> constructors that takes a cause.
-            
+
             Because the <c>initCause</c> method is public, it allows a cause to be
             associated with any throwable, even a "legacy throwable" whose
             implementation predates the addition of the exception chaining mechanism to
@@ -200,7 +199,7 @@
             message of <c>(cause==null ? null : cause.toString())</c> (which
             typically contains the class and detail message of <c>cause</c>).
             This constructor is useful for throwables that are little more than
-            wrappers for other throwables (for example, <c>java.security.PrivilegedActionException</c>).</para>
+            wrappers for other throwables (for example, <see cref="T:Java.Security.PrivilegedActionException" />).</para>
           <para>The <see cref="M:Java.Lang.Throwable.FillInStackTrace" /> method is called to initialize
             the stack trace data in the newly created throwable.</para>
           <para>Added in 1.4.</para>
@@ -377,11 +376,11 @@
         <param name="writableStackTrace">whether or not the stack trace should be
                                       writable</param>
         <summary>Constructs a new throwable with the specified detail message,
-            cause, #addSuppressed suppression enabled or
+            cause, <see cref="M:Java.Lang.Throwable.AddSuppressed(Java.Lang.Throwable)">suppression</see> enabled or
             disabled, and writable stack trace enabled or disabled.</summary>
         <remarks>
           <para>Constructs a new throwable with the specified detail message,
-            cause, #addSuppressed suppression enabled or
+            cause, <see cref="M:Java.Lang.Throwable.AddSuppressed(Java.Lang.Throwable)">suppression</see> enabled or
             disabled, and writable stack trace enabled or disabled.  If
             suppression is disabled, <see cref="M:Java.Lang.Throwable.GetSuppressed" /> for this object
             will return a zero-length array and calls to <see cref="M:Java.Lang.Throwable.AddSuppressed(Java.Lang.Throwable)" /> that would otherwise append an exception to the
@@ -490,8 +489,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 19" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>throwable == this</c>.</exception>
-        <exception cref="T:Java.Lang.NullPointerException">if <c>throwable == null</c>.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>exception</c> is this
+                throwable; a throwable cannot suppress itself.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>exception</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Cause">
@@ -948,9 +948,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>Throwable</c> is this object.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if the cause has already been initialized.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>cause</c> is this
+                throwable.  (A throwable cannot be its own cause.)</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this throwable was
+                created with <see cref="M:Java.Lang.Throwable.#ctor(Java.Lang.Throwable)" /> or
+                <see cref="M:Java.Lang.Throwable.#ctor(System.String,Java.Lang.Throwable)" />, or this method has already
+                been called on this throwable.</exception>
       </Docs>
     </Member>
     <Member MemberName="is_generated">
@@ -1525,7 +1528,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NullPointerException">if any element in <c>trace</c> is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>stackTrace</c> is
+                <c>null</c> or if any of the elements of
+                <c>stackTrace</c> are <c>null</c></exception>
         <altmember cref="M:Java.Lang.Throwable.PrintStackTrace" />
       </Docs>
     </Member>

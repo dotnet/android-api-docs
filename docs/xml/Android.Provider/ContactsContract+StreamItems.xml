@@ -29,6 +29,8 @@
     <summary>Constants for the stream_items table, which contains social stream updates from
             the user's contact list.</summary>
     <remarks>
+      <para>This member is deprecated. - Do not use. This will not be supported in the future. In the future,
+            cursors returned from related queries will be empty.</para>
       <para>Constants for the stream_items table, which contains social stream updates from
             the user's contact list.</para>
       <para>Only a certain number of stream items will ever be stored under a given raw contact.
@@ -45,15 +47,11 @@
             information matching that of the owning raw contact as query parameters, namely
             <c>RawContacts#ACCOUNT_TYPE</c> and <c>RawContacts#ACCOUNT_NAME</c>.
             <c>RawContacts#DATA_SET</c> isn't required.</para>
-      <para>&lt;h3&gt;Operations&lt;/h3&gt;
-            &lt;dl&gt;
-            &lt;dt&gt;&lt;b&gt;Insert&lt;/b&gt;&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <para><b>Operations</b></para>
+      <para><b>Insert</b></para>
       <para>Social stream updates are always associated with a raw contact.  There are a couple
-            of ways to insert these entries.
-            &lt;dl&gt;
-            &lt;dt&gt;Via the <c>RawContacts.StreamItems#CONTENT_DIRECTORY</c> sub-path of a raw contact:&lt;/dt&gt;
-            &lt;dd&gt;</para>
+            of ways to insert these entries.</para>
+      <para><b>Via the <c>RawContacts.StreamItems#CONTENT_DIRECTORY</c> sub-path of a raw contact:</b></para>
       <code lang="text/java">ContentValues values = new ContentValues();
             values.put(StreamItems.TEXT, "Breakfasted at Tiffanys");
             values.put(StreamItems.TIMESTAMP, timestamp);
@@ -66,9 +64,7 @@
             Uri streamItemUri = getContentResolver().insert(builder.build(), values);
             long streamItemId = ContentUris.parseId(streamItemUri);
             </code>
-      <para>&lt;/dd&gt;
-            &lt;dt&gt;Via <c>StreamItems#CONTENT_URI</c>:&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <para><b>Via <c>StreamItems#CONTENT_URI</c>:</b></para>
       <code lang="text/java">ContentValues values = new ContentValues();
             values.put(StreamItems.RAW_CONTACT_ID, rawContactId);
             values.put(StreamItems.TEXT, "Breakfasted at Tiffanys");
@@ -80,16 +76,10 @@
             Uri streamItemUri = getContentResolver().insert(builder.build(), values);
             long streamItemId = ContentUris.parseId(streamItemUri);
             </code>
-      <para>&lt;/dd&gt;
-            &lt;/dl&gt;
-            &lt;/dd&gt;
-            &lt;/p&gt;</para>
       <para>Once a <c>StreamItems</c> entry has been inserted, photos associated with that
             social update can be inserted.  For example, after one of the insertions above,
-            photos could be added to the stream item in one of the following ways:
-            &lt;dl&gt;
-            &lt;dt&gt;Via a URI including the stream item ID:&lt;/dt&gt;
-            &lt;dd&gt;</para>
+            photos could be added to the stream item in one of the following ways:</para>
+      <para><b>Via a URI including the stream item ID:</b></para>
       <code lang="text/java">values.clear();
             values.put(StreamItemPhotos.SORT_INDEX, 1);
             values.put(StreamItemPhotos.PHOTO, photoData);
@@ -97,9 +87,7 @@
                 ContentUris.withAppendedId(StreamItems.CONTENT_URI, streamItemId),
                 StreamItems.StreamItemPhotos.CONTENT_DIRECTORY), values);
             </code>
-      <para>&lt;/dd&gt;
-            &lt;dt&gt;Via <c>ContactsContract.StreamItems#CONTENT_PHOTO_URI</c>:&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <para><b>Via <c>ContactsContract.StreamItems#CONTENT_PHOTO_URI</c>:</b></para>
       <code lang="text/java">values.clear();
             values.put(StreamItemPhotos.STREAM_ITEM_ID, streamItemId);
             values.put(StreamItemPhotos.SORT_INDEX, 1);
@@ -108,53 +96,40 @@
             </code>
       <para>Note that this latter form allows the insertion of a stream item and its
             photos in a single transaction, by using <c>ContentProviderOperation</c> with
-            back references to populate the stream item ID in the <c>ContentValues</c>.
-            &lt;/dd&gt;
-            &lt;/dl&gt;</para>
-      <para>&lt;/dd&gt;
-            &lt;dt&gt;&lt;b&gt;Update&lt;/b&gt;&lt;/dt&gt;
-            &lt;dd&gt;Updates can be performed by appending the stream item ID to the
+            back references to populate the stream item ID in the <c>ContentValues</c>.</para>
+      <para><b>Update</b></para>
+      <para>Updates can be performed by appending the stream item ID to the
             <c>StreamItems#CONTENT_URI</c> URI.  Only social stream entries that were
-            created by the calling package can be updated.&lt;/dd&gt;
-            &lt;dt&gt;&lt;b&gt;Delete&lt;/b&gt;&lt;/dt&gt;
-            &lt;dd&gt;Deletes can be performed by appending the stream item ID to the
+            created by the calling package can be updated.</para>
+      <para><b>Delete</b></para>
+      <para>Deletes can be performed by appending the stream item ID to the
             <c>StreamItems#CONTENT_URI</c> URI.  Only social stream entries that were
-            created by the calling package can be deleted.&lt;/dd&gt;
-            &lt;dt&gt;&lt;b&gt;Query&lt;/b&gt;&lt;/dt&gt;
-            &lt;dl&gt;
-            &lt;dt&gt;Finding all social stream updates for a given contact&lt;/dt&gt;
-            &lt;dd&gt;By Contact ID:</para>
+            created by the calling package can be deleted.</para>
+      <para><b>Query</b></para>
+      <para><b>Finding all social stream updates for a given contact</b></para>
+      <para>By Contact ID:</para>
       <code lang="text/java">Cursor c = getContentResolver().query(Uri.withAppendedPath(
                      ContentUris.withAppendedId(Contacts.CONTENT_URI, contactId),
                      Contacts.StreamItems.CONTENT_DIRECTORY),
                      null, null, null, null);
             </code>
-      <para>&lt;/dd&gt;
-            &lt;dd&gt;By lookup key:</para>
-      <code lang="text/java">Cursor c = getContentResolver().query(Contacts.CONTENT_URI.buildUpon()
+      <para>By lookup key:</para>
+      <code lang="text/java">Cursor c = getContentResolver().query(Contacts.CONTENT_LOOKUP_URI.buildUpon()
                      .appendPath(lookupKey)
                      .appendPath(Contacts.StreamItems.CONTENT_DIRECTORY).build(),
                      null, null, null, null);
             </code>
-      <para>&lt;/dd&gt;
-            &lt;dt&gt;Finding all social stream updates for a given raw contact&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <para><b>Finding all social stream updates for a given raw contact</b></para>
       <code lang="text/java">Cursor c = getContentResolver().query(Uri.withAppendedPath(
                      ContentUris.withAppendedId(RawContacts.CONTENT_URI, rawContactId),
-                     RawContacts.StreamItems.CONTENT_DIRECTORY)),
+                     RawContacts.StreamItems.CONTENT_DIRECTORY),
                      null, null, null, null);
             </code>
-      <para>&lt;/dd&gt;
-            &lt;dt&gt;Querying for a specific stream item by ID&lt;/dt&gt;
-            &lt;dd&gt;</para>
+      <para><b>Querying for a specific stream item by ID</b></para>
       <code lang="text/java">Cursor c = getContentResolver().query(ContentUris.withAppendedId(
                      StreamItems.CONTENT_URI, streamItemId),
                      null, null, null, null);
             </code>
-      <para>&lt;/dd&gt;
-            &lt;/dl&gt;</para>
-      <para>This member is deprecated. - Do not use. This will not be supported in the future. In the future,
-            cursors returned from related queries will be empty.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/provider/ContactsContract.StreamItems" title="Reference documentation">Java documentation for <code>android.provider.ContactsContract.StreamItems</code>.</a>

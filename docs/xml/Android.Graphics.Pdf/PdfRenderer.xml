@@ -39,11 +39,11 @@
     </Attribute>
   </Attributes>
   <Docs since="21">
-    <summary>Renders PDF pages and provides additional operations, such as searching, selection, and annotations, on supported Android versions.</summary>
+    <summary>This class enables rendering a PDF document and selecting, searching, fast scrolling,
+            annotations, etc. from Android V.</summary>
     <remarks>
-      <para>This class renders PDF documents and provides additional operations, such as
-            selection, search, fast scrolling, and annotations, on supported Android
-            versions. This class is thread safe and can be called by
+      <para>This class enables rendering a PDF document and selecting, searching, fast scrolling,
+            annotations, etc. from Android V. This class is thread safe and can be called by
             multiple threads however only one thread will be executed at a time as the access is
             synchronized by internal locking.</para>
       <para>If you want to render a PDF, you create a renderer and for every page you want
@@ -52,26 +52,36 @@
             be used anymore. Note that the pages are rendered one by one, i.e. you can have
             only a single page opened at any given time.</para>
       <para>A typical use of the APIs to render a PDF looks like this:</para>
-      <code lang="text/java">// create a new renderer
-            PdfRenderer renderer = new PdfRenderer(getSeekableFileDescriptor());
-            
-            // let us just render all pages
-            final int pageCount = renderer.getPageCount();
-            for (int i = 0; i &lt; pageCount; i++) {
-                Page page = renderer.openPage(i);
-            
-                // say we render for showing on the screen
-                page.render(mBitmap, null, null, Page.RENDER_MODE_FOR_DISPLAY);
-            
-                // do stuff with the bitmap
-            
-                // close the page
-                page.close();
-            }
-            
-            // close the renderer
-            renderer.close();
-            </code>
+      <para>In C#, <c>using</c> calls <see cref="M:Java.Lang.Object.Dispose" />, not
+            <see cref="M:Android.Graphics.Pdf.PdfRenderer.Close" />. Call <c>Close</c> on each page and on the renderer explicitly.</para>
+      <code lang="csharp">// create a new renderer
+using var renderer = new PdfRenderer(fileDescriptor);
+try
+{
+    // let us just render all pages
+    int pageCount = renderer.PageCount;
+    for (int i = 0; i &lt; pageCount; i++)
+    {
+        using var page = renderer.OpenPage(i);
+        try
+        {
+            // say we render for showing on the screen
+            page.Render(bitmap, null, null, PdfRenderMode.ForDisplay);
+
+            // do stuff with the bitmap
+        }
+        finally
+        {
+            // close the page
+            page.Close();
+        }
+    }
+}
+finally
+{
+    // close the renderer
+    renderer.Close();
+}</code>
       <para><b>Print preview and print output</b></para>
       <para>If you are using this class to rasterize a PDF for printing or show a print
             preview, it is recommended that you respect the following contract in order
@@ -153,9 +163,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.IO.IOException">If an error occurs while reading the file.</exception>
-        <exception cref="T:Java.Lang.SecurityException">If the file requires a password or
-         the security scheme is not supported.
-</exception>
+        <exception cref="T:Java.Lang.SecurityException">If the file requires a password or the security scheme is not supported.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the <see cref="T:Android.OS.ParcelFileDescriptor" /> is not seekable.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">If the file descriptor is null.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -184,21 +194,13 @@
       </Parameters>
       <Docs>
         <param name="fileDescriptor">Seekable file descriptor to read from.</param>
-        <param name="params">Instance of <c>LoadParams</c> specifying params for loading PDF
-                                  document.</param>
+        <param name="params">Instance of <see cref="T:Android.Graphics.Pdf.LoadParams" /> specifying params for loading PDF document.</param>
         <summary>Creates a new instance of PdfRenderer class.</summary>
         <remarks>
           <para>Creates a new instance of PdfRenderer class.</para>
-          <para><b>Note:</b> The provided file descriptor must be <b>seekable</b>,
-            i.e. its data being randomly accessed, e.g. pointing to a file. If the password passed in
-            <c>android.graphics.pdf.LoadParams</c> is incorrect, the
-            <c>android.graphics.pdf.PdfRenderer</c> will throw a <c>SecurityException</c>.</para>
-          <para><b>Note:</b> This class takes ownership of the passed in file descriptor
-            and is responsible for closing it when the renderer is closed.</para>
-          <para>If the file is from an untrusted source it is recommended to run the renderer in a separate,
-            isolated process with minimal permissions to limit the impact of security exploits.
-            <b>Note:</b> The constructor should be instantiated on the
-            <c>android.annotation.WorkerThread</c> as it can be long-running while loading the document.</para>
+          <para><b>Note:</b> The provided file descriptor must be <b>seekable</b>, i.e. its data being randomly accessed, e.g. pointing to a file. If the password passed in <see cref="T:Android.Graphics.Pdf.LoadParams" /> is incorrect, the <see cref="T:Android.Graphics.Pdf.PdfRenderer" /> will throw a <see cref="T:Java.Lang.SecurityException" />.</para>
+          <para><b>Note:</b> This class takes ownership of the passed in file descriptor and is responsible for closing it when the renderer is closed.</para>
+          <para>If the file is from an untrusted source it is recommended to run the renderer in a separate, isolated process with minimal permissions to limit the impact of security exploits. <b>Note:</b> The constructor should be instantiated on the <c>android.annotation.WorkerThread</c> as it can be long-running while loading the document.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/pdf/PdfRenderer#PdfRenderer(android.os.ParcelFileDescriptor,%20android.graphics.pdf.LoadParams)" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfRenderer.PdfRenderer(android.os.ParcelFileDescriptor, android.graphics.pdf.LoadParams)</code>.</a>
@@ -210,6 +212,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">If an error occurs while reading the file.</exception>
+        <exception cref="T:Java.Lang.SecurityException">If the file requires a password or the security scheme is not supported by the renderer.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the <see cref="T:Android.OS.ParcelFileDescriptor" /> is not seekable.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">If the file descriptor or load params is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="Close">
@@ -251,6 +257,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If <see cref="M:Android.Graphics.Pdf.PdfRenderer.Close" /> is called before invoking this or if any page is opened and not closed</exception>
       </Docs>
     </Member>
     <Member MemberName="DocumentLinearizationType">
@@ -464,7 +471,7 @@
         <Parameter Name="index" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="index">The page index.</param>
+        <param name="index">The page index to open, starting from index 0.</param>
         <summary>Opens a page for rendering.</summary>
         <returns>A page that can be rendered.</returns>
         <remarks>
@@ -479,6 +486,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If <see cref="M:Android.Graphics.Pdf.PdfRenderer.Close" /> is called before invoking this.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the page number is less than 0 or greater than or equal to the total page count.</exception>
       </Docs>
     </Member>
     <Member MemberName="PageCount">
@@ -868,15 +877,14 @@
         <Parameter Name="removePasswordProtection" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="destination">The writable <c>ParcelFileDescriptor</c></param>
-        <param name="removePasswordProtection">If true, removes password protection from the PDF before
+        <param name="destination">The writable <see cref="T:Android.OS.ParcelFileDescriptor" />.</param>
+        <param name="removePasswordProtection">If <see langword="true" />, removes password protection from the PDF before
                                             saving.</param>
-        <summary>Saves the current state of the loaded PDF document to the given writable
-            <c>ParcelFileDescriptor</c>.</summary>
+        <summary>Saves the current state of the loaded PDF document to the given writable <see cref="T:Android.OS.ParcelFileDescriptor" />.</summary>
         <remarks>
           <para>Saves the current state of the loaded PDF document to the given writable
-            <c>ParcelFileDescriptor</c>. If the document is password-protected then setting
-            <c>removePasswordProtection</c> removes the protection before saving. The PDF document
+            <see cref="T:Android.OS.ParcelFileDescriptor" />. If the document is password-protected then setting
+            <paramref name="removePasswordProtection" /> to <see langword="true" /> removes the protection before saving. The PDF document
             should already be decrypted with the correct password before writing. Useful for printing or
             sharing.
             <b>Note:</b> This method closes the provided file descriptor.</para>
@@ -891,6 +899,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">If there's a write error, or if 'removePasswordSecurity' is <see langword="true" /> but the document remains encrypted.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">If <see cref="M:Android.Graphics.Pdf.PdfRenderer.Close" /> is called before invoking this.</exception>
       </Docs>
     </Member>
   </Members>

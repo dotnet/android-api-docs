@@ -36,30 +36,39 @@
             created one by one, i.e. you can have only a single page to which you are
             writing at any given time. This class is not thread safe.</para>
       <para>A typical use of the APIs looks like this:</para>
-      <code lang="text/java">// create a new document
-            PdfDocument document = new PdfDocument();
-            
-            // create a page description
-            PageInfo pageInfo = new PageInfo.Builder(100, 100, 1).create();
-            
-            // start a page
-            Page page = document.startPage(pageInfo);
-            
-            // draw something on the page
-            View content = getContentView();
-            content.draw(page.getCanvas());
-            
-            // finish the page
-            document.finishPage(page);
-            . . .
-            // add more pages
-            . . .
-            // write the document content
-            document.writeTo(getOutputStream());
-            
-            // close the document
-            document.close();
-            </code>
+      <para>In C#, <c>using</c> calls <see cref="M:Java.Lang.Object.Dispose" />, not
+            <see cref="M:Android.Graphics.Pdf.PdfDocument.Close" />. Call <c>Close</c> on the document explicitly.</para>
+      <code lang="csharp">// create a new document
+using var document = new PdfDocument();
+try
+{
+    // create a page description
+    using var builder = new PdfDocument.PageInfo.Builder(100, 100, 1);
+    using var pageInfo = builder.Create();
+
+    // start a page
+    using var page = document.StartPage(pageInfo)!;
+    try
+    {
+        // draw something on the page
+        content.Draw(page.Canvas!);
+    }
+    finally
+    {
+        // finish the page
+        document.FinishPage(page);
+    }
+    // . . .
+    // add more pages
+    // . . .
+    // write the document content
+    document.WriteTo(output);
+}
+finally
+{
+    // close the document
+    document.Close();
+}</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/pdf/PdfDocument" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfDocument</code>.</a>
@@ -197,12 +206,15 @@
         <Parameter Name="page" Type="Android.Graphics.Pdf.PdfDocument+Page" />
       </Parameters>
       <Docs>
-        <param name="page">The page. Cannot be null.</param>
+        <param name="page">The page. Cannot be <see langword="null" />.</param>
         <summary>Finishes a started page.</summary>
         <remarks>
+          <para>Finishes a started page. You should always finish the last started page.</para>
+          <para><b>Note:</b> Do not call this method after <see cref="M:Android.Graphics.Pdf.PdfDocument.Close" />.
+            You should not finish the same page more than once.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/graphics/pdf/PdfDocument#finishPage(android.graphics.pdf.Page)" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfDocument.finishPage(android.graphics.pdf.Page)</code>.</a>
+              <a href="https://developer.android.com/reference/android/graphics/pdf/PdfDocument#finishPage(android.graphics.pdf.PdfDocument.Page)" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfDocument.finishPage(android.graphics.pdf.PdfDocument.Page)</code>.</a>
             </format>
           </para>
           <para>
@@ -313,12 +325,14 @@
       </Parameters>
       <Docs>
         <param name="pageInfo">The page info. Cannot be null.</param>
-        <summary>Starts a page using the provided <c>PageInfo</c>.</summary>
+        <summary>Starts a page using the provided <see cref="T:Android.Graphics.Pdf.PdfDocument.PageInfo" />.</summary>
         <returns>A blank page.</returns>
         <remarks>
+          <para>Starts a page using the provided <see cref="T:Android.Graphics.Pdf.PdfDocument.PageInfo" />. After the page is created you can draw arbitrary content on the page's canvas which you can get by calling <see cref="P:Android.Graphics.Pdf.PdfDocument.Page.Canvas" />. After you are done drawing the content you should finish the page by calling <see cref="M:Android.Graphics.Pdf.PdfDocument.FinishPage(Android.Graphics.Pdf.PdfDocument.Page)" />. After the page is finished you should no longer access the page or its canvas.</para>
+          <para><b>Note:</b> Do not call this method after <see cref="M:Android.Graphics.Pdf.PdfDocument.Close" />. Also do not call this method if the last page returned by this method is not finished by calling <see cref="M:Android.Graphics.Pdf.PdfDocument.FinishPage(Android.Graphics.Pdf.PdfDocument.Page)" />.</para>
           <para>
             <format type="text/html">
-              <a href="https://developer.android.com/reference/android/graphics/pdf/PdfDocument#startPage(android.graphics.pdf.PageInfo)" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfDocument.startPage(android.graphics.pdf.PageInfo)</code>.</a>
+              <a href="https://developer.android.com/reference/android/graphics/pdf/PdfDocument#startPage(android.graphics.pdf.PdfDocument.PageInfo)" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfDocument.startPage(android.graphics.pdf.PdfDocument.PageInfo)</code>.</a>
             </format>
           </para>
           <para>
@@ -423,8 +437,9 @@
           <para>Writes the document to an output stream. You can call this method
             multiple times.</para>
           <para><b>Note:</b> Do not call this method after <see cref="M:Android.Graphics.Pdf.PdfDocument.Close" />.
-            Also do not call this method if a page returned by <c>#startPage(
-            PageInfo)</c> is not finished by calling <see cref="M:Android.Graphics.Pdf.PdfDocument.FinishPage(Android.Graphics.Pdf.PdfDocument.Page)" />.</para>
+            Also do not call this method if a page returned by
+            <see cref="M:Android.Graphics.Pdf.PdfDocument.StartPage(Android.Graphics.Pdf.PdfDocument.PageInfo)" />
+            is not finished by calling <see cref="M:Android.Graphics.Pdf.PdfDocument.FinishPage(Android.Graphics.Pdf.PdfDocument.Page)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/pdf/PdfDocument#writeTo(java.io.OutputStream)" title="Reference documentation">Java documentation for <code>android.graphics.pdf.PdfDocument.writeTo(java.io.OutputStream)</code>.</a>
@@ -436,8 +451,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.IO.IOException">If an error occurs while writing.
-</exception>
+        <exception cref="T:Java.IO.IOException">If an error occurs while writing.</exception>
       </Docs>
     </Member>
     <Member MemberName="WriteToAsync">

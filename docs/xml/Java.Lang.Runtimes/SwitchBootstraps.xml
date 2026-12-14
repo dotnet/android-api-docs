@@ -124,9 +124,44 @@
         <summary>Bootstrap method for linking an invokedynamic call site that implements a switch on a target of an enum type.</summary>
         <returns>A call site that returns the index of the first matching label, <c>-1</c> for a <see langword="null" /> target, or <c>labels.Length</c> if no label matches.</returns>
         <remarks>
-          <para>Each label is either a <see cref="T:Java.Lang.String" /> containing an enum constant name or a <see cref="T:Java.Lang.Class" /> representing the enum type for a type test pattern.</para>
-          <para>The call site's method handle accepts an enum target and an <c>int</c> restart index and returns an <c>int</c>. For a <see langword="null" /> target, it returns <c>-1</c>. Otherwise, it searches the labels starting at the restart index and returns the first matching index. A class label matches when it is assignable from the target's class; a string label matches the target enum constant's name. If no label matches, it returns <c>labels.Length</c>.</para>
-          <para>The restart index must be between zero and <c>labels.Length</c>, inclusive; otherwise, invoking the call site throws <see cref="T:Java.Lang.IndexOutOfBoundsException" />.</para>
+          <para>Bootstrap method for linking an <c>invokedynamic</c> call site that
+            implements a <c>switch</c> on a target of an enum type. The static
+            arguments are used to encode the case labels associated to the switch
+            construct, where each label can be encoded in two ways:</para>
+          <list type="bullet">
+            <item>
+              <description>as a <c>String</c> value, which represents the name of
+                the enum constant associated with the label</description>
+            </item>
+            <item>
+              <description>as a <c>Class</c> value, which represents the enum type
+                associated with a type test pattern</description>
+            </item>
+          </list>
+          <para>The returned <c>CallSite</c>'s method handle will have
+            a return type of <c>int</c> and accepts two parameters: the first argument
+            will be an <c>Enum</c> instance (<c>target</c>) and the second
+            will be <c>int</c> (<c>restart</c>).</para>
+          <para>If the <c>target</c> is <c>null</c>, then the method of the call site
+            returns -1.</para>
+          <para>If the <c>target</c> is not <c>null</c>, then the method of the call site
+            returns the index of the first element in the <c>labels</c> array starting from
+            the <c>restart</c> index matching one of the following conditions:</para>
+          <list type="bullet">
+            <item>
+              <description>the element is of type <c>Class</c> that is assignable
+                from the target's class; or</description>
+            </item>
+            <item>
+              <description>the element is of type <c>String</c> and equals to the target
+                enum constant's <see cref="M:Java.Lang.Enum.Name" />.</description>
+            </item>
+          </list>
+          <para>If no element in the <c>labels</c> array matches the target, then
+            the method of the call site return the length of the <c>labels</c> array.</para>
+          <para>The value of the <c>restart</c> index must be between <c>0</c> (inclusive) and
+            the length of the <c>labels</c> array (inclusive),
+            both  or an <see cref="T:Java.Lang.IndexOutOfBoundsException" /> is thrown.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/java/lang/runtime/SwitchBootstraps#enumSwitch(java.lang.invoke.MethodHandles.Lookup,%20java.lang.String,%20java.lang.invoke.MethodType,%20java.lang.Object[])" title="Reference documentation">Java documentation for <code>java.lang.runtime.SwitchBootstraps.enumSwitch</code>.</a></format></para>
           <para>
             Portions of this page are modifications based on work created and shared by the
@@ -136,7 +171,7 @@
           </para>
         </remarks>
         <exception cref="T:Java.Lang.IllegalArgumentException">An element of <paramref name="labels" /> is <see langword="null" />; <paramref name="invocationType" /> does not accept an enum and an <c>int</c> and return an <c>int</c>; or a label is neither a <see cref="T:Java.Lang.String" /> nor a <see cref="T:Java.Lang.Class" /> for the target enum type.</exception>
-        <exception cref="T:Java.Lang.NullPointerException"><paramref name="invocationType" /> or <paramref name="labels" /> is <see langword="null" />.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if any argument is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
@@ -278,9 +313,38 @@
         <summary>Links an <c>invokedynamic</c> call site that switches on a reference-type target.</summary>
         <returns>A call site that returns <c>-1</c> for a <see langword="null" /> target, the index of the first matching label at or after the restart index, or <c>labels.Length</c> when no label matches.</returns>
         <remarks>
-          <para>
-            The returned call site produces <c>-1</c> for a <see langword="null" /> target. For a non-null target, it searches from the restart index and returns the first matching label index, or <c>labels.Length</c> when no label matches. The restart index must be from zero through <c>labels.Length</c>, inclusive; otherwise, invoking the call site throws <see cref="T:Java.Lang.IndexOutOfBoundsException" />.
-          </para>
+          <para>Bootstrap method for linking an <c>invokedynamic</c> call site that
+            implements a <c>switch</c> on a target of a reference type.  The static
+            arguments are an array of case labels which must be non-null and of type
+            <c>String</c> or <c>Integer</c> or <c>Class</c> or <c>EnumDesc</c>.</para>
+          <para>The type of the returned <c>CallSite</c>'s method handle will have
+            a return type of <c>int</c>.   It has two parameters: the first argument
+            will be an <c>Object</c> instance (<c>target</c>) and the second
+            will be <c>int</c> (<c>restart</c>).</para>
+          <para>If the <c>target</c> is <c>null</c>, then the method of the call site
+            returns -1.</para>
+          <para>If the <c>target</c> is not <c>null</c>, then the method of the call site
+            returns the index of the first element in the <c>labels</c> array starting from
+            the <c>restart</c> index matching one of the following conditions:</para>
+          <list type="bullet">
+            <item>
+              <description>the element is of type <c>Class</c> that is assignable
+                from the target's class; or</description>
+            </item>
+            <item>
+              <description>the element is of type <c>String</c> or <c>Integer</c> and
+                equals to the target.</description>
+            </item>
+            <item>
+              <description>the element is of type <c>EnumDesc</c>, that describes a constant that is
+                equals to the target.</description>
+            </item>
+          </list>
+          <para>If no element in the <c>labels</c> array matches the target, then
+            the method of the call site return the length of the <c>labels</c> array.</para>
+          <para>The value of the <c>restart</c> index must be between <c>0</c> (inclusive) and
+            the length of the <c>labels</c> array (inclusive),
+            both  or an <see cref="T:Java.Lang.IndexOutOfBoundsException" /> is thrown.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/runtime/SwitchBootstraps#typeSwitch(java.lang.invoke.MethodHandles.Lookup,%20java.lang.String,%20java.lang.invoke.MethodType,%20java.lang.Object[])" title="Reference documentation">Java documentation for <code>java.lang.runtime.SwitchBootstraps.typeSwitch</code>.</a>
@@ -294,7 +358,7 @@
           </para>
         </remarks>
         <exception cref="T:Java.Lang.IllegalArgumentException">An element of <paramref name="labels" /> is <see langword="null" />; <paramref name="invocationType" /> does not accept a reference type and an <c>int</c> and return an <c>int</c>; or a label is not a <see cref="T:Java.Lang.String" />, <see cref="T:Java.Lang.Integer" />, <see cref="T:Java.Lang.Class" />, or enum-description value.</exception>
-        <exception cref="T:Java.Lang.NullPointerException"><paramref name="invocationType" /> or <paramref name="labels" /> is <see langword="null" />.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if any argument is <c>null</c></exception>
       </Docs>
     </Member>
   </Members>

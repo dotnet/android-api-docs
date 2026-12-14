@@ -103,6 +103,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if the current thread cannot create a
+                thread in the specified thread group.</exception>
         <altmember cref="M:Java.Lang.Thread.CurrentThread" />
       </Docs>
     </Member>
@@ -148,10 +150,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NullPointerException">if <c>parent == null</c></exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the thread group argument is
+                <c>null</c>.</exception>
         <exception cref="T:Java.Lang.IllegalThreadStateException">if <c>parent</c> has been
          destroyed already
 </exception>
+        <exception cref="T:Java.Lang.SecurityException">if the current thread cannot create a
+                thread in the specified thread group.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -307,9 +312,9 @@
         <remarks>
           <para>Used by VM to control lowmem implicit suspension.</para>
           <para>Added in 1.1.</para>
-          <para>This member is deprecated. The definition of this call depends on <c>#suspend</c>,
-                        which is deprecated.  Further, the behavior of this call
-                        was never specified.</para>
+          <para>This member is deprecated. The definition of this call depends on <c>suspend</c>,
+            which is deprecated.  Further, the behavior of this call
+            was never specified.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ThreadGroup#allowThreadSuspension(boolean)" title="Reference documentation">Java documentation for <code>java.lang.ThreadGroup.allowThreadSuspension(boolean)</code>.</a>
@@ -352,17 +357,18 @@
         <summary>Checks whether the currently running thread can modify this
             thread group when a security manager is present.</summary>
         <remarks>
-          <para>On platforms with a security manager, this method checks whether
-            the current thread has permission to modify this thread group.</para>
-          <para>On Android, this method is a no-op because no active security
-            manager is available.</para>
+          <para>Determines if the currently running thread has permission to
+            modify this thread group.</para>
+          <para>If there is a security manager, its <c>checkAccess</c> method
+            is called with this thread group as its argument. This may result
+            in throwing a <c>SecurityException</c>.</para>
           <para>Added in 1.0.</para>
           <para>This member is deprecated. This method is only useful in conjunction with
-                  <see cref="T:Java.Lang.SecurityManager">the Security Manager</see>, which is
-                  deprecated and subject to removal in a future release.
-                  Consequently, this method is also deprecated and subject to
-                  removal. There is no replacement for the Security Manager or this
-                  method.</para>
+            <see cref="T:Java.Lang.SecurityManager">the Security Manager</see>, which is
+            deprecated and subject to removal in a future release.
+            Consequently, this method is also deprecated and subject to
+            removal. There is no replacement for the Security Manager or this
+            method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ThreadGroup#checkAccess()" title="Reference documentation">Java documentation for <code>java.lang.ThreadGroup.checkAccess()</code>.</a>
@@ -375,6 +381,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if the current thread is not allowed to
+                access this thread group.</exception>
       </Docs>
     </Member>
     <Member MemberName="Daemon">
@@ -484,12 +492,12 @@
           <para>Destroys this thread group and all of its subgroups. This thread
             group must be empty, indicating that all threads that had been in
             this thread group have since stopped.</para>
-          <para>On Android, the <c>checkAccess</c> method is a no-op because
-            no active security manager is available.</para>
+          <para>First, the <c>checkAccess</c> method of this thread group is
+            called with no arguments; this may result in a security exception.</para>
           <para>Added in 1.0.</para>
           <para>This member is deprecated. The API and mechanism for destroying a ThreadGroup is inherently
-                        flawed. The ability to explicitly or automatically destroy a
-                        thread group will be removed in a future release.</para>
+            flawed. The ability to explicitly or automatically destroy a
+            thread group will be removed in a future release.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ThreadGroup#destroy()" title="Reference documentation">Java documentation for <code>java.lang.ThreadGroup.destroy()</code>.</a>
@@ -502,10 +510,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalThreadStateException">if this thread group or any of its
-         subgroups has been destroyed already or if it still contains
-         threads.
-</exception>
+        <exception cref="T:Java.Lang.IllegalThreadStateException">if the thread group is not
+                empty or if the thread group has already been destroyed.</exception>
+        <exception cref="T:Java.Lang.SecurityException">if the current thread cannot modify this
+                thread group.</exception>
       </Docs>
     </Member>
     <Member MemberName="Enumerate">
@@ -546,10 +554,8 @@
           <para>Copies into the specified array every active thread in this
             thread group and its subgroups.</para>
           <para>An invocation of this method behaves in exactly the same
-            way as the invocation
-            
-            &lt;blockquote&gt;
-            #enumerate(Thread[], boolean) enumerate<c>(list, true)</c>&lt;/blockquote&gt;</para>
+            way as the invocation</para>
+          <para><see cref="M:Java.Lang.ThreadGroup.Enumerate(Java.Lang.Thread[],System.Boolean)" /><c>(list, true)</c></para>
           <para>Added in 1.0.</para>
           <para>
             <format type="text/html">
@@ -563,6 +569,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if <see cref="M:Java.Lang.ThreadGroup.CheckAccess" /> determines that
+                the current thread cannot access this thread group</exception>
       </Docs>
     </Member>
     <Member MemberName="Enumerate">
@@ -603,10 +611,8 @@
           <para>Copies into the specified array references to every active
             subgroup in this thread group and its subgroups.</para>
           <para>An invocation of this method behaves in exactly the same
-            way as the invocation
-            
-            &lt;blockquote&gt;
-            #enumerate(ThreadGroup[], boolean) enumerate<c>(list, true)</c>&lt;/blockquote&gt;</para>
+            way as the invocation</para>
+          <para><see cref="M:Java.Lang.ThreadGroup.Enumerate(Java.Lang.ThreadGroup[],System.Boolean)" /><c>(list, true)</c></para>
           <para>Added in 1.0.</para>
           <para>
             <format type="text/html">
@@ -620,6 +626,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if <see cref="M:Java.Lang.ThreadGroup.CheckAccess" /> determines that
+                the current thread cannot access this thread group</exception>
       </Docs>
     </Member>
     <Member MemberName="Enumerate">
@@ -666,7 +674,7 @@
             thread group and references to every active thread in these
             subgroups are also included. If the array is too short to
             hold all the threads, the extra threads are silently ignored.</para>
-          <para>An application might use the #activeCount activeCount
+          <para>An application might use the <see cref="M:Java.Lang.ThreadGroup.ActiveCount" />
             method to get an estimate of how big the array should be, however
             <i>if the array is too short to hold all the threads, the extra threads
             are silently ignored.</i>  If it is critical to obtain every active
@@ -687,6 +695,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if <see cref="M:Java.Lang.ThreadGroup.CheckAccess" /> determines that
+                the current thread cannot access this thread group</exception>
       </Docs>
     </Member>
     <Member MemberName="Enumerate">
@@ -732,7 +742,7 @@
             thread group and references to every active thread group in these
             subgroups are also included.</para>
           <para>An application might use the
-            #activeGroupCount activeGroupCount method to
+            <see cref="M:Java.Lang.ThreadGroup.ActiveGroupCount" /> method to
             get an estimate of how big the array should be, however <i>if the
             array is too short to hold all the thread groups, the extra thread
             groups are silently ignored.</i>  If it is critical to obtain every
@@ -754,6 +764,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if <see cref="M:Java.Lang.ThreadGroup.CheckAccess" /> determines that
+                the current thread cannot access this thread group</exception>
       </Docs>
     </Member>
     <Member MemberName="Interrupt">
@@ -797,6 +809,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if the current thread is not allowed
+                to access this thread group or any of the threads in
+                the thread group.</exception>
         <altmember cref="M:Java.Lang.Thread.Interrupt" />
       </Docs>
     </Member>
@@ -1189,9 +1204,9 @@
             threads in this thread group and in all of its sub groups.</para>
           <para>Added in 1.0.</para>
           <para>This member is deprecated. This method is used solely in conjunction with
-                  <c>Thread.suspend</c> and <c>ThreadGroup.suspend</c>,
-                  both of which have been deprecated, as they are inherently
-                  deadlock-prone.  See <c>Thread#suspend</c> for details.</para>
+            <c>Thread.suspend</c> and <c>ThreadGroup.suspend</c>,
+            both of which have been deprecated, as they are inherently
+            deadlock-prone.  See <c>Thread.suspend</c> for details.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ThreadGroup#resume()" title="Reference documentation">Java documentation for <code>java.lang.ThreadGroup.resume()</code>.</a>
@@ -1204,6 +1219,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if the current thread is not allowed to
+                access this thread group or any of the threads in the
+                thread group.</exception>
         <altmember cref="M:Java.Lang.Thread.Resume" />
         <altmember cref="M:Java.Lang.ThreadGroup.Suspend" />
       </Docs>
@@ -1242,7 +1260,7 @@
             threads in this thread group and in all of its subgroups.</para>
           <para>Added in 1.0.</para>
           <para>This member is deprecated. This method is inherently unsafe.  See
-                <c>Thread#stop</c> for details.</para>
+            <c>Thread.stop</c> for details.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ThreadGroup#stop()" title="Reference documentation">Java documentation for <code>java.lang.ThreadGroup.stop()</code>.</a>
@@ -1255,6 +1273,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if the current thread is not allowed
+                to access this thread group or any of the threads in
+                the thread group.</exception>
         <altmember cref="M:Java.Lang.Thread.Stop" />
         <altmember cref="M:Java.Lang.Thread.Stop(Java.Lang.Throwable)" />
         <altmember cref="T:Java.Lang.ThreadDeath" />
@@ -1294,7 +1315,7 @@
             threads in this thread group and in all of its subgroups.</para>
           <para>Added in 1.0.</para>
           <para>This member is deprecated. This method is inherently deadlock-prone.  See
-                <c>Thread#suspend</c> for details.</para>
+            <c>Thread.suspend</c> for details.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/lang/ThreadGroup#suspend()" title="Reference documentation">Java documentation for <code>java.lang.ThreadGroup.suspend()</code>.</a>
@@ -1307,6 +1328,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if the current thread is not allowed
+                to access this thread group or any of the threads in
+                the thread group.</exception>
         <altmember cref="M:Java.Lang.Thread.Suspend" />
         <altmember cref="M:Java.Lang.ThreadGroup.Resume" />
       </Docs>
@@ -1415,7 +1439,7 @@
         <remarks>
           <para>Called by the Java Virtual Machine when a thread in this
             thread group stops because of an uncaught exception, and the thread
-            does not have a specific <c>Thread.UncaughtExceptionHandler</c>
+            does not have a specific <see cref="T:Java.Lang.Thread.IUncaughtExceptionHandler" />
             installed.</para>
           <para>The <c>uncaughtException</c> method of
             <c>ThreadGroup</c> does the following:</para>
@@ -1427,18 +1451,18 @@
             </item>
             <item>
               <description>Otherwise, this method checks to see if there is a
-                Thread#getDefaultUncaughtExceptionHandler default
-                uncaught exception handler installed, and if so, its
+                <see cref="P:Java.Lang.Thread.DefaultUncaughtExceptionHandler">default
+                uncaught exception handler</see> installed, and if so, its
                 <c>uncaughtException</c> method is called with the same
                 two arguments.</description>
             </item>
             <item>
               <description>Otherwise, this method determines if the <c>Throwable</c>
-                argument is an instance of <c>ThreadDeath</c>. If so, nothing
+                argument is an instance of <see cref="T:Java.Lang.ThreadDeath" />. If so, nothing
                 special is done. Otherwise, a message containing the
-                thread's name, as returned from the thread's <c>Thread#getName getName</c> method, and a stack backtrace,
-                using the <c>Throwable</c>'s <c>Throwable#printStackTrace printStackTrace</c> method, is
-                printed to the <see cref="P:Java.Lang.JavaSystem.Err" /> standard error stream.</description>
+                thread's name, as returned from the thread's <see cref="P:Java.Lang.Thread.Name" /> method, and a stack backtrace,
+                using the <c>Throwable</c>'s <c>printStackTrace</c> method, is
+                printed to the <see cref="P:Java.Lang.JavaSystem.Err">standard error stream</see>.</description>
             </item>
           </list>
           <para>Applications can override this method in subclasses of

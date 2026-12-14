@@ -110,15 +110,15 @@
             later reading.</para>
       <para>There are also some methods that provide a more efficient way to work
             with Parcelables: <see cref="M:Android.OS.Parcel.WriteTypedObject(Java.Lang.Object,Android.OS.ParcelableWriteFlags)" />, <see cref="M:Android.OS.Parcel.WriteTypedArray(Java.Lang.Object[],Android.OS.ParcelableWriteFlags)" />,
-            <c>#writeTypedList</c>, <see cref="M:Android.OS.Parcel.ReadTypedObject(Android.OS.IParcelableCreator)" />,
+            <c>WriteTypedList</c>, <see cref="M:Android.OS.Parcel.ReadTypedObject(Android.OS.IParcelableCreator)" />,
             <see cref="M:Android.OS.Parcel.CreateTypedArray(Android.OS.IParcelableCreator)" /> and <see cref="M:Android.OS.Parcel.CreateTypedArrayList(Android.OS.IParcelableCreator)" />.  These methods
             do not write the class information of the original object: instead, the
             caller of the read function must know what type to expect and pass in the
-            appropriate <c>Parcelable.Creator Parcelable.Creator</c> instead to
+            appropriate <see cref="T:Android.OS.IParcelableCreator" /> instead to
             properly construct the new object and read its data.  (To more efficient
             write and read a single Parcelable object that is not null, you can directly
-            call <c>Parcelable#writeToParcel Parcelable.writeToParcel</c> and
-            <c>Parcelable.Creator#createFromParcel Parcelable.Creator.createFromParcel</c>
+            call <see cref="M:Android.OS.IParcelable.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" /> and
+            <see cref="M:Android.OS.IParcelableCreator.CreateFromParcel(Android.OS.Parcel)" />
             yourself.)</para>
       <para><b>Bundles</b></para>
       <para>A special type-safe container, called <c>Bundle</c>, is available
@@ -146,7 +146,7 @@
             <see cref="M:Android.OS.Parcel.WriteStrongInterface(Android.OS.IInterface)" />, <see cref="M:Android.OS.Parcel.ReadStrongBinder" />,
             <see cref="M:Android.OS.Parcel.WriteBinderArray(Android.OS.IBinder[])" />, <see cref="M:Android.OS.Parcel.ReadBinderArray(Android.OS.IBinder[])" />,
             <see cref="M:Android.OS.Parcel.CreateBinderArray" />,
-            <c>#writeInterfaceArray(T[])</c>, <c>#readInterfaceArray(T[], Function)</c>,
+            <see cref="M:Android.OS.Parcel.WriteInterfaceArray(Java.Lang.Object[])" />, <see cref="M:Android.OS.Parcel.ReadInterfaceArray(Java.Lang.Object[],Java.Util.Functions.IFunction)" />,
             <see cref="M:Android.OS.Parcel.CreateInterfaceArray(Java.Util.Functions.IIntFunction,Java.Util.Functions.IFunction)" />,
             <see cref="M:Android.OS.Parcel.WriteBinderList(System.Collections.Generic.IList{Android.OS.IBinder})" />, <see cref="M:Android.OS.Parcel.ReadBinderList(System.Collections.Generic.IList{Android.OS.IBinder})" />,
             <see cref="M:Android.OS.Parcel.CreateBinderArrayList" />,
@@ -1038,6 +1038,10 @@
         <returns>A newly created array containing objects with the same data
                     as those that were previously written.</returns>
         <remarks>
+          <para>Returns null if the
+            previously written array was null. The array <i>must</i> have previously been written via
+            <see cref="M:Android.OS.Parcel.WriteTypedArray(Java.Lang.Object[],Android.OS.ParcelableWriteFlags)" />
+            with the same object type.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#createTypedArray(android.os.Parcelable.Creator%3CT%3E)" title="Reference documentation">Java documentation for <code>android.os.Parcel.createTypedArray(android.os.Creator)</code>.</a>
@@ -1090,11 +1094,15 @@
       <Docs>
         <param name="c">The value cannot be null.</param>
         <summary>Read and return a new ArrayList containing a particular object type from
-            the parcel that was written with <c>#writeTypedList</c> at the
+            the parcel that was written with <c>WriteTypedList</c> at the
             current <see cref="M:Android.OS.Parcel.DataPosition" />.</summary>
         <returns>A newly created ArrayList containing objects with the same data
                     as those that were previously written.</returns>
         <remarks>
+          <para>Returns null if the
+            previously written list object was null. The list <i>must</i> have previously been written via
+            <c>WriteTypedList</c>
+            with the same object type.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#createTypedArrayList(android.os.Parcelable.Creator%3CT%3E)" title="Reference documentation">Java documentation for <code>android.os.Parcel.createTypedArrayList(android.os.Creator)</code>.</a>
@@ -1156,6 +1164,9 @@
         <returns>A newly created <c>ArrayMap</c> containing objects with the same data
                     as those that were previously written.</returns>
         <remarks>
+          <para>The list <i>must</i> have previously been written via
+            <see cref="M:Android.OS.Parcel.WriteTypedArrayMap(Android.Util.ArrayMap,System.Int32)" />
+            with the same object type.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#createTypedArrayMap(android.os.Parcelable.Creator%3CT%3E)" title="Reference documentation">Java documentation for <code>android.os.Parcel.createTypedArrayMap(android.os.Creator)</code>.</a>
@@ -1217,6 +1228,9 @@
         <returns>A newly created <c>SparseArray</c> containing objects with the same data
                     as those that were previously written.</returns>
         <remarks>
+          <para>The list <i>must</i> have previously been written via
+            <see cref="M:Android.OS.Parcel.WriteTypedSparseArray(Android.Util.SparseArray,System.Int32)" />
+            with the same object type.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#createTypedSparseArray(android.os.Parcelable.Creator%3CT%3E)" title="Reference documentation">Java documentation for <code>android.os.Parcel.createTypedSparseArray(android.os.Creator)</code>.</a>
@@ -1467,6 +1481,7 @@
       <Parameters />
       <Docs>
         <summary>Verify there are no bytes left to be read on the Parcel.</summary>
+        <exception cref="T:Android.OS.BadParcelableException">If the current position hasn't reached the end of the Parcel. When used over binder, this exception should propagate to the caller.</exception>
         <remarks>
           <para>Verify there are no bytes left to be read on the Parcel.</para>
           <para>
@@ -1558,6 +1573,7 @@
         <param name="length">The length of the range. Should be between 0 and <see cref="M:Android.OS.Parcel.DataSize" /> - <c>offset</c>.</param>
         <summary>Report whether the parcel contains any marshalled file descriptors in the range defined by
             <c>offset</c> and <c>length</c>.</summary>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the parameters are out of the permitted ranges.</exception>
         <returns>whether there are file descriptors or not.</returns>
         <remarks>
           <para>Report whether the parcel contains any marshalled file descriptors in the range defined by
@@ -1698,6 +1714,8 @@
       <Docs>
         <param name="buffer">The ByteBuffer to write the data to.</param>
         <summary>Writes the raw bytes of the parcel to a buffer.</summary>
+        <exception cref="T:Java.Nio.ReadOnlyBufferException">if the buffer is read-only.</exception>
+        <exception cref="T:Java.Nio.BufferOverflowException">if the buffer is too small.</exception>
         <remarks>
           <para>Writes the raw bytes of the parcel to a buffer.</para>
           <para>The data you retrieve here <b>must not</b>
@@ -1930,6 +1948,7 @@
         <param name="clazz">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadArray(Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
             the type required for each item.</summary>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children classes or there was an error trying to instantiate an element.</exception>
         <returns>The returned value may be null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadArray(Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
@@ -2051,6 +2070,7 @@
         <param name="clazz">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadArrayList(Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
             the type required for each item.</summary>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children classes or there was an error trying to instantiate an element.</exception>
         <returns>The returned value may be null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadArrayList(Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
@@ -2987,8 +3007,8 @@
             class loader to load any enclosed Parcelables.  Returns null if
             the previously written map object was null.</para>
           <para>This member is deprecated. Consider using <see cref="M:Android.OS.Parcel.ReadBundle(Java.Lang.ClassLoader)" /> as stated above, in case this
-                 method is still preferred use the type-safer version <c>#readHashMap(ClassLoader,
-                 Class, Class)</c> starting from Android <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />.</para>
+                 method is still preferred use the type-safer version <see cref="M:Android.OS.Parcel.ReadHashMap(Java.Lang.ClassLoader,Java.Lang.Class,Java.Lang.Class)" />
+                 starting from Android <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#readHashMap(java.lang.ClassLoader)" title="Reference documentation">Java documentation for <code>android.os.Parcel.readHashMap(java.lang.ClassLoader)</code>.</a>
@@ -3058,6 +3078,7 @@
         <param name="clazzValue">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadHashMap(Java.Lang.ClassLoader)" /> but accepts <c>clazzKey</c> and
             <c>clazzValue</c> parameter as the types required for each key and value pair.</summary>
+        <exception cref="T:Android.OS.BadParcelableException">if the item to be deserialized is not an instance of that class or any of its children class</exception>
         <returns>The returned value may be null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadHashMap(Java.Lang.ClassLoader)" /> but accepts <c>clazzKey</c> and
@@ -3193,6 +3214,7 @@
         <param name="val">The value cannot be null.</param>
         <param name="asInterface">a function to convert IBinder object into T (IInterface)</param>
         <summary>Read an array of T (IInterface) from a parcel.</summary>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the length of <paramref name="val" /> mismatches the number of items in the parcel.</exception>
         <remarks>
           <para>Read an array of T (IInterface) from a parcel.</para>
           <para>
@@ -3380,6 +3402,7 @@
         <param name="clazz">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadList(System.Collections.IList,Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
             the type required for each item.</summary>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children classes or there was an error trying to instantiate an element.</exception>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadList(System.Collections.IList,Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
             the type required for each item.</para>
@@ -3529,8 +3552,8 @@
             been written with <see cref="M:Android.OS.Parcel.WriteBundle(Android.OS.Bundle)" />.  Read into an existing Map object
             from the parcel at the current <see cref="M:Android.OS.Parcel.DataPosition" />.</para>
           <para>This member is deprecated. Consider using <see cref="M:Android.OS.Parcel.ReadBundle(Java.Lang.ClassLoader)" /> as stated above, in case this
-                 method is still preferred use the type-safer version <c>#readMap(Map, ClassLoader,
-                 Class, Class)</c> starting from Android <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />.</para>
+                 method is still preferred use the type-safer version <see cref="M:Android.OS.Parcel.ReadMap(System.Collections.IDictionary,Java.Lang.ClassLoader,Java.Lang.Class,Java.Lang.Class)" />
+                 starting from Android <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#readMap(java.util.Map,%20java.lang.ClassLoader)" title="Reference documentation">Java documentation for <code>android.os.Parcel.readMap(java.util.Map, java.lang.ClassLoader)</code>.</a>
@@ -3596,6 +3619,7 @@
         <param name="clazzValue">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadMap(System.Collections.IDictionary,Java.Lang.ClassLoader)" /> but accepts <c>clazzKey</c> and
             <c>clazzValue</c> parameter as the types required for each key and value pair.</summary>
+        <exception cref="T:Android.OS.BadParcelableException">If the item to be deserialized is not an instance of that class or any of its children class</exception>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadMap(System.Collections.IDictionary,Java.Lang.ClassLoader)" /> but accepts <c>clazzKey</c> and
             <c>clazzValue</c> parameter as the types required for each key and value pair.</para>
@@ -3716,6 +3740,7 @@
         <param name="clazz">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadParcelable(Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as the type
             required for each item.</summary>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children classes or there was an error trying to instantiate an element.</exception>
         <returns>The returned value may be null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadParcelable(Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as the type
@@ -3850,6 +3875,7 @@
         <param name="clazz">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadParcelableArray(Java.Lang.ClassLoader)" />  but accepts <c>clazz</c> parameter as
             the type required for each item.</summary>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children classes or there was an error trying to instantiate an element.</exception>
         <returns>The returned value may be null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadParcelableArray(Java.Lang.ClassLoader)" />  but accepts <c>clazz</c> parameter as
@@ -3905,10 +3931,16 @@
       <Docs>
         <param name="loader">A ClassLoader from which to instantiate the <c>Parcelable.Creator</c>
             object, or null for the default class loader.</param>
-        <summary>Read and return a Parcelable.</summary>
+        <summary>Read and return a <see cref="T:Android.OS.IParcelableCreator">Parcelable.Creator</see> from the parcel.</summary>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if there was an error trying to read the <see cref="T:Android.OS.IParcelableCreator" />.</exception>
         <returns>the previously written <c>Parcelable.Creator</c>, or null if a null Creator was
             written.</returns>
         <remarks>
+          <para>The given class loader will be used to load the <see cref="T:Android.OS.IParcelableCreator">Parcelable.Creator</see>.
+            If it is null, the default class loader will be used.</para>
+          <para>This member is deprecated. Use the type-safer version
+            <see cref="M:Android.OS.Parcel.ReadParcelableCreator(Java.Lang.ClassLoader,Java.Lang.Class)" />
+            starting from Android <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#readParcelableCreator(java.lang.ClassLoader)" title="Reference documentation">Java documentation for <code>android.os.Parcel.readParcelableCreator(java.lang.ClassLoader)</code>.</a>
@@ -3964,9 +3996,16 @@
         <param name="loader">The value may be null.</param>
         <param name="clazz">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadParcelableCreator(Java.Lang.ClassLoader)" />, but accepts the <paramref name="clazz" /> parameter as the required type.</summary>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children classes or there there was an error trying to read the <see cref="T:Android.OS.IParcelableCreator" />.</exception>
         <returns>The returned value may be null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadParcelableCreator(Java.Lang.ClassLoader)" />, but accepts the <paramref name="clazz" /> parameter as the required type.</para>
+          <para><b>Warning: </b> the class that implements <c>Parcelable</c> has to be the
+            immediately enclosing class of the runtime type of its CREATOR field (that is,
+            <see cref="P:Java.Lang.Class.EnclosingClass" /> has to return the parcelable
+            implementing class), otherwise this method might throw an exception.
+            If the Parcelable class does not enclose the CREATOR, use the deprecated
+            <see cref="M:Android.OS.Parcel.ReadParcelableCreator(Java.Lang.ClassLoader)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#readParcelableCreator(java.lang.ClassLoader,%20java.lang.Class%3CT%3E)" title="Reference documentation">Java documentation for <code>android.os.Parcel.readParcelableCreator(java.lang.ClassLoader, java.lang.Class&lt;T&gt;)</code>.</a>
@@ -4099,6 +4138,7 @@
         <param name="clazz">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadParcelableList(System.Collections.IList,Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
             the type required for each item.</summary>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children classes or there was an error trying to instantiate an element.</exception>
         <returns>The returned value is non-null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadParcelableList(System.Collections.IList,Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
@@ -4301,6 +4341,7 @@
             or null for the default class loader.</param>
         <param name="clazz">The type of the object expected.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadSerializable" /> but accepts <c>loader</c> and <c>clazz</c> parameters.</summary>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children class or there there was an error deserializing the object.</exception>
         <returns>The returned value may be null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadSerializable" /> but accepts <c>loader</c> and <c>clazz</c> parameters.</para>
@@ -4503,6 +4544,7 @@
         <param name="clazz">The value cannot be null.</param>
         <summary>Same as <see cref="M:Android.OS.Parcel.ReadSparseArray(Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
             the type required for each item.</summary>
+        <exception cref="T:Android.OS.BadParcelableException">Throws BadParcelableException if the item to be deserialized is not an instance of that class or any of its children classes or there was an error trying to instantiate an element.</exception>
         <returns>The returned value may be null.</returns>
         <remarks>
           <para>Same as <see cref="M:Android.OS.Parcel.ReadSparseArray(Java.Lang.ClassLoader)" /> but accepts <c>clazz</c> parameter as
@@ -4812,11 +4854,12 @@
         <param name="list">The destination list. This value cannot be null. Use a <see cref="T:Android.Runtime.JavaList" />. Other lists are copied for the Java call, so the supplied list is not updated.</param>
         <param name="c">The value cannot be null.</param>
         <summary>Read into the given List items containing a particular object type
-            that were written with <c>#writeTypedList</c> at the
+            that were written with <c>WriteTypedList</c> at the
             current <see cref="M:Android.OS.Parcel.DataPosition" />.</summary>
-        <returns>A newly created ArrayList containing objects with the same data
-                    as those that were previously written.</returns>
         <remarks>
+          <para>The list <i>must</i> have previously been written via
+            <c>WriteTypedList</c>
+            with the same object type.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#readTypedList(java.util.List%3CT%3E,%20android.os.Parcelable.Creator%3CT%3E)" title="Reference documentation">Java documentation for <code>android.os.Parcel.readTypedList(java.util.List, android.os.Creator)</code>.</a>
@@ -4876,6 +4919,10 @@
         <returns>A newly created object of the type that was previously
                     written.</returns>
         <remarks>
+          <para>Returns null if the previous written object was null.
+            The object <i>must</i> have previous been written via
+            <see cref="M:Android.OS.Parcel.WriteTypedObject(Java.Lang.Object,Android.OS.ParcelableWriteFlags)" />
+            with the same object type.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#readTypedObject(android.os.Parcelable.Creator%3CT%3E)" title="Reference documentation">Java documentation for <code>android.os.Parcel.readTypedObject(android.os.Creator)</code>.</a>
@@ -6146,11 +6193,12 @@
       <Docs>
         <param name="val">The array to be written.</param>
         <param name="parcelableFlags">Contextual flags as per
-              <c>Parcelable#writeToParcel(Parcel, int) Parcelable.writeToParcel()</c>.
+              <see cref="M:Android.OS.IParcelable.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />.
               Used only if val is an array of Parcelable objects.</param>
         <param name="dimensions">an array of int representing length of each dimension. The array should be
               sized with the exact size of dimensions.</param>
         <summary>Flatten a homogeneous multi-dimensional array with fixed-size.</summary>
+        <exception cref="T:Android.OS.BadParcelableException">If the array's component type is not supported or if its size doesn't match with the given dimensions.</exception>
         <remarks>
           <para>Flatten a homogeneous multi-dimensional array with fixed-size.  This delegates to other
             APIs to write a one-dimensional array.  Use <see cref="M:Android.OS.Parcel.ReadFixedArray(Java.Lang.Object)" /> or
@@ -6730,7 +6778,7 @@
       <Docs>
         <param name="p">The Parcelable object to be written.</param>
         <param name="parcelableFlags">Contextual flags as per
-            <c>Parcelable#writeToParcel(Parcel, int) Parcelable.writeToParcel()</c>.</param>
+            <see cref="M:Android.OS.IParcelable.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />.</param>
         <summary>Flatten the name of the class of the Parcelable and its contents
             into the parcel.</summary>
         <remarks>
@@ -6794,7 +6842,7 @@
       <Docs>
         <param name="value">The array of objects to be written.</param>
         <param name="parcelableFlags">Contextual flags as per
-            <c>Parcelable#writeToParcel(Parcel, int) Parcelable.writeToParcel()</c>.</param>
+            <see cref="M:Android.OS.IParcelable.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />.</param>
         <summary>Write a heterogeneous array of Parcelable objects into the Parcel.</summary>
         <remarks>
           <para>Write a heterogeneous array of Parcelable objects into the Parcel.
@@ -7445,7 +7493,7 @@
       <Docs>
         <param name="val">The array of objects to be written.</param>
         <param name="parcelableFlags">Contextual flags as per
-            <c>Parcelable#writeToParcel(Parcel, int) Parcelable.writeToParcel()</c>.</param>
+            <see cref="M:Android.OS.IParcelable.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />.</param>
         <summary>Flatten a homogeneous array containing a particular object type into
             the parcel, at
             the current <see cref="M:Android.OS.Parcel.DataPosition" /> and growing <see cref="M:Android.OS.Parcel.DataCapacity" /> if needed.</summary>
@@ -7457,7 +7505,7 @@
             Unlike the <see cref="M:Android.OS.Parcel.WriteParcelableArray(Java.Lang.Object[],Android.OS.ParcelableWriteFlags)" /> method, however, only the
             raw data of the objects is written and not their type, so you must use
             <see cref="M:Android.OS.Parcel.ReadTypedArray(Java.Lang.Object[],Android.OS.IParcelableCreator)" /> with the correct corresponding
-            <c>Parcelable.Creator</c> implementation to unmarshall them.</para>
+            <see cref="T:Android.OS.IParcelableCreator" /> implementation to unmarshall them.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/os/Parcel#writeTypedArray(T[],%20int)" title="Reference documentation">Java documentation for <code>android.os.Parcel.writeTypedArray(T[], int)</code>.</a>
@@ -7618,7 +7666,7 @@
       <Docs>
         <param name="val">The list of objects to be written.</param>
         <param name="parcelableFlags">Contextual flags as per
-            <c>Parcelable#writeToParcel(Parcel, int) Parcelable.writeToParcel()</c>.</param>
+            <see cref="M:Android.OS.IParcelable.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />.</param>
         <summary>Flatten a List containing a particular object type into the parcel, at
             the current <see cref="M:Android.OS.Parcel.DataPosition" /> and growing <see cref="M:Android.OS.Parcel.DataCapacity" /> if needed.</summary>
         <remarks>
@@ -7682,7 +7730,7 @@
       <Docs>
         <param name="val">The Parcelable object to be written.</param>
         <param name="parcelableFlags">Contextual flags as per
-            <c>Parcelable#writeToParcel(Parcel, int) Parcelable.writeToParcel()</c>.</param>
+            <see cref="M:Android.OS.IParcelable.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />.</param>
         <summary>Flatten the Parcelable object into the parcel.</summary>
         <remarks>
           <para>Flatten the Parcelable object into the parcel.</para>
@@ -7842,7 +7890,7 @@
               <description>Parcelable[]</description>
             </item>
             <item>
-              <description>CharSequence (as supported by <see cref="M:Android.Text.TextUtils.WriteToParcel(Java.Lang.ICharSequence,Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />).</description>
+              <description>CharSequence (as supported by <c>TextUtils.WriteToParcel</c>).</description>
             </item>
             <item>
               <description>List (as supported by <see cref="M:Android.OS.Parcel.WriteList(System.Collections.IList)" />).</description>

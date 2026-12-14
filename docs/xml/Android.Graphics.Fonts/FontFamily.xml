@@ -30,22 +30,30 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>A font family class can be used for creating Typeface.</summary>
+    <summary>A font family class can be used for creating <see cref="T:Android.Graphics.Typeface" />.</summary>
     <remarks>
-      <para>A font family class can be used for creating Typeface.</para>
+      <para>A font family class can be used for creating <see cref="T:Android.Graphics.Typeface" />.</para>
       <para>A font family is a bundle of fonts for drawing text in various styles.
             For example, you can bundle regular style font and bold style font into a single font family,
             then system will select the correct style font from family for drawing.</para>
-      <code lang="text/java">FontFamily family = new FontFamily.Builder(new Font.Builder("regular.ttf").build())
-                 .addFont(new Font.Builder("bold.ttf").build()).build();
-             Typeface typeface = new Typeface.Builder2(family).build();
-            
-             SpannableStringBuilder ssb = new SpannableStringBuilder("Hello, World.");
-             ssb.setSpan(new StyleSpan(Typeface.Bold), 6, 12, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            
-             textView.setTypeface(typeface);
-             textView.setText(ssb);
-            </code>
+      <para>This example loads both font files from the app's assets.</para>
+      <code lang="csharp">using var regularBuilder = new Font.Builder(assets, "regular.ttf");
+using var boldBuilder = new Font.Builder(assets, "bold.ttf");
+using var regular = regularBuilder.Build();
+using var bold = boldBuilder.Build();
+using var familyBuilder = new FontFamily.Builder(regular);
+using var family = familyBuilder.AddFont(bold).Build();
+using var typefaceBuilder = new Typeface.CustomFallbackBuilder(family);
+using var typeface = typefaceBuilder.Build();
+
+const string greeting = "Hello, ";
+const string text = greeting + "World.";
+using var styledText = new Android.Text.SpannableStringBuilder(text);
+using var boldSpan = new Android.Text.Style.StyleSpan(TypefaceStyle.Bold);
+styledText.SetSpan(boldSpan, greeting.Length, text.Length, Android.Text.SpanTypes.ExclusiveExclusive);
+
+textView.Typeface = typeface;
+textView.TextFormatted = styledText;</code>
       <para>In this example, "Hello, " is drawn with "regular.ttf", and "World." is drawn with "bold.ttf".
             
             If there is no font exactly matches with the text style, the system will select the closest font.</para>
