@@ -40,16 +40,15 @@
             For example, the Japanese, Minguo, Thai Buddhist and others.</para>
       <para>Most other calendar systems also operate on the shared concepts of year, month and day,
             linked to the cycles of the Earth around the Sun, and the Moon around the Earth.
-            These shared concepts are defined by <c>ChronoField</c> and are available
+            These shared concepts are defined by <see cref="T:Java.Time.Temporal.ChronoField" /> and are available
             for use by any <c>Chronology</c> implementation:</para>
       <code lang="text/java">LocalDate isoDate = ...
-              ThaiBuddhistDate thaiDate = ...
-              int isoYear = isoDate.get(ChronoField.YEAR);
-              int thaiYear = thaiDate.get(ChronoField.YEAR);
-            </code>
+ThaiBuddhistDate thaiDate = ...
+int isoYear = isoDate.get(ChronoField.YEAR);
+int thaiYear = thaiDate.get(ChronoField.YEAR);</code>
       <para>As shown, although the date objects are in different calendar systems, represented by different
             <c>Chronology</c> instances, both can be queried using the same constant on <c>ChronoField</c>.
-            For a full discussion of the implications of this, see <c>ChronoLocalDate</c>.
+            For a full discussion of the implications of this, see <see cref="T:Java.Time.Chrono.IChronoLocalDate" />.
             In general, the advice is to use the known ISO-based <c>LocalDate</c>, rather than
             <c>ChronoLocalDate</c>.</para>
       <para>While a <c>Chronology</c> object typically uses <c>ChronoField</c> and is based on
@@ -60,18 +59,41 @@
             The <see cref="M:Java.Time.Chrono.IChronology.Of(System.String)" /> method allows an instance to be looked up by identifier,
             while the <see cref="M:Java.Time.Chrono.IChronology.OfLocale(Java.Util.Locale)" /> method allows lookup by locale.</para>
       <para>The <c>Chronology</c> instance provides a set of methods to create <c>ChronoLocalDate</c> instances.
-            The date classes are used to manipulate specific dates.
-            &lt;ul&gt;
-            &lt;li&gt; <c>#dateNow() dateNow()</c>&lt;li&gt; <c>#dateNow(Clock) dateNow(clock)</c>&lt;li&gt; <c>#dateNow(ZoneId) dateNow(zone)</c>&lt;li&gt; <c>#date(int, int, int) date(yearProleptic, month, day)</c>&lt;li&gt; <c>#date(Era, int, int, int) date(era, yearOfEra, month, day)</c>&lt;li&gt; <c>#dateYearDay(int, int) dateYearDay(yearProleptic, dayOfYear)</c>&lt;li&gt; <c>#dateYearDay(Era, int, int) dateYearDay(era, yearOfEra, dayOfYear)</c>&lt;li&gt; <c>#date(TemporalAccessor) date(TemporalAccessor)</c>&lt;/ul&gt;
-            
-            &lt;h2 id="addcalendars"&gt;Adding New Calendars&lt;/h2&gt;
-            The set of available chronologies can be extended by applications.
+            The date classes are used to manipulate specific dates.</para>
+      <list type="bullet">
+        <item>
+          <description><see cref="M:Java.Time.Chrono.IChronology.DateNow" /></description>
+        </item>
+        <item>
+          <description><see cref="M:Java.Time.Chrono.IChronology.DateNow(Java.Time.Clock)">dateNow(clock)</see></description>
+        </item>
+        <item>
+          <description><see cref="M:Java.Time.Chrono.IChronology.DateNow(Java.Time.ZoneId)">dateNow(zone)</see></description>
+        </item>
+        <item>
+          <description><see cref="M:Java.Time.Chrono.IChronology.Date(System.Int32,System.Int32,System.Int32)">date(yearProleptic, month, day)</see></description>
+        </item>
+        <item>
+          <description><see cref="M:Java.Time.Chrono.IChronology.Date(Java.Time.Chrono.IEra,System.Int32,System.Int32,System.Int32)">date(era, yearOfEra, month, day)</see></description>
+        </item>
+        <item>
+          <description><see cref="M:Java.Time.Chrono.IChronology.DateYearDay(System.Int32,System.Int32)">dateYearDay(yearProleptic, dayOfYear)</see></description>
+        </item>
+        <item>
+          <description><see cref="M:Java.Time.Chrono.IChronology.DateYearDay(Java.Time.Chrono.IEra,System.Int32,System.Int32)">dateYearDay(era, yearOfEra, dayOfYear)</see></description>
+        </item>
+        <item>
+          <description><see cref="M:Java.Time.Chrono.IChronology.Date(Java.Time.Temporal.ITemporalAccessor)">date(TemporalAccessor)</see></description>
+        </item>
+      </list>
+      <para><b>Adding New Calendars</b></para>
+      <para>The set of available chronologies can be extended by applications.
             Adding a new calendar system requires the writing of an implementation of
             <c>Chronology</c>, <c>ChronoLocalDate</c> and <c>Era</c>.
             The majority of the logic specific to the calendar system will be in the
             <c>ChronoLocalDate</c> implementation.
             The <c>Chronology</c> implementation acts as a factory.</para>
-      <para>To permit the discovery of additional chronologies, the <c>java.util.ServiceLoader ServiceLoader</c>
+      <para>To permit the discovery of additional chronologies, the <see cref="T:Java.Util.ServiceLoader" />
             is used. A file must be added to the <c>META-INF/services</c> directory with the
             name 'java.time.chrono.Chronology' listing the implementation classes.
             See the ServiceLoader for more details on service loading.
@@ -212,7 +234,7 @@
           <para>Compares this chronology to another chronology.</para>
           <para>The comparison order first by the chronology ID string, then by any
             additional information specific to the subclass.
-            It is "consistent with equals", as defined by <c>Comparable</c>.</para>
+            It is "consistent with equals", as defined by <see cref="T:Java.Lang.IComparable" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/time/chrono/Chronology#compareTo(java.time.chrono.Chronology)" title="Reference documentation">Java documentation for <code>java.time.chrono.Chronology.compareTo(java.time.chrono.Chronology)</code>.</a>
@@ -261,9 +283,9 @@
           <para>This obtains a date in this chronology based on the specified temporal.
             A <c>TemporalAccessor</c> represents an arbitrary set of date and time information,
             which this factory converts to an instance of <c>ChronoLocalDate</c>.</para>
-          <para>The conversion typically uses the <c>ChronoField#EPOCH_DAY EPOCH_DAY</c>
+          <para>The conversion typically uses the <see cref="P:Java.Time.Temporal.ChronoField.EpochDay" />
             field, which is standardized across calendar systems.</para>
-          <para>This method matches the signature of the functional interface <c>TemporalQuery</c>
+          <para>This method matches the signature of the functional interface <see cref="T:Java.Time.Temporal.ITemporalQuery" />
             allowing it to be used as a query via method reference, <c>aChronology::date</c>.</para>
           <para>
             <format type="text/html">
@@ -276,6 +298,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to create the date</exception>
       </Docs>
     </Member>
     <Member MemberName="Date">
@@ -327,6 +350,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to create the date</exception>
       </Docs>
     </Member>
     <Member MemberName="Date">
@@ -380,6 +404,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to create the date</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the <c>era</c> is not of the correct type for the chronology</exception>
       </Docs>
     </Member>
     <Member MemberName="DateEpochDay">
@@ -414,7 +440,7 @@
         <returns>the local date in this chronology, not null</returns>
         <remarks>
           <para>Obtains a local date in this chronology from the epoch-day.</para>
-          <para>The definition of <c>ChronoField#EPOCH_DAY EPOCH_DAY</c> is the same
+          <para>The definition of <see cref="P:Java.Time.Temporal.ChronoField.EpochDay" /> is the same
             for all calendar systems, thus it can be used for conversion.</para>
           <para>
             <format type="text/html">
@@ -427,6 +453,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to create the date</exception>
       </Docs>
     </Member>
     <Member MemberName="DateNow">
@@ -458,7 +485,7 @@
         <returns>the current local date using the system clock and default time-zone, not null</returns>
         <remarks>
           <para>Obtains the current local date in this chronology from the system clock in the default time-zone.</para>
-          <para>This will query the <c>Clock#systemDefaultZone() system clock</c> in the default
+          <para>This will query the <see cref="M:Java.Time.Clock.SystemDefaultZone">system clock</see> in the default
             time-zone to obtain the current date.</para>
           <para>Using this method will prevent the ability to use an alternate clock for testing
             because the clock is hard-coded.</para>
@@ -473,6 +500,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to create the date</exception>
       </Docs>
     </Member>
     <Member MemberName="DateNow">
@@ -509,7 +537,7 @@
           <para>Obtains the current local date in this chronology from the specified clock.</para>
           <para>This will query the specified clock to obtain the current date - today.
             Using this method allows the use of an alternate clock for testing.
-            The alternate clock may be introduced using <c>Clock dependency injection</c>.</para>
+            The alternate clock may be introduced using <see cref="T:Java.Time.Clock">dependency injection</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/time/chrono/Chronology#dateNow(java.time.Clock)" title="Reference documentation">Java documentation for <code>java.time.chrono.Chronology.dateNow(java.time.Clock)</code>.</a>
@@ -521,6 +549,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to create the date</exception>
       </Docs>
     </Member>
     <Member MemberName="DateNow">
@@ -555,7 +584,7 @@
         <returns>the current local date using the system clock, not null</returns>
         <remarks>
           <para>Obtains the current local date in this chronology from the system clock in the specified time-zone.</para>
-          <para>This will query the <c>Clock#system(ZoneId) system clock</c> to obtain the current date.
+          <para>This will query the <see cref="M:Java.Time.Clock.System(Java.Time.ZoneId)">system clock</see> to obtain the current date.
             Specifying the time-zone avoids dependence on the default time-zone.</para>
           <para>Using this method will prevent the ability to use an alternate clock for testing
             because the clock is hard-coded.</para>
@@ -570,6 +599,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to create the date</exception>
       </Docs>
     </Member>
     <Member MemberName="DateYearDay">
@@ -619,6 +649,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to create the date</exception>
       </Docs>
     </Member>
     <Member MemberName="DateYearDay">
@@ -670,6 +701,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to create the date</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the <c>era</c> is not of the correct type for the chronology</exception>
       </Docs>
     </Member>
     <Member MemberName="EpochSecond">
@@ -730,6 +763,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if any of the values are out of range</exception>
       </Docs>
     </Member>
     <Member MemberName="EpochSecond">
@@ -792,6 +826,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if any of the values are out of range</exception>
       </Docs>
     </Member>
     <Member MemberName="Equals">
@@ -892,6 +927,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to create the era</exception>
       </Docs>
     </Member>
     <Member MemberName="Eras">
@@ -981,8 +1017,8 @@
             A <c>TemporalAccessor</c> represents an arbitrary set of date and time information,
             which this factory converts to an instance of <c>Chronology</c>.</para>
           <para>The conversion will obtain the chronology using <see cref="M:Java.Time.Temporal.TemporalQueries.Chronology" />.
-            If the specified temporal object does not have a chronology, <c>IsoChronology</c> is returned.</para>
-          <para>This method matches the signature of the functional interface <c>TemporalQuery</c>
+            If the specified temporal object does not have a chronology, <see cref="T:Java.Time.Chrono.IsoChronology" /> is returned.</para>
+          <para>This method matches the signature of the functional interface <see cref="T:Java.Time.Temporal.ITemporalQuery" />
             allowing it to be used as a query via method reference, <c>Chronology::from</c>.</para>
           <para>
             <format type="text/html">
@@ -995,6 +1031,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to convert to a <c>Chronology</c></exception>
       </Docs>
     </Member>
     <Member MemberName="GetDisplayName">
@@ -1259,7 +1296,7 @@
             Implementations are permitted to perform optimizations such as accessing
             those fields that are equivalent to the relevant objects.
             The result uses this chronology.</para>
-          <para>This method matches the signature of the functional interface <c>TemporalQuery</c>
+          <para>This method matches the signature of the functional interface <see cref="T:Java.Time.Temporal.ITemporalQuery" />
             allowing it to be used as a query via method reference, <c>aChronology::localDateTime</c>.</para>
           <para>
             <format type="text/html">
@@ -1272,6 +1309,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to create the date-time</exception>
       </Docs>
     </Member>
     <Member MemberName="Of">
@@ -1309,8 +1347,8 @@
           <para>Obtains an instance of <c>Chronology</c> from a chronology ID or
             calendar system type.</para>
           <para>This returns a chronology based on either the ID or the type.
-            The <c>#getId() chronology ID</c> uniquely identifies the chronology.
-            The <c>#getCalendarType() calendar system type</c> is defined by the
+            The <see cref="P:Java.Time.Chrono.IChronology.Id">chronology ID</see> uniquely identifies the chronology.
+            The <see cref="P:Java.Time.Chrono.IChronology.CalendarType">calendar system type</see> is defined by the
             CLDR specification.</para>
           <para>The chronology may be a system chronology or a chronology
             provided by the application via ServiceLoader configuration.</para>
@@ -1328,6 +1366,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the chronology cannot be found</exception>
       </Docs>
     </Member>
     <Member MemberName="OfLocale">
@@ -1365,7 +1404,7 @@
           <para>This returns a <c>Chronology</c> based on the specified locale,
             typically returning <c>IsoChronology</c>. Other calendar systems
             are only returned if they are explicitly selected within the locale.</para>
-          <para>The <c>Locale</c> class provide access to a range of information useful
+          <para>The <see cref="T:Java.Util.Locale" /> class provide access to a range of information useful
             for localizing an application. This includes the language and region,
             such as "en-GB" for English as used in Great Britain.</para>
           <para>The <c>Locale</c> class also supports an extension mechanism that
@@ -1400,6 +1439,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the locale-specified calendar cannot be found</exception>
       </Docs>
     </Member>
     <Member MemberName="Period">
@@ -1504,6 +1544,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to convert to a proleptic-year,
+                such as if the year is invalid for the era</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the <c>era</c> is not of the correct type for the chronology</exception>
       </Docs>
     </Member>
     <Member MemberName="Range">
@@ -1555,6 +1598,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the range for the field cannot be obtained</exception>
       </Docs>
     </Member>
     <Member MemberName="ResolveDate">
@@ -1604,7 +1648,7 @@
             As such, <c>ChronoField</c> date fields are resolved here in the
             context of a specific chronology.</para>
           <para>The default implementation, which explains typical resolve behaviour,
-            is provided in <c>AbstractChronology</c>.</para>
+            is provided in <see cref="T:Java.Time.Chrono.AbstractChronology" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/time/chrono/Chronology#resolveDate(java.util.Map%3Cjava.time.temporal.TemporalField,%20java.lang.Long%3E,%20java.time.format.ResolverStyle)" title="Reference documentation">Java documentation for <code>java.time.chrono.Chronology.resolveDate(java.util.Map&lt;java.time.temporal.TemporalField, java.lang.Long&gt;, java.time.format.ResolverStyle)</code>.</a>
@@ -1616,6 +1660,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the date cannot be resolved, typically
+                because of a conflict in the input data</exception>
       </Docs>
     </Member>
     <Member MemberName="ToString">
@@ -1704,7 +1750,7 @@
             Implementations are permitted to perform optimizations such as accessing
             those fields that are equivalent to the relevant objects.
             The result uses this chronology.</para>
-          <para>This method matches the signature of the functional interface <c>TemporalQuery</c>
+          <para>This method matches the signature of the functional interface <see cref="T:Java.Time.Temporal.ITemporalQuery" />
             allowing it to be used as a query via method reference, <c>aChronology::zonedDateTime</c>.</para>
           <para>
             <format type="text/html">
@@ -1717,6 +1763,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to create the date-time</exception>
       </Docs>
     </Member>
     <Member MemberName="ZonedDateTime">
@@ -1765,6 +1812,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported range</exception>
       </Docs>
     </Member>
   </Members>

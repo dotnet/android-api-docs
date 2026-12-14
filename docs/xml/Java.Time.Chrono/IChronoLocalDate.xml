@@ -46,12 +46,12 @@
     <remarks>
       <para>A date without time-of-day or time-zone in an arbitrary chronology, intended
             for advanced globalization use cases.</para>
-      <para>&lt;b&gt;Most applications should declare method signatures, fields and variables
-            as <c>LocalDate</c>, not this interface.&lt;/b&gt;</para>
+      <para><b>Most applications should declare method signatures, fields and variables
+            as <see cref="T:Java.Time.LocalDate" />, not this interface.</b></para>
       <para>A <c>ChronoLocalDate</c> is the abstract representation of a date where the
             <c>Chronology chronology</c>, or calendar system, is pluggable.
-            The date is defined in terms of fields expressed by <c>TemporalField</c>,
-            where most common implementations are defined in <c>ChronoField</c>.
+            The date is defined in terms of fields expressed by <see cref="T:Java.Time.Temporal.ITemporalField" />,
+            where most common implementations are defined in <see cref="T:Java.Time.Temporal.ChronoField" />.
             The chronology defines how the calendar system operates and the meaning of
             the standard fields.</para>
       <para><b>When to use this interface</b></para>
@@ -132,11 +132,11 @@
         </item>
         <item>
           <description>Either store the chronology (calendar system) in the user profile or lookup
-             the chronology from the user locale</description>
+            the chronology from the user locale</description>
         </item>
         <item>
           <description>Convert the ISO <c>LocalDate</c> to and from the user's preferred calendar system during
-             printing and parsing</description>
+            printing and parsing</description>
         </item>
       </list>
       <para>This approach treats the problem of globalized calendar systems as a localization issue
@@ -162,7 +162,7 @@
         </item>
         <item>
           <description>convert the date to the alternate calendar system, which for this use case is known
-             rather than arbitrary</description>
+            rather than arbitrary</description>
         </item>
         <item>
           <description>perform the calculation</description>
@@ -173,7 +173,7 @@
       </list>
       <para>Developers writing low-level frameworks or libraries should also avoid this interface.
             Instead, one of the two general purpose access interfaces should be used.
-            Use <c>TemporalAccessor</c> if read-only access is required, or use <c>Temporal</c>
+            Use <see cref="T:Java.Time.Temporal.ITemporalAccessor" /> if read-only access is required, or use <see cref="T:Java.Time.Temporal.ITemporal" />
             if read-write access is required.</para>
       <para>Added in 1.8.</para>
       <para>
@@ -304,7 +304,7 @@
           <para>Compares this date to another date, including the chronology.</para>
           <para>The comparison is based first on the underlying time-line date, then
             on the chronology.
-            It is "consistent with equals", as defined by <c>Comparable</c>.</para>
+            It is "consistent with equals", as defined by <see cref="T:Java.Lang.IComparable" />.</para>
           <para>For example, the following is the comparator order:</para>
           <list type="number">
             <item>
@@ -484,6 +484,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if an error occurs during printing</exception>
       </Docs>
     </Member>
     <Member MemberName="From">
@@ -526,7 +527,7 @@
             <see cref="M:Java.Time.Chrono.IChronology.Date(Java.Time.Temporal.ITemporalAccessor)" /> with the extracted chronology.
             Implementations are permitted to perform optimizations such as accessing
             those fields that are equivalent to the relevant objects.</para>
-          <para>This method matches the signature of the functional interface <c>TemporalQuery</c>
+          <para>This method matches the signature of the functional interface <see cref="T:Java.Time.Temporal.ITemporalQuery" />
             allowing it to be used as a query via method reference, <c>ChronoLocalDate::from</c>.</para>
           <para>
             <format type="text/html">
@@ -539,6 +540,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to convert to a <c>ChronoLocalDate</c></exception>
       </Docs>
     </Member>
     <Member MemberName="GetHashCode">
@@ -615,7 +617,7 @@
         <returns>true if this is after the specified date</returns>
         <remarks>
           <para>Checks if this date is after the specified date ignoring the chronology.</para>
-          <para>This method differs from the comparison in <c>#compareTo</c> in that it
+          <para>This method differs from the comparison in <see cref="M:Java.Time.Chrono.IChronoLocalDate.CompareTo(Java.Time.Chrono.IChronoLocalDate)" /> in that it
             only compares the underlying date and not the chronology.
             This allows dates in different calendar systems to be compared based
             on the time-line position.
@@ -666,7 +668,7 @@
         <returns>true if this is before the specified date</returns>
         <remarks>
           <para>Checks if this date is before the specified date ignoring the chronology.</para>
-          <para>This method differs from the comparison in <c>#compareTo</c> in that it
+          <para>This method differs from the comparison in <see cref="M:Java.Time.Chrono.IChronoLocalDate.CompareTo(Java.Time.Chrono.IChronoLocalDate)" /> in that it
             only compares the underlying date and not the chronology.
             This allows dates in different calendar systems to be compared based
             on the time-line position.
@@ -717,7 +719,7 @@
         <returns>true if the underlying date is equal to the specified date</returns>
         <remarks>
           <para>Checks if this date is equal to the specified date ignoring the chronology.</para>
-          <para>This method differs from the comparison in <c>#compareTo</c> in that it
+          <para>This method differs from the comparison in <see cref="M:Java.Time.Chrono.IChronoLocalDate.CompareTo(Java.Time.Chrono.IChronoLocalDate)" /> in that it
             only compares the underlying date and not the chronology.
             This allows dates in different calendar systems to be compared based
             on the time-line position.
@@ -817,8 +819,8 @@
         <remarks>
           <para>Checks if the specified unit is supported.</para>
           <para>This checks if the specified unit can be added to or subtracted from this date.
-            If false, then calling the <see cref="M:Java.Time.Temporal.ITemporal.Plus(System.Int64,Java.Time.Temporal.ITemporalUnit)" /> and
-            <c>#minus(long, TemporalUnit) minus</c> methods will throw an exception.</para>
+            If false, then calling the <see cref="M:Java.Time.Chrono.IChronoLocalDate.Java#Time#Temporal#ITemporal#Plus(System.Int64,Java.Time.Temporal.ITemporalUnit)" /> and
+            <see cref="M:Java.Time.Chrono.IChronoLocalDate.Java#Time#Temporal#ITemporal#Minus(System.Int64,Java.Time.Temporal.ITemporalUnit)" /> methods will throw an exception.</para>
           <para>The set of supported units is defined by the chronology and normally includes
             all <c>ChronoUnit</c> date units except <c>FOREVER</c>.</para>
           <para>If the unit is not a <c>ChronoUnit</c>, then the result of this method
@@ -872,10 +874,16 @@
         <summary>Returns an object of the same type as this object with an amount subtracted.</summary>
         <returns>an object of the same type with the specified adjustment made, not null</returns>
         <remarks>
-          <para>Returns an object of the same type as this object with an amount subtracted. This adjusts this temporal, subtracting according to the rules of the specified amount. The amount is typically a period compatible with the chronology but may be another compatible TemporalAmount. A nonzero Duration is not supported by LocalDate because it uses seconds or nanoseconds.</para>
-          <code lang="text/java">  date = date.minus(period);               // subtract a chronology-compatible period
-  date = date.minus(workingDays(6));       // example user-written workingDays method</code>
-          <para>Note that calling plus followed by minus is not guaranteed to return the same date-time.</para>
+          <para>Returns an object of the same type as this object with an amount subtracted.</para>
+          <para>This adjusts this temporal, subtracting according to the rules of the specified amount.
+            The amount is typically a <see cref="T:Java.Time.Period" /> but may be any other type implementing
+            the <see cref="T:Java.Time.Temporal.ITemporalAmount" /> interface, such as <see cref="T:Java.Time.Duration" />.</para>
+          <para>Some example code indicating how and why this method is used:</para>
+          <code lang="text/java">date = date.minus(period);               // subtract a Period instance
+date = date.minus(duration);             // subtract a Duration instance
+date = date.minus(workingDays(6));       // example user-written workingDays method</code>
+          <para>Note that calling <c>plus</c> followed by <c>minus</c> is not guaranteed to
+            return the same date-time.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/time/chrono/ChronoLocalDate#minus(java.time.temporal.TemporalAmount)" title="Reference documentation">Java documentation for <code>java.time.chrono.ChronoLocalDate.minus(java.time.temporal.TemporalAmount)</code>.</a>
@@ -888,6 +896,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the subtraction cannot be made</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Time.Temporal.ITemporal.Minus">
@@ -926,7 +936,14 @@
         <summary>Returns an object of the same type as this object with the specified period subtracted.</summary>
         <returns>an object of the same type with the specified period subtracted, not null</returns>
         <remarks>
-          <para>Returns an object of the same type as this object with the specified period subtracted. This method returns a new object based on this one with the specified period subtracted. For example, on a LocalDate, this could be used to subtract a number of years, months or days. The returned object will have the same observable type as this object. In some cases, changing a field is not fully defined. For example, if the target object is a date representing the 31st March, then subtracting one month would be unclear. In cases like this, the implementation is responsible for resolving the result. Typically it will choose the previous valid date, which would be the last valid day of February in this example.</para>
+          <para>Returns an object of the same type as this object with the specified period subtracted.</para>
+          <para>This method returns a new object based on this one with the specified period subtracted.
+            For example, on a <c>LocalDate</c>, this could be used to subtract a number of years, months or days.
+            The returned object will have the same observable type as this object.</para>
+          <para>In some cases, changing a field is not fully defined. For example, if the target object is
+            a date representing the 31st March, then subtracting one month would be unclear.
+            In cases like this, the field is responsible for resolving the result. Typically it will choose
+            the previous valid date, which would be the last valid day of February in this example.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/time/chrono/ChronoLocalDate#minus(long,%20java.time.temporal.TemporalUnit)" title="Reference documentation">Java documentation for <code>java.time.chrono.ChronoLocalDate.minus(long, java.time.temporal.TemporalUnit)</code>.</a>
@@ -939,6 +956,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the unit cannot be subtracted</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the unit is not supported</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Time.Temporal.ITemporal.Plus">
@@ -975,10 +995,16 @@
         <summary>Returns an object of the same type as this object with an amount added.</summary>
         <returns>an object of the same type with the specified adjustment made, not null</returns>
         <remarks>
-          <para>Returns an object of the same type as this object with an amount added. This adjusts this temporal, adding according to the rules of the specified amount. The amount is typically a period compatible with the chronology but may be another compatible TemporalAmount. A nonzero Duration is not supported by LocalDate because it uses seconds or nanoseconds.</para>
-          <code lang="text/java">  date = date.plus(period);                // add a chronology-compatible period
-  date = date.plus(workingDays(6));        // example user-written workingDays method</code>
-          <para>Note that calling plus followed by minus is not guaranteed to return the same date-time.</para>
+          <para>Returns an object of the same type as this object with an amount added.</para>
+          <para>This adjusts this temporal, adding according to the rules of the specified amount.
+            The amount is typically a <see cref="T:Java.Time.Period" /> but may be any other type implementing
+            the <see cref="T:Java.Time.Temporal.ITemporalAmount" /> interface, such as <see cref="T:Java.Time.Duration" />.</para>
+          <para>Some example code indicating how and why this method is used:</para>
+          <code lang="text/java">date = date.plus(period);                // add a Period instance
+date = date.plus(duration);              // add a Duration instance
+date = date.plus(workingDays(6));        // example user-written workingDays method</code>
+          <para>Note that calling <c>plus</c> followed by <c>minus</c> is not guaranteed to
+            return the same date-time.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/time/chrono/ChronoLocalDate#plus(java.time.temporal.TemporalAmount)" title="Reference documentation">Java documentation for <code>java.time.chrono.ChronoLocalDate.plus(java.time.temporal.TemporalAmount)</code>.</a>
@@ -991,6 +1017,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the addition cannot be made</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Time.Temporal.ITemporal.Plus">
@@ -1029,7 +1057,14 @@
         <summary>Returns an object of the same type as this object with the specified period added.</summary>
         <returns>an object of the same type with the specified period added, not null</returns>
         <remarks>
-          <para>Returns an object of the same type as this object with the specified period added. This method returns a new object based on this one with the specified period added. For example, on a LocalDate, this could be used to add a number of years, months or days. The returned object will have the same observable type as this object. In some cases, changing a field is not fully defined. For example, if the target object is a date representing the 31st January, then adding one month would be unclear. In cases like this, the implementation is responsible for resolving the result. Typically it will choose the previous valid date, which would be the last valid day of February in this example.</para>
+          <para>Returns an object of the same type as this object with the specified period added.</para>
+          <para>This method returns a new object based on this one with the specified period added.
+            For example, on a <c>LocalDate</c>, this could be used to add a number of years, months or days.
+            The returned object will have the same observable type as this object.</para>
+          <para>In some cases, changing a field is not fully defined. For example, if the target object is
+            a date representing the 31st January, then adding one month would be unclear.
+            In cases like this, the field is responsible for resolving the result. Typically it will choose
+            the previous valid date, which would be the last valid day of February in this example.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/time/chrono/ChronoLocalDate#plus(long,%20java.time.temporal.TemporalUnit)" title="Reference documentation">Java documentation for <code>java.time.chrono.ChronoLocalDate.plus(long, java.time.temporal.TemporalUnit)</code>.</a>
@@ -1042,6 +1077,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the unit cannot be added</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Time.Temporal.ITemporal.With">
@@ -1078,10 +1115,19 @@
         <summary>Returns an adjusted object of the same type as this object with the adjustment made.</summary>
         <returns>an object of the same type with the specified adjustment made, not null</returns>
         <remarks>
-          <para>Returns an adjusted object of the same type as this object with the adjustment made. This adjusts this date-time according to the rules of the specified adjuster. A simple adjuster might simply set the one of the fields, such as the year field. A more complex adjuster might set the date to the last day of the month. A selection of common adjustments is provided in TemporalAdjusters. These include finding the "last day of the month" and "next Wednesday". The adjuster is responsible for handling special cases, such as the varying lengths of month and leap years.</para>
-          <code lang="text/java">  date = date.with(Month.JULY);        // most key classes implement TemporalAdjuster
-  date = date.with(lastDayOfMonth());  // static import from Adjusters
-  date = date.with(next(WEDNESDAY));   // static import from Adjusters and DayOfWeek</code>
+          <para>Returns an adjusted object of the same type as this object with the adjustment made.</para>
+          <para>This adjusts this date-time according to the rules of the specified adjuster.
+            A simple adjuster might simply set the one of the fields, such as the year field.
+            A more complex adjuster might set the date to the last day of the month.
+            A selection of common adjustments is provided in
+            <see cref="T:Java.Time.Temporal.TemporalAdjusters" />.
+            These include finding the "last day of the month" and "next Wednesday".
+            The adjuster is responsible for handling special cases, such as the varying
+            lengths of month and leap years.</para>
+          <para>Some example code indicating how and why this method is used:</para>
+          <code lang="text/java">date = date.with(Month.JULY);        // most key classes implement TemporalAdjuster
+date = date.with(lastDayOfMonth());  // static import from Adjusters
+date = date.with(next(WEDNESDAY));   // static import from Adjusters and DayOfWeek</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/time/chrono/ChronoLocalDate#with(java.time.temporal.TemporalAdjuster)" title="Reference documentation">Java documentation for <code>java.time.chrono.ChronoLocalDate.with(java.time.temporal.TemporalAdjuster)</code>.</a>
@@ -1094,6 +1140,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to make the adjustment</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Time.Temporal.ITemporal.With">
@@ -1132,7 +1180,14 @@
         <summary>Returns an object of the same type as this object with the specified field altered.</summary>
         <returns>an object of the same type with the specified field set, not null</returns>
         <remarks>
-          <para>Returns an object of the same type as this object with the specified field altered. This returns a new object based on this one with the value for the specified field changed. For example, on a LocalDate, this could be used to set the year, month or day-of-month. The returned object will have the same observable type as this object. In some cases, changing a field is not fully defined. For example, if the target object is a date representing the 31st January, then changing the month to February would be unclear. In cases like this, the temporal implementation or the field resolves the result. The result is typically the previous valid date, which would be the last valid day of February in this example.</para>
+          <para>Returns an object of the same type as this object with the specified field altered.</para>
+          <para>This returns a new object based on this one with the value for the specified field changed.
+            For example, on a <c>LocalDate</c>, this could be used to set the year, month or day-of-month.
+            The returned object will have the same observable type as this object.</para>
+          <para>In some cases, changing a field is not fully defined. For example, if the target object is
+            a date representing the 31st January, then changing the month to February would be unclear.
+            In cases like this, the field is responsible for resolving the result. Typically it will choose
+            the previous valid date, which would be the last valid day of February in this example.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/time/chrono/ChronoLocalDate#with(java.time.temporal.TemporalField,%20long)" title="Reference documentation">Java documentation for <code>java.time.chrono.ChronoLocalDate.with(java.time.temporal.TemporalField, long)</code>.</a>
@@ -1145,6 +1200,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the field cannot be set</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the field is not supported</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Time.Temporal.ITemporalAccessor.IsSupported">
@@ -1183,8 +1241,8 @@
         <remarks>
           <para>Checks if the specified field is supported.</para>
           <para>This checks if the specified field can be queried on this date.
-            If false, then calling the <c>#range(TemporalField) range</c>,
-            <c>#get(TemporalField) get</c> and <see cref="M:Java.Time.Temporal.ITemporal.With(Java.Time.Temporal.ITemporalField,System.Int64)" />
+            If false, then calling the <see cref="M:Java.Time.Temporal.ITemporalAccessor.Range(Java.Time.Temporal.ITemporalField)" />,
+            <see cref="M:Java.Time.Temporal.ITemporalAccessor.Get(Java.Time.Temporal.ITemporalField)" /> and <see cref="M:Java.Time.Chrono.IChronoLocalDate.Java#Time#Temporal#ITemporal#With(Java.Time.Temporal.ITemporalField,System.Int64)" />
             methods will throw an exception.</para>
           <para>The set of supported fields is defined by the chronology and normally includes
             all <c>ChronoField</c> date fields.</para>
@@ -1263,6 +1321,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to query (defined by the query)</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs (defined by the query)</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Time.Temporal.ITemporalAdjuster.AdjustInto">
@@ -1322,6 +1382,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to make the adjustment</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="LengthOfMonth">
@@ -1442,7 +1504,7 @@
         <remarks>
           <para>Gets a comparator that compares <c>ChronoLocalDate</c> in
             time-line order ignoring the chronology.</para>
-          <para>This comparator differs from the comparison in <c>#compareTo</c> in that it
+          <para>This comparator differs from the comparison in <see cref="M:Java.Time.Chrono.IChronoLocalDate.CompareTo(Java.Time.Chrono.IChronoLocalDate)" /> in that it
             only compares the underlying date and not the chronology.
             This allows dates in different calendar systems to be compared based
             on the position of the date on the local time-line.
@@ -1489,7 +1551,7 @@
         <returns>the Epoch Day equivalent to this date</returns>
         <remarks>
           <para>Converts this date to the Epoch Day.</para>
-          <para>The <c>ChronoField#EPOCH_DAY Epoch Day count</c> is a simple
+          <para>The <see cref="P:Java.Time.Temporal.ChronoField.EpochDay">Epoch Day count</see> is a simple
             incrementing count of days where day 0 is 1970-01-01 (ISO).
             This definition is the same for all chronologies, enabling conversion.</para>
           <para>This default implementation queries the <c>EPOCH_DAY</c> field.</para>
@@ -1601,6 +1663,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the period cannot be calculated</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Until">
@@ -1655,11 +1719,10 @@
             The first is to invoke this method.
             The second is to use <see cref="M:Java.Time.Temporal.ITemporalUnit.Between(Java.Time.Temporal.ITemporal,Java.Time.Temporal.ITemporal)" />:</para>
           <code lang="text/java">// these two lines are equivalent
-              amount = start.until(end, MONTHS);
-              amount = MONTHS.between(start, end);
-            </code>
+amount = start.until(end, MONTHS);
+amount = MONTHS.between(start, end);</code>
           <para>The choice should be made based on which makes the code more readable.</para>
-          <para>The calculation is implemented in this method for <c>ChronoUnit</c>.
+          <para>The calculation is implemented in this method for <see cref="T:Java.Time.Temporal.ChronoUnit" />.
             The units <c>DAYS</c>, <c>WEEKS</c>, <c>MONTHS</c>, <c>YEARS</c>,
             <c>DECADES</c>, <c>CENTURIES</c>, <c>MILLENNIA</c> and <c>ERAS</c>
             should be supported by all implementations.
@@ -1680,6 +1743,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the amount cannot be calculated, or the end
+                temporal cannot be converted to a <c>ChronoLocalDate</c></exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the unit is not supported</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
   </Members>

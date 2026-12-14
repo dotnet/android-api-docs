@@ -49,8 +49,8 @@
       <para>Instances of this abstract class are used to access a pluggable representation of the
             current instant, which can be interpreted using the stored time-zone to find the
             current date and time.
-            For example, <c>Clock</c> can be used instead of <c>System#currentTimeMillis()</c>
-            and <c>TimeZone#getDefault()</c>.</para>
+            For example, <c>Clock</c> can be used instead of <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />
+            and <see cref="P:Java.Util.TimeZone.Default" />.</para>
       <para>Use of a <c>Clock</c> is optional. All key date-time classes also have a
             <c>now()</c> factory method that uses the system clock in the default time zone.
             The primary purpose of this abstraction is to allow alternate clocks to be
@@ -63,19 +63,18 @@
             that requires the current instant and time-zone. A dependency injection framework
             is one way to achieve this:</para>
       <code lang="text/java">public class MyBean {
-               private Clock clock;  // dependency inject
-               ...
-               public void process(LocalDate eventDate) {
-                 if (eventDate.isBefore(LocalDate.now(clock)) {
-                   ...
-                 }
-               }
-             }
-            </code>
-      <para>This approach allows an alternative clock, such as <c>#fixed(Instant, ZoneId) fixed</c>
-            or <c>#offset(Clock, Duration) offset</c> to be used during testing.</para>
+  private Clock clock;  // dependency inject
+  ...
+  public void process(LocalDate eventDate) {
+    if (eventDate.isBefore(LocalDate.now(clock)) {
+      ...
+    }
+  }
+}</code>
+      <para>This approach allows an alternative clock, such as <see cref="M:Java.Time.Clock.Fixed(Java.Time.Instant,Java.Time.ZoneId)" />
+            or <see cref="M:Java.Time.Clock.Offset(Java.Time.Clock,Java.Time.Duration)" /> to be used during testing.</para>
       <para>The <c>system</c> factory methods provide clocks based on the best available
-            system clock. This may use <c>System#currentTimeMillis()</c>, or a higher
+            system clock. This may use <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />, or a higher
             resolution clock if one is available.</para>
       <para>Added in 1.8.</para>
       <para>
@@ -222,7 +221,9 @@
         <remarks>
           <para>Gets the current instant of the clock. This returns an instant representing the current instant as defined by the clock.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html#instant()" title="Reference documentation">Java reference for <code>java.time.Clock.instant</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the instant cannot be obtained, not thrown by most implementations</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Interop.IJavaPeerable.UnregisterFromRuntime">
@@ -325,8 +326,8 @@
         <remarks>
           <para>Gets the current millisecond instant of the clock.</para>
           <para>This returns the millisecond-based instant, measured from 1970-01-01T00:00Z (UTC).
-            This is equivalent to the definition of <c>System#currentTimeMillis()</c>.</para>
-          <para>Most applications should avoid this method and use <c>Instant</c> to represent
+            This is equivalent to the definition of <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />.</para>
+          <para>Most applications should avoid this method and use <see cref="T:Java.Time.Instant" /> to represent
             an instant on the time-line rather than a raw millisecond value.
             This method is provided to allow the use of the clock in high performance use cases
             where the creation of an object would be unacceptable.</para>
@@ -342,6 +343,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the instant cannot be obtained, not thrown by most implementations</exception>
       </Docs>
     </Member>
     <Member MemberName="Offset">
@@ -376,8 +378,19 @@
         <param name="offsetDuration">the duration to add, not null</param>
         <summary>Obtains a clock that returns instants from the specified clock with the specified duration added.</summary>
         <returns>a clock based on the base clock with the duration added, not null</returns>
-        <remarks><para>Obtains a clock that returns instants from the specified clock with the specified duration added. This clock wraps another clock, returning instants that are later by the specified duration. If the duration is negative, the instants will be earlier than those returned by the base clock. The main use case for this is to simulate running in the future or in the past. A duration of zero would have no offsetting effect. Passing zero will return the underlying clock. The returned implementation is immutable, thread-safe and Serializable providing that the base clock is.</para>
+        <remarks>
+          <para>Obtains a clock that returns instants from the specified clock with the
+            specified duration added.</para>
+          <para>This clock wraps another clock, returning instants that are later by the
+            specified duration. If the duration is negative, the instants will be
+            earlier than the current date and time.
+            The main use case for this is to simulate running in the future or in the past.</para>
+          <para>A duration of zero would have no offsetting effect.
+            Passing zero will return the underlying clock.</para>
+          <para>The returned implementation is immutable, thread-safe and <c>Serializable</c>
+            providing that the base clock is.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html#offset(java.time.Clock,java.time.Duration)" title="Reference documentation">Java reference for <code>java.time.Clock.offset</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -412,8 +425,15 @@
         <summary>Obtains a clock that returns the current instant using the best available system clock.</summary>
         <returns>a clock that uses the best available system clock in the specified zone, not null</returns>
         <remarks>
-          <para>Obtains a clock that returns the current instant using the best available system clock. This clock is based on the best available system clock. This may use System.currentTimeMillis(), or a higher resolution clock if one is available. Conversion from instant to date or time uses the specified time-zone. The returned implementation is immutable, thread-safe and Serializable.</para>
+          <para>Obtains a clock that returns the current instant using the best available
+            system clock.</para>
+          <para>This clock is based on the best available system clock.
+            This may use <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />, or a higher resolution
+            clock if one is available.</para>
+          <para>Conversion from instant to date or time uses the specified time-zone.</para>
+          <para>The returned implementation is immutable, thread-safe and <c>Serializable</c>.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html#system(java.time.ZoneId)" title="Reference documentation">Java reference for <code>java.time.Clock.system</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -445,8 +465,19 @@
         <summary>Obtains a clock that returns the current instant using the best available system clock, converting to date and time using the default time-zone.</summary>
         <returns>a clock that uses the best available system clock in the default zone, not null</returns>
         <remarks>
-          <para>Obtains a clock that returns the current instant using the best available system clock, converting to date and time using the default time-zone. This clock is based on the best available system clock. This may use System.currentTimeMillis(), or a higher resolution clock if one is available. Using this method hard codes a dependency to the default time-zone into your application. It is recommended to avoid this and use a specific time-zone whenever possible. The UTC clock should be used when you need the current instant without the date or time. The returned implementation is immutable, thread-safe and Serializable. It is equivalent to system(<see cref="M:Java.Time.ZoneId.SystemDefault" />).</para>
+          <para>Obtains a clock that returns the current instant using the best available
+            system clock, converting to date and time using the default time-zone.</para>
+          <para>This clock is based on the best available system clock.
+            This may use <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />, or a higher resolution
+            clock if one is available.</para>
+          <para>Using this method hard codes a dependency to the default time-zone into your application.
+            It is recommended to avoid this and use a specific time-zone whenever possible.
+            The <see cref="M:Java.Time.Clock.SystemUTC">UTC clock</see> should be used when you need the current instant
+            without the date or time.</para>
+          <para>The returned implementation is immutable, thread-safe and <c>Serializable</c>.
+            It is equivalent to <c>system(<see cref="M:Java.Time.ZoneId.SystemDefault" />)</c>.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html#systemDefaultZone()" title="Reference documentation">Java reference for <code>java.time.Clock.systemDefaultZone</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -478,8 +509,18 @@
         <summary>Obtains a clock that returns the current instant using the best available system clock, converting to date and time using the UTC time-zone.</summary>
         <returns>a clock that uses the best available system clock in the UTC zone, not null</returns>
         <remarks>
-          <para>Obtains a clock that returns the current instant using the best available system clock, converting to date and time using the UTC time-zone. This clock, rather than <see cref="M:Java.Time.Clock.SystemDefaultZone" />, should be used when you need the current instant without the date or time. This clock is based on the best available system clock. This may use System.currentTimeMillis(), or a higher resolution clock if one is available. Conversion from instant to date or time uses the UTC time-zone. The returned implementation is immutable, thread-safe and Serializable. It is equivalent to system(ZoneOffset.UTC).</para>
+          <para>Obtains a clock that returns the current instant using the best available
+            system clock, converting to date and time using the UTC time-zone.</para>
+          <para>This clock, rather than <see cref="M:Java.Time.Clock.SystemDefaultZone" />, should be used when
+            you need the current instant without the date or time.</para>
+          <para>This clock is based on the best available system clock.
+            This may use <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />, or a higher resolution
+            clock if one is available.</para>
+          <para>Conversion from instant to date or time uses the <see cref="P:Java.Time.ZoneOffset.Utc">UTC time-zone</see>.</para>
+          <para>The returned implementation is immutable, thread-safe and <c>Serializable</c>.
+            It is equivalent to <c>system(ZoneOffset.UTC)</c>.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html#systemUTC()" title="Reference documentation">Java reference for <code>java.time.Clock.systemUTC</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -585,9 +626,30 @@
         <param name="tickDuration">the duration of each visible tick, not negative, not null</param>
         <summary>Obtains a clock that returns instants from the specified clock truncated to the nearest occurrence of the specified duration.</summary>
         <returns>a clock that ticks in whole units of the duration, not null</returns>
-        <remarks><para>Obtains a clock that returns instants from the specified clock truncated to the nearest occurrence of the specified duration. This clock will only tick as per the specified duration. Thus, if the duration is half a second, the clock will return instants truncated to the half second. The tick duration must not be negative. If it has a part smaller than a whole millisecond, then the whole duration must divide into one second without leaving a remainder. All normal tick durations will match these criteria, including any multiple of hours, minutes, seconds and milliseconds, and sensible nanosecond durations, such as 20ns, 250,000ns and 500,000ns. A duration of zero or one nanosecond would have no truncation effect. Passing one of these will return the underlying clock. Implementations may use a caching strategy for performance reasons. As such, it is possible that the start of the requested duration observed via this clock will be later than that observed directly via the underlying clock. The returned implementation is immutable, thread-safe and Serializable providing that the base clock is.</para>
+        <remarks>
+          <para>Obtains a clock that returns instants from the specified clock truncated
+            to the nearest occurrence of the specified duration.</para>
+          <para>This clock will only tick as per the specified duration. Thus, if the duration
+            is half a second, the clock will return instants truncated to the half second.</para>
+          <para>The tick duration must be positive. If it has a part smaller than a whole
+            millisecond, then the whole duration must divide into one second without
+            leaving a remainder. All normal tick durations will match these criteria,
+            including any multiple of hours, minutes, seconds and milliseconds, and
+            sensible nanosecond durations, such as 20ns, 250,000ns and 500,000ns.</para>
+          <para>A duration of zero or one nanosecond would have no truncation effect.
+            Passing one of these will return the underlying clock.</para>
+          <para>Implementations may use a caching strategy for performance reasons.
+            As such, it is possible that the start of the requested duration observed
+            via this clock will be later than that observed directly via the underlying clock.</para>
+          <para>The returned implementation is immutable, thread-safe and <c>Serializable</c>
+            providing that the base clock is.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html#tick(java.time.Clock,java.time.Duration)" title="Reference documentation">Java reference for <code>java.time.Clock.tick</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the duration is negative, or has a
+                part smaller than a whole millisecond such that the whole duration is not
+                divisible into one second</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if the duration is too large to be represented as nanos</exception>
       </Docs>
     </Member>
     <Member MemberName="TickMillis">

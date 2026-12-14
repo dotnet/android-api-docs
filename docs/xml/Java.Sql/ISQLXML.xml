@@ -48,93 +48,77 @@
             In addition, this interface has methods for updating an XML value.</para>
       <para>The XML value of the SQLXML instance may be obtained as a BinaryStream using</para>
       <code lang="text/java">SQLXML sqlxml = resultSet.getSQLXML(column);
-              InputStream binaryStream = sqlxml.getBinaryStream();
-            </code>
+InputStream binaryStream = sqlxml.getBinaryStream();</code>
       <para>For example, to parse an XML value with a DOM parser:</para>
       <code lang="text/java">DocumentBuilder parser = DocumentBuilderFactory.newInstance().newDocumentBuilder();
-              Document result = parser.parse(binaryStream);
-            </code>
+Document result = parser.parse(binaryStream);</code>
       <para>or to parse an XML value with a SAX parser to your handler:</para>
       <code lang="text/java">SAXParser parser = SAXParserFactory.newInstance().newSAXParser();
-              parser.parse(binaryStream, myHandler);
-            </code>
+parser.parse(binaryStream, myHandler);</code>
       <para>or to parse an XML value with a StAX parser:</para>
       <code lang="text/java">XMLInputFactory factory = XMLInputFactory.newInstance();
-              XMLStreamReader streamReader = factory.createXMLStreamReader(binaryStream);
-            </code>
+XMLStreamReader streamReader = factory.createXMLStreamReader(binaryStream);</code>
       <para>Because databases may use an optimized representation for the XML,
             accessing the value through getSource() and
             setResult() can lead to improved processing performance
             without serializing to a stream representation and parsing the XML.</para>
       <para>For example, to obtain a DOM Document Node:</para>
       <code lang="text/java">DOMSource domSource = sqlxml.getSource(DOMSource.class);
-              Document document = (Document) domSource.getNode();
-            </code>
+Document document = (Document) domSource.getNode();</code>
       <para>or to set the value to a DOM Document Node to myNode:</para>
       <code lang="text/java">DOMResult domResult = sqlxml.setResult(DOMResult.class);
-              domResult.setNode(myNode);
-            </code>
+domResult.setNode(myNode);</code>
       <para>or, to send SAX events to your handler:</para>
       <code lang="text/java">SAXSource saxSource = sqlxml.getSource(SAXSource.class);
-              XMLReader xmlReader = saxSource.getXMLReader();
-              xmlReader.setContentHandler(myHandler);
-              xmlReader.parse(saxSource.getInputSource());
-            </code>
+XMLReader xmlReader = saxSource.getXMLReader();
+xmlReader.setContentHandler(myHandler);
+xmlReader.parse(saxSource.getInputSource());</code>
       <para>or, to set the result value from SAX events:</para>
       <code lang="text/java">SAXResult saxResult = sqlxml.setResult(SAXResult.class);
-              ContentHandler contentHandler = saxResult.getXMLReader().getContentHandler();
-              contentHandler.startDocument();
-              // set the XML elements and attributes into the result
-              contentHandler.endDocument();
-            </code>
+ContentHandler contentHandler = saxResult.getXMLReader().getContentHandler();
+contentHandler.startDocument();
+// set the XML elements and attributes into the result
+contentHandler.endDocument();</code>
       <para>or, to obtain StAX events:</para>
       <code lang="text/java">StAXSource staxSource = sqlxml.getSource(StAXSource.class);
-              XMLStreamReader streamReader = staxSource.getXMLStreamReader();
-            </code>
+XMLStreamReader streamReader = staxSource.getXMLStreamReader();</code>
       <para>or, to set the result value from StAX events:</para>
       <code lang="text/java">StAXResult staxResult = sqlxml.setResult(StAXResult.class);
-              XMLStreamWriter streamWriter = staxResult.getXMLStreamWriter();
-            </code>
+XMLStreamWriter streamWriter = staxResult.getXMLStreamWriter();</code>
       <para>or, to perform XSLT transformations on the XML value using the XSLT in xsltFile
             output to file resultFile:</para>
       <code lang="text/java">File xsltFile = new File("a.xslt");
-              File myFile = new File("result.xml");
-              Transformer xslt = TransformerFactory.newInstance().newTransformer(new StreamSource(xsltFile));
-              Source source = sqlxml.getSource(null);
-              Result result = new StreamResult(myFile);
-              xslt.transform(source, result);
-            </code>
+File myFile = new File("result.xml");
+Transformer xslt = TransformerFactory.newInstance().newTransformer(new StreamSource(xsltFile));
+Source source = sqlxml.getSource(null);
+Result result = new StreamResult(myFile);
+xslt.transform(source, result);</code>
       <para>or, to evaluate an XPath expression on the XML value:</para>
       <code lang="text/java">XPath xpath = XPathFactory.newInstance().newXPath();
-              DOMSource domSource = sqlxml.getSource(DOMSource.class);
-              Document document = (Document) domSource.getNode();
-              String expression = "/foo/@bar";
-              String barValue = xpath.evaluate(expression, document);
-            </code>
+DOMSource domSource = sqlxml.getSource(DOMSource.class);
+Document document = (Document) domSource.getNode();
+String expression = "/foo/@bar";
+String barValue = xpath.evaluate(expression, document);</code>
       <para>To set the XML value to be the result of an XSLT transform:</para>
       <code lang="text/java">File sourceFile = new File("source.xml");
-              Transformer xslt = TransformerFactory.newInstance().newTransformer(new StreamSource(xsltFile));
-              Source streamSource = new StreamSource(sourceFile);
-              Result result = sqlxml.setResult(null);
-              xslt.transform(streamSource, result);
-            </code>
+Transformer xslt = TransformerFactory.newInstance().newTransformer(new StreamSource(xsltFile));
+Source streamSource = new StreamSource(sourceFile);
+Result result = sqlxml.setResult(null);
+xslt.transform(streamSource, result);</code>
       <para>Any Source can be transformed to a Result using the identity transform
             specified by calling newTransformer():</para>
       <code lang="text/java">Transformer identity = TransformerFactory.newInstance().newTransformer();
-              Source source = sqlxml.getSource(null);
-              File myFile = new File("result.xml");
-              Result result = new StreamResult(myFile);
-              identity.transform(source, result);
-            </code>
+Source source = sqlxml.getSource(null);
+File myFile = new File("result.xml");
+Result result = new StreamResult(myFile);
+identity.transform(source, result);</code>
       <para>To write the contents of a Source to standard output:</para>
       <code lang="text/java">Transformer identity = TransformerFactory.newInstance().newTransformer();
-              Source source = sqlxml.getSource(null);
-              Result result = new StreamResult(System.out);
-              identity.transform(source, result);
-            </code>
+Source source = sqlxml.getSource(null);
+Result result = new StreamResult(System.out);
+identity.transform(source, result);</code>
       <para>To create a DOMSource from a DOMResult:</para>
-      <code lang="text/java">DOMSource domSource = new DOMSource(domResult.getNode());
-            </code>
+      <code lang="text/java">DOMSource domSource = new DOMSource(domResult.getNode());</code>
       <para>Incomplete or invalid XML values may cause an SQLException when
             set or the exception may occur when execute() occurs.  All streams
             must be closed before execute() occurs or an SQLException will be thrown.</para>
@@ -147,9 +131,8 @@
             reading APIs are called: <see cref="P:Java.Sql.ISQLXML.BinaryStream" />, <see cref="P:Java.Sql.ISQLXML.CharacterStream" />, getSource(), and <see cref="P:Java.Sql.ISQLXML.String" />.
             Implementations may also change the state to not writable when this occurs.</para>
       <para>The state moves from writable to not writeable once <see cref="M:Java.Sql.ISQLXML.Free" /> or any of the
-            writing APIs are called: <see cref="M:Java.Sql.ISQLXML.SetBinaryStream" />, <see cref="M:Java.Sql.ISQLXML.SetCharacterStream" />, setResult(), and setString().
+            writing APIs are called: <see cref="P:Java.Sql.ISQLXML.BinaryStream" />, <see cref="P:Java.Sql.ISQLXML.CharacterStream" />, setResult(), and <see cref="P:Java.Sql.ISQLXML.String" />.
             Implementations may also change the state to not readable when this occurs.</para>
-      <para />
       <para>All methods on the <c>SQLXML</c> interface must be fully implemented if the
             JDBC driver supports the data type.</para>
       <para>Added in 1.6.</para>
@@ -275,7 +258,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
-        <exception cref="T:Java.Sql.SQLException">An error occurs while freeing the XML value.</exception>
+        <exception cref="T:Java.Sql.SQLException">if there is an error freeing the XML value.</exception>
+        <exception cref="T:Java.Sql.SQLFeatureNotSupportedException">if the JDBC driver does not support
+                this method</exception>
       </Docs>
     </Member>
     <Member MemberName="GetSource">
@@ -344,6 +329,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Sql.SQLException">if there is an error processing the XML value
+                or if this feature is not supported.
+                The getCause() method of the exception may provide a more detailed exception, for example,
+                if an XML parser exception occurs.
+                An exception is thrown if the state is not readable.</exception>
+        <exception cref="T:Java.Sql.SQLFeatureNotSupportedException">if the JDBC driver does not support
+                this method</exception>
       </Docs>
     </Member>
     <Member MemberName="SetBinaryStream">
@@ -390,8 +382,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
-        <exception cref="T:Java.Sql.SQLException">if an error occurs accessing the data
-</exception>
+        <exception cref="T:Java.Sql.SQLException">if there is an error processing the XML value.
+                An exception is thrown if the state is not writable.</exception>
+        <exception cref="T:Java.Sql.SQLFeatureNotSupportedException">if the JDBC driver does not support
+                this method</exception>
       </Docs>
     </Member>
     <Member MemberName="SetCharacterStream">
@@ -441,8 +435,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
-        <exception cref="T:Java.Sql.SQLException">if an error occurs accessing the data
-</exception>
+        <exception cref="T:Java.Sql.SQLException">if there is an error processing the XML value.
+                The getCause() method of the exception may provide a more detailed exception, for example,
+                if the stream does not contain valid characters.
+                An exception is thrown if the state is not writable.</exception>
+        <exception cref="T:Java.Sql.SQLFeatureNotSupportedException">if the JDBC driver does not support
+                this method</exception>
       </Docs>
     </Member>
     <Member MemberName="SetResult">
@@ -510,6 +508,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Sql.SQLException">if there is an error processing the XML value
+                or if this feature is not supported.
+                The getCause() method of the exception may provide a more detailed exception, for example,
+                if an XML parser exception occurs.
+                An exception is thrown if the state is not writable.</exception>
+        <exception cref="T:Java.Sql.SQLFeatureNotSupportedException">if the JDBC driver does not support
+                this method</exception>
       </Docs>
     </Member>
     <Member MemberName="String">

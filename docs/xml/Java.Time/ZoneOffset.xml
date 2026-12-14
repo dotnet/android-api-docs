@@ -59,7 +59,7 @@
             This is usually a fixed number of hours and minutes.</para>
       <para>Different parts of the world have different time-zone offsets.
             The rules for how offsets vary by place and time of year are captured in the
-            <c>ZoneId</c> class.</para>
+            <see cref="T:Java.Time.ZoneId" /> class.</para>
       <para>For example, Paris is one hour ahead of Greenwich/UTC in winter and two hours
             ahead in summer. The <c>ZoneId</c> instance for Paris will reference two
             <c>ZoneOffset</c> instances - a <c>+01:00</c> instance for winter,
@@ -72,9 +72,15 @@
             standard ISO definitions of those fields. This class may be used with other
             calendar systems providing the definition of the time fields matches those
             of the ISO calendar system.</para>
-      <para>Instances of <c>ZoneOffset</c> must be compared using <c>#equals</c>.
+      <para>Instances of <c>ZoneOffset</c> must be compared using <see cref="M:Java.Lang.Object.Equals(Java.Lang.Object)" />.
             Implementations may choose to cache certain common offsets, however
             applications must not rely on such caching.</para>
+      <para>This is a <see href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/doc-files/ValueBased.html">value-based</see>
+            class; programmers should treat instances that are
+            <see cref="M:Java.Lang.Object.Equals(Java.Lang.Object)">equal</see> as interchangeable and should not
+            use instances for synchronization, or unpredictable behavior may
+            occur. For example, in a future release, synchronization may fail.
+            The <c>equals</c> method should be used for comparisons.</para>
       <para>Added in 1.8.</para>
       <para>
         <format type="text/html">
@@ -146,6 +152,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to make the adjustment</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="CompareTo">
@@ -185,7 +193,7 @@
           <para>The offsets are compared in the order that they occur for the same time
             of day around the world. Thus, an offset of <c>+10:00</c> comes before an
             offset of <c>+09:00</c> and so on down to <c>-18:00</c>.</para>
-          <para>The comparison is "consistent with equals", as defined by <c>Comparable</c>.</para>
+          <para>The comparison is "consistent with equals", as defined by <see cref="T:Java.Lang.IComparable" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/time/ZoneOffset#compareTo(java.time.ZoneOffset)" title="Reference documentation">Java documentation for <code>java.time.ZoneOffset.compareTo(java.time.ZoneOffset)</code>.</a>
@@ -197,6 +205,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>other</c> is null</exception>
       </Docs>
     </Member>
     <Member MemberName="From">
@@ -237,8 +246,8 @@
           <para>A <c>TemporalAccessor</c> represents some form of date and time information.
             This factory converts the arbitrary temporal object to an instance of <c>ZoneOffset</c>.</para>
           <para>The conversion uses the <see cref="M:Java.Time.Temporal.TemporalQueries.Offset" /> query, which relies
-            on extracting the <c>ChronoField#OFFSET_SECONDS OFFSET_SECONDS</c> field.</para>
-          <para>This method matches the signature of the functional interface <c>TemporalQuery</c>
+            on extracting the <see cref="P:Java.Time.Temporal.ChronoField.OffsetSeconds" /> field.</para>
+          <para>This method matches the signature of the functional interface <see cref="T:Java.Time.Temporal.ITemporalQuery" />
             allowing it to be used as a query via method reference, <c>ZoneOffset::from</c>.</para>
           <para>
             <format type="text/html">
@@ -251,6 +260,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to convert to an <c>ZoneOffset</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Get">
@@ -292,7 +302,7 @@
             The returned value will always be within the valid range of values for the field.
             If it is not possible to return the value, because the field is not supported
             or for some other reason, an exception is thrown.</para>
-          <para>If the field is a <c>ChronoField</c> then the query is implemented here.
+          <para>If the field is a <see cref="T:Java.Time.Temporal.ChronoField" /> then the query is implemented here.
             The <c>OFFSET_SECONDS</c> field returns the value of the offset.
             All other <c>ChronoField</c> instances will throw an <c>UnsupportedTemporalTypeException</c>.</para>
           <para>If the field is not a <c>ChronoField</c>, then the result of this method
@@ -310,6 +320,11 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if a value for the field cannot be obtained or
+                the value is outside the range of valid values for the field</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the field is not supported or
+                the range of values exceeds an <c>int</c></exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="GetLong">
@@ -350,7 +365,7 @@
           <para>This queries this offset for the value of the specified field.
             If it is not possible to return the value, because the field is not supported
             or for some other reason, an exception is thrown.</para>
-          <para>If the field is a <c>ChronoField</c> then the query is implemented here.
+          <para>If the field is a <see cref="T:Java.Time.Temporal.ChronoField" /> then the query is implemented here.
             The <c>OFFSET_SECONDS</c> field returns the value of the offset.
             All other <c>ChronoField</c> instances will throw an <c>UnsupportedTemporalTypeException</c>.</para>
           <para>If the field is not a <c>ChronoField</c>, then the result of this method
@@ -368,6 +383,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if a value for the field cannot be obtained</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the field is not supported</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Id">
@@ -460,9 +478,9 @@
         <remarks>
           <para>Checks if the specified field is supported.</para>
           <para>This checks if this offset can be queried for the specified field.
-            If false, then calling the <c>#range(TemporalField) range</c> and
-            <c>#get(TemporalField) get</c> methods will throw an exception.</para>
-          <para>If the field is a <c>ChronoField</c> then the query is implemented here.
+            If false, then calling the <see cref="M:Java.Time.ZoneOffset.Range(Java.Time.Temporal.ITemporalField)" /> and
+            <see cref="M:Java.Time.ZoneOffset.Get(Java.Time.Temporal.ITemporalField)" /> methods will throw an exception.</para>
+          <para>If the field is a <see cref="T:Java.Time.Temporal.ChronoField" /> then the query is implemented here.
             The <c>OFFSET_SECONDS</c> field returns true.
             All other <c>ChronoField</c> instances will return false.</para>
           <para>If the field is not a <c>ChronoField</c>, then the result of this method
@@ -750,6 +768,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the offset ID is invalid</exception>
       </Docs>
     </Member>
     <Member MemberName="OfHours">
@@ -795,6 +814,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the offset is not in the required range</exception>
       </Docs>
     </Member>
     <Member MemberName="OfHoursMinutes">
@@ -826,7 +846,7 @@
       </Parameters>
       <Docs>
         <param name="hours">the time-zone offset in hours, from -18 to +18</param>
-        <param name="minutes">the time-zone offset in minutes, from 0 to &amp;plusmn;59, sign matches hours</param>
+        <param name="minutes">the time-zone offset in minutes, from 0 to ±59, sign matches hours</param>
         <summary>Obtains an instance of <c>ZoneOffset</c> using an offset in
             hours and minutes.</summary>
         <returns>the zone-offset, not null</returns>
@@ -847,6 +867,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the offset is not in the required range</exception>
       </Docs>
     </Member>
     <Member MemberName="OfHoursMinutesSeconds">
@@ -879,8 +900,8 @@
       </Parameters>
       <Docs>
         <param name="hours">the time-zone offset in hours, from -18 to +18</param>
-        <param name="minutes">the time-zone offset in minutes, from 0 to &amp;plusmn;59, sign matches hours and seconds</param>
-        <param name="seconds">the time-zone offset in seconds, from 0 to &amp;plusmn;59, sign matches hours and minutes</param>
+        <param name="minutes">the time-zone offset in minutes, from 0 to ±59, sign matches hours and seconds</param>
+        <param name="seconds">the time-zone offset in seconds, from 0 to ±59, sign matches hours and minutes</param>
         <summary>Obtains an instance of <c>ZoneOffset</c> using an offset in
             hours, minutes and seconds.</summary>
         <returns>the zone-offset, not null</returns>
@@ -900,6 +921,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the offset is not in the required range</exception>
       </Docs>
     </Member>
     <Member MemberName="OfTotalSeconds">
@@ -946,6 +968,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the offset is not in the required range</exception>
       </Docs>
     </Member>
     <Member MemberName="Query">
@@ -1006,6 +1029,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to query (defined by the query)</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs (defined by the query)</exception>
       </Docs>
     </Member>
     <Member MemberName="Range">
@@ -1047,8 +1072,8 @@
             This offset is used to enhance the accuracy of the returned range.
             If it is not possible to return the range, because the field is not supported
             or for some other reason, an exception is thrown.</para>
-          <para>If the field is a <c>ChronoField</c> then the query is implemented here.
-            The <c>#isSupported(TemporalField) supported fields</c> will return
+          <para>If the field is a <see cref="T:Java.Time.Temporal.ChronoField" /> then the query is implemented here.
+            The <see cref="M:Java.Time.ZoneOffset.IsSupported(Java.Time.Temporal.ITemporalField)">supported fields</see> will return
             appropriate range instances.
             All other <c>ChronoField</c> instances will throw an <c>UnsupportedTemporalTypeException</c>.</para>
           <para>If the field is not a <c>ChronoField</c>, then the result of this method
@@ -1066,6 +1091,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the range for the field cannot be obtained</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the field is not supported</exception>
       </Docs>
     </Member>
     <Member MemberName="Rules">

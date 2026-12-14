@@ -33,7 +33,7 @@
     <remarks>
       <para>Provides access to the current instant.</para>
       <para>Instances of this interface are used to access a pluggable representation of the current instant.
-            For example, <c>InstantSource</c> can be used instead of <c>System#currentTimeMillis()</c>.</para>
+            For example, <c>InstantSource</c> can be used instead of <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />.</para>
       <para>The primary purpose of this abstraction is to allow alternate instant sources to be
             plugged in as and when required. Applications use an object to obtain the
             current time rather than a static method. This can simplify testing.</para>
@@ -44,19 +44,18 @@
             that requires the current instant. A dependency injection framework is one
             way to achieve this:</para>
       <code lang="text/java">public class MyBean {
-               private InstantSource source;  // dependency inject
-               ...
-               public void process(Instant endInstant) {
-                 if (source.instant().isAfter(endInstant) {
-                   ...
-                 }
-               }
-             }
-            </code>
-      <para>This approach allows an alternative source, such as <c>#fixed(Instant) fixed</c>
-            or <c>#offset(InstantSource, Duration) offset</c> to be used during testing.</para>
+  private InstantSource source;  // dependency inject
+  ...
+  public void process(Instant endInstant) {
+    if (source.instant().isAfter(endInstant) {
+      ...
+    }
+  }
+}</code>
+      <para>This approach allows an alternative source, such as <see cref="M:Java.Time.IInstantSource.Fixed(Java.Time.Instant)" />
+            or <see cref="M:Java.Time.IInstantSource.Offset(Java.Time.IInstantSource,Java.Time.Duration)" /> to be used during testing.</para>
       <para>The <c>system</c> factory method provides a source based on the best available
-            system clock. This may use <c>System#currentTimeMillis()</c>, or a higher
+            system clock. This may use <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />, or a higher
             resolution clock if one is available.</para>
       <para>Added in 17.</para>
       <para>
@@ -163,6 +162,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the instant cannot be obtained, not thrown by most implementations</exception>
       </Docs>
     </Member>
     <Member MemberName="Millis">
@@ -196,8 +196,8 @@
         <remarks>
           <para>Gets the current millisecond instant of the source.</para>
           <para>This returns the millisecond-based instant, measured from 1970-01-01T00:00Z (UTC).
-            This is equivalent to the definition of <c>System#currentTimeMillis()</c>.</para>
-          <para>Most applications should avoid this method and use <c>Instant</c> to represent
+            This is equivalent to the definition of <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />.</para>
+          <para>Most applications should avoid this method and use <see cref="T:Java.Time.Instant" /> to represent
             an instant on the time-line rather than a raw millisecond value.
             This method is provided to allow the use of the source in high performance use cases
             where the creation of an object would be unacceptable.</para>
@@ -212,6 +212,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the instant cannot be obtained, not thrown by most implementations</exception>
       </Docs>
     </Member>
     <Member MemberName="Offset">
@@ -252,10 +253,10 @@
             specified duration added.</para>
           <para>This source wraps another source, returning instants that are later by the
             specified duration. If the duration is negative, the instants will be
-            earlier than those returned by the base source.
+            earlier than the current date and time.
             The main use case for this is to simulate running in the future or in the past.</para>
           <para>A duration of zero would have no offsetting effect.
-            Passing zero will return a source that returns the instants of the underlying source.</para>
+            Passing zero will return the underlying source.</para>
           <para>The returned implementation is immutable, thread-safe and <c>Serializable</c>
             providing that the base source is.</para>
           <para>
@@ -303,7 +304,7 @@
           <para>Obtains a source that returns the current instant using the best available
             system clock.</para>
           <para>This source is based on the best available system clock. This may use
-            <c>System#currentTimeMillis()</c>, or a higher resolution system clock if
+            <see cref="M:Java.Lang.JavaSystem.CurrentTimeMillis" />, or a higher resolution system clock if
             one is available.</para>
           <para>The returned implementation is immutable, thread-safe and
             <c>Serializable</c>.</para>
@@ -359,13 +360,13 @@
           <para>This source will only tick as per the specified duration. Thus, if the
             duration is half a second, the source will return instants truncated to the
             half second.</para>
-          <para>The tick duration must not be negative. If it has a part smaller than a whole
+          <para>The tick duration must be positive. If it has a part smaller than a whole
             millisecond, then the whole duration must divide into one second without
             leaving a remainder. All normal tick durations will match these criteria,
             including any multiple of hours, minutes, seconds and milliseconds, and
             sensible nanosecond durations, such as 20ns, 250,000ns and 500,000ns.</para>
           <para>A duration of zero or one nanosecond would have no truncation effect. Passing
-            one of these will return a source that returns the instants of the underlying source.</para>
+            one of these will return the underlying source.</para>
           <para>Implementations may use a caching strategy for performance reasons. As such,
             it is possible that the start of the requested duration observed via this
             source will be later than that observed directly via the underlying source.</para>
@@ -418,7 +419,7 @@
         <returns>a clock based on this source with the specified time-zone, not null</returns>
         <remarks>
           <para>Returns a clock with the specified time-zone.</para>
-          <para>This returns a <c>Clock</c>, which is an extension of this interface
+          <para>This returns a <see cref="T:Java.Time.Clock" />, which is an extension of this interface
             that combines this source and the specified time-zone.</para>
           <para>The returned implementation is immutable, thread-safe and <c>Serializable</c>
             providing that this source is.</para>
