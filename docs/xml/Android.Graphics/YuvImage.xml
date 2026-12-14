@@ -32,7 +32,8 @@
       <para>YuvImage contains YUV data and provides a method that compresses a region of
             the YUV data to a Jpeg. The YUV data should be provided as a single byte
             array irrespective of the number of image planes in it.
-            Currently only ImageFormat.NV21 and ImageFormat.YUY2 are supported.</para>
+            Currently only <see cref="F:Android.Graphics.ImageFormatType.Nv21" /> and
+            <see cref="F:Android.Graphics.ImageFormatType.Yuy2" /> are supported.</para>
       <para>To compress a rectangle region in the YUV data, users have to specify the
             region by left, top, width and height.</para>
       <para>
@@ -108,7 +109,7 @@
       <Docs>
         <param name="yuv">The YUV data. In the case of more than one image plane, all the planes must be
                            concatenated into a single byte array.</param>
-        <param name="format">The YUV data format as defined in <c>ImageFormat</c>.</param>
+        <param name="format">The YUV data format as defined in <see cref="T:Android.Graphics.ImageFormat" />.</param>
         <param name="width">The width of the YuvImage.</param>
         <param name="height">The height of the YuvImage.</param>
         <param name="strides">(Optional) Row bytes of each image plane. If yuv contains padding, the stride
@@ -116,7 +117,7 @@
                            padding and derives the row bytes by format and width itself.</param>
         <summary>Construct an YuvImage.</summary>
         <remarks>
-          <para>Construct an YuvImage. Use SRGB for as default <c>ColorSpace</c>.</para>
+          <para>Construct an YuvImage. Use SRGB for as default <see cref="T:Android.Graphics.ColorSpace" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/YuvImage#YuvImage(byte[],%20int,%20int,%20int,%20int[])" title="Reference documentation">Java documentation for <code>android.graphics.YuvImage.YuvImage(byte[], int, int, int, int[])</code>.</a>
@@ -179,7 +180,7 @@
       <Docs>
         <param name="yuv">The YUV data. In the case of more than one image plane, all the planes
                               must be concatenated into a single byte array.</param>
-        <param name="format">The YUV data format as defined in <c>ImageFormat</c>.</param>
+        <param name="format">The YUV data format as defined in <see cref="T:Android.Graphics.ImageFormat" />.</param>
         <param name="width">The width of the YuvImage.</param>
         <param name="height">The height of the YuvImage.</param>
         <param name="strides">(Optional) Row bytes of each image plane. If yuv contains padding, the
@@ -201,6 +202,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if format is not support; width or height &lt;= 0; or yuv is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="ColorSpace">
@@ -281,9 +283,7 @@
         <summary>Compress a rectangle region in the YuvImage to a jpeg.</summary>
         <returns>True if the compression is successful.</returns>
         <remarks>
-          <para>Compress a rectangle region in the YuvImage to a jpeg.
-            For image format, only ImageFormat.NV21 and ImageFormat.YUY2 are supported.
-            For color space, only SRGB is supported.</para>
+          <para>Compress a rectangle region in the YuvImage to a jpeg. For image format, only ImageFormat.NV21 and ImageFormat.YUY2 are supported. For color space, only SRGB is supported.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/YuvImage#compressToJpeg(android.graphics.Rect,%20int,%20java.io.OutputStream)" title="Reference documentation">Java documentation for <code>android.graphics.YuvImage.compressToJpeg(android.graphics.Rect, int, java.io.OutputStream)</code>.</a>
@@ -296,9 +296,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 8" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if rectangle is invalid; quality is not within [0,
-                  100]; or stream is null.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <paramref name="rectangle" /> is invalid;
+          color space or image format is not supported; <paramref name="quality" /> is not within
+          [0, 100]; or <paramref name="stream" /> is <see langword="null" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="CompressToJpegAsync">
@@ -371,7 +371,7 @@
         <Parameter Name="stream" Type="System.IO.Stream" />
       </Parameters>
       <Docs>
-        <param name="sdr">The SDR image, only ImageFormat.YUV_420_888 is supported.</param>
+        <param name="sdr">The SDR image, only <see cref="F:Android.Graphics.ImageFormatType.Yuv420888" /> is supported.</param>
         <param name="quality">Hint to the compressor, 0-100. 0 meaning compress for
                              small size, 100 meaning compress for max quality.</param>
         <param name="stream">OutputStream to write the compressed data.</param>
@@ -379,16 +379,10 @@
         <returns>True if the compression is successful.</returns>
         <remarks>
           <para>Compress the HDR image into JPEG/R format.</para>
-          <para>Sample usage:
-                hdr_image.compressToJpegR(sdr_image, 90, stream);</para>
-          <para>For the SDR image, only YUV_420_888 image format is supported, and the following
-            color spaces are supported:
-                ColorSpace.Named.SRGB,
-                ColorSpace.Named.DISPLAY_P3</para>
-          <para>For the HDR image, only YCBCR_P010 image format is supported, and the following
-            color spaces are supported:
-                ColorSpace.Named.BT2020_HLG,
-                ColorSpace.Named.BT2020_PQ</para>
+          <para>Sample usage:</para>
+          <code lang="csharp">hdrImage.CompressToJpegR(sdrImage, 90, stream);</code>
+          <para>For the SDR image, only YUV_420_888 image format is supported, and the following color spaces are supported: ColorSpace.Named.SRGB, ColorSpace.Named.DISPLAY_P3</para>
+          <para>For the HDR image, only YCBCR_P010 image format is supported, and the following color spaces are supported: ColorSpace.Named.BT2020_HLG, ColorSpace.Named.BT2020_PQ</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/YuvImage#compressToJpegR(android.graphics.YuvImage,%20int,%20java.io.OutputStream)" title="Reference documentation">Java documentation for <code>android.graphics.YuvImage.compressToJpegR(android.graphics.YuvImage, int, java.io.OutputStream)</code>.</a>
@@ -400,6 +394,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if input images are invalid; quality is not within [0, 100]; or stream is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetStrides">

@@ -25,6 +25,20 @@
     <summary>Contains all text-based SMS messages.</summary>
     <remarks>
       <para>Contains all text-based SMS messages.</para>
+      <para>Access to SMS Messages containing an SMS retriever hash (Base64 encoded SHA256 hash of an
+            app's signing certificate, truncated to 11 characters) is delayed by 3 hours after reception.
+            However, certain apps are exempt from this delay, and can access these SMS messages
+            immediately upon receipt, if they hold the <see cref="F:Android.Manifest.Permission.ReadSms" /> permission. These exempted apps are:</para>
+      <list type="number">
+        <item><description>The default SMS app</description></item>
+        <item><description>The default Assistant app</description></item>
+        <item><description>The default Dialer app</description></item>
+        <item><description>Carrier apps</description></item>
+        <item><description>Connected device companion apps</description></item>
+        <item><description>System apps</description></item>
+        <item><description>Known signer apps</description></item>
+        <item><description>The <c>SYSTEM_UI_INTELLIGENCE</c> role holding app</description></item>
+      </list>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/provider/Telephony.Sms" title="Reference documentation">Java documentation for <code>android.provider.Telephony.Sms</code>.</a>
@@ -153,13 +167,13 @@
           <para>Used to determine the currently configured default SMS package.</para>
           <para>As of Android 11 apps will need specific permission to query other packages. To use
             this method an app must include in their AndroidManifest:</para>
-          <code lang="text/java">{@code
+          <code lang="xml">
             &lt;queries&gt;
               &lt;intent&gt;
                 &lt;action android:name="android.provider.Telephony.SMS_DELIVER"/&gt;
               &lt;/intent&gt;
             &lt;/queries&gt;
-            }</code>
+          </code>
           <para>Which will allow them to query packages which declare intent filters that include
             the <see cref="F:Android.Provider.Telephony.Sms.Intents.SmsDeliverAction" /> intent.</para>
           <para>

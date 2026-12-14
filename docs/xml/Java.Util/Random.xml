@@ -46,11 +46,11 @@
             pseudorandom numbers; its period is only 2&lt;sup&gt;48&lt;/sup&gt;.</summary>
     <remarks>
       <para>An instance of this class is used to generate a stream of
-            pseudorandom numbers; its period is only 2&lt;sup&gt;48&lt;/sup&gt;.
+            pseudorandom numbers; its period is only 2<format type="text/html"><sup>48</sup></format>.
             The class uses a 48-bit seed, which is
             modified using a linear congruential formula. (See Donald E. Knuth,
-            &lt;cite&gt;The Art of Computer Programming, Volume 2, Third
-            edition: Seminumerical Algorithms&lt;/cite&gt;, Section 3.2.1.)</para>
+            <i>The Art of Computer Programming, Volume 2, Third
+            edition: Seminumerical Algorithms</i>, Section 3.2.1.)</para>
       <para>If two instances of <c>Random</c> are created with the same
             seed, and the same sequence of method calls is made for each, they
             will generate and return identical sequences of numbers. In order to
@@ -68,10 +68,10 @@
             However, the concurrent use of the same <c>java.util.Random</c>
             instance across threads may encounter contention and consequent
             poor performance. Consider instead using
-            <c>java.util.concurrent.ThreadLocalRandom</c> in multithreaded
+            <see cref="T:Java.Util.Concurrent.ThreadLocalRandom" /> in multithreaded
             designs.</para>
       <para>Instances of <c>java.util.Random</c> are not cryptographically
-            secure.  Consider instead using <c>java.security.SecureRandom</c> to
+            secure.  Consider instead using <see cref="T:Java.Security.SecureRandom" /> to
             get a cryptographically secure pseudo-random number generator for use
             by security-sensitive applications.</para>
       <para>Added in 1.0.</para>
@@ -218,13 +218,20 @@
         <Parameter Name="generator" Type="Java.Util.RandomGenerators.IRandomGenerator" />
       </Parameters>
       <Docs>
-        <param name="generator">The random generator that supplies results for the returned object's delegated method calls.</param>
-        <summary>Returns a Random for the specified generator.</summary>
-        <returns>The specified generator if it is a Random; otherwise, a delegating Random.</returns>
+        <param name="generator">the <c>RandomGenerator</c> calls are delegated to</param>
+        <summary>Returns an instance of <c>Random</c> that delegates method calls to the <see cref="T:Java.Util.RandomGenerators.IRandomGenerator" />
+            argument.</summary>
+        <returns>the delegating <c>Random</c> instance</returns>
         <remarks>
-          <para>If the generator is a Random, the same Java instance is returned. Otherwise, the returned Random delegates random generation to the supplied generator. Its <c>SetSeed</c> and protected <c>Next</c> methods throw UnsupportedOperationException. The delegating instance is not serializable.</para>
-          <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Random.html#from(java.util.random.RandomGenerator)" title="Reference documentation">Java reference for <code>java.util.Random.from</code>.</a></format></para>
+          <para>Returns an instance of <c>Random</c> that delegates method calls to the <see cref="T:Java.Util.RandomGenerators.IRandomGenerator" />
+            argument. If the generator is an instance of <c>Random</c>, it is returned. Otherwise, this method
+            returns an instance of <c>Random</c> that delegates all methods except <c>setSeed</c> to the generator.
+            The returned instance's <c>setSeed</c> method always throws <see cref="T:Java.Lang.UnsupportedOperationException" />.
+            The returned instance is not serializable.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Random#from(java.util.random.RandomGenerator)" title="Reference documentation">Java documentation for <code>java.util.Random.from(java.util.random.RandomGenerator)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if generator is null</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Interop.IJavaPeerable.UnregisterFromRuntime">
@@ -435,6 +442,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">if the byte array is null</exception>
       </Docs>
     </Member>
     <Member MemberName="NextDouble">
@@ -699,6 +707,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.IllegalArgumentException">if bound is not positive</exception>
       </Docs>
     </Member>
     <Member MemberName="NextLong">
@@ -771,23 +780,12 @@
         <Parameter Name="seed" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="seed">the initial seed</param>
-        <summary>Sets the seed of this random number generator using a single
-            <c>long</c> seed.</summary>
+        <param name="seed">the seed value</param>
+        <summary>Sets or updates the seed of this random number generator using the
+            provided <c>long</c> seed value (optional operation).</summary>
         <remarks>
-          <para>Sets the seed of this random number generator using a single
-            <c>long</c> seed. The general contract of <c>setSeed</c> is
-            that it alters the state of this random number generator object
-            so as to be in exactly the same state as if it had just been
-            created with the argument <c>seed</c> as a seed. The method
-            <c>setSeed</c> is implemented by class <c>Random</c> by
-            atomically updating the seed to</para>
-          <code lang="text/java">{@code (seed ^ 0x5DEECE66DL) &amp; ((1L &lt;&lt; 48) - 1)}</code>
-          <para>and clearing the <c>haveNextNextGaussian</c> flag used by <c>#nextGaussian</c>.</para>
-          <para>The implementation of <c>setSeed</c> by class <c>Random</c>
-            happens to use only 48 bits of the given seed. In general, however,
-            an overriding method may use all 64 bits of the <c>long</c>
-            argument as a seed value.</para>
+          <para>Sets or updates the seed of this random number generator using the
+            provided <c>long</c> seed value (optional operation).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/Random#setSeed(long)" title="Reference documentation">Java documentation for <code>java.util.Random.setSeed(long)</code>.</a>
@@ -800,6 +798,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the <c>setSeed</c>
+                operation is not supported by this random number generator</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">

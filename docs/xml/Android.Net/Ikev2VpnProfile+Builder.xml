@@ -73,7 +73,7 @@
                                     configurations</param>
         <summary>Creates a new builder from a <c>IkeTunnelConnectionParams</c></summary>
         <remarks>
-          <para>When this constructor is used, configure authentication and IKE negotiation parameters in <c>IkeTunnelConnectionParams</c>. The authentication setters and <c>SetAllowedAlgorithms</c> throw <see cref="T:Java.Lang.IllegalArgumentException" />.</para>
+          <para>Requires the <see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels">PackageManager#FEATURE_IPSEC_TUNNELS</see> feature which can be detected using <see cref="M:Android.Content.PM.PackageManager.HasSystemFeature(System.String)">PackageManager.hasSystemFeature(String)</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/Ikev2VpnProfile.Builder#Builder(android.net.ipsec.ike.IkeTunnelConnectionParams)" title="Reference documentation">Java documentation for <code>android.net.Ikev2VpnProfile.Builder.Builder(android.net.ipsec.ike.IkeTunnelConnectionParams)</code>.</a>
@@ -112,11 +112,11 @@
         <Parameter Name="identity" Type="System.String" />
       </Parameters>
       <Docs>
-        <param name="serverAddr">the server that the VPN should connect to</param>
-        <param name="identity">the identity string to be used for IKEv2 authentication</param>
+        <param name="serverAddr">the server that the VPN should connect to. This value cannot be null.</param>
+        <param name="identity">the identity string to be used for IKEv2 authentication. This value cannot be null.</param>
         <summary>Creates a new builder with the basic parameters of an IKEv2/IPsec VPN.</summary>
         <remarks>
-          <para>Use one of the authentication methods before calling <c>Build()</c>.</para>
+          <para>Requires the <see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels">PackageManager#FEATURE_IPSEC_TUNNELS</see> feature which can be detected using <see cref="M:Android.Content.PM.PackageManager.HasSystemFeature(System.String)">PackageManager.hasSystemFeature(String)</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/Ikev2VpnProfile.Builder#Builder(java.lang.String,%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.net.Ikev2VpnProfile.Builder.Builder(java.lang.String, java.lang.String)</code>.</a>
@@ -156,9 +156,9 @@
       <Parameters />
       <Docs>
         <summary>Validates, builds and provisions the VpnProfile.</summary>
-        <returns>The configured VPN profile.</returns>
+        <returns>The configured VPN profile. This value cannot be null.</returns>
         <remarks>
-          <para>A direct server-address profile must have exactly one authentication method. Profiles built from <c>IkeTunnelConnectionParams</c> configure authentication in those parameters.</para>
+          <para>Requires the <see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels">PackageManager#FEATURE_IPSEC_TUNNELS</see> feature which can be detected using <see cref="M:Android.Content.PM.PackageManager.HasSystemFeature(System.String)">PackageManager.hasSystemFeature(String)</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/Ikev2VpnProfile.Builder#build()" title="Reference documentation">Java documentation for <code>android.net.Ikev2VpnProfile.Builder.build()</code>.</a>
@@ -170,7 +170,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">Thrown when required values are invalid, authentication is missing, or incompatible options were combined.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if any of the required keys or values were invalid</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
@@ -229,16 +229,22 @@
         <Parameter Name="algorithmNames" Type="System.Collections.Generic.IList&lt;System.String&gt;" />
       </Parameters>
       <Docs>
-        <param name="algorithmNames">A non-null list containing authentication plus encryption algorithms, or an authenticated-encryption algorithm that provides both.</param>
-        <summary>Sets the IPsec algorithms allowed for the VPN.</summary>
-        <returns>This builder.</returns>
+        <param name="algorithmNames">the list of supported IPsec algorithms. This value cannot be null.</param>
+        <summary>Sets the allowable set of IPsec algorithms</summary>
+        <returns>this Builder object to facilitate chaining of method calls. This value cannot be null.</returns>
         <remarks>
-          <para>Insecure <c>AUTH_HMAC_MD5</c> and <c>AUTH_HMAC_SHA1</c> algorithms are rejected. For a builder created with a server address and identity, the default allows all supported algorithms except insecure ones. This method throws <see cref="T:Java.Lang.IllegalArgumentException" /> when this builder was constructed with <c>IkeTunnelConnectionParams</c>.</para>
+          <para>If set, this will constrain the set of algorithms that the IPsec tunnel will use for integrity verification and encryption to the provided list.</para>
+          <para>The set of allowed IPsec algorithms is defined in <see cref="T:Android.Net.IpSecAlgorithm" />. Adding of algorithms that are considered insecure (such as AUTH_HMAC_MD5 and AUTH_HMAC_SHA1) is not permitted, and will result in an <see cref="T:Java.Lang.IllegalArgumentException" /> being thrown.</para>
+          <para>The provided algorithm list must contain at least one algorithm that provides Authentication, and one that provides Encryption. Authenticated Encryption with Associated Data (AEAD) algorithms provide both Authentication and Encryption.</para>
+          <para>If this Builder is constructed with an <see cref="T:Android.Net.IpSec.Ike.IkeTunnelConnectionParams" />, authentication details should be configured there, and calling this method will result in an exception being thrown.</para>
+          <para>By default, this profile will use any algorithm defined in <see cref="T:Android.Net.IpSecAlgorithm" />, with the exception of those considered insecure (as described above).</para>
+          <para>Requires the <see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels" /> feature which can be detected using <see cref="M:Android.Content.PM.PackageManager.HasSystemFeature(System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/Ikev2VpnProfile.Builder#setAllowedAlgorithms(java.util.List)" title="Reference documentation">Java documentation for <code>android.net.Ikev2VpnProfile.Builder.setAllowedAlgorithms(java.util.List)</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -278,19 +284,23 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="userCert">The required user certificate.</param>
-        <param name="key">The private key associated with <paramref name="userCert" />.</param>
-        <param name="serverRootCa">The server-verification root certificate, or <see langword="null" /> to use the system trust store.</param>
-        <summary>Configures digital-signature authentication.</summary>
-        <returns>This builder.</returns>
+        <param name="userCert">the username to be used for RSA Digital signiture authentication. This value cannot be null.</param>
+        <param name="key">the PrivateKey instance associated with the user ceritificate, used for constructing the signature. This value cannot be null.</param>
+        <param name="serverRootCa">the root certificate to be used for verifying the identity of the server. This value may be null.</param>
+        <summary>Set the IKEv2 authentication to use Digital Signature Authentication with the given key.</summary>
+        <returns>this Builder object to facilitate chaining of method calls. This value cannot be null.</returns>
         <remarks>
-          <para>Only one authentication method may be configured; this replaces a previously configured authentication method. This method throws <see cref="T:Java.Lang.IllegalArgumentException" /> when this builder was constructed with <c>IkeTunnelConnectionParams</c>.</para>
+          <para>Setting this will configure IKEv2 authentication using a Digital Signature scheme. Only one authentication method may be set. This method will overwrite any previously set authentication method.</para>
+          <para>If this Builder is constructed with an <see cref="T:Android.Net.IpSec.Ike.IkeTunnelConnectionParams" />, authentication details should be configured there, and calling this method will result in an exception being thrown.</para>
+          <para>Requires the <see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels" /> feature which can be detected using <see cref="M:Android.Content.PM.PackageManager.HasSystemFeature(System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/Ikev2VpnProfile.Builder#setAuthDigitalSignature(java.security.cert.X509Certificate,%20java.security.PrivateKey,%20java.security.cert.X509Certificate)" title="Reference documentation">Java documentation for <code>android.net.Ikev2VpnProfile.Builder.setAuthDigitalSignature(java.security.cert.X509Certificate, java.security.PrivateKey, java.security.cert.X509Certificate)</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if any of the certificates were invalid or of an unrecognized format</exception>
       </Docs>
     </Member>
     <Member MemberName="SetAuthPsk">
@@ -320,16 +330,19 @@
         <Parameter Name="psk" Type="System.Byte[]" />
       </Parameters>
       <Docs>
-        <param name="psk">The required pre-shared key.</param>
-        <summary>Configures pre-shared-key authentication.</summary>
-        <returns>This builder.</returns>
+        <param name="psk">the key to be used for Pre-Shared Key authentication. This value cannot be null.</param>
+        <summary>Set the IKEv2 authentication to use Preshared keys.</summary>
+        <returns>this Builder object to facilitate chaining of method calls. This value cannot be null.</returns>
         <remarks>
-          <para>Only one authentication method may be configured; this replaces a previously configured authentication method. This method throws <see cref="T:Java.Lang.IllegalArgumentException" /> when this builder was constructed with <c>IkeTunnelConnectionParams</c>.</para>
+          <para>Setting this will configure IKEv2 authentication using a Preshared Key. Only one authentication method may be set. This method will overwrite any previously set authentication method.</para>
+          <para>If this Builder is constructed with an <see cref="T:Android.Net.IpSec.Ike.IkeTunnelConnectionParams" />, authentication details should be configured there, and calling this method will result in an exception being thrown.</para>
+          <para>Requires the <see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels" /> feature which can be detected using <see cref="M:Android.Content.PM.PackageManager.HasSystemFeature(System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/Ikev2VpnProfile.Builder#setAuthPsk(byte[])" title="Reference documentation">Java documentation for <code>android.net.Ikev2VpnProfile.Builder.setAuthPsk(byte[])</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -369,19 +382,23 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="user">The required user name.</param>
-        <param name="pass">The required password.</param>
-        <param name="serverRootCa">The server-verification root certificate, or <see langword="null" /> to use the system trust store.</param>
-        <summary>Configures EAP-MSCHAPv2 authentication.</summary>
-        <returns>This builder.</returns>
+        <param name="user">the username to be used for EAP-MSCHAPv2 authentication. This value cannot be null.</param>
+        <param name="pass">the password to be used for EAP-MSCHAPv2 authentication. This value cannot be null.</param>
+        <param name="serverRootCa">the root certificate to be used for verifying the identity of the server. This value may be null.</param>
+        <summary>Set the IKEv2 authentication to use the provided username/password.</summary>
+        <returns>this Builder object to facilitate chaining of method calls. This value cannot be null.</returns>
         <remarks>
-          <para>Only one authentication method may be configured; this replaces a previously configured authentication method. This method throws <see cref="T:Java.Lang.IllegalArgumentException" /> when this builder was constructed with <c>IkeTunnelConnectionParams</c>.</para>
+          <para>Setting this will configure IKEv2 authentication using EAP-MSCHAPv2. Only one authentication method may be set. This method will overwrite any previously set authentication method.</para>
+          <para>If this Builder is constructed with an <see cref="T:Android.Net.IpSec.Ike.IkeTunnelConnectionParams" />, authentication details should be configured there, and calling this method will result in an exception being thrown.</para>
+          <para>Requires the <see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels" /> feature which can be detected using <see cref="M:Android.Content.PM.PackageManager.HasSystemFeature(System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/Ikev2VpnProfile.Builder#setAuthUsernamePassword(java.lang.String,%20java.lang.String,%20java.security.cert.X509Certificate)" title="Reference documentation">Java documentation for <code>android.net.Ikev2VpnProfile.Builder.setAuthUsernamePassword(java.lang.String, java.lang.String, java.security.cert.X509Certificate)</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if any of the certificates were invalid or of an unrecognized format</exception>
       </Docs>
     </Member>
     <Member MemberName="SetAutomaticIpVersionSelectionEnabled">
@@ -411,16 +428,17 @@
         <Parameter Name="isEnabled" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="isEnabled">
-          <c>true</c> to enable automatic selection; otherwise, <c>false</c>. The default is <c>false</c>.</param>
-        <summary>Sets whether the platform automatically selects the IP version.</summary>
-        <returns>This builder.</returns>
+        <param name="isEnabled"><c>true</c> to enable automatic IP version selection, based on internal platform signals. Defaults to <c>false</c>.</param>
+        <summary>Sets the enabled state of the automatic IP version selection.</summary>
+        <returns>this Builder object to facilitate chaining of method calls. This value cannot be null.</returns>
         <remarks>
+          <para>Requires the <see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels">PackageManager#FEATURE_IPSEC_TUNNELS</see> feature which can be detected using <see cref="M:Android.Content.PM.PackageManager.HasSystemFeature(System.String)">PackageManager.hasSystemFeature(String)</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/Ikev2VpnProfile.Builder#setAutomaticIpVersionSelectionEnabled(boolean)" title="Reference documentation">Java documentation for <code>android.net.Ikev2VpnProfile.Builder.setAutomaticIpVersionSelectionEnabled(boolean)</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -451,16 +469,18 @@
         <Parameter Name="isEnabled" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="isEnabled">
-          <c>true</c> to enable automatic NAT-T keepalive timers; otherwise, <c>false</c>. The default is <c>false</c>.</param>
-        <summary>Sets whether the platform automatically selects NAT-T keepalive timers.</summary>
-        <returns>This builder.</returns>
+        <param name="isEnabled"><c>true</c> to enable automatic keepalive timers, based on internal platform signals. Defaults to <c>false</c>.</param>
+        <summary>Sets the enabled state of the automatic NAT-T keepalive timers</summary>
+        <returns>this Builder object to facilitate chaining of method calls. This value cannot be null.</returns>
         <remarks>
+          <para>Note that if this builder was constructed with a <see cref="T:Android.Net.IpSec.Ike.IkeTunnelConnectionParams" />, but this is called with <c>true</c>, the framework will automatically choose the appropriate keepalive timer and ignore the settings in the session params embedded in the connection params.</para>
+          <para>Requires the <see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels" /> feature which can be detected using <see cref="M:Android.Content.PM.PackageManager.HasSystemFeature(System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/Ikev2VpnProfile.Builder#setAutomaticNattKeepaliveTimerEnabled(boolean)" title="Reference documentation">Java documentation for <code>android.net.Ikev2VpnProfile.Builder.setAutomaticNattKeepaliveTimerEnabled(boolean)</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -491,16 +511,18 @@
         <Parameter Name="isBypassable" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="isBypassable">
-          <c>true</c> to allow applications to explicitly use a permitted underlying or other network; otherwise, <c>false</c>. The default is <c>false</c>.</param>
-        <summary>Sets whether applications can bypass the VPN.</summary>
-        <returns>This builder.</returns>
+        <param name="isBypassable">Whether or not the VPN should be considered bypassable. Defaults to <c>false</c>.</param>
+        <summary>Sets whether apps can bypass this VPN connection.</summary>
+        <returns>this Builder object to facilitate chaining of method calls. This value cannot be null.</returns>
         <remarks>
+          <para>By default, all traffic from apps are forwarded through the VPN interface and it is not possible for unprivileged apps to side-step the VPN. If a VPN is set to bypassable, apps may use methods such as <see cref="P:Android.Net.Network.SocketFactory">Network.getSocketFactory</see> or <c>Network.openConnection</c> to instead send/receive directly over the underlying network or any other network they have permissions for.</para>
+          <para>Requires the <see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels" /> feature which can be detected using <see cref="M:Android.Content.PM.PackageManager.HasSystemFeature(System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/Ikev2VpnProfile.Builder#setBypassable(boolean)" title="Reference documentation">Java documentation for <code>android.net.Ikev2VpnProfile.Builder.setBypassable(boolean)</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -533,15 +555,19 @@
       <Docs>
         <param name="excludeLocalRoutes">
           <c>true</c> to exempt local routes; otherwise, <c>false</c>.</param>
-        <summary>Sets whether local-network traffic bypasses the VPN.</summary>
-        <returns>This builder.</returns>
+        <summary>Sets whether the local traffic is exempted from the VPN.</summary>
+        <returns>This builder. This value cannot be null.</returns>
         <remarks>
-          <para>Excluding local routes can allow destinations, including DNS servers, to bypass the VPN and cannot be used with a non-bypassable VPN.</para>
+          <para>When this is set, the system will not use the VPN network when an app tries to send traffic for an IP address that is on a local network.</para>
+          <para>Note that there are important security implications. In particular, the networks that the device connects to typically decides what IP addresses are part of the local network. This means that for VPNs setting this flag, it is possible for anybody to set up a public network in such a way that traffic to arbitrary IP addresses will bypass the VPN, including traffic to services like DNS. When using this API, please consider the security implications for your particular case.</para>
+          <para>Note that because the local traffic will always bypass the VPN, it is not possible to set this flag on a non-bypassable VPN.</para>
+          <para>Requires the <see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels" /> feature which can be detected using <see cref="M:Android.Content.PM.PackageManager.HasSystemFeature(System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/Ikev2VpnProfile.Builder#setLocalRoutesExcluded(boolean)" title="Reference documentation">Java documentation for <code>android.net.Ikev2VpnProfile.Builder.setLocalRoutesExcluded(boolean)</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -572,17 +598,20 @@
         <Parameter Name="mtu" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="mtu">An MTU of at least 1280 bytes. When unset, Android chooses a safe value and dynamically calculates the link MTU.</param>
-        <summary>Sets the VPN interface MTU upper bound.</summary>
-        <returns>This builder.</returns>
+        <param name="mtu">the MTU (in bytes) of the VPN interface</param>
+        <summary>Set the upper bound of the maximum transmission unit (MTU) of the VPN interface.</summary>
+        <returns>this Builder object to facilitate chaining of method calls. This value cannot be null.</returns>
         <remarks>
+          <para>If it is not set, a safe value will be used. Additionally, the actual link MTU will be dynamically calculated/updated based on the underlying link's mtu.</para>
+          <para>Requires the <see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels">PackageManager#FEATURE_IPSEC_TUNNELS</see> feature which can be detected using <see cref="M:Android.Content.PM.PackageManager.HasSystemFeature(System.String)">PackageManager.hasSystemFeature(String)</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/Ikev2VpnProfile.Builder#setMaxMtu(int)" title="Reference documentation">Java documentation for <code>android.net.Ikev2VpnProfile.Builder.setMaxMtu(int)</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">Thrown when <paramref name="mtu" /> is less than 1280.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the value is not at least the minimum IPv6 MTU (1280)</exception>
       </Docs>
     </Member>
     <Member MemberName="SetMetered">
@@ -612,16 +641,18 @@
         <Parameter Name="isMetered" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="isMetered">
-          <c>true</c> to mark the VPN metered regardless of the underlying network; <c>false</c> to inherit underlying-network meteredness. The default is <c>true</c>.</param>
-        <summary>Sets whether the VPN is metered.</summary>
-        <returns>This builder.</returns>
+        <param name="isMetered"><c>true</c> if the VPN network should be treated as metered regardless of underlying network meteredness. Defaults to <c>true</c>.</param>
+        <summary>Marks the VPN network as metered.</summary>
+        <returns>this Builder object to facilitate chaining of method calls. This value cannot be null.</returns>
         <remarks>
+          <para>A VPN network is classified as metered when the user is sensitive to heavy data usage due to monetary costs and/or data limitations. In such cases, you should set this to <c>true</c> so that apps on the system can avoid doing large data transfers. Otherwise, set this to <c>false</c>. Doing so would cause VPN network to inherit its meteredness from the underlying network.</para>
+          <para>Requires the <see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels" /> feature which can be detected using <see cref="M:Android.Content.PM.PackageManager.HasSystemFeature(System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/Ikev2VpnProfile.Builder#setMetered(boolean)" title="Reference documentation">Java documentation for <code>android.net.Ikev2VpnProfile.Builder.setMetered(boolean)</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -659,15 +690,18 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="proxy">The proxy recommendation, which applications may ignore.</param>
-        <summary>Sets a proxy recommendation for the VPN network.</summary>
-        <returns>This builder.</returns>
+        <param name="proxy">the ProxyInfo to be set for the VPN network. This value may be null.</param>
+        <summary>Sets a proxy for the VPN network.</summary>
+        <returns>this Builder object to facilitate chaining of method calls. This value cannot be null.</returns>
         <remarks>
+          <para>Note that this proxy is only a recommendation and it may be ignored by apps.</para>
+          <para>Requires the <see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels">PackageManager#FEATURE_IPSEC_TUNNELS</see> feature which can be detected using <see cref="M:Android.Content.PM.PackageManager.HasSystemFeature(System.String)">PackageManager.hasSystemFeature(String)</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/Ikev2VpnProfile.Builder#setProxy(android.net.ProxyInfo)" title="Reference documentation">Java documentation for <code>android.net.Ikev2VpnProfile.Builder.setProxy(android.net.ProxyInfo)</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -698,17 +732,19 @@
         <Parameter Name="requiresInternetValidation" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="requiresInternetValidation">
-          <c>true</c> to request validation; otherwise, <c>false</c>. The default is <c>false</c>.</param>
-        <summary>Sets whether the VPN requires Internet validation.</summary>
-        <returns>This builder.</returns>
+        <param name="requiresInternetValidation"><c>true</c> if the framework should attempt to validate this VPN for Internet connectivity. Defaults to <c>false</c>.</param>
+        <summary>Request that this VPN undergoes Internet validation.</summary>
+        <returns>This builder. This value cannot be null.</returns>
         <remarks>
-          <para>A validated connection receives <c>NET_CAPABILITY_VALIDATED</c>; without validation, the capability is added after connection regardless of Internet reachability.</para>
+          <para>If this is true, the platform will perform basic validation checks for Internet connectivity over this VPN. If and when they succeed, the VPN network capabilities will reflect this by gaining the <see cref="F:Android.Net.NetCapability.Validated">NetworkCapabilities.NET_CAPABILITY_VALIDATED</see> capability.</para>
+          <para>If this is false, the platform assumes the VPN either is always capable of reaching the Internet or intends not to. In this case, the VPN network capabilities will always gain the <see cref="F:Android.Net.NetCapability.Validated">NetworkCapabilities.NET_CAPABILITY_VALIDATED</see> capability immediately after it connects, whether it can reach public Internet destinations or not.</para>
+          <para>Requires the <see cref="F:Android.Content.PM.PackageManager.FeatureIpsecTunnels">PackageManager#FEATURE_IPSEC_TUNNELS</see> feature which can be detected using <see cref="M:Android.Content.PM.PackageManager.HasSystemFeature(System.String)">PackageManager.hasSystemFeature(String)</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/net/Ikev2VpnProfile.Builder#setRequiresInternetValidation(boolean)" title="Reference documentation">Java documentation for <code>android.net.Ikev2VpnProfile.Builder.setRequiresInternetValidation(boolean)</code>.</a>
             </format>
           </para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>

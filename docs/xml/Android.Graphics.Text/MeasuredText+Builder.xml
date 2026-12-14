@@ -30,14 +30,10 @@
     <remarks>
       <para>Helper class for creating a <c>MeasuredText</c>.</para>
       <para />
-      <code lang="text/java">&lt;code&gt;
-            Paint paint = new Paint();
-            String text = "Hello, Android.";
-            MeasuredText mt = new MeasuredText.Builder(text.toCharArray())
-                 .appendStyleRun(paint, text.length, false)
-                 .build();
-            &lt;/code&gt;
-            </code>
+      <code lang="csharp">using var paint = new Paint();
+const string text = "Hello, Android.";
+using var builder = new MeasuredText.Builder(text.ToCharArray());
+using var measuredText = builder.AppendStyleRun(paint, text.Length, isRtl: false).Build();</code>
       <para>Note: The appendStyle and appendReplacementRun should be called to cover the text length.</para>
       <para>
         <format type="text/html">
@@ -79,9 +75,7 @@
         <param name="text">a text</param>
         <summary>Construct a builder with existing MeasuredText.</summary>
         <remarks>
-          <para>Construct a builder with existing MeasuredText.</para>
-          <para>The MeasuredText returned by build method will hold a reference of the text. Developer is
-            not supposed to modify the text.</para>
+          <para>Construct a builder with existing MeasuredText. The MeasuredText returned by build method will hold a reference of the text. Developer is not supposed to modify the text.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/text/MeasuredText.Builder#Builder(android.graphics.text.MeasuredText)" title="Reference documentation">Java documentation for <code>android.graphics.text.MeasuredText.Builder.Builder(android.graphics.text.MeasuredText)</code>.</a>
@@ -122,9 +116,8 @@
         <param name="text">a text</param>
         <summary>Construct a builder.</summary>
         <remarks>
-          <para>Construct a builder.</para>
-          <para>The MeasuredText returned by build method will hold a reference of the text. Developer is
-            not supposed to modify the text.</para>
+          <para>Construct a builder. The MeasuredText returned by build method will hold a reference of the text. Developer is not supposed to modify the text.</para>
+          <para><see cref="M:Android.Graphics.Text.MeasuredText.Builder.Build" /> uses a copy of the characters supplied to this constructor. Changes to the managed array after construction do not change the text in the result.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/text/MeasuredText.Builder#Builder(char[])" title="Reference documentation">Java documentation for <code>android.graphics.text.MeasuredText.Builder.Builder(char[])</code>.</a>
@@ -168,13 +161,12 @@
       </Parameters>
       <Docs>
         <param name="paint">The non-null paint used for the replacement run.</param>
-        <param name="length">The positive number of UTF-16 code units to replace, starting at the current offset. The run must not extend past the end of the paragraph.</param>
+        <param name="length">a length to be replaced with the object, can not exceed the length of the text</param>
         <param name="width">a replacement width of the range. The units of this value are pixels. Value is 0.0f or greater</param>
         <summary>Used to inform the text layout that the given length is replaced with the object of given width.</summary>
         <returns>This builder instance, with its current offset advanced by <paramref name="length" /> UTF-16 code units.</returns>
         <remarks>
           <para>Used to inform the text layout that the given length is replaced with the object of given width. Keeps an internal offset which increases at every append. The initial value for this offset is zero. After the style is applied the internal offset is moved to offset + length, and next call will start from this new position. Informs the layout engine that the given length should not be processed, instead the provided width should be used for calculating the width of that range.</para>
-          <para>Style and replacement runs must together cover the complete paragraph before <see cref="M:Android.Graphics.Text.MeasuredText.Builder.Build" /> is called. The replacement's width is supplied by the caller; this method does not draw the replacement object.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/text/MeasuredText.Builder#appendReplacementRun(android.graphics.Paint,%20int,%20float)" title="Reference documentation">Android reference for <code>android.graphics.text.MeasuredText.Builder.appendReplacementRun</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -210,13 +202,13 @@
       </Parameters>
       <Docs>
         <param name="paint">a paint. This value cannot be null.</param>
-        <param name="length">The positive number of UTF-16 code units to style, starting at the current offset. The run must not extend past the end of the paragraph.</param>
+        <param name="length">a length to be applied with a given paint, can not exceed the length of the text</param>
         <param name="isRtl">true if the text is in RTL context, otherwise false.</param>
         <summary>Apply styles to the given length.</summary>
         <returns>This builder instance, with its current offset advanced by <paramref name="length" /> UTF-16 code units.</returns>
         <remarks>
-          <para>Apply styles to the given length. Keeps an internal offset which increases at every append. The initial value for this offset is zero. After the style is applied the internal offset is moved to offset + length, and next call will start from this new position.</para>
-          <para><see cref="F:Android.Graphics.Paint.TextRunFlagRightEdge" /> and <see cref="F:Android.Graphics.Paint.TextRunFlagLeftEdge" /> are ignored and treated as if both were set.</para>
+          <para>Apply styles to the given length. Keeps an internal offset which increases at every append. The initial value for this offset is zero. After the style is applied the internal offset is moved to <c>offset + length</c>, and next call will start from this new position.</para>
+          <para><see cref="F:Android.Graphics.Paint.TextRunFlagRightEdge" /> and <see cref="F:Android.Graphics.Paint.TextRunFlagLeftEdge" /> are ignored and treated as both of them are set.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/text/MeasuredText.Builder#appendStyleRun(android.graphics.Paint,%20int,%20boolean)" title="Reference documentation">Android reference for <code>android.graphics.text.MeasuredText.Builder.appendStyleRun</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -261,7 +253,7 @@
       <Docs>
         <param name="paint">a paint. This value cannot be null.</param>
         <param name="lineBreakConfig">a line break configuration. This value may be null.</param>
-        <param name="length">The positive number of UTF-16 code units to style, starting at the current offset. The run must not extend past the end of the paragraph.</param>
+        <param name="length">a length to be applied with a given paint, can not exceed the length of the text</param>
         <param name="isRtl">true if the text is in RTL context, otherwise false.</param>
         <summary>Apply styles to the given length.</summary>
         <returns>This builder instance, with its current offset advanced by <paramref name="length" /> UTF-16 code units.</returns>
@@ -297,11 +289,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Creates a MeasuredText.</summary>
+        <summary>Creates a <see cref="T:Android.Graphics.Text.MeasuredText" />.</summary>
         <returns>A new measured-text instance for the complete paragraph, with the runs and computation settings supplied to this builder.</returns>
         <remarks>
-          <para>Creates a MeasuredText.</para>
-          <para>Once you called build() method, you can't reuse the Builder class again.</para>
+          <para>Creates a MeasuredText. Once you called <see cref="M:Android.Graphics.Text.MeasuredText.Builder.Build" /> method, you can't reuse the Builder class again.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/text/MeasuredText.Builder#build()" title="Reference documentation">Java documentation for <code>android.graphics.text.MeasuredText.Builder.build()</code>.</a>
@@ -313,6 +304,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if this Builder is reused. if the whole text is not covered by one or more runs (style or replacement)</exception>
       </Docs>
     </Member>
     <Member MemberName="HyphenationModeFast">
@@ -517,14 +509,16 @@
         <Parameter Name="computeHyphenation" Type="System.Boolean" />
       </Parameters>
       <Docs>
-        <param name="computeHyphenation">Whether to compute hyphenation information when building the measured text.</param>
+        <param name="computeHyphenation">true if you want to use automatic hyphenations.</param>
         <summary>By passing true to this method, the build method will compute all possible hyphenation pieces as well.</summary>
         <returns>This builder instance.</returns>
         <remarks>
-          <para>This method was deprecated in API level 33. Use <see cref="M:Android.Graphics.Text.MeasuredText.Builder.SetComputeHyphenation(System.Int32)" /> instead.</para>
-          <para>Pass <see langword="true" /> to compute hyphenation information when the paragraph is built. Pass <see langword="false" /> to skip that computation. The default is <see langword="false" />.</para>
-          <para>The greedy line-breaking path can compute hyphenation when needed without precomputed information. This path is used by <see cref="F:Android.Graphics.Text.BreakStrategy.Simple" /> and by paragraphs that contain tabs. Without tabs, <see cref="F:Android.Graphics.Text.BreakStrategy.HighQuality" /> and <see cref="F:Android.Graphics.Text.BreakStrategy.Balanced" /> use precomputed hyphenation information. For automatic hyphenation with these strategies, enable computation with <see langword="true" /> or use the integer overload with <see cref="F:Android.Graphics.Text.HyphenationMode.Normal" /> or <see cref="F:Android.Graphics.Text.HyphenationMode.Fast" />. The line breaker's hyphenation frequency must also permit hyphenation.</para>
-          <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/text/MeasuredText.Builder#setComputeHyphenation(boolean)" title="Reference documentation">Android reference for <code>android.graphics.text.MeasuredText.Builder.setComputeHyphenation</code>.</a></format></para>
+          <para>By passing <see langword="true" /> to this method, the <see cref="M:Android.Graphics.Text.MeasuredText.Builder.Build" /> method will compute all possible hyphenation pieces as well.
+            If you don't want to use automatic hyphenation, you can pass <see langword="false" /> to this method and save the computation time of hyphenation.
+            The default value is <see langword="false" />. Even if you pass <see langword="false" /> to this method,
+            you can still enable automatic hyphenation of <see cref="T:Android.Graphics.Text.LineBreaker" /> but line break computation becomes slower.</para>
+          <para>This member is deprecated. use <see cref="M:Android.Graphics.Text.MeasuredText.Builder.SetComputeHyphenation(System.Int32)" /> instead.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/text/MeasuredText.Builder#setComputeHyphenation(boolean)" title="Reference documentation">Java documentation for <code>android.graphics.text.MeasuredText.Builder.setComputeHyphenation(boolean)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -556,12 +550,11 @@
         <Parameter Name="mode" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="mode">The hyphenation mode, as the integer value of <see cref="F:Android.Graphics.Text.HyphenationMode.None" />, <see cref="F:Android.Graphics.Text.HyphenationMode.Normal" />, or <see cref="F:Android.Graphics.Text.HyphenationMode.Fast" />.</param>
-        <summary>Sets the mode used to compute hyphenation information when the paragraph is built.</summary>
+        <param name="mode">a hyphenation mode.</param>
+        <summary>By passing true to this method, the build method will calculate hyphenation break points faster with ignoring some typographic features, e.g. kerning.</summary>
         <returns>This builder instance.</returns>
         <remarks>
-          <para>Pass the integer value of <see cref="F:Android.Graphics.Text.HyphenationMode.None" /> to skip hyphenation computation, <see cref="F:Android.Graphics.Text.HyphenationMode.Normal" /> to compute it, or <see cref="F:Android.Graphics.Text.HyphenationMode.Fast" /> to use the faster algorithm. Only the fast mode ignores some shaping context, such as kerning around a hyphen. The default is no hyphenation computation.</para>
-          <para>If this builder was created from an existing <see cref="T:Android.Graphics.Text.MeasuredText" />, hyphenation computation must remain enabled or disabled as it was for that instance. Otherwise, <see cref="M:Android.Graphics.Text.MeasuredText.Builder.Build" /> fails.</para>
+          <para>By passing true to this method, the build method will calculate hyphenation break points faster with ignoring some typographic features, e.g. kerning. <see cref="F:Android.Graphics.Text.HyphenationMode.None" /> is by default.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/text/MeasuredText.Builder#setComputeHyphenation(int)" title="Reference documentation">Android reference for <code>android.graphics.text.MeasuredText.Builder.setComputeHyphenation</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -598,8 +591,7 @@
         <summary>By passing true to this method, the build method will compute all full layout information.</summary>
         <returns>This builder instance.</returns>
         <remarks>
-          <para>Pass <see langword="true" /> to compute full layout information. If you do not use <see cref="M:Android.Graphics.Text.MeasuredText.GetBounds(System.Int32,System.Int32,Android.Graphics.Rect)" />, you can pass <see langword="false" /> to save memory. The default is <see langword="true" />. If you pass <see langword="false" />, you can still call <see cref="M:Android.Graphics.Text.MeasuredText.GetBounds(System.Int32,System.Int32,Android.Graphics.Rect)" />, but it is slower.</para>
-          <para>A measured-text instance built with layout computation disabled cannot be used to construct another <see cref="T:Android.Graphics.Text.MeasuredText.Builder" />.</para>
+          <para>By passing true to this method, the build method will compute all full layout information. If you don't use <see cref="M:Android.Graphics.Text.MeasuredText.GetBounds(System.Int32,System.Int32,Android.Graphics.Rect)" />, you can pass false to this method and save the memory spaces. The default value is true. Even if you pass false to this method, you can still call getBounds but it becomes slower.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/text/MeasuredText.Builder#setComputeLayout(boolean)" title="Reference documentation">Android reference for <code>android.graphics.text.MeasuredText.Builder.setComputeLayout</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
