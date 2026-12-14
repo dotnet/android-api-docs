@@ -35,32 +35,32 @@
             the <see cref="F:Android.Manifest.Permission.BindNotificationListenerService" /> permission
             and include an intent filter with the <see cref="F:Android.Service.Notification.NotificationListenerService.ServiceInterface" /> action. For example:</para>
       <code lang="text/java">&lt;service android:name=".NotificationListener"
-                     android:label="&#64;string/service_name"
-                     android:exported="false"
-                     android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"&gt;
-                &lt;intent-filter&gt;
-                    &lt;action android:name="android.service.notification.NotificationListenerService" /&gt;
-                &lt;/intent-filter&gt;
-                &lt;meta-data
-                          android:name="android.service.notification.default_filter_types"
-                          android:value="conversations|alerting"&gt;
-                      &lt;/meta-data&gt;
-                &lt;meta-data
-                          android:name="android.service.notification.disabled_filter_types"
-                          android:value="ongoing|silent"&gt;
-                      &lt;/meta-data&gt;
-            &lt;/service&gt;</code>
+         android:label="@string/service_name"
+         android:exported="false"
+         android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.service.notification.NotificationListenerService" /&gt;
+    &lt;/intent-filter&gt;
+    &lt;meta-data
+              android:name="android.service.notification.default_filter_types"
+              android:value="conversations|alerting"&gt;
+          &lt;/meta-data&gt;
+    &lt;meta-data
+              android:name="android.service.notification.disabled_filter_types"
+              android:value="ongoing|silent"&gt;
+          &lt;/meta-data&gt;
+&lt;/service&gt;</code>
       <para>The service should wait for the <see cref="M:Android.Service.Notification.NotificationListenerService.OnListenerConnected" /> event
             before performing any operations. The <see cref="M:Android.Service.Notification.NotificationListenerService.RequestRebind(Android.Content.ComponentName)" />
             method is the <i>only</i> one that is safe to call before <see cref="M:Android.Service.Notification.NotificationListenerService.OnListenerConnected" />
             or after <see cref="M:Android.Service.Notification.NotificationListenerService.OnListenerDisconnected" />.</para>
       <para>Notification listeners cannot get notification access or be bound by the system on
-            ActivityManager#isLowRamDevice() low-RAM devices running Android Q (and below).
+            <see cref="P:Android.App.ActivityManager.IsLowRamDevice">low-RAM</see> devices running Android Q (and below).
             The system also ignores notification listeners running in a work profile. A
-            <c>android.app.admin.DevicePolicyManager</c> might block notifications originating from a work
+            <see cref="T:Android.App.Admin.DevicePolicyManager" /> might block notifications originating from a work
             profile.</para>
       <para>From <see cref="F:Android.OS.BuildVersionCodes.N" /> onward all callbacks are called on the main thread. Prior
-                to N, there is no guarantee on what thread the callback will happen.</para>
+            to N, there is no guarantee on what thread the callback will happen.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/service/notification/NotificationListenerService" title="Reference documentation">Java documentation for <code>android.service.notification.NotificationListenerService</code>.</a>
@@ -194,9 +194,7 @@
             upon being informed, the notification manager will actually remove all active notifications
             and you will get multiple <see cref="M:Android.Service.Notification.NotificationListenerService.OnNotificationRemoved(Android.Service.Notification.StatusBarNotification)" /> callbacks.</para>
           <para>The service should wait for the <see cref="M:Android.Service.Notification.NotificationListenerService.OnListenerConnected" /> event
-            before performing this operation.
-
-            <c>#cancelNotification(String, String, int)</c></para>
+            before performing this operation.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/notification/NotificationListenerService#cancelAllNotifications()" title="Reference documentation">Java documentation for <code>android.service.notification.NotificationListenerService.cancelAllNotifications()</code>.</a>
@@ -305,8 +303,7 @@
         <param name="tag">Tag of the notification as specified by the notifying app in
                 <see cref="M:Android.App.NotificationManager.Notify(System.String,System.Int32,Android.App.Notification)" />.</param>
         <param name="id">ID of the notification as specified by the notifying app in
-                <see cref="M:Android.App.NotificationManager.Notify(System.String,System.Int32,Android.App.Notification)" />.
-            &lt;p&gt;</param>
+                <see cref="M:Android.App.NotificationManager.Notify(System.String,System.Int32,Android.App.Notification)" />.</param>
         <summary>Inform the notification manager about dismissal of a single notification.</summary>
         <remarks>
           <para>Inform the notification manager about dismissal of a single notification.</para>
@@ -321,6 +318,10 @@
             <see cref="F:Android.App.NotificationFlags.AutoCancel" /> flag set.</para>
           <para>The service should wait for the <see cref="M:Android.Service.Notification.NotificationListenerService.OnListenerConnected" /> event
             before performing this operation.</para>
+          <para>This member is deprecated. Use <see cref="M:Android.Service.Notification.NotificationListenerService.CancelNotification(System.String)" />
+            instead. Beginning with <see cref="F:Android.OS.BuildVersionCodes.Lollipop" /> this method will no longer
+            cancel the notification. It will continue to cancel the notification for applications
+            whose <c>targetSdkVersion</c> is earlier than <see cref="F:Android.OS.BuildVersionCodes.Lollipop" />.</para>
           <para>This member is deprecated. Use <c>#cancelNotification(String key)</c>
             instead. Beginning with <see cref="F:Android.OS.BuildVersionCodes.Lollipop" /> this method will no longer
             cancel the notification. It will continue to cancel the notification for applications
@@ -479,8 +480,8 @@
           <para>Creates a conversation notification channel for a given package for a given user.</para>
           <para>This method will throw a security exception if you don't have access to notifications
             for the given user.</para>
-          <para>The caller must have <c>CompanionDeviceManager#getAssociations() an associated
-            device</c> or be the notification assistant in order to use this method.</para>
+          <para>The caller must have <see cref="P:Android.Companion.CompanionDeviceManager.Associations">an associated
+            device</see> or be the notification assistant in order to use this method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/notification/NotificationListenerService#createConversationNotificationChannelForPackage(java.lang.String,%20android.os.UserHandle,%20java.lang.String,%20java.lang.String)" title="Reference documentation">Java documentation for <code>android.service.notification.NotificationListenerService.createConversationNotificationChannelForPackage(java.lang.String, android.os.UserHandle, java.lang.String, java.lang.String)</code>.</a>
@@ -1004,8 +1005,8 @@
           <para>Returns all notification channel groups belonging to the given package for a given user.</para>
           <para>This method will throw a security exception if you don't have access to notifications
             for the given user.</para>
-          <para>The caller must have <c>CompanionDeviceManager#getAssociations() an associated
-            device</c> or be the notification assistant in order to use this method.</para>
+          <para>The caller must have <see cref="P:Android.Companion.CompanionDeviceManager.Associations">an associated
+            device</see> or be the notification assistant in order to use this method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/notification/NotificationListenerService#getNotificationChannelGroups(java.lang.String,%20android.os.UserHandle)" title="Reference documentation">Java documentation for <code>android.service.notification.NotificationListenerService.getNotificationChannelGroups(java.lang.String, android.os.UserHandle)</code>.</a>
@@ -1061,8 +1062,8 @@
           <para>Returns all notification channels belonging to the given package for a given user.</para>
           <para>This method will throw a security exception if you don't have access to notifications
             for the given user.</para>
-          <para>The caller must have <c>CompanionDeviceManager#getAssociations() an associated
-            device</c> or be the notification assistant in order to use this method.</para>
+          <para>The caller must have <see cref="P:Android.Companion.CompanionDeviceManager.Associations">an associated
+            device</see> or be the notification assistant in order to use this method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/notification/NotificationListenerService#getNotificationChannels(java.lang.String,%20android.os.UserHandle)" title="Reference documentation">Java documentation for <code>android.service.notification.NotificationListenerService.getNotificationChannels(java.lang.String, android.os.UserHandle)</code>.</a>
@@ -1397,8 +1398,8 @@
       </Parameters>
       <Docs>
         <param name="intent">The Intent that was used to bind to this service,
- as given to <see cref="M:Android.Content.Context.BindService(Android.Content.Intent,Android.Content.IServiceConnection,Android.Content.Bind)" />.  Note that any extras that were included with
- the Intent at that point will <i>not</i> be seen here.</param>
+                as given to <see cref="M:Android.Content.Context.BindService(Android.Content.Intent,Android.Content.IServiceConnection,Android.Content.Bind)" />.  Note that any extras that were included with
+                the Intent at that point will <i>not</i> be seen here.</param>
         <summary>This is not the lifecycle event you are looking for.</summary>
         <returns>Return an IBinder through which clients can call on to the service.</returns>
         <remarks>
@@ -1450,12 +1451,12 @@
       </Parameters>
       <Docs>
         <param name="interruptionFilter">The current
-                <c>#getCurrentInterruptionFilter() interruption filter</c>.</param>
+                <see cref="P:Android.Service.Notification.NotificationListenerService.CurrentInterruptionFilter">interruption filter</see>.</param>
         <summary>Implement this method to be notified when the
-            <c>#getCurrentInterruptionFilter() interruption filter</c> changed.</summary>
+            <see cref="P:Android.Service.Notification.NotificationListenerService.CurrentInterruptionFilter">interruption filter</see> changed.</summary>
         <remarks>
           <para>Implement this method to be notified when the
-            <c>#getCurrentInterruptionFilter() interruption filter</c> changed.</para>
+            <see cref="P:Android.Service.Notification.NotificationListenerService.CurrentInterruptionFilter">interruption filter</see> changed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/notification/NotificationListenerService#onInterruptionFilterChanged(int)" title="Reference documentation">Java documentation for <code>android.service.notification.NotificationListenerService.onInterruptionFilterChanged(int)</code>.</a>
@@ -1583,12 +1584,12 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="hints">The current <c>#getCurrentListenerHints() listener hints</c>.</param>
+        <param name="hints">The current <see cref="P:Android.Service.Notification.NotificationListenerService.CurrentListenerHints">listener hints</see>.</param>
         <summary>Implement this method to be notified when the
-            <c>#getCurrentListenerHints() Listener hints</c> change.</summary>
+            <see cref="P:Android.Service.Notification.NotificationListenerService.CurrentListenerHints">Listener hints</see> change.</summary>
         <remarks>
           <para>Implement this method to be notified when the
-            <c>#getCurrentListenerHints() Listener hints</c> change.</para>
+            <see cref="P:Android.Service.Notification.NotificationListenerService.CurrentListenerHints">Listener hints</see> change.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/notification/NotificationListenerService#onListenerHintsChanged(int)" title="Reference documentation">Java documentation for <code>android.service.notification.NotificationListenerService.onListenerHintsChanged(int)</code>.</a>
@@ -1652,8 +1653,8 @@
         <summary>Implement this method to learn about notification channel group modifications.</summary>
         <remarks>
           <para>Implement this method to learn about notification channel group modifications.</para>
-          <para>The caller must have <c>CompanionDeviceManager#getAssociations() an associated
-            device</c> in order to receive this callback.</para>
+          <para>The caller must have <see cref="P:Android.Companion.CompanionDeviceManager.Associations">an associated
+            device</see> in order to receive this callback.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/notification/NotificationListenerService#onNotificationChannelGroupModified(java.lang.String,%20android.os.UserHandle,%20android.app.NotificationChannelGroup,%20int)" title="Reference documentation">Java documentation for <code>android.service.notification.NotificationListenerService.onNotificationChannelGroupModified(java.lang.String, android.os.UserHandle, android.app.NotificationChannelGroup, int)</code>.</a>
@@ -1717,8 +1718,8 @@
         <summary>Implement this method to learn about notification channel modifications.</summary>
         <remarks>
           <para>Implement this method to learn about notification channel modifications.</para>
-          <para>The caller must have <c>CompanionDeviceManager#getAssociations() an associated
-            device</c> in order to receive this callback.</para>
+          <para>The caller must have <see cref="P:Android.Companion.CompanionDeviceManager.Associations">an associated
+            device</see> in order to receive this callback.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/notification/NotificationListenerService#onNotificationChannelModified(java.lang.String,%20android.os.UserHandle,%20android.app.NotificationChannel,%20int)" title="Reference documentation">Java documentation for <code>android.service.notification.NotificationListenerService.onNotificationChannelModified(java.lang.String, android.os.UserHandle, android.app.NotificationChannel, int)</code>.</a>
@@ -1815,6 +1816,7 @@
 </param>
         <summary>Implement this method to learn about new notifications as they are posted by apps.</summary>
         <remarks>
+          <para>Implement this method to learn about new notifications as they are posted by apps.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/notification/NotificationListenerService#onNotificationPosted(android.service.notification.StatusBarNotification,%20android.service.notification.NotificationListenerService.RankingMap)" title="Reference documentation">Java documentation for <code>android.service.notification.NotificationListenerService.onNotificationPosted(android.service.notification.StatusBarNotification, android.service.notification.NotificationListenerService.RankingMap)</code>.</a>
@@ -1859,6 +1861,7 @@
                               for active notifications.</param>
         <summary>Implement this method to be notified when the notification ranking changes.</summary>
         <remarks>
+          <para>Implement this method to be notified when the notification ranking changes.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/notification/NotificationListenerService#onNotificationRankingUpdate(android.service.notification.NotificationListenerService.RankingMap)" title="Reference documentation">Java documentation for <code>android.service.notification.NotificationListenerService.onNotificationRankingUpdate(android.service.notification.NotificationListenerService.RankingMap)</code>.</a>
@@ -1962,6 +1965,13 @@
 </param>
         <summary>Implement this method to learn when notifications are removed.</summary>
         <remarks>
+          <para>Implement this method to learn when notifications are removed.</para>
+          <para>NOTE: The <see cref="T:Android.Service.Notification.StatusBarNotification" /> object you receive will be "light"; that is, the
+            result from <see cref="P:Android.Service.Notification.StatusBarNotification.Notification" /> may be missing some heavyweight
+            fields such as <c>android.app.Notification.contentView</c> and
+            <c>android.app.Notification.largeIcon</c>. However, all other fields on
+            <see cref="T:Android.Service.Notification.StatusBarNotification" />, sufficient to match this call with a prior call to
+            <see cref="M:Android.Service.Notification.NotificationListenerService.OnNotificationPosted(Android.Service.Notification.StatusBarNotification)" />, will be intact.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/notification/NotificationListenerService#onNotificationRemoved(android.service.notification.StatusBarNotification,%20android.service.notification.NotificationListenerService.RankingMap)" title="Reference documentation">Java documentation for <code>android.service.notification.NotificationListenerService.onNotificationRemoved(android.service.notification.StatusBarNotification, android.service.notification.NotificationListenerService.RankingMap)</code>.</a>
@@ -2020,8 +2030,15 @@
                        was just removed.</param>
         <param name="rankingMap">The current ranking map that can be used to retrieve ranking information for active notifications.</param>
         <param name="reason">Value is one of the following: <see cref="F:Android.Service.Notification.NotificationCancelReason.Click" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.Cancel" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.CancelAll" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.Error" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.PackageChanged" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.UserStopped" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.PackageBanned" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.AppCancel" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.AppCancelAll" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.ListenerCancel" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.ListenerCancelAll" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.GroupSummaryCanceled" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.GroupOptimization" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.PackageSuspended" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.ProfileTurnedOff" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.Unautobundled" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.ChannelBanned" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.Snoozed" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.Timeout" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.ChannelRemoved" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.ClearData" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.AssistantCancel" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.Lockdown" />; <see cref="F:Android.Service.Notification.NotificationCancelReason.ReasonBundleDismissed" /></param>
-        <summary>Implement this method to learn when notifications are removed.</summary>
+        <summary>Implement this method to learn when notifications are removed and why.</summary>
         <remarks>
+          <para>Implement this method to learn when notifications are removed and why.</para>
+          <para>NOTE: The <see cref="T:Android.Service.Notification.StatusBarNotification" /> object you receive will be "light"; that is, the
+            result from <see cref="P:Android.Service.Notification.StatusBarNotification.Notification" /> may be missing some heavyweight
+            fields such as <c>android.app.Notification.contentView</c> and
+            <c>android.app.Notification.largeIcon</c>. However, all other fields on
+            <see cref="T:Android.Service.Notification.StatusBarNotification" />, sufficient to match this call with a prior call to
+            <see cref="M:Android.Service.Notification.NotificationListenerService.OnNotificationPosted(Android.Service.Notification.StatusBarNotification)" />, will be intact.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/notification/NotificationListenerService#onNotificationRemoved(android.service.notification.StatusBarNotification,%20android.service.notification.NotificationListenerService.RankingMap,%20int)" title="Reference documentation">Android reference for <code>android.service.notification.NotificationListenerService.onNotificationRemoved</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the
@@ -2342,16 +2359,16 @@
       </Parameters>
       <Docs>
         <param name="interruptionFilter">One of the INTERRUPTION_FILTER_ constants.</param>
-        <summary>Sets the desired <c>#getCurrentInterruptionFilter() interruption filter</c>.</summary>
+        <summary>Sets the desired <see cref="P:Android.Service.Notification.NotificationListenerService.CurrentInterruptionFilter">interruption filter</see>.</summary>
         <remarks>
-          <para>Sets the desired <c>#getCurrentInterruptionFilter() interruption filter</c>.</para>
+          <para>Sets the desired <see cref="P:Android.Service.Notification.NotificationListenerService.CurrentInterruptionFilter">interruption filter</see>.</para>
           <para>This is merely a request, the host may or may not choose to apply the requested
             interruption filter depending on other listener requests or other global state.</para>
           <para>Listen for updates using <see cref="M:Android.Service.Notification.NotificationListenerService.OnInterruptionFilterChanged(Android.Service.Notification.InterruptionFilterType)" />.</para>
           <para>Apps targeting <see cref="F:Android.OS.BuildVersionCodes.VanillaIceCream" /> and above (with some
             exceptions, such as companion device managers) cannot modify the global interruption filter.
             Calling this method will instead activate or deactivate an
-            <c>android.app.AutomaticZenRule</c> associated to the app.</para>
+            <see cref="T:Android.App.AutomaticZenRule" /> associated to the app.</para>
           <para>The service should wait for the <see cref="M:Android.Service.Notification.NotificationListenerService.OnListenerConnected" /> event
             before performing this operation.</para>
           <para>
@@ -2398,9 +2415,9 @@
       </Parameters>
       <Docs>
         <param name="hints">One or more of the HINT_ constants.</param>
-        <summary>Sets the desired <c>#getCurrentListenerHints() listener hints</c>.</summary>
+        <summary>Sets the desired <see cref="P:Android.Service.Notification.NotificationListenerService.CurrentListenerHints">listener hints</see>.</summary>
         <remarks>
-          <para>Sets the desired <c>#getCurrentListenerHints() listener hints</c>.</para>
+          <para>Sets the desired <see cref="P:Android.Service.Notification.NotificationListenerService.CurrentListenerHints">listener hints</see>.</para>
           <para>This is merely a request, the host may or may not choose to take action depending
             on other listener requests or other global state.</para>
           <para>Listen for updates using <see cref="M:Android.Service.Notification.NotificationListenerService.OnListenerHintsChanged(Android.Service.Notification.NotificationListenerServiceHint)" />.</para>
@@ -2905,8 +2922,8 @@
             to reflect changes a user has made to the channel via the listener's user interface.</para>
           <para>This method will throw a security exception if you don't have access to notifications
             for the given user.</para>
-          <para>The caller must have <c>CompanionDeviceManager#getAssociations() an associated
-            device</c> or be the notification assistant in order to use this method.</para>
+          <para>The caller must have <see cref="P:Android.Companion.CompanionDeviceManager.Associations">an associated
+            device</see> or be the notification assistant in order to use this method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/notification/NotificationListenerService#updateNotificationChannel(java.lang.String,%20android.os.UserHandle,%20android.app.NotificationChannel)" title="Reference documentation">Java documentation for <code>android.service.notification.NotificationListenerService.updateNotificationChannel(java.lang.String, android.os.UserHandle, android.app.NotificationChannel)</code>.</a>
