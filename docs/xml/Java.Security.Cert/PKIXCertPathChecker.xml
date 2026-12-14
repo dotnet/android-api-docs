@@ -52,20 +52,20 @@
             For example, an implementation may check for and process a critical private
             extension of each certificate in a certification path.</para>
       <para>Instances of <c>PKIXCertPathChecker</c> are passed as parameters
-            using the <c>PKIXParameters#setCertPathCheckers setCertPathCheckers</c>
-            or <c>PKIXParameters#addCertPathChecker addCertPathChecker</c> methods
+            using the <see cref="P:Java.Security.Cert.PKIXParameters.CertPathCheckers" />
+            or <see cref="M:Java.Security.Cert.PKIXParameters.AddCertPathChecker(Java.Security.Cert.PKIXCertPathChecker)" /> methods
             of the <c>PKIXParameters</c> and <c>PKIXBuilderParameters</c>
-            class. Each of the <c>PKIXCertPathChecker</c>s <c>#check check</c>
+            class. Each of the <c>PKIXCertPathChecker</c>s <c>check</c>
             methods will be called, in turn, for each certificate processed by a PKIX
             <c>CertPathValidator</c> or <c>CertPathBuilder</c>
             implementation.</para>
       <para>A <c>PKIXCertPathChecker</c> may be called multiple times on
             successive certificates in a certification path. Concrete subclasses
             are expected to maintain any internal state that may be necessary to
-            check successive certificates. The <c>#init init</c> method is used
+            check successive certificates. The <see cref="M:Java.Security.Cert.PKIXCertPathChecker.Init(System.Boolean)" /> method is used
             to initialize the internal state of the checker so that the certificates
             of a new certification path may be checked. A stateful implementation
-            <b>must</b> override the <c>#clone clone</c> method if necessary in
+            <b>must</b> override the <see cref="M:Java.Security.Cert.PKIXCertPathChecker.Clone" /> method if necessary in
             order to allow a PKIX <c>CertPathBuilder</c> to efficiently
             backtrack and try other paths. In these situations, the
             <c>CertPathBuilder</c> is able to restore prior path validation
@@ -78,7 +78,7 @@
             it is presented with certificates in the reverse direction) and <b>may</b>
             support forward checking (the ability to perform its checks when it is
             presented with certificates in the forward direction). The
-            <c>#isForwardCheckingSupported isForwardCheckingSupported</c> method
+            <see cref="P:Java.Security.Cert.PKIXCertPathChecker.IsForwardCheckingSupported" /> method
             indicates whether forward checking is supported.</para>
       <para>Additional input parameters required for executing the check may be
             specified through constructors of concrete implementations of this class.</para>
@@ -193,10 +193,13 @@
         <Parameter Name="cert" Type="Java.Security.Cert.Certificate" />
       </Parameters>
       <Docs>
-        <param name="cert">The certificate to be checked.</param>
-        <summary>Performs checks on the specified certificate using its internal state.</summary>
+        <param name="cert">the <c>Certificate</c> to be checked</param>
+        <summary>Performs the check(s) on the specified certificate using its internal
+            state.</summary>
         <remarks>
-          <para>The certificates are presented in the order specified by the <c>Init</c> method.</para>
+          <para>Performs the check(s) on the specified certificate using its internal
+            state. The certificates are presented in the order specified by the
+            <c>init</c> method.</para>
           <para>This implementation calls
             <c>check(cert, java.util.Collections.&lt;String&gt;emptySet())</c>.</para>
           <para>
@@ -271,6 +274,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Security.Cert.CertPathValidatorException">if the specified certificate does
+                not pass the check</exception>
       </Docs>
     </Member>
     <Member MemberName="Clone">
@@ -353,7 +358,7 @@
         <remarks>
           <para>Initializes the internal state of this <c>PKIXCertPathChecker</c>.</para>
           <para>The <c>forward</c> flag specifies the order that
-            certificates will be passed to the <c>#check check</c> method
+            certificates will be passed to the <c>check</c> method
             (forward or reverse). A <c>PKIXCertPathChecker</c> <b>must</b>
             support reverse checking and <b>may</b> support forward checking.</para>
           <para>
@@ -368,10 +373,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Security.Cert.CertPathValidatorException">if initialization of this <c>PKIXCertPathChecker</c>
-             instance fails, or if it cannot process certificates in the
-             specified order.
-</exception>
+        <exception cref="T:Java.Security.Cert.CertPathValidatorException">if this
+                <c>PKIXCertPathChecker</c> is unable to check certificates in
+                the specified order; it should never be thrown if the forward flag
+                is false since reverse checking must be supported</exception>
       </Docs>
     </Member>
     <Member MemberName="IsForwardCheckingSupported">

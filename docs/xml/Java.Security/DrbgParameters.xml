@@ -38,14 +38,12 @@
       <para>According to
             <see href="http://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-90Ar1.pdf">
             NIST Special Publication 800-90A Revision 1, Recommendation for Random
-            Number Generation Using Deterministic Random Bit Generators</see> (800-90Ar1),
-            &lt;blockquote&gt;
-            A DRBG is based on a DRBG mechanism as specified in this Recommendation
+            Number Generation Using Deterministic Random Bit Generators</see> (800-90Ar1),</para>
+      <para>A DRBG is based on a DRBG mechanism as specified in this Recommendation
             and includes a source of randomness. A DRBG mechanism uses an algorithm
             (i.e., a DRBG algorithm) that produces a sequence of bits from an initial
             value that is determined by a seed that is determined from the output of
-            the randomness source."
-            &lt;/blockquote&gt;</para>
+            the randomness source."</para>
       <para>The 800-90Ar1 specification allows for a variety of DRBG implementation
             choices, such as:</para>
       <list type="bullet">
@@ -58,7 +56,7 @@
         <item>
           <description>a DRBG algorithm (for example, SHA-256 for Hash_DRBG and AES-256
             for CTR_DRBG. Please note that it is not the algorithm used in
-            <c>SecureRandom#getInstance</c>, which we will call a
+            <c>SecureRandom.getInstance</c>, which we will call a
             <i>SecureRandom algorithm</i> below),</description>
         </item>
         <item>
@@ -86,31 +84,31 @@
         </item>
       </list>
       <para>A DRBG instance can be instantiated with parameters from an
-            <c>DrbgParameters.Instantiation</c> object and other information
+            <see cref="T:Java.Security.DrbgParameters.Instantiation" /> object and other information
             (for example, the nonce, which is not managed by this API). This maps
             to the <c>Instantiate_function</c> defined in NIST SP 800-90Ar1.</para>
       <para>A DRBG instance can be reseeded with parameters from a
-            <c>DrbgParameters.Reseed</c> object. This maps to the
+            <see cref="T:Java.Security.DrbgParameters.Reseed" /> object. This maps to the
             <c>Reseed_function</c> defined in NIST SP 800-90Ar1. Calling
             <see cref="M:Java.Security.SecureRandom.Reseed" /> is equivalent to calling
             <see cref="M:Java.Security.SecureRandom.Reseed(Java.Security.ISecureRandomParameters)" /> with the effective
             instantiated prediction resistance flag (as returned by
             <see cref="P:Java.Security.SecureRandom.Parameters" />) with no additional input.</para>
       <para>A DRBG instance generates data with additional parameters from a
-            <c>DrbgParameters.NextBytes</c> object. This maps to the
+            <see cref="T:Java.Security.DrbgParameters.NextBytes" /> object. This maps to the
             <c>Generate_function</c> defined in NIST SP 800-90Ar1. Calling
             <see cref="M:Java.Util.Random.NextBytes(System.Byte[])" /> is equivalent to calling
             <see cref="M:Java.Security.SecureRandom.NextBytes(System.Byte[],Java.Security.ISecureRandomParameters)" />
             with the effective instantiated strength and prediction resistance flag
             (as returned by <see cref="P:Java.Security.SecureRandom.Parameters" />) with no
             additional input.</para>
-      <para>A DRBG should be implemented as a subclass of <c>SecureRandomSpi</c>.
+      <para>A DRBG should be implemented as a subclass of <see cref="T:Java.Security.SecureRandomSpi" />.
             It is recommended that the implementation contain the 1-arg
-            <see cref="M:Java.Security.SecureRandomSpi.#ctor(Java.Security.ISecureRandomParameters)" /> constructor
+            <see cref="M:Java.Security.SecureRandomSpi.#ctor(Java.Security.ISecureRandomParameters)">constructor</see>
             that takes a <c>DrbgParameters.Instantiation</c> argument. If implemented
             this way, this implementation can be chosen by any
             <c>SecureRandom.getInstance()</c> method. If it is chosen by a
-            <c>SecureRandom.getInstance()</c> with a <c>SecureRandomParameters</c>
+            <c>SecureRandom.getInstance()</c> with a <see cref="T:Java.Security.ISecureRandomParameters" />
             parameter, the parameter is passed into this constructor. If it is chosen
             by a <c>SecureRandom.getInstance()</c> without a
             <c>SecureRandomParameters</c> parameter, the constructor is called with
@@ -128,8 +126,8 @@
             the <see cref="M:Java.Security.SecureRandomSpi.EngineNextBytes(System.Byte[],Java.Security.ISecureRandomParameters)" />
             method which takes a <c>DrbgParameters.NextBytes</c> parameter. Unless
             the result of <see cref="P:Java.Security.SecureRandom.Parameters" /> has its
-            DrbgParameters.Instantiation#getCapability() capability being
-            <c>Capability#NONE NONE</c>, it must implement
+            <see cref="P:Java.Security.DrbgParameters.Instantiation.Capability">capability</see> being
+            <see cref="P:Java.Security.DrbgParameters.Capability.None" />, it must implement
             <see cref="M:Java.Security.SecureRandomSpi.EngineReseed(Java.Security.ISecureRandomParameters)" /> which takes
             a <c>DrbgParameters.Reseed</c> parameter.</para>
       <para>On the other hand, if a DRBG implementation does not contain a constructor
@@ -147,51 +145,49 @@
             by retaining the configuration and effective parameters, but the internal
             state must not be serialized and the deserialized object must be
             reinstantiated.</para>
-      <para>Examples:
-            &lt;blockquote&gt;</para>
+      <para>Examples:</para>
       <code lang="text/java">SecureRandom drbg;
-            byte[] buffer = new byte[32];
-            
-            // Any DRBG is OK
-            drbg = SecureRandom.getInstance("DRBG");
-            drbg.nextBytes(buffer);
-            
-            SecureRandomParameters params = drbg.getParameters();
-            if (params instanceof DrbgParameters.Instantiation) {
-                DrbgParameters.Instantiation ins = (DrbgParameters.Instantiation) params;
-                if (ins.getCapability().supportsReseeding()) {
-                    drbg.reseed();
-                }
-            }
-            
-            // The following call requests a weak DRBG instance. It is only
-            // guaranteed to support 112 bits of security strength.
-            drbg = SecureRandom.getInstance("DRBG",
-                    DrbgParameters.instantiation(112, NONE, null));
-            
-            // Both the next two calls will likely fail, because drbg could be
-            // instantiated with a smaller strength with no prediction resistance
-            // support.
-            drbg.nextBytes(buffer,
-                    DrbgParameters.nextBytes(256, false, "more".getBytes()));
-            drbg.nextBytes(buffer,
-                    DrbgParameters.nextBytes(112, true, "more".getBytes()));
-            
-            // The following call requests a strong DRBG instance, with a
-            // personalization string. If it successfully returns an instance,
-            // that instance is guaranteed to support 256 bits of security strength
-            // with prediction resistance available.
-            drbg = SecureRandom.getInstance("DRBG", DrbgParameters.instantiation(
-                    256, PR_AND_RESEED, "hello".getBytes()));
-            
-            // Prediction resistance is not requested in this single call,
-            // but an additional input is used.
-            drbg.nextBytes(buffer,
-                    DrbgParameters.nextBytes(-1, false, "more".getBytes()));
-            
-            // Same for this call.
-            drbg.reseed(DrbgParameters.reseed(false, "extra".getBytes()));</code>
-      <para>&lt;/blockquote&gt;</para>
+byte[] buffer = new byte[32];
+
+// Any DRBG is OK
+drbg = SecureRandom.getInstance("DRBG");
+drbg.nextBytes(buffer);
+
+SecureRandomParameters params = drbg.getParameters();
+if (params instanceof DrbgParameters.Instantiation) {
+    DrbgParameters.Instantiation ins = (DrbgParameters.Instantiation) params;
+    if (ins.getCapability().supportsReseeding()) {
+        drbg.reseed();
+    }
+}
+
+// The following call requests a weak DRBG instance. It is only
+// guaranteed to support 112 bits of security strength.
+drbg = SecureRandom.getInstance("DRBG",
+        DrbgParameters.instantiation(112, NONE, null));
+
+// Both the next two calls will likely fail, because drbg could be
+// instantiated with a smaller strength with no prediction resistance
+// support.
+drbg.nextBytes(buffer,
+        DrbgParameters.nextBytes(256, false, "more".getBytes()));
+drbg.nextBytes(buffer,
+        DrbgParameters.nextBytes(112, true, "more".getBytes()));
+
+// The following call requests a strong DRBG instance, with a
+// personalization string. If it successfully returns an instance,
+// that instance is guaranteed to support 256 bits of security strength
+// with prediction resistance available.
+drbg = SecureRandom.getInstance("DRBG", DrbgParameters.instantiation(
+        256, PR_AND_RESEED, "hello".getBytes()));
+
+// Prediction resistance is not requested in this single call,
+// but an additional input is used.
+drbg.nextBytes(buffer,
+        DrbgParameters.nextBytes(-1, false, "more".getBytes()));
+
+// Same for this call.
+drbg.reseed(DrbgParameters.reseed(false, "extra".getBytes()));</code>
       <para>Added in 9.</para>
       <para>
         <format type="text/html">
@@ -265,12 +261,15 @@
         <param name="strength">security strength in bits, -1 for default strength if used in getInstance.</param>
         <param name="capability">capability</param>
         <param name="personalizationString">personalization string as a byte array, can be null. The content of this byte array will be copied.</param>
-        <summary>Generates a DrbgParameters.Instantiation object.</summary>
+        <summary>Generates a <see cref="T:Java.Security.DrbgParameters.Instantiation" /> object.</summary>
         <returns>a new Instantiation object</returns>
         <remarks>
-          <para>Generates a DrbgParameters.Instantiation object.</para>
+          <para>Generates a <see cref="T:Java.Security.DrbgParameters.Instantiation" /> object.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/DrbgParameters.html#instantiation(int,java.security.DrbgParameters.Capability,byte[])" title="Reference documentation">Java reference for <code>java.security.DrbgParameters.instantiation</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>capability</c> is <c>null</c></exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>strength</c> is less than -1</exception>
       </Docs>
     </Member>
     <Member MemberName="InvokeNextBytes">
@@ -309,12 +308,14 @@
         <param name="strength">requested security strength in bits. If set to -1, the effective strength will be used.</param>
         <param name="predictionResistance">prediction resistance requested</param>
         <param name="additionalInput">additional input, can be null. The content of this byte array will be copied.</param>
-        <summary>Generates a DrbgParameters.NextBytes object.</summary>
+        <summary>Generates a <see cref="T:Java.Security.DrbgParameters.NextBytes" /> object.</summary>
         <returns>a new NextBytes object</returns>
         <remarks>
-          <para>Generates a DrbgParameters.NextBytes object.</para>
+          <para>Generates a <see cref="T:Java.Security.DrbgParameters.NextBytes" /> object.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/DrbgParameters.html#nextBytes(int,boolean,byte[])" title="Reference documentation">Java reference for <code>java.security.DrbgParameters.nextBytes</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>strength</c> is less than -1</exception>
       </Docs>
     </Member>
     <Member MemberName="InvokeReseed">
@@ -351,11 +352,12 @@
       <Docs>
         <param name="predictionResistance">prediction resistance requested</param>
         <param name="additionalInput">additional input, can be null. The content of this byte array will be copied.</param>
-        <summary>Generates a DrbgParameters.Reseed object.</summary>
+        <summary>Generates a <see cref="T:Java.Security.DrbgParameters.Reseed" /> object.</summary>
         <returns>a new Reseed object</returns>
         <remarks>
-          <para>Generates a DrbgParameters.Reseed object.</para>
+          <para>Generates a <see cref="T:Java.Security.DrbgParameters.Reseed" /> object.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/DrbgParameters.html#reseed(boolean,byte[])" title="Reference documentation">Java reference for <code>java.security.DrbgParameters.reseed</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>

@@ -42,9 +42,9 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>Android doesn't support <c>SecurityManager</c>.</summary>
+    <summary>Android doesn't support <see cref="T:Java.Lang.SecurityManager" />.</summary>
     <remarks>
-      <para>Android doesn't support <c>SecurityManager</c>. Do not use this class.</para>
+      <para>Android doesn't support <see cref="T:Java.Lang.SecurityManager" />. Do not use this class.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/java/security/Permission" title="Reference documentation">Java documentation for <code>java.security.Permission</code>.</a>
@@ -167,15 +167,18 @@
         <Parameter Name="object" Type="Java.Lang.Object" />
       </Parameters>
       <Docs>
-        <param name="object">The object being guarded. The Android base implementation ignores this argument.</param>
-        <summary>In the Android base implementation, returns without checking access to the object.</summary>
+        <param name="object">the object being protected by the guard.</param>
+        <summary>Determines whether or not to allow access to the guarded object
+            <c>object</c>.</summary>
         <remarks>
-          <para>On Android, the base implementation does not perform an access check. Derived classes can override this method.</para>
+          <para>Determines whether or not to allow access to the guarded object
+            <c>object</c>. Returns silently if access is allowed.
+            Otherwise, throws a SecurityException.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/Permission.html#checkGuard(java.lang.Object)" title="Reference documentation">Java reference for <code>java.security.Permission.checkGuard</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.SecurityException" />
+        <exception cref="T:Java.Lang.SecurityException">if access is denied.</exception>
       </Docs>
     </Member>
     <Member MemberName="Equals">
@@ -201,11 +204,51 @@
         <Parameter Name="obj" Type="Java.Lang.Object" />
       </Parameters>
       <Docs>
-        <param name="obj">the object we are testing for equality with this object.</param>
-        <summary>Checks two Permission objects for equality.</summary>
-        <returns>true if both Permission objects are equivalent.</returns>
+        <param name="obj">the reference object with which to compare.</param>
+        <summary>Indicates whether some other object is "equal to" this one.</summary>
+        <returns><c>true</c> if this object is the same as the obj
+                argument; <c>false</c> otherwise.</returns>
         <remarks>
-          <para>Checks two Permission objects for equality. Do not use the equals method for making access control decisions; use the implies method.</para>
+          <para>Indicates whether some other object is "equal to" this one.</para>
+          <para>The <c>equals</c> method implements an equivalence relation
+            on non-null object references:</para>
+          <list type="bullet">
+            <item>
+              <description>It is <i>reflexive</i>: for any non-null reference value
+                <c>x</c>, <c>x.equals(x)</c> should return
+                <c>true</c>.</description>
+            </item>
+            <item>
+              <description>It is <i>symmetric</i>: for any non-null reference values
+                <c>x</c> and <c>y</c>, <c>x.equals(y)</c>
+                should return <c>true</c> if and only if
+                <c>y.equals(x)</c> returns <c>true</c>.</description>
+            </item>
+            <item>
+              <description>It is <i>transitive</i>: for any non-null reference values
+                <c>x</c>, <c>y</c>, and <c>z</c>, if
+                <c>x.equals(y)</c> returns <c>true</c> and
+                <c>y.equals(z)</c> returns <c>true</c>, then
+                <c>x.equals(z)</c> should return <c>true</c>.</description>
+            </item>
+            <item>
+              <description>It is <i>consistent</i>: for any non-null reference values
+                <c>x</c> and <c>y</c>, multiple invocations of
+                <c>x.equals(y)</c> consistently return <c>true</c>
+                or consistently return <c>false</c>, provided no
+                information used in <c>equals</c> comparisons on the
+                objects is modified.</description>
+            </item>
+            <item>
+              <description>For any non-null reference value <c>x</c>,
+                <c>x.equals(null)</c> should return <c>false</c>.</description>
+            </item>
+          </list>
+          <para>An equivalence relation partitions the elements it operates on
+            into <i>equivalence classes</i>; all the members of an
+            equivalence class are equal to each other. Members of an
+            equivalence class are substitutable for each other, at least
+            for some purposes.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/Permission.html#equals(java.lang.Object)" title="Reference documentation">Java reference for <code>java.security.Permission.equals</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -232,10 +275,35 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns the hash code value for this Permission object.</summary>
+        <summary>Returns a hash code value for the object.</summary>
         <returns>a hash code value for this object.</returns>
         <remarks>
-          <para>Returns the hash code value for this Permission object. The required hashCode behavior for Permission Objects is the following: Whenever it is invoked on the same Permission object more than once during an execution of a Java application, the hashCode method must consistently return the same integer. This integer need not remain consistent from one execution of an application to another execution of the same application; If two Permission objects are equal according to the equals method, then calling the hashCode method on each of the two Permission objects must produce the same integer result.</para>
+          <para>Returns a hash code value for the object. This method is
+            supported for the benefit of hash tables such as those provided by
+            <see cref="T:Java.Util.HashMap" />.</para>
+          <para>The general contract of <c>hashCode</c> is:</para>
+          <list type="bullet">
+            <item>
+              <description>Whenever it is invoked on the same object more than once during
+                an execution of a Java application, the <c>hashCode</c> method
+                must consistently return the same integer, provided no information
+                used in <c>equals</c> comparisons on the object is modified.
+                This integer need not remain consistent from one execution of an
+                application to another execution of the same application.</description>
+            </item>
+            <item>
+              <description>If two objects are equal according to the <see cref="M:Java.Security.Permission.Equals(Java.Lang.Object)" /> method, then calling the <c>    hashCode</c> method on each of the two objects must produce the
+                same integer result.</description>
+            </item>
+            <item>
+              <description>It is <i>not</i> required that if two objects are unequal
+                according to the <see cref="M:Java.Security.Permission.Equals(Java.Lang.Object)" /> method, then
+                calling the <c>hashCode</c> method on each of the two objects
+                must produce distinct integer results.  However, the programmer
+                should be aware that producing distinct integer results for
+                unequal objects may improve the performance of hash tables.</description>
+            </item>
+          </list>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/Permission.html#hashCode()" title="Reference documentation">Java reference for <code>java.security.Permission.hashCode</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
