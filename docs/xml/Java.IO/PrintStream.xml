@@ -60,11 +60,11 @@
       <para>All characters printed by a <c>PrintStream</c> are converted into
             bytes using the given encoding or charset, or the platform's default
             character encoding if not specified.
-            The <c>PrintWriter</c> class should be used in situations that require
+            The <see cref="T:Java.IO.PrintWriter" /> class should be used in situations that require
             writing characters rather than bytes.</para>
       <para>This class always replaces malformed and unmappable character sequences
             with the charset's default replacement string.
-            The java.nio.charset.CharsetEncoder class should be used when more
+            The <see cref="T:Java.Nio.Charset.CharsetEncoder" /> class should be used when more
             control over the encoding process is required.</para>
       <para>Added in 1.0.</para>
       <para>
@@ -108,6 +108,11 @@
         <summary>Creates a new print stream, without automatic line flushing, with the
             specified file.</summary>
         <remarks>
+          <para>Creates a new print stream, without automatic line flushing, with the
+            specified file.  This convenience constructor creates the necessary
+            intermediate <see cref="T:Java.IO.OutputStreamWriter" />,
+            which will encode characters using the <see cref="M:Java.Nio.Charset.Charset.DefaultCharset">default charset</see> for this
+            instance of the Java virtual machine.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#PrintStream(java.io.File)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.PrintStream(java.io.File)</code>.</a>
@@ -120,8 +125,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.FileNotFoundException">if an error occurs while opening or creating the target file.
-</exception>
+        <exception cref="T:Java.IO.FileNotFoundException">If the given file object does not denote an existing, writable
+                regular file and a new regular file of that name cannot be
+                created, or if some other error occurs while opening or
+                creating the file</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager is present and <c>checkWrite(file.getPath())</c>
+                denies write access to the file</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -146,8 +155,12 @@
       <Docs>
         <param name="out">The output stream to which values and objects will be
                                printed</param>
-        <summary>Creates a new print stream.</summary>
+        <summary>Creates a new print stream, without automatic line flushing, with the
+            specified OutputStream.</summary>
         <remarks>
+          <para>Creates a new print stream, without automatic line flushing, with the
+            specified OutputStream. Characters written to the stream are converted
+            to bytes using the platform's default character encoding.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#PrintStream(java.io.OutputStream)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.PrintStream(java.io.OutputStream)</code>.</a>
@@ -191,6 +204,11 @@
         <summary>Creates a new print stream, without automatic line flushing, with the
             specified file name.</summary>
         <remarks>
+          <para>Creates a new print stream, without automatic line flushing, with the
+            specified file name.  This convenience constructor creates
+            the necessary intermediate <see cref="T:Java.IO.OutputStreamWriter" />, which will encode characters using the
+            <see cref="M:Java.Nio.Charset.Charset.DefaultCharset">default charset</see>
+            for this instance of the Java virtual machine.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#PrintStream(java.lang.String)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.PrintStream(java.lang.String)</code>.</a>
@@ -203,8 +221,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.FileNotFoundException">if an error occurs while opening or creating the target file.
-</exception>
+        <exception cref="T:Java.IO.FileNotFoundException">If the given file object does not denote an existing, writable
+                regular file and a new regular file of that name cannot be
+                created, or if some other error occurs while opening or
+                creating the file</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager is present and <c>checkWrite(fileName)</c> denies write
+                access to the file</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -236,10 +258,14 @@
                     file exists, then it will be truncated to zero size; otherwise,
                     a new file will be created.  The output will be written to the
                     file and is buffered.</param>
-        <param name="charset">A java.nio.charset.Charset charset</param>
+        <param name="charset">A <see cref="T:Java.Nio.Charset.Charset">charset</see></param>
         <summary>Creates a new print stream, without automatic line flushing, with the
             specified file and charset.</summary>
         <remarks>
+          <para>Creates a new print stream, without automatic line flushing, with the
+            specified file and charset.  This convenience constructor creates
+            the necessary intermediate <see cref="T:Java.IO.OutputStreamWriter" />, which will encode characters using the provided
+            charset.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#PrintStream(java.io.File,%20java.nio.charset.Charset)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.PrintStream(java.io.File, java.nio.charset.Charset)</code>.</a>
@@ -251,6 +277,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs while opening or creating the file</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager is present and <c>checkWrite(file.getPath())</c>
+                denies write access to the file</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -278,11 +307,14 @@
                     file exists, then it will be truncated to zero size; otherwise,
                     a new file will be created.  The output will be written to the
                     file and is buffered.</param>
-        <param name="csn">The name of a supported java.nio.charset.Charset
-                    charset</param>
+        <param name="csn">The name of a supported <see cref="T:Java.Nio.Charset.Charset">charset</see></param>
         <summary>Creates a new print stream, without automatic line flushing, with the
             specified file and charset.</summary>
         <remarks>
+          <para>Creates a new print stream, without automatic line flushing, with the
+            specified file and charset.  This convenience constructor creates
+            the necessary intermediate <see cref="T:Java.IO.OutputStreamWriter" />, which will encode characters using the provided
+            charset.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#PrintStream(java.io.File,%20java.lang.String)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.PrintStream(java.io.File, java.lang.String)</code>.</a>
@@ -295,10 +327,14 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.FileNotFoundException">if an error occurs while opening or creating the target file.</exception>
+        <exception cref="T:Java.IO.FileNotFoundException">If the given file object does not denote an existing, writable
+                regular file and a new regular file of that name cannot be
+                created, or if some other error occurs while opening or
+                creating the file</exception>
         <exception cref="T:Java.Lang.NullPointerException">if <c>charsetName</c> is <c>null</c>.</exception>
-        <exception cref="T:Java.IO.UnsupportedEncodingException">if the encoding specified by <c>charsetName</c> is not supported.
-</exception>
+        <exception cref="T:Java.IO.UnsupportedEncodingException">If the named charset is not supported</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager is present and <c>checkWrite(file.getPath())</c>
+                denies write access to the file</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -346,12 +382,16 @@
       <Docs>
         <param name="out">The output stream to which values and objects will be
                                printed</param>
-        <param name="autoFlush">A boolean; if true, the output buffer will be flushed
-                               whenever a byte array is written, one of the
-                               <c>println</c> methods is invoked, or a newline
-                               character or byte (<c>'\n'</c>) is written</param>
-        <summary>Creates a new print stream.</summary>
+        <param name="autoFlush">Whether the output buffer will be flushed
+                whenever a byte array is written, one of the
+                <c>println</c> methods is invoked, or a newline
+                character or byte (<c>'\n'</c>) is written</param>
+        <summary>Creates a new print stream, with the specified OutputStream and line
+            flushing.</summary>
         <remarks>
+          <para>Creates a new print stream, with the specified OutputStream and line
+            flushing. Characters written to the stream are converted to bytes using
+            the platform's default character encoding.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#PrintStream(java.io.OutputStream,%20boolean)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.PrintStream(java.io.OutputStream, boolean)</code>.</a>
@@ -397,10 +437,14 @@
                     stream.  If the file exists, then it will be truncated to
                     zero size; otherwise, a new file will be created.  The output
                     will be written to the file and is buffered.</param>
-        <param name="charset">A java.nio.charset.Charset charset</param>
+        <param name="charset">A <see cref="T:Java.Nio.Charset.Charset">charset</see></param>
         <summary>Creates a new print stream, without automatic line flushing, with the
             specified file name and charset.</summary>
         <remarks>
+          <para>Creates a new print stream, without automatic line flushing, with the
+            specified file name and charset.  This convenience constructor creates
+            the necessary intermediate <see cref="T:Java.IO.OutputStreamWriter" />, which will encode characters using the provided
+            charset.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#PrintStream(java.lang.String,%20java.nio.charset.Charset)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.PrintStream(java.lang.String, java.nio.charset.Charset)</code>.</a>
@@ -412,6 +456,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs while opening or creating the file</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager is present and <c>checkWrite(fileName)</c> denies write
+                access to the file</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -439,11 +486,14 @@
                     stream.  If the file exists, then it will be truncated to
                     zero size; otherwise, a new file will be created.  The output
                     will be written to the file and is buffered.</param>
-        <param name="csn">The name of a supported java.nio.charset.Charset
-                    charset</param>
+        <param name="csn">The name of a supported <see cref="T:Java.Nio.Charset.Charset">charset</see></param>
         <summary>Creates a new print stream, without automatic line flushing, with the
             specified file name and charset.</summary>
         <remarks>
+          <para>Creates a new print stream, without automatic line flushing, with the
+            specified file name and charset.  This convenience constructor creates
+            the necessary intermediate <see cref="T:Java.IO.OutputStreamWriter" />, which will encode characters using the provided
+            charset.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#PrintStream(java.lang.String,%20java.lang.String)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.PrintStream(java.lang.String, java.lang.String)</code>.</a>
@@ -456,10 +506,14 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.FileNotFoundException">if an error occurs while opening or creating the target file.</exception>
+        <exception cref="T:Java.IO.FileNotFoundException">If the given file object does not denote an existing, writable
+                regular file and a new regular file of that name cannot be
+                created, or if some other error occurs while opening or
+                creating the file</exception>
         <exception cref="T:Java.Lang.NullPointerException">if <c>charsetName</c> is <c>null</c>.</exception>
-        <exception cref="T:Java.IO.UnsupportedEncodingException">if the encoding specified by <c>charsetName</c> is not supported.
-</exception>
+        <exception cref="T:Java.IO.UnsupportedEncodingException">If the named charset is not supported</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager is present and <c>checkWrite(fileName)</c> denies write
+                access to the file</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -490,14 +544,18 @@
       <Docs>
         <param name="out">The output stream to which values and objects will be
                                printed</param>
-        <param name="autoFlush">A boolean; if true, the output buffer will be flushed
-                               whenever a byte array is written, one of the
-                               <c>println</c> methods is invoked, or a newline
-                               character or byte (<c>'\n'</c>) is written</param>
-        <param name="charset">A java.nio.charset.Charset charset</param>
-        <summary>Creates a new print stream, with the specified OutputStream, automatic line
+        <param name="autoFlush">Whether the output buffer will be flushed
+                whenever a byte array is written, one of the
+                <c>println</c> methods is invoked, or a newline
+                character or byte (<c>'\n'</c>) is written</param>
+        <param name="charset">A <see cref="T:Java.Nio.Charset.Charset">charset</see></param>
+        <summary>Creates a new print stream, with the specified OutputStream, line
             flushing and charset.</summary>
         <remarks>
+          <para>Creates a new print stream, with the specified OutputStream, line
+            flushing and charset.  This convenience constructor creates the necessary
+            intermediate <see cref="T:Java.IO.OutputStreamWriter" />,
+            which will encode characters using the provided charset.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#PrintStream(java.io.OutputStream,%20boolean,%20java.nio.charset.Charset)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.PrintStream(java.io.OutputStream, boolean, java.nio.charset.Charset)</code>.</a>
@@ -535,14 +593,15 @@
       <Docs>
         <param name="out">The output stream to which values and objects will be
                                printed</param>
-        <param name="autoFlush">A boolean; if true, the output buffer will be flushed
-                               whenever a byte array is written, one of the
-                               <c>println</c> methods is invoked, or a newline
-                               character or byte (<c>'\n'</c>) is written</param>
+        <param name="autoFlush">Whether the output buffer will be flushed
+                whenever a byte array is written, one of the
+                <c>println</c> methods is invoked, or a newline
+                character or byte (<c>'\n'</c>) is written</param>
         <param name="encoding">The name of a supported
-                               "../lang/package-summary.html#charenc"&gt;
-                               character encoding</param>
-        <summary>Creates a new print stream.</summary>
+
+                character encoding</param>
+        <summary>Creates a new print stream, with the specified OutputStream, line
+            flushing, and character encoding.</summary>
         <remarks>
           <para>
             <format type="text/html">
@@ -557,8 +616,7 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.NullPointerException">if <c>out</c> or <c>charsetName</c> are <c>null</c>.</exception>
-        <exception cref="T:Java.IO.UnsupportedEncodingException">if the encoding specified by <c>charsetName</c> is not supported.
-</exception>
+        <exception cref="T:Java.IO.UnsupportedEncodingException">If the named encoding is not supported</exception>
       </Docs>
     </Member>
     <Member MemberName="Append">
@@ -591,6 +649,15 @@
         <summary>Appends the specified character sequence to this output stream.</summary>
         <returns>This output stream</returns>
         <remarks>
+          <para>Appends the specified character sequence to this output stream.</para>
+          <para>An invocation of this method of the form <c>out.append(csq)</c>
+            behaves in exactly the same way as the invocation</para>
+          <code lang="text/java">out.print(csq.toString())</code>
+          <para>Depending on the specification of <c>toString</c> for the
+            character sequence <c>csq</c>, the entire sequence may not be
+            appended.  For instance, invoking then <c>toString</c> method of a
+            character buffer will return a subsequence whose content depends upon
+            the buffer's position and limit.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#append(java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.append(java.lang.CharSequence)</code>.</a>
@@ -636,6 +703,10 @@
         <summary>Appends the specified character to this output stream.</summary>
         <returns>This output stream</returns>
         <remarks>
+          <para>Appends the specified character to this output stream.</para>
+          <para>An invocation of this method of the form <c>out.append(c)</c>
+            behaves in exactly the same way as the invocation</para>
+          <code lang="text/java">out.print(c)</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#append(char)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.append(char)</code>.</a>
@@ -713,13 +784,19 @@
       </Parameters>
       <Docs>
         <param name="csq">The character sequence from which a subsequence will be appended. If csq is null, then characters will be appended as if csq contained the four characters "null".</param>
-        <param name="start">the index of the first char in the character sequence appended
-            to the target stream.</param>
-        <param name="end">the index of the character following the last character of the
-            subsequence appended to the target stream.</param>
+        <param name="start">The index of the first character in the subsequence</param>
+        <param name="end">The index of the character following the last character in the
+                subsequence</param>
         <summary>Appends a subsequence of the specified character sequence to this output stream.</summary>
         <returns>This output stream</returns>
         <remarks>
+          <para>Appends a subsequence of the specified character sequence to this output
+            stream.</para>
+          <para>An invocation of this method of the form
+            <c>out.append(csq, start, end)</c> when
+            <c>csq</c> is not <c>null</c>, behaves in
+            exactly the same way as the invocation</para>
+          <code lang="text/java">out.print(csq.subSequence(start, end).toString())</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#append(java.lang.CharSequence,%20int,%20int)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.append(java.lang.CharSequence, int, int)</code>.</a>
@@ -733,10 +810,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>start &gt; end</c>, <c>start </c>, <c>end </c> or
-             either <c>start</c> or <c>end</c> are greater or equal than
-             the length of <c>charSequence</c>.
-</exception>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">If <c>start</c> or <c>end</c> are negative, <c>start</c>
+                is greater than <c>end</c>, or <c>end</c> is greater than
+                <c>csq.length()</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Append">
@@ -949,6 +1025,9 @@
       <Docs>
         <summary>Clears the internal error state of this stream.</summary>
         <remarks>
+          <para>Clears the internal error state of this stream.</para>
+          <para>This method will cause subsequent invocations of <see cref="M:Java.IO.PrintStream.CheckError" /> to return <c>false</c> until another write
+            operation fails and invokes <see cref="M:Java.IO.PrintStream.SetError" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#clearError()" title="Reference documentation">Java documentation for <code>java.io.PrintStream.clearError()</code>.</a>
@@ -1001,18 +1080,23 @@
         <param name="format">A format string as described in &lt;a
                     href="../util/Formatter.html#syntax"&gt;Format string syntax&lt;/a&gt;</param>
         <param name="args">Arguments referenced by the format specifiers in the format
-                    string.  If there are more arguments than format specifiers, the
-                    extra arguments are ignored.  The number of arguments is
-                    variable and may be zero.  The maximum number of arguments is
-                    limited by the maximum dimension of a Java array as defined by
-                    <i>The Java&#8482; Virtual Machine Specification</i>.
-                    The behaviour on a
-                    <c>null</c> argument depends on the &lt;a
-                    href="../util/Formatter.html#syntax"&gt;conversion&lt;/a&gt;.</param>
+                string.  If there are more arguments than format specifiers, the
+                extra arguments are ignored.  The number of arguments is
+                variable and may be zero.  The maximum number of arguments is
+                limited by the maximum dimension of a Java array as defined by
+                <i>The Java Virtual Machine Specification</i>.
+                The behaviour on a
+                <c>null</c> argument depends on the conversion.</param>
         <summary>Writes a formatted string to this output stream using the specified
             format string and arguments.</summary>
         <returns>This output stream</returns>
         <remarks>
+          <para>Writes a formatted string to this output stream using the specified
+            format string and arguments.</para>
+          <para>The locale always used is the one returned by <see cref="M:Java.Util.Locale.GetDefault(Java.Util.Locale.Category)" /> with
+            <see cref="P:Java.Util.Locale.Category.Format" /> category specified,
+            regardless of any previous invocations of other formatting methods on
+            this object.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#format(java.lang.String,%20java.lang.Object[])" title="Reference documentation">Java documentation for <code>java.io.PrintStream.format(java.lang.String, java.lang.Object[])</code>.</a>
@@ -1024,6 +1108,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Util.IllegalFormatException">If a format string contains an illegal syntax, a format
+                specifier that is incompatible with the given arguments,
+                insufficient arguments given the format string, or other
+                illegal conditions.  For specification of all possible
+                formatting errors, see the Details section of the
+                formatter class specification.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">If the <c>format</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Format">
@@ -1062,18 +1153,19 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="l">The locale to apply during formatting. If l is null then no localization is applied.</param>
+        <param name="l">The <see cref="T:Java.Util.Locale">locale</see> to apply during
+                formatting.  If <c>l</c> is <c>null</c> then no localization
+                is applied.</param>
         <param name="format">A format string as described in &lt;a
                     href="../util/Formatter.html#syntax"&gt;Format string syntax&lt;/a&gt;</param>
         <param name="args">Arguments referenced by the format specifiers in the format
-                    string.  If there are more arguments than format specifiers, the
-                    extra arguments are ignored.  The number of arguments is
-                    variable and may be zero.  The maximum number of arguments is
-                    limited by the maximum dimension of a Java array as defined by
-                    <i>The Java&#8482; Virtual Machine Specification</i>.
-                    The behaviour on a
-                    <c>null</c> argument depends on the &lt;a
-                    href="../util/Formatter.html#syntax"&gt;conversion&lt;/a&gt;.</param>
+                string.  If there are more arguments than format specifiers, the
+                extra arguments are ignored.  The number of arguments is
+                variable and may be zero.  The maximum number of arguments is
+                limited by the maximum dimension of a Java array as defined by
+                <i>The Java Virtual Machine Specification</i>.
+                The behaviour on a
+                <c>null</c> argument depends on the conversion.</param>
         <summary>Writes a formatted string to this output stream using the specified
             format string and arguments.</summary>
         <returns>This output stream</returns>
@@ -1090,6 +1182,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Util.IllegalFormatException">If a format string contains an illegal syntax, a format
+                specifier that is incompatible with the given arguments,
+                insufficient arguments given the format string, or other
+                illegal conditions.  For specification of all possible
+                formatting errors, see the Details section of the
+                formatter class specification.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">If the <c>format</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="FormatAsync">
@@ -1273,6 +1372,10 @@
         <param name="obj">The <c>Object</c> to be printed</param>
         <summary>Prints an object.</summary>
         <remarks>
+          <para>Prints an object.  The string produced by the <see cref="M:Java.Lang.String.ValueOf(Java.Lang.Object)" /> method is translated into bytes
+            according to the platform's default character encoding, and these bytes
+            are written in exactly the manner of the
+            <see cref="M:Java.IO.FilterOutputStream.Write(System.Int32)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#print(java.lang.Object)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.print(java.lang.Object)</code>.</a>
@@ -1313,6 +1416,10 @@
         <param name="b">The <c>boolean</c> to be printed</param>
         <summary>Prints a boolean value.</summary>
         <remarks>
+          <para>Prints a boolean value.  The string produced by <see cref="M:Java.Lang.String.ValueOf(System.Boolean)" /> is translated into bytes
+            according to the platform's default character encoding, and these bytes
+            are written in exactly the manner of the
+            <see cref="M:Java.IO.FilterOutputStream.Write(System.Int32)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#print(boolean)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.print(boolean)</code>.</a>
@@ -1353,6 +1460,10 @@
         <param name="c">The <c>char</c> to be printed</param>
         <summary>Prints a character.</summary>
         <remarks>
+          <para>Prints a character.  The character is translated into one or more bytes
+            according to the character encoding given to the constructor, or the
+            platform's default character encoding if none specified. These bytes
+            are written in exactly the manner of the <see cref="M:Java.IO.FilterOutputStream.Write(System.Int32)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#print(char)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.print(char)</code>.</a>
@@ -1393,6 +1504,10 @@
         <param name="s">The array of chars to be printed</param>
         <summary>Prints an array of characters.</summary>
         <remarks>
+          <para>Prints an array of characters.  The characters are converted into bytes
+            according to the character encoding given to the constructor, or the
+            platform's default character encoding if none specified. These bytes
+            are written in exactly the manner of the <see cref="M:Java.IO.FilterOutputStream.Write(System.Int32)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#print(char[])" title="Reference documentation">Java documentation for <code>java.io.PrintStream.print(char[])</code>.</a>
@@ -1405,6 +1520,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">If <c>s</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Print">
@@ -1433,6 +1549,10 @@
         <param name="d">The <c>double</c> to be printed</param>
         <summary>Prints a double-precision floating-point number.</summary>
         <remarks>
+          <para>Prints a double-precision floating-point number.  The string produced by
+            <see cref="M:Java.Lang.String.ValueOf(System.Double)" /> is translated into
+            bytes according to the platform's default character encoding, and these
+            bytes are written in exactly the manner of the <see cref="M:Java.IO.FilterOutputStream.Write(System.Int32)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#print(double)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.print(double)</code>.</a>
@@ -1473,6 +1593,10 @@
         <param name="i">The <c>int</c> to be printed</param>
         <summary>Prints an integer.</summary>
         <remarks>
+          <para>Prints an integer.  The string produced by <see cref="M:Java.Lang.String.ValueOf(System.Int32)" /> is translated into bytes
+            according to the platform's default character encoding, and these bytes
+            are written in exactly the manner of the
+            <see cref="M:Java.IO.FilterOutputStream.Write(System.Int32)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#print(int)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.print(int)</code>.</a>
@@ -1513,6 +1637,10 @@
         <param name="l">The <c>long</c> to be printed</param>
         <summary>Prints a long integer.</summary>
         <remarks>
+          <para>Prints a long integer.  The string produced by <see cref="M:Java.Lang.String.ValueOf(System.Int64)" /> is translated into bytes
+            according to the platform's default character encoding, and these bytes
+            are written in exactly the manner of the
+            <see cref="M:Java.IO.FilterOutputStream.Write(System.Int32)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#print(long)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.print(long)</code>.</a>
@@ -1553,6 +1681,10 @@
         <param name="f">The <c>float</c> to be printed</param>
         <summary>Prints a floating-point number.</summary>
         <remarks>
+          <para>Prints a floating-point number.  The string produced by <see cref="M:Java.Lang.String.ValueOf(System.Single)" /> is translated into bytes
+            according to the platform's default character encoding, and these bytes
+            are written in exactly the manner of the
+            <see cref="M:Java.IO.FilterOutputStream.Write(System.Int32)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#print(float)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.print(float)</code>.</a>
@@ -1593,6 +1725,12 @@
         <param name="s">The <c>String</c> to be printed</param>
         <summary>Prints a string.</summary>
         <remarks>
+          <para>Prints a string.  If the argument is <c>null</c> then the string
+            <c>"null"</c> is printed.  Otherwise, the string's characters are
+            converted into bytes according to the character encoding given to the
+            constructor, or the platform's default character encoding if none
+            specified. These bytes are written in exactly the manner of the
+            <see cref="M:Java.IO.FilterOutputStream.Write(System.Int32)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#print(java.lang.String)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.print(java.lang.String)</code>.</a>
@@ -1945,18 +2083,23 @@
         <param name="format">A format string as described in &lt;a
                     href="../util/Formatter.html#syntax"&gt;Format string syntax&lt;/a&gt;</param>
         <param name="args">Arguments referenced by the format specifiers in the format
-                    string.  If there are more arguments than format specifiers, the
-                    extra arguments are ignored.  The number of arguments is
-                    variable and may be zero.  The maximum number of arguments is
-                    limited by the maximum dimension of a Java array as defined by
-                    <i>The Java&#8482; Virtual Machine Specification</i>.
-                    The behaviour on a
-                    <c>null</c> argument depends on the &lt;a
-                    href="../util/Formatter.html#syntax"&gt;conversion&lt;/a&gt;.</param>
+                string.  If there are more arguments than format specifiers, the
+                extra arguments are ignored.  The number of arguments is
+                variable and may be zero.  The maximum number of arguments is
+                limited by the maximum dimension of a Java array as defined by
+                <i>The Java Virtual Machine Specification</i>.
+                The behaviour on a
+                <c>null</c> argument depends on the conversion.</param>
         <summary>A convenience method to write a formatted string to this output stream
             using the specified format string and arguments.</summary>
         <returns>This output stream</returns>
         <remarks>
+          <para>A convenience method to write a formatted string to this output stream
+            using the specified format string and arguments.</para>
+          <para>An invocation of this method of the form
+            <c>out.printf(format, args)</c> behaves
+            in exactly the same way as the invocation</para>
+          <code lang="text/java">out.format(format, args)</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#printf(java.lang.String,%20java.lang.Object[])" title="Reference documentation">Java documentation for <code>java.io.PrintStream.printf(java.lang.String, java.lang.Object[])</code>.</a>
@@ -1968,6 +2111,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Util.IllegalFormatException">If a format string contains an illegal syntax, a format
+                specifier that is incompatible with the given arguments,
+                insufficient arguments given the format string, or other
+                illegal conditions.  For specification of all possible
+                formatting errors, see the Details section of the
+                formatter class specification.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">If the <c>format</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Printf">
@@ -2006,22 +2156,29 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="l">The locale to apply during formatting. If l is null then no localization is applied.</param>
+        <param name="l">The <see cref="T:Java.Util.Locale">locale</see> to apply during
+                formatting.  If <c>l</c> is <c>null</c> then no localization
+                is applied.</param>
         <param name="format">A format string as described in &lt;a
                     href="../util/Formatter.html#syntax"&gt;Format string syntax&lt;/a&gt;</param>
         <param name="args">Arguments referenced by the format specifiers in the format
-                    string.  If there are more arguments than format specifiers, the
-                    extra arguments are ignored.  The number of arguments is
-                    variable and may be zero.  The maximum number of arguments is
-                    limited by the maximum dimension of a Java array as defined by
-                    <i>The Java&#8482; Virtual Machine Specification</i>.
-                    The behaviour on a
-                    <c>null</c> argument depends on the &lt;a
-                    href="../util/Formatter.html#syntax"&gt;conversion&lt;/a&gt;.</param>
+                string.  If there are more arguments than format specifiers, the
+                extra arguments are ignored.  The number of arguments is
+                variable and may be zero.  The maximum number of arguments is
+                limited by the maximum dimension of a Java array as defined by
+                <i>The Java Virtual Machine Specification</i>.
+                The behaviour on a
+                <c>null</c> argument depends on the conversion.</param>
         <summary>A convenience method to write a formatted string to this output stream
             using the specified format string and arguments.</summary>
         <returns>This output stream</returns>
         <remarks>
+          <para>A convenience method to write a formatted string to this output stream
+            using the specified format string and arguments.</para>
+          <para>An invocation of this method of the form
+            <c>out.printf(l, format, args)</c> behaves
+            in exactly the same way as the invocation</para>
+          <code lang="text/java">out.format(l, format, args)</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#printf(java.util.Locale,%20java.lang.String,%20java.lang.Object[])" title="Reference documentation">Java documentation for <code>java.io.PrintStream.printf(java.util.Locale, java.lang.String, java.lang.Object[])</code>.</a>
@@ -2034,6 +2191,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Util.IllegalFormatException">If a format string contains an illegal syntax, a format
+                specifier that is incompatible with the given arguments,
+                insufficient arguments given the format string, or other
+                illegal conditions.  For specification of all possible
+                formatting errors, see the Details section of the
+                formatter class specification.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">If the <c>format</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="PrintfAsync">
@@ -2149,6 +2313,10 @@
       <Docs>
         <summary>Terminates the current line by writing the line separator string.</summary>
         <remarks>
+          <para>Terminates the current line by writing the line separator string.  The
+            line separator string is defined by the system property
+            <c>line.separator</c>, and is not necessarily a single newline
+            character (<c>'\n'</c>).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#println()" title="Reference documentation">Java documentation for <code>java.io.PrintStream.println()</code>.</a>
@@ -2189,6 +2357,11 @@
         <param name="x">The <c>Object</c> to be printed.</param>
         <summary>Prints an Object and then terminate the line.</summary>
         <remarks>
+          <para>Prints an Object and then terminate the line.  This method calls
+            at first String.valueOf(x) to get the printed object's string value,
+            then behaves as
+            though it invokes <see cref="M:Java.IO.PrintStream.Print(System.String)" /> and then
+            <see cref="M:Java.IO.PrintStream.Println" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#println(java.lang.Object)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.println(java.lang.Object)</code>.</a>
@@ -2229,6 +2402,9 @@
         <param name="x">The <c>boolean</c> to be printed</param>
         <summary>Prints a boolean and then terminate the line.</summary>
         <remarks>
+          <para>Prints a boolean and then terminate the line.  This method behaves as
+            though it invokes <see cref="M:Java.IO.PrintStream.Print(System.Boolean)" /> and then
+            <see cref="M:Java.IO.PrintStream.Println" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#println(boolean)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.println(boolean)</code>.</a>
@@ -2269,6 +2445,9 @@
         <param name="x">The <c>char</c> to be printed.</param>
         <summary>Prints a character and then terminate the line.</summary>
         <remarks>
+          <para>Prints a character and then terminate the line.  This method behaves as
+            though it invokes <see cref="M:Java.IO.PrintStream.Print(System.Char)" /> and then
+            <see cref="M:Java.IO.PrintStream.Println" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#println(char)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.println(char)</code>.</a>
@@ -2309,6 +2488,9 @@
         <param name="x">an array of chars to print.</param>
         <summary>Prints an array of characters and then terminate the line.</summary>
         <remarks>
+          <para>Prints an array of characters and then terminate the line.  This method
+            behaves as though it invokes <see cref="M:Java.IO.PrintStream.Print(System.Char[])" /> and
+            then <see cref="M:Java.IO.PrintStream.Println" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#println(char[])" title="Reference documentation">Java documentation for <code>java.io.PrintStream.println(char[])</code>.</a>
@@ -2349,6 +2531,9 @@
         <param name="x">The <c>double</c> to be printed.</param>
         <summary>Prints a double and then terminate the line.</summary>
         <remarks>
+          <para>Prints a double and then terminate the line.  This method behaves as
+            though it invokes <see cref="M:Java.IO.PrintStream.Print(System.Double)" /> and then
+            <see cref="M:Java.IO.PrintStream.Println" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#println(double)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.println(double)</code>.</a>
@@ -2389,6 +2574,9 @@
         <param name="x">The <c>int</c> to be printed.</param>
         <summary>Prints an integer and then terminate the line.</summary>
         <remarks>
+          <para>Prints an integer and then terminate the line.  This method behaves as
+            though it invokes <see cref="M:Java.IO.PrintStream.Print(System.Int32)" /> and then
+            <see cref="M:Java.IO.PrintStream.Println" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#println(int)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.println(int)</code>.</a>
@@ -2429,6 +2617,9 @@
         <param name="x">a The <c>long</c> to be printed.</param>
         <summary>Prints a long and then terminate the line.</summary>
         <remarks>
+          <para>Prints a long and then terminate the line.  This method behaves as
+            though it invokes <see cref="M:Java.IO.PrintStream.Print(System.Int64)" /> and then
+            <see cref="M:Java.IO.PrintStream.Println" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#println(long)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.println(long)</code>.</a>
@@ -2469,6 +2660,9 @@
         <param name="x">The <c>float</c> to be printed.</param>
         <summary>Prints a float and then terminate the line.</summary>
         <remarks>
+          <para>Prints a float and then terminate the line.  This method behaves as
+            though it invokes <see cref="M:Java.IO.PrintStream.Print(System.Single)" /> and then
+            <see cref="M:Java.IO.PrintStream.Println" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#println(float)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.println(float)</code>.</a>
@@ -2509,6 +2703,9 @@
         <param name="x">The <c>String</c> to be printed.</param>
         <summary>Prints a String and then terminate the line.</summary>
         <remarks>
+          <para>Prints a String and then terminate the line.  This method behaves as
+            though it invokes <see cref="M:Java.IO.PrintStream.Print(System.String)" /> and then
+            <see cref="M:Java.IO.PrintStream.Println" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#println(java.lang.String)" title="Reference documentation">Java documentation for <code>java.io.PrintStream.println(java.lang.String)</code>.</a>
@@ -2874,6 +3071,9 @@
       <Docs>
         <summary>Sets the error state of the stream to <c>true</c>.</summary>
         <remarks>
+          <para>Sets the error state of the stream to <c>true</c>.</para>
+          <para>This method will cause subsequent invocations of <see cref="M:Java.IO.PrintStream.CheckError" /> to return <c>true</c> until
+            <see cref="M:Java.IO.PrintStream.ClearError" /> is invoked.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/PrintStream#setError()" title="Reference documentation">Java documentation for <code>java.io.PrintStream.setError()</code>.</a>
@@ -2986,8 +3186,15 @@
         <param name="buf">A byte array</param>
         <summary>Writes all bytes from the specified byte array to this stream.</summary>
         <remarks>
-          <para>Writes all bytes from the specified byte array to this stream. If automatic flushing is enabled then the flush method will be invoked. The bytes are written as given; to encode characters using this stream's charset, use <see cref="M:Java.IO.PrintStream.Print(System.Char[])" /> or <see cref="M:Java.IO.PrintStream.Println(System.Char[])" />.</para>
+          <para>Writes all bytes from the specified byte array to this stream.
+            If automatic flushing is enabled then the <c>flush</c> method
+            will be invoked.</para>
+          <para>Note that the bytes will be written as given; to write characters
+            that will be translated according to the platform's default character
+            encoding, use the <see cref="M:Java.IO.PrintStream.Print(System.Char[])" /> or <see cref="M:Java.IO.PrintStream.Println(System.Char[])" />
+            methods.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html#writeBytes(byte[])" title="Reference documentation">Java reference for <code>java.io.PrintStream.writeBytes</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>

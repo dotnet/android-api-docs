@@ -48,7 +48,7 @@
     <summary>Abstract class for writing to character streams.</summary>
     <remarks>
       <para>Abstract class for writing to character streams.  The only methods that a
-            subclass must implement are <see cref="M:Java.IO.Writer.Write(System.Char[],System.Int32,System.Int32)" />, <see cref="M:Java.IO.Writer.Flush" />, and <see cref="M:Java.IO.Writer.Close" />.
+            subclass must implement are write(char[], int, int), <see cref="M:Java.IO.Writer.Flush" />, and <see cref="M:Java.IO.Writer.Close" />.
             Most subclasses, however, will override some of the methods defined here in
             order to provide higher efficiency, additional functionality, or both.</para>
       <para>Added in 1.1.</para>
@@ -192,10 +192,21 @@
         <Parameter Name="csq" Type="Java.Lang.ICharSequence" />
       </Parameters>
       <Docs>
-        <param name="csq">the character sequence appended to the target.</param>
-        <summary>Appends the specified character to this writer.</summary>
+        <param name="csq">The character sequence to append.  If <c>csq</c> is
+                <c>null</c>, then the four characters <c>"null"</c> are
+                appended to this writer.</param>
+        <summary>Appends the specified character sequence to this writer.</summary>
         <returns>This writer</returns>
         <remarks>
+          <para>Appends the specified character sequence to this writer.</para>
+          <para>An invocation of this method of the form <c>out.append(csq)</c>
+            behaves in exactly the same way as the invocation</para>
+          <code lang="text/java">out.write(csq.toString())</code>
+          <para>Depending on the specification of <c>toString</c> for the
+            character sequence <c>csq</c>, the entire sequence may not be
+            appended. For instance, invoking the <c>toString</c> method of a
+            character buffer will return a subsequence whose content depends upon
+            the buffer's position and limit.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/Writer#append(java.lang.CharSequence)" title="Reference documentation">Java documentation for <code>java.io.Writer.append(java.lang.CharSequence)</code>.</a>
@@ -208,8 +219,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if this writer is closed or another I/O error occurs.
-</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Append">
@@ -242,6 +252,10 @@
         <summary>Appends the specified character to this writer.</summary>
         <returns>This writer</returns>
         <remarks>
+          <para>Appends the specified character to this writer.</para>
+          <para>An invocation of this method of the form <c>out.append(c)</c>
+            behaves in exactly the same way as the invocation</para>
+          <code lang="text/java">out.write(c)</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/Writer#append(char)" title="Reference documentation">Java documentation for <code>java.io.Writer.append(char)</code>.</a>
@@ -254,8 +268,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if this writer is closed or another I/O error occurs.
-</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Append">
@@ -320,14 +333,23 @@
         <Parameter Name="end" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="csq">the character sequence appended to the target.</param>
-        <param name="start">the index of the first char in the character sequence appended
-            to the target.</param>
-        <param name="end">the index of the character following the last character of the
-            subsequence appended to the target.</param>
-        <summary>Appends the specified character to this writer.</summary>
+        <param name="csq">The character sequence from which a subsequence will be
+                appended.  If <c>csq</c> is <c>null</c>, then characters
+                will be appended as if <c>csq</c> contained the four
+                characters <c>"null"</c>.</param>
+        <param name="start">The index of the first character in the subsequence</param>
+        <param name="end">The index of the character following the last character in the
+                subsequence</param>
+        <summary>Appends a subsequence of the specified character sequence to this writer.</summary>
         <returns>This writer</returns>
         <remarks>
+          <para>Appends a subsequence of the specified character sequence to this writer.
+            <c>Appendable</c>.</para>
+          <para>An invocation of this method of the form
+            <c>out.append(csq, start, end)</c> when <c>csq</c>
+            is not <c>null</c> behaves in exactly the
+            same way as the invocation</para>
+          <code lang="text/java">out.write(csq.subSequence(start, end).toString())</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/Writer#append(java.lang.CharSequence,%20int,%20int)" title="Reference documentation">Java documentation for <code>java.io.Writer.append(java.lang.CharSequence, int, int)</code>.</a>
@@ -340,11 +362,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if this writer is closed or another I/O error occurs.</exception>
-        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>start &gt; end</c>, <c>start </c>, <c>end </c> or
-             either <c>start</c> or <c>end</c> are greater or equal than
-             the length of <c>csq</c>.
-</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">If <c>start</c> or <c>end</c> are negative, <c>start</c>
+                is greater than <c>end</c>, or <c>end</c> is greater than
+                <c>csq.length()</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Append">
@@ -523,8 +544,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while closing this writer.
-</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Flush">
@@ -575,8 +595,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while flushing this writer.
-</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Interop.IJavaPeerable.UnregisterFromRuntime">
@@ -722,7 +741,7 @@
             <see cref="M:Java.IO.Writer.Flush" />, <see cref="M:Java.IO.Writer.Write(System.Int32)" />, <see cref="M:Java.IO.Writer.Write(System.Char[])" />, and
             <see cref="M:Java.IO.Writer.Write(System.Char[],System.Int32,System.Int32)" /> methods do nothing. After the stream
             has been closed, these methods all throw <c>IOException</c>.</para>
-          <para>The <c>#lock object</c> used to synchronize operations on the
+          <para>The <see cref="P:Java.IO.Writer.Lock">object</see> used to synchronize operations on the
             returned <c>Writer</c> is not specified.</para>
           <para>Added in 11.</para>
           <para>
@@ -845,8 +864,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if this writer is closed or another I/O error occurs.
-</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Write">
@@ -892,8 +910,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if this writer is closed or another I/O error occurs.
-</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Write">
@@ -935,8 +952,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if this writer is closed or another I/O error occurs.
-</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Write">
@@ -982,9 +998,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>offset </c> or <c>count </c>, or if <c>offset + count</c> is greater than the size of <c>buf</c>.</exception>
-        <exception cref="T:Java.IO.IOException">if this writer is closed or another I/O error occurs.
-</exception>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">Implementations should throw this exception
+                if <c>off</c> is negative, or <c>len</c> is negative,
+                or <c>off + len</c> is negative or greater than the length
+                of the given array</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Write">
@@ -1030,9 +1048,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if this writer is closed or another I/O error occurs.</exception>
-        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>offset </c> or <c>count </c>, or if <c>offset + count</c> is greater than the length of <c>str</c>.
-</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">Implementations should throw this exception
+                if <c>off</c> is negative, or <c>len</c> is negative,
+                or <c>off + len</c> is negative or greater than the length
+                of the given string</exception>
       </Docs>
     </Member>
     <Member MemberName="WriteAsync">

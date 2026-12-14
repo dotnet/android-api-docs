@@ -251,8 +251,8 @@
                       <c>'a'</c>-<c>'f'</c>)&lt;/td&gt;&lt;/tr&gt;
               &lt;tr&gt;&lt;th valign=top&gt;<i>other</i>&lt;/th&gt;
                   &lt;td&gt;The Unicode characters that are not in the US-ASCII character set,
-                      are not control characters (according to the <c>java.lang.Character#isISOControl(char) Character.isISOControl</c>
-                      method), and are not space characters (according to the <c>java.lang.Character#isSpaceChar(char) Character.isSpaceChar</c>
+                      are not control characters (according to the <see cref="M:Java.Lang.Character.IsISOControl(System.Char)" />
+                      method), and are not space characters (according to the <see cref="M:Java.Lang.Character.IsSpaceChar(System.Char)" />
                       method)&amp;nbsp;&amp;nbsp;<i>(&lt;b&gt;Deviation from RFC 2396&lt;/b&gt;, which is
                       limited to US-ASCII)</i>&lt;/td&gt;&lt;/tr&gt;
             &lt;/table&gt;&lt;/blockquote&gt;</para>
@@ -337,9 +337,7 @@
       <para>&lt;/li&gt;
             
               &lt;li&gt;</para>
-      <para>The <c>#getRawUserInfo() getRawUserInfo</c>, <c>#getRawPath()
-              getRawPath</c>, <c>#getRawQuery() getRawQuery</c>, <c>#getRawFragment()
-              getRawFragment</c>, <c>#getRawAuthority() getRawAuthority</c>, and <c>#getRawSchemeSpecificPart() getRawSchemeSpecificPart</c> methods return the
+      <para>The <see cref="P:Java.Net.URI.RawUserInfo" />, <see cref="P:Java.Net.URI.RawPath" />, <see cref="P:Java.Net.URI.RawQuery" />, <see cref="P:Java.Net.URI.RawFragment" />, <see cref="P:Java.Net.URI.RawAuthority" />, and <see cref="P:Java.Net.URI.RawSchemeSpecificPart" /> methods return the
               values of their corresponding components in raw form, without interpreting
               any escaped octets.  The strings returned by these methods may contain
               both escaped octets and <i>other</i> characters, and will not contain any
@@ -347,21 +345,19 @@
       <para>&lt;/li&gt;
             
               &lt;li&gt;</para>
-      <para>The <c>#getUserInfo() getUserInfo</c>, <c>#getPath()
-              getPath</c>, <c>#getQuery() getQuery</c>, <c>#getFragment()
-              getFragment</c>, <c>#getAuthority() getAuthority</c>, and <c>#getSchemeSpecificPart() getSchemeSpecificPart</c> methods decode any escaped
+      <para>The <see cref="P:Java.Net.URI.UserInfo" />, <see cref="P:Java.Net.URI.Path" />, <see cref="P:Java.Net.URI.Query" />, <see cref="P:Java.Net.URI.Fragment" />, <see cref="P:Java.Net.URI.Authority" />, and <see cref="P:Java.Net.URI.SchemeSpecificPart" /> methods decode any escaped
               octets in their corresponding components.  The strings returned by these
               methods may contain both <i>other</i> characters and illegal characters,
               and will not contain any escaped octets.</para>
       <para>&lt;/li&gt;
             
               &lt;li&gt;</para>
-      <para>The <c>#toString() toString</c> method returns a URI string with
+      <para>The <see cref="M:Java.Lang.Object.ToString" /> method returns a URI string with
               all necessary quotation but which may contain <i>other</i> characters.</para>
       <para>&lt;/li&gt;
             
               &lt;li&gt;</para>
-      <para>The <c>#toASCIIString() toASCIIString</c> method returns a fully
+      <para>The <see cref="M:Java.Net.URI.ToASCIIString" /> method returns a fully
               quoted and encoded URI string that does not contain any <i>other</i>
               characters.</para>
       <para>&lt;/li&gt;
@@ -540,7 +536,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Net.URISyntaxException" />
+        <exception cref="T:Java.Net.URISyntaxException">If the given string violates RFC 2396, as augmented
+                by the above deviations</exception>
+        <exception cref="T:Java.Lang.NullPointerException">If <c>str</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -574,33 +572,28 @@
           <para>A component may be left undefined by passing <c>null</c>.</para>
           <para>This constructor first builds a URI in string form using the given
             components as follows:</para>
-          <para>&lt;ol&gt;
-            
-              &lt;li&gt;</para>
-          <para>Initially, the result string is empty.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>If a scheme is given then it is appended to the result,
-              followed by a colon character (<c>':'</c>).</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>If a scheme-specific part is given then it is appended.  Any
-              character that is not a legal URI character
-              is quoted.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>Finally, if a fragment is given then a hash character
-              (<c>'#'</c>) is appended to the string, followed by the fragment.
-              Any character that is not a legal URI character is quoted.</para>
-          <para>&lt;/li&gt;
-            
-            &lt;/ol&gt;</para>
+          <list type="number">
+            <item>
+              <description>Initially, the result string is empty.</description>
+            </item>
+            <item>
+              <description>If a scheme is given then it is appended to the result,
+                followed by a colon character (<c>':'</c>).</description>
+            </item>
+            <item>
+              <description>If a scheme-specific part is given then it is appended.  Any
+                character that is not a legal URI character
+                is quoted.</description>
+            </item>
+            <item>
+              <description>Finally, if a fragment is given then a hash character
+                (<c>'#'</c>) is appended to the string, followed by the fragment.
+                Any character that is not a legal URI character is quoted.</description>
+            </item>
+          </list>
           <para>The resulting URI string is then parsed in order to create the new
             URI instance as if by invoking the <see cref="M:Java.Net.URI.#ctor(System.String)" /> constructor;
-            this may cause a <c>URISyntaxException</c> to be thrown.</para>
+            this may cause a <see cref="T:Java.Net.URISyntaxException" /> to be thrown.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/net/URI#URI(java.lang.String,%20java.lang.String,%20java.lang.String)" title="Reference documentation">Java documentation for <code>java.net.URI.URI(java.lang.String, java.lang.String, java.lang.String)</code>.</a>
@@ -613,7 +606,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Net.URISyntaxException" />
+        <exception cref="T:Java.Net.URISyntaxException">If the URI string constructed from the given components
+                violates RFC 2396</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -648,11 +642,8 @@
           <para>Constructs a hierarchical URI from the given components.</para>
           <para>A component may be left undefined by passing <c>null</c>.</para>
           <para>This convenience constructor works as if by invoking the
-            seven-argument constructor as follows:
-            
-            &lt;blockquote&gt;
-            <c>new</c><c>#URI(String, String, String, int, String, String, String)
-            URI</c><c>(scheme, null, host, -1, path, null, fragment);</c>&lt;/blockquote&gt;</para>
+            seven-argument constructor as follows:</para>
+          <para><c>new</c> <see cref="M:Java.Net.URI.#ctor(System.String,System.String,System.String,System.Int32,System.String,System.String,System.String)" /><c>(scheme, null, host, -1, path, null, fragment);</c></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/net/URI#URI(java.lang.String,%20java.lang.String,%20java.lang.String,%20java.lang.String)" title="Reference documentation">Java documentation for <code>java.net.URI.URI(java.lang.String, java.lang.String, java.lang.String, java.lang.String)</code>.</a>
@@ -665,7 +656,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Net.URISyntaxException" />
+        <exception cref="T:Java.Net.URISyntaxException">If the URI string constructed from the given components
+                violates RFC 2396</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -706,49 +698,42 @@
             for the corresponding parameter.</para>
           <para>This constructor first builds a URI string from the given components
             according to the rules specified in <see href="http://www.ietf.org/rfc/rfc2396.txt">RFC 2396</see>,
-            section&amp;nbsp;5.2, step&amp;nbsp;7:</para>
-          <para>&lt;ol&gt;
-            
-              &lt;li&gt;</para>
-          <para>Initially, the result string is empty.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>If a scheme is given then it is appended to the result,
-              followed by a colon character (<c>':'</c>).</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>If an authority is given then the string <c>"//"</c> is
-              appended, followed by the authority.  If the authority contains a
-              literal IPv6 address then the address must be enclosed in square
-              brackets (<c>'['</c> and <c>']'</c>).  Any character not in the
-              <i>unreserved</i>, <i>punct</i>, <i>escaped</i>, or <i>other</i>
-              categories, and not equal to the commercial-at character
-              (<c>'@'</c>), is quoted.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>If a path is given then it is appended.  Any character not in
-              the <i>unreserved</i>, <i>punct</i>, <i>escaped</i>, or <i>other</i>
-              categories, and not equal to the slash character (<c>'/'</c>) or the
-              commercial-at character (<c>'@'</c>), is quoted.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>If a query is given then a question-mark character
-              (<c>'?'</c>) is appended, followed by the query.  Any character that
-              is not a legal URI character is quoted.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>Finally, if a fragment is given then a hash character
-              (<c>'#'</c>) is appended, followed by the fragment.  Any character
-              that is not a legal URI character is quoted.</para>
-          <para>&lt;/li&gt;
-            
-            &lt;/ol&gt;</para>
-          <para>The resulting URI string is then parsed as if by invoking the <see cref="M:Java.Net.URI.#ctor(System.String)" /> constructor and then invoking the <see cref="M:Java.Net.URI.ParseServerAuthority" /> method upon the result; this may cause a <c>URISyntaxException</c> to be thrown.</para>
+            section 5.2, step 7:</para>
+          <list type="number">
+            <item>
+              <description>Initially, the result string is empty.</description>
+            </item>
+            <item>
+              <description>If a scheme is given then it is appended to the result,
+                followed by a colon character (<c>':'</c>).</description>
+            </item>
+            <item>
+              <description>If an authority is given then the string <c>"//"</c> is
+                appended, followed by the authority.  If the authority contains a
+                literal IPv6 address then the address must be enclosed in square
+                brackets (<c>'['</c> and <c>']'</c>).  Any character not in the
+                <i>unreserved</i>, <i>punct</i>, <i>escaped</i>, or <i>other</i>
+                categories, and not equal to the commercial-at character
+                (<c>'@'</c>), is quoted.</description>
+            </item>
+            <item>
+              <description>If a path is given then it is appended.  Any character not in
+                the <i>unreserved</i>, <i>punct</i>, <i>escaped</i>, or <i>other</i>
+                categories, and not equal to the slash character (<c>'/'</c>) or the
+                commercial-at character (<c>'@'</c>), is quoted.</description>
+            </item>
+            <item>
+              <description>If a query is given then a question-mark character
+                (<c>'?'</c>) is appended, followed by the query.  Any character that
+                is not a legal URI character is quoted.</description>
+            </item>
+            <item>
+              <description>Finally, if a fragment is given then a hash character
+                (<c>'#'</c>) is appended, followed by the fragment.  Any character
+                that is not a legal URI character is quoted.</description>
+            </item>
+          </list>
+          <para>The resulting URI string is then parsed as if by invoking the <see cref="M:Java.Net.URI.#ctor(System.String)" /> constructor and then invoking the <see cref="M:Java.Net.URI.ParseServerAuthority" /> method upon the result; this may cause a <see cref="T:Java.Net.URISyntaxException" /> to be thrown.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/net/URI#URI(java.lang.String,%20java.lang.String,%20java.lang.String,%20java.lang.String,%20java.lang.String)" title="Reference documentation">Java documentation for <code>java.net.URI.URI(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String)</code>.</a>
@@ -761,7 +746,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Net.URISyntaxException" />
+        <exception cref="T:Java.Net.URISyntaxException">If both a scheme and a path are given but the path is relative,
+                if the URI string constructed from the given components violates
+                RFC 2396, or if the authority component of the string is
+                present but cannot be parsed as a server-based authority</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -807,62 +795,52 @@
             parameter, by passing <c>-1</c>.</para>
           <para>This constructor first builds a URI string from the given components
             according to the rules specified in <see href="http://www.ietf.org/rfc/rfc2396.txt">RFC 2396</see>,
-            section&amp;nbsp;5.2, step&amp;nbsp;7:</para>
-          <para>&lt;ol&gt;
-            
-              &lt;li&gt;</para>
-          <para>Initially, the result string is empty.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>If a scheme is given then it is appended to the result,
-              followed by a colon character (<c>':'</c>).</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>If user information, a host, or a port are given then the
-              string <c>"//"</c> is appended.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>If user information is given then it is appended, followed by
-              a commercial-at character (<c>'@'</c>).  Any character not in the
-              <i>unreserved</i>, <i>punct</i>, <i>escaped</i>, or <i>other</i>
-              categories is quoted.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>If a host is given then it is appended.  If the host is a
-              literal IPv6 address but is not enclosed in square brackets
-              (<c>'['</c> and <c>']'</c>) then the square brackets are added.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>If a port number is given then a colon character
-              (<c>':'</c>) is appended, followed by the port number in decimal.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>If a path is given then it is appended.  Any character not in
-              the <i>unreserved</i>, <i>punct</i>, <i>escaped</i>, or <i>other</i>
-              categories, and not equal to the slash character (<c>'/'</c>) or the
-              commercial-at character (<c>'@'</c>), is quoted.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>If a query is given then a question-mark character
-              (<c>'?'</c>) is appended, followed by the query.  Any character that
-              is not a legal URI character is quoted.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>Finally, if a fragment is given then a hash character
-              (<c>'#'</c>) is appended, followed by the fragment.  Any character
-              that is not a legal URI character is quoted.</para>
-          <para>&lt;/li&gt;
-            
-            &lt;/ol&gt;</para>
-          <para>The resulting URI string is then parsed as if by invoking the <see cref="M:Java.Net.URI.#ctor(System.String)" /> constructor and then invoking the <see cref="M:Java.Net.URI.ParseServerAuthority" /> method upon the result; this may cause a <c>URISyntaxException</c> to be thrown.</para>
+            section 5.2, step 7:</para>
+          <list type="number">
+            <item>
+              <description>Initially, the result string is empty.</description>
+            </item>
+            <item>
+              <description>If a scheme is given then it is appended to the result,
+                followed by a colon character (<c>':'</c>).</description>
+            </item>
+            <item>
+              <description>If user information, a host, or a port are given then the
+                string <c>"//"</c> is appended.</description>
+            </item>
+            <item>
+              <description>If user information is given then it is appended, followed by
+                a commercial-at character (<c>'@'</c>).  Any character not in the
+                <i>unreserved</i>, <i>punct</i>, <i>escaped</i>, or <i>other</i>
+                categories is quoted.</description>
+            </item>
+            <item>
+              <description>If a host is given then it is appended.  If the host is a
+                literal IPv6 address but is not enclosed in square brackets
+                (<c>'['</c> and <c>']'</c>) then the square brackets are added.</description>
+            </item>
+            <item>
+              <description>If a port number is given then a colon character
+                (<c>':'</c>) is appended, followed by the port number in decimal.</description>
+            </item>
+            <item>
+              <description>If a path is given then it is appended.  Any character not in
+                the <i>unreserved</i>, <i>punct</i>, <i>escaped</i>, or <i>other</i>
+                categories, and not equal to the slash character (<c>'/'</c>) or the
+                commercial-at character (<c>'@'</c>), is quoted.</description>
+            </item>
+            <item>
+              <description>If a query is given then a question-mark character
+                (<c>'?'</c>) is appended, followed by the query.  Any character that
+                is not a legal URI character is quoted.</description>
+            </item>
+            <item>
+              <description>Finally, if a fragment is given then a hash character
+                (<c>'#'</c>) is appended, followed by the fragment.  Any character
+                that is not a legal URI character is quoted.</description>
+            </item>
+          </list>
+          <para>The resulting URI string is then parsed as if by invoking the <see cref="M:Java.Net.URI.#ctor(System.String)" /> constructor and then invoking the <see cref="M:Java.Net.URI.ParseServerAuthority" /> method upon the result; this may cause a <see cref="T:Java.Net.URISyntaxException" /> to be thrown.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/net/URI#URI(java.lang.String,%20java.lang.String,%20java.lang.String,%20int,%20java.lang.String,%20java.lang.String,%20java.lang.String)" title="Reference documentation">Java documentation for <code>java.net.URI.URI(java.lang.String, java.lang.String, java.lang.String, int, java.lang.String, java.lang.String, java.lang.String)</code>.</a>
@@ -875,7 +853,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Net.URISyntaxException" />
+        <exception cref="T:Java.Net.URISyntaxException">If both a scheme and a path are given but the path is relative,
+                if the URI string constructed from the given components violates
+                RFC 2396, or if the authority component of the string is
+                present but cannot be parsed as a server-based authority</exception>
       </Docs>
     </Member>
     <Member MemberName="Authority">
@@ -904,7 +885,7 @@
         <remarks>
           <para>Returns the decoded authority component of this URI.</para>
           <para>The string returned by this method is equal to that returned by the
-            <c>#getRawAuthority() getRawAuthority</c> method except that all
+            <see cref="P:Java.Net.URI.RawAuthority" /> method except that all
             sequences of escaped octets are decoded.</para>
           <para>
             <format type="text/html">
@@ -953,66 +934,48 @@
             component is undefined but the other is defined then the first is
             considered to be less than the second.  Unless otherwise noted, string
             components are ordered according to their natural, case-sensitive
-            ordering as defined by the <c>java.lang.String#compareTo(Object)
-            String.compareTo</c> method.  String components that are subject to
+            ordering as defined by the <see cref="M:Java.Lang.IComparable.CompareTo(Java.Lang.Object)" /> method.  String components that are subject to
             encoding are compared by comparing their raw forms rather than their
             encoded forms.</para>
           <para>The ordering of URIs is defined as follows:</para>
-          <para>&lt;ul&gt;
-            
-              &lt;li&gt;</para>
-          <para>Two URIs with different schemes are ordered according the
-              ordering of their schemes, without regard to case.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>A hierarchical URI is considered to be less than an opaque URI
-              with an identical scheme.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>Two opaque URIs with identical schemes are ordered according
-              to the ordering of their scheme-specific parts.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>Two opaque URIs with identical schemes and scheme-specific
-              parts are ordered according to the ordering of their
-              fragments.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>Two hierarchical URIs with identical schemes are ordered
-              according to the ordering of their authority components:</para>
-          <para>&lt;ul&gt;
-            
-                &lt;li&gt;</para>
-          <para>If both authority components are server-based then the URIs
+          <list type="bullet">
+            <item>
+              <description>Two URIs with different schemes are ordered according the
+                ordering of their schemes, without regard to case.</description>
+            </item>
+            <item>
+              <description>A hierarchical URI is considered to be less than an opaque URI
+                with an identical scheme.</description>
+            </item>
+            <item>
+              <description>Two opaque URIs with identical schemes are ordered according
+                to the ordering of their scheme-specific parts.</description>
+            </item>
+            <item>
+              <description>Two opaque URIs with identical schemes and scheme-specific
+                parts are ordered according to the ordering of their
+                fragments.</description>
+            </item>
+            <item>
+              <description>Two hierarchical URIs with identical schemes are ordered
+                according to the ordering of their authority components:<list type="bullet"><item><description>If both authority components are server-based then the URIs
                 are ordered according to their user-information components; if these
                 components are identical then the URIs are ordered according to the
                 ordering of their hosts, without regard to case; if the hosts are
                 identical then the URIs are ordered according to the ordering of
-                their ports.</para>
-          <para>&lt;/li&gt;
-            
-                &lt;li&gt;</para>
-          <para>If one or both authority components are registry-based then
+                their ports.</description></item><item><description>If one or both authority components are registry-based then
                 the URIs are ordered according to the ordering of their authority
-                components.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;/ul&gt;&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>Finally, two hierarchical URIs with identical schemes and
-              authority components are ordered according to the ordering of their
-              paths; if their paths are identical then they are ordered according to
-              the ordering of their queries; if the queries are identical then they
-              are ordered according to the order of their fragments.</para>
-          <para>&lt;/li&gt;
-            
-            &lt;/ul&gt;</para>
-          <para>This method satisfies the general contract of the <c>java.lang.Comparable#compareTo(Object) Comparable.compareTo</c>
+                components.</description></item></list></description>
+            </item>
+            <item>
+              <description>Finally, two hierarchical URIs with identical schemes and
+                authority components are ordered according to the ordering of their
+                paths; if their paths are identical then they are ordered according to
+                the ordering of their queries; if the queries are identical then they
+                are ordered according to the order of their fragments.</description>
+            </item>
+          </list>
+          <para>This method satisfies the general contract of the <see cref="M:Java.Lang.IComparable.CompareTo(Java.Lang.Object)" />
             method.</para>
           <para>
             <format type="text/html">
@@ -1026,6 +989,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.ClassCastException">If the given object is not a URI</exception>
       </Docs>
     </Member>
     <Member MemberName="Create">
@@ -1056,13 +1020,13 @@
         <returns>The new URI</returns>
         <remarks>
           <para>Creates a URI by parsing the given string.</para>
-          <para>This convenience factory method works as if by invoking the <see cref="M:Java.Net.URI.#ctor(System.String)" /> constructor; any <c>URISyntaxException</c> thrown by the
-            constructor is caught and wrapped in a new <c>IllegalArgumentException</c> object, which is then thrown.</para>
+          <para>This convenience factory method works as if by invoking the <see cref="M:Java.Net.URI.#ctor(System.String)" /> constructor; any <see cref="T:Java.Net.URISyntaxException" /> thrown by the
+            constructor is caught and wrapped in a new <see cref="T:Java.Lang.IllegalArgumentException" /> object, which is then thrown.</para>
           <para>This method is provided for use in situations where it is known that
             the given string is a legal URI, for example for URI constants declared
             within in a program, and so it would be considered a programming error
             for the string not to parse as such.  The constructors, which throw
-            <c>URISyntaxException</c> directly, should be used situations where a
+            <see cref="T:Java.Net.URISyntaxException" /> directly, should be used situations where a
             URI is being constructed from user input or from some other source that
             may be prone to errors.</para>
           <para>
@@ -1077,6 +1041,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">If <c>str</c> is <c>null</c></exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the given string violates RFC 2396</exception>
       </Docs>
     </Member>
     <Member MemberName="Fragment">
@@ -1105,7 +1071,7 @@
         <remarks>
           <para>Returns the decoded fragment component of this URI.</para>
           <para>The string returned by this method is equal to that returned by the
-            <c>#getRawFragment() getRawFragment</c> method except that all
+            <see cref="P:Java.Net.URI.RawFragment" /> method except that all
             sequences of escaped octets are decoded.</para>
           <para>
             <format type="text/html">
@@ -1495,10 +1461,8 @@
           <para>In many common situations, for example when working URIs that are
             known to be either URNs or URLs, the hierarchical URIs being used will
             always be server-based.  They therefore must either be parsed as such or
-            treated as an error.  In these cases a statement such as
-            
-            &lt;blockquote&gt;
-            <c>URI</c><i>u</i><c>= new URI(str).parseServerAuthority();</c>&lt;/blockquote&gt;</para>
+            treated as an error.  In these cases a statement such as</para>
+          <para><c>URI </c><i>u</i><c> = new URI(str).parseServerAuthority();</c></para>
           <para>can be used to ensure that <i>u</i> always refers to a URI that, if
             it has an authority component, has a server-based authority with proper
             user-information, host, and port components.  Invoking this method also
@@ -1517,9 +1481,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Net.URISyntaxException">if the authority part could not be parsed as a server-based
-             authority.
-</exception>
+        <exception cref="T:Java.Net.URISyntaxException">If the authority component of this URI is defined
+                but cannot be parsed as a server-based authority
+                according to RFC 2396</exception>
       </Docs>
     </Member>
     <Member MemberName="Path">
@@ -1548,7 +1512,7 @@
         <remarks>
           <para>Returns the decoded path component of this URI.</para>
           <para>The string returned by this method is equal to that returned by the
-            <c>#getRawPath() getRawPath</c> method except that all sequences of
+            <see cref="P:Java.Net.URI.RawPath" /> method except that all sequences of
             escaped octets are decoded.</para>
           <para>
             <format type="text/html">
@@ -1631,7 +1595,7 @@
         <remarks>
           <para>Returns the decoded query component of this URI.</para>
           <para>The string returned by this method is equal to that returned by the
-            <c>#getRawQuery() getRawQuery</c> method except that all sequences of
+            <see cref="P:Java.Net.URI.RawQuery" /> method except that all sequences of
             escaped octets are decoded.</para>
           <para>
             <format type="text/html">
@@ -1960,6 +1924,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">If <c>uri</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Resolve">
@@ -1992,7 +1957,7 @@
           <para>Resolves the given URI against this URI.</para>
           <para>If the given URI is already absolute, or if this URI is opaque, then
             the given URI is returned.</para>
-          <para>"resolve-frag"&gt; If the given URI's fragment component is
+          <para>If the given URI's fragment component is
             defined, its path component is empty, and its scheme, authority, and
             query components are undefined, then a URI with the given fragment but
             with all other components equal to those of this URI is returned.  This
@@ -2000,40 +1965,26 @@
             <c>"#foo"</c>, to be usefully resolved against a base URI.</para>
           <para>Otherwise this method constructs a new hierarchical URI in a manner
             consistent with <see href="http://www.ietf.org/rfc/rfc2396.txt">RFC 2396</see>,
-            section&#160;5.2; that is:</para>
-          <para>&lt;ol&gt;
-            
-              &lt;li&gt;</para>
-          <para>A new URI is constructed with this URI's scheme and the given
-              URI's query and fragment components.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>If the given URI has an authority component then the new URI's
-              authority and path are taken from the given URI.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-          <para>Otherwise the new URI's authority component is copied from
-              this URI, and its path is computed as follows:</para>
-          <para>&lt;ol&gt;
-            
-                &lt;li&gt;</para>
-          <para>If the given URI's path is absolute then the new URI's path
-                is taken from the given URI.</para>
-          <para>&lt;/li&gt;
-            
-                &lt;li&gt;</para>
-          <para>Otherwise the given URI's path is relative, and so the new
+            section 5.2; that is:</para>
+          <list type="number">
+            <item>
+              <description>A new URI is constructed with this URI's scheme and the given
+                URI's query and fragment components.</description>
+            </item>
+            <item>
+              <description>If the given URI has an authority component then the new URI's
+                authority and path are taken from the given URI.</description>
+            </item>
+            <item>
+              <description>Otherwise the new URI's authority component is copied from
+                this URI, and its path is computed as follows:<list type="number"><item><description>If the given URI's path is absolute then the new URI's path
+                is taken from the given URI.</description></item><item><description>Otherwise the given URI's path is relative, and so the new
                 URI's path is computed by resolving the path of the given URI
                 against the path of this URI.  This is done by concatenating all but
                 the last segment of this URI's path, if any, with the given URI's
-                path and then normalizing the result as if by invoking the <c>#normalize() normalize</c> method.</para>
-          <para>&lt;/li&gt;
-            
-              &lt;/ol&gt;&lt;/li&gt;
-            
-            &lt;/ol&gt;</para>
+                path and then normalizing the result as if by invoking the <see cref="M:Java.Net.URI.Normalize" /> method.</description></item></list></description>
+            </item>
+          </list>
           <para>The result of this method is absolute if, and only if, either this
             URI is absolute or the given URI is absolute.</para>
           <para>
@@ -2048,6 +1999,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">If <c>uri</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Resolve">
@@ -2081,8 +2033,7 @@
           <para>Constructs a new URI by parsing the given string and then resolving it
             against this URI.</para>
           <para>This convenience method works as if invoking it were equivalent to
-            evaluating the expression <c>#resolve(java.net.URI)
-            resolve</c><c>(URI.</c><c>#create(String) create</c><c>(str))</c>.</para>
+            evaluating the expression <see cref="M:Java.Net.URI.Resolve(Java.Net.URI)" /><c>(URI.</c><see cref="M:Java.Net.URI.Create(System.String)" /><c>(str))</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/net/URI#resolve(java.lang.String)" title="Reference documentation">Java documentation for <code>java.net.URI.resolve(java.lang.String)</code>.</a>
@@ -2095,6 +2046,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">If <c>str</c> is <c>null</c></exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the given string violates RFC 2396</exception>
       </Docs>
     </Member>
     <Member MemberName="Scheme">
@@ -2167,7 +2120,7 @@
         <remarks>
           <para>Returns the decoded scheme-specific part of this URI.</para>
           <para>The string returned by this method is equal to that returned by the
-            <c>#getRawSchemeSpecificPart() getRawSchemeSpecificPart</c> method
+            <see cref="P:Java.Net.URI.RawSchemeSpecificPart" /> method
             except that all sequences of escaped octets are decoded.</para>
           <para>
             <format type="text/html">
@@ -2280,7 +2233,7 @@
           <para>Returns the content of this URI as a US-ASCII string.</para>
           <para>If this URI does not contain any characters in the <i>other</i>
             category then an invocation of this method will return the same value as
-            an invocation of the <c>#toString() toString</c> method.  Otherwise
+            an invocation of the <see cref="M:Java.Lang.Object.ToString" /> method.  Otherwise
             this method works as if by invoking that method and then encoding the result.</para>
           <para>
             <format type="text/html">
@@ -2336,9 +2289,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Net.MalformedURLException">if an error occurs while creating the URL or no protocol
-             handler could be found.
-</exception>
+        <exception cref="T:Java.Net.MalformedURLException">If a protocol handler for the URL could not be found,
+                or if some other error occurred while constructing the URL</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If this URL is not absolute</exception>
       </Docs>
     </Member>
     <Member MemberName="UserInfo">
@@ -2367,7 +2320,7 @@
         <remarks>
           <para>Returns the decoded user-information component of this URI.</para>
           <para>The string returned by this method is equal to that returned by the
-            <c>#getRawUserInfo() getRawUserInfo</c> method except that all
+            <see cref="P:Java.Net.URI.RawUserInfo" /> method except that all
             sequences of escaped octets are decoded.</para>
           <para>
             <format type="text/html">

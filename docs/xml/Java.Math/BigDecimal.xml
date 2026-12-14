@@ -54,7 +54,7 @@
             <c>(unscaledValue &#215; 10&lt;sup&gt;-scale&lt;/sup&gt;)</c>.</para>
       <para>The <c>BigDecimal</c> class provides operations for
             arithmetic, scale manipulation, rounding, comparison, hashing, and
-            format conversion.  The <c>#toString</c> method provides a
+            format conversion.  The <see cref="M:Java.Lang.Object.ToString" /> method provides a
             canonical representation of a <c>BigDecimal</c>.</para>
       <para>The <c>BigDecimal</c> class gives its user complete control
             over rounding behavior.  If no rounding mode is specified and the
@@ -89,7 +89,7 @@
             The different representations of the same numerical value are
             called members of the same <i>cohort</i>. The <see cref="M:Java.Math.BigDecimal.CompareTo(Java.Math.BigDecimal)" /> natural order of <c>BigDecimal</c>
             considers members of the same cohort to be equal to each other. In
-            contrast, the <c>#equals(Object) equals</c> method requires both the
+            contrast, the <see cref="M:Java.Lang.Object.Equals(Java.Lang.Object)" /> method requires both the
             numerical value and representation to be the same for equality to
             hold. The results of methods like <see cref="M:Java.Math.BigDecimal.Scale" /> and <see cref="M:Java.Math.BigDecimal.UnscaledValue" /> will differ for numerically equal values with
             different representations.</para>
@@ -117,7 +117,7 @@
             100&#215;10<sup>1</sup>.  In such cases, the new "1" is
             the leading digit position of the returned result.</para>
       <para>For methods and constructors with a <c>MathContext</c>
-            parameter, if the result is inexact but the rounding mode is <c>RoundingMode#UNNECESSARY UNNECESSARY</c>, an <c>ArithmeticException</c> will be thrown.</para>
+            parameter, if the result is inexact but the rounding mode is <see cref="P:Java.Math.RoundingMode.Unnecessary" />, an <c>ArithmeticException</c> will be thrown.</para>
       <para>Besides a logical exact result, each arithmetic operation has a
             preferred scale for representing a result.  The preferred
             scale for each operation is listed in the table below.
@@ -170,13 +170,13 @@
             than one unit in the last place, one <i>#ulp() ulp</i>.</para>
       <para>Two types of operations are provided for manipulating the scale
             of a <c>BigDecimal</c>: scaling/rounding operations and decimal
-            point motion operations.  Scaling/rounding operations (<c>#setScale setScale</c> and <c>#round round</c>) return a
+            point motion operations.  Scaling/rounding operations (<c>#setScale setScale</c> and <see cref="M:Java.Math.BigDecimal.Round(Java.Math.MathContext)" />) return a
             <c>BigDecimal</c> whose value is approximately (or exactly) equal
             to that of the operand, but whose scale or precision is the
             specified value; that is, they increase or decrease the precision
             of the stored number with minimal effect on its value.  Decimal
-            point motion operations (<c>#movePointLeft movePointLeft</c> and
-            <c>#movePointRight movePointRight</c>) return a
+            point motion operations (<see cref="M:Java.Math.BigDecimal.MovePointLeft(System.Int32)" /> and
+            <see cref="M:Java.Math.BigDecimal.MovePointRight(System.Int32)" />) return a
             <c>BigDecimal</c> created from the operand by moving the decimal
             point a specified distance in the specified direction.</para>
       <para>As a 32-bit integer, the set of values for the scale is large,
@@ -237,6 +237,8 @@
                        <c>BigDecimal</c>.</param>
         <summary>Translates a <c>BigInteger</c> into a <c>BigDecimal</c>.</summary>
         <remarks>
+          <para>Translates a <c>BigInteger</c> into a <c>BigDecimal</c>.
+            The scale of the <c>BigDecimal</c> is zero.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#BigDecimal(java.math.BigInteger)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.BigDecimal(java.math.BigInteger)</code>.</a>
@@ -295,9 +297,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>in</c> does not contain a valid string representation
-             of a big decimal.
-</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if <c>in</c> is not a valid
+                representation of a <c>BigDecimal</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -331,38 +332,37 @@
             is the exact decimal representation of the <c>double</c>'s
             binary floating-point value.  The scale of the returned
             <c>BigDecimal</c> is the smallest value such that
-            <c>(10&lt;sup&gt;scale&lt;/sup&gt; &#215; val)</c> is an integer.</para>
+            <c>(10^scale × val)</c> is an integer.</para>
           <para><b>Notes:</b></para>
           <list type="number">
             <item>
               <description>The results of this constructor can be somewhat unpredictable.
-            One might assume that writing <c>new BigDecimal(0.1)</c> in
-            Java creates a <c>BigDecimal</c> which is exactly equal to
-            0.1 (an unscaled value of 1, with a scale of 1), but it is
-            actually equal to
-            0.1000000000000000055511151231257827021181583404541015625.
-            This is because 0.1 cannot be represented exactly as a
-            <c>double</c> (or, for that matter, as a binary fraction of
-            any finite length).  Thus, the value that is being passed
-            <i>in</i> to the constructor is not exactly equal to 0.1,
-            appearances notwithstanding.</description>
+                One might assume that writing <c>new BigDecimal(0.1)</c> in
+                Java creates a <c>BigDecimal</c> which is exactly equal to
+                0.1 (an unscaled value of 1, with a scale of 1), but it is
+                actually equal to
+                0.1000000000000000055511151231257827021181583404541015625.
+                This is because 0.1 cannot be represented exactly as a
+                <c>double</c> (or, for that matter, as a binary fraction of
+                any finite length).  Thus, the value that is being passed
+                <i>in</i> to the constructor is not exactly equal to 0.1,
+                appearances notwithstanding.</description>
             </item>
             <item>
               <description>The <c>String</c> constructor, on the other hand, is
-            perfectly predictable: writing <c>new BigDecimal("0.1")</c>
-            creates a <c>BigDecimal</c> which is <i>exactly</i> equal to
-            0.1, as one would expect.  Therefore, it is generally
-            recommended that the <see cref="M:Java.Math.BigDecimal.#ctor(System.String)" />
-            String constructor be used in preference to this one.</description>
+                perfectly predictable: writing <c>new BigDecimal("0.1")</c>
+                creates a <c>BigDecimal</c> which is <i>exactly</i> equal to
+                0.1, as one would expect.  Therefore, it is generally
+                recommended that the <see cref="M:Java.Math.BigDecimal.#ctor(System.String)">String constructor</see> be used in preference to this one.</description>
             </item>
             <item>
               <description>When a <c>double</c> must be used as a source for a
-            <c>BigDecimal</c>, note that this constructor provides an
-            exact conversion; it does not give the same result as
-            converting the <c>double</c> to a <c>String</c> using the
-            <see cref="M:Java.Lang.Double.ToString(System.Double)" /> method and then using the
-            <see cref="M:Java.Math.BigDecimal.#ctor(System.String)" /> constructor.  To get that result,
-            use the <c>static</c><see cref="M:Java.Math.BigDecimal.ValueOf(System.Double)" /> method.</description>
+                <c>BigDecimal</c>, note that this constructor provides an
+                exact conversion; it does not give the same result as
+                converting the <c>double</c> to a <c>String</c> using the
+                <see cref="M:Java.Lang.Double.ToString(System.Double)" /> method and then using the
+                <see cref="M:Java.Math.BigDecimal.#ctor(System.String)" /> constructor.  To get that result,
+                use the <c>static</c> <see cref="M:Java.Math.BigDecimal.ValueOf(System.Double)" /> method.</description>
             </item>
           </list>
           <para>
@@ -377,8 +377,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>val</c> is infinity or not a number.
-</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if <c>val</c> is infinite or NaN.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -488,6 +487,129 @@
         <summary>Translates the string representation of a <c>BigDecimal</c>
             into a <c>BigDecimal</c>.</summary>
         <remarks>
+          <para>Translates the string representation of a <c>BigDecimal</c>
+            into a <c>BigDecimal</c>.  The string representation consists
+            of an optional sign, <c>'+'</c> (<c> '\u002B'</c>) or
+            <c>'-'</c> (<c>'\u002D'</c>), followed by a sequence of
+            zero or more decimal digits ("the integer"), optionally
+            followed by a fraction, optionally followed by an exponent.</para>
+          <para>The fraction consists of a decimal point followed by zero
+            or more decimal digits.  The string must contain at least one
+            digit in either the integer or the fraction.  The number formed
+            by the sign, the integer and the fraction is referred to as the
+            <i>significand</i>.</para>
+          <para>The exponent consists of the character <c>'e'</c>
+            (<c>'\u0065'</c>) or <c>'E'</c> (<c>'\u0045'</c>)
+            followed by one or more decimal digits.  The value of the
+            exponent must lie between -<see cref="F:Java.Lang.Integer.MaxValue" /> (<see cref="F:Java.Lang.Integer.MinValue" />+1) and <see cref="F:Java.Lang.Integer.MaxValue" />, inclusive.</para>
+          <para>More formally, the strings this constructor accepts are
+            described by the following grammar:</para>
+          <para><i>BigDecimalString:</i></para>
+          <list type="bullet">
+            <item>
+              <description><i>Sign<format type="text/html"><sub>opt</sub></format> Significand Exponent<format type="text/html"><sub>opt</sub></format></i></description>
+            </item>
+          </list>
+          <para><i>Sign:</i></para>
+          <list type="bullet">
+            <item>
+              <description><c>+</c></description>
+            </item>
+            <item>
+              <description><c>-</c></description>
+            </item>
+          </list>
+          <para><i>Significand:</i></para>
+          <list type="bullet">
+            <item>
+              <description><i>IntegerPart</i> <c>.</c> <i>FractionPart<format type="text/html"><sub>opt</sub></format></i></description>
+            </item>
+            <item>
+              <description><c>.</c> <i>FractionPart</i></description>
+            </item>
+            <item>
+              <description><i>IntegerPart</i></description>
+            </item>
+          </list>
+          <para><i>IntegerPart:</i></para>
+          <list type="bullet">
+            <item>
+              <description><i>Digits</i></description>
+            </item>
+          </list>
+          <para><i>FractionPart:</i></para>
+          <list type="bullet">
+            <item>
+              <description><i>Digits</i></description>
+            </item>
+          </list>
+          <para><i>Exponent:</i></para>
+          <list type="bullet">
+            <item>
+              <description><i>ExponentIndicator SignedInteger</i></description>
+            </item>
+          </list>
+          <para><i>ExponentIndicator:</i></para>
+          <list type="bullet">
+            <item>
+              <description><c>e</c></description>
+            </item>
+            <item>
+              <description><c>E</c></description>
+            </item>
+          </list>
+          <para><i>SignedInteger:</i></para>
+          <list type="bullet">
+            <item>
+              <description><i>Sign<format type="text/html"><sub>opt</sub></format> Digits</i></description>
+            </item>
+          </list>
+          <para><i>Digits:</i></para>
+          <list type="bullet">
+            <item>
+              <description><i>Digit</i></description>
+            </item>
+            <item>
+              <description><i>Digits Digit</i></description>
+            </item>
+          </list>
+          <para><i>Digit:</i></para>
+          <list type="bullet">
+            <item>
+              <description>any character for which <c>Character.isDigit</c>
+                returns <c>true</c>, including 0, 1, 2 ...</description>
+            </item>
+          </list>
+          <para>The scale of the returned <c>BigDecimal</c> will be the
+            number of digits in the fraction, or zero if the string
+            contains no decimal point, subject to adjustment for any
+            exponent; if the string contains an exponent, the exponent is
+            subtracted from the scale.  The value of the resulting scale
+            must lie between <see cref="F:Java.Lang.Integer.MinValue" /> and
+            <see cref="F:Java.Lang.Integer.MaxValue" />, inclusive.</para>
+          <para>The character-to-digit mapping is provided by <c>java.lang.Character.digit</c> set to convert to radix 10.  The
+            String may not contain any extraneous characters (whitespace,
+            for example).</para>
+          <para><b>Examples:</b>
+
+            The value of the returned <c>BigDecimal</c> is equal to
+            <i>significand</i> × 10<format type="text/html"><sup><i>exponent</i></sup></format>.
+            For each string on the left, the resulting representation
+            [<c>BigInteger</c>, <c>scale</c>] is shown on the right.</para>
+          <code lang="text/java">"0"            [0,0]
+"0.00"         [0,2]
+"123"          [123,0]
+"-123"         [-123,0]
+"1.23E3"       [123,-1]
+"1.23E+3"      [123,-1]
+"12.3E+7"      [123,-6]
+"12.0"         [120,1]
+"12.3"         [123,1]
+"0.00123"      [123,5]
+"-1.23E-12"    [-123,14]
+"1234.5E-4"    [12345,5]
+"0E+7"         [0,-7]
+"-0"           [0,0]</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#BigDecimal(java.lang.String)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.BigDecimal(java.lang.String)</code>.</a>
@@ -500,9 +622,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>val</c> does not contain a valid string representation
-             of a big decimal.
-</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if <c>val</c> is not a valid
+                representation of a <c>BigDecimal</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -533,6 +654,9 @@
         <summary>Translates a <c>BigInteger</c> into a <c>BigDecimal</c>
             rounding according to the context settings.</summary>
         <remarks>
+          <para>Translates a <c>BigInteger</c> into a <c>BigDecimal</c>
+            rounding according to the context settings.  The scale of the
+            <c>BigDecimal</c> is zero.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#BigDecimal(java.math.BigInteger,%20java.math.MathContext)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.BigDecimal(java.math.BigInteger, java.math.MathContext)</code>.</a>
@@ -577,6 +701,10 @@
         <summary>Translates a <c>BigInteger</c> unscaled value and an
             <c>int</c> scale into a <c>BigDecimal</c>.</summary>
         <remarks>
+          <para>Translates a <c>BigInteger</c> unscaled value and an
+            <c>int</c> scale into a <c>BigDecimal</c>.  The value of
+            the <c>BigDecimal</c> is
+            <c>(unscaledVal × 10^-scale)</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#BigDecimal(java.math.BigInteger,%20int)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.BigDecimal(java.math.BigInteger, int)</code>.</a>
@@ -635,8 +763,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>in</c> does not contain a valid string representation
-             of a big decimal.</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if <c>in</c> is not a valid
+                representation of a <c>BigDecimal</c>.</exception>
         <exception cref="T:Java.Lang.ArithmeticException">if <c>mc.precision &gt; 0</c> and <c>mc.roundingMode ==
              UNNECESSARY</c> and the new big decimal cannot be represented
              within the given precision without rounding.
@@ -671,6 +799,13 @@
         <summary>Translates a <c>double</c> into a <c>BigDecimal</c>, with
             rounding according to the context settings.</summary>
         <remarks>
+          <para>Translates a <c>double</c> into a <c>BigDecimal</c>, with
+            rounding according to the context settings.  The scale of the
+            <c>BigDecimal</c> is the smallest value such that
+            <c>(10^scale × val)</c> is an integer.</para>
+          <para>The results of this constructor can be somewhat unpredictable
+            and its use is generally not recommended; see the notes under
+            the <see cref="M:Java.Math.BigDecimal.#ctor(System.Double)" /> constructor.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#BigDecimal(double,%20java.math.MathContext)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.BigDecimal(double, java.math.MathContext)</code>.</a>
@@ -683,7 +818,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>val</c> is infinity or not a number.</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if <c>val</c> is infinite or NaN.</exception>
         <exception cref="T:Java.Lang.ArithmeticException">if <c>mc.precision &gt; 0</c> and <c>mc.roundingMode ==
              UNNECESSARY</c> and the new big decimal cannot be represented
              within the given precision without rounding.
@@ -717,6 +852,9 @@
         <summary>Translates an <c>int</c> into a <c>BigDecimal</c>, with
             rounding according to the context settings.</summary>
         <remarks>
+          <para>Translates an <c>int</c> into a <c>BigDecimal</c>, with
+            rounding according to the context settings.  The scale of the
+            <c>BigDecimal</c>, before any rounding, is zero.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#BigDecimal(int,%20java.math.MathContext)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.BigDecimal(int, java.math.MathContext)</code>.</a>
@@ -762,6 +900,9 @@
         <summary>Translates a <c>long</c> into a <c>BigDecimal</c>, with
             rounding according to the context settings.</summary>
         <remarks>
+          <para>Translates a <c>long</c> into a <c>BigDecimal</c>, with
+            rounding according to the context settings.  The scale of the
+            <c>BigDecimal</c>, before any rounding, is zero.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#BigDecimal(long,%20java.math.MathContext)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.BigDecimal(long, java.math.MathContext)</code>.</a>
@@ -842,8 +983,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>val</c> does not contain a valid string representation
-             of a big decimal.</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if <c>val</c> is not a valid
+                representation of a BigDecimal.</exception>
         <exception cref="T:Java.Lang.ArithmeticException">if <c>mc.precision &gt; 0</c> and <c>mc.roundingMode ==
              UNNECESSARY</c> and the new big decimal cannot be represented
              within the given precision without rounding.
@@ -879,6 +1020,12 @@
             <c>int</c> scale into a <c>BigDecimal</c>, with rounding
             according to the context settings.</summary>
         <remarks>
+          <para>Translates a <c>BigInteger</c> unscaled value and an
+            <c>int</c> scale into a <c>BigDecimal</c>, with rounding
+            according to the context settings.  The value of the
+            <c>BigDecimal</c> is <c>(unscaledVal ×
+            10^-scale)</c>, rounded according to the
+            <c>precision</c> and rounding mode settings.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#BigDecimal(java.math.BigInteger,%20int,%20java.math.MathContext)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.BigDecimal(java.math.BigInteger, int, java.math.MathContext)</code>.</a>
@@ -946,9 +1093,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>offset = in.length</c>, or if <c>in</c> does not
-             contain a valid string representation of a big decimal.
-</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if <c>in</c> is not a valid
+                representation of a <c>BigDecimal</c> or the defined subarray
+                is not wholly within <c>in</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -997,8 +1144,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>offset = in.length</c>, or if <c>in</c> does not
-             contain a valid string representation of a big decimal.</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if <c>in</c> is not a valid
+                representation of a <c>BigDecimal</c> or the defined subarray
+                is not wholly within <c>in</c>.</exception>
         <exception cref="T:Java.Lang.ArithmeticException">if <c>mc.precision &gt; 0</c> and <c>mc.roundingMode ==
              UNNECESSARY</c> and the new big decimal cannot be represented
              within the given precision without rounding.
@@ -1114,7 +1262,7 @@
         <Parameter Name="augend" Type="Java.Math.BigDecimal" />
       </Parameters>
       <Docs>
-        <param name="augend">value to add to this <c>BigDecimal</c>.</param>
+        <param name="augend">value to be added to this <c>BigDecimal</c>.</param>
         <summary>Returns a <c>BigDecimal</c> whose value is <c>(this +
             augend)</c>, and whose scale is <c>max(this.scale(),
             augend.scale())</c>.</summary>
@@ -1162,13 +1310,18 @@
         <Parameter Name="mc" Type="Java.Math.MathContext" />
       </Parameters>
       <Docs>
-        <param name="augend">value to add to this <c>BigDecimal</c>.</param>
+        <param name="augend">value to be added to this <c>BigDecimal</c>.</param>
         <param name="mc">the context to use.</param>
         <summary>Returns a <c>BigDecimal</c> whose value is <c>(this + augend)</c>,
             with rounding according to the context settings.</summary>
         <returns>
           <c>this + augend</c>, rounded as necessary.</returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> whose value is <c>(this + augend)</c>,
+            with rounding according to the context settings.
+
+            If either number is zero and the precision setting is nonzero then
+            the other number, rounded if necessary, is used as the result.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#add(java.math.BigDecimal,%20java.math.MathContext)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.add(java.math.BigDecimal, java.math.MathContext)</code>.</a>
@@ -1228,8 +1381,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ArithmeticException">if rounding is necessary or the number doesn't fit in a byte.
-</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>this</c> has a nonzero
+                fractional part, or will not fit in a <c>byte</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="CompareTo">
@@ -1258,11 +1411,22 @@
         <param name="val">
           <c>BigDecimal</c> to which this <c>BigDecimal</c> is
                     to be compared.</param>
-        <summary>Compares this <c>BigDecimal</c> with the specified
+        <summary>Compares this <c>BigDecimal</c> numerically with the specified
             <c>BigDecimal</c>.</summary>
         <returns>-1, 0, or 1 as this <c>BigDecimal</c> is numerically
                      less than, equal to, or greater than <c>val</c>.</returns>
         <remarks>
+          <para>Compares this <c>BigDecimal</c> numerically with the specified
+            <c>BigDecimal</c>.  Two <c>BigDecimal</c> objects that are
+            equal in value but have a different scale (like 2.0 and 2.00)
+            are considered equal by this method. Such values are in the
+            same <i>cohort</i>.
+
+            This method is provided in preference to individual methods for
+            each of the six boolean comparison operators (&lt;, ==,
+            &gt;, &gt;=, !=, &lt;=).  The suggested
+            idiom for performing these comparisons is: <c>(x.compareTo(y)</c> &lt;<i>op</i>&gt; <c>0)</c>, where
+            &lt;<i>op</i>&gt; is one of the six comparison operators.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#compareTo(java.math.BigDecimal)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.compareTo(java.math.BigDecimal)</code>.</a>
@@ -1325,9 +1489,8 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.NullPointerException">if <c>divisor == null</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor == 0</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if the result cannot be represented exactly.
-</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if the exact quotient does not have a
+                terminating decimal expansion, including dividing by zero</exception>
       </Docs>
     </Member>
     <Member MemberName="Divide">
@@ -1374,10 +1537,10 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.NullPointerException">if <c>divisor == null</c> or <c>mc == null</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor == 0</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>mc.getRoundingMode() == UNNECESSARY</c> and rounding
-             is necessary according <c>mc.getPrecision()</c>.
-</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if the result is inexact but the
+                rounding mode is <c>UNNECESSARY</c> or
+                <c>mc.precision == 0</c> and the quotient has a
+                non-terminating decimal expansion,including dividing by zero</exception>
       </Docs>
     </Member>
     <Member MemberName="Divide">
@@ -1412,6 +1575,10 @@
           <c>this / divisor</c>
         </returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> whose value is <c>(this /
+            divisor)</c>, and whose scale is <c>this.scale()</c>.  If
+            rounding must be performed to generate a result with the given
+            scale, the specified rounding mode is applied.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#divide(java.math.BigDecimal,%20java.math.RoundingMode)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.divide(java.math.BigDecimal, java.math.RoundingMode)</code>.</a>
@@ -1425,10 +1592,10 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.NullPointerException">if <c>divisor == null</c> or <c>roundingMode == null</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor == 0</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>roundingMode == RoundingMode.UNNECESSARY</c> and
-             rounding is necessary according to the scale of this.
-</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor==0</c>, or
+                <c>roundingMode==RoundingMode.UNNECESSARY</c> and
+                <c>this.scale()</c> is insufficient to represent the result
+                of the division exactly.</exception>
       </Docs>
     </Member>
     <Member MemberName="Divide">
@@ -1467,6 +1634,12 @@
           <c>this / divisor</c>
         </returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> whose value is <c>(this /
+            divisor)</c>, and whose scale is <c>this.scale()</c>.  If
+            rounding must be performed to generate a result with the given
+            scale, the specified rounding mode is applied.</para>
+          <para>This member is deprecated. The method <see cref="M:Java.Math.BigDecimal.Divide(Java.Math.BigDecimal,Java.Math.RoundingMode)" />
+            should be used in preference to this legacy method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#divide(java.math.BigDecimal,%20int)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.divide(java.math.BigDecimal, int)</code>.</a>
@@ -1480,11 +1653,12 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.NullPointerException">if <c>divisor == null</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>roundingMode</c> is not a valid rounding mode.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor == 0</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>roundingMode == ROUND_UNNECESSARY</c> and rounding is
-             necessary according to the scale of this.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>roundingMode</c> does not
+                represent a valid rounding mode.</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor==0</c>, or
+                <c>roundingMode==ROUND_UNNECESSARY</c> and
+                <c>this.scale()</c> is insufficient to represent the result
+                of the division exactly.</exception>
       </Docs>
     </Member>
     <Member MemberName="Divide">
@@ -1521,6 +1695,10 @@
           <c>this / divisor</c>
         </returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> whose value is <c>(this /
+            divisor)</c>, and whose scale is as specified.  If rounding must
+            be performed to generate a result with the specified scale, the
+            specified rounding mode is applied.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#divide(java.math.BigDecimal,%20int,%20java.math.RoundingMode)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.divide(java.math.BigDecimal, int, java.math.RoundingMode)</code>.</a>
@@ -1534,11 +1712,10 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.NullPointerException">if <c>divisor == null</c> or <c>roundingMode == null</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor == 0</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>roundingMode == RoundingMode.UNNECESSAR</c>Y and
-             rounding is necessary according to the given scale and given
-             precision.
-</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor</c> is zero,
+                <c>roundingMode==RoundingMode.UNNECESSARY</c> and
+                the specified scale is insufficient to represent the result
+                of the division exactly.</exception>
       </Docs>
     </Member>
     <Member MemberName="Divide">
@@ -1579,6 +1756,12 @@
           <c>this / divisor</c>
         </returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> whose value is <c>(this /
+            divisor)</c>, and whose scale is as specified.  If rounding must
+            be performed to generate a result with the specified scale, the
+            specified rounding mode is applied.</para>
+          <para>This member is deprecated. The method <see cref="M:Java.Math.BigDecimal.Divide(Java.Math.BigDecimal,System.Int32,Java.Math.RoundingMode)" />
+            should be used in preference to this legacy method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#divide(java.math.BigDecimal,%20int,%20int)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.divide(java.math.BigDecimal, int, int)</code>.</a>
@@ -1592,11 +1775,12 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.NullPointerException">if <c>divisor == null</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>roundingMode</c> is not a valid rounding mode.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor == 0</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>roundingMode == ROUND_UNNECESSARY</c> and rounding is
-             necessary according to the given scale.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>roundingMode</c> does not
+                represent a valid rounding mode.</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor</c> is zero,
+                <c>roundingMode==ROUND_UNNECESSARY</c> and
+                the specified scale is insufficient to represent the result
+                of the division exactly.</exception>
       </Docs>
     </Member>
     <Member MemberName="DivideAndRemainder">
@@ -1637,6 +1821,13 @@
                     (the result of <c>divideToIntegralValue</c>) is the initial element
                     and the remainder is the final element.</returns>
         <remarks>
+          <para>Returns a two-element <c>BigDecimal</c> array containing the
+            result of <c>divideToIntegralValue</c> followed by the result of
+            <c>remainder</c> on the two operands.</para>
+          <para>Note that if both the integer quotient and remainder are
+            needed, this method is faster than using the
+            <c>divideToIntegralValue</c> and <c>remainder</c> methods
+            separately because the division need only be carried out once.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#divideAndRemainder(java.math.BigDecimal)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.divideAndRemainder(java.math.BigDecimal)</code>.</a>
@@ -1650,7 +1841,7 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.NullPointerException">if <c>divisor == null</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor == 0</c>.</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor==0</c></exception>
         <altmember cref="M:Java.Math.BigDecimal.DivideToIntegralValue(Java.Math.BigDecimal)" />
         <altmember cref="M:Java.Math.BigDecimal.Remainder(Java.Math.BigDecimal)" />
       </Docs>
@@ -1696,6 +1887,14 @@
                     (the result of <c>divideToIntegralValue</c>) is the
                     initial element and the remainder is the final element.</returns>
         <remarks>
+          <para>Returns a two-element <c>BigDecimal</c> array containing the
+            result of <c>divideToIntegralValue</c> followed by the result of
+            <c>remainder</c> on the two operands calculated with rounding
+            according to the context settings.</para>
+          <para>Note that if both the integer quotient and remainder are
+            needed, this method is faster than using the
+            <c>divideToIntegralValue</c> and <c>remainder</c> methods
+            separately because the division need only be carried out once.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#divideAndRemainder(java.math.BigDecimal,%20java.math.MathContext)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.divideAndRemainder(java.math.BigDecimal, java.math.MathContext)</code>.</a>
@@ -1709,7 +1908,11 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.NullPointerException">if <c>divisor == null</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor == 0</c>.</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor==0</c></exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if the result is inexact but the
+                rounding mode is <c>UNNECESSARY</c>, or <c>mc.precision</c>
+                &gt; 0 and the result of <c>this.divideToIntegralValue(divisor)</c> would
+                require a precision of more than <c>mc.precision</c> digits.</exception>
         <altmember cref="M:Java.Math.BigDecimal.DivideToIntegralValue(Java.Math.BigDecimal)" />
         <altmember cref="M:Java.Math.BigDecimal.Remainder(Java.Math.BigDecimal)" />
       </Docs>
@@ -1742,6 +1945,10 @@
             of the quotient <c>(this / divisor)</c> rounded down.</summary>
         <returns>The integer part of <c>this / divisor</c>.</returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> whose value is the integer part
+            of the quotient <c>(this / divisor)</c> rounded down.  The
+            preferred scale of the result is <c>(this.scale() -
+            divisor.scale())</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#divideToIntegralValue(java.math.BigDecimal)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.divideToIntegralValue(java.math.BigDecimal)</code>.</a>
@@ -1755,8 +1962,7 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.NullPointerException">if <c>divisor == null</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor == 0</c>.
-</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor==0</c></exception>
       </Docs>
     </Member>
     <Member MemberName="DivideToIntegralValue">
@@ -1789,6 +1995,15 @@
             of <c>(this / divisor)</c>.</summary>
         <returns>The integer part of <c>this / divisor</c>.</returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> whose value is the integer part
+            of <c>(this / divisor)</c>.  Since the integer part of the
+            exact quotient does not depend on the rounding mode, the
+            rounding mode does not affect the values returned by this
+            method.  The preferred scale of the result is
+            <c>(this.scale() - divisor.scale())</c>.  An
+            <c>ArithmeticException</c> is thrown if the integer part of
+            the exact quotient needs more than <c>mc.precision</c>
+            digits.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#divideToIntegralValue(java.math.BigDecimal,%20java.math.MathContext)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.divideToIntegralValue(java.math.BigDecimal, java.math.MathContext)</code>.</a>
@@ -1802,10 +2017,9 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.NullPointerException">if <c>divisor == null</c> or <c>mc == null</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor == 0</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>mc.getPrecision() &gt; 0</c> and the result requires more
-             digits to be represented.
-</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor==0</c></exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>mc.precision</c> &gt; 0 and the result
+                requires a precision of more than <c>mc.precision</c> digits.</exception>
       </Docs>
     </Member>
     <Member MemberName="DoubleValue">
@@ -1888,7 +2102,7 @@
             <i>The Java Language Specification</i>:
             if this <c>BigDecimal</c> has too great a
             magnitude to represent as a <c>float</c>, it will be
-            converted to <c>Float#NEGATIVE_INFINITY</c> or <c>Float#POSITIVE_INFINITY</c> as appropriate.  Note that even when
+            converted to <c>Float.NEGATIVE_INFINITY</c> or <c>Float.POSITIVE_INFINITY</c> as appropriate.  Note that even when
             the return value is finite, this conversion can lose
             information about the precision of the <c>BigDecimal</c>
             value.</para>
@@ -1999,8 +2213,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ArithmeticException">if rounding is necessary or the number doesn't fit in an int.
-</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>this</c> has a nonzero
+                fractional part, or will not fit in an <c>int</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Interop.IJavaPeerable.UnregisterFromRuntime">
@@ -2195,8 +2409,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ArithmeticException">if rounding is necessary or the number doesn't fit in a long.
-</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>this</c> has a nonzero
+                fractional part, or will not fit in a <c>long</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="Max">
@@ -2225,9 +2439,9 @@
         <param name="val">value with which the maximum is to be computed.</param>
         <summary>Returns the maximum of this <c>BigDecimal</c> and <c>val</c>.</summary>
         <returns>the <c>BigDecimal</c> whose value is the greater of this
-                    <c>BigDecimal</c> and <c>val</c>.  If they are equal,
-                    as defined by the <c>#compareTo(BigDecimal) compareTo</c>
-                    method, <c>this</c> is returned.</returns>
+                <c>BigDecimal</c> and <c>val</c>.  If they are equal,
+                as defined by the <see cref="M:Java.Math.BigDecimal.CompareTo(Java.Math.BigDecimal)" />
+                method, <c>this</c> is returned.</returns>
         <remarks>
           <para>
             <format type="text/html">
@@ -2272,9 +2486,9 @@
         <summary>Returns the minimum of this <c>BigDecimal</c> and
             <c>val</c>.</summary>
         <returns>the <c>BigDecimal</c> whose value is the lesser of this
-                    <c>BigDecimal</c> and <c>val</c>.  If they are equal,
-                    as defined by the <c>#compareTo(BigDecimal) compareTo</c>
-                    method, <c>this</c> is returned.</returns>
+                <c>BigDecimal</c> and <c>val</c>.  If they are equal,
+                as defined by the <see cref="M:Java.Math.BigDecimal.CompareTo(Java.Math.BigDecimal)" />
+                method, <c>this</c> is returned.</returns>
         <remarks>
           <para>
             <format type="text/html">
@@ -2321,6 +2535,14 @@
         <returns>a <c>BigDecimal</c> which is equivalent to this one with the
                     decimal point moved <c>n</c> places to the left.</returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> which is equivalent to this one
+            with the decimal point moved <c>n</c> places to the left.  If
+            <c>n</c> is non-negative, the call merely adds <c>n</c> to
+            the scale.  If <c>n</c> is negative, the call is equivalent
+            to <c>movePointRight(-n)</c>.  The <c>BigDecimal</c>
+            returned by this call has value <c>(this ×
+            10^-n)</c> and scale <c>max(this.scale()+n,
+            0)</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#movePointLeft(int)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.movePointLeft(int)</code>.</a>
@@ -2333,6 +2555,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.ArithmeticException">if scale overflows.</exception>
       </Docs>
     </Member>
     <Member MemberName="MovePointRight">
@@ -2364,6 +2587,14 @@
         <returns>a <c>BigDecimal</c> which is equivalent to this one
                     with the decimal point moved <c>n</c> places to the right.</returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> which is equivalent to this one
+            with the decimal point moved <c>n</c> places to the right.
+            If <c>n</c> is non-negative, the call merely subtracts
+            <c>n</c> from the scale.  If <c>n</c> is negative, the call
+            is equivalent to <c>movePointLeft(-n)</c>.  The
+            <c>BigDecimal</c> returned by this call has value <c>(this
+            × 10^n)</c> and scale <c>max(this.scale()-n,
+            0)</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#movePointRight(int)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.movePointRight(int)</code>.</a>
@@ -2376,6 +2607,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.ArithmeticException">if scale overflows.</exception>
       </Docs>
     </Member>
     <Member MemberName="Multiply">
@@ -2618,6 +2850,10 @@
         <returns>
           <c>this</c>.</returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> whose value is <c>(+this)</c>, and whose
+            scale is <c>this.scale()</c>.</para>
+          <para>This method, which simply returns this <c>BigDecimal</c>
+            is included for symmetry with the unary minus method <see cref="M:Java.Math.BigDecimal.Negate" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#plus()" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.plus()</code>.</a>
@@ -2662,6 +2898,9 @@
           <c>this</c>, rounded as necessary.  A zero result will
                     have a scale of 0.</returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> whose value is <c>(+this)</c>,
+            with rounding according to the context settings.</para>
+          <para>The effect of this method is identical to that of the <see cref="M:Java.Math.BigDecimal.Round(Java.Math.MathContext)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#plus(java.math.MathContext)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.plus(java.math.MathContext)</code>.</a>
@@ -2701,12 +2940,18 @@
       <Docs>
         <param name="n">power to raise this <c>BigDecimal</c> to.</param>
         <summary>Returns a <c>BigDecimal</c> whose value is
-            <c>(this&lt;sup&gt;n&lt;/sup&gt;)</c>, The power is computed exactly, to
+            <c>(this^n)</c>, The power is computed exactly, to
             unlimited precision.</summary>
-        <returns>
-          <c>this&lt;sup&gt;n&lt;/sup&gt;</c>
-        </returns>
+        <returns><c>this^n</c></returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> whose value is
+            <c>(this^n)</c>, The power is computed exactly, to
+            unlimited precision.</para>
+          <para>The parameter <c>n</c> must be in the range 0 through
+            999999999, inclusive.  <c>ZERO.pow(0)</c> returns <see cref="P:Java.Math.BigDecimal.One" />.
+
+            Note that future releases may expand the allowable exponent
+            range of this method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#pow(int)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.pow(int)</code>.</a>
@@ -2719,8 +2964,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>n </c> or <c>n &gt; 999999999</c>.
-</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>n</c> is out of range.</exception>
       </Docs>
     </Member>
     <Member MemberName="Pow">
@@ -2750,11 +2994,38 @@
         <param name="n">power to raise this <c>BigDecimal</c> to.</param>
         <param name="mc">the context to use.</param>
         <summary>Returns a <c>BigDecimal</c> whose value is
-            <c>(this&lt;sup&gt;n&lt;/sup&gt;)</c>.</summary>
-        <returns>
-          <c>this&lt;sup&gt;n&lt;/sup&gt;</c> using the ANSI standard X3.274-1996
-                    algorithm</returns>
+            <c>(this^n)</c>.</summary>
+        <returns><c>this^n</c> using the ANSI standard X3.274-1996
+                algorithm</returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> whose value is
+            <c>(this^n)</c>.  The current implementation uses
+            the core algorithm defined in ANSI standard X3.274-1996 with
+            rounding according to the context settings.  In general, the
+            returned numerical value is within two ulps of the exact
+            numerical value for the chosen precision.  Note that future
+            releases may use a different algorithm with a decreased
+            allowable error bound and increased allowable exponent range.</para>
+          <para>The X3.274-1996 algorithm is:</para>
+          <list type="bullet">
+            <item>
+              <description>An <c>ArithmeticException</c> exception is thrown if<list type="bullet"><item><description><c>abs(n) &gt; 999999999</c></description></item><item><description><c>mc.precision == 0</c> and <c>n &lt; 0</c></description></item><item><description><c>mc.precision &gt; 0</c> and <c>n</c> has more than
+                <c>mc.precision</c> decimal digits</description></item></list></description>
+            </item>
+            <item>
+              <description>if <c>n</c> is zero, <see cref="P:Java.Math.BigDecimal.One" /> is returned even if
+                <c>this</c> is zero, otherwise<list type="bullet"><item><description>if <c>n</c> is positive, the result is calculated via
+                the repeated squaring technique into a single accumulator.
+                The individual multiplications with the accumulator use the
+                same math context settings as in <c>mc</c> except for a
+                precision increased to <c>mc.precision + elength + 1</c>
+                where <c>elength</c> is the number of decimal digits in
+                <c>n</c>.</description></item><item><description>if <c>n</c> is negative, the result is calculated as if
+                <c>n</c> were positive; this value is then divided into one
+                using the working precision specified above.</description></item><item><description>The final value from either the positive or negative case
+                is then rounded to the destination precision.</description></item></list></description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#pow(int,%20java.math.MathContext)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.pow(int, java.math.MathContext)</code>.</a>
@@ -2767,8 +3038,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>n </c> or <c>n &gt; 999999999</c>.
-</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if the result is inexact but the
+                rounding mode is <c>UNNECESSARY</c>, or <c>n</c> is out
+                of range.</exception>
       </Docs>
     </Member>
     <Member MemberName="Precision">
@@ -2841,6 +3113,11 @@
         <returns>
           <c>this % divisor</c>.</returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> whose value is <c>(this % divisor)</c>.</para>
+          <para>The remainder is given by
+            <c>this.subtract(this.divideToIntegralValue(divisor).multiply(divisor))</c>.
+            Note that this is <i>not</i> the modulo operation (the result can be
+            negative).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#remainder(java.math.BigDecimal)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.remainder(java.math.BigDecimal)</code>.</a>
@@ -2854,8 +3131,7 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.NullPointerException">if <c>divisor == null</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor == 0</c>.
-</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor==0</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Remainder">
@@ -2889,6 +3165,16 @@
         <returns>
           <c>this % divisor</c>, rounded as necessary.</returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> whose value is <c>(this %
+            divisor)</c>, with rounding according to the context settings.
+            The <c>MathContext</c> settings affect the implicit divide
+            used to compute the remainder.  The remainder computation
+            itself is by definition exact.  Therefore, the remainder may
+            contain more than <c>mc.getPrecision()</c> digits.</para>
+          <para>The remainder is given by
+            <c>this.subtract(this.divideToIntegralValue(divisor,
+            mc).multiply(divisor))</c>.  Note that this is not the modulo
+            operation (the result can be negative).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#remainder(java.math.BigDecimal,%20java.math.MathContext)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.remainder(java.math.BigDecimal, java.math.MathContext)</code>.</a>
@@ -2902,10 +3188,11 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.NullPointerException">if <c>divisor == null</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor == 0</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>mc.getPrecision() &gt; 0</c> and the result of <c>this.divideToIntegralValue(divisor, mc)</c> requires more digits
-             to be represented.
-</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>divisor==0</c></exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if the result is inexact but the
+                rounding mode is <c>UNNECESSARY</c>, or <c>mc.precision</c>
+                &gt; 0 and the result of <c>this.divideToIntegralValue(divisor)</c> would
+                require a precision of more than <c>mc.precision</c> digits.</exception>
       </Docs>
     </Member>
     <Member MemberName="Round">
@@ -2937,6 +3224,11 @@
         <returns>a <c>BigDecimal</c> rounded according to the
                     <c>MathContext</c> settings.</returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> rounded according to the
+            <c>MathContext</c> settings.  If the precision setting is 0 then
+            no rounding takes place.</para>
+          <para>The effect of this method is identical to that of the
+            <see cref="M:Java.Math.BigDecimal.Plus(Java.Math.MathContext)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#round(java.math.MathContext)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.round(java.math.MathContext)</code>.</a>
@@ -3415,8 +3707,11 @@
         <summary>Returns a BigDecimal whose numerical value is equal to
             (<c>this</c> * 10<sup>n</sup>).</summary>
         <returns>a BigDecimal whose numerical value is equal to
-            (<c>this</c> * 10<sup>n</sup>)</returns>
+                (<c>this</c> * 10<format type="text/html"><sup>n</sup></format>)</returns>
         <remarks>
+          <para>Returns a BigDecimal whose numerical value is equal to
+            (<c>this</c> * 10<format type="text/html"><sup>n</sup></format>).  The scale of
+            the result is <c>(this.scale() - n)</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#scaleByPowerOfTen(int)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.scaleByPowerOfTen(int)</code>.</a>
@@ -3429,6 +3724,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.ArithmeticException">if the scale would be
+                outside the range of a 32-bit integer.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetScale">
@@ -3463,6 +3760,20 @@
                     this <c>BigDecimal</c>'s unscaled value by the appropriate
                     power of ten to maintain its overall value.</returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> whose scale is the specified
+            value, and whose value is numerically equal to this
+            <c>BigDecimal</c>'s.  Throws an <c>ArithmeticException</c>
+            if this is not possible.</para>
+          <para>This call is typically used to increase the scale, in which
+            case it is guaranteed that there exists a <c>BigDecimal</c>
+            of the specified scale and the correct value.  The call can
+            also be used to reduce the scale if the caller knows that the
+            <c>BigDecimal</c> has sufficiently many zeros at the end of
+            its fractional part (i.e., factors of ten in its integer value)
+            to allow for the rescaling without changing its value.</para>
+          <para>This method returns the same result as the two-argument
+            versions of <c>setScale</c>, but saves the caller the trouble
+            of specifying a rounding mode in cases where it is irrelevant.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#setScale(int)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.setScale(int)</code>.</a>
@@ -3475,8 +3786,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ArithmeticException">if rounding would be necessary.
-</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if the specified scaling operation would
+                require rounding.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetScale">
@@ -3514,6 +3825,14 @@
                     dividing this <c>BigDecimal</c>'s unscaled value by the
                     appropriate power of ten to maintain its overall value.</returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> whose scale is the specified
+            value, and whose unscaled value is determined by multiplying or
+            dividing this <c>BigDecimal</c>'s unscaled value by the
+            appropriate power of ten to maintain its overall value.  If the
+            scale is reduced by the operation, the unscaled value must be
+            divided (rather than multiplied), and the value may be changed;
+            in this case, the specified rounding mode is applied to the
+            division.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#setScale(int,%20java.math.RoundingMode)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.setScale(int, java.math.RoundingMode)</code>.</a>
@@ -3527,9 +3846,9 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.NullPointerException">if <c>roundingMode == null</c>.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>roundingMode == ROUND_UNNECESSARY</c> and rounding is
-             necessary according to the given scale.
-</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>roundingMode==UNNECESSARY</c>
+                and the specified scaling operation would require
+                rounding.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetScale">
@@ -3571,6 +3890,16 @@
                     dividing this <c>BigDecimal</c>'s unscaled value by the
                     appropriate power of ten to maintain its overall value.</returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> whose scale is the specified
+            value, and whose unscaled value is determined by multiplying or
+            dividing this <c>BigDecimal</c>'s unscaled value by the
+            appropriate power of ten to maintain its overall value.  If the
+            scale is reduced by the operation, the unscaled value must be
+            divided (rather than multiplied), and the value may be changed;
+            in this case, the specified rounding mode is applied to the
+            division.</para>
+          <para>This member is deprecated. The method <see cref="M:Java.Math.BigDecimal.SetScale(System.Int32,Java.Math.RoundingMode)" /> should
+            be used in preference to this legacy method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#setScale(int,%20int)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.setScale(int, int)</code>.</a>
@@ -3583,10 +3912,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>roundingMode</c> is not a valid rounding mode.</exception>
-        <exception cref="T:Java.Lang.ArithmeticException">if <c>roundingMode == ROUND_UNNECESSARY</c> and rounding is
-             necessary according to the given scale.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>roundingMode</c> does not
+                represent a valid rounding mode.</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>roundingMode==ROUND_UNNECESSARY</c>
+                and the specified scaling operation would require
+                rounding.</exception>
       </Docs>
     </Member>
     <Member MemberName="ShortValueExact">
@@ -3632,8 +3962,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ArithmeticException">if rounding is necessary of the number doesn't fit in a short.
-</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>this</c> has a nonzero
+                fractional part, or will not fit in a <c>short</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="Signum">
@@ -3707,7 +4037,31 @@
         <summary>Returns an approximation to the square root of <c>this</c>
             with rounding according to the context settings.</summary>
         <returns>the square root of <c>this</c>.</returns>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>this</c> is less than zero.</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if an exact result is requested
+                (<c>mc.getPrecision()==0</c>) and there is no finite decimal
+                expansion of the exact result</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if
+                <c>(mc.getRoundingMode()==RoundingMode.UNNECESSARY</c>) and
+                the exact result cannot fit in <c>mc.getPrecision()</c>
+                digits.</exception>
         <remarks>
+          <para>Returns an approximation to the square root of <c>this</c>
+            with rounding according to the context settings.</para>
+          <para>The preferred scale of the returned result is equal to
+            <c>this.scale()/2</c>. The value of the returned result is
+            always within one ulp of the exact decimal value for the
+            precision in question.  If the rounding mode is <see cref="P:Java.Math.RoundingMode.HalfUp" />, <see cref="P:Java.Math.RoundingMode.HalfDown" />, or <see cref="P:Java.Math.RoundingMode.HalfEven" />, the
+            result is within one half an ulp of the exact decimal value.</para>
+          <para>Special case:</para>
+          <list type="bullet">
+            <item>
+              <description>The square root of a number numerically equal to <c>ZERO</c> is numerically equal to <c>ZERO</c> with a preferred
+                scale according to the general rule above. In particular, for
+                <c>ZERO</c>, <c>ZERO.sqrt(mc).equals(ZERO)</c> is true with
+                any <c>MathContext</c> as an argument.</description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#sqrt(java.math.MathContext)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.sqrt(java.math.MathContext)</code>.</a>
@@ -3748,6 +4102,15 @@
         <returns>a numerically equal <c>BigDecimal</c> with any
             trailing zeros removed.</returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> which is numerically equal to
+            this one but with any trailing zeros removed from the
+            representation.  For example, stripping the trailing zeros from
+            the <c>BigDecimal</c> value <c>600.0</c>, which has
+            [<c>BigInteger</c>, <c>scale</c>] components equal to
+            [6000, 1], yields <c>6E2</c> with [<c>BigInteger</c>,
+            <c>scale</c>] components equal to [6, -2].  If
+            this BigDecimal is numerically equal to zero, then
+            <see cref="P:Java.Math.BigDecimal.Zero" /> is returned.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#stripTrailingZeros()" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.stripTrailingZeros()</code>.</a>
@@ -3760,6 +4123,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.ArithmeticException">if scale overflows.</exception>
       </Docs>
     </Member>
     <Member MemberName="Subtract">
@@ -3840,6 +4204,11 @@
         <returns>
           <c>this - subtrahend</c>, rounded as necessary.</returns>
         <remarks>
+          <para>Returns a <c>BigDecimal</c> whose value is <c>(this - subtrahend)</c>,
+            with rounding according to the context settings.
+
+            If <c>subtrahend</c> is zero then this, rounded if necessary, is used as the
+            result.  If this is zero then the result is <c>subtrahend.negate(mc)</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#subtract(java.math.BigDecimal,%20java.math.MathContext)" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.subtract(java.math.BigDecimal, java.math.MathContext)</code>.</a>
@@ -3985,6 +4354,18 @@
         <summary>Converts this <c>BigDecimal</c> to a <c>BigInteger</c>.</summary>
         <returns>this <c>BigDecimal</c> converted to a <c>BigInteger</c>.</returns>
         <remarks>
+          <para>Converts this <c>BigDecimal</c> to a <c>BigInteger</c>.
+            This conversion is analogous to the
+            <i>narrowing primitive conversion</i> from <c>double</c> to
+            <c>long</c> as defined in
+            <i>The Java Language Specification</i>:
+            any fractional part of this
+            <c>BigDecimal</c> will be discarded.  Note that this
+            conversion can lose information about the precision of the
+            <c>BigDecimal</c> value.</para>
+          <para>To have an exception thrown if the conversion is inexact (in
+            other words if a nonzero fractional part is discarded), use the
+            <see cref="M:Java.Math.BigDecimal.ToBigIntegerExact" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#toBigInteger()" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.toBigInteger()</code>.</a>
@@ -4024,6 +4405,9 @@
             checking for lost information.</summary>
         <returns>this <c>BigDecimal</c> converted to a <c>BigInteger</c>.</returns>
         <remarks>
+          <para>Converts this <c>BigDecimal</c> to a <c>BigInteger</c>,
+            checking for lost information.  An exception is thrown if this
+            <c>BigDecimal</c> has a nonzero fractional part.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#toBigIntegerExact()" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.toBigIntegerExact()</code>.</a>
@@ -4036,8 +4420,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ArithmeticException">if rounding is necessary.
-</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if <c>this</c> has a nonzero
+                fractional part.</exception>
       </Docs>
     </Member>
     <Member MemberName="ToEngineeringString">
@@ -4066,6 +4450,22 @@
         <returns>string representation of this <c>BigDecimal</c>, using
                     engineering notation if an exponent is needed.</returns>
         <remarks>
+          <para>Returns a string representation of this <c>BigDecimal</c>,
+            using engineering notation if an exponent is needed.</para>
+          <para>Returns a string that represents the <c>BigDecimal</c> as
+            described in the <see cref="M:Java.Lang.Object.ToString" /> method, except that if
+            exponential notation is used, the power of ten is adjusted to
+            be a multiple of three (engineering notation) such that the
+            integer part of nonzero values will be in the range 1 through
+            999.  If exponential notation is used for zero values, a
+            decimal point and one or two fractional zero digits are used so
+            that the scale of the zero value is preserved.  Note that
+            unlike the output of <see cref="M:Java.Lang.Object.ToString" />, the output of this
+            method is <i>not</i> guaranteed to recover the same [integer,
+            scale] pair of this <c>BigDecimal</c> if the output string is
+            converting back to a <c>BigDecimal</c> using the <see cref="M:Java.Math.BigDecimal.#ctor(System.String)">string constructor</see>.  The result of this method meets
+            the weaker constraint of always producing a numerically equal
+            result from applying the string constructor to the method's output.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#toEngineeringString()" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.toEngineeringString()</code>.</a>
@@ -4106,6 +4506,31 @@
         <returns>a string representation of this <c>BigDecimal</c>
             without an exponent field.</returns>
         <remarks>
+          <para>Returns a string representation of this <c>BigDecimal</c>
+            without an exponent field.  For values with a positive scale,
+            the number of digits to the right of the decimal point is used
+            to indicate scale.  For values with a zero or negative scale,
+            the resulting string is generated as if the value were
+            converted to a numerically equal value with zero scale and as
+            if all the trailing zeros of the zero scale value were present
+            in the result.
+
+            The entire string is prefixed by a minus sign character '-'
+            (<c>'\u002D'</c>) if the unscaled value is less than
+            zero. No sign character is prefixed if the unscaled value is
+            zero or positive.
+
+            Note that if the result of this method is passed to the
+            <see cref="M:Java.Math.BigDecimal.#ctor(System.String)">string constructor</see>, only the
+            numerical value of this <c>BigDecimal</c> will necessarily be
+            recovered; the representation of the new <c>BigDecimal</c>
+            may have a different scale.  In particular, if this
+            <c>BigDecimal</c> has a negative scale, the string resulting
+            from this method will have a scale of zero when processed by
+            the string constructor.
+
+            (This method behaves analogously to the <c>toString</c>
+            method in 1.4 and earlier releases.)</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#toPlainString()" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.toPlainString()</code>.</a>
@@ -4145,6 +4570,15 @@
             <c>BigDecimal</c>.</summary>
         <returns>the size of an ulp of <c>this</c></returns>
         <remarks>
+          <para>Returns the size of an ulp, a unit in the last place, of this
+            <c>BigDecimal</c>.  An ulp of a nonzero <c>BigDecimal</c>
+            value is the positive distance between this value and the
+            <c>BigDecimal</c> value next larger in magnitude with the
+            same number of digits.  An ulp of a zero value is numerically
+            equal to 1 with the scale of <c>this</c>.  The result is
+            stored with the same scale as <c>this</c> so the result
+            for zero and nonzero values is equal to <c>[1,
+            this.scale()]</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#ulp()" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.ulp()</code>.</a>
@@ -4184,6 +4618,9 @@
             value</i> of this <c>BigDecimal</c>.</summary>
         <returns>the unscaled value of this <c>BigDecimal</c>.</returns>
         <remarks>
+          <para>Returns a <c>BigInteger</c> whose value is the <i>unscaled
+            value</i> of this <c>BigDecimal</c>.  (Computes <c>(this *
+            10^this.scale())</c>.)</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/math/BigDecimal#unscaledValue()" title="Reference documentation">Java documentation for <code>java.math.BigDecimal.unscaledValue()</code>.</a>
@@ -4241,8 +4678,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NumberFormatException">if <c>val</c> is infinite or <c>val</c> is not a number
-</exception>
+        <exception cref="T:Java.Lang.NumberFormatException">if <c>val</c> is infinite or NaN.</exception>
       </Docs>
     </Member>
     <Member MemberName="ValueOf">
@@ -4316,7 +4752,7 @@
         <summary>Translates a <c>long</c> unscaled value and an
             <c>int</c> scale into a <c>BigDecimal</c>.</summary>
         <returns>a <c>BigDecimal</c> whose value is
-                    <c>(unscaledVal &#215; 10&lt;sup&gt;-scale&lt;/sup&gt;)</c>.</returns>
+                <c>(unscaledVal × 10^-scale)</c>.</returns>
         <remarks>
           <para>
             <format type="text/html">

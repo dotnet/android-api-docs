@@ -29,92 +29,83 @@
     <summary>A URLConnection with support for HTTP-specific features.</summary>
     <remarks>
       <para>A URLConnection with support for HTTP-specific features. See
-            <see href="http://www.w3.org/pub/WWW/Protocols/"> the spec </see> for
+            the spec  for
             details.</para>
-      <para />
       <para>Uses of this class follow a pattern:</para>
       <list type="number">
         <item>
-          <description>Obtain a new <c>HttpURLConnection</c> by calling <c>URL#openConnection() URL.openConnection()</c> and casting the result to
-                  <c>HttpURLConnection</c>.</description>
+          <description>Obtain a new <c>HttpURLConnection</c> by calling <see cref="M:Java.Net.URL.OpenConnection" /> and casting the result to
+            <c>HttpURLConnection</c>.</description>
         </item>
         <item>
           <description>Prepare the request. The primary property of a request is its URI.
-                  Request headers may also include metadata such as credentials, preferred
-                  content types, and session cookies.</description>
+            Request headers may also include metadata such as credentials, preferred
+            content types, and session cookies.</description>
         </item>
         <item>
           <description>Optionally upload a request body. Instances must be configured with
-                  <c>#setDoOutput(boolean) setDoOutput(true)</c> if they include a
-                  request body. Transmit data by writing to the stream returned by <see cref="P:Java.Net.URLConnection.OutputStream" />.</description>
+            <see cref="P:Java.Net.URLConnection.DoOutput">setDoOutput(true)</see> if they include a
+            request body. Transmit data by writing to the stream returned by <see cref="P:Java.Net.URLConnection.OutputStream" />.</description>
         </item>
         <item>
           <description>Read the response. Response headers typically include metadata such as
-                  the response body's content type and length, modified dates and session
-                  cookies. The response body may be read from the stream returned by <see cref="P:Java.Net.URLConnection.InputStream" />. If the response has no body, that method returns an
-                  empty stream.</description>
+            the response body's content type and length, modified dates and session
+            cookies. The response body may be read from the stream returned by <see cref="P:Java.Net.URLConnection.InputStream" />. If the response has no body, that method returns an
+            empty stream.</description>
         </item>
         <item>
-          <description>Disconnect. Once the response body has been read, the <c>HttpURLConnection</c> should be closed by calling <see cref="M:Java.Net.HttpURLConnection.Disconnect" />.
-                  Disconnecting releases the resources held by a connection so they may
-                  be closed or reused.</description>
+          <description>Disconnect. Once the response body has been read, the <c>      HttpURLConnection</c> should be closed by calling <see cref="M:Java.Net.HttpURLConnection.Disconnect" />.
+            Disconnecting releases the resources held by a connection so they may
+            be closed or reused.</description>
         </item>
       </list>
       <para>For example, to retrieve the webpage at <c>http://www.android.com/</c>:</para>
-      <code lang="text/java">{@code
-              URL url = new URL("http://www.android.com/");
-              HttpURLConnection urlConnection = (HttpURLConnection) url.openConnection();
-              try {
-                InputStream in = new BufferedInputStream(urlConnection.getInputStream());
-                readStream(in);
-              } finally {
-                urlConnection.disconnect();
-              }
-            }</code>
+      <code lang="text/java">URL url = new URL("http://www.android.com/");
+HttpURLConnection urlConnection = (HttpURLConnection) url.openConnection();
+try {
+  InputStream in = new BufferedInputStream(urlConnection.getInputStream());
+  readStream(in);
+} finally {
+  urlConnection.disconnect();
+}</code>
       <para><b>Secure Communication with HTTPS</b></para>
       <para>Calling <see cref="M:Java.Net.URL.OpenConnection" /> on a URL with the "https"
             scheme will return an <c>HttpsURLConnection</c>, which allows for
-            overriding the default <c>javax.net.ssl.HostnameVerifier
-            HostnameVerifier</c> and <c>javax.net.ssl.SSLSocketFactory
-            SSLSocketFactory</c>. An application-supplied <c>SSLSocketFactory</c>
-            created from an <c>javax.net.ssl.SSLContext SSLContext</c> can
-            provide a custom <c>javax.net.ssl.X509TrustManager
-            X509TrustManager</c> for verifying certificate chains and a custom
-            <c>javax.net.ssl.X509KeyManager X509KeyManager</c> for supplying
-            client certificates. See <c>javax.net.ssl.HttpsURLConnection
-            HttpsURLConnection</c> for more details.</para>
+            overriding the default <see cref="T:Javax.Net.Ssl.IHostnameVerifier" /> and <see cref="T:Javax.Net.Ssl.SSLSocketFactory" />. An application-supplied <c>SSLSocketFactory</c>
+            created from an <see cref="T:Javax.Net.Ssl.SSLContext" /> can
+            provide a custom <see cref="T:Javax.Net.Ssl.IX509TrustManager" /> for verifying certificate chains and a custom
+            <see cref="T:Javax.Net.Ssl.IX509KeyManager" /> for supplying
+            client certificates. See <see cref="T:Javax.Net.Ssl.HttpsURLConnection" /> for more details.</para>
       <para><b>Response Handling</b></para>
       <para><c>HttpURLConnection</c> will follow up to five HTTP redirects. It will
             follow redirects from one origin server to another. This implementation
             doesn't follow redirects from HTTPS to HTTP or vice versa.</para>
-      <para>If the HTTP response indicates that an error occurred, <see cref="P:Java.Net.URLConnection.InputStream" /> will throw an <c>IOException</c>. Use <see cref="P:Java.Net.HttpURLConnection.ErrorStream" /> to read the error response. The headers can be read in
+      <para>If the HTTP response indicates that an error occurred, <see cref="P:Java.Net.URLConnection.InputStream" /> will throw an <see cref="T:Java.IO.IOException" />. Use <see cref="P:Java.Net.HttpURLConnection.ErrorStream" /> to read the error response. The headers can be read in
             the normal way using <see cref="P:Java.Net.URLConnection.HeaderFields" />,</para>
       <para><b>Posting Content</b></para>
       <para>To upload data to a web server, configure the connection for output using
-            <c>#setDoOutput(boolean) setDoOutput(true)</c>.</para>
+            <see cref="P:Java.Net.URLConnection.DoOutput">setDoOutput(true)</see>.</para>
       <para>For best performance, you should call either <see cref="M:Java.Net.HttpURLConnection.SetFixedLengthStreamingMode(System.Int32)" /> when the body length is known in advance,
             or <see cref="M:Java.Net.HttpURLConnection.SetChunkedStreamingMode(System.Int32)" /> when it is not. Otherwise <c>HttpURLConnection</c> will be forced to buffer the complete request body in
             memory before it is transmitted, wasting (and possibly exhausting) heap and
             increasing latency.</para>
       <para>For example, to perform an upload:</para>
-      <code lang="text/java">{@code
-              HttpURLConnection urlConnection = (HttpURLConnection) url.openConnection();
-              try {
-                urlConnection.setDoOutput(true);
-                urlConnection.setChunkedStreamingMode(0);
-            
-                OutputStream out = new BufferedOutputStream(urlConnection.getOutputStream());
-                writeStream(out);
-            
-                InputStream in = new BufferedInputStream(urlConnection.getInputStream());
-                readStream(in);
-              } finally {
-                urlConnection.disconnect();
-              }
-            }</code>
+      <code lang="text/java">HttpURLConnection urlConnection = (HttpURLConnection) url.openConnection();
+try {
+  urlConnection.setDoOutput(true);
+  urlConnection.setChunkedStreamingMode(0);
+
+  OutputStream out = new BufferedOutputStream(urlConnection.getOutputStream());
+  writeStream(out);
+
+  InputStream in = new BufferedInputStream(urlConnection.getInputStream());
+  readStream(in);
+} finally {
+  urlConnection.disconnect();
+}</code>
       <para><b>Performance</b></para>
-      <para>The input and output streams returned by this class are &lt;strong&gt;not
-            buffered&lt;/strong&gt;. Most callers should wrap the returned streams with <c>java.io.BufferedInputStream BufferedInputStream</c> or <c>java.io.BufferedOutputStream BufferedOutputStream</c>. Callers that do only bulk
+      <para>The input and output streams returned by this class are <b>not
+            buffered</b>. Most callers should wrap the returned streams with <see cref="T:Java.IO.BufferedInputStream" /> or <see cref="T:Java.IO.BufferedOutputStream" />. Callers that do only bulk
             reads or writes may omit buffering.</para>
       <para>When transferring large amounts of data to or from a server, use streams
             to limit how much data is in memory at once. Unless you need the entire
@@ -129,9 +120,7 @@
             callers of <see cref="P:Java.Net.URLConnection.InputStream" />. The Content-Encoding and Content-Length
             response headers are cleared in this case. Gzip compression can be disabled by
             setting the acceptable encodings in the request header:</para>
-      <code lang="text/java">{@code
-              urlConnection.setRequestProperty("Accept-Encoding", "identity");
-            }</code>
+      <code lang="text/java">urlConnection.setRequestProperty("Accept-Encoding", "identity");</code>
       <para>Setting the Accept-Encoding request header explicitly disables automatic
             decompression and leaves the response headers intact; callers must handle
             decompression as needed, according to the Content-Encoding header of the
@@ -139,53 +128,47 @@
       <para><see cref="P:Java.Net.URLConnection.ContentLength" /> returns the number of bytes transmitted and
             cannot be used to predict how many bytes can be read from
             <see cref="P:Java.Net.URLConnection.InputStream" /> for compressed streams. Instead, read that stream
-            until it is exhausted, i.e. when <c>InputStream#read</c> returns -1.</para>
+            until it is exhausted, i.e. when <c>InputStream.read</c> returns -1.</para>
       <para><b>Handling Network Sign-On</b></para>
       <para>Some Wi-Fi networks block Internet access until the user clicks through a
             sign-on page. Such sign-on pages are typically presented by using HTTP
             redirects. You can use <see cref="P:Java.Net.URLConnection.URL" /> to test if your connection has been
-            unexpectedly redirected. This check is not valid until &lt;strong&gt;after&lt;/strong&gt;
+            unexpectedly redirected. This check is not valid until <b>after</b>
             the response headers have been received, which you can trigger by calling
             <see cref="P:Java.Net.URLConnection.HeaderFields" /> or <see cref="P:Java.Net.URLConnection.InputStream" />. For example, to
             check that a response was not redirected to an unexpected host:</para>
-      <code lang="text/java">{@code
-              HttpURLConnection urlConnection = (HttpURLConnection) url.openConnection();
-              try {
-                InputStream in = new BufferedInputStream(urlConnection.getInputStream());
-                if (!url.getHost().equals(urlConnection.getURL().getHost())) {
-                  // we were redirected! Kick the user out to the browser to sign on?
-                }
-                ...
-              } finally {
-                urlConnection.disconnect();
-              }
-            }</code>
+      <code lang="text/java">HttpURLConnection urlConnection = (HttpURLConnection) url.openConnection();
+try {
+  InputStream in = new BufferedInputStream(urlConnection.getInputStream());
+  if (!url.getHost().equals(urlConnection.getURL().getHost())) {
+    // we were redirected! Kick the user out to the browser to sign on?
+  }
+  ...
+} finally {
+  urlConnection.disconnect();
+}</code>
       <para><b>HTTP Authentication</b></para>
       <para><c>HttpURLConnection</c> supports <see href="http://www.ietf.org/rfc/rfc2617">HTTP basic authentication</see>. Use
-            <c>Authenticator</c> to set the VM-wide authentication handler:</para>
-      <code lang="text/java">{@code
-              Authenticator.setDefault(new Authenticator() {
-                protected PasswordAuthentication getPasswordAuthentication() {
-                  return new PasswordAuthentication(username, password.toCharArray());
-                }
-              });
-            }</code>
-      <para>Unless paired with HTTPS, this is &lt;strong&gt;not&lt;/strong&gt; a secure mechanism for
+            <see cref="T:Java.Net.Authenticator" /> to set the VM-wide authentication handler:</para>
+      <code lang="text/java">Authenticator.setDefault(new Authenticator() {
+  protected PasswordAuthentication getPasswordAuthentication() {
+    return new PasswordAuthentication(username, password.toCharArray());
+  }
+});</code>
+      <para>Unless paired with HTTPS, this is <b>not</b> a secure mechanism for
             user authentication. In particular, the username, password, request and
             response are all transmitted over the network without encryption.</para>
       <para><b>Sessions with Cookies</b></para>
       <para>To establish and maintain a potentially long-lived session between client
             and server, <c>HttpURLConnection</c> includes an extensible cookie manager.
-            Enable VM-wide cookie management using <c>CookieHandler</c> and <c>CookieManager</c>:</para>
-      <code lang="text/java">{@code
-              CookieManager cookieManager = new CookieManager();
-              CookieHandler.setDefault(cookieManager);
-            }</code>
+            Enable VM-wide cookie management using <see cref="T:Java.Net.CookieHandler" /> and <see cref="T:Java.Net.CookieManager" />:</para>
+      <code lang="text/java">CookieManager cookieManager = new CookieManager();
+CookieHandler.setDefault(cookieManager);</code>
       <para>By default, <c>CookieManager</c> accepts cookies from the <see href="http://www.w3.org/Protocols/rfc2616/rfc2616-sec1.html">origin
             server</see> only. Two other policies are included: <see cref="P:Java.Net.ICookiePolicy.AcceptAll" /> and <see cref="P:Java.Net.ICookiePolicy.AcceptNone" />. Implement
-            <c>CookiePolicy</c> to define a custom policy.</para>
+            <see cref="T:Java.Net.ICookiePolicy" /> to define a custom policy.</para>
       <para>The default <c>CookieManager</c> keeps all accepted cookies in memory. It
-            will forget these cookies when the VM exits. Implement <c>CookieStore</c> to
+            will forget these cookies when the VM exits. Implement <see cref="T:Java.Net.ICookieStore" /> to
             define a custom cookie store.</para>
       <para>In addition to the cookies set by HTTP responses, you may set cookies
             programmatically. To be included in HTTP request headers, cookies must have
@@ -195,20 +178,18 @@
             cookies. Many web servers support only the older specification, <see href="http://www.ietf.org/rfc/rfc2109.txt">RFC 2109</see>. For compatibility
             with the most web servers, set the cookie version to 0.</para>
       <para>For example, to receive <c>www.twitter.com</c> in French:</para>
-      <code lang="text/java">{@code
-              HttpCookie cookie = new HttpCookie("lang", "fr");
-              cookie.setDomain("twitter.com");
-              cookie.setPath("/");
-              cookie.setVersion(0);
-              cookieManager.getCookieStore().add(new URI("http://twitter.com/"), cookie);
-            }</code>
+      <code lang="text/java">HttpCookie cookie = new HttpCookie("lang", "fr");
+cookie.setDomain("twitter.com");
+cookie.setPath("/");
+cookie.setVersion(0);
+cookieManager.getCookieStore().add(new URI("http://twitter.com/"), cookie);</code>
       <para><b>HTTP Methods</b></para>
       <para><c>HttpURLConnection</c> uses the <c>GET</c> method by default. It will
-            use <c>POST</c> if <c>#setDoOutput setDoOutput(true)</c> has been called.
+            use <c>POST</c> if <see cref="P:Java.Net.URLConnection.DoOutput">setDoOutput(true)</see> has been called.
             Other HTTP methods (<c>OPTIONS</c>, <c>HEAD</c>, <c>PUT</c>, <c>DELETE</c> and <c>TRACE</c>) can be used with <see cref="P:Java.Net.HttpURLConnection.RequestMethod" />.</para>
       <para><b>Proxies</b></para>
       <para>By default, this class will connect directly to the <see href="http://www.w3.org/Protocols/rfc2616/rfc2616-sec1.html">origin
-            server</see>. It can also connect via an <c>Proxy.Type#HTTP HTTP</c> or <c>Proxy.Type#SOCKS SOCKS</c> proxy. To use a proxy, use <c>URL#openConnection(Proxy) URL.openConnection(Proxy)</c> when creating the
+            server</see>. It can also connect via an <see cref="P:Java.Net.Proxy.Type.Http" /> or <see cref="P:Java.Net.Proxy.Type.Socks" /> proxy. To use a proxy, use <see cref="M:Java.Net.URL.OpenConnection(Java.Net.Proxy)">URL.openConnection(Proxy)</see> when creating the
             connection.</para>
       <para><b>IPv6 Support</b></para>
       <para>This class includes transparent support for IPv6. For hosts with both IPv4
@@ -221,15 +202,14 @@
       <para><b>Avoiding Bugs In Earlier Releases</b></para>
       <para>Prior to Android 2.2 (Froyo), this class had some frustrating bugs. In
             particular, calling <c>close()</c> on a readable <c>InputStream</c> could
-            poison the
-            connection pool. Work around this by disabling connection pooling:</para>
-      <code lang="text/java">{@code
-            private void disableConnectionReuseIfNecessary() {
-              // Work around pre-Froyo bugs in HTTP connection reuse.
-              if (Integer.parseInt(Build.VERSION.SDK) &lt; Build.VERSION_CODES.FROYO) {
-                System.setProperty("http.keepAlive", "false");
-              }
-            }}</code>
+            <see href="http://code.google.com/p/android/issues/detail?id=2939">poison the
+            connection pool</see>. Work around this by disabling connection pooling:</para>
+      <code lang="text/java">private void disableConnectionReuseIfNecessary() {
+  // Work around pre-Froyo bugs in HTTP connection reuse.
+  if (Integer.parseInt(Build.VERSION.SDK) &lt; Build.VERSION_CODES.FROYO) {
+    System.setProperty("http.keepAlive", "false");
+  }
+}</code>
       <para>Each instance of <c>HttpURLConnection</c> may be used for one
             request/response pair. Instances of this class are not thread safe.</para>
       <para>Added in JDK1.1.</para>
@@ -2481,9 +2461,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalStateException">if already connected or another mode
-     already set.
-</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if URLConnection is already connected
+                or if a different streaming mode is already enabled.</exception>
         <altmember cref="M:Java.Net.HttpURLConnection.SetFixedLengthStreamingMode(System.Int32)" />
       </Docs>
     </Member>
@@ -2544,9 +2523,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalStateException">if already connected or another mode already set.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>contentLength</c> is less than zero.
-</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if URLConnection is already connected
+                or if a different streaming mode is already enabled.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if a content length less than
+                zero is specified.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetFixedLengthStreamingMode">
@@ -2584,7 +2564,7 @@
             more data than the indicated content-length, or if the application
             closes the OutputStream before writing the indicated amount.</para>
           <para>When output streaming is enabled, authentication and redirection
-            cannot be handled automatically. A HttpRetryException will
+            cannot be handled automatically. A <see cref="T:Java.Net.HttpRetryException" /> will
             be thrown when reading the response if authentication or redirection
             are required. This exception can be queried for the details of the
             error.</para>
@@ -2603,8 +2583,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalStateException">if already connected or another mode already set.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>contentLength</c> is less than zero.</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if URLConnection is already connected or if a different
+                streaming mode is already enabled.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if a content length less than zero is specified.</exception>
         <altmember cref="M:Java.Net.HttpURLConnection.SetChunkedStreamingMode(System.Int32)" />
       </Docs>
     </Member>

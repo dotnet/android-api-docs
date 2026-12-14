@@ -26,82 +26,76 @@
     </Attribute>
   </Attributes>
   <Docs since="9">
-    <summary>CookieManager provides a concrete implementation of <c>CookieHandler</c>,
+    <summary>CookieManager provides a concrete implementation of <see cref="T:Java.Net.CookieHandler" />,
             which separates the storage of cookies from the policy surrounding accepting
             and rejecting cookies.</summary>
     <remarks>
-      <para>CookieManager provides a concrete implementation of <c>CookieHandler</c>,
+      <para>CookieManager provides a concrete implementation of <see cref="T:Java.Net.CookieHandler" />,
             which separates the storage of cookies from the policy surrounding accepting
-            and rejecting cookies. A CookieManager is initialized with a <c>CookieStore</c>
-            which manages storage, and a <c>CookiePolicy</c> object, which makes
+            and rejecting cookies. A CookieManager is initialized with a <see cref="T:Java.Net.ICookieStore" />
+            which manages storage, and a <see cref="T:Java.Net.ICookiePolicy" /> object, which makes
             policy decisions on cookie acceptance/rejection.</para>
-      <para>The HTTP cookie management in java.net package looks like:
-            &lt;blockquote&gt;</para>
-      <code lang="text/java">                             use
-            CookieHandler &lt;------- HttpURLConnection
-                  ^
-                  | impl
-                  |         use
-            CookieManager -------&gt; CookiePolicy
-                        |   use
-                        |--------&gt; HttpCookie
-                        |              ^
-                        |              | use
-                        |   use        |
-                        |--------&gt; CookieStore
-                                       ^
-                                       | impl
-                                       |
-                             Internal in-memory implementation</code>
-      <para>&lt;ul&gt;
-              &lt;li&gt;
-                CookieHandler is at the core of cookie management. User can call
-                CookieHandler.setDefault to set a concrete CookieHanlder implementation
-                to be used.
-              &lt;/li&gt;
-              &lt;li&gt;
-                CookiePolicy.shouldAccept will be called by CookieManager.put to see whether
-                or not one cookie should be accepted and put into cookie store. User can use
-                any of three pre-defined CookiePolicy, namely ACCEPT_ALL, ACCEPT_NONE and
-                ACCEPT_ORIGINAL_SERVER, or user can define his own CookiePolicy implementation
-                and tell CookieManager to use it.
-              &lt;/li&gt;
-              &lt;li&gt;
-                CookieStore is the place where any accepted HTTP cookie is stored in.
-                If not specified when created, a CookieManager instance will use an internal
-                in-memory implementation. Or user can implements one and tell CookieManager
-                to use it.
-              &lt;/li&gt;
-              &lt;li&gt;
-                Currently, only <see cref="M:Java.Net.ICookieStore.Add(Java.Net.URI,Java.Net.HttpCookie)" /> and <see cref="M:Java.Net.ICookieStore.Get(Java.Net.URI)" />
-                are used by CookieManager. Others are for completeness and might be needed
-                by a more sophisticated CookieStore implementation, e.g. a NetscapeCookieStore.
-              &lt;/li&gt;
-            &lt;/ul&gt;
-            &lt;/blockquote&gt;</para>
-      <para>There're various ways user can hook up his own HTTP cookie management behavior, e.g.
-            &lt;blockquote&gt;
-            &lt;ul&gt;
-              &lt;li&gt;Use CookieHandler.setDefault to set a brand new <c>CookieHandler</c> implementation
-              &lt;li&gt;Let CookieManager be the default <c>CookieHandler</c> implementation,
-                  but implement user's own <c>CookieStore</c> and <c>CookiePolicy</c>
-                  and tell default CookieManager to use them:
-                &lt;blockquote&gt;</para>
-      <code lang="text/java">// this should be done at the beginning of an HTTP session
-                  CookieHandler.setDefault(new CookieManager(new MyCookieStore(), new MyCookiePolicy()));
-                </code>
-      <para>&lt;/blockquote&gt;
-              &lt;li&gt;Let CookieManager be the default <c>CookieHandler</c> implementation, but
-                  use customized <c>CookiePolicy</c>:
-                &lt;blockquote&gt;</para>
-      <code lang="text/java">// this should be done at the beginning of an HTTP session
-                  CookieHandler.setDefault(new CookieManager());
-                  // this can be done at any point of an HTTP session
-                  ((CookieManager)CookieHandler.getDefault()).setCookiePolicy(new MyCookiePolicy());
-                </code>
-      <para>&lt;/blockquote&gt;
-            &lt;/ul&gt;
-            &lt;/blockquote&gt;</para>
+      <para>The HTTP cookie management in java.net package looks like:</para>
+      <code lang="text/java">                 use
+CookieHandler &lt;------- HttpURLConnection
+      ^
+      | impl
+      |         use
+CookieManager -------&gt; CookiePolicy
+            |   use
+            |--------&gt; HttpCookie
+            |              ^
+            |              | use
+            |   use        |
+            |--------&gt; CookieStore
+                           ^
+                           | impl
+                           |
+                 Internal in-memory implementation</code>
+      <list type="bullet">
+        <item>
+          <description>CookieHandler is at the core of cookie management. User can call
+            CookieHandler.setDefault to set a concrete CookieHanlder implementation
+            to be used.</description>
+        </item>
+        <item>
+          <description>CookiePolicy.shouldAccept will be called by CookieManager.put to see whether
+            or not one cookie should be accepted and put into cookie store. User can use
+            any of three pre-defined CookiePolicy, namely ACCEPT_ALL, ACCEPT_NONE and
+            ACCEPT_ORIGINAL_SERVER, or user can define his own CookiePolicy implementation
+            and tell CookieManager to use it.</description>
+        </item>
+        <item>
+          <description>CookieStore is the place where any accepted HTTP cookie is stored in.
+            If not specified when created, a CookieManager instance will use an internal
+            in-memory implementation. Or user can implements one and tell CookieManager
+            to use it.</description>
+        </item>
+        <item>
+          <description>Currently, only CookieStore.add(URI, HttpCookie) and CookieStore.get(URI)
+            are used by CookieManager. Others are for completeness and might be needed
+            by a more sophisticated CookieStore implementation, e.g. a NetscapeCookieStore.</description>
+        </item>
+      </list>
+      <para>There're various ways user can hook up his own HTTP cookie management behavior, e.g.</para>
+      <list type="bullet">
+        <item>
+          <description>Use CookieHandler.setDefault to set a brand new <see cref="T:Java.Net.CookieHandler" /> implementation</description>
+        </item>
+        <item>
+          <description>Let CookieManager be the default <see cref="T:Java.Net.CookieHandler" /> implementation,
+            but implement user's own <see cref="T:Java.Net.ICookieStore" /> and <see cref="T:Java.Net.ICookiePolicy" />
+            and tell default CookieManager to use them:
+
+            <c>// this should be done at the beginning of an HTTP session CookieHandler.setDefault(new CookieManager(new MyCookieStore(), new MyCookiePolicy()));</c></description>
+        </item>
+        <item>
+          <description>Let CookieManager be the default <see cref="T:Java.Net.CookieHandler" /> implementation, but
+            use customized <see cref="T:Java.Net.ICookiePolicy" />:
+
+            <c>// this should be done at the beginning of an HTTP session CookieHandler.setDefault(new CookieManager()); // this can be done at any point of an HTTP session ((CookieManager)CookieHandler.getDefault()).setCookiePolicy(new MyCookiePolicy());</c></description>
+        </item>
+      </list>
       <para>The implementation conforms to <see href="http://www.ietf.org/rfc/rfc2965.txt">RFC 2965</see>, section 3.3.</para>
       <para>Added in 1.6.</para>
       <para>
@@ -298,14 +292,19 @@
       </Parameters>
       <Docs>
         <param name="uri">a URI representing the intended use for the cookies</param>
-        <param name="requestHeaders">A dictionary from request header field names to lists of field values representing the current request headers.</param>
+        <param name="requestHeaders">- a Map from request header
+                field names to lists of field values representing
+                the current request headers</param>
         <summary>Gets all the applicable cookies from a cookie cache for the specified uri in the request header.</summary>
-        <returns>An immutable dictionary from state management header names, such as "Cookie" or "Cookie2", to lists of cookies containing state information.</returns>
+        <returns>an immutable map from state management headers, with
+                field names "Cookie" or "Cookie2" to a list of
+                cookies containing state information</returns>
         <remarks>
           <para>Gets all the applicable cookies from a cookie cache for the specified uri in the request header. The URI passed as an argument specifies the intended use for the cookies. In particular the scheme should reflect whether the cookies will be sent over http, https or used in another context like javascript. The host part should reflect either the destination of the cookies or their origin in the case of javascript. It is up to the implementation to take into account the URI and the cookies attributes and security settings to determine which ones should be returned. HTTP protocol implementers should make sure that this method is called after all request headers related to choosing cookies are added, and before the request is sent.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/CookieManager.html#get(java.net.URI,java.util.Map)" title="Reference documentation">Java reference for <code>java.net.CookieManager.get</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
@@ -378,13 +377,20 @@
       </Parameters>
       <Docs>
         <param name="uri">a <c>URI</c> where the cookies come from</param>
-        <param name="responseHeaders">A dictionary from response header field names to lists of field values.</param>
-        <summary>Stores applicable cookies from the response headers for the specified URI.</summary>
+        <param name="responseHeaders">an immutable map from field names to
+                lists of field values representing the response
+                header fields returned</param>
+        <summary>Sets all the applicable cookies, examples are response header
+            fields that are named Set-Cookie2, present in the response
+            headers into a cookie cache.</summary>
         <remarks>
-          <para>This method reads cookie values from response headers named <c>Set-Cookie</c> or <c>Set-Cookie2</c> and stores applicable cookies in the cookie store.</para>
+          <para>Sets all the applicable cookies, examples are response header
+            fields that are named Set-Cookie2, present in the response
+            headers into a cookie cache.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/CookieManager.html#put(java.net.URI,java.util.Map)" title="Reference documentation">Java reference for <code>java.net.CookieManager.put</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="SetCookiePolicy">
