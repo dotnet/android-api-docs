@@ -26,16 +26,17 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>A Picture records drawing calls (via the canvas returned by beginRecording)
-            and can then play them back into Canvas (via <see cref="M:Android.Graphics.Picture.Draw(Android.Graphics.Canvas)" /> or
-            <see cref="M:Android.Graphics.Canvas.DrawPicture(Android.Graphics.Picture)" />).</summary>
+    <summary>A Picture records drawing calls (via the canvas returned by
+      <see cref="M:Android.Graphics.Picture.BeginRecording(System.Int32,System.Int32)" />) and can then play
+      them back into Canvas (via <see cref="M:Android.Graphics.Picture.Draw(Android.Graphics.Canvas)" /> or
+      <see cref="M:Android.Graphics.Canvas.DrawPicture(Android.Graphics.Picture)" />).</summary>
     <remarks>
-      <para>A Picture records drawing calls (via the canvas returned by beginRecording)
-            and can then play them back into Canvas (via <see cref="M:Android.Graphics.Picture.Draw(Android.Graphics.Canvas)" /> or
-            <see cref="M:Android.Graphics.Canvas.DrawPicture(Android.Graphics.Picture)" />).For most content (e.g. text, lines, rectangles),
-            drawing a sequence from a picture can be faster than the equivalent API
-            calls, since the picture performs its playback without incurring any
-            method-call overhead.</para>
+      <para>A Picture records drawing calls (via the canvas returned by
+        <see cref="M:Android.Graphics.Picture.BeginRecording(System.Int32,System.Int32)" />) and can then play
+        them back into Canvas (via <see cref="M:Android.Graphics.Picture.Draw(Android.Graphics.Canvas)" /> or
+        <see cref="M:Android.Graphics.Canvas.DrawPicture(Android.Graphics.Picture)" />). For most content
+        (e.g. text, lines, rectangles), drawing a sequence from a picture can be faster than the equivalent
+        API calls, since the picture performs its playback without incurring any method-call overhead.</para>
       <para><b>Note:</b> Prior to API level 23 a picture cannot
             be replayed on a hardware accelerated canvas.</para>
       <para>
@@ -177,18 +178,12 @@
         <Parameter Name="height" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="width">The recording width supplied to the native picture recorder.</param>
-        <param name="height">The recording height supplied to the native picture recorder.</param>
-        <summary>To record a picture, call beginRecording() and then draw into the Canvas
-            that is returned.</summary>
+        <param name="width">The width of the recording.</param>
+        <param name="height">The height of the recording.</param>
+        <summary>To record a picture, call beginRecording() and then draw into the Canvas that is returned.</summary>
         <returns>A canvas that records commands into this picture until <see cref="M:Android.Graphics.Picture.EndRecording" /> is called.</returns>
         <remarks>
-          <para>To record a picture, call beginRecording() and then draw into the Canvas
-            that is returned. Nothing we appear on screen, but all of the draw
-            commands (e.g. <see cref="M:Android.Graphics.Canvas.DrawRect(Android.Graphics.Rect,Android.Graphics.Paint)" />) will be recorded.
-            To stop recording, call <see cref="M:Android.Graphics.Picture.EndRecording" />. After <see cref="M:Android.Graphics.Picture.EndRecording" /> the Canvas
-            that was returned must no longer be used, and nothing should be drawn
-            into it.</para>
+          <para>To record a picture, call beginRecording() and then draw into the Canvas that is returned. Nothing we appear on screen, but all of the draw commands (e.g. <see cref="M:Android.Graphics.Canvas.DrawRect(Android.Graphics.Rect,Android.Graphics.Paint)" />) will be recorded. To stop recording, call <see cref="M:Android.Graphics.Picture.EndRecording" />. After <see cref="M:Android.Graphics.Picture.EndRecording" /> the Canvas that was returned must no longer be used, and nothing should be drawn into it.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Picture#beginRecording(int,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.Picture.beginRecording(int, int)</code>.</a>
@@ -301,7 +296,8 @@
         <summary>Runs legacy picture-stream decoding as a task.</summary>
         <returns>A task that yields the reconstructed picture, which can be empty if decoding fails. Decoding can also cause the task to fault.</returns>
         <remarks>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>This is the asynchronous form of <see cref="M:Android.Graphics.Picture.CreateFromStream(System.IO.Stream)" />.
+            It is not supported on Android 10 (API level 29) or later.</para>
         </remarks>
       </Docs>
     </Member>
@@ -372,10 +368,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Call endRecording when the picture is built.</summary>
+        <summary>Call <c>EndRecording</c> when the picture is built.</summary>
         <remarks>
-          <para>Call endRecording when the picture is built. After this call, the picture
-            may be drawn, but the canvas that was returned by beginRecording must not
+          <para>Call <c>EndRecording</c> when the picture is built. After this call, the picture
+            may be drawn, but the canvas that was returned by
+            <see cref="M:Android.Graphics.Picture.BeginRecording(System.Int32,System.Int32)" /> must not
             be used anymore. This is automatically called if <see cref="M:Android.Graphics.Picture.Draw(Android.Graphics.Canvas)" />
             or <see cref="M:Android.Graphics.Canvas.DrawPicture(Android.Graphics.Picture)" /> is called.</para>
           <para>
@@ -488,15 +485,15 @@
       <Docs>
         <summary>Indicates whether or not this Picture contains recorded commands that only work when
             drawn to a hardware-accelerated canvas.</summary>
-        <returns>true if the Picture can only be drawn to a hardware-accelerated canvas,
-                    false otherwise.</returns>
+        <returns><see langword="true" /> if the Picture can only be drawn to a hardware-accelerated canvas,
+          <see langword="false" /> otherwise.</returns>
         <remarks>
-          <para>Indicates whether or not this Picture contains recorded commands that only work when
-            drawn to a hardware-accelerated canvas. If this returns true then this Picture can only
-            be drawn to another Picture or to a Canvas where canvas.isHardwareAccelerated() is true.
-            
-            Note this value is only updated after recording has finished by a call to
-            <see cref="M:Android.Graphics.Picture.EndRecording" />. Prior to that it will be the default value of false.</para>
+          <para>Indicates whether or not this Picture contains recorded commands that only work when drawn to
+            a hardware-accelerated canvas. If this returns <see langword="true" /> then this Picture can only be drawn
+            to another Picture or to a Canvas where <see cref="P:Android.Graphics.Canvas.IsHardwareAccelerated" />
+            is <see langword="true" />. Note this value is only updated after recording has finished by a call to
+            <see cref="M:Android.Graphics.Picture.EndRecording" />. Prior to that it will be the default value of
+            <see langword="false" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/Picture#requiresHardwareAcceleration()" title="Reference documentation">Java documentation for <code>android.graphics.Picture.requiresHardwareAcceleration()</code>.</a>
@@ -702,7 +699,8 @@
         <summary>Runs legacy picture serialization to a stream as a task.</summary>
         <returns>A task with no result value that runs the legacy serialization call.</returns>
         <remarks>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>This is the asynchronous form of <see cref="M:Android.Graphics.Picture.WriteToStream(System.IO.Stream)" />.
+            It is not supported on Android 10 (API level 29) or later.</para>
         </remarks>
       </Docs>
     </Member>

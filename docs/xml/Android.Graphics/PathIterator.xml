@@ -261,12 +261,14 @@
       <Parameters />
       <Docs>
         <summary>Returns the next Segment element in this iterator.</summary>
-        <returns>The next segment, or a segment whose verb is <see cref="F:Android.Graphics.PathVerb.Done" /> when no operations remain. This value cannot be null.</returns>
+        <returns>the next segment in this iterator. This value cannot be null.</returns>
         <remarks>
-          <para>Returns the next segment and allocates a new <see cref="T:Android.Graphics.PathIterator.Segment" /> on every call. The <see cref="M:Android.Graphics.PathIterator.Next(System.Single[],System.Int32)" /> overload fills an array without allocating a segment, though the binding may allocate a Java array to marshal the argument.</para>
+          <para>Returns the next <see cref="T:Android.Graphics.PathIterator.Segment" /> element in this iterator. There are two versions of <c>next()</c>. This version is slightly more expensive at runtime, since it allocates a new <see cref="T:Android.Graphics.PathIterator.Segment" /> object with every call. The other version, <see cref="M:Android.Graphics.PathIterator.Next(System.Single[],System.Int32)" /> requires no such allocation, but requires a little more manual effort to use.</para>
+          <para>The binding may allocate a Java array to marshal the argument of <see cref="M:Android.Graphics.PathIterator.Next(System.Single[],System.Int32)" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/PathIterator#next()" title="Reference documentation">Android reference for <code>android.graphics.PathIterator.next</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Util.ConcurrentModificationException">if the underlying path was modified since this iterator was created.</exception>
       </Docs>
     </Member>
     <Member MemberName="Next">
@@ -299,13 +301,13 @@
       <Docs>
         <param name="points">The point data for this operation, must have at least
                           8 items available to hold up to 4 pairs of point values</param>
-        <param name="offset">An offset into the <c>points</c> array where entries should be placed.</param>
-        <summary>Returns the next verb in this iterator's <c>Path</c>, and fills entries in the
-            <c>points</c> array with the point data (if any) for that operation.</summary>
+        <param name="offset">An offset into the <paramref name="points" /> array where entries should be placed.</param>
+        <summary>Returns the next verb in this iterator's <see cref="T:Android.Graphics.Path" />, and fills entries in the
+            <paramref name="points" /> array with the point data (if any) for that operation.</summary>
         <returns>the operation for the next element in the iteration</returns>
         <remarks>
-          <para>Returns the next verb in this iterator's <c>Path</c>, and fills entries in the
-            <c>points</c> array with the point data (if any) for that operation.
+          <para>Returns the next verb in this iterator's <see cref="T:Android.Graphics.Path" />, and fills entries in the
+            <paramref name="points" /> array with the point data (if any) for that operation.
             Each two floats represent the data for a single point of that operation.
             The number of pairs of floats supplied in the resulting array depends on the verb:</para>
           <list type="bullet">
@@ -343,6 +345,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArrayIndexOutOfBoundsException">if the points array is too small</exception>
+        <exception cref="T:Java.Util.ConcurrentModificationException">if the underlying path was modified
+            since this iterator was created.</exception>
       </Docs>
     </Member>
     <Member MemberName="Peek">
@@ -394,6 +399,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Util.ConcurrentModificationException">if the underlying path was modified since this iterator was created.</exception>
       </Docs>
     </Member>
     <Member MemberName="Remove">

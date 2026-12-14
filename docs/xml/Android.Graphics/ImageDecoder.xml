@@ -44,94 +44,89 @@
   </Attributes>
   <Docs>
     <summary>A class for converting encoded images (like <c>PNG</c>, <c>JPEG</c>,
-             <c>WEBP</c>, <c>GIF</c>, or <c>HEIF</c>) into <c>Drawable</c> or
-             <c>Bitmap</c> objects.</summary>
+             <c>WEBP</c>, <c>GIF</c>, or <c>HEIF</c>) into <see cref="T:Android.Graphics.Drawables.Drawable" /> or
+             <see cref="T:Android.Graphics.Bitmap" /> objects.</summary>
     <remarks>
       <para>A class for converting encoded images (like <c>PNG</c>, <c>JPEG</c>,
-             <c>WEBP</c>, <c>GIF</c>, or <c>HEIF</c>) into <c>Drawable</c> or
-             <c>Bitmap</c> objects.</para>
-      <para>To use it, first create a <c>Source Source</c> using one of the
-             <c>createSource</c> overloads. For example, to decode from a <c>Uri</c>, call
+             <c>WEBP</c>, <c>GIF</c>, or <c>HEIF</c>) into <see cref="T:Android.Graphics.Drawables.Drawable" /> or
+             <see cref="T:Android.Graphics.Bitmap" /> objects.</para>
+      <para>To use it, first create a <see cref="T:Android.Graphics.ImageDecoder.Source" /> using one of the
+             <c>CreateSource</c> overloads. For example, to decode from a <see cref="T:Android.Net.Uri" />, call
              <see cref="M:Android.Graphics.ImageDecoder.CreateSource(Android.Content.ContentResolver,Android.Net.Uri)" /> and pass the result to
              <see cref="M:Android.Graphics.ImageDecoder.DecodeDrawable(Android.Graphics.ImageDecoder.Source)" /> or <see cref="M:Android.Graphics.ImageDecoder.DecodeBitmap(Android.Graphics.ImageDecoder.Source)" />:</para>
-      <code lang="text/java">File file = new File(...);
-             ImageDecoder.Source source = ImageDecoder.createSource(file);
-             Drawable drawable = ImageDecoder.decodeDrawable(source);
-             </code>
-      <para>To change the default settings, pass the <c>Source Source</c> and an
-             <c>OnHeaderDecodedListener OnHeaderDecodedListener</c> to
+      <code lang="csharp">using var file = new Java.IO.File("image.png");
+var source = ImageDecoder.CreateSource(file);
+var drawable = ImageDecoder.DecodeDrawable(source);</code>
+      <para>To change the default settings, pass the <see cref="T:Android.Graphics.ImageDecoder.Source" /> and an
+             <see cref="T:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener" /> to
              <see cref="M:Android.Graphics.ImageDecoder.DecodeDrawable(Android.Graphics.ImageDecoder.Source,Android.Graphics.ImageDecoder.IOnHeaderDecodedListener)" /> or
              <see cref="M:Android.Graphics.ImageDecoder.DecodeBitmap(Android.Graphics.ImageDecoder.Source,Android.Graphics.ImageDecoder.IOnHeaderDecodedListener)" />. For example, to
              create a sampled image with half the width and height of the original image,
-             call <c>#setTargetSampleSize setTargetSampleSize(2)</c> inside
-             <c>OnHeaderDecodedListener#onHeaderDecoded onHeaderDecoded</c>:</para>
-      <code lang="text/java">OnHeaderDecodedListener listener = new OnHeaderDecodedListener() {
-                 public void onHeaderDecoded(ImageDecoder decoder, ImageInfo info, Source source) {
-                     decoder.setTargetSampleSize(2);
-                 }
-             };
-             Drawable drawable = ImageDecoder.decodeDrawable(source, listener);
-             </code>
-      <para>The <c>ImageInfo ImageInfo</c> contains information about the encoded image, like
-             its width and height, and the <c>Source Source</c> can be used to match to a particular
-             <c>Source Source</c> if a single <c>OnHeaderDecodedListener OnHeaderDecodedListener</c>
-             is used with multiple <c>Source Source</c> objects.</para>
-      <para>The <c>OnHeaderDecodedListener OnHeaderDecodedListener</c> can also be implemented
-             as a lambda:</para>
-      <code lang="text/java">Drawable drawable = ImageDecoder.decodeDrawable(source, (decoder, info, src) -&amp;gt; {
-                 decoder.setTargetSampleSize(2);
-             });
-             </code>
+             call <see cref="M:Android.Graphics.ImageDecoder.SetTargetSampleSize(System.Int32)">SetTargetSampleSize(2)</see> inside
+             <see cref="M:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener.OnHeaderDecoded(Android.Graphics.ImageDecoder,Android.Graphics.ImageDecoder.ImageInfo,Android.Graphics.ImageDecoder.Source)" />:</para>
+      <code lang="csharp">sealed class HeaderListener(System.Action&lt;ImageDecoder&gt; configure)
+    : Java.Lang.Object, ImageDecoder.IOnHeaderDecodedListener
+{
+    public void OnHeaderDecoded(ImageDecoder decoder, ImageDecoder.ImageInfo info, ImageDecoder.Source source)
+        =&gt; configure(decoder);
+}</code>
+      <code lang="csharp">using var listener = new HeaderListener(decoder =&gt; decoder.SetTargetSampleSize(2));
+var drawable = ImageDecoder.DecodeDrawable(source, listener);</code>
+      <para>The <see cref="T:Android.Graphics.ImageDecoder.ImageInfo" /> contains information about the encoded image, like
+             its width and height, and the <see cref="T:Android.Graphics.ImageDecoder.Source" /> can be used to match to a particular
+             <see cref="T:Android.Graphics.ImageDecoder.Source" /> if a single <see cref="T:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener" />
+             is used with multiple <see cref="T:Android.Graphics.ImageDecoder.Source" /> objects.</para>
+      <para>The <see cref="T:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener" /> can also be implemented
+             as a lambda. In C#, implement the interface in a class, such as the <c>HeaderListener</c> class above, which takes a lambda.</para>
       <para>If the encoded image is an animated <c>GIF</c> or <c>WEBP</c>,
-             <c>#decodeDrawable decodeDrawable</c> will return an <c>AnimatedImageDrawable</c>. To
-             start its animation, call <c>AnimatedImageDrawable#start AnimatedImageDrawable.start()</c>:</para>
-      <code lang="text/java">Drawable drawable = ImageDecoder.decodeDrawable(source);
-             if (drawable instanceof AnimatedImageDrawable) {
-                 ((AnimatedImageDrawable) drawable).start();
-             }
-             </code>
-      <para>By default, a <c>Bitmap</c> created by <c>ImageDecoder</c> (including
-             one that is inside a <c>Drawable</c>) will be immutable (i.e.
-             <c>Bitmap#isMutable Bitmap.isMutable()</c> returns <c>false</c>), and it
-             will typically have <c>Config</c><see cref="P:Android.Graphics.Bitmap.Config.Hardware" />. Although
-             these properties can be changed with <c>#setMutableRequired setMutableRequired(true)</c>
+             <c>DecodeDrawable</c> will return an <see cref="T:Android.Graphics.Drawables.AnimatedImageDrawable" />. To
+             start its animation, call <see cref="M:Android.Graphics.Drawables.AnimatedImageDrawable.Start">AnimatedImageDrawable.Start()</see>:</para>
+      <code lang="csharp">var drawable = ImageDecoder.DecodeDrawable(source);
+if (drawable is Android.Graphics.Drawables.AnimatedImageDrawable animated)
+    animated.Start();</code>
+      <para>By default, a <see cref="T:Android.Graphics.Bitmap" /> created by <see cref="T:Android.Graphics.ImageDecoder" /> (including
+             one that is inside a <see cref="T:Android.Graphics.Drawables.Drawable" />) will be immutable (i.e.
+             <see cref="P:Android.Graphics.Bitmap.IsMutable">Bitmap.IsMutable</see> returns <c>false</c>), and it
+             will typically have <c>Config</c> <see cref="P:Android.Graphics.Bitmap.Config.Hardware" />. Although
+             these properties can be changed with <see cref="P:Android.Graphics.ImageDecoder.MutableRequired" />
              (which is only compatible with <see cref="M:Android.Graphics.ImageDecoder.DecodeBitmap(Android.Graphics.ImageDecoder.Source)" /> and
-             <see cref="M:Android.Graphics.ImageDecoder.DecodeBitmap(Android.Graphics.ImageDecoder.Source,Android.Graphics.ImageDecoder.IOnHeaderDecodedListener)" />) and <c>#setAllocator</c>,
+             <see cref="M:Android.Graphics.ImageDecoder.DecodeBitmap(Android.Graphics.ImageDecoder.Source,Android.Graphics.ImageDecoder.IOnHeaderDecodedListener)" />) and <see cref="P:Android.Graphics.ImageDecoder.Allocator" />,
              it is also possible to apply custom effects regardless of the mutability of
-             the final returned object by passing a <c>PostProcessor</c> to
-             <c>#setPostProcessor setPostProcessor</c>. A <c>PostProcessor</c> can also be a lambda:</para>
-      <code lang="text/java">Drawable drawable = ImageDecoder.decodeDrawable(source, (decoder, info, src) -&amp;gt; {
-                 decoder.setPostProcessor((canvas) -&amp;gt; {
-                         // This will create rounded corners.
-                         Path path = new Path();
-                         path.setFillType(Path.FillType.INVERSE_EVEN_ODD);
-                         int width = canvas.getWidth();
-                         int height = canvas.getHeight();
-                         path.addRoundRect(0, 0, width, height, 20, 20, Path.Direction.CW);
-                         Paint paint = new Paint();
-                         paint.setAntiAlias(true);
-                         paint.setColor(Color.TRANSPARENT);
-                         paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC));
-                         canvas.drawPath(path, paint);
-                         return PixelFormat.TRANSLUCENT;
-                 });
-             });
-             </code>
+             the final returned object by passing a <see cref="T:Android.Graphics.IPostProcessor" /> to
+             <see cref="P:Android.Graphics.ImageDecoder.PostProcessor" />. A <see cref="T:Android.Graphics.IPostProcessor" /> can also be a lambda.
+             In C#, implement the interface in a class:</para>
+      <code lang="csharp">sealed class RoundCorners : Java.Lang.Object, IPostProcessor
+{
+    public int OnPostProcess(Canvas canvas)
+    {
+        // This will create rounded corners.
+        using var path = new Path();
+        path.SetFillType(Path.FillType.InverseEvenOdd!);
+        path.AddRoundRect(0, 0, canvas.Width, canvas.Height, 20, 20, Path.Direction.Cw!);
+        using var xfermode = new PorterDuffXfermode(PorterDuff.Mode.Src!);
+        using var paint = new Paint { AntiAlias = true, Color = Color.Transparent };
+        paint.SetXfermode(xfermode);
+        canvas.DrawPath(path, paint);
+        return (int)Format.Translucent;
+    }
+}</code>
+      <code lang="csharp">using var listener = new HeaderListener(decoder =&gt; decoder.PostProcessor = new RoundCorners());
+var drawable = ImageDecoder.DecodeDrawable(source, listener);</code>
       <para>If the encoded image is incomplete or contains an error, or if an
-             <c>Exception</c> occurs during decoding, a <c>DecodeException DecodeException</c>
+             <c>Exception</c> occurs during decoding, a <see cref="T:Android.Graphics.ImageDecoder.DecodeException" />
              will be thrown. In some cases, the <c>ImageDecoder</c> may have decoded part of
              the image. In order to display the partial image, an
-             <c>OnPartialImageListener OnPartialImageListener</c> must be passed to
-             <c>#setOnPartialImageListener setOnPartialImageListener</c>. For example:</para>
-      <code lang="text/java">Drawable drawable = ImageDecoder.decodeDrawable(source, (decoder, info, src) -&amp;gt; {
-                 decoder.setOnPartialImageListener((DecodeException e) -&amp;gt; {
-                         // Returning true indicates to create a Drawable or Bitmap even
-                         // if the whole image could not be decoded. Any remaining lines
-                         // will be blank.
-                         return true;
-                 });
-             });
-             </code>
+             <see cref="T:Android.Graphics.ImageDecoder.IOnPartialImageListener" /> must be passed to
+             <see cref="P:Android.Graphics.ImageDecoder.OnPartialImageListener" />. For example:</para>
+      <code lang="csharp">sealed class AllowPartialImage : Java.Lang.Object, ImageDecoder.IOnPartialImageListener
+{
+    // Returning true indicates to create a Drawable or Bitmap even
+    // if the whole image could not be decoded. Any remaining lines
+    // will be blank.
+    public bool OnPartialImage(ImageDecoder.DecodeException exception) =&gt; true;
+}</code>
+      <code lang="csharp">using var listener = new HeaderListener(decoder =&gt; decoder.OnPartialImageListener = new AllowPartialImage());
+var drawable = ImageDecoder.DecodeDrawable(source, listener);</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/graphics/ImageDecoder" title="Reference documentation">Java documentation for <code>android.graphics.ImageDecoder</code>.</a>
@@ -474,11 +469,9 @@
       <Docs>
         <summary>Closes this resource, relinquishing any underlying resources.</summary>
         <remarks>
-          <para>Closes this resource, relinquishing any underlying resources. This method
-            is invoked automatically on objects managed by the try-with-resources
-            statement.</para>
-          <para>This is an implementation detail of <c>ImageDecoder</c>, and should
-            never be called manually.</para>
+          <para>Closes this resource, relinquishing any underlying resources. This method is invoked automatically on objects managed by the try-with-resources statement.</para>
+          <para>This is an implementation detail of <see cref="T:Android.Graphics.ImageDecoder" />, and should never be called manually.</para>
+          <para>In C#, a <c>using</c> statement calls <see cref="M:Java.Lang.Object.Dispose" />, which does not call this method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/ImageDecoder#close()" title="Reference documentation">Java documentation for <code>android.graphics.ImageDecoder.close()</code>.</a>
@@ -520,12 +513,11 @@
       </Parameters>
       <Docs>
         <param name="file">The image file wrapped by the source.</param>
-        <summary>Create a new <c>Source</c> from a file.</summary>
-        <returns>a new Source object, which can be passed to
-                 <c>#decodeDrawable</c> or <c>#decodeBitmap</c>.</returns>
+        <summary>Create a new <see cref="T:Android.Graphics.ImageDecoder.Source">Source</see> from a <see cref="T:Java.IO.File" />.</summary>
+        <returns>a new Source object, which can be passed to <c>DecodeDrawable</c> or <c>DecodeBitmap</c>.</returns>
         <remarks>
-          <para>Create a new Source from a File.</para>
-          <para>This method should only be used for files that you have direct access to; if you'd like to work with files hosted outside your app, use an API like <see cref="M:Android.Graphics.ImageDecoder.CreateSource(Java.Util.Concurrent.ICallable)" /> or <see cref="M:Android.Graphics.ImageDecoder.CreateSource(Android.Content.ContentResolver,Android.Net.Uri)" />. This method is safe to call from any thread.</para>
+          <para>Create a new <see cref="T:Android.Graphics.ImageDecoder.Source">Source</see> from a <see cref="T:Java.IO.File" />.</para>
+          <para>This method should only be used for files that you have direct access to; if you'd like to work with files hosted outside your app, use an API like <see cref="M:Android.Graphics.ImageDecoder.CreateSource(Java.Util.Concurrent.ICallable)" /> or <see cref="M:Android.Graphics.ImageDecoder.CreateSource(Android.Content.ContentResolver,Android.Net.Uri)" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ImageDecoder#createSource(java.io.File)" title="Reference documentation">Android reference for <code>android.graphics.ImageDecoder.createSource</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -564,8 +556,7 @@
       <Docs>
         <param name="buffer">The byte buffer supplying encoded image data.</param>
         <summary>Create a new <c>Source</c> from a <c>ByteBuffer</c>.</summary>
-        <returns>a new Source object, which can be passed to
-                 <c>#decodeDrawable</c> or <c>#decodeBitmap</c>.</returns>
+        <returns>a new Source object, which can be passed to <c>DecodeDrawable</c> or <c>DecodeBitmap</c>.</returns>
         <remarks>
           <para>Create a new Source from a ByteBuffer.</para>
           <para>Decoding will start from buffer.position(). The position of buffer will not be affected.</para>
@@ -607,9 +598,8 @@
       </Parameters>
       <Docs>
         <param name="callable">A callback that supplies a new asset-file descriptor for each decode attempt.</param>
-        <summary>Create a new <c>Source</c> from a callable that returns an <c>AssetFileDescriptor</c>.</summary>
-        <returns>a new Source object, which can be passed to
-                 <c>#decodeDrawable</c> or <c>#decodeBitmap</c>.</returns>
+        <summary>Create a new <see cref="T:Android.Graphics.ImageDecoder.Source">Source</see> from a <see cref="T:Java.Util.Concurrent.ICallable">Callable</see> that returns a new <see cref="T:Android.Content.Res.AssetFileDescriptor" /> for each request.</summary>
+        <returns>a new Source object, which can be passed to <c>DecodeDrawable</c> or <c>DecodeBitmap</c>.</returns>
         <remarks>
           <para>Create a new Source from a Callable that returns a new AssetFileDescriptor for each request. This provides control over how the AssetFileDescriptor is created, such as passing options into ContentResolver.openTypedAssetFileDescriptor, or enabling use of a CancellationSignal.</para>
           <para>It's important for the given Callable to return a new, unique AssetFileDescriptor for each invocation, to support reuse of the returned Source. This method is safe to call from any thread.</para>
@@ -650,12 +640,13 @@
       </Parameters>
       <Docs>
         <param name="data">byte array of compressed image data. This value cannot be null.</param>
-        <summary>Create a new <c>Source</c> from a byte array.</summary>
-        <returns>a new Source object, which can be passed to
-                 <c>#decodeDrawable</c> or <c>#decodeBitmap</c>.</returns>
+        <summary>Create a new <see cref="T:Android.Graphics.ImageDecoder.Source">Source</see> from a byte array.</summary>
+        <returns>a new Source object, which can be passed to <c>DecodeDrawable</c> or <c>DecodeBitmap</c>.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">if data is null.</exception>
         <remarks>
-          <para>Create a new Source from a byte array.</para>
-          <para>The contents of <paramref name="data" /> are copied when the source is created. Changes to the managed array after this method returns do not change the image data used for decoding.</para>
+          <para>Create a new <see cref="T:Android.Graphics.ImageDecoder.Source">Source</see> from a byte array.</para>
+          <para>Note: If this <c>Source</c> is passed to decodeDrawable, and the encoded image is animated, the returned <see cref="T:Android.Graphics.Drawables.AnimatedImageDrawable" /> will continue reading from <paramref name="data" />, so its contents must not be modified, even after the <c>AnimatedImageDrawable</c> is returned. <paramref name="data" />'s contents should never be modified during decode.</para>
+          <para>The contents of <paramref name="data" /> are copied to a Java array when the source is created. The note above applies to that Java copy. Changes to the managed array after this method returns do not change the image data used for decoding.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ImageDecoder#createSource(byte[])" title="Reference documentation">Android reference for <code>android.graphics.ImageDecoder.createSource</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -695,9 +686,8 @@
       <Docs>
         <param name="cr">to retrieve from.</param>
         <param name="uri">of the image file.</param>
-        <summary>Create a new <c>Source</c> from a <c>android.net.Uri</c>.</summary>
-        <returns>a new Source object, which can be passed to
-                 <c>#decodeDrawable</c> or <c>#decodeBitmap</c>.</returns>
+        <summary>Create a new <see cref="T:Android.Graphics.ImageDecoder.Source">Source</see> from a <see cref="T:Android.Net.Uri" />.</summary>
+        <returns>a new Source object, which can be passed to <c>DecodeDrawable</c> or <c>DecodeBitmap</c>.</returns>
         <remarks>
           <para>Create a new Source from a Uri. Accepts the following URI schemes: content (ContentResolver.SCHEME_CONTENT); android.resource (ContentResolver.SCHEME_ANDROID_RESOURCE); file (ContentResolver.SCHEME_FILE). This method is safe to call from any thread.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ImageDecoder#createSource(android.content.ContentResolver,%20android.net.Uri)" title="Reference documentation">Android reference for <code>android.graphics.ImageDecoder.createSource</code>.</a></format></para>
@@ -739,9 +729,8 @@
       <Docs>
         <param name="assets">The asset manager used to open the encoded image.</param>
         <param name="fileName">The asset path to open within that manager.</param>
-        <summary>Create a new <c>Source</c> from a file in the assets directory.</summary>
-        <returns>a new Source object, which can be passed to
-                 <c>#decodeDrawable</c> or <c>#decodeBitmap</c>.</returns>
+        <summary>Create a new <c>Source</c> from a file in the "assets" directory.</summary>
+        <returns>a new Source object, which can be passed to <c>DecodeDrawable</c> or <c>DecodeBitmap</c>.</returns>
         <remarks>
           <para>Create a new Source from a file in the "assets" directory. This method is safe to call from any thread.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ImageDecoder#createSource(android.content.res.AssetManager,%20java.lang.String)" title="Reference documentation">Android reference for <code>android.graphics.ImageDecoder.createSource</code>.</a></format></para>
@@ -781,11 +770,10 @@
         <Parameter Name="resId" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="res">the Resources object containing the image data. This value cannot be null.</param>
+        <param name="res">the <see cref="T:Android.Content.Res.Resources" /> object containing the image data. This value cannot be null.</param>
         <param name="resId">resource ID of the image data.</param>
         <summary>Create a new <c>Source</c> from a resource.</summary>
-        <returns>a new Source object, which can be passed to
-                 <c>#decodeDrawable</c> or <c>#decodeBitmap</c>.</returns>
+        <returns>a new Source object, which can be passed to <c>DecodeDrawable</c> or <c>DecodeBitmap</c>.</returns>
         <remarks>
           <para>Create a new Source from a resource. This method is safe to call from any thread.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ImageDecoder#createSource(android.content.res.Resources,%20int)" title="Reference documentation">Android reference for <code>android.graphics.ImageDecoder.createSource</code>.</a></format></para>
@@ -829,12 +817,14 @@
         <param name="data">byte array of compressed image data. This value cannot be null.</param>
         <param name="offset">offset into data for where the decoder should begin parsing.</param>
         <param name="length">number of bytes, beginning at offset, to parse.</param>
-        <summary>Create a new <c>Source</c> from a byte array region.</summary>
-        <returns>a new Source object, which can be passed to
-                 <c>#decodeDrawable</c> or <c>#decodeBitmap</c>.</returns>
+        <summary>Create a new <see cref="T:Android.Graphics.ImageDecoder.Source">Source</see> from a byte array.</summary>
+        <returns>a new Source object, which can be passed to <c>DecodeDrawable</c> or <c>DecodeBitmap</c>.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">if data is null.</exception>
+        <exception cref="T:Java.Lang.ArrayIndexOutOfBoundsException">if offset and length are not within data.</exception>
         <remarks>
-          <para>Create a new Source from a byte array.</para>
-          <para>The contents of <paramref name="data" /> are copied when the source is created. Changes to the managed array after this method returns do not change the image data used for decoding.</para>
+          <para>Create a new <see cref="T:Android.Graphics.ImageDecoder.Source">Source</see> from a byte array.</para>
+          <para>Note: If this <c>Source</c> is passed to decodeDrawable, and the encoded image is animated, the returned <see cref="T:Android.Graphics.Drawables.AnimatedImageDrawable" /> will continue reading from <paramref name="data" />, so its contents must not be modified, even after the <c>AnimatedImageDrawable</c> is returned. <paramref name="data" />'s contents should never be modified during decode.</para>
+          <para>The contents of <paramref name="data" /> are copied to a Java array when the source is created. The note above applies to that Java copy. Changes to the managed array after this method returns do not change the image data used for decoding.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ImageDecoder#createSource(byte[],%20int,%20int)" title="Reference documentation">Android reference for <code>android.graphics.ImageDecoder.createSource</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -1023,11 +1013,12 @@
       </Parameters>
       <Docs>
         <param name="src">representing the encoded image. This value cannot be null.</param>
-        <summary>See <see cref="M:Android.Graphics.ImageDecoder.DecodeBitmap(Android.Graphics.ImageDecoder.Source,Android.Graphics.ImageDecoder.IOnHeaderDecodedListener)" />.</summary>
+        <summary>Create a <see cref="T:Android.Graphics.Bitmap" /> from a <c>Source</c>.</summary>
         <returns>Bitmap containing the image. This value cannot be null.</returns>
+        <exception cref="T:Java.IO.IOException">if <paramref name="src" /> is not found, is an unsupported format, or cannot be decoded for any reason.</exception>
         <remarks>
-          <para>Create a Bitmap from a Source.</para>
-          <para>This overload does not take a per-decode listener. A thread or process default listener may still change the decoder settings. To provide a listener for this decode, use <see cref="M:Android.Graphics.ImageDecoder.DecodeBitmap(Android.Graphics.ImageDecoder.Source,Android.Graphics.ImageDecoder.IOnHeaderDecodedListener)" />.</para>
+          <para>Create a <see cref="T:Android.Graphics.Bitmap" /> from a <c>Source</c>.</para>
+          <para>Since there is no OnHeaderDecodedListener, the default settings will be used. In order to change any settings, call <see cref="M:Android.Graphics.ImageDecoder.DecodeBitmap(Android.Graphics.ImageDecoder.Source,Android.Graphics.ImageDecoder.IOnHeaderDecodedListener)" /> instead.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ImageDecoder#decodeBitmap(android.graphics.ImageDecoder.Source)" title="Reference documentation">Android reference for <code>android.graphics.ImageDecoder.decodeBitmap</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -1066,9 +1057,10 @@
       </Parameters>
       <Docs>
         <param name="src">representing the encoded image. This value cannot be null.</param>
-        <param name="listener">A listener for inspecting the ImageInfo and changing the ImageDecoder settings. It is called on the same thread as decodeBitmap before that method returns. This value cannot be null.</param>
-        <summary>See <c>#decodeBitmap(Source, OnHeaderDecodedListener)</c>.</summary>
+        <param name="listener">for learning the <see cref="T:Android.Graphics.ImageDecoder.ImageInfo">ImageInfo</see> and changing any default settings on the <c>ImageDecoder</c>. This will be called on the same thread as <c>decodeBitmap</c> before that method returns. This is required in order to change any of the default settings. This value cannot be null.</param>
+        <summary>Create a <c>Bitmap</c> from a <c>Source</c>.</summary>
         <returns>Bitmap containing the image. This value cannot be null.</returns>
+        <exception cref="T:Java.IO.IOException">if <paramref name="src" /> is not found, is an unsupported format, or cannot be decoded for any reason.</exception>
         <remarks>
           <para>Create a Bitmap from a Source. This method may take several seconds to complete, so it should only be called from a worker thread.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ImageDecoder#decodeBitmap(android.graphics.ImageDecoder.Source,%20android.graphics.ImageDecoder.OnHeaderDecodedListener)" title="Reference documentation">Android reference for <code>android.graphics.ImageDecoder.decodeBitmap</code>.</a></format></para>
@@ -1108,12 +1100,12 @@
       </Parameters>
       <Docs>
         <param name="src">representing the encoded image. This value cannot be null.</param>
-        <summary>See <see cref="M:Android.Graphics.ImageDecoder.DecodeDrawable(Android.Graphics.ImageDecoder.Source,Android.Graphics.ImageDecoder.IOnHeaderDecodedListener)" />.</summary>
+        <summary>Create a <see cref="T:Android.Graphics.Drawables.Drawable" /> from a <c>Source</c>.</summary>
         <returns>Drawable for displaying the image. This value cannot be null.</returns>
+        <exception cref="T:Java.IO.IOException">if <paramref name="src" /> is not found, is an unsupported format, or cannot be decoded for any reason.</exception>
         <remarks>
-          <para>Create a Drawable from a Source.</para>
-          <para>This overload does not take a per-decode listener. A thread or process default listener may still change the decoder settings. To provide a listener for this decode, use <see cref="M:Android.Graphics.ImageDecoder.DecodeDrawable(Android.Graphics.ImageDecoder.Source,Android.Graphics.ImageDecoder.IOnHeaderDecodedListener)" />.</para>
-          <para>This method may take several seconds to complete, so it should only be called from a worker thread.</para>
+          <para>Create a <see cref="T:Android.Graphics.Drawables.Drawable" /> from a <c>Source</c>.</para>
+          <para>Since there is no OnHeaderDecodedListener, the default settings will be used. In order to change any settings, call <see cref="M:Android.Graphics.ImageDecoder.DecodeDrawable(Android.Graphics.ImageDecoder.Source,Android.Graphics.ImageDecoder.IOnHeaderDecodedListener)" /> instead.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ImageDecoder#decodeDrawable(android.graphics.ImageDecoder.Source)" title="Reference documentation">Android reference for <code>android.graphics.ImageDecoder.decodeDrawable</code>.</a></format></para>
           <para>
                     Portions of this page are modifications based on work created and shared by the 
@@ -1152,9 +1144,10 @@
       </Parameters>
       <Docs>
         <param name="src">representing the encoded image. This value cannot be null.</param>
-        <param name="listener">A listener for inspecting the ImageInfo and changing the ImageDecoder settings. It is called on the same thread as decodeDrawable before that method returns. This value cannot be null.</param>
-        <summary>See <c>#decodeDrawable(Source, OnHeaderDecodedListener)</c>.</summary>
+        <param name="listener">for learning the <see cref="T:Android.Graphics.ImageDecoder.ImageInfo">ImageInfo</see> and changing any default settings on the <c>ImageDecoder</c>. This will be called on the same thread as <c>decodeDrawable</c> before that method returns. This is required in order to change any of the default settings. This value cannot be null.</param>
+        <summary>Create a <c>Drawable</c> from a <c>Source</c>.</summary>
         <returns>Drawable for displaying the image. This value cannot be null.</returns>
+        <exception cref="T:Java.IO.IOException">if <paramref name="src" /> is not found, is an unsupported format, or cannot be decoded for any reason.</exception>
         <remarks>
           <para>Create a Drawable from a Source. This method may take several seconds to complete, so it should only be called from a worker thread.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ImageDecoder#decodeDrawable(android.graphics.ImageDecoder.Source,%20android.graphics.ImageDecoder.OnHeaderDecodedListener)" title="Reference documentation">Android reference for <code>android.graphics.ImageDecoder.decodeDrawable</code>.</a></format></para>
@@ -1853,33 +1846,13 @@
       </Parameters>
       <Docs>
         <param name="colorSpace">The desired output color space, or <see langword="null" /> for decoder-selected output.</param>
-        <summary>Specify the desired <c>ColorSpace</c> for the output.</summary>
+        <summary>Specify the desired <see cref="T:Android.Graphics.ColorSpace" /> for the output.</summary>
         <remarks>
-          <para>Specify the desired <c>ColorSpace</c> for the output.</para>
-          <para>If non-null, the decoder will try to decode into <c>colorSpace</c>.
-            If it is null, which is the default, or the request cannot be met, the
-            decoder will pick either the color space embedded in the image or the
-            <c>ColorSpace</c> best suited for the requested image configuration
-            (for instance <c>ColorSpace.Named#SRGB sRGB</c> for the
-            <see cref="P:Android.Graphics.Bitmap.Config.Argb8888" /> configuration and
-            <c>ColorSpace.Named#EXTENDED_SRGB EXTENDED_SRGB</c> for
-            <see cref="P:Android.Graphics.Bitmap.Config.RgbaF16" />).</para>
-          <para>Only <see cref="P:Android.Graphics.ColorSpace.Model.Rgb" /> color spaces are
-            currently supported. An <c>IllegalArgumentException</c> will
-            be thrown by <c>#decodeDrawable decodeDrawable</c>/
-            <c>#decodeBitmap decodeBitmap</c> when setting a non-RGB color space
-            such as <c>ColorSpace.Named#CIE_LAB Lab</c>.</para>
-          <para>Prior to <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" />,
-            the specified color space's transfer function must be
-            an <c>ColorSpace.Rgb.TransferParameters ICC parametric curve</c>. An
-            <c>IllegalArgumentException</c> will be thrown by the decode methods
-            if calling <see cref="M:Android.Graphics.ColorSpace.Rgb.GetTransferParameters" /> on the
-            specified color space returns null.
-            Starting from <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" />,
-            the color spaces with non ICC parametric curve transfer function are allowed.
-            E.g., <c>ColorSpace.Named#BT2020_HLG BT2020_HLG</c>.</para>
-          <para>Like all setters on ImageDecoder, this must be called inside
-            <c>OnHeaderDecodedListener#onHeaderDecoded onHeaderDecoded</c>.</para>
+          <para>Specify the desired <see cref="T:Android.Graphics.ColorSpace" /> for the output.</para>
+          <para>If non-null, the decoder will try to decode into <paramref name="colorSpace" />. If it is null, which is the default, or the request cannot be met, the decoder will pick either the color space embedded in the image or the <see cref="T:Android.Graphics.ColorSpace" /> best suited for the requested image configuration (for instance <see cref="P:Android.Graphics.ColorSpace.Named.Srgb">sRGB</see> for the <see cref="P:Android.Graphics.Bitmap.Config.Argb8888" /> configuration and <see cref="P:Android.Graphics.ColorSpace.Named.ExtendedSrgb">EXTENDED_SRGB</see> for <see cref="P:Android.Graphics.Bitmap.Config.RgbaF16" />).</para>
+          <para>Only <see cref="P:Android.Graphics.ColorSpace.Model.Rgb" /> color spaces are currently supported. An <see cref="T:Java.Lang.IllegalArgumentException" /> will be thrown by decodeDrawable/ decodeBitmap when setting a non-RGB color space such as <see cref="P:Android.Graphics.ColorSpace.Named.CieLab">Lab</see>.</para>
+          <para>Prior to <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" />, the specified color space's transfer function must be an <see cref="T:Android.Graphics.ColorSpace.Rgb.TransferParameters">ICC parametric curve</see>. An <see cref="T:Java.Lang.IllegalArgumentException" /> will be thrown by the decode methods if calling <see cref="M:Android.Graphics.ColorSpace.Rgb.GetTransferParameters" /> on the specified color space returns null. Starting from <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" />, the color spaces with non ICC parametric curve transfer function are allowed. E.g., <see cref="P:Android.Graphics.ColorSpace.Named.Bt2020Hlg">BT2020_HLG</see>.</para>
+          <para>Like all setters on ImageDecoder, this must be called inside <see cref="M:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener.OnHeaderDecoded(Android.Graphics.ImageDecoder,Android.Graphics.ImageDecoder.ImageInfo,Android.Graphics.ImageDecoder.Source)">onHeaderDecoded</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/ImageDecoder#setTargetColorSpace(android.graphics.ColorSpace)" title="Reference documentation">Java documentation for <code>android.graphics.ImageDecoder.setTargetColorSpace(android.graphics.ColorSpace)</code>.</a>
@@ -1924,10 +1897,9 @@
         <summary>Set the target size with a sampleSize.</summary>
         <remarks>
           <para>Set the target size with a sampleSize.</para>
-          <para />
-          <para>By default, the output size will match the size of the encoded
-             image, which can be retrieved from the <c>ImageInfo ImageInfo</c> in
-             <c>OnHeaderDecodedListener#onHeaderDecoded onHeaderDecoded</c>.</para>
+          <para>By default, the output size will match the size of the encoded image, which can be retrieved from
+            the <see cref="T:Android.Graphics.ImageDecoder.ImageInfo" /> in
+            <see cref="M:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener.OnHeaderDecoded(Android.Graphics.ImageDecoder,Android.Graphics.ImageDecoder.ImageInfo,Android.Graphics.ImageDecoder.Source)" />.</para>
           <para>Requests the decoder to subsample the original image, returning a
              smaller image to save memory. The <c>sampleSize</c> is the number of pixels
              in either dimension that correspond to a single pixel in the output.
@@ -1941,7 +1913,7 @@
              efficiently.</para>
           <para>Only the last call to this or <see cref="M:Android.Graphics.ImageDecoder.SetTargetSize(System.Int32,System.Int32)" /> is respected.</para>
           <para>Like all setters on ImageDecoder, this must be called inside
-             <c>OnHeaderDecodedListener#onHeaderDecoded onHeaderDecoded</c>.</para>
+            <see cref="M:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener.OnHeaderDecoded(Android.Graphics.ImageDecoder,Android.Graphics.ImageDecoder.ImageInfo,Android.Graphics.ImageDecoder.Source)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/ImageDecoder#setTargetSampleSize(int)" title="Reference documentation">Java documentation for <code>android.graphics.ImageDecoder.setTargetSampleSize(int)</code>.</a>
@@ -1987,16 +1959,17 @@
         <param name="height">height in pixels of the output, must be greater than 0</param>
         <summary>Specify the size of the output <c>Drawable</c> or <c>Bitmap</c>.</summary>
         <remarks>
-          <para>Specify the size of the output <c>Drawable</c> or <c>Bitmap</c>.</para>
-          <para>By default, the output size will match the size of the encoded
-             image, which can be retrieved from the <c>ImageInfo ImageInfo</c> in
-             <c>OnHeaderDecodedListener#onHeaderDecoded onHeaderDecoded</c>.</para>
+          <para>Specify the size of the output <see cref="T:Android.Graphics.Drawables.Drawable" /> or
+            <see cref="T:Android.Graphics.Bitmap" />.</para>
+          <para>By default, the output size will match the size of the encoded image, which can be retrieved from
+            the <see cref="T:Android.Graphics.ImageDecoder.ImageInfo" /> in
+            <see cref="M:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener.OnHeaderDecoded(Android.Graphics.ImageDecoder,Android.Graphics.ImageDecoder.ImageInfo,Android.Graphics.ImageDecoder.Source)" />.</para>
           <para>This will sample or scale the output to an arbitrary size that may
              be smaller or larger than the encoded size.</para>
           <para>Only the last call to this or <see cref="M:Android.Graphics.ImageDecoder.SetTargetSampleSize(System.Int32)" /> is
              respected.</para>
           <para>Like all setters on ImageDecoder, this must be called inside
-             <c>OnHeaderDecodedListener#onHeaderDecoded onHeaderDecoded</c>.</para>
+            <see cref="M:Android.Graphics.ImageDecoder.IOnHeaderDecodedListener.OnHeaderDecoded(Android.Graphics.ImageDecoder,Android.Graphics.ImageDecoder.ImageInfo,Android.Graphics.ImageDecoder.Source)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/graphics/ImageDecoder#setTargetSize(int,%20int)" title="Reference documentation">Java documentation for <code>android.graphics.ImageDecoder.setTargetSize(int, int)</code>.</a>

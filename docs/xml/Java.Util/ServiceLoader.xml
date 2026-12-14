@@ -273,17 +273,14 @@
                     service providers are located</returns>
         <remarks>
           <para>Load the first available service provider of this loader's service. This
-            convenience method is equivalent to invoking the <c>#iterator()
-            iterator()</c> method and obtaining the first element. It therefore
+            convenience method is equivalent to invoking the <see cref="M:Java.Util.ServiceLoader.Iterator" /> method and obtaining the first element. It therefore
             returns the first element from the provider cache if possible, it
             otherwise attempts to load and instantiate the first provider.</para>
           <para>The following example loads the first available service provider. If
             no service providers are located then it uses a default implementation.</para>
-          <code lang="text/java">{@code
-               CodecFactory factory = ServiceLoader.load(CodecFactory.class)
-                                                   .findFirst()
-                                                   .orElse(DEFAULT_CODECSET_FACTORY);
-            }</code>
+          <code lang="text/java">CodecFactory factory = ServiceLoader.load(CodecFactory.class)
+                                    .findFirst()
+                                    .orElse(DEFAULT_CODECSET_FACTORY);</code>
           <para>Added in 9.</para>
           <para>
             <format type="text/html">
@@ -296,6 +293,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Util.ServiceConfigurationError">If a provider class cannot be loaded for any of the reasons
+                specified in the Errors section above.</exception>
       </Docs>
     </Member>
     <Member MemberName="Iterator">
@@ -326,40 +325,32 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Lazily loads the available providers of this loader's service.</summary>
+        <summary>Returns an iterator to lazily load and instantiate the available
+            providers of this loader's service.</summary>
         <returns>An iterator that lazily loads providers for this loader's
                      service</returns>
         <remarks>
-          <para>Lazily loads the available providers of this loader's service.</para>
-          <para>The iterator returned by this method first yields all of the
-            elements of the provider cache, in instantiation order.  It then lazily
-            loads and instantiates any remaining providers, adding each one to the
-            cache in turn.</para>
-          <para>To achieve laziness the actual work of parsing the available
-            provider-configuration files and instantiating providers must be done by
-            the iterator itself.  Its <c>java.util.Iterator#hasNext hasNext</c> and
-            <c>java.util.Iterator#next next</c> methods can therefore throw a
-            <c>ServiceConfigurationError</c> if a provider-configuration file
-            violates the specified format, or if it names a provider class that
-            cannot be found and instantiated, or if the result of instantiating the
-            class is not assignable to the service type, or if any other kind of
-            exception or error is thrown as the next provider is located and
-            instantiated.  To write robust code it is only necessary to catch <c>ServiceConfigurationError</c> when using a service iterator.</para>
-          <para>If such an error is thrown then subsequent invocations of the
+          <para>Returns an iterator to lazily load and instantiate the available
+            providers of this loader's service.</para>
+          <para>To achieve laziness the actual work of locating and instantiating
+            providers is done by the iterator itself. Its <see cref="P:Java.Util.IIterator.HasNext" /> and <see cref="M:Java.Util.IIterator.Next" /> methods can therefore throw a
+            <see cref="T:Java.Util.ServiceConfigurationError" /> for any of the reasons specified in
+            the Errors section above. To write robust code it
+            is only necessary to catch <c>ServiceConfigurationError</c> when using
+            the iterator. If an error is thrown then subsequent invocations of the
             iterator will make a best effort to locate and instantiate the next
-            available provider, but in general such recovery cannot be guaranteed.
-            
-            &lt;blockquote style="font-size: smaller; line-height: 1.2"&gt;&lt;span
-            style="padding-right: 1em; font-weight: bold"&gt;Design Note&lt;/span&gt;
-            Throwing an error in these cases may seem extreme.  The rationale for
-            this behavior is that a malformed provider-configuration file, like a
-            malformed class file, indicates a serious problem with the way the Java
-            virtual machine is configured or is being used.  As such it is
-            preferable to throw an error rather than try to recover or, even worse,
-            fail silently.&lt;/blockquote&gt;</para>
+            available provider, but in general such recovery cannot be guaranteed.</para>
+          <para>Caching: The iterator returned by this method first yields all of
+            the elements of the provider cache, in the order that they were loaded.
+            It then lazily loads and instantiates any remaining service providers,
+            adding each one to the cache in turn. If this loader's provider caches are
+            cleared by invoking the <see cref="M:Java.Util.ServiceLoader.Reload" /> method then existing
+            iterators for this service loader should be discarded.
+            The <c> hasNext</c> and <c>next</c> methods of the iterator throw <see cref="T:Java.Util.ConcurrentModificationException" />
+            if used after the provider cache has been cleared.</para>
           <para>The iterator returned by this method does not support removal.
-            Invoking its <c>java.util.Iterator#remove() remove</c> method will
-            cause an <c>UnsupportedOperationException</c> to be thrown.</para>
+            Invoking its <see cref="M:Java.Util.IIterator.Remove" /> method will
+            cause an <see cref="T:Java.Lang.UnsupportedOperationException" /> to be thrown.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/ServiceLoader#iterator()" title="Reference documentation">Java documentation for <code>java.util.ServiceLoader.iterator()</code>.</a>
@@ -471,24 +462,16 @@
       </Parameters>
       <Docs>
         <param name="service">The interface or abstract class representing the service</param>
-        <summary>Creates a new service loader for the given service type, using the current thread's java.lang.Thread#getContextClassLoader context class loader.</summary>
+        <summary>Creates a new service loader for the given service type, using the
+            current thread's <see cref="P:Java.Lang.Thread.ContextClassLoader">context class loader</see>.</summary>
         <returns>A new service loader</returns>
         <remarks>
           <para>Creates a new service loader for the given service type, using the
-            current thread's java.lang.Thread#getContextClassLoader
-            context class loader.</para>
-          <para>An invocation of this convenience method of the form
-            
-            &lt;blockquote&gt;</para>
-          <code lang="text/java">ServiceLoader.load(&lt;i&gt;service&lt;/i&gt;)</code>
-          <para>&lt;/blockquote&gt;
-            
-            is equivalent to
-            
-            &lt;blockquote&gt;</para>
-          <code lang="text/java">ServiceLoader.load(&lt;i&gt;service&lt;/i&gt;,
-                               Thread.currentThread().getContextClassLoader())</code>
-          <para>&lt;/blockquote&gt;</para>
+            current thread's <see cref="P:Java.Lang.Thread.ContextClassLoader">context class loader</see>.</para>
+          <para>An invocation of this convenience method of the form</para>
+          <code lang="text/java">ServiceLoader.load(service)</code>
+          <para>is equivalent to</para>
+          <code lang="text/java">ServiceLoader.load(service, Thread.currentThread().getContextClassLoader())</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/ServiceLoader#load(java.lang.Class%3CS%3E)" title="Reference documentation">Java documentation for <code>java.util.ServiceLoader.load(java.lang.Class&lt;S&gt;)</code>.</a>
@@ -500,6 +483,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Util.ServiceConfigurationError">if the service type is not accessible to the caller</exception>
       </Docs>
     </Member>
     <Member MemberName="Load">
@@ -539,12 +523,12 @@
                     and provider classes, or <c>null</c> if the system class
                     loader (or, failing that, the bootstrap class loader) is to be
                     used</param>
-        <summary>Creates a new service loader for the given service type and class
-            loader.</summary>
+        <summary>Creates a new service loader for the given service.</summary>
         <returns>A new service loader</returns>
         <remarks>
-          <para>Creates a new service loader for the given service type and class
-            loader.</para>
+          <para>Creates a new service loader for the given service. The service loader
+            uses the given class loader as the starting point to locate service
+            providers for the service.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/ServiceLoader#load(java.lang.Class%3CS%3E,%20java.lang.ClassLoader)" title="Reference documentation">Java documentation for <code>java.util.ServiceLoader.load(java.lang.Class&lt;S&gt;, java.lang.ClassLoader)</code>.</a>
@@ -597,18 +581,11 @@
           <para>Creates a new service loader for the given service type, using the
             extension class loader.</para>
           <para>This convenience method simply locates the extension class loader,
-            call it <c><i>extClassLoader</i></c>, and then returns
-            
-            &lt;blockquote&gt;</para>
-          <code lang="text/java">ServiceLoader.load(&lt;i&gt;service&lt;/i&gt;, &lt;i&gt;extClassLoader&lt;/i&gt;)</code>
-          <para>&lt;/blockquote&gt;</para>
-          <para>If the extension class loader cannot be found then the system class
-            loader is used; if there is no system class loader then the bootstrap
-            class loader is used.</para>
+            call it <c>extClassLoader</c>, and then returns</para>
+          <code lang="text/java">ServiceLoader.load(service, extClassLoader)</code>
           <para>This method is intended for use when only installed providers are
             desired.  The resulting service will only find and load providers that
-            have been installed into the current Java virtual machine; providers on
-            the application's class path will be ignored.</para>
+            have been installed into the current Java virtual machine.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/ServiceLoader#loadInstalled(java.lang.Class%3CS%3E)" title="Reference documentation">Java documentation for <code>java.util.ServiceLoader.loadInstalled(java.lang.Class&lt;S&gt;)</code>.</a>
@@ -620,6 +597,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Util.ServiceConfigurationError">if the service type is not accessible to the caller</exception>
       </Docs>
     </Member>
     <Member MemberName="Reload">
@@ -648,10 +626,11 @@
         <remarks>
           <para>Clear this loader's provider cache so that all providers will be
             reloaded.</para>
-          <para>After invoking this method, subsequent invocations of the <c>#iterator() iterator</c> method will lazily look up and instantiate
-            providers from scratch, just as is done by a newly-created loader.</para>
-          <para>This method is intended for use in situations in which new providers
-            can be installed into a running Java virtual machine.</para>
+          <para>After invoking this method, subsequent invocations of the <see cref="M:Java.Util.ServiceLoader.Iterator" /> or <c>stream</c> methods will lazily
+            locate providers (and instantiate in the case of <c>iterator</c>)
+            from scratch, just as is done by a newly-created service loader.</para>
+          <para>This method is intended for use in situations in which new service
+            providers can be installed into a running Java virtual machine.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/ServiceLoader#reload()" title="Reference documentation">Java documentation for <code>java.util.ServiceLoader.reload()</code>.</a>

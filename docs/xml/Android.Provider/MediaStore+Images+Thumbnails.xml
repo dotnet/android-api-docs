@@ -26,11 +26,13 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>This class allows developers to query and get two kinds of thumbnails:
- MINI_KIND: 512 x 384 thumbnail
- MICRO_KIND: 96 x 96 thumbnail
-</summary>
+    <summary>This class provides utility methods to obtain thumbnails for various
+            <see cref="T:Android.Provider.MediaStore.Images" /> items.</summary>
     <remarks>
+      <para>This class was deprecated in API level 29. Callers should migrate to using
+            <see cref="M:Android.Content.ContentResolver.LoadThumbnail(Android.Net.Uri,Android.Util.Size,Android.OS.CancellationSignal)" />, since it offers
+            richer control over requested thumbnail sizes and
+            cancellation behavior.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/provider/MediaStore$Images$Thumbnails" title="Reference documentation">Android platform documentation</a>
@@ -126,9 +128,14 @@
         <param name="cr">ContentResolver</param>
         <param name="origId">original image id
 </param>
-        <summary>This method cancels the thumbnail request so clients waiting for getThumbnail will be
- interrupted and return immediately.</summary>
+        <summary>Cancel any outstanding <c>GetThumbnail</c> requests, causing
+            them to return by throwing a <see cref="T:Android.OS.OperationCanceledException" />.</summary>
         <remarks>
+          <para>This method was deprecated in API level 29. Callers should migrate to using <see cref="M:Android.Content.ContentResolver.LoadThumbnail(Android.Net.Uri,Android.Util.Size,Android.OS.CancellationSignal)" />, since it offers richer control over requested thumbnail sizes and cancellation behavior.</para>
+          <para>This method has no effect on
+            <see cref="M:Android.Content.ContentResolver.LoadThumbnail(Android.Net.Uri,Android.Util.Size,Android.OS.CancellationSignal)" /> calls, since they provide
+            their own <see cref="T:Android.OS.CancellationSignal" />.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/MediaStore.Images.Thumbnails#cancelThumbnailRequest(android.content.ContentResolver,%20long)" title="Reference documentation">Android reference for <code>android.provider.MediaStore.Images.Thumbnails.cancelThumbnailRequest</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 5" />
@@ -169,11 +176,15 @@
       <Docs>
         <param name="cr">ContentResolver</param>
         <param name="origId">original image id</param>
-        <param name="groupId">the same groupId used in getThumbnail.
-</param>
-        <summary>This method cancels the thumbnail request so clients waiting for getThumbnail will be
- interrupted and return immediately.</summary>
+       <param name="groupId"><c>long</c></param>
+       <summary>Cancel any outstanding <c>GetThumbnail</c> requests, causing
+           them to return by throwing a <see cref="T:Android.OS.OperationCanceledException" />.</summary>
         <remarks>
+         <para>This method was deprecated in API level 29. Callers should migrate to using <see cref="M:Android.Content.ContentResolver.LoadThumbnail(Android.Net.Uri,Android.Util.Size,Android.OS.CancellationSignal)" />, since it offers richer control over requested thumbnail sizes and cancellation behavior.</para>
+         <para>This method has no effect on
+           <see cref="M:Android.Content.ContentResolver.LoadThumbnail(Android.Net.Uri,Android.Util.Size,Android.OS.CancellationSignal)" /> calls, since they provide
+           their own <see cref="T:Android.OS.CancellationSignal" />.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/MediaStore.Images.Thumbnails#cancelThumbnailRequest(android.content.ContentResolver,%20long,%20long)" title="Reference documentation">Android reference for <code>android.provider.MediaStore.Images.Thumbnails.cancelThumbnailRequest</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 8" />
@@ -358,10 +369,10 @@
       </Parameters>
       <Docs>
         <param name="kind">A legacy size code: mini (<c>1</c>), full-screen (<c>2</c>), or micro (<c>3</c>).</param>
-        <summary>Return the typical Size (in pixels) used internally when the given thumbnail kind is requested.</summary>
+        <summary>Return the typical <see cref="T:Android.Util.Size" /> (in pixels) used internally when the given thumbnail kind is requested.</summary>
         <returns>The nominal size in pixels: 512 by 384 for mini, 1024 by 786 for full-screen, or 96 by 96 for micro.</returns>
         <remarks>
-          <para>This method was deprecated in API level 29. Callers should migrate to using ContentResolver.loadThumbnail, since it offers richer control over requested thumbnail sizes and cancellation behavior.</para>
+          <para>This method was deprecated in API level 30. Callers should migrate to using <see cref="M:Android.Content.ContentResolver.LoadThumbnail(Android.Net.Uri,Android.Util.Size,Android.OS.CancellationSignal)" />, since it offers richer control over requested thumbnail sizes and cancellation behavior.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/MediaStore.Images.Thumbnails#getKindSize(int)" title="Reference documentation">Android reference for <code>android.provider.MediaStore.Images.Thumbnails.getKindSize</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -410,13 +421,13 @@
       <Docs>
         <param name="cr">ContentResolver used to dispatch queries to MediaProvider.</param>
         <param name="imageId">the image item to obtain a thumbnail for.</param>
-        <param name="kind">The type of thumbnail to fetch. Should be either MINI_KIND or MICRO_KIND.</param>
-        <param name="options">this is only used for MINI_KIND when decoding the Bitmap</param>
-        <summary>Gets a thumbnail for the specified image.</summary>
+        <param name="kind">optimal thumbnail size desired.</param>
+        <param name="options"><see cref="T:Android.Graphics.BitmapFactory.Options" /></param>
+        <summary>Return thumbnail representing a specific image item.</summary>
         <returns>decoded thumbnail, or null if problem was encountered.</returns>
         <remarks>
-          <para>This method was deprecated in API level 29. Callers should migrate to using ContentResolver.loadThumbnail, since it offers richer control over requested thumbnail sizes and cancellation behavior.</para>
-          <para>Return thumbnail representing a specific image item. If a thumbnail doesn't exist, this method will block until it's generated. Callers are responsible for their own in-memory caching of returned values. As of Build.VERSION_CODES.Q, this output of the thumbnail has correct rotation, don't need to rotate it again.</para>
+          <para>This method was deprecated in API level 29. Callers should migrate to using <see cref="M:Android.Content.ContentResolver.LoadThumbnail(Android.Net.Uri,Android.Util.Size,Android.OS.CancellationSignal)" />, since it offers richer control over requested thumbnail sizes and cancellation behavior.</para>
+          <para>Return thumbnail representing a specific image item. If a thumbnail doesn't exist, this method will block until it's generated. Callers are responsible for their own in-memory caching of returned values. As of <see cref="F:Android.OS.BuildVersionCodes.Q" />, this output of the thumbnail has correct rotation, don't need to rotate it again.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/MediaStore.Images.Thumbnails#getThumbnail(android.content.ContentResolver,%20long,%20int,%20android.graphics.BitmapFactory.Options)" title="Reference documentation">Android reference for <code>android.provider.MediaStore.Images.Thumbnails.getThumbnail</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -467,14 +478,14 @@
       <Docs>
         <param name="cr">ContentResolver used to dispatch queries to MediaProvider.</param>
         <param name="imageId">the image item to obtain a thumbnail for.</param>
-        <param name="groupId">the id of group to which this request belongs</param>
-        <param name="kind">The type of thumbnail to fetch. Should be either MINI_KIND or MICRO_KIND.</param>
-        <param name="options">this is only used for MINI_KIND when decoding the Bitmap</param>
-        <summary>Gets a thumbnail for the specified image.</summary>
+        <param name="groupId"><c>long</c></param>
+        <param name="kind">optimal thumbnail size desired.</param>
+        <param name="options"><see cref="T:Android.Graphics.BitmapFactory.Options" /></param>
+        <summary>Return thumbnail representing a specific image item.</summary>
         <returns>decoded thumbnail, or null if problem was encountered.</returns>
         <remarks>
-          <para>This method was deprecated in API level 29. Callers should migrate to using ContentResolver.loadThumbnail, since it offers richer control over requested thumbnail sizes and cancellation behavior.</para>
-          <para>Return thumbnail representing a specific image item. If a thumbnail doesn't exist, this method will block until it's generated. Callers are responsible for their own in-memory caching of returned values. As of Build.VERSION_CODES.Q, this output of the thumbnail has correct rotation, don't need to rotate it again.</para>
+          <para>This method was deprecated in API level 29. Callers should migrate to using <see cref="M:Android.Content.ContentResolver.LoadThumbnail(Android.Net.Uri,Android.Util.Size,Android.OS.CancellationSignal)" />, since it offers richer control over requested thumbnail sizes and cancellation behavior.</para>
+          <para>Return thumbnail representing a specific image item. If a thumbnail doesn't exist, this method will block until it's generated. Callers are responsible for their own in-memory caching of returned values. As of <see cref="F:Android.OS.BuildVersionCodes.Q" />, this output of the thumbnail has correct rotation, don't need to rotate it again.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/MediaStore.Images.Thumbnails#getThumbnail(android.content.ContentResolver,%20long,%20long,%20int,%20android.graphics.BitmapFactory.Options)" title="Reference documentation">Android reference for <code>android.provider.MediaStore.Images.Thumbnails.getThumbnail</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -693,6 +704,8 @@
         <summary>Queries legacy thumbnail rows at the supplied URI.</summary>
         <returns>The resolver's cursor for the selected thumbnail rows.</returns>
         <remarks>
+          <para>This method was deprecated in API level 29. all queries should be performed through <see cref="T:Android.Content.ContentResolver" /> directly, which offers modern features like <see cref="T:Android.OS.CancellationSignal" />.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/MediaStore.Images.Thumbnails#query(android.content.ContentResolver,%20android.net.Uri,%20java.lang.String[])" title="Reference documentation">Android reference for <code>android.provider.MediaStore.Images.Thumbnails.query</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -753,6 +766,8 @@
         <summary>Queries legacy external thumbnail rows for one image ID and kind.</summary>
         <returns>The resolver's cursor for the selected thumbnail rows.</returns>
         <remarks>
+          <para>This method was deprecated in API level 29. all queries should be performed through <see cref="T:Android.Content.ContentResolver" /> directly, which offers modern features like <see cref="T:Android.OS.CancellationSignal" />.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/MediaStore.Images.Thumbnails#queryMiniThumbnail(android.content.ContentResolver,%20long,%20int,%20java.lang.String[])" title="Reference documentation">Android reference for <code>android.provider.MediaStore.Images.Thumbnails.queryMiniThumbnail</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -813,6 +828,8 @@
         <summary>Queries legacy thumbnail rows of the specified kind at the supplied URI.</summary>
         <returns>The resolver's cursor for the selected thumbnail rows.</returns>
         <remarks>
+          <para>This method was deprecated in API level 29. all queries should be performed through <see cref="T:Android.Content.ContentResolver" /> directly, which offers modern features like <see cref="T:Android.OS.CancellationSignal" />.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/provider/MediaStore.Images.Thumbnails#queryMiniThumbnails(android.content.ContentResolver,%20android.net.Uri,%20int,%20java.lang.String[])" title="Reference documentation">Android reference for <code>android.provider.MediaStore.Images.Thumbnails.queryMiniThumbnails</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />

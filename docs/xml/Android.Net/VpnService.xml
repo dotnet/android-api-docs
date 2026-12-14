@@ -29,95 +29,62 @@
     <summary>VpnService is a base class for applications to extend and build their
             own VPN solutions.</summary>
     <remarks>
-      <para>VpnService is a base class for applications to extend and build their
-            own VPN solutions. In general, it creates a virtual network interface,
-            configures addresses and routing rules, and returns a file descriptor
-            to the application. Each read from the descriptor retrieves an outgoing
-            packet which was routed to the interface. Each write to the descriptor
-            injects an incoming packet just like it was received from the interface.
-            The interface is running on Internet Protocol (IP), so packets are
-            always started with IP headers. The application then completes a VPN
-            connection by processing and exchanging packets with the remote server
-            over a tunnel.</para>
-      <para>Letting applications intercept packets raises huge security concerns.
-            A VPN application can easily break the network. Besides, two of them may
-            conflict with each other. The system takes several actions to address
-            these issues. Here are some key points:</para>
+      <para>VpnService is a base class for applications to extend and build their own VPN solutions. In general, it creates a virtual network interface, configures addresses and routing rules, and returns a file descriptor to the application. Each read from the descriptor retrieves an outgoing packet which was routed to the interface. Each write to the descriptor injects an incoming packet just like it was received from the interface. The interface is running on Internet Protocol (IP), so packets are always started with IP headers. The application then completes a VPN connection by processing and exchanging packets with the remote server over a tunnel.</para>
+      <para>Letting applications intercept packets raises huge security concerns. A VPN application can easily break the network. Besides, two of them may conflict with each other. The system takes several actions to address these issues. Here are some key points:</para>
       <list type="bullet">
         <item>
-          <description>User action is required the first time an application creates a VPN
-                  connection.</description>
+          <description>User action is required the first time an application creates a VPN connection.</description>
         </item>
         <item>
-          <description>There can be only one VPN connection running at the same time. The
-                  existing interface is deactivated when a new one is created.</description>
+          <description>There can be only one VPN connection running at the same time. The existing interface is deactivated when a new one is created.</description>
         </item>
         <item>
-          <description>A system-managed notification is shown during the lifetime of a
-                  VPN connection.</description>
+          <description>A system-managed notification is shown during the lifetime of a VPN connection.</description>
         </item>
         <item>
-          <description>A system-managed dialog gives the information of the current VPN
-                  connection. It also provides a button to disconnect.</description>
+          <description>A system-managed dialog gives the information of the current VPN connection. It also provides a button to disconnect.</description>
         </item>
         <item>
-          <description>The network is restored automatically when the file descriptor is
-                  closed. It also covers the cases when a VPN application is crashed
-                  or killed by the system.</description>
+          <description>The network is restored automatically when the file descriptor is closed. It also covers the cases when a VPN application is crashed or killed by the system.</description>
         </item>
       </list>
-      <para>There are two primary methods in this class: <see cref="M:Android.Net.VpnService.Prepare(Android.Content.Context)" /> and
-            <see cref="M:Android.Net.VpnService.Builder.Establish" />. The former deals with user action and stops
-            the VPN connection created by another application. The latter creates
-            a VPN interface using the parameters supplied to the <c>Builder</c>.
-            An application must call <see cref="M:Android.Net.VpnService.Prepare(Android.Content.Context)" /> to grant the right to use
-            other methods in this class, and the right can be revoked at any time.
-            Here are the general steps to create a VPN connection:</para>
+      <para>There are two primary methods in this class: <see cref="M:Android.Net.VpnService.Prepare(Android.Content.Context)">prepare(Context)</see> and <see cref="M:Android.Net.VpnService.Builder.Establish">Builder.establish</see>. The former deals with user action and stops the VPN connection created by another application. The latter creates a VPN interface using the parameters supplied to the <see cref="T:Android.Net.VpnService.Builder" />. An application must call <see cref="M:Android.Net.VpnService.Prepare(Android.Content.Context)">prepare(Context)</see> to grant the right to use other methods in this class, and the right can be revoked at any time. Here are the general steps to create a VPN connection:</para>
       <list type="number">
         <item>
-          <description>When the user presses the button to connect, call <see cref="M:Android.Net.VpnService.Prepare(Android.Content.Context)" />
-                  and launch the returned intent, if non-null.</description>
+          <description>When the user presses the button to connect, call <see cref="M:Android.Net.VpnService.Prepare(Android.Content.Context)">prepare(Context)</see> and launch the returned intent, if non-null.</description>
         </item>
         <item>
           <description>When the application becomes prepared, start the service.</description>
         </item>
         <item>
-          <description>Create a tunnel to the remote server and negotiate the network
-                  parameters for the VPN connection.</description>
+          <description>Create a tunnel to the remote server and negotiate the network parameters for the VPN connection.</description>
         </item>
         <item>
-          <description>Supply those parameters to a <c>Builder</c> and create a VPN
-                  interface by calling <see cref="M:Android.Net.VpnService.Builder.Establish" />.</description>
+          <description>Supply those parameters to a <see cref="T:Android.Net.VpnService.Builder" /> and create a VPN interface by calling <see cref="M:Android.Net.VpnService.Builder.Establish">Builder.establish</see>.</description>
         </item>
         <item>
-          <description>Process and exchange packets between the tunnel and the returned
-                  file descriptor.</description>
+          <description>Process and exchange packets between the tunnel and the returned file descriptor.</description>
         </item>
         <item>
-          <description>When <see cref="M:Android.Net.VpnService.OnRevoke" /> is invoked, close the file descriptor and
-                  shut down the tunnel gracefully.</description>
+          <description>When <see cref="M:Android.Net.VpnService.OnRevoke">onRevoke()</see> is invoked, close the file descriptor and shut down the tunnel gracefully.</description>
         </item>
       </list>
-      <para>Services extending this class need to be declared with an appropriate
-            permission and intent filter. Their access must be secured by
-            <see cref="F:Android.Manifest.Permission.BindVpnService" /> permission, and
-            their intent filter must match <see cref="F:Android.Net.VpnService.ServiceInterface" /> action. Here
-            is an example of declaring a VPN service in <c>AndroidManifest.xml</c>:</para>
+      <para>Services extending this class need to be declared with an appropriate permission and intent filter. Their access must be secured by <see cref="F:Android.Manifest.Permission.BindVpnService">Manifest.permission.BIND_VPN_SERVICE</see> permission, and their intent filter must match <see cref="F:Android.Net.VpnService.ServiceInterface">SERVICE_INTERFACE</see> action. Here is an example of declaring a VPN service in <c>AndroidManifest.xml</c>:</para>
       <code lang="text/java">&lt;service android:name=".ExampleVpnService"
-                    android:permission="android.permission.BIND_VPN_SERVICE"&gt;
-                &lt;intent-filter&gt;
-                    &lt;action android:name="android.net.VpnService"/&gt;
-                &lt;/intent-filter&gt;
-            &lt;/service&gt;</code>
-      <para>The Android system starts a VPN in the background by calling
-            <c>android.content.Context#startService startService()</c>. In Android 8.0
-            (API level 26) and higher, the system places VPN apps on the temporary
-            allowlist for a short period so the app can start in the background. The VPN
-            app must promote itself to the foreground after it's launched or the system
-            will shut down the app.</para>
+        android:permission="android.permission.BIND_VPN_SERVICE"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.net.VpnService"/&gt;
+    &lt;/intent-filter&gt;
+&lt;/service&gt;</code>
+      <para>The Android system starts a VPN in the background by calling <see cref="M:Android.Content.Context.StartService(Android.Content.Intent)">startService()</see>. In Android 8.0 (API level 26) and higher, the system places VPN apps on the temporary allowlist for a short period so the app can start in the background. The VPN app must promote itself to the foreground after it's launched or the system will shut down the app.</para>
       <para><b>Developer's guide</b></para>
-      <para>To learn more about developing VPN apps, read the
-            <see href="https://developer.android.com/guide/topics/connectivity/vpn">VPN developer's guide</see>.</para>
+      <para>To learn more about developing VPN apps, read the <see href="https://developer.android.com/guide/topics/connectivity/vpn">VPN developer's guide</see>.</para>
+      <para><b>See also:</b></para>
+      <list type="bullet">
+        <item>
+          <description><see cref="T:Android.Net.VpnService.Builder" /></description>
+        </item>
+      </list>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/net/VpnService" title="Reference documentation">Java documentation for <code>android.net.VpnService</code>.</a>
@@ -323,7 +290,7 @@
  as given to <see cref="M:Android.Content.Context.BindService(Android.Content.Intent,Android.Content.IServiceConnection,Android.Content.Bind)" />.  Note that any extras that were included with
  the Intent at that point will <i>not</i> be seen here.</param>
         <summary>Return the communication interface to the service.</summary>
-        <returns>In the default implementation, a binder for the VPN service action; otherwise, <see langword="null" />.</returns>
+        <returns>Return an IBinder through which clients can call on to the service.</returns>
         <remarks>
           <para>Return the communication interface to the service. This method returns
             <c>null</c> on <c>Intent</c>s other than <see cref="F:Android.Net.VpnService.ServiceInterface" />
@@ -370,7 +337,7 @@
           <para>Invoked when the application is revoked. At this moment, the VPN
             interface is already deactivated by the system. The application should
             close the file descriptor and shut down gracefully. The default
-            implementation of this method is calling <c>Service#stopSelf()</c>.</para>
+            implementation of this method is calling <see cref="M:Android.App.Service.StopSelf">Service.stopSelf()</see>.</para>
           <para>Calls to this method may not happen on the main thread
             of the process.</para>
           <para>
@@ -423,9 +390,9 @@
             if the VPN application is already prepared or if the user has previously
             consented to the VPN application. Otherwise, it returns an
             <c>Intent</c> to a system activity. The application should launch the
-            activity using <c>Activity#startActivityForResult</c> to get itself
+            activity using <c>Activity.startActivityForResult</c> to get itself
             prepared. The activity may pop up a dialog to require user action, and
-            the result will come back via its <c>Activity#onActivityResult</c>.
+            the result will come back via its <c>Activity.onActivityResult</c>.
             If the result is <see cref="F:Android.App.Result.Ok" />, the application becomes
             prepared and is granted to use other methods in this class.</para>
           <para>Only one application can be granted at the same time. The right
@@ -742,7 +709,7 @@
           <para>Used by the system to know the actual networks that carry traffic for apps affected by
             this VPN in order to present this information to the user (e.g., via status bar icons).</para>
           <para>This method only needs to be called if the VPN has explicitly bound its underlying
-            communications channels &amp;mdash; such as the socket(s) passed to <see cref="M:Android.Net.VpnService.Protect(System.Int32)" /> &amp;mdash;
+            communications channels — such as the socket(s) passed to <see cref="M:Android.Net.VpnService.Protect(System.Int32)" /> —
             to a <c>Network</c> using APIs such as <see cref="M:Android.Net.Network.BindSocket(Java.Net.Socket)" /> or
             <see cref="M:Android.Net.Network.BindSocket(Java.Net.DatagramSocket)" />. The VPN should call this method every time
             the set of <c>Network</c>s it is using changes.</para>
