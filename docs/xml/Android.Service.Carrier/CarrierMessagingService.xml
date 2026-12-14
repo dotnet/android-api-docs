@@ -710,10 +710,23 @@
         <Parameter Name="intent" Type="Android.Content.Intent" />
       </Parameters>
       <Docs>
-        <param name="intent">The non-null binding intent whose action identifies the requested service.</param>
-        <summary>Returns the service binder when the intent action matches <see cref="F:Android.Service.Carrier.CarrierMessagingService.ServiceInterface" />.</summary>
-        <returns>The carrier messaging service binder if the action matches; otherwise, <see langword="null" />.</returns>
+        <param name="intent">The Intent that was used to bind to this service,
+                as given to <c>Context.bindService</c>.  Note that any extras that were included with
+                the Intent at that point will <i>not</i> be seen here. This value cannot be null.</param>
+        <summary>Return the communication channel to the service.</summary>
+        <returns>Return an IBinder through which clients can call on to the
+                service. This value may be null.</returns>
         <remarks>
+          <para>Return the communication channel to the service.  May return null if
+            clients can not bind to the service.  The returned
+            <see cref="T:Android.OS.IBinder" /> is usually for a complex interface
+            that has been <see href="https://developer.android.com/guide/components/aidl.html">described using
+            aidl</see>.</para>
+          <para><i>Note that unlike other application components, calls on to the
+            IBinder interface returned here may not happen on the main thread
+            of the process</i>.  More information about the main thread can be found in
+            <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html">Processes and
+            Threads</see>.</para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -808,6 +821,8 @@
                    deliver to SMS apps, and <c>false</c> to drop the message.</param>
         <summary>Override this method to filter inbound SMS messages.</summary>
         <remarks>
+          <para>Override this method to filter inbound SMS messages.</para>
+          <para>This member is deprecated. Use <see cref="M:Android.Service.Carrier.CarrierMessagingService.OnReceiveTextSms(Android.Service.Carrier.MessagePdu,System.String,System.Int32,System.Int32,Android.Service.Carrier.CarrierMessagingService.IResultCallback)" /> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/carrier/CarrierMessagingService#onFilterSms(android.service.carrier.MessagePdu,%20java.lang.String,%20int,%20int,%20android.service.carrier.ResultCallback)" title="Reference documentation">Java documentation for <code>android.service.carrier.CarrierMessagingService.onFilterSms(android.service.carrier.MessagePdu, java.lang.String, int, int, android.service.carrier.ResultCallback)</code>.</a>
@@ -862,6 +877,13 @@
                    to set the flags in the bitmask.</param>
         <summary>Override this method to filter inbound SMS messages.</summary>
         <remarks>
+          <para>Override this method to filter inbound SMS messages.</para>
+          <para>This method will be called once for every incoming text SMS. You can invoke the callback
+            with a bitmask to tell the platform how to handle the SMS. For a SMS received on a
+            file-based encryption capable device while the credential-encrypted storage is not available,
+            this method will be called for the second time when the credential-encrypted storage becomes
+            available after the user unlocks the phone, if the bit <c>RECEIVE_OPTIONS_DROP</c> is not
+            set when invoking the callback.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/carrier/CarrierMessagingService#onReceiveTextSms(android.service.carrier.MessagePdu,%20java.lang.String,%20int,%20int,%20android.service.carrier.ResultCallback)" title="Reference documentation">Java documentation for <code>android.service.carrier.CarrierMessagingService.onReceiveTextSms(android.service.carrier.MessagePdu, java.lang.String, int, int, android.service.carrier.ResultCallback)</code>.</a>
@@ -913,6 +935,8 @@
         <param name="callback">result callback. Call with a <c>SendSmsResult</c>.</param>
         <summary>Override this method to intercept binary SMSs sent from the device.</summary>
         <remarks>
+          <para>Override this method to intercept binary SMSs sent from the device.</para>
+          <para>This member is deprecated. Override <see cref="M:Android.Service.Carrier.CarrierMessagingService.OnSendDataSms(System.Byte[],System.Int32,System.String,System.Int32,System.Int32,Android.Service.Carrier.CarrierMessagingService.IResultCallback)" /> below instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/carrier/CarrierMessagingService#onSendDataSms(byte[],%20int,%20java.lang.String,%20int,%20int,%20android.service.carrier.ResultCallback)" title="Reference documentation">Java documentation for <code>android.service.carrier.CarrierMessagingService.onSendDataSms(byte[], int, java.lang.String, int, int, android.service.carrier.ResultCallback)</code>.</a>
@@ -1066,6 +1090,8 @@
         <param name="callback">result callback. Call with a <c>SendMultipartSmsResult</c>.</param>
         <summary>Override this method to intercept long SMSs sent from the device.</summary>
         <remarks>
+          <para>Override this method to intercept long SMSs sent from the device.</para>
+          <para>This member is deprecated. Override <see cref="M:Android.Service.Carrier.CarrierMessagingService.OnSendMultipartTextSms(System.Collections.Generic.IList{System.String},System.Int32,System.String,System.Int32,Android.Service.Carrier.CarrierMessagingService.IResultCallback)" /> below instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/carrier/CarrierMessagingService#onSendMultipartTextSms(java.util.List,%20int,%20java.lang.String,%20int,%20android.service.carrier.ResultCallback)" title="Reference documentation">Java documentation for <code>android.service.carrier.CarrierMessagingService.onSendMultipartTextSms(java.util.List, int, java.lang.String, int, android.service.carrier.ResultCallback)</code>.</a>
@@ -1167,6 +1193,8 @@
         <param name="callback">result callback. Call with a <c>SendSmsResult</c>.</param>
         <summary>Override this method to intercept text SMSs sent from the device.</summary>
         <remarks>
+          <para>Override this method to intercept text SMSs sent from the device.</para>
+          <para>This member is deprecated. Override <see cref="M:Android.Service.Carrier.CarrierMessagingService.OnSendTextSms(System.String,System.Int32,System.String,System.Int32,Android.Service.Carrier.CarrierMessagingService.IResultCallback)" /> below instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/carrier/CarrierMessagingService#onSendTextSms(java.lang.String,%20int,%20java.lang.String,%20int,%20android.service.carrier.ResultCallback)" title="Reference documentation">Java documentation for <code>android.service.carrier.CarrierMessagingService.onSendTextSms(java.lang.String, int, java.lang.String, int, android.service.carrier.ResultCallback)</code>.</a>

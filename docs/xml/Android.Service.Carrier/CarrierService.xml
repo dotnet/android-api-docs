@@ -38,17 +38,15 @@
             filter with the <see cref="F:Android.Service.Carrier.CarrierService.CarrierServiceInterface" />. If the service should have a long-lived
             binding, set <c>android.service.carrier.LONG_LIVED_BINDING</c> to <c>true</c> in the
             service's metadata. For example:</para>
-      <code lang="text/java">{@code
-            &lt;service android:name=".MyCarrierService"
-                  android:label="@string/service_name"
-                  android:permission="android.permission.BIND_CARRIER_SERVICES"&gt;
-             &lt;intent-filter&gt;
-                 &lt;action android:name="android.service.carrier.CarrierService" /&gt;
-             &lt;/intent-filter&gt;
-             &lt;meta-data android:name="android.service.carrier.LONG_LIVED_BINDING"
-                        android:value="true" /&gt;
-            &lt;/service&gt;
-            }</code>
+      <code lang="text/java">&lt;service android:name=".MyCarrierService"
+      android:label="@string/service_name"
+      android:permission="android.permission.BIND_CARRIER_SERVICES"&gt;
+ &lt;intent-filter&gt;
+     &lt;action android:name="android.service.carrier.CarrierService" /&gt;
+ &lt;/intent-filter&gt;
+ &lt;meta-data android:name="android.service.carrier.LONG_LIVED_BINDING"
+            android:value="true" /&gt;
+&lt;/service&gt;</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/service/carrier/CarrierService" title="Reference documentation">Java documentation for <code>android.service.carrier.CarrierService</code>.</a>
@@ -320,12 +318,24 @@
         <Parameter Name="intent" Type="Android.Content.Intent" />
       </Parameters>
       <Docs>
-        <param name="intent">The binding intent. The base implementation does not inspect it.</param>
+        <param name="intent">The Intent that was used to bind to this service,
+                as given to <c>Context.bindService</c>.  Note that any extras that were included with
+                the Intent at that point will <i>not</i> be seen here.</param>
         <summary>If overriding this method, call through to the super method for any unknown actions.</summary>
-        <returns>The carrier configuration service binder from the base implementation.</returns>
+        <returns>Return an IBinder through which clients can call on to the
+                service.</returns>
         <remarks>
           <para>If overriding this method, call through to the super method for any unknown actions.
-            The base implementation returns its service binder without checking the intent action.</para>
+            Return the communication channel to the service.  May return null if
+            clients can not bind to the service.  The returned
+            <see cref="T:Android.OS.IBinder" /> is usually for a complex interface
+            that has been <see href="https://developer.android.com/guide/components/aidl.html">described using
+            aidl</see>.</para>
+          <para><i>Note that unlike other application components, calls on to the
+            IBinder interface returned here may not happen on the main thread
+            of the process</i>.  More information about the main thread can be found in
+            <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html">Processes and
+            Threads</see>.</para>
           <para>If you override this method you must call through to the superclass implementation.</para>
           <para>
             <format type="text/html">
@@ -394,17 +404,14 @@
             </item>
             <item>
               <description>The carrier app requests a reload with
-            <c>android.telephony.CarrierConfigManager#notifyConfigChangedForSubId
-            notifyConfigChangedForSubId</c>.</description>
+                <see cref="M:Android.Telephony.CarrierConfigManager.NotifyConfigChangedForSubId(System.Int32)" />.</description>
             </item>
           </list>
           <para>This method can be called after a SIM card loads, which may be before or after boot.</para>
           <para>This method should not block for a long time. If expensive operations (e.g. network access)
             are required, this method can schedule the work and return null. Then, use
-            <c>android.telephony.CarrierConfigManager#notifyConfigChangedForSubId
-            notifyConfigChangedForSubId</c> to trigger a reload when the config is ready.</para>
-          <para>Implementations should use the keys defined in <c>android.telephony.CarrierConfigManager
-            CarrierConfigManager</c>. Any configuration values not set in the returned <c>PersistableBundle</c> may be overridden by the system's default configuration service.</para>
+            <see cref="M:Android.Telephony.CarrierConfigManager.NotifyConfigChangedForSubId(System.Int32)" /> to trigger a reload when the config is ready.</para>
+          <para>Implementations should use the keys defined in <see cref="T:Android.Telephony.CarrierConfigManager" />. Any configuration values not set in the returned <see cref="T:Android.OS.PersistableBundle" /> may be overridden by the system's default configuration service.</para>
           <para>This member is deprecated. use <see cref="M:Android.Service.Carrier.CarrierService.OnLoadConfig(System.Int32,Android.Service.Carrier.CarrierIdentifier)" /> instead.</para>
           <para>
             <format type="text/html">
@@ -471,17 +478,14 @@
             </item>
             <item>
               <description>The carrier app requests a reload with
-            <c>android.telephony.CarrierConfigManager#notifyConfigChangedForSubId
-            notifyConfigChangedForSubId</c>.</description>
+                <see cref="M:Android.Telephony.CarrierConfigManager.NotifyConfigChangedForSubId(System.Int32)" />.</description>
             </item>
           </list>
           <para>This method can be called after a SIM card loads, which may be before or after boot.</para>
           <para>This method should not block for a long time. If expensive operations (e.g. network access)
             are required, this method can schedule the work and return null. Then, use
-            <c>android.telephony.CarrierConfigManager#notifyConfigChangedForSubId
-            notifyConfigChangedForSubId</c> to trigger a reload when the config is ready.</para>
-          <para>Implementations should use the keys defined in <c>android.telephony.CarrierConfigManager
-            CarrierConfigManager</c>. Any configuration values not set in the returned <c>PersistableBundle</c> may be overridden by the system's default configuration service.</para>
+            <see cref="M:Android.Telephony.CarrierConfigManager.NotifyConfigChangedForSubId(System.Int32)" /> to trigger a reload when the config is ready.</para>
+          <para>Implementations should use the keys defined in <see cref="T:Android.Telephony.CarrierConfigManager" />. Any configuration values not set in the returned <see cref="T:Android.OS.PersistableBundle" /> may be overridden by the system's default configuration service.</para>
           <para>By default, this method just calls <see cref="M:Android.Service.Carrier.CarrierService.OnLoadConfig(Android.Service.Carrier.CarrierIdentifier)" /> with specified
             CarrierIdentifier <c>id</c>. Carrier app with target SDK
             <see cref="F:Android.OS.BuildVersionCodes.Tiramisu" /> and above should override this method to
