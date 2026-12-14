@@ -33,9 +33,16 @@
     <summary>AlternativeMessageTransportService (AMTS) allows the default SMS app to handle the sending of a
             message over a different transport (e.g. RCS etc.) other than the SMS or MMS.</summary>
     <remarks>
-      <para>AlternativeMessageTransportService (AMTS) allows the default SMS app to handle the sending of a message over a different transport (e.g. RCS etc.) other than the SMS or MMS. When an SMS or MMS is being sent, the Telephony framework checks if the default SMS app has implemented this service. If so, it binds to the service and requests the SMS app to send it over it's preferred transport.</para>
-      <para>If the service accepts the upgrade request, the default SMS app is solely responsible for sending the message to the recipient and moving it from the OUTBOX to SENT or FAILED folder.</para>
-      <para>To extend this class, you must declare the service in your manifest file to require the Manifest.permission.BIND_ALTERNATIVE_MESSAGE_TRANSPORT_SERVICE permission and include an intent filter with the SERVICE_INTERFACE action.</para>
+      <para>AlternativeMessageTransportService (AMTS) allows the default SMS app to handle the sending of a
+            message over a different transport (e.g. RCS etc.) other than the SMS or MMS. When an SMS or MMS
+            is being sent, the Telephony framework checks if the default SMS app has implemented this
+            service. If so, it binds to the service and requests the SMS app to send it over it's preferred
+            transport.</para>
+      <para>If the service accepts the upgrade request, the default SMS app is solely responsible for
+            sending the message to the recipient and moving it from the OUTBOX to SENT or FAILED folder.</para>
+      <para>To extend this class, you must declare the service in your manifest file to require the
+            <see cref="F:Android.Manifest.Permission.BindAlternativeMessageTransportService" /> permission and
+            include an intent filter with the <see cref="F:Android.Service.Messaging.AlternativeMessageTransportService.ServiceInterface" /> action. For example:</para>
       <code lang="text/java">&lt;service android:name=".MyAlternativeMessageTransportService"
          android:permission="android.permission.BIND_ALTERNATIVE_MESSAGE_TRANSPORT_SERVICE"
          android:exported="true"&gt;
@@ -159,9 +166,12 @@
         <Parameter Name="intent" Type="Android.Content.Intent" />
       </Parameters>
       <Docs>
-        <param name="intent">The binding request. Its action must match <see cref="F:Android.Service.Messaging.AlternativeMessageTransportService.ServiceInterface" /> for the service to return its binder.</param>
+        <param name="intent">The Intent that was used to bind to this service,
+                as given to <c>Context.bindService</c>.  Note that any extras that were included with
+                the Intent at that point will <i>not</i> be seen here. This value may be null.</param>
         <summary>Return the communication channel to the service.</summary>
-        <returns>The service binder if <paramref name="intent" /> is not <see langword="null" /> and its action matches <see cref="F:Android.Service.Messaging.AlternativeMessageTransportService.ServiceInterface" />; otherwise, <see langword="null" />.</returns>
+        <returns>Return an IBinder through which clients can call on to the
+                service. This value may be null.</returns>
         <remarks>
           <para>Return the communication channel to the service. May return null if clients can not bind to the service. The returned IBinder is usually for a complex interface that has been described using aidl.</para>
           <para>Note that unlike other application components, calls on to the IBinder interface returned here may not happen on the main thread of the process. More information about the main thread can be found in Processes and Threads.</para>
