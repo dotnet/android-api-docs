@@ -892,6 +892,8 @@ gets back the guard that skips `fieldBuilder.setPresentations(...)` when the
 menu, inline and dialog presentations are all null, because
 `Presentations.onConstructed()` throws `IllegalStateException` for that input.
 The same exact-member, source-URL, code and importer-owned-remarks limits apply.
+The guard also applies on the first import and on importer-owned remarks
+refreshes; existing-example repairs retain the file's line endings.
 The exact Java 21 `ZoneOffsetTransitionRule.of(...)` `time` parameter channel
 is skipped when its complete source text unconditionally uses the before-offset
 time base: `UTC` and `STANDARD` instead use the selected `TimeDefinition`.
