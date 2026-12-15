@@ -167,6 +167,7 @@
         <param name="config">The non-null configuration that supplies the virtual display's dimensions, output surface, and other settings.</param>
         <summary>Creates a virtual display.</summary>
         <returns>A wrapper for the created virtual display, or <see langword="null" /> if creation does not produce an available display.</returns>
+        <altmember cref="M:Android.Hardware.Display.DisplayManager.CreateVirtualDisplay(Android.Hardware.Display.VirtualDisplayConfig,Android.OS.Handler,Android.Hardware.Display.VirtualDisplay.Callback)" />
         <remarks>
           <para>Creates a virtual display.</para>
           <para>
@@ -223,8 +224,8 @@
       </Parameters>
       <Docs>
         <param name="config">The configuration of the virtual display, must be non-null.</param>
-        <param name="handler">The handler on which the listener should be invoked, or null if the listener should be invoked on the calling thread's looper.</param>
-        <param name="callback">Callback to call when the state of the VirtualDisplay changes. This value may be null.</param>
+        <param name="handler">The handler on which the listener should be invoked, or <see langword="null" /> if the listener should be invoked on the calling thread's looper.</param>
+        <param name="callback">Callback to call when the state of the <see cref="T:Android.Hardware.Display.VirtualDisplay" /> changes. This value may be <see langword="null" />.</param>
         <summary>Creates a virtual display.</summary>
         <returns>The newly created virtual display, or null if the application could not create the virtual display.</returns>
         <remarks>
@@ -357,18 +358,18 @@
         <Parameter Name="handler" Type="Android.OS.Handler" />
       </Parameters>
       <Docs>
-        <param name="name">The name of the virtual display, must be non-empty.</param>
+        <param name="name">The name of the virtual display. This value cannot be <see langword="null" />. Android 10 (API level 29) and earlier require a nonempty name.</param>
         <param name="width">The width of the virtual display in pixels, must be greater than 0.</param>
         <param name="height">The height of the virtual display in pixels, must be greater than 0.</param>
         <param name="densityDpi">The density of the virtual display in dpi, must be greater than 0.</param>
         <param name="surface">The surface to which the content of the virtual display should
- be rendered, or null if there is none initially.</param>
-        <param name="flags">A combination of virtual display flags:
- <see cref="F:Android.Hardware.Display.DisplayManager.VirtualDisplayFlagPublic" />, <see cref="F:Android.Hardware.Display.DisplayManager.VirtualDisplayFlagPresentation" />,
- <see cref="F:Android.Hardware.Display.DisplayManager.VirtualDisplayFlagSecure" />, <see cref="F:Android.Hardware.Display.DisplayManager.VirtualDisplayFlagOwnContentOnly" />,
- or <see cref="F:Android.Hardware.Display.DisplayManager.VirtualDisplayFlagAutoMirror" />.</param>
-        <param name="callback">Callback to call when the state of the <see cref="T:Android.Hardware.Display.VirtualDisplay" /> changes</param>
-        <param name="handler">The handler on which the listener should be invoked, or null
+ be rendered, or <see langword="null" /> if there is none initially.</param>
+        <param name="flags">Value is either 0 or a combination of the following:
+ <see cref="F:Android.Hardware.Display.VirtualDisplayFlags.Public" />, <see cref="F:Android.Hardware.Display.VirtualDisplayFlags.Presentation" />,
+ <see cref="F:Android.Hardware.Display.VirtualDisplayFlags.Secure" />, <see cref="F:Android.Hardware.Display.VirtualDisplayFlags.OwnContentOnly" />,
+ or <see cref="F:Android.Hardware.Display.VirtualDisplayFlags.AutoMirror" />.</param>
+        <param name="callback">Callback to call when the state of the <see cref="T:Android.Hardware.Display.VirtualDisplay" /> changes. This value may be <see langword="null" />.</param>
+        <param name="handler">The handler on which the listener should be invoked, or <see langword="null" />
  if the listener should be invoked on the calling thread's looper.</param>
         <summary>Creates a virtual display.</summary>
         <returns>The newly created virtual display, or null if the application could not create the virtual display.</returns>
@@ -380,7 +381,7 @@
           <para>The surface may be attached or detached dynamically using <see cref="P:Android.Hardware.Display.VirtualDisplay.Surface" />.</para>
           <para>Detaching the surface that backs a virtual display has a similar effect to turning off the screen.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/display/DisplayManager#createVirtualDisplay(java.lang.String,%20int,%20int,%20int,%20android.view.Surface,%20int,%20android.hardware.display.VirtualDisplay.Callback,%20android.os.Handler)" title="Reference documentation">Android reference for <code>android.hardware.display.DisplayManager.createVirtualDisplay</code>.</a></format></para>
-          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.SecurityException">if the caller does not have permission to create
  a virtual display with the specified flags.
@@ -801,7 +802,7 @@
       </Parameters>
       <Docs>
         <param name="displayId">The display of which brightness value to get from.</param>
-        <param name="unit">The unit of the brightness value</param>
+        <param name="unit">The unit of the brightness value. Value is one of the following: <see cref="F:Android.Hardware.Display.DisplayBrightnessUnit.Percentage" />; <see cref="F:Android.Hardware.Display.DisplayBrightnessUnit.Raw" />.</param>
         <summary>Gets the brightness of the specified display in the specified brightness unit.</summary>
         <returns>The display's brightness expressed in the scale selected by <paramref name="unit" />.</returns>
         <remarks>
@@ -811,11 +812,7 @@
               <a href="https://developer.android.com/reference/android/hardware/display/DisplayManager#getBrightness(int,%20int)" title="Reference documentation">Java documentation for <code>android.hardware.display.DisplayManager.getBrightness(int, int)</code>.</a>
             </format>
           </para>
-          <para>
-                    Portions of this page are modifications based on work created and shared by the
-                    <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
-                     and used according to terms described in the
-                    <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -956,16 +953,13 @@
             then the displays are sorted so that the first display in the returned array
             is the most preferred presentation display.  The application may simply
             use the first display or allow the user to choose.</para>
+          <para>Displays are not returned based on their activity categories, i.e. the categories used to restrict which activities can be launched on them.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/display/DisplayManager#getDisplays(java.lang.String)" title="Reference documentation">Java documentation for <code>android.hardware.display.DisplayManager.getDisplays(java.lang.String)</code>.</a>
             </format>
           </para>
-          <para>
-                    Portions of this page are modifications based on work created and shared by the
-                    <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
-                     and used according to terms described in the
-                    <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 17" />
         <altmember cref="F:Android.Hardware.Display.DisplayManager.DisplayCategoryPresentation" />
@@ -1313,16 +1307,13 @@
         <summary>Registers a display listener to receive notifications about when
             displays are added, removed or changed.</summary>
         <remarks>
+          <para>Because of the high frequency at which the refresh rate can change, this overload does not explicitly subscribe to refresh rate changes. Reading <see cref="P:Android.Views.Display.RefreshRate" /> can register the application for those changes. On API level 36 or later, use <see cref="M:Android.Hardware.Display.DisplayManager.RegisterDisplayListener(Java.Util.Concurrent.IExecutor,System.Int64,Android.Hardware.Display.DisplayManager.IDisplayListener)" /> to subscribe explicitly to <see cref="F:Android.Hardware.Display.DisplayManager.EventTypeDisplayRefreshRate" /> or other events of interest.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/display/DisplayManager#registerDisplayListener(android.hardware.display.DisplayManager.DisplayListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.hardware.display.DisplayManager.registerDisplayListener(android.hardware.display.DisplayManager.DisplayListener, android.os.Handler)</code>.</a>
             </format>
           </para>
-          <para>
-                    Portions of this page are modifications based on work created and shared by the
-                    <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
-                     and used according to terms described in the
-                    <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 17" />
         <altmember cref="M:Android.Hardware.Display.DisplayManager.UnregisterDisplayListener(Android.Hardware.Display.DisplayManager.IDisplayListener)" />
@@ -1358,14 +1349,17 @@
       </Parameters>
       <Docs>
         <param name="executor">Executor for the thread that will be receiving the callbacks. Cannot be null.</param>
-        <param name="eventFilter">A bitmask of the event types for which this listener is subscribed. Value is either 0 or a combination of the following: EVENT_TYPE_DISPLAY_ADDED; EVENT_TYPE_DISPLAY_CHANGED; EVENT_TYPE_DISPLAY_REMOVED; EVENT_TYPE_DISPLAY_REFRESH_RATE; EVENT_TYPE_DISPLAY_STATE; EVENT_TYPE_DISPLAY_BRIGHTNESS</param>
+        <param name="eventFilter">A bitmask of the event types for which this listener is subscribed. Specify one or more of the following: <see cref="F:Android.Hardware.Display.DisplayManager.EventTypeDisplayAdded" />; <see cref="F:Android.Hardware.Display.DisplayManager.EventTypeDisplayChanged" />; <see cref="F:Android.Hardware.Display.DisplayManager.EventTypeDisplayRemoved" />; <see cref="F:Android.Hardware.Display.DisplayManager.EventTypeDisplayRefreshRate" />; <see cref="F:Android.Hardware.Display.DisplayManager.EventTypeDisplayState" />; <see cref="F:Android.Hardware.Display.DisplayManager.EventTypeDisplayBrightness" />.</param>
         <param name="listener">The listener to register. This value cannot be null.</param>
         <summary>Registers a display listener to receive notifications about given display event types.</summary>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="listener" /> is <see langword="null" />, or <paramref name="eventFilter" /> does not select any supported event types.</exception>
         <remarks>
           <para>Registers a display listener to receive notifications about given display event types.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/display/DisplayManager#registerDisplayListener(java.util.concurrent.Executor,%20long,%20android.hardware.display.DisplayManager.DisplayListener)" title="Reference documentation">Android reference for <code>android.hardware.display.DisplayManager.registerDisplayListener</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <altmember cref="M:Android.Hardware.Display.DisplayManager.RegisterDisplayListener(Android.Hardware.Display.DisplayManager.IDisplayListener,Android.OS.Handler)" />
+        <altmember cref="M:Android.Hardware.Display.DisplayManager.UnregisterDisplayListener(Android.Hardware.Display.DisplayManager.IDisplayListener)" />
       </Docs>
     </Member>
     <Member MemberName="RegisterTopologyListener">
@@ -1397,7 +1391,7 @@
       </Parameters>
       <Docs>
         <param name="executor">The executor specifying the thread on which the callbacks will be invoked. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
-        <param name="listener">The listener. This value cannot be null.</param>
+        <param name="listener">The listener that receives <see cref="T:Android.Hardware.Display.DisplayTopology" /> updates. This value cannot be <see langword="null" />.</param>
         <summary>Register a listener to receive display topology updates.</summary>
         <remarks>
           <para>Register a listener to receive display topology updates.</para>
@@ -1448,7 +1442,7 @@
       <Docs>
         <param name="displayId">The logical display ID</param>
         <param name="value">The brightness value to set</param>
-        <param name="unit">The unit of the brightness value. Value is one of the following: BRIGHTNESS_UNIT_PERCENTAGE; BRIGHTNESS_UNIT_RAW</param>
+        <param name="unit">The unit of the brightness value. Value is one of the following: <see cref="F:Android.Hardware.Display.DisplayBrightnessUnit.Percentage" />; <see cref="F:Android.Hardware.Display.DisplayBrightnessUnit.Raw" />.</param>
         <summary>Sets the brightness of the specified display.</summary>
         <remarks>
           <para>Sets the brightness of the specified display. Accepts different brightness units.</para>
