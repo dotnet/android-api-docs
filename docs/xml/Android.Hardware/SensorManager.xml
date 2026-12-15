@@ -26,49 +26,49 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>SensorManager lets you access the device's <c>android.hardware.Sensor
-            sensors</c>.</summary>
+    <summary>SensorManager lets you access the device's <see cref="T:Android.Hardware.Sensor">sensors</see>.</summary>
     <remarks>
-      <para>SensorManager lets you access the device's <c>android.hardware.Sensor
-            sensors</c>.</para>
+      <para>SensorManager lets you access the device's <see cref="T:Android.Hardware.Sensor">sensors</see>.</para>
       <para>Always make sure to disable sensors you don't need, especially when your
             activity is paused. Failing to do so can drain the battery in just a few
             hours. Note that the system will <i>not</i> disable sensors automatically when
             the screen turns off.</para>
       <para>Note: Don't use this mechanism with a Trigger Sensor, have a look
-            at <c>TriggerEventListener</c>. <see cref="F:Android.Hardware.SensorType.SignificantMotion" />
+            at <see cref="T:Android.Hardware.TriggerEventListener" />. <see cref="F:Android.Hardware.SensorType.SignificantMotion" />
             is an example of a trigger sensor.</para>
       <para>In order to access sensor data at high sampling rates (i.e. greater than 200 Hz
-            for <c>SensorEventListener</c> and greater than <see cref="F:Android.Hardware.SensorDirectRateLevel.Normal" />
-            for <c>SensorDirectChannel</c>), apps must declare
+            for <see cref="T:Android.Hardware.ISensorEventListener" /> and greater than <see cref="F:Android.Hardware.SensorDirectRateLevel.Normal" />
+            for <see cref="T:Android.Hardware.SensorDirectChannel" />), apps must declare
             the <see cref="F:Android.Manifest.Permission.HighSamplingRateSensors" /> permission
             in their AndroidManifest.xml file.</para>
-      <code lang="text/java">public class SensorActivity extends Activity implements SensorEventListener {
-                private final SensorManager mSensorManager;
-                private final Sensor mAccelerometer;
-            
-                public SensorActivity() {
-                    mSensorManager = (SensorManager)getSystemService(SENSOR_SERVICE);
-                    mAccelerometer = mSensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
-                }
-            
-                protected void onResume() {
-                    super.onResume();
-                    mSensorManager.registerListener(this, mAccelerometer, SensorManager.SENSOR_DELAY_NORMAL);
-                }
-            
-                protected void onPause() {
-                    super.onPause();
-                    mSensorManager.unregisterListener(this);
-                }
-            
-                public void onAccuracyChanged(Sensor sensor, int accuracy) {
-                }
-            
-                public void onSensorChanged(SensorEvent event) {
-                }
-            }
-            </code>
+      <code lang="csharp">public class SensorActivity : Activity, ISensorEventListener
+{
+    private SensorManager? sensorManager;
+    private Sensor? accelerometer;
+
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        base.OnCreate(savedInstanceState);
+        sensorManager = GetSystemService(SensorService) as SensorManager;
+        accelerometer = sensorManager?.GetDefaultSensor(SensorType.Accelerometer);
+    }
+
+    protected override void OnResume()
+    {
+        base.OnResume();
+        if (accelerometer != null)
+            sensorManager?.RegisterListener(this, accelerometer, SensorDelay.Normal);
+    }
+
+    protected override void OnPause()
+    {
+        base.OnPause();
+        sensorManager?.UnregisterListener(this);
+    }
+
+    public void OnAccuracyChanged(Sensor? sensor, SensorStatus accuracy) { }
+    public void OnSensorChanged(SensorEvent? e) { }
+}</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/hardware/SensorManager" title="Reference documentation">Java documentation for <code>android.hardware.SensorManager</code>.</a>
@@ -187,9 +187,11 @@
         <Parameter Name="mem" Type="Android.Hardware.HardwareBuffer" />
       </Parameters>
       <Docs>
-        <param name="mem">A <c>android.hardware.HardwareBuffer</c> shared memory object.</param>
+        <param name="mem">A <see cref="T:Android.Hardware.HardwareBuffer" /> shared memory object.</param>
         <summary>Create a sensor direct channel backed by shared memory wrapped in HardwareBuffer object.</summary>
-        <returns>A <c>android.hardware.SensorDirectChannel</c> object.</returns>
+        <returns>A <see cref="T:Android.Hardware.SensorDirectChannel" /> object.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">when mem is null.</exception>
+        <exception cref="T:Java.IO.UncheckedIOException">if not able to create channel.</exception>
         <remarks>
           <para>Create a sensor direct channel backed by shared memory wrapped in HardwareBuffer object.
             
@@ -198,7 +200,7 @@
             for high performance sensor applications that use high sensor rates (e.g. greater than 200Hz)
             and cares about sensor event latency.
             
-            Use the returned <c>android.hardware.SensorDirectChannel</c> object to configure direct
+            Use the returned <see cref="T:Android.Hardware.SensorDirectChannel" /> object to configure direct
             report of sensor events. After use, call <see cref="M:Android.Hardware.SensorDirectChannel.Close" />
             to free up resource in sensor system associated with the direct channel.</para>
           <para>
@@ -206,11 +208,7 @@
               <a href="https://developer.android.com/reference/android/hardware/SensorManager#createDirectChannel(android.hardware.HardwareBuffer)" title="Reference documentation">Java documentation for <code>android.hardware.SensorManager.createDirectChannel(android.hardware.HardwareBuffer)</code>.</a>
             </format>
           </para>
-          <para>
-                    Portions of this page are modifications based on work created and shared by the 
-                    <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
-                     and used according to terms described in the 
-                    <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -241,9 +239,11 @@
         <Parameter Name="mem" Type="Android.OS.MemoryFile" />
       </Parameters>
       <Docs>
-        <param name="mem">A <c>android.os.MemoryFile</c> shared memory object.</param>
+        <param name="mem">A <see cref="T:Android.OS.MemoryFile" /> shared memory object.</param>
         <summary>Create a sensor direct channel backed by shared memory wrapped in MemoryFile object.</summary>
-        <returns>A <c>android.hardware.SensorDirectChannel</c> object.</returns>
+        <returns>A <see cref="T:Android.Hardware.SensorDirectChannel" /> object.</returns>
+        <exception cref="T:Java.Lang.NullPointerException">when mem is null.</exception>
+        <exception cref="T:Java.IO.UncheckedIOException">if not able to create channel.</exception>
         <remarks>
           <para>Create a sensor direct channel backed by shared memory wrapped in MemoryFile object.
             
@@ -252,7 +252,7 @@
             for high performance sensor applications that use high sensor rates (e.g. greater than 200Hz)
             and cares about sensor event latency.
             
-            Use the returned <c>android.hardware.SensorDirectChannel</c> object to configure direct
+            Use the returned <see cref="T:Android.Hardware.SensorDirectChannel" /> object to configure direct
             report of sensor events. After use, call <see cref="M:Android.Hardware.SensorDirectChannel.Close" />
             to free up resource in sensor system associated with the direct channel.</para>
           <para>
@@ -260,11 +260,7 @@
               <a href="https://developer.android.com/reference/android/hardware/SensorManager#createDirectChannel(android.os.MemoryFile)" title="Reference documentation">Java documentation for <code>android.hardware.SensorManager.createDirectChannel(android.os.MemoryFile)</code>.</a>
             </format>
           </para>
-          <para>
-                    Portions of this page are modifications based on work created and shared by the 
-                    <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
-                     and used according to terms described in the 
-                    <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -291,7 +287,7 @@
         <Parameter Name="listener" Type="Android.Hardware.ISensorEventListener" />
       </Parameters>
       <Docs>
-        <param name="listener">A <c>android.hardware.SensorEventListener SensorEventListener</c> object
+        <param name="listener">A <see cref="T:Android.Hardware.ISensorEventListener" /> object
                    which was previously used in a registerListener call.</param>
         <summary>Flushes the FIFO of all the sensors registered for this listener.</summary>
         <returns>
@@ -304,7 +300,7 @@
             expired. Events are returned in the usual way through the SensorEventListener.
             This call doesn't affect the maxReportLatency for this sensor. This call is asynchronous and
             returns immediately.
-            <c>android.hardware.SensorEventListener2#onFlushCompleted onFlushCompleted</c> is called
+            <see cref="M:Android.Hardware.ISensorEventListener2.OnFlushCompleted(Android.Hardware.Sensor)" /> is called
             after all the events in the batch at the time of calling this method have been delivered
             successfully. If the hardware doesn't support flush, it still returns true and a trivial
             flush complete event is sent after the current event for all the clients registered for this
@@ -322,7 +318,7 @@
         </remarks>
         <exception cref="T:Java.Lang.IllegalArgumentException">when listener is null.
 </exception>
-        <altmember cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener, Android.Hardware.Sensor, Android.Hardware.Sensor, Android.Hardware.Sensor)" />
+        <altmember cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay,System.Int32)" />
       </Docs>
       <since version="Added in API level 19" />
     </Member>
@@ -405,13 +401,9 @@
             as sea level, you can use <see cref="F:Android.Hardware.SensorManager.PressureStandardAtmosphere" /> instead,
             which will give good results considering the range of pressure typically
             involved.</para>
-          <para>
-            <c>&lt;ul&gt;
-             float altitude_difference =
-                 getAltitude(SensorManager.PRESSURE_STANDARD_ATMOSPHERE, pressure_at_point2)
-                 - getAltitude(SensorManager.PRESSURE_STANDARD_ATMOSPHERE, pressure_at_point1);
-            &lt;/ul&gt;</c>
-          </para>
+          <code lang="csharp">float altitude_difference =
+    SensorManager.GetAltitude(SensorManager.PressureStandardAtmosphere, pressure_at_point2)
+    - SensorManager.GetAltitude(SensorManager.PressureStandardAtmosphere, pressure_at_point1);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/SensorManager#getAltitude(float,%20float)" title="Reference documentation">Java documentation for <code>android.hardware.SensorManager.getAltitude(float, float)</code>.</a>
@@ -529,7 +521,7 @@
           <para>Use this method to get the default sensor for a given type. Note that the
             returned sensor could be a composite sensor, and its data could be
             averaged or filtered. If you need to access the raw sensors use
-            <c>SensorManager#getSensorList(int) getSensorList</c>.</para>
+            <see cref="M:Android.Hardware.SensorManager.GetSensorList(Android.Hardware.SensorType)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/SensorManager#getDefaultSensor(int)" title="Reference documentation">Java documentation for <code>android.hardware.SensorManager.getDefaultSensor(int)</code>.</a>
@@ -753,7 +745,7 @@
         <param name="R">rotation matrix see <see cref="M:Android.Hardware.SensorManager.GetRotationMatrix(System.Single[],System.Single[],System.Single[],System.Single[])" />.</param>
         <param name="values">an array of 3 floats to hold the result.</param>
         <summary>Computes the device's orientation based on the rotation matrix.</summary>
-        <returns>The array values passed as argument.</returns>
+        <returns>A managed copy of the Java array corresponding to <paramref name="values" />. The results are also copied into <paramref name="values" />.</returns>
         <remarks>
           <para>Computes the device's orientation based on the rotation matrix.</para>
           <para>When it returns, the array values are as follows:</para>
@@ -762,10 +754,10 @@
               <description>values[0]: <i>Azimuth</i>, angle of rotation about the -z axis.
                            This value represents the angle between the device's y
                            axis and the magnetic north pole. When facing north, this
-                           angle is 0, when facing south, this angle is &amp;pi;.
-                           Likewise, when facing east, this angle is &amp;pi;/2, and
-                           when facing west, this angle is -&amp;pi;/2. The range of
-                           values is -&amp;pi; to &amp;pi;.</description>
+                           angle is 0, when facing south, this angle is &#x3C0;.
+                           Likewise, when facing east, this angle is &#x3C0;/2, and
+                           when facing west, this angle is -&#x3C0;/2. The range of
+                           values is -&#x3C0; to &#x3C0;.</description>
             </item>
             <item>
               <description>values[1]: <i>Pitch</i>, angle of rotation about the -x axis.
@@ -774,7 +766,7 @@
                            Assuming that the bottom edge of the device faces the
                            user and that the screen is face-up, tilting the top edge
                            of the device toward the ground creates a positive pitch
-                           angle. The range of values is -&amp;pi;/2 to &amp;pi;/2.</description>
+                           angle. The range of values is -&#x3C0;/2 to &#x3C0;/2.</description>
             </item>
             <item>
               <description>values[2]: <i>Roll</i>, angle of rotation about the y axis. This
@@ -783,7 +775,7 @@
                            ground. Assuming that the bottom edge of the device faces
                            the user and that the screen is face-up, tilting the right
                            edge of the device toward the ground creates a positive
-                           roll angle. The range of values is -&amp;pi; to &amp;pi;.</description>
+                           roll angle. The range of values is -&#x3C0; to &#x3C0;.</description>
             </item>
           </list>
           <para>Applying these three rotations in the azimuth, pitch, roll order
@@ -885,19 +877,17 @@
                    &lt;p&gt;</param>
         <param name="gravity">is an array of 3 floats containing the gravity vector expressed in
                    the device's coordinate. You can simply use the
-                   <c>android.hardware.SensorEvent#values values</c> returned by a
-                   <c>android.hardware.SensorEvent SensorEvent</c> of a
-                   <c>android.hardware.Sensor Sensor</c> of type
-                   <c>android.hardware.Sensor#TYPE_ACCELEROMETER
-                   TYPE_ACCELEROMETER</c>.
+                   <see cref="P:Android.Hardware.SensorEvent.Values">values</see> returned by a
+                   <see cref="T:Android.Hardware.SensorEvent" /> of a
+                   <see cref="T:Android.Hardware.Sensor" /> of type
+                   <see cref="F:Android.Hardware.SensorType.Accelerometer" />.
                    &lt;p&gt;</param>
         <param name="geomagnetic">is an array of 3 floats containing the geomagnetic vector
                    expressed in the device's coordinate. You can simply use the
-                   <c>android.hardware.SensorEvent#values values</c> returned by a
-                   <c>android.hardware.SensorEvent SensorEvent</c> of a
-                   <c>android.hardware.Sensor Sensor</c> of type
-                   <c>android.hardware.Sensor#TYPE_MAGNETIC_FIELD
-                   TYPE_MAGNETIC_FIELD</c>.</param>
+                   <see cref="P:Android.Hardware.SensorEvent.Values">values</see> returned by a
+                   <see cref="T:Android.Hardware.SensorEvent" /> of a
+                   <see cref="T:Android.Hardware.Sensor" /> of type
+                   <see cref="F:Android.Hardware.SensorType.MagneticField" />.</param>
         <summary>Computes the inclination matrix <b>I</b> as well as the rotation matrix
             <b>R</b> transforming a vector from the device coordinate system to the
             world's coordinate system which is defined as a direct orthonormal basis,
@@ -925,8 +915,8 @@
               <description>Z points towards the sky and is perpendicular to the ground.</description>
             </item>
           </list>
-          <para>&lt;center&gt;&lt;img src="../../../images/axis_globe.png"
-            alt="World coordinate-system diagram." border="0" /&gt;&lt;/center&gt;</para>
+          <para><format type="text/html"><center><img src="https://developer.android.com/images/axis_globe.png"
+            alt="World coordinate-system diagram." border="0" /></center></format></para>
           <para>&lt;hr&gt;</para>
           <para>By definition:</para>
           <para>[0 0 g] = <b>R</b> * <b>gravity</b> (g = magnitude of gravity)</para>
@@ -950,8 +940,7 @@
               \  M[12]   M[13]   M[14]   M[15]  /
             </code>
           <para>This matrix is ready to be used by OpenGL ES's
-            <c>javax.microedition.khronos.opengles.GL10#glLoadMatrixf(float[], int)
-            glLoadMatrixf(float[], int)</c>.</para>
+            <see cref="M:Javax.Microedition.Khronos.Opengles.IGL10.GlLoadMatrixf(System.Single[],System.Int32)" />.</para>
           <para>Note that because OpenGL matrices are column-major matrices you must
             transpose the matrix before using it. However, since the matrix is a
             rotation matrix, its transpose is also its inverse, conveniently, it is
@@ -2133,24 +2122,21 @@
         <Parameter Name="callback" Type="Android.Hardware.SensorManager+DynamicSensorCallback" />
       </Parameters>
       <Docs>
-        <param name="callback">An object that implements the
-                   <c>android.hardware.SensorManager.DynamicSensorCallback
-                   DynamicSensorCallback</c>
-                   interface for receiving callbacks.</param>
-        <summary>Add a <c>android.hardware.SensorManager.DynamicSensorCallback
-            DynamicSensorCallback</c> to receive dynamic sensor connection callbacks.</summary>
+        <param name="callback">An object that derives from
+            <see cref="T:Android.Hardware.SensorManager.DynamicSensorCallback" /> for receiving callbacks.</param>
+        <summary>Add a <see cref="T:Android.Hardware.SensorManager.DynamicSensorCallback" />
+            to receive dynamic sensor connection callbacks.</summary>
         <remarks>
+          <para>Repeat registration with the already registered callback object will have no additional effect.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/hardware/SensorManager#registerDynamicSensorCallback(android.hardware.SensorManager.DynamicSensorCallback)" title="Reference documentation">Java documentation for <code>android.hardware.SensorManager.registerDynamicSensorCallback(android.hardware.SensorManager.DynamicSensorCallback)</code>.</a>
             </format>
           </para>
-          <para>
-                    Portions of this page are modifications based on work created and shared by the 
-                    <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
-                     and used according to terms described in the 
-                    <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <altmember cref="M:Android.Hardware.SensorManager.RegisterDynamicSensorCallback(Android.Hardware.SensorManager.DynamicSensorCallback,Android.OS.Handler)" />
+        <exception cref="T:Java.Lang.IllegalArgumentException">when callback is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="RegisterDynamicSensorCallback">
@@ -2181,21 +2167,17 @@
         <Parameter Name="handler" Type="Android.OS.Handler" />
       </Parameters>
       <Docs>
-        <param name="callback">An object that implements the
-                   <c>android.hardware.SensorManager.DynamicSensorCallback
-                   DynamicSensorCallback</c>
-                   interface for receiving callbacks.</param>
+        <param name="callback">An object that derives from
+            <see cref="T:Android.Hardware.SensorManager.DynamicSensorCallback" /> for receiving callbacks.</param>
         <param name="handler">The Handler the sensor connection events will be delivered to.</param>
-        <summary>Add a <c>android.hardware.SensorManager.DynamicSensorCallback
-            DynamicSensorCallback</c> to receive dynamic sensor connection callbacks.</summary>
+        <summary>Add a <see cref="T:Android.Hardware.SensorManager.DynamicSensorCallback" />
+            to receive dynamic sensor connection callbacks.</summary>
         <remarks>
+          <para>Repeat registration with the already registered callback object will have no additional effect.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/SensorManager#registerDynamicSensorCallback(android.hardware.SensorManager.DynamicSensorCallback,%20android.os.Handler)" title="Reference documentation">Android reference for <code>android.hardware.SensorManager.registerDynamicSensorCallback</code>.</a></format></para>
-          <para>
-                    Portions of this page are modifications based on work created and shared by the 
-                    <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
-                     and used according to terms described in the 
-                    <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">when callback is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="RegisterListener">
@@ -2283,24 +2265,24 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="listener">A <c>android.hardware.SensorEventListener SensorEventListener</c> object.</param>
-        <param name="sensor">The <c>android.hardware.Sensor Sensor</c> to register to.</param>
-        <param name="samplingPeriodUs">The rate <c>android.hardware.SensorEvent sensor events</c> are
+        <param name="listener">A <see cref="T:Android.Hardware.ISensorEventListener" /> object.</param>
+        <param name="sensor">The <see cref="T:Android.Hardware.Sensor" /> to register to.</param>
+        <param name="samplingPeriodUs">The rate <see cref="T:Android.Hardware.SensorEvent">sensor events</see> are
                        delivered at. This is only a hint to the system. Events may be received faster or
                        slower than the specified rate. Usually events are received faster. The value must
                        be one of <see cref="F:Android.Hardware.SensorDelay.Normal" />, <see cref="F:Android.Hardware.SensorDelay.Ui" />,
                        <see cref="F:Android.Hardware.SensorDelay.Game" />, or <see cref="F:Android.Hardware.SensorDelay.Fastest" /> or, the desired delay
                        between events in microseconds. Specifying the delay in microseconds only works
                        from Android 2.3 (API level 9) onwards. For earlier releases, you must use one of
-                       the <c>SENSOR_DELAY_*</c> constants.</param>
-        <summary>Registers a <c>android.hardware.SensorEventListener SensorEventListener</c> for the given
+                       the <c>SENSOR_DELAY_*</c> constants. To pass a delay in microseconds, cast it to <see cref="T:Android.Hardware.SensorDelay" />.</param>
+        <summary>Registers a <see cref="T:Android.Hardware.ISensorEventListener" /> for the given
             sensor at the given sampling frequency.</summary>
         <returns>
           <c>true</c> if the sensor is supported and successfully enabled.</returns>
         <remarks>
-          <para>Registers a <c>android.hardware.SensorEventListener SensorEventListener</c> for the given
+          <para>Registers a <see cref="T:Android.Hardware.ISensorEventListener" /> for the given
             sensor at the given sampling frequency.</para>
-          <para>The events will be delivered to the provided <c>SensorEventListener</c> as soon as they are
+          <para>The events will be delivered to the provided <see cref="T:Android.Hardware.ISensorEventListener" /> as soon as they are
             available. To reduce the power consumption, applications can use
             <see cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay,System.Int32)" /> instead and specify a
             positive non-zero maximum reporting latency.</para>
@@ -2310,9 +2292,8 @@
             application registering to the sensor must hold a partial wake-lock to keep the AP awake,
             otherwise some events might be lost while the AP is asleep. Note that although events might
             be lost while the AP is asleep, the sensor will still consume power if it is not explicitly
-            deactivated by the application. Applications must unregister their <c>SensorEventListener</c>s in their activity's <c>onPause()</c> method to avoid consuming power
-            while the device is inactive.  See <c>#registerListener(SensorEventListener, Sensor, int,
-            int)</c> for more details on hardware FIFO (queueing) capabilities and when some sensor events
+            deactivated by the application. Applications must unregister their <see cref="T:Android.Hardware.ISensorEventListener" />s in their activity's <see cref="M:Android.App.Activity.OnPause" /> method to avoid consuming power
+            while the device is inactive.  See <see cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay,System.Int32)" /> for more details on hardware FIFO (queueing) capabilities and when some sensor events
             might be lost.</para>
           <para>In the case of wake-up sensors, each event generated by the sensor will cause the AP to
             wake-up, ensuring that each event can be delivered. Because of this, registering to a wake-up
@@ -2336,9 +2317,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 3" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">when sensor is null or a trigger sensor
-</exception>
-        <altmember cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener, Android.Hardware.Sensor, Android.Hardware.Sensor, Android.Hardware.Sensor)" />
+        <altmember cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay,Android.OS.Handler)" />
         <altmember cref="M:Android.Hardware.SensorManager.UnregisterListener(Android.Hardware.ISensorEventListener)" />
         <altmember cref="M:Android.Hardware.SensorManager.UnregisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor)" />
       </Docs>
@@ -2442,24 +2421,23 @@
         <Parameter Name="handler" Type="Android.OS.Handler" />
       </Parameters>
       <Docs>
-        <param name="listener">A <c>android.hardware.SensorEventListener SensorEventListener</c> object.</param>
-        <param name="sensor">The <c>android.hardware.Sensor Sensor</c> to register to.</param>
-        <param name="samplingPeriodUs">The rate <c>android.hardware.SensorEvent sensor events</c> are
+        <param name="listener">A <see cref="T:Android.Hardware.ISensorEventListener" /> object.</param>
+        <param name="sensor">The <see cref="T:Android.Hardware.Sensor" /> to register to.</param>
+        <param name="samplingPeriodUs">The rate <see cref="T:Android.Hardware.SensorEvent">sensor events</see> are
                        delivered at. This is only a hint to the system. Events may be received faster or
                        slower than the specified rate. Usually events are received faster. The value must
                        be one of <see cref="F:Android.Hardware.SensorDelay.Normal" />, <see cref="F:Android.Hardware.SensorDelay.Ui" />,
                        <see cref="F:Android.Hardware.SensorDelay.Game" />, or <see cref="F:Android.Hardware.SensorDelay.Fastest" /> or, the desired
                        delay between events in microseconds. Specifying the delay in microseconds only
                        works from Android 2.3 (API level 9) onwards. For earlier releases, you must use
-                       one of the <c>SENSOR_DELAY_*</c> constants.</param>
-        <param name="handler">The <c>android.os.Handler Handler</c> the <c>android.hardware.SensorEvent
-                       sensor events</c> will be delivered to.</param>
-        <summary>Registers a <c>android.hardware.SensorEventListener SensorEventListener</c> for the given
+                       one of the <c>SENSOR_DELAY_*</c> constants. To pass a delay in microseconds, cast it to <see cref="T:Android.Hardware.SensorDelay" />.</param>
+        <param name="handler">The <see cref="T:Android.OS.Handler" /> the <see cref="T:Android.Hardware.SensorEvent">sensor events</see> will be delivered to.</param>
+        <summary>Registers a <see cref="T:Android.Hardware.ISensorEventListener" /> for the given
             sensor.</summary>
         <returns>
           <c>true</c> if the sensor is supported and successfully enabled.</returns>
         <remarks>
-          <para>Registers a <c>android.hardware.SensorEventListener SensorEventListener</c> for the given
+          <para>Registers a <see cref="T:Android.Hardware.ISensorEventListener" /> for the given
             sensor. Events are delivered in continuous mode as soon as they are available. To reduce the
             power consumption, applications can use
             <see cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay,System.Int32)" /> instead and specify a
@@ -2480,8 +2458,6 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 3" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">when sensor is null or a trigger sensor
-</exception>
         <altmember cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay)" />
         <altmember cref="M:Android.Hardware.SensorManager.UnregisterListener(Android.Hardware.ISensorEventListener)" />
         <altmember cref="M:Android.Hardware.SensorManager.UnregisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor)" />
@@ -2520,28 +2496,28 @@
         <Parameter Name="maxReportLatencyUs" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="listener">A <c>android.hardware.SensorEventListener SensorEventListener</c> object
+        <param name="listener">A <see cref="T:Android.Hardware.ISensorEventListener" /> object
                        that will receive the sensor events. If the application is interested in receiving
                        flush complete notifications, it should register with
-                       <c>android.hardware.SensorEventListener SensorEventListener2</c> instead.</param>
-        <param name="sensor">The <c>android.hardware.Sensor Sensor</c> to register to.</param>
+                       <see cref="T:Android.Hardware.ISensorEventListener2" /> instead.</param>
+        <param name="sensor">The <see cref="T:Android.Hardware.Sensor" /> to register to.</param>
         <param name="samplingPeriodUs">The desired delay between two consecutive events in microseconds.
                        This is only a hint to the system. Events may be received faster or slower than
                        the specified rate. Usually events are received faster. Can be one of
                        <see cref="F:Android.Hardware.SensorDelay.Normal" />, <see cref="F:Android.Hardware.SensorDelay.Ui" />,
                        <see cref="F:Android.Hardware.SensorDelay.Game" />, <see cref="F:Android.Hardware.SensorDelay.Fastest" /> or the delay in
-                       microseconds.</param>
+                       microseconds. To pass a delay in microseconds, cast it to <see cref="T:Android.Hardware.SensorDelay" />.</param>
         <param name="maxReportLatencyUs">Maximum time in microseconds that events can be delayed before
                        being reported to the application. A large value allows reducing the power
                        consumption associated with the sensor. If maxReportLatencyUs is set to zero,
                        events are delivered as soon as they are available, which is equivalent to calling
                        <see cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay)" />.</param>
-        <summary>Registers a <c>android.hardware.SensorEventListener SensorEventListener</c> for the given
+        <summary>Registers a <see cref="T:Android.Hardware.ISensorEventListener" /> for the given
             sensor at the given sampling frequency and the given maximum reporting latency.</summary>
         <returns>
           <c>true</c> if the sensor is supported and successfully enabled.</returns>
         <remarks>
-          <para>Registers a <c>android.hardware.SensorEventListener SensorEventListener</c> for the given
+          <para>Registers a <see cref="T:Android.Hardware.ISensorEventListener" /> for the given
             sensor at the given sampling frequency and the given maximum reporting latency.</para>
           <para>This function is similar to <see cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay)" /> but
             it allows events to stay temporarily in the hardware FIFO (queue) before being delivered. The
@@ -2552,7 +2528,7 @@
           <para>When <c>maxReportLatencyUs</c> is 0, the call is equivalent to a call to
             <see cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay)" />, as it requires the events to be
             delivered as soon as possible.</para>
-          <para>When <c>sensor.maxFifoEventCount()</c> is 0, the sensor does not use a FIFO, so the call
+          <para>When <see cref="P:Android.Hardware.Sensor.FifoMaxEventCount" /> is 0, the sensor does not use a FIFO, so the call
             will also be equivalent to <see cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay)" />.</para>
           <para>Setting <c>maxReportLatencyUs</c> to a positive value allows to reduce the number of
             interrupts the AP (Application Processor) receives, hence reducing power consumption, as the
@@ -2614,30 +2590,29 @@
         <Parameter Name="handler" Type="Android.OS.Handler" />
       </Parameters>
       <Docs>
-        <param name="listener">A <c>android.hardware.SensorEventListener SensorEventListener</c> object
+        <param name="listener">A <see cref="T:Android.Hardware.ISensorEventListener" /> object
                        that will receive the sensor events. If the application is interested in receiving
                        flush complete notifications, it should register with
-                       <c>android.hardware.SensorEventListener SensorEventListener2</c> instead.</param>
-        <param name="sensor">The <c>android.hardware.Sensor Sensor</c> to register to.</param>
+                       <see cref="T:Android.Hardware.ISensorEventListener2" /> instead.</param>
+        <param name="sensor">The <see cref="T:Android.Hardware.Sensor" /> to register to.</param>
         <param name="samplingPeriodUs">The desired delay between two consecutive events in microseconds.
                        This is only a hint to the system. Events may be received faster or slower than
                        the specified rate. Usually events are received faster. Can be one of
                        <see cref="F:Android.Hardware.SensorDelay.Normal" />, <see cref="F:Android.Hardware.SensorDelay.Ui" />,
                        <see cref="F:Android.Hardware.SensorDelay.Game" />, <see cref="F:Android.Hardware.SensorDelay.Fastest" /> or the delay in
-                       microseconds.</param>
+                       microseconds. To pass a delay in microseconds, cast it to <see cref="T:Android.Hardware.SensorDelay" />.</param>
         <param name="maxReportLatencyUs">Maximum time in microseconds that events can be delayed before
                        being reported to the application. A large value allows reducing the power
                        consumption associated with the sensor. If maxReportLatencyUs is set to zero,
                        events are delivered as soon as they are available, which is equivalent to calling
                        <see cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay)" />.</param>
-        <param name="handler">The <c>android.os.Handler Handler</c> the <c>android.hardware.SensorEvent
-                       sensor events</c> will be delivered to.</param>
-        <summary>Registers a <c>android.hardware.SensorEventListener SensorEventListener</c> for the given
+        <param name="handler">The <see cref="T:Android.OS.Handler" /> the <see cref="T:Android.Hardware.SensorEvent">sensor events</see> will be delivered to.</param>
+        <summary>Registers a <see cref="T:Android.Hardware.ISensorEventListener" /> for the given
             sensor at the given sampling frequency and the given maximum reporting latency.</summary>
         <returns>
           <c>true</c> if the sensor is supported and successfully enabled.</returns>
         <remarks>
-          <para>Registers a <c>android.hardware.SensorEventListener SensorEventListener</c> for the given
+          <para>Registers a <see cref="T:Android.Hardware.ISensorEventListener" /> for the given
             sensor at the given sampling frequency and the given maximum reporting latency.</para>
           <para>
             <format type="text/html">
@@ -2650,7 +2625,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <altmember cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener, Android.Hardware.Sensor, Android.Hardware.Sensor, Android.Hardware.Sensor)" />
+        <altmember cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay,System.Int32)" />
       </Docs>
     </Member>
     <Member MemberName="RemapCoordinateSystem">
@@ -2715,26 +2690,22 @@
           <para>When the rotation matrix is used for drawing (for instance with OpenGL
             ES), it usually <b>doesn't need</b> to be transformed by this function,
             unless the screen is physically rotated, in which case you can use
-            <c>android.view.Display#getRotation() Display.getRotation()</c> to
+            <see cref="P:Android.Views.Display.Rotation" /> to
             retrieve the current rotation of the screen. Note that because the user
             is generally free to rotate their screen, you often should consider the
             rotation in deciding the parameters to use here.</para>
           <para>&lt;u&gt;Examples:&lt;/u&gt;</para>
-          <para>&lt;ul&gt;
-            &lt;li&gt;Using the camera (Y axis along the camera's axis) for an augmented
-            reality application where the rotation angles are needed:&lt;/li&gt;</para>
-          <para>&lt;ul&gt;
-            <c>remapCoordinateSystem(inR, AXIS_X, AXIS_Z, outR);</c>&lt;/ul&gt;</para>
-          <para>&lt;li&gt;Using the device as a mechanical compass when rotation is
-            <see cref="F:Android.Views.SurfaceOrientation.Rotation90" />:&lt;/li&gt;</para>
-          <para>&lt;ul&gt;
-            <c>remapCoordinateSystem(inR, AXIS_Y, AXIS_MINUS_X, outR);</c>&lt;/ul&gt;</para>
+          <para>Using the camera (Y axis along the camera's axis) for an augmented
+            reality application where the rotation angles are needed:</para>
+          <code lang="csharp">SensorManager.RemapCoordinateSystem(inR, Android.Hardware.Axis.X, Android.Hardware.Axis.Z, outR);</code>
+          <para>Using the device as a mechanical compass when rotation is
+            <see cref="F:Android.Views.SurfaceOrientation.Rotation90" />:</para>
+          <code lang="csharp">SensorManager.RemapCoordinateSystem(inR, Android.Hardware.Axis.Y, Android.Hardware.Axis.MinusX, outR);</code>
           <para>Beware of the above example. This call is needed only to account for a
             rotation from its natural orientation when calculating the rotation
             angles (see <see cref="M:Android.Hardware.SensorManager.GetOrientation(System.Single[],System.Single[])" />). If the rotation matrix is also used
             for rendering, it may not need to be transformed, for instance if your
-            <c>android.app.Activity Activity</c> is running in landscape mode.
-            &lt;/ul&gt;</para>
+            <see cref="T:Android.App.Activity" /> is running in landscape mode.</para>
           <para>Since the resulting coordinate system is orthonormal, only two axes need
             to be specified.</para>
           <para>
@@ -2980,12 +2951,10 @@
         <Parameter Name="callback" Type="Android.Hardware.SensorManager+DynamicSensorCallback" />
       </Parameters>
       <Docs>
-        <param name="callback">An object that implements the
-                   <c>android.hardware.SensorManager.DynamicSensorCallback
-                   DynamicSensorCallback</c>
-                   interface for receiving callbacks.</param>
-        <summary>Remove a <c>android.hardware.SensorManager.DynamicSensorCallback
-            DynamicSensorCallback</c> to stop sending dynamic sensor connection events to that
+        <param name="callback">An object that derives from
+                   <see cref="T:Android.Hardware.SensorManager.DynamicSensorCallback" />
+                   for receiving callbacks.</param>
+        <summary>Remove a <see cref="T:Android.Hardware.SensorManager.DynamicSensorCallback" /> to stop sending dynamic sensor connection events to that
             callback.</summary>
         <remarks>
           <para>
@@ -3136,8 +3105,6 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 3" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">when sensor is a trigger sensor.
-</exception>
         <altmember cref="M:Android.Hardware.SensorManager.UnregisterListener(Android.Hardware.ISensorEventListener)" />
         <altmember cref="M:Android.Hardware.SensorManager.RegisterListener(Android.Hardware.ISensorEventListener,Android.Hardware.Sensor,Android.Hardware.SensorDelay)" />
       </Docs>
