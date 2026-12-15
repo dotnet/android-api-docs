@@ -38,9 +38,9 @@
     <remarks>
       <para>An object for traversing and partitioning elements of a source.  The source
             of elements covered by a Spliterator could be, for example, an array, a
-            <c>Collection</c>, an IO channel, or a generator function.</para>
-      <para>A Spliterator may traverse elements individually (<c>#tryAdvance tryAdvance()</c>) or sequentially in bulk
-            (<c>#forEachRemaining forEachRemaining()</c>).</para>
+            <see cref="T:Java.Util.ICollection" />, an IO channel, or a generator function.</para>
+      <para>A Spliterator may traverse elements individually (<see cref="M:Java.Util.ISpliterator.TryAdvance(Java.Util.Functions.IConsumer)" />) or sequentially in bulk
+            (<see cref="M:Java.Util.ISpliterator.ForEachRemaining(Java.Util.Functions.IConsumer)" />).</para>
       <para>A Spliterator may also partition off some of its elements (using
             <see cref="M:Java.Util.ISpliterator.TrySplit" />) as another Spliterator, to be used in
             possibly-parallel operations.  Operations using a Spliterator that
@@ -53,18 +53,18 @@
             <see cref="F:Java.Util.SpliteratorCharacteristics.Distinct" />, <see cref="F:Java.Util.SpliteratorCharacteristics.Sorted" />, <see cref="F:Java.Util.SpliteratorCharacteristics.Sized" />, <see cref="F:Java.Util.SpliteratorCharacteristics.Nonnull" />,
             <see cref="F:Java.Util.SpliteratorCharacteristics.Immutable" />, <see cref="F:Java.Util.SpliteratorCharacteristics.Concurrent" />, and <see cref="F:Java.Util.SpliteratorCharacteristics.Subsized" />. These may
             be employed by Spliterator clients to control, specialize or simplify
-            computation.  For example, a Spliterator for a <c>Collection</c> would
-            report <c>SIZED</c>, a Spliterator for a <c>Set</c> would report
-            <c>DISTINCT</c>, and a Spliterator for a <c>SortedSet</c> would also
-            report <c>SORTED</c>.  Characteristics are reported as a simple unioned bit
+            computation.  For example, a Spliterator for a <see cref="T:Java.Util.ICollection" /> would
+            report <see cref="F:Java.Util.SpliteratorCharacteristics.Sized" />, a Spliterator for a <see cref="T:Java.Util.ISet" /> would report
+            <see cref="F:Java.Util.SpliteratorCharacteristics.Distinct" />, and a Spliterator for a <see cref="T:Java.Util.ISortedSet" /> would also
+            report <see cref="F:Java.Util.SpliteratorCharacteristics.Sorted" />.  Characteristics are reported as a simple unioned bit
             set.
-            
+
             Some characteristics additionally constrain method behavior; for example if
-            <c>ORDERED</c>, traversal methods must conform to their documented ordering.
+            <see cref="F:Java.Util.SpliteratorCharacteristics.Ordered" />, traversal methods must conform to their documented ordering.
             New characteristics may be defined in the future, so implementors should not
             assign meanings to unlisted values.</para>
-      <para>"binding"&gt;A Spliterator that does not report &lt;c&gt;IMMUTABLE&lt;/c&gt; or
-            &lt;c&gt;CONCURRENT&lt;/c&gt; is expected to have a documented policy concerning:
+      <para>A Spliterator that does not report <see cref="F:Java.Util.SpliteratorCharacteristics.Immutable" /> or
+            <see cref="F:Java.Util.SpliteratorCharacteristics.Concurrent" /> is expected to have a documented policy concerning:
             when the spliterator <i>binds</i> to the element source; and detection of
             structural interference of the element source detected after binding.  A
             <i>late-binding</i> Spliterator binds to the source of elements at the
@@ -74,9 +74,9 @@
             construction or first invocation of any method.  Modifications made to the
             source prior to binding are reflected when the Spliterator is traversed.
             After binding a Spliterator should, on a best-effort basis, throw
-            <c>ConcurrentModificationException</c> if structural interference is
+            <see cref="T:Java.Util.ConcurrentModificationException" /> if structural interference is
             detected.  Spliterators that do this are called <i>fail-fast</i>.  The
-            bulk traversal method (<c>#forEachRemaining forEachRemaining()</c>) of a
+            bulk traversal method (<see cref="M:Java.Util.ISpliterator.ForEachRemaining(Java.Util.Functions.IConsumer)" />) of a
             Spliterator may optimize traversal and check for structural interference
             after all elements have been traversed, rather than checking per-element and
             failing immediately.</para>
@@ -98,12 +98,11 @@
             of splitting and traversal is undefined if two or more threads operate
             concurrently on the same spliterator.  If the original thread hands a
             spliterator off to another thread for processing, it is best if that handoff
-            occurs before any elements are consumed with <c>#tryAdvance(Consumer)
-            tryAdvance()</c>, as certain guarantees (such as the accuracy of
-            <see cref="M:Java.Util.ISpliterator.EstimateSize" /> for <c>SIZED</c> spliterators) are only valid before
+            occurs before any elements are consumed with <see cref="M:Java.Util.ISpliterator.TryAdvance(Java.Util.Functions.IConsumer)" />, as certain guarantees (such as the accuracy of
+            <see cref="M:Java.Util.ISpliterator.EstimateSize" /> for <see cref="F:Java.Util.SpliteratorCharacteristics.Sized" /> spliterators) are only valid before
             traversal has begun.</para>
       <para>Primitive subtype specializations of <c>Spliterator</c> are provided for
-            <c>OfInt int</c>, <c>OfLong long</c>, and <c>OfDouble double</c> values.
+            <c>int</c>, <c>long</c>, and <c>double</c> values.
             The subtype default implementations of
             <see cref="M:Java.Util.ISpliterator.TryAdvance(Java.Util.Functions.IConsumer)" />
             and <see cref="M:Java.Util.ISpliterator.ForEachRemaining(Java.Util.Functions.IConsumer)" /> box
@@ -111,14 +110,14 @@
             boxing may undermine any performance advantages gained by using the primitive
             specializations.  To avoid boxing, the corresponding primitive-based methods
             should be used.  For example,
-            <c>Spliterator.OfInt#tryAdvance(java.util.function.IntConsumer)</c>
-            and <c>Spliterator.OfInt#forEachRemaining(java.util.function.IntConsumer)</c>
+            <c>Spliterator.OfInt.tryAdvance(java.util.function.IntConsumer)</c>
+            and <c>Spliterator.OfInt.forEachRemaining(java.util.function.IntConsumer)</c>
             should be used in preference to
-            <c>Spliterator.OfInt#tryAdvance(java.util.function.Consumer)</c> and
-            <c>Spliterator.OfInt#forEachRemaining(java.util.function.Consumer)</c>.
+            <c>Spliterator.OfInt.tryAdvance(java.util.function.Consumer)</c> and
+            <c>Spliterator.OfInt.forEachRemaining(java.util.function.Consumer)</c>.
             Traversal of primitive values using boxing-based methods
-            <c>#tryAdvance tryAdvance()</c> and
-            <c>#forEachRemaining(java.util.function.Consumer) forEachRemaining()</c>
+            <see cref="M:Java.Util.ISpliterator.TryAdvance(Java.Util.Functions.IConsumer)" /> and
+            <see cref="M:Java.Util.ISpliterator.ForEachRemaining(Java.Util.Functions.IConsumer)" />
             does not affect the order in which the values, transformed to boxed values,
             are encountered.</para>
       <para>Added in 1.8.</para>
@@ -266,8 +265,8 @@
       <Docs>
         <summary>Returns an estimate of the number of elements that would be
             encountered by a <see cref="M:Java.Util.ISpliterator.ForEachRemaining(Java.Util.Functions.IConsumer)" /> traversal, or returns <see cref="F:Java.Lang.Long.MaxValue" /> if infinite, unknown, or too expensive to compute.</summary>
-        <returns>the estimated size, or <c>Long.MAX_VALUE</c> if infinite,
-                    unknown, or too expensive to compute.</returns>
+        <returns>the estimated size, or <see cref="F:Java.Lang.Long.MaxValue" /> if infinite,
+                unknown, or too expensive to compute.</returns>
         <remarks>
           <para>Returns an estimate of the number of elements that would be
             encountered by a <see cref="M:Java.Util.ISpliterator.ForEachRemaining(Java.Util.Functions.IConsumer)" /> traversal, or returns <see cref="F:Java.Lang.Long.MaxValue" /> if infinite, unknown, or too expensive to compute.</para>
@@ -383,6 +382,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified action is null</exception>
       </Docs>
     </Member>
     <Member MemberName="HasCharacteristics">
@@ -484,6 +484,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified action is null</exception>
       </Docs>
     </Member>
     <Member MemberName="TrySplit">
@@ -528,14 +529,14 @@
           <list type="bullet">
             <item>
               <description>the value reported for <see cref="M:Java.Util.ISpliterator.EstimateSize" /> before splitting,
-            must, after splitting, be greater than or equal to <see cref="M:Java.Util.ISpliterator.EstimateSize" />
-            for this and the returned Spliterator; and</description>
+                must, after splitting, be greater than or equal to <see cref="M:Java.Util.ISpliterator.EstimateSize" />
+                for this and the returned Spliterator; and</description>
             </item>
             <item>
               <description>if this Spliterator is <c>SUBSIZED</c>, then <see cref="M:Java.Util.ISpliterator.EstimateSize" />
-            for this spliterator before splitting must be equal to the sum of
-            <see cref="M:Java.Util.ISpliterator.EstimateSize" /> for this and the returned Spliterator after
-            splitting.</description>
+                for this spliterator before splitting must be equal to the sum of
+                <see cref="M:Java.Util.ISpliterator.EstimateSize" /> for this and the returned Spliterator after
+                splitting.</description>
             </item>
           </list>
           <para>This method may return <c>null</c> for any reason,

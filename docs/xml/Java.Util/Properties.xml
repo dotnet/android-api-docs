@@ -193,6 +193,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the initial capacity is less than
+                zero.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -245,11 +247,30 @@
         <Parameter Name="remappingFunction" Type="Java.Util.Functions.IBiFunction" />
       </Parameters>
       <Docs>
-        <param name="key">The non-null key whose mapping is to be computed.</param>
-        <param name="remappingFunction">The non-null function called with the key and its current value, or <see langword="null" /> when absent.</param>
-        <summary>Computes a value for a key from its current mapping, if any.</summary>
-        <returns>The computed value, or <see langword="null" /> if no mapping remains.</returns>
-        <remarks>A null function result removes an existing entry or leaves an absent key unmapped. The function must not modify this map during computation. This operation uses this object's entries, not its default property list.</remarks>
+        <param name="key">key with which the specified value is to be associated</param>
+        <param name="remappingFunction">the remapping function to compute a value</param>
+        <summary>Attempts to compute a mapping for the specified key and its current
+            mapped value, or <c>null</c> if there is no current mapping (optional
+            operation).</summary>
+        <returns>the new value associated with the specified key, or null if none</returns>
+        <remarks>
+          <para>Attempts to compute a mapping for the specified key and its current
+            mapped value, or <c>null</c> if there is no current mapping (optional
+            operation). For example, to either create or append a <c>String</c>
+            msg to a value mapping:</para>
+          <code lang="text/java">map.compute(key, (k, v) -&gt; (v == null) ? msg : v.concat(msg))</code>
+          <para>(Method <see cref="M:Java.Util.Properties.Merge(Java.Lang.Object,Java.Lang.Object,Java.Util.Functions.IBiFunction)" /> is often simpler to use for such purposes.)</para>
+          <para>If the remapping function returns <c>null</c>, the mapping is removed
+            (or remains absent if initially absent).  If the remapping function
+            itself throws an (unchecked) exception, the exception is rethrown, and
+            the current mapping is left unchanged.</para>
+          <para>The remapping function should not modify this map during computation.</para>
+          <para>This method will, on a best-effort basis, throw a
+            <see cref="T:Java.Util.ConcurrentModificationException" /> if the remapping
+            function modified this map during computation.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Properties#compute(java.lang.Object,%20java.util.function.BiFunction%3C?%20super%20java.lang.Object,%20?%20super%20java.lang.Object,%20?%3E)" title="Reference documentation">Java documentation for <code>java.util.Properties.compute(java.lang.Object, java.util.function.BiFunction&lt;? super java.lang.Object, ? super java.lang.Object, ?&gt;)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+        </remarks>
       </Docs>
     </Member>
     <Member MemberName="ComputeIfAbsent">
@@ -280,11 +301,33 @@
         <Parameter Name="mappingFunction" Type="Java.Util.Functions.IFunction" />
       </Parameters>
       <Docs>
-        <param name="key">The non-null key to look up or add.</param>
-        <param name="mappingFunction">The non-null function that computes a value from the absent key.</param>
-        <summary>Computes and stores a value only when this object has no entry for the key.</summary>
-        <returns>The existing or computed value, or <see langword="null" /> if the function produces no value.</returns>
-        <remarks>A null function result is not stored. The function must not modify this map during computation. Entries in the default property list do not prevent this computation.</remarks>
+        <param name="key">key with which the specified value is to be associated</param>
+        <param name="mappingFunction">the mapping function to compute a value</param>
+        <summary>If the specified key is not already associated with a value (or is mapped
+            to <c>null</c>), attempts to compute its value using the given mapping
+            function and enters it into this map unless <c>null</c> (optional operation).</summary>
+        <returns>the current (existing or computed) value associated with
+                the specified key, or null if the computed value is null</returns>
+        <remarks>
+          <para>If the specified key is not already associated with a value (or is mapped
+            to <c>null</c>), attempts to compute its value using the given mapping
+            function and enters it into this map unless <c>null</c> (optional operation).</para>
+          <para>If the mapping function returns <c>null</c>, no mapping is recorded.
+            If the mapping function itself throws an (unchecked) exception, the
+            exception is rethrown, and no mapping is recorded.  The most
+            common usage is to construct a new object serving as an initial
+            mapped value or memoized result, as in:</para>
+          <code lang="text/java">map.computeIfAbsent(key, k -&gt; new Value(f(k)));</code>
+          <para>Or to implement a multi-value map, <c>Map&lt;K,Collection&lt;V&gt;&gt;</c>,
+            supporting multiple values per key:</para>
+          <code lang="text/java">map.computeIfAbsent(key, k -&gt; new HashSet&lt;V&gt;()).add(v);</code>
+          <para>The mapping function should not modify this map during computation.</para>
+          <para>This method will, on a best-effort basis, throw a
+            <see cref="T:Java.Util.ConcurrentModificationException" /> if the mapping
+            function modified this map during computation.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Properties#computeIfAbsent(java.lang.Object,%20java.util.function.Function%3C?%20super%20java.lang.Object,%20?%3E)" title="Reference documentation">Java documentation for <code>java.util.Properties.computeIfAbsent(java.lang.Object, java.util.function.Function&lt;? super java.lang.Object, ?&gt;)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+        </remarks>
       </Docs>
     </Member>
     <Member MemberName="ComputeIfPresent">
@@ -315,11 +358,26 @@
         <Parameter Name="remappingFunction" Type="Java.Util.Functions.IBiFunction" />
       </Parameters>
       <Docs>
-        <param name="key">The non-null key whose existing entry is to be updated.</param>
-        <param name="remappingFunction">The non-null function called with the key and its current value.</param>
-        <summary>Computes a replacement only when this object contains an entry for the key.</summary>
-        <returns>The replacement value, or <see langword="null" /> if the key was absent or the entry was removed.</returns>
-        <remarks>A null function result removes the entry. The function must not modify this map during computation. Entries in the default property list are not considered.</remarks>
+        <param name="key">key with which the specified value is to be associated</param>
+        <param name="remappingFunction">the remapping function to compute a value</param>
+        <summary>If the value for the specified key is present and non-null, attempts to
+            compute a new mapping given the key and its current mapped value
+            (optional operation).</summary>
+        <returns>the new value associated with the specified key, or null if none</returns>
+        <remarks>
+          <para>If the value for the specified key is present and non-null, attempts to
+            compute a new mapping given the key and its current mapped value
+            (optional operation).</para>
+          <para>If the remapping function returns <c>null</c>, the mapping is removed.
+            If the remapping function itself throws an (unchecked) exception, the
+            exception is rethrown, and the current mapping is left unchanged.</para>
+          <para>The remapping function should not modify this map during computation.</para>
+          <para>This method will, on a best-effort basis, throw a
+            <see cref="T:Java.Util.ConcurrentModificationException" /> if the remapping
+            function modified this map during computation.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Properties#computeIfPresent(java.lang.Object,%20java.util.function.BiFunction%3C?%20super%20java.lang.Object,%20?%20super%20java.lang.Object,%20?%3E)" title="Reference documentation">Java documentation for <code>java.util.Properties.computeIfPresent(java.lang.Object, java.util.function.BiFunction&lt;? super java.lang.Object, ? super java.lang.Object, ?&gt;)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+        </remarks>
       </Docs>
     </Member>
     <Member MemberName="Defaults">
@@ -389,9 +447,18 @@
         <Parameter Name="action" Type="Java.Util.Functions.IBiConsumer" />
       </Parameters>
       <Docs>
-        <param name="action">The non-null operation to call with each key and its current value.</param>
-        <summary>Calls the specified operation for each entry stored in this object.</summary>
-        <remarks>This operation visits local entries, including non-string keys and values. It does not visit entries that exist only in the default property list.</remarks>
+        <param name="action">The action to be performed for each entry</param>
+        <summary>Performs the given action for each entry in this map until all entries
+            have been processed or the action throws an exception.</summary>
+        <remarks>
+          <para>Performs the given action for each entry in this map until all entries
+            have been processed or the action throws an exception.   Unless
+            otherwise specified by the implementing class, actions are performed in
+            the order of entry set iteration (if an iteration order is specified.)
+            Exceptions thrown by the action are relayed to the caller.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Properties#forEach(java.util.function.BiConsumer%3C?%20super%20java.lang.Object,%20?%20super%20java.lang.Object%3E)" title="Reference documentation">Java documentation for <code>java.util.Properties.forEach(java.util.function.BiConsumer&lt;? super java.lang.Object, ? super java.lang.Object&gt;)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+        </remarks>
       </Docs>
     </Member>
     <Member MemberName="GetOrDefault">
@@ -422,11 +489,18 @@
         <Parameter Name="defaultValue" Type="Java.Lang.Object" />
       </Parameters>
       <Docs>
-        <param name="key">The non-null key to look up.</param>
-        <param name="defaultValue">The result to use when this object has no entry for the key.</param>
-        <summary>Looks up a local entry and uses the specified result when the key is absent.</summary>
-        <returns>The local mapped value, or <paramref name="defaultValue" /> if no local mapping exists.</returns>
-        <remarks>Unlike a property lookup through <see cref="M:Java.Util.Properties.GetProperty(System.String)" />, this operation does not search the default property list.</remarks>
+        <param name="key">the key whose associated value is to be returned</param>
+        <param name="defaultValue">the default mapping of the key</param>
+        <summary>Returns the value to which the specified key is mapped, or
+            <c>defaultValue</c> if this map contains no mapping for the key.</summary>
+        <returns>the value to which the specified key is mapped, or
+                <c>defaultValue</c> if this map contains no mapping for the key</returns>
+        <remarks>
+          <para>Returns the value to which the specified key is mapped, or
+            <c>defaultValue</c> if this map contains no mapping for the key.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Properties#getOrDefault(java.lang.Object,%20java.lang.Object)" title="Reference documentation">Java documentation for <code>java.util.Properties.getOrDefault(java.lang.Object, java.lang.Object)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+        </remarks>
       </Docs>
     </Member>
     <Member MemberName="GetProperty">
@@ -599,6 +673,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.ClassCastException">if any key in this property list
+                is not a string.</exception>
       </Docs>
     </Member>
     <Member MemberName="List">
@@ -642,6 +718,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.ClassCastException">if any key in this property list
+                is not a string.</exception>
       </Docs>
     </Member>
     <Member MemberName="Load">
@@ -693,9 +771,9 @@
             space character; comment lines are also ignored and do not
             encode key-element information.  In addition to line
             terminators, this format considers the characters space
-            (<c>' '</c>, <c>'\u005Cu0020'</c>), tab
-            (<c>'\t'</c>, <c>'\u005Cu0009'</c>), and form feed
-            (<c>'\f'</c>, <c>'\u005Cu000C'</c>) to be white
+            (<c>' '</c>, <c>'\u0020'</c>), tab
+            (<c>'\t'</c>, <c>'\u0009'</c>), and form feed
+            (<c>'\f'</c>, <c>'\u000C'</c>) to be white
             space.</para>
           <para>If a logical line is spread across several natural lines, the
             backslash escaping the line terminator sequence, the line
@@ -720,9 +798,7 @@
             terminator. All of these key termination characters may be
             included in the key by escaping them with a preceding backslash
             character; for example,</para>
-          <para>
-            <c>\:\=</c>
-          </para>
+          <para><c>\:\=</c></para>
           <para>would be the two-character key <c>":="</c>.  Line
             terminator characters can be included using <c>\r</c> and
             <c>\n</c> escape sequences.  Any white space after the
@@ -739,15 +815,13 @@
             <c>"Truth"</c> and the associated element value
             <c>"Beauty"</c>:</para>
           <code lang="text/java">Truth = Beauty
-             Truth:Beauty
-            Truth                    :Beauty
-            </code>
+ Truth:Beauty
+Truth                    :Beauty</code>
           <para>As another example, the following three lines specify a single
             property:</para>
           <code lang="text/java">fruits                           apple, banana, pear, \
-                                             cantaloupe, watermelon, \
-                                             kiwi, mango
-            </code>
+                                 cantaloupe, watermelon, \
+                                 kiwi, mango</code>
           <para>The key is <c>"fruits"</c> and the associated element is:</para>
           <code lang="text/java">"apple, banana, pear, cantaloupe, watermelon, kiwi, mango"</code>
           <para>Note that a space appears before each <c>\</c> so that a space
@@ -756,43 +830,45 @@
             merely discarded and are <i>not</i> replaced by one or more other
             characters.</para>
           <para>As a third example, the line:</para>
-          <code lang="text/java">cheeses
-            </code>
+          <code lang="text/java">cheeses</code>
           <para>specifies that the key is <c>"cheeses"</c> and the associated
             element is the empty string <c>""</c>.</para>
-          <para>"unicodeescapes"&gt;
-            Characters in keys and elements can be represented in escape
+          <para>Characters in keys and elements can be represented in escape
             sequences similar to those used for character and string literals
-            (see sections 3.3 and 3.10.6 of
-            &lt;cite&gt;The Java&amp;trade; Language Specification&lt;/cite&gt;).
-            
+            (see sections <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.3">3.3</a></format> and <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.6">3.10.6</a></format> of
+            <i>The Java Language Specification</i>).
+
             The differences from the character escape sequences and Unicode
-            escapes used for characters and strings are:
-            
-            &lt;ul&gt;
-            &lt;li&gt; Octal escapes are not recognized.
-            
-            &lt;li&gt; The character sequence <c>\b</c> does <i>not</i>
-            represent a backspace character.
-            
-            &lt;li&gt; The method does not treat a backslash character,
-            <c>\</c>, before a non-valid escape character as an
-            error; the backslash is silently dropped.  For example, in a
-            Java string the sequence <c>"\z"</c> would cause a
-            compile time error.  In contrast, this method silently drops
-            the backslash.  Therefore, this method treats the two character
-            sequence <c>"\b"</c> as equivalent to the single
-            character <c>'b'</c>.
-            
-            &lt;li&gt; Escapes are not necessary for single and double quotes;
-            however, by the rule above, single and double quote characters
-            preceded by a backslash still yield single and double quote
-            characters, respectively.
-            
-            &lt;li&gt; Only a single 'u' character is allowed in a Unicode escape
-            sequence.
-            
-            &lt;/ul&gt;</para>
+            escapes used for characters and strings are:</para>
+          <list type="bullet">
+            <item>
+              <description>Octal escapes are not recognized.</description>
+            </item>
+            <item>
+              <description>The character sequence <c>\b</c> does <i>not</i>
+                represent a backspace character.</description>
+            </item>
+            <item>
+              <description>The method does not treat a backslash character,
+                <c>\</c>, before a non-valid escape character as an
+                error; the backslash is silently dropped.  For example, in a
+                Java string the sequence <c>"\z"</c> would cause a
+                compile time error.  In contrast, this method silently drops
+                the backslash.  Therefore, this method treats the two character
+                sequence <c>"\b"</c> as equivalent to the single
+                character <c>'b'</c>.</description>
+            </item>
+            <item>
+              <description>Escapes are not necessary for single and double quotes;
+                however, by the rule above, single and double quote characters
+                preceded by a backslash still yield single and double quote
+                characters, respectively.</description>
+            </item>
+            <item>
+              <description>Only a single 'u' character is allowed in a Unicode escape
+                sequence.</description>
+            </item>
+          </list>
           <para>The specified stream remains open after this method returns.</para>
           <para>Added in 1.6.</para>
           <para>
@@ -807,7 +883,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
-        <exception cref="T:Java.IO.IOException" />
+        <exception cref="T:Java.IO.IOException">if an error occurred when reading from the
+                input stream.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if a malformed Unicode escape
+                appears in the input.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>reader</c> is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="Load">
@@ -840,12 +920,12 @@
           <para>Reads a property list (key and element pairs) from the input
             byte stream. The input stream is in a simple line-oriented
             format as specified in
-            <c>#load(java.io.Reader) load(Reader)</c> and is assumed to use
+            <see cref="M:Java.Util.Properties.Load(Java.IO.Reader)">load(Reader)</see> and is assumed to use
             the ISO 8859-1 character encoding; that is each byte is one Latin1
             character. Characters not in Latin1, and certain special characters,
             are represented in keys and elements using Unicode escapes as defined in
-            section 3.3 of
-            &lt;cite&gt;The Java&amp;trade; Language Specification&lt;/cite&gt;.</para>
+            section <format type="text/html"><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.3">3.3</a></format> of
+            <i>The Java Language Specification</i>.</para>
           <para>The specified stream remains open after this method returns.</para>
           <para>Added in 1.2.</para>
           <para>
@@ -860,7 +940,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException" />
+        <exception cref="T:Java.IO.IOException">if an error occurred when reading from the
+                input stream.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the input stream contains a
+                malformed Unicode escape sequence.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>inStream</c> is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="LoadFromXML">
@@ -914,10 +998,14 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">in case an error occurs during a read operation.</exception>
-        <exception cref="T:Java.Util.InvalidPropertiesFormatException">if the XML data is not a valid
-             properties file.
-</exception>
+        <exception cref="T:Java.IO.IOException">if reading from the specified input stream
+                results in an <c>IOException</c>.</exception>
+        <exception cref="T:Java.Util.InvalidPropertiesFormatException">Data on input stream does not
+                constitute a valid XML document with the mandated document type.</exception>
+        <exception cref="T:Java.IO.UnsupportedEncodingException">if the document's encoding
+                declaration can be read and it specifies an encoding that is not
+                supported</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>in</c> is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="Merge">
@@ -949,12 +1037,36 @@
         <Parameter Name="remappingFunction" Type="Java.Util.Functions.IBiFunction" />
       </Parameters>
       <Docs>
-        <param name="key">The non-null key whose mapping is to be added or updated.</param>
-        <param name="value">The non-null value to store when the key is absent, or to pass to the function when present.</param>
-        <param name="remappingFunction">The non-null function called with the existing value and the supplied value.</param>
-        <summary>Adds a value for an absent key or combines it with an existing local value.</summary>
-        <returns>The resulting value, or <see langword="null" /> if the function removes the entry.</returns>
-        <remarks>A null function result removes the entry. The function must not update other mappings during computation. This operation does not use or change the default property list.</remarks>
+        <param name="key">key with which the resulting value is to be associated</param>
+        <param name="value">the non-null value to be merged with the existing value
+                associated with the key or, if no existing value or a null value
+                is associated with the key, to be associated with the key</param>
+        <param name="remappingFunction">the remapping function to recompute a value if
+                present</param>
+        <summary>If the specified key is not already associated with a value or is
+            associated with null, associates it with the given non-null value (optional
+            operation).</summary>
+        <returns>the new value associated with the specified key, or null if no
+                value is associated with the key</returns>
+        <remarks>
+          <para>If the specified key is not already associated with a value or is
+            associated with null, associates it with the given non-null value (optional
+            operation). Otherwise, replaces the associated value with the results of
+            the given remapping function, or removes if the result is <c>null</c>. This
+            method may be of use when combining multiple mapped values for a key.
+            For example, to either create or append a <c>String msg</c> to a
+            value mapping:</para>
+          <code lang="text/java">map.merge(key, msg, String::concat)</code>
+          <para>If the remapping function returns <c>null</c>, the mapping is removed.
+            If the remapping function itself throws an (unchecked) exception, the
+            exception is rethrown, and the current mapping is left unchanged.</para>
+          <para>The remapping function should not modify this map during computation.</para>
+          <para>This method will, on a best-effort basis, throw a
+            <see cref="T:Java.Util.ConcurrentModificationException" /> if the remapping
+            function modified this map during computation.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Properties#merge(java.lang.Object,%20java.lang.Object,%20java.util.function.BiFunction%3C?%20super%20java.lang.Object,%20?%20super%20java.lang.Object,%20?%3E)" title="Reference documentation">Java documentation for <code>java.util.Properties.merge(java.lang.Object, java.lang.Object, java.util.function.BiFunction&lt;? super java.lang.Object, ? super java.lang.Object, ?&gt;)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+        </remarks>
       </Docs>
     </Member>
     <Member MemberName="PropertyNames">
@@ -1001,6 +1113,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.ClassCastException">if any key in this property list
+                is not a string.</exception>
       </Docs>
     </Member>
     <Member MemberName="Put">
@@ -1031,11 +1145,21 @@
         <Parameter Name="value" Type="Java.Lang.Object" />
       </Parameters>
       <Docs>
-        <param name="key">The non-null key to associate with the value.</param>
-        <param name="value">The non-null value to store.</param>
-        <summary>Adds or replaces a local key-value entry.</summary>
-        <returns>The previous local value, or <see langword="null" /> if the key had no local entry.</returns>
-        <remarks>The key and value can be non-string objects. This operation changes only the local entries, not the default property list.</remarks>
+        <param name="key">the hashtable key</param>
+        <param name="value">the value</param>
+        <summary>Maps the specified <c>key</c> to the specified
+            <c>value</c> in this hashtable.</summary>
+        <returns>the previous value of the specified key in this hashtable,
+                or <c>null</c> if it did not have one</returns>
+        <remarks>
+          <para>Maps the specified <c>key</c> to the specified
+            <c>value</c> in this hashtable. Neither the key nor the
+            value can be <c>null</c>.</para>
+          <para>The value can be retrieved by calling the <c>get</c> method
+            with a key that is equal to the original key.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Properties#put(java.lang.Object,%20java.lang.Object)" title="Reference documentation">Java documentation for <code>java.util.Properties.put(java.lang.Object, java.lang.Object)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+        </remarks>
       </Docs>
     </Member>
     <Member MemberName="PutAll">
@@ -1072,9 +1196,15 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="t">The non-null map whose entries are to be stored.</param>
-        <summary>Adds the supplied map's entries, replacing local values for matching keys.</summary>
-        <remarks>Null keys and null values are not accepted. The default property list is not changed.</remarks>
+        <param name="t">mappings to be stored in this map</param>
+        <summary>Copies all of the mappings from the specified map to this hashtable.</summary>
+        <remarks>
+          <para>Copies all of the mappings from the specified map to this hashtable.
+            These mappings will replace any mappings that this hashtable had for any
+            of the keys currently in the specified map.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Properties#putAll(java.util.Map%3C?,%20?%3E)" title="Reference documentation">Java documentation for <code>java.util.Properties.putAll(java.util.Map&lt;?, ?&gt;)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+        </remarks>
       </Docs>
     </Member>
     <Member MemberName="PutIfAbsent">
@@ -1105,11 +1235,23 @@
         <Parameter Name="value" Type="Java.Lang.Object" />
       </Parameters>
       <Docs>
-        <param name="key">The non-null key for the proposed local entry.</param>
-        <param name="value">The non-null value to store if the local key is absent.</param>
-        <summary>Adds a local entry only when this object has no entry for the key.</summary>
-        <returns>The existing local value, or <see langword="null" /> if the entry was added.</returns>
-        <remarks>A value present only in the default property list does not prevent insertion.</remarks>
+        <param name="key">key with which the specified value is to be associated</param>
+        <param name="value">value to be associated with the specified key</param>
+        <summary>If the specified key is not already associated with a value (or is mapped
+            to <c>null</c>) associates it with the given value and returns
+            <c>null</c>, else returns the current value (optional operation).</summary>
+        <returns>the previous value associated with the specified key, or
+                <c>null</c> if there was no mapping for the key.
+                (A <c>null</c> return can also indicate that the map
+                previously associated <c>null</c> with the key,
+                if the implementation supports null values.)</returns>
+        <remarks>
+          <para>If the specified key is not already associated with a value (or is mapped
+            to <c>null</c>) associates it with the given value and returns
+            <c>null</c>, else returns the current value (optional operation).</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Properties#putIfAbsent(java.lang.Object,%20java.lang.Object)" title="Reference documentation">Java documentation for <code>java.util.Properties.putIfAbsent(java.lang.Object, java.lang.Object)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+        </remarks>
       </Docs>
     </Member>
     <Member MemberName="Replace">
@@ -1140,11 +1282,21 @@
         <Parameter Name="value" Type="Java.Lang.Object" />
       </Parameters>
       <Docs>
-        <param name="key">The non-null key whose local entry is to change.</param>
-        <param name="value">The non-null replacement value.</param>
-        <summary>Changes the value of an existing local entry.</summary>
-        <returns>The previous local value, or <see langword="null" /> if the key was absent locally.</returns>
-        <remarks>Entries in the default property list are not considered or changed.</remarks>
+        <param name="key">key with which the specified value is associated</param>
+        <param name="value">value to be associated with the specified key</param>
+        <summary>Replaces the entry for the specified key only if it is
+            currently mapped to some value (optional operation).</summary>
+        <returns>the previous value associated with the specified key, or
+                <c>null</c> if there was no mapping for the key.
+                (A <c>null</c> return can also indicate that the map
+                previously associated <c>null</c> with the key,
+                if the implementation supports null values.)</returns>
+        <remarks>
+          <para>Replaces the entry for the specified key only if it is
+            currently mapped to some value (optional operation).</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Properties#replace(java.lang.Object,%20java.lang.Object)" title="Reference documentation">Java documentation for <code>java.util.Properties.replace(java.lang.Object, java.lang.Object)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+        </remarks>
       </Docs>
     </Member>
     <Member MemberName="Replace">
@@ -1176,12 +1328,18 @@
         <Parameter Name="newValue" Type="Java.Lang.Object" />
       </Parameters>
       <Docs>
-        <param name="key">The non-null key whose local entry is to change.</param>
-        <param name="oldValue">The non-null value that must equal the current local value.</param>
-        <param name="newValue">The non-null replacement value.</param>
-        <summary>Changes a local entry only when its current value matches the expected value.</summary>
-        <returns><see langword="true" /> if the local entry was replaced; otherwise, <see langword="false" />.</returns>
-        <remarks>Entries in the default property list are not considered or changed.</remarks>
+        <param name="key">key with which the specified value is associated</param>
+        <param name="oldValue">value expected to be associated with the specified key</param>
+        <param name="newValue">value to be associated with the specified key</param>
+        <summary>Replaces the entry for the specified key only if currently
+            mapped to the specified value (optional operation).</summary>
+        <returns><c>true</c> if the value was replaced</returns>
+        <remarks>
+          <para>Replaces the entry for the specified key only if currently
+            mapped to the specified value (optional operation).</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Properties#replace(java.lang.Object,%20java.lang.Object,%20java.lang.Object)" title="Reference documentation">Java documentation for <code>java.util.Properties.replace(java.lang.Object, java.lang.Object, java.lang.Object)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+        </remarks>
       </Docs>
     </Member>
     <Member MemberName="ReplaceAll">
@@ -1211,9 +1369,18 @@
         <Parameter Name="function" Type="Java.Util.Functions.IBiFunction" />
       </Parameters>
       <Docs>
-        <param name="function">The non-null function that computes a non-null replacement from each key and its current value.</param>
-        <summary>Updates each local entry's value with the result of the specified function.</summary>
-        <remarks>This operation includes non-string entries but does not change the default property list. A null result from the function is rejected.</remarks>
+        <param name="function">the function to apply to each entry</param>
+        <summary>Replaces each entry's value with the result of invoking the given
+            function on that entry until all entries have been processed or the
+            function throws an exception (optional operation).</summary>
+        <remarks>
+          <para>Replaces each entry's value with the result of invoking the given
+            function on that entry until all entries have been processed or the
+            function throws an exception (optional operation). Exceptions thrown
+            by the function are relayed to the caller.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Properties#replaceAll(java.util.function.BiFunction%3C?%20super%20java.lang.Object,%20?%20super%20java.lang.Object,%20?%3E)" title="Reference documentation">Java documentation for <code>java.util.Properties.replaceAll(java.util.function.BiFunction&lt;? super java.lang.Object, ? super java.lang.Object, ?&gt;)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+        </remarks>
       </Docs>
     </Member>
     <Member MemberName="Save">
@@ -1268,8 +1435,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassCastException">if the key or value of a mapping is not a
-                String.</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if this <c>Properties</c> object
+                contains any keys or values that are not
+                <c>Strings</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetProperty">
@@ -1349,12 +1517,12 @@
         <param name="comments">a description of the property list.</param>
         <summary>Writes this property list (key and element pairs) in this
             <c>Properties</c> table to the output character stream in a
-            format suitable for using the <c>#load(java.io.Reader) load(Reader)</c>
+            format suitable for using the <see cref="M:Java.Util.Properties.Load(Java.IO.Reader)">load(Reader)</see>
             method.</summary>
         <remarks>
           <para>Writes this property list (key and element pairs) in this
             <c>Properties</c> table to the output character stream in a
-            format suitable for using the <c>#load(java.io.Reader) load(Reader)</c>
+            format suitable for using the <see cref="M:Java.Util.Properties.Load(Java.IO.Reader)">load(Reader)</see>
             method.</para>
           <para>Properties from the defaults table of this <c>Properties</c>
             table (if any) are <i>not</i> written out by this method.</para>
@@ -1383,7 +1551,6 @@
             with a preceding backslash to ensure that they are properly loaded.</para>
           <para>After the entries have been written, the output stream is flushed.
             The output stream remains open after this method returns.</para>
-          <para />
           <para>Added in 1.6.</para>
           <para>
             <format type="text/html">
@@ -1397,8 +1564,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
-        <exception cref="T:Java.Lang.ClassCastException">if a key or value is not a string</exception>
-        <exception cref="T:Java.IO.IOException" />
+        <exception cref="T:Java.Lang.ClassCastException">if this <c>Properties</c> object
+                contains any keys or values that are not <c>Strings</c>.</exception>
+        <exception cref="T:Java.IO.IOException">if writing this property list to the specified
+                output stream throws an <c>IOException</c>.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>writer</c> is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="Store">
@@ -1430,33 +1600,36 @@
         <summary>Writes this property list (key and element pairs) in this
             <c>Properties</c> table to the output stream in a format suitable
             for loading into a <c>Properties</c> table using the
-            <c>#load(InputStream) load(InputStream)</c> method.</summary>
+            <see cref="M:Java.Util.Properties.Load(System.IO.Stream)">load(InputStream)</see> method.</summary>
         <remarks>
           <para>Writes this property list (key and element pairs) in this
             <c>Properties</c> table to the output stream in a format suitable
             for loading into a <c>Properties</c> table using the
-            <c>#load(InputStream) load(InputStream)</c> method.</para>
+            <see cref="M:Java.Util.Properties.Load(System.IO.Stream)">load(InputStream)</see> method.</para>
           <para>Properties from the defaults table of this <c>Properties</c>
             table (if any) are <i>not</i> written out by this method.</para>
           <para>This method outputs the comments, properties keys and values in
             the same format as specified in
-            <c>#store(java.io.Writer, java.lang.String) store(Writer)</c>,
-            with the following differences:
-            &lt;ul&gt;
-            &lt;li&gt;The stream is written using the ISO 8859-1 character encoding.
-            
-            &lt;li&gt;Characters not in Latin-1 in the comments are written as
-            <c>\u005Cu</c><i>xxxx</i> for their appropriate unicode
-            hexadecimal value <i>xxxx</i>.
-            
-            &lt;li&gt;Characters less than <c>\u005Cu0020</c> and characters greater
-            than <c>\u005Cu007E</c> in property keys or values are written
-            as <c>\u005Cu</c><i>xxxx</i> for the appropriate hexadecimal
-            value <i>xxxx</i>.
-            &lt;/ul&gt;</para>
+            <see cref="M:Java.Util.Properties.Store(Java.IO.Writer,System.String)">store(Writer)</see>,
+            with the following differences:</para>
+          <list type="bullet">
+            <item>
+              <description>The stream is written using the ISO 8859-1 character encoding.</description>
+            </item>
+            <item>
+              <description>Characters not in Latin-1 in the comments are written as
+                <c>\u</c><i>xxxx</i> for their appropriate unicode
+                hexadecimal value <i>xxxx</i>.</description>
+            </item>
+            <item>
+              <description>Characters less than <c>\u0020</c> and characters greater
+                than <c>\u007E</c> in property keys or values are written
+                as <c>\u</c><i>xxxx</i> for the appropriate hexadecimal
+                value <i>xxxx</i>.</description>
+            </item>
+          </list>
           <para>After the entries have been written, the output stream is flushed.
             The output stream remains open after this method returns.</para>
-          <para />
           <para>Added in 1.2.</para>
           <para>
             <format type="text/html">
@@ -1470,9 +1643,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassCastException">if a key or value is not a string
-</exception>
-        <exception cref="T:Java.IO.IOException" />
+        <exception cref="T:Java.Lang.ClassCastException">if this <c>Properties</c> object
+                contains any keys or values that are not <c>Strings</c>.</exception>
+        <exception cref="T:Java.IO.IOException">if writing this property list to the specified
+                output stream throws an <c>IOException</c>.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>out</c> is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="StoreToXML">
@@ -1523,8 +1698,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs during writing to the output.
-</exception>
+        <exception cref="T:Java.IO.IOException">if writing to the specified output stream
+                results in an <c>IOException</c>.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>os</c> is null.</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if this <c>Properties</c> object
+                contains any keys or values that are not
+                <c>Strings</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="StoreToXML">
@@ -1559,14 +1738,29 @@
         <param name="os">the output stream on which to emit the XML document.</param>
         <param name="comment">a description of the property list, or null if no comment is desired.</param>
         <param name="charset">the charset</param>
-        <summary>Emits an XML document using the specified encoding.</summary>
+        <summary>Emits an XML document representing all of the properties contained
+            in this table, using the specified encoding.</summary>
         <remarks>
-          <para>Emits an XML document using the specified encoding. The document contains string properties, including defaults. Entries whose keys or values are not strings are not written.</para>
+          <para>Emits an XML document representing all of the properties contained
+            in this table, using the specified encoding.</para>
           <para>The XML document will have the following DOCTYPE declaration:</para>
-          <code lang="text/java"> &lt;!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd"&gt;</code>
-          <para>If the specified comment is null then no comment will be stored in the document. An implementation is required to support writing of XML documents that use the "UTF-8" or "UTF-16" encoding. An implementation may support additional encodings. Unmappable characters for the specified charset will be encoded as numeric character references. The specified stream remains open after this method returns.</para>
-          <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Properties.html#storeToXML(java.io.OutputStream,java.lang.String,java.nio.charset.Charset)" title="Reference documentation">Java reference for <code>java.util.Properties.storeToXML</code>.</a></format></para>
+          <code lang="text/java">&lt;!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd"&gt;</code>
+          <para>If the specified comment is <c>null</c> then no comment
+            will be stored in the document.</para>
+          <para>An implementation is required to support writing of XML documents
+            that use the "<c>UTF-8</c>" or "<c>UTF-16</c>" encoding. An
+            implementation may support additional encodings.</para>
+          <para>Unmappable characters for the specified charset will be encoded as
+            numeric character references.</para>
+          <para>The specified stream remains open after this method returns.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/Properties#storeToXML(java.io.OutputStream,%20java.lang.String,%20java.nio.charset.Charset)" title="Reference documentation">Java documentation for <code>java.util.Properties.storeToXML(java.io.OutputStream, java.lang.String, java.nio.charset.Charset)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if writing to the specified output stream
+                results in an <c>IOException</c>.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>os</c> or <c>charset</c> is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if this <c>Properties</c> object
+                contains any keys or values that are not <c>Strings</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="StoreToXML">
@@ -1606,14 +1800,17 @@
           <para>Emits an XML document representing all of the properties contained
             in this table, using the specified encoding.</para>
           <para>The XML document will have the following DOCTYPE declaration:</para>
-          <code lang="text/java">&amp;lt;!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd"&amp;gt;
-            </code>
+          <code lang="text/java">&lt;!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd"&gt;</code>
           <para>If the specified comment is <c>null</c> then no comment
             will be stored in the document.</para>
           <para>An implementation is required to support writing of XML documents
             that use the "<c>UTF-8</c>" or "<c>UTF-16</c>" encoding. An
             implementation may support additional encodings.</para>
           <para>The specified stream remains open after this method returns.</para>
+          <para>This method behaves the same as
+            <see cref="M:Java.Util.Properties.StoreToXML(System.IO.Stream,System.String,Java.Nio.Charset.Charset)" />
+            except that it will look up the charset
+            using the given encoding name.</para>
           <para>Added in 1.5.</para>
           <para>
             <format type="text/html">
@@ -1627,8 +1824,14 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs during writing to the output.
-</exception>
+        <exception cref="T:Java.IO.IOException">if writing to the specified output stream
+                results in an <c>IOException</c>.</exception>
+        <exception cref="T:Java.IO.UnsupportedEncodingException">if the encoding is not
+                supported by the implementation.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>os</c> is <c>null</c>,
+                or if <c>encoding</c> is <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if this <c>Properties</c> object
+                contains any keys or values that are not <c>Strings</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="StringPropertyNames">
@@ -1658,24 +1861,24 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a set of keys in this property list where
-            the key and its corresponding value are strings,
+        <summary>Returns an unmodifiable set of keys from this property list
+            where the key and its corresponding value are strings,
             including distinct keys in the default property list if a key
             of the same name has not already been found from the main
             properties list.</summary>
-        <returns>a set of keys in this property list where
-                     the key and its corresponding value are strings,
-                     including the keys in the default property list.</returns>
+        <returns>an unmodifiable set of keys in this property list where
+                the key and its corresponding value are strings,
+                including the keys in the default property list.</returns>
         <remarks>
-          <para>Returns a set of keys in this property list where
-            the key and its corresponding value are strings,
+          <para>Returns an unmodifiable set of keys from this property list
+            where the key and its corresponding value are strings,
             including distinct keys in the default property list if a key
             of the same name has not already been found from the main
             properties list.  Properties whose key or value is not
             of type <c>String</c> are omitted.</para>
-          <para>The returned set is not backed by the <c>Properties</c> object.
-            Changes to this <c>Properties</c> are not reflected in the set,
-            or vice versa.</para>
+          <para>The returned set is not backed by this <c>Properties</c> object.
+            Changes to this <c>Properties</c> object are not reflected in the
+            returned set.</para>
           <para>Added in 1.6.</para>
           <para>
             <format type="text/html">
