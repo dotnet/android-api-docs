@@ -320,7 +320,37 @@ static partial class ImporterProgram
             "    zoneOffset = rules.getOffset(localDT);\n" +
             "  }",
             "M:Java.Time.Zone.ZoneRules.GetTransition(Java.Time.LocalDateTime)"),
+        // Presentations.onConstructed() throws IllegalStateException when every presentation is null.
+        new(
+            AndroidReference + "android/service/autofill/Dataset.Builder#setField(android.view.autofill.AutofillId,%20android.service.autofill.Field)",
+            DatasetSetFieldPresentationsExamplePrefix +
+            "fieldBuilder.setPresentations(presentationsBuilder.build());\n" +
+            "dataset.setField(id, fieldBuilder.build());",
+            DatasetSetFieldPresentationsExamplePrefix +
+            "if (presentation != null || inlinePresentation != null || dialogPresentation != null) {\n" +
+            "    fieldBuilder.setPresentations(presentationsBuilder.build());\n" +
+            "}\n" +
+            "dataset.setField(id, fieldBuilder.build());",
+            "M:Android.Service.Autofill.Dataset.Builder.SetField(Android.Views.Autofill.AutofillId,Android.Service.Autofill.Field)"),
     ];
+    const string DatasetSetFieldPresentationsExamplePrefix =
+        "Field.Builder fieldBuilder = new Field.Builder();\n" +
+        "if (value != null) {\n" +
+        "    fieldBuilder.setValue(value);\n" +
+        "}\n" +
+        "if (filter != null) {\n" +
+        "    fieldBuilder.setFilter(filter);\n" +
+        "}\n" +
+        "Presentations.Builder presentationsBuilder = new Presentations.Builder();\n" +
+        "if (presentation != null) {\n" +
+        "    presentationsBuilder.setMenuPresentation(presentation);\n" +
+        "}\n" +
+        "if (inlinePresentation != null) {\n" +
+        "    presentationsBuilder.setInlinePresentation(inlinePresentation);\n" +
+        "}\n" +
+        "if (dialogPresentation != null) {\n" +
+        "    presentationsBuilder.setDialogPresentation(dialogPresentation);\n" +
+        "}\n";
     static readonly KnownJavaProseRepair[] KnownJavaProseRepairs =
     [
         new(
@@ -26837,6 +26867,60 @@ static partial class ImporterProgram
                 zoneTransitionDocs,
                 zoneTransitionRepair.MemberId) is null,
             "the corrected ZoneRules example is idempotent");
+        var setFieldRepair = KnownJavaExampleRepairs.Single(repair =>
+            repair.MemberId == "M:Android.Service.Autofill.Dataset.Builder.SetField(Android.Views.Autofill.AutofillId,Android.Service.Autofill.Field)");
+        var setFieldDocs = javaExampleDocs with
+        {
+            SourceUrl = setFieldRepair.SourceUrl,
+            SourceLabel = "android.service.autofill.Dataset.Builder.setField",
+            SourceKind = "android",
+            Paragraphs =
+            [
+                new SourceParagraph("The new workflow would be:", IsCode: false),
+                new SourceParagraph(setFieldRepair.IncompleteCode, IsCode: true),
+            ],
+        };
+        var setFieldMarkup = new XElement(
+            "Docs",
+            XElement.Parse(RenderImporterOwnedRemarks(
+                UsableRemarks(setFieldDocs.Paragraphs),
+                setFieldDocs,
+                "\n",
+                "",
+                "")));
+        Assert(
+            FindKnownJavaExampleRepair(
+                setFieldMarkup,
+                setFieldDocs,
+                setFieldRepair.MemberId) == setFieldRepair,
+            "the exact Dataset.Builder.setField member, source, and example allow the null-presentations guard repair");
+        Assert(
+            FindKnownJavaExampleRepair(setFieldMarkup, setFieldDocs) is null &&
+            FindKnownJavaExampleRepair(
+                setFieldMarkup,
+                setFieldDocs,
+                setFieldRepair.MemberId + ".Altered") is null &&
+            FindKnownJavaExampleRepair(
+                setFieldMarkup,
+                setFieldDocs with { SourceUrl = setFieldDocs.SourceUrl + ".Altered" },
+                setFieldRepair.MemberId) is null,
+            "the Dataset.Builder.setField repair rejects missing or mismatched members and URLs");
+        var alteredSetFieldMarkup = new XElement(setFieldMarkup);
+        alteredSetFieldMarkup.Element("remarks")!.Element("code")!.Value =
+            setFieldRepair.IncompleteCode.Replace("dataset.setField", "other.setField", StringComparison.Ordinal);
+        Assert(
+            FindKnownJavaExampleRepair(
+                alteredSetFieldMarkup,
+                setFieldDocs,
+                setFieldRepair.MemberId) is null,
+            "the Dataset.Builder.setField repair preserves altered code");
+        setFieldMarkup.Element("remarks")!.Element("code")!.Value = setFieldRepair.CorrectCode;
+        Assert(
+            FindKnownJavaExampleRepair(
+                setFieldMarkup,
+                setFieldDocs,
+                setFieldRepair.MemberId) is null,
+            "the guarded Dataset.Builder.setField example is idempotent");
         var knownJavaProseDocs = javaExampleDocs with
         {
             SourceUrl = KnownJavaProseRepairs[0].SourceUrl,
