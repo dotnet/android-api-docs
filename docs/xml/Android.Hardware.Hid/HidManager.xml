@@ -35,7 +35,7 @@
       <para>Provides access to Human Interface Device (HID) nodes.</para>
       <para>This manager allows applications to enumerate connected HID devices and query their information (such as vendor/product IDs and report descriptors).</para>
       <para>HID devices include peripherals such as keyboards, mice, game controllers, and other interactive devices that follow the HID specification.</para>
-      <para>Access to HID devices requires the Manifest.permission.ACCESS_HID permission. Apps are typically granted access to specific devices via a system-provided chooser or permission dialog.</para>
+      <para>Access to HID devices requires the <see cref="F:Android.Manifest.Permission.AccessHid" /> permission. Apps are typically granted access to specific devices via a system-provided chooser or permission dialog.</para>
       <para>Device access may be restricted when the application is in the background or in a cached state to ensure system security and resource efficiency.</para>
       <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/hid/HidManager" title="Reference documentation">Android reference for <code>android.hardware.hid.HidManager</code>.</a></format></para>
       <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
@@ -182,16 +182,22 @@
       </Parameters>
       <Docs>
         <param name="listener">The listener to receive device addition and removal events. Must not be <c>null</c>.</param>
-        <param name="executor">The executor on which the listener methods will be invoked. Must not be <c>null</c>.</param>
+        <param name="executor">The executor on which the listener methods will be invoked. Must not be <see langword="null" />.
+          Callback and listener events are dispatched through this <see cref="T:Java.Util.Concurrent.IExecutor" />,
+          providing an easy way to control which thread is used. To dispatch events through the main thread of your
+          application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an
+          <see cref="T:Java.Util.Concurrent.IExecutor" /> that dispatches to an appropriate thread.</param>
         <summary>Registers a listener to receive notifications about HID device lifecycle events.</summary>
         <remarks>
           <para>Registers a listener to receive notifications about HID device lifecycle events.</para>
-          <para>When a HID device is physically connected to or disconnected from the system, the provided HidDeviceListener will be notified. If the listener is already registered, this call does nothing.</para>
-          <para>All callback methods on the listener will be invoked using the provided Executor.</para>
-          <para>Upon registration, <see cref="M:Android.Hardware.Hid.IHidDeviceListener.OnHidDeviceAdded(Android.Hardware.Hid.HidDevice)" /> is sent to the executor for each HID device that is currently connected to the system. Requires Manifest.permission.ACCESS_HID</para>
+          <para>When a HID device is physically connected to or disconnected from the system, the provided <see cref="T:Android.Hardware.Hid.IHidDeviceListener" /> will be notified. If the listener is already registered, this call does nothing.</para>
+          <para>All callback methods on the listener will be invoked using the provided <see cref="T:Java.Util.Concurrent.IExecutor" />.</para>
+          <para>Upon registration, <see cref="M:Android.Hardware.Hid.IHidDeviceListener.OnHidDeviceAdded(Android.Hardware.Hid.HidDevice)" /> will be immediately invoked for all HID devices currently connected to the system.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.AccessHid" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/hid/HidManager#registerListener(android.hardware.hid.HidDeviceListener,%20java.util.concurrent.Executor)" title="Reference documentation">Android reference for <code>android.hardware.hid.HidManager.registerListener</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <altmember cref="M:Android.Hardware.Hid.HidManager.UnregisterListener(Android.Hardware.Hid.IHidDeviceListener)" />
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">
@@ -292,10 +298,12 @@
         <remarks>
           <para>Unregisters a previously registered listener for HID device lifecycle events.</para>
           <para>Once unregistered, the listener will no longer receive notifications when HID devices are added to or removed from the system. If the provided listener was not previously registered via <see cref="M:Android.Hardware.Hid.HidManager.RegisterListener(Android.Hardware.Hid.IHidDeviceListener,Java.Util.Concurrent.IExecutor)" />, this call does nothing.</para>
-          <para>After this method returns, new callbacks do not reach the listener. A callback that the executor started before the listener was removed can still complete. Requires Manifest.permission.ACCESS_HID</para>
+          <para>After this method returns, no further callbacks will be dispatched to the executor associated with this listener.</para>
+          <para>Requires <see cref="F:Android.Manifest.Permission.AccessHid" />.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/hardware/hid/HidManager#unregisterListener(android.hardware.hid.HidDeviceListener)" title="Reference documentation">Android reference for <code>android.hardware.hid.HidManager.unregisterListener</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <altmember cref="M:Android.Hardware.Hid.HidManager.RegisterListener(Android.Hardware.Hid.IHidDeviceListener,Java.Util.Concurrent.IExecutor)" />
       </Docs>
     </Member>
   </Members>
