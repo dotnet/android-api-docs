@@ -217,6 +217,13 @@
         <summary>Return a valid Publisher for the given controlIds.</summary>
         <returns>A publisher of controls built with <see cref="T:Android.Service.Controls.Control.StatefulBuilder" />. Respect subscription demand and continue updates until the subscription is canceled, rather than completing after the first update.</returns>
         <remarks>
+          <para>Return a valid Publisher for the given controlIds. This publisher will be asked to provide
+            updates for the given list of controlIds as long as the <see cref="T:Java.Util.Concurrent.Flow.ISubscription" /> is valid.
+            Calls to <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnComplete" /> will not be expected. Instead, wait for the call from
+            <see cref="M:Java.Util.Concurrent.Flow.ISubscription.Cancel" /> to indicate that updates are no longer required. It is expected
+            that controls provided by this publisher were created using <see cref="T:Android.Service.Controls.Control.StatefulBuilder" />.
+            By default, all controls require the device to be unlocked in order for the user to interact
+            with it. This can be modified per Control by <see cref="M:Android.Service.Controls.Control.StatefulBuilder.SetAuthRequired(System.Boolean)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/controls/ControlsProviderService#createPublisherFor(java.util.List)" title="Reference documentation">Java documentation for <code>android.service.controls.ControlsProviderService.createPublisherFor(java.util.List)</code>.</a>
@@ -260,6 +267,11 @@
             Retrieve all available controls.</summary>
         <returns>A publisher of all available controls, built with <see cref="T:Android.Service.Controls.Control.StatelessBuilder" />. Respect subscription demand, complete after all controls are sent, or signal an error if loading fails.</returns>
         <remarks>
+          <para>Publisher for all available controls
+            Retrieve all available controls. Use the stateless builder <see cref="T:Android.Service.Controls.Control.StatelessBuilder" />
+            to build each Control. Call <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnComplete" /> when done loading all unique
+            controls, or <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnError(Java.Lang.Throwable)" /> for error scenarios. Duplicate Controls will
+            replace the original.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/controls/ControlsProviderService#createPublisherForAllAvailable()" title="Reference documentation">Java documentation for <code>android.service.controls.ControlsProviderService.createPublisherForAllAvailable()</code>.</a>
@@ -308,6 +320,15 @@
             order to suggest some controls to the user for favoriting.</summary>
         <returns>A publisher of suggested stateless controls, or <see langword="null" /> if no suggestions are supplied. Respect the requested limit, then complete or signal an error. The default implementation returns null.</returns>
         <remarks>
+          <para>(Optional) Publisher for suggested controls
+            The service may be asked to provide a small number of recommended controls, in
+            order to suggest some controls to the user for favoriting. The controls shall be built using
+            the stateless builder <see cref="T:Android.Service.Controls.Control.StatelessBuilder" />. The total number of controls
+            requested through <see cref="M:Java.Util.Concurrent.Flow.ISubscription.Request(System.Int64)" /> will be restricted to a maximum. Within this
+            larger limit, only 6 controls per structure will be loaded. Therefore, it is advisable to
+            seed multiple structures if they exist. Any control sent over this limit  will be discarded.
+            Call <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnComplete" /> when done, or <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnError(Java.Lang.Throwable)" /> for error
+            scenarios.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/controls/ControlsProviderService#createPublisherForSuggested()" title="Reference documentation">Java documentation for <code>android.service.controls.ControlsProviderService.createPublisherForSuggested()</code>.</a>

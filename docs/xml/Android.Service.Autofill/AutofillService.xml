@@ -37,40 +37,43 @@
       <para>An <c>AutofillService</c> is a service used to automatically fill the contents of the screen
             on behalf of a given user - for more information about autofill, read
             <see href="https://developer.android.com/preview/features/autofill.html">Autofill Framework</see>.</para>
-      <para>An <c>AutofillService</c> is only bound to the Android System for autofill purposes if:
-            &lt;ol&gt;
-              &lt;li&gt;It requires the <c>android.permission.BIND_AUTOFILL_SERVICE</c> permission in its
-                  manifest.
-              &lt;li&gt;The user explicitly enables it using Android Settings (the
-                  <see cref="F:Android.Provider.Settings.ActionRequestSetAutofillService" /> intent can be used to launch such
-                  Settings screen).
-            &lt;/ol&gt;
-            
-            "BasicUsage"&gt;&lt;h3&gt;Basic usage&lt;/h3&gt;</para>
+      <para>An <c>AutofillService</c> is only bound to the Android System for autofill purposes if:</para>
+      <list type="number">
+        <item>
+          <description>It requires the <c>android.permission.BIND_AUTOFILL_SERVICE</c> permission in its
+            manifest.</description>
+        </item>
+        <item>
+          <description>The user explicitly enables it using Android Settings (the
+            <see cref="F:Android.Provider.Settings.ActionRequestSetAutofillService" /> intent can be used to launch such
+            Settings screen).</description>
+        </item>
+      </list>
+      <para><b>Basic usage</b></para>
       <para>The basic autofill process is defined by the workflow below:</para>
       <list type="number">
         <item>
-          <description>User focus an editable <c>View</c>.</description>
+          <description>User focus an editable <see cref="T:Android.Views.View" />.</description>
         </item>
         <item>
           <description>View calls <see cref="M:Android.Views.Autofill.AutofillManager.NotifyViewEntered(Android.Views.View)" />.</description>
         </item>
         <item>
-          <description>A <c>ViewStructure</c> representing all views in the screen is created.</description>
+          <description>A <see cref="T:Android.Views.ViewStructure" /> representing all views in the screen is created.</description>
         </item>
         <item>
           <description>The Android System binds to the service and calls <see cref="M:Android.Service.Autofill.AutofillService.OnConnected" />.</description>
         </item>
         <item>
           <description>The service receives the view structure through the
-                  <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" />.</description>
+            <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" />.</description>
         </item>
         <item>
           <description>The service replies through <see cref="M:Android.Service.Autofill.FillCallback.OnSuccess(Android.Service.Autofill.FillResponse)" />.</description>
         </item>
         <item>
           <description>The Android System calls <see cref="M:Android.Service.Autofill.AutofillService.OnDisconnected" /> and unbinds from the
-                  <c>AutofillService</c>.</description>
+            <c>AutofillService</c>.</description>
         </item>
         <item>
           <description>The Android System displays an autofill UI with the options sent by the service.</description>
@@ -92,68 +95,64 @@
       <list type="number">
         <item>
           <description>Parse the view structure looking for autofillable views (for example, using
-                  <see cref="M:Android.App.Assist.AssistStructure.ViewNode.GetAutofillHints" />.</description>
+            <see cref="M:Android.App.Assist.AssistStructure.ViewNode.GetAutofillHints" />.</description>
         </item>
         <item>
           <description>Match the autofillable views with the user's data.</description>
         </item>
         <item>
-          <description>Create a <c>Dataset</c> for each set of user's data that match those fields.</description>
+          <description>Create a <see cref="T:Android.Service.Autofill.Dataset" /> for each set of user's data that match those fields.</description>
         </item>
         <item>
-          <description>Fill the dataset(s) with the proper <c>AutofillId</c>s and <c>AutofillValue</c>s.</description>
+          <description>Fill the dataset(s) with the proper <see cref="T:Android.Views.Autofill.AutofillId" />s and <see cref="T:Android.Views.Autofill.AutofillValue" />s.</description>
         </item>
         <item>
-          <description>Add the dataset(s) to the <c>FillResponse</c> passed to
-                  <see cref="M:Android.Service.Autofill.FillCallback.OnSuccess(Android.Service.Autofill.FillResponse)" />.</description>
+          <description>Add the dataset(s) to the <see cref="T:Android.Service.Autofill.FillResponse" /> passed to
+            <see cref="M:Android.Service.Autofill.FillCallback.OnSuccess(Android.Service.Autofill.FillResponse)" />.</description>
         </item>
       </list>
       <para>For example, for a login screen with username and password views where the user only has one
             account in the service, the response could be:</para>
       <code lang="text/java">new FillResponse.Builder()
-                .addDataset(new Dataset.Builder()
-                    .setValue(id1, AutofillValue.forText("homer"), createPresentation("homer"))
-                    .setValue(id2, AutofillValue.forText("D'OH!"), createPresentation("password for homer"))
-                    .build())
-                .build();
-            </code>
+    .addDataset(new Dataset.Builder()
+        .setValue(id1, AutofillValue.forText("homer"), createPresentation("homer"))
+        .setValue(id2, AutofillValue.forText("D'OH!"), createPresentation("password for homer"))
+        .build())
+    .build();</code>
       <para>But if the user had 2 accounts instead, the response could be:</para>
       <code lang="text/java">new FillResponse.Builder()
-                .addDataset(new Dataset.Builder()
-                    .setValue(id1, AutofillValue.forText("homer"), createPresentation("homer"))
-                    .setValue(id2, AutofillValue.forText("D'OH!"), createPresentation("password for homer"))
-                    .build())
-                .addDataset(new Dataset.Builder()
-                    .setValue(id1, AutofillValue.forText("flanders"), createPresentation("flanders"))
-                    .setValue(id2, AutofillValue.forText("OkelyDokelyDo"), createPresentation("password for flanders"))
-                    .build())
-                .build();
-            </code>
+    .addDataset(new Dataset.Builder()
+        .setValue(id1, AutofillValue.forText("homer"), createPresentation("homer"))
+        .setValue(id2, AutofillValue.forText("D'OH!"), createPresentation("password for homer"))
+        .build())
+    .addDataset(new Dataset.Builder()
+        .setValue(id1, AutofillValue.forText("flanders"), createPresentation("flanders"))
+        .setValue(id2, AutofillValue.forText("OkelyDokelyDo"), createPresentation("password for flanders"))
+        .build())
+    .build();</code>
       <para>If the service does not find any autofillable view in the view structure, it should pass
             <c>null</c> to <see cref="M:Android.Service.Autofill.FillCallback.OnSuccess(Android.Service.Autofill.FillResponse)" />; if the service encountered an error
             processing the request, it should call <see cref="M:Android.Service.Autofill.FillCallback.OnFailure(Java.Lang.ICharSequence)" />. For
             performance reasons, it's paramount that the service calls either
             <see cref="M:Android.Service.Autofill.FillCallback.OnSuccess(Android.Service.Autofill.FillResponse)" /> or <see cref="M:Android.Service.Autofill.FillCallback.OnFailure(Java.Lang.ICharSequence)" /> for
             each <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" /> received - if it
-            doesn't, the request will eventually time out and be discarded by the Android System.
-            
-            "SavingUserData"&gt;&lt;h3&gt;Saving user data&lt;/h3&gt;</para>
+            doesn't, the request will eventually time out and be discarded by the Android System.</para>
+      <para><b>Saving user data</b></para>
       <para>If the service is also interested on saving the data filled by the user, it must set a
-            <c>SaveInfo</c> object in the <c>FillResponse</c>. See <c>SaveInfo</c> for more details and
-            examples.
-            
-            "UserAuthentication"&gt;&lt;h3&gt;User authentication&lt;/h3&gt;</para>
+            <see cref="T:Android.Service.Autofill.SaveInfo" /> object in the <see cref="T:Android.Service.Autofill.FillResponse" />. See <see cref="T:Android.Service.Autofill.SaveInfo" /> for more details and
+            examples.</para>
+      <para><b>User authentication</b></para>
       <para>The service can provide an extra degree of security by requiring the user to authenticate
             before an app can be autofilled. The authentication is typically required in 2 scenarios:</para>
       <list type="bullet">
         <item>
           <description>To unlock the user data (for example, using a main password or fingerprint
-                  authentication) - see
+            authentication) - see
             <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetAuthentication(Android.Views.Autofill.AutofillId[],Android.Content.IntentSender,Android.Widget.RemoteViews)" />.</description>
         </item>
         <item>
           <description>To unlock a specific dataset (for example, by providing a CVC for a credit card) - see
-                  <see cref="M:Android.Service.Autofill.Dataset.Builder.SetAuthentication(Android.Content.IntentSender)" />.</description>
+            <see cref="M:Android.Service.Autofill.Dataset.Builder.SetAuthentication(Android.Content.IntentSender)" />.</description>
         </item>
       </list>
       <para>When using authentication, it is recommended to encrypt only the sensitive data and leave
@@ -167,23 +166,22 @@
             app where the user has accounts for multiple banks, the workflow could be:</para>
       <list type="number">
         <item>
-          <description>The first <c>FillResponse</c> contains datasets with the credentials for the financial
-                  app, plus a "fake" dataset whose presentation says "Tap here for banking apps credentials".</description>
+          <description>The first <see cref="T:Android.Service.Autofill.FillResponse" /> contains datasets with the credentials for the financial
+            app, plus a "fake" dataset whose presentation says "Tap here for banking apps credentials".</description>
         </item>
         <item>
           <description>When the user selects the fake dataset, the service displays a dialog with available
-                  banking apps.</description>
+            banking apps.</description>
         </item>
         <item>
-          <description>When the user select a banking app, the service replies with a new <c>FillResponse</c>
-                  containing the datasets for that bank.</description>
+          <description>When the user select a banking app, the service replies with a new <see cref="T:Android.Service.Autofill.FillResponse" />
+            containing the datasets for that bank.</description>
         </item>
       </list>
       <para>Another example of multiple-steps dataset selection is when the service stores the user
             credentials in "vaults": the first response would contain fake datasets with the vault names,
-            and the subsequent response would contain the app credentials stored in that vault.
-            
-            "DataPartioning"&gt;&lt;h3&gt;Data partitioning&lt;/h3&gt;</para>
+            and the subsequent response would contain the app credentials stored in that vault.</para>
+      <para><b>Data partitioning</b></para>
       <para>The autofillable views in a screen should be grouped in logical groups called "partitions".
             Typical partitions are:</para>
       <list type="bullet">
@@ -207,15 +205,15 @@
             protect a dataset that contains sensitive information by requiring dataset authentication
             (see <see cref="M:Android.Service.Autofill.Dataset.Builder.SetAuthentication(Android.Content.IntentSender)" />), and to include
             info about the "primary" field of the partition in the custom presentation for "secondary"
-            fields&#8212;that would prevent a malicious app from getting the "primary" fields without the
+            fields—that would prevent a malicious app from getting the "primary" fields without the
             user realizing they're being released (for example, a malicious app could have fields for a
             credit card number, verification code, and expiration date crafted in a way that just the latter
             is visible; by explicitly indicating the expiration date is related to a given credit card
             number, the service would be providing a visual clue for the users to check what would be
             released upon selecting that field).</para>
       <para>When the service detects that a screen has multiple partitions, it should return a
-            <c>FillResponse</c> with just the datasets for the partition that originated the request (i.e.,
-            the partition that has the <c>android.app.assist.AssistStructure.ViewNode</c> whose
+            <see cref="T:Android.Service.Autofill.FillResponse" /> with just the datasets for the partition that originated the request (i.e.,
+            the partition that has the <see cref="T:Android.App.Assist.AssistStructure.ViewNode" /> whose
             <see cref="P:Android.App.Assist.AssistStructure.ViewNode.IsFocused" /> returns <c>true</c>); then if
             the user selects a field from a different partition, the Android System will make another
             <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" /> call for that partition,
@@ -228,111 +226,103 @@
             previous partition. For example, the 1st response for a screen that have credentials and address
             partitions could be:</para>
       <code lang="text/java">new FillResponse.Builder()
-                .addDataset(new Dataset.Builder() // partition 1 (credentials)
-                    .setValue(id1, AutofillValue.forText("homer"), createPresentation("homer"))
-                    .setValue(id2, AutofillValue.forText("D'OH!"), createPresentation("password for homer"))
-                    .build())
-                .addDataset(new Dataset.Builder() // partition 1 (credentials)
-                    .setValue(id1, AutofillValue.forText("flanders"), createPresentation("flanders"))
-                    .setValue(id2, AutofillValue.forText("OkelyDokelyDo"), createPresentation("password for flanders"))
-                    .build())
-                .setSaveInfo(new SaveInfo.Builder(SaveInfo.SAVE_DATA_TYPE_PASSWORD,
-                    new AutofillId[] { id1, id2 })
-                        .build())
-                .build();
-            </code>
+    .addDataset(new Dataset.Builder() // partition 1 (credentials)
+        .setValue(id1, AutofillValue.forText("homer"), createPresentation("homer"))
+        .setValue(id2, AutofillValue.forText("D'OH!"), createPresentation("password for homer"))
+        .build())
+    .addDataset(new Dataset.Builder() // partition 1 (credentials)
+        .setValue(id1, AutofillValue.forText("flanders"), createPresentation("flanders"))
+        .setValue(id2, AutofillValue.forText("OkelyDokelyDo"), createPresentation("password for flanders"))
+        .build())
+    .setSaveInfo(new SaveInfo.Builder(SaveInfo.SAVE_DATA_TYPE_PASSWORD,
+        new AutofillId[] { id1, id2 })
+            .build())
+    .build();</code>
       <para>Then if the user selected <c>flanders</c>, the service would get a new
             <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" /> call, with the values of
             the fields <c>id1</c> and <c>id2</c> prepopulated, so the service could then fetch the address
-            for the Flanders account and return the following <c>FillResponse</c> for the address partition:</para>
+            for the Flanders account and return the following <see cref="T:Android.Service.Autofill.FillResponse" /> for the address partition:</para>
       <code lang="text/java">new FillResponse.Builder()
-                .addDataset(new Dataset.Builder() // partition 2 (address)
-                    .setValue(id3, AutofillValue.forText("744 Evergreen Terrace"), createPresentation("744 Evergreen Terrace")) // street
-                    .setValue(id4, AutofillValue.forText("Springfield"), createPresentation("Springfield")) // city
-                    .build())
-                .setSaveInfo(new SaveInfo.Builder(SaveInfo.SAVE_DATA_TYPE_PASSWORD | SaveInfo.SAVE_DATA_TYPE_ADDRESS,
-                    new AutofillId[] { id1, id2 }) // username and password
-                         .setOptionalIds(new AutofillId[] { id3, id4 }) // state and zipcode
-                        .build())
-                .build();
-            </code>
-      <para>When the service returns multiple <c>FillResponse</c>, the last one overrides the previous;
-            that's why the <c>SaveInfo</c> in the 2nd request above has the info for both partitions.
-            
-            "PackageVerification"&gt;&lt;h3&gt;Package verification&lt;/h3&gt;</para>
+    .addDataset(new Dataset.Builder() // partition 2 (address)
+        .setValue(id3, AutofillValue.forText("744 Evergreen Terrace"), createPresentation("744 Evergreen Terrace")) // street
+        .setValue(id4, AutofillValue.forText("Springfield"), createPresentation("Springfield")) // city
+        .build())
+    .setSaveInfo(new SaveInfo.Builder(SaveInfo.SAVE_DATA_TYPE_PASSWORD | SaveInfo.SAVE_DATA_TYPE_ADDRESS,
+        new AutofillId[] { id1, id2 }) // username and password
+             .setOptionalIds(new AutofillId[] { id3, id4 }) // state and zipcode
+            .build())
+    .build();</code>
+      <para>When the service returns multiple <see cref="T:Android.Service.Autofill.FillResponse" />, the last one overrides the previous;
+            that's why the <see cref="T:Android.Service.Autofill.SaveInfo" /> in the 2nd request above has the info for both partitions.</para>
+      <para><b>Package verification</b></para>
       <para>When autofilling app-specific data (like username and password), the service must verify
             the authenticity of the request by obtaining all signing certificates of the app being
             autofilled, and only fulfilling the request when they match the values that were
-            obtained when the data was first saved &#8212; such verification is necessary to avoid phishing
+            obtained when the data was first saved — such verification is necessary to avoid phishing
             attempts by apps that were sideloaded in the device with the same package name of another app.
             Here's an example on how to achieve that by hashing the signing certificates:</para>
       <code lang="text/java">private String getCertificatesHash(String packageName) throws Exception {
-              PackageManager pm = mContext.getPackageManager();
-              PackageInfo info = pm.getPackageInfo(packageName, PackageManager.GET_SIGNATURES);
-              ArrayList&lt;String&gt; hashes = new ArrayList&lt;&gt;(info.signatures.length);
-              for (Signature sig : info.signatures) {
-                byte[] cert = sig.toByteArray();
-                MessageDigest md = MessageDigest.getInstance("SHA-256");
-                md.update(cert);
-                hashes.add(toHexString(md.digest()));
-              }
-              Collections.sort(hashes);
-              StringBuilder hash = new StringBuilder();
-              for (int i = 0; i &lt; hashes.size(); i++) {
-                hash.append(hashes.get(i));
-              }
-              return hash.toString();
-            }
-            </code>
+  PackageManager pm = mContext.getPackageManager();
+  PackageInfo info = pm.getPackageInfo(packageName, PackageManager.GET_SIGNATURES);
+  ArrayList&lt;String&gt; hashes = new ArrayList&lt;&gt;(info.signatures.length);
+  for (Signature sig : info.signatures) {
+    byte[] cert = sig.toByteArray();
+    MessageDigest md = MessageDigest.getInstance("SHA-256");
+    md.update(cert);
+    hashes.add(toHexString(md.digest()));
+  }
+  Collections.sort(hashes);
+  StringBuilder hash = new StringBuilder();
+  for (int i = 0; i &lt; hashes.size(); i++) {
+    hash.append(hashes.get(i));
+  }
+  return hash.toString();
+}</code>
       <para>If the service did not store the signing certificates data the first time the data was saved
-            &#8212; for example, because the data was created by a previous version of the app that did not
-            use the Autofill Framework &#8212; the service should warn the user that the authenticity of the
+            — for example, because the data was created by a previous version of the app that did not
+            use the Autofill Framework — the service should warn the user that the authenticity of the
             app cannot be confirmed (see an example on how to show such warning in the
             Web security section below), and if the user agrees,
-            then the service could save the data from the signing ceriticates for future use.
-            
-            "IgnoringViews"&gt;&lt;h3&gt;Ignoring views&lt;/h3&gt;</para>
+            then the service could save the data from the signing ceriticates for future use.</para>
+      <para><b>Ignoring views</b></para>
       <para>If the service find views that cannot be autofilled (for example, a text field representing
             the response to a Captcha challenge), it should mark those views as ignored by
             calling <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetIgnoredIds(Android.Views.Autofill.AutofillId[])" /> so the system does not trigger
             a new <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" /> when these views are
-            focused.
-            
-            "WebSecurity"&gt;&lt;h3&gt;Web security&lt;/h3&gt;</para>
+            focused.</para>
+      <para><b>Web security</b></para>
       <para>When handling autofill requests that represent web pages (typically
             view structures whose root's <see cref="P:Android.App.Assist.AssistStructure.ViewNode.ClassName" />
-            is a <c>android.webkit.WebView</c>), the service should take the following steps to verify if
+            is a <see cref="T:Android.Webkit.WebView" />), the service should take the following steps to verify if
             the structure can be autofilled with the data associated with the app requesting it:</para>
       <list type="number">
         <item>
           <description>Use the <see cref="P:Android.App.Assist.AssistStructure.ViewNode.WebDomain" /> to get the
-                  source of the document.</description>
+            source of the document.</description>
         </item>
         <item>
           <description>Get the canonical domain using the
-                  <see href="https://publicsuffix.org/">Public Suffix List</see> (see example below).</description>
+            <see href="https://publicsuffix.org/">Public Suffix List</see> (see example below).</description>
         </item>
         <item>
           <description>Use <see href="https://developers.google.com/digital-asset-links/">Digital Asset Links</see>
-                  to obtain the package name and certificate fingerprint of the package corresponding to
-                  the canonical domain.</description>
+            to obtain the package name and certificate fingerprint of the package corresponding to
+            the canonical domain.</description>
         </item>
         <item>
           <description>Make sure the certificate fingerprint matches the value returned by Package Manager
-                  (see "Package verification" section above).</description>
+            (see "Package verification" section above).</description>
         </item>
       </list>
       <para>Here's an example on how to get the canonical domain using
             <see href="https://github.com/google/guava">Guava</see>:</para>
       <code lang="text/java">private static String getCanonicalDomain(String domain) {
-              InternetDomainName idn = InternetDomainName.from(domain);
-              while (idn != null &amp;&amp; !idn.isTopPrivateDomain()) {
-                idn = idn.parent();
-              }
-              return idn == null ? null : idn.toString();
-            }
-            </code>
-      <para>"WebSecurityDisclaimer"&gt;</para>
+  InternetDomainName idn = InternetDomainName.from(domain);
+  while (idn != null &amp;&amp; !idn.isTopPrivateDomain()) {
+    idn = idn.parent();
+  }
+  return idn == null ? null : idn.toString();
+}</code>
       <para>If the association between the web domain and app package cannot be verified through the steps
             above, but the service thinks that it is appropriate to fill persisted credentials that are
             stored for the web domain, the service should warn the user about the potential data
@@ -340,22 +330,21 @@
       <list type="number">
         <item>
           <description>Create a dataset that requires
-                  <c>Dataset.Builder#setAuthentication(android.content.IntentSender) authentication</c> to
-                  unlock.</description>
+            <see cref="M:Android.Service.Autofill.Dataset.Builder.SetAuthentication(Android.Content.IntentSender)">authentication</see> to
+            unlock.</description>
         </item>
         <item>
           <description>Include the web domain in the custom presentation for the
-                  <c>Dataset.Builder#setValue(AutofillId, AutofillValue, android.widget.RemoteViews)
-                  dataset value</c>.</description>
+            <see cref="M:Android.Service.Autofill.Dataset.Builder.SetValue(Android.Views.Autofill.AutofillId,Android.Views.Autofill.AutofillValue,Android.Widget.RemoteViews)">dataset value</see>.</description>
         </item>
         <item>
           <description>When the user selects that dataset, show a disclaimer dialog explaining that the app is
-                  requesting credentials for a web domain, but the service could not verify if the app owns
-                  that domain. If the user agrees, then the service can unlock the dataset.</description>
+            requesting credentials for a web domain, but the service could not verify if the app owns
+            that domain. If the user agrees, then the service can unlock the dataset.</description>
         </item>
         <item>
-          <description>Similarly, when adding a <c>SaveInfo</c> object for the request, the service should
-                  include the above disclaimer in the <see cref="M:Android.Service.Autofill.SaveInfo.Builder.SetDescription(Java.Lang.ICharSequence)" />.</description>
+          <description>Similarly, when adding a <see cref="T:Android.Service.Autofill.SaveInfo" /> object for the request, the service should
+            include the above disclaimer in the <see cref="M:Android.Service.Autofill.SaveInfo.Builder.SetDescription(Java.Lang.ICharSequence)" />.</description>
         </item>
       </list>
       <para>This same procedure could also be used when the autofillable data is contained inside an
@@ -367,7 +356,7 @@
             use a WebView that loads contents from <c>banklogin.my_financial_app.com</c>, which contains an
             <c>IFRAME</c> node whose <c>src</c> attribute is <c>login.some_bank.com</c>. When fulfilling
             that request, the service could add an
-            <c>Dataset.Builder#setAuthentication(android.content.IntentSender) authenticated dataset</c>
+            <see cref="M:Android.Service.Autofill.Dataset.Builder.SetAuthentication(Android.Content.IntentSender)">authenticated dataset</see>
             whose presentation displays "Username for some_bank.com" and
             "Password for some_bank.com". Then when the user taps one of these options, the service
             shows the disclaimer dialog explaining that selecting that option would release the
@@ -375,11 +364,9 @@
             then the service returns an unlocked dataset with the <c>some_bank.com</c> credentials.</para>
       <para><b>Note:</b> The autofill service could also add well-known browser apps into an allowlist and
             skip the verifications above, as long as the service can verify the authenticity of the browser
-            app by checking its signing certificate.
-            
-            "MultipleStepsSave"&gt;&lt;h3&gt;Saving when data is split in multiple screens&lt;/h3&gt;
-            
-            Apps often split the user data in multiple screens in the same activity, specially in
+            app by checking its signing certificate.</para>
+      <para><b>Saving when data is split in multiple screens</b></para>
+      <para>Apps often split the user data in multiple screens in the same activity, specially in
             activities used to create a new user account. For example, the first screen asks for a username,
             and if the username is available, it moves to a second screen, which asks for a password.</para>
       <para>It's tricky to handle save for autofill in these situations, because the autofill service must
@@ -388,80 +375,78 @@
       <list type="number">
         <item>
           <description>In the first
-            <c>#onFillRequest(FillRequest, CancellationSignal, FillCallback) fill request</c>, the service
-            adds a <c>FillResponse.Builder#setClientState(android.os.Bundle) client state bundle</c> in
+            <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)">fill request</see>, the service
+            adds a <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetClientState(Android.OS.Bundle)">client state bundle</see> in
             the response, containing the autofill ids of the partial fields present in the screen.</description>
         </item>
         <item>
           <description>In the second
-            <c>#onFillRequest(FillRequest, CancellationSignal, FillCallback) fill request</c>, the service
-            retrieves the <c>FillRequest#getClientState() client state bundle</c>, gets the autofill ids
+            <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)">fill request</see>, the service
+            retrieves the <see cref="P:Android.Service.Autofill.FillRequest.ClientState">client state bundle</see>, gets the autofill ids
             set in the previous request from the client state, and adds these ids and the
-            <see cref="F:Android.Service.Autofill.SaveFlags.SaveOnAllViewsInvisible" /> to the <c>SaveInfo</c> used in the second
+            <c>SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE</c> to the <see cref="T:Android.Service.Autofill.SaveInfo" /> used in the second
             response.</description>
         </item>
         <item>
-          <description>In the <c>#onSaveRequest(SaveRequest, SaveCallback) save request</c>, the service uses the
-            proper <c>FillContext fill contexts</c> to get the value of each field (there is one fill
+          <description>In the <see cref="M:Android.Service.Autofill.AutofillService.OnSaveRequest(Android.Service.Autofill.SaveRequest,Android.Service.Autofill.SaveCallback)">save request</see>, the service uses the
+            proper <see cref="T:Android.Service.Autofill.FillContext">fill contexts</see> to get the value of each field (there is one fill
             context per fill request).</description>
         </item>
       </list>
       <para>For example, in an app that uses 2 steps for the username and password fields, the workflow
             would be:</para>
       <code lang="text/java">// On first fill request
-             AutofillId usernameId = // parse from AssistStructure;
-             Bundle clientState = new Bundle();
-             clientState.putParcelable("usernameId", usernameId);
-             fillCallback.onSuccess(
-               new FillResponse.Builder()
-                   .setClientState(clientState)
-                   .setSaveInfo(new SaveInfo
-                        .Builder(SaveInfo.SAVE_DATA_TYPE_USERNAME, new AutofillId[] {usernameId})
-                        .build())
-                   .build());
-            
-             // On second fill request
-             Bundle clientState = fillRequest.getClientState();
-             AutofillId usernameId = clientState.getParcelable("usernameId");
-             AutofillId passwordId = // parse from AssistStructure
-             clientState.putParcelable("passwordId", passwordId);
-             fillCallback.onSuccess(
-               new FillResponse.Builder()
-                   .setClientState(clientState)
-                   .setSaveInfo(new SaveInfo
-                        .Builder(SaveInfo.SAVE_DATA_TYPE_USERNAME | SaveInfo.SAVE_DATA_TYPE_PASSWORD,
-                                 new AutofillId[] {usernameId, passwordId})
-                        .setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE)
-                        .build())
-                   .build());
-            
-             // On save request
-             Bundle clientState = saveRequest.getClientState();
-             AutofillId usernameId = clientState.getParcelable("usernameId");
-             AutofillId passwordId = clientState.getParcelable("passwordId");
-             List&lt;FillContext&gt; fillContexts = saveRequest.getFillContexts();
-            
-             FillContext usernameContext = fillContexts.get(0);
-             ViewNode usernameNode = findNodeByAutofillId(usernameContext.getStructure(), usernameId);
-             AutofillValue username = usernameNode.getAutofillValue().getTextValue().toString();
-            
-             FillContext passwordContext = fillContexts.get(1);
-             ViewNode passwordNode = findNodeByAutofillId(passwordContext.getStructure(), passwordId);
-             AutofillValue password = passwordNode.getAutofillValue().getTextValue().toString();
-            
-             save(username, password);
-             </code>
-      <para>"Privacy"&gt;&lt;h3&gt;Privacy&lt;/h3&gt;</para>
+AutofillId usernameId = // parse from AssistStructure;
+Bundle clientState = new Bundle();
+clientState.putParcelable("usernameId", usernameId);
+fillCallback.onSuccess(
+  new FillResponse.Builder()
+      .setClientState(clientState)
+      .setSaveInfo(new SaveInfo
+           .Builder(SaveInfo.SAVE_DATA_TYPE_USERNAME, new AutofillId[] {usernameId})
+           .build())
+      .build());
+
+// On second fill request
+Bundle clientState = fillRequest.getClientState();
+AutofillId usernameId = clientState.getParcelable("usernameId");
+AutofillId passwordId = // parse from AssistStructure
+clientState.putParcelable("passwordId", passwordId);
+fillCallback.onSuccess(
+  new FillResponse.Builder()
+      .setClientState(clientState)
+      .setSaveInfo(new SaveInfo
+           .Builder(SaveInfo.SAVE_DATA_TYPE_USERNAME | SaveInfo.SAVE_DATA_TYPE_PASSWORD,
+                    new AutofillId[] {usernameId, passwordId})
+           .setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE)
+           .build())
+      .build());
+
+// On save request
+Bundle clientState = saveRequest.getClientState();
+AutofillId usernameId = clientState.getParcelable("usernameId");
+AutofillId passwordId = clientState.getParcelable("passwordId");
+List&lt;FillContext&gt; fillContexts = saveRequest.getFillContexts();
+
+FillContext usernameContext = fillContexts.get(0);
+ViewNode usernameNode = findNodeByAutofillId(usernameContext.getStructure(), usernameId);
+AutofillValue username = usernameNode.getAutofillValue().getTextValue().toString();
+
+FillContext passwordContext = fillContexts.get(1);
+ViewNode passwordNode = findNodeByAutofillId(passwordContext.getStructure(), passwordId);
+AutofillValue password = passwordNode.getAutofillValue().getTextValue().toString();
+
+save(username, password);</code>
+      <para><b>Privacy</b></para>
       <para>The <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" /> method is called
             without the user content. The Android system strips some properties of the
-            <c>android.app.assist.AssistStructure.ViewNode view nodes</c> passed to this call, but not all
-            of them. For example, the data provided in the <c>android.view.ViewStructure.HtmlInfo</c>
-            objects set by <c>android.webkit.WebView</c> is never stripped out.</para>
+            <see cref="T:Android.App.Assist.AssistStructure.ViewNode">view nodes</see> passed to this call, but not all
+            of them. For example, the data provided in the <see cref="T:Android.Views.ViewStructure.HtmlInfo" />
+            objects set by <see cref="T:Android.Webkit.WebView" /> is never stripped out.</para>
       <para>Because this data could contain PII (Personally Identifiable Information, such as username or
             email address), the service should only use it locally (i.e., in the app's process) for
-            heuristics purposes, but it should not be sent to external servers.
-            
-            "FieldClassification"&gt;&lt;h3&gt;Metrics and field classification&lt;/h3&gt;</para>
+            heuristics purposes, but it should not be sent to external servers.</para>
+      <para><b>Metrics and field classification</b></para>
       <para>The service can call <see cref="P:Android.Service.Autofill.AutofillService.FillEventHistory" /> to get metrics representing the user
             actions, and then use these metrics to improve its heuristics.</para>
       <para>Prior to Android <see cref="F:Android.OS.BuildVersionCodes.P" />, the metrics covered just the
@@ -470,27 +455,27 @@
             which allows the service to dynamically classify the meaning of fields based on the existing user
             data known by the service.</para>
       <para>Typically, field classification can be used to detect fields that can be autofilled with
-            user data that is not associated with a specific app&#8212;such as email and physical
+            user data that is not associated with a specific app—such as email and physical
             address. Once the service identifies that a such field was manually filled by the user, the
             service could use this signal to improve its heuristics on subsequent requests (for example, by
             infering which resource ids are associated with known fields).</para>
       <para>The field classification workflow involves 4 steps:</para>
       <list type="number">
         <item>
-          <description>Set the user data through <c>AutofillManager#setUserData(UserData)</c>. This data is
-              cached until the system restarts (or the service is disabled), so it doesn't need to be set for
-              all requests.</description>
+          <description>Set the user data through <see cref="P:Android.Views.Autofill.AutofillManager.UserData" />. This data is
+            cached until the system restarts (or the service is disabled), so it doesn't need to be set for
+            all requests.</description>
         </item>
         <item>
           <description>Identify which fields should be analysed by calling
-              <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetFieldClassificationIds(Android.Views.Autofill.AutofillId[])" />.</description>
+            <see cref="M:Android.Service.Autofill.FillResponse.Builder.SetFieldClassificationIds(Android.Views.Autofill.AutofillId[])" />.</description>
         </item>
         <item>
           <description>Verify the results through <see cref="P:Android.Service.Autofill.FillEventHistory.Event.FieldsClassification" />.</description>
         </item>
         <item>
-          <description>Use the results to dynamically create <c>Dataset</c> or <c>SaveInfo</c> objects in
-              subsequent requests.</description>
+          <description>Use the results to dynamically create <see cref="T:Android.Service.Autofill.Dataset" /> or <see cref="T:Android.Service.Autofill.SaveInfo" /> objects in
+            subsequent requests.</description>
         </item>
       </list>
       <para>The field classification is an expensive operation and should be used carefully, otherwise it
@@ -498,9 +483,8 @@
             in cases where the service could not determine how an activity can be autofilled, but it has a
             strong suspicious that it could. For example, if an activity has four or more fields and one of
             them is a list, chances are that these are address fields (like address, city, state, and
-            zip code).
-            
-            "CompatibilityMode"&gt;&lt;h3&gt;Compatibility mode&lt;/h3&gt;</para>
+            zip code).</para>
+      <para><b>Compatibility mode</b></para>
       <para>Apps that use standard Android widgets support autofill out-of-the-box and need to do
             very little to improve their user experience (annotating autofillable views and providing
             autofill hints). However, some apps (typically browsers) do their own rendering and the rendered
@@ -517,37 +501,45 @@
             when needed and as long as needed.</para>
       <para>You can request compatibility mode for packages of interest in the meta-data resource
             associated with your service. Below is a sample service declaration:</para>
-      <code lang="text/java">&lt;service android:name=".MyAutofillService"
-                         android:permission="android.permission.BIND_AUTOFILL_SERVICE"&gt;
-                &lt;intent-filter&gt;
-                    &lt;action android:name="android.service.autofill.AutofillService" /&gt;
-                &lt;/intent-filter&gt;
-                &lt;meta-data android:name="android.autofill" android:resource="@xml/autofillservice" /&gt;
-            &lt;/service&gt;</code>
+      <code lang="text/java"> &lt;service android:name=".MyAutofillService"
+             android:permission="android.permission.BIND_AUTOFILL_SERVICE"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.service.autofill.AutofillService" /&gt;
+    &lt;/intent-filter&gt;
+    &lt;meta-data android:name="android.autofill" android:resource="@xml/autofillservice" /&gt;
+&lt;/service&gt;</code>
       <para>In the XML file you can specify one or more packages for which to enable compatibility
             mode. Below is a sample meta-data declaration:</para>
-      <code lang="text/java">&lt;autofill-service xmlns:android="http://schemas.android.com/apk/res/android"&gt;
-                &lt;compatibility-package android:name="foo.bar.baz" android:maxLongVersionCode="1000000000"/&gt;
-            &lt;/autofill-service&gt;</code>
-      <para>Notice that compatibility mode has limitations such as:
-            &lt;ul&gt;
-            &lt;li&gt;No manual autofill requests. Hence, the <c>FillRequest</c><c>FillRequest#getFlags() flags</c> never have the <see cref="F:Android.Service.Autofill.FillRequest.FlagManualRequest" /> flag.
-            &lt;li&gt;The value of password fields are most likely masked&#8212;for example, <c>****</c> instead
+      <code lang="text/java"> &lt;autofill-service xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;compatibility-package android:name="foo.bar.baz" android:maxLongVersionCode="1000000000"/&gt;
+&lt;/autofill-service&gt;</code>
+      <para>Notice that compatibility mode has limitations such as:</para>
+      <list type="bullet">
+        <item>
+          <description>No manual autofill requests. Hence, the <see cref="T:Android.Service.Autofill.FillRequest" />
+            <see cref="P:Android.Service.Autofill.FillRequest.Flags">flags</see> never have the <see cref="F:Android.Service.Autofill.FillRequest.FlagManualRequest" /> flag.</description>
+        </item>
+        <item>
+          <description>The value of password fields are most likely masked—for example, <c>****</c> instead
             of <c>1234</c>. Hence, you must be careful when using these values to avoid updating the user
-            data with invalid input. For example, when you parse the <c>FillRequest</c> and detect a
+            data with invalid input. For example, when you parse the <see cref="T:Android.Service.Autofill.FillRequest" /> and detect a
             password field, you could check if its
-            <c>android.app.assist.AssistStructure.ViewNode#getInputType()
-            input type</c> has password flags and if so, don't add it to the <c>SaveInfo</c> object.
-            &lt;li&gt;The autofill context is not always <c>AutofillManager#commit() committed</c> when an HTML
+            <see cref="P:Android.App.Assist.AssistStructure.ViewNode.InputType">input type</see> has password flags and if so, don't add it to the <see cref="T:Android.Service.Autofill.SaveInfo" /> object.</description>
+        </item>
+        <item>
+          <description>The autofill context is not always <see cref="M:Android.Views.Autofill.AutofillManager.Commit">committed</see> when an HTML
             form is submitted. Hence, you must use other mechanisms to trigger save, such as setting the
-            <see cref="F:Android.Service.Autofill.SaveFlags.SaveOnAllViewsInvisible" /> flag on <see cref="M:Android.Service.Autofill.SaveInfo.Builder.SetFlags(Android.Service.Autofill.SaveFlags)" />
-            or using <see cref="M:Android.Service.Autofill.SaveInfo.Builder.SetTriggerId(Android.Views.Autofill.AutofillId)" />.
-            &lt;li&gt;Browsers often provide their own autofill management system. When both the browser and
+            <c>SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE</c> flag on <see cref="M:Android.Service.Autofill.SaveInfo.Builder.SetFlags(Android.Service.Autofill.SaveFlags)" />
+            or using <see cref="M:Android.Service.Autofill.SaveInfo.Builder.SetTriggerId(Android.Views.Autofill.AutofillId)" />.</description>
+        </item>
+        <item>
+          <description>Browsers often provide their own autofill management system. When both the browser and
             the platform render an autofill dialog at the same time, the result can be confusing to the user.
             Such browsers typically offer an option for users to disable autofill, so your service should
             also allow users to disable compatiblity mode for specific apps. That way, it is up to the user
-            to decide which autofill mechanism&#8212;the browser's or the platform's&#8212;should be used.
-            &lt;/ul&gt;</para>
+            to decide which autofill mechanism—the browser's or the platform's—should be used.</description>
+        </item>
+      </list>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/service/autofill/AutofillService" title="Reference documentation">Java documentation for <code>android.service.autofill.AutofillService</code>.</a>
@@ -903,8 +895,8 @@
         <Parameter Name="callback" Type="Android.Service.Autofill.FillCallback" />
       </Parameters>
       <Docs>
-        <param name="request">the <c>FillRequest request</c> to handle.
-                   See <c>FillResponse</c> for examples of multiple-sections requests.</param>
+        <param name="request">the <see cref="T:Android.Service.Autofill.FillRequest">request</see> to handle.
+                See <see cref="T:Android.Service.Autofill.FillResponse" /> for examples of multiple-sections requests. This value cannot be null.</param>
         <param name="cancellationSignal">signal for observing cancellation requests. The system will use
                 this to notify you that the fill result is no longer needed and you should stop
                 handling this fill request in order to save resources.</param>
@@ -1005,15 +997,15 @@
         <Parameter Name="callback" Type="Android.Service.Autofill.SaveCallback" />
       </Parameters>
       <Docs>
-        <param name="request">the <c>SaveRequest request</c> to handle.
-                   See <c>FillResponse</c> for examples of multiple-sections requests.</param>
+        <param name="request">the <see cref="T:Android.Service.Autofill.SaveRequest">request</see> to handle.
+                See <see cref="T:Android.Service.Autofill.FillResponse" /> for examples of multiple-sections requests. This value cannot be null.</param>
         <param name="callback">object used to notify the result of the request.</param>
         <summary>Called when the user requests the service to save the contents of a screen.</summary>
         <remarks>
           <para>Called when the user requests the service to save the contents of a screen.</para>
-          <para>If the service could not handle the request right away&#8212;for example, because it must
+          <para>If the service could not handle the request right away—for example, because it must
             launch an activity asking the user to authenticate first or because the network is
-            down&#8212;the service could keep the <c>SaveRequest request</c> and reuse it later,
+            down—the service could keep the <see cref="T:Android.Service.Autofill.SaveRequest">request</see> and reuse it later,
             but the service <b>must always</b> call <see cref="M:Android.Service.Autofill.SaveCallback.OnSuccess" /> or
             <see cref="M:Android.Service.Autofill.SaveCallback.OnSuccess(Android.Content.IntentSender)" /> right away.</para>
           <para><b>Note:</b> To retrieve the actual value of fields input by the user, the service

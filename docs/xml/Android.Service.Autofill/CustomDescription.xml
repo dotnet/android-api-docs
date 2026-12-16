@@ -44,42 +44,39 @@
       <para>A custom description is made of 2 parts:</para>
       <list type="bullet">
         <item>
-          <description>A <c>RemoteViews presentation template</c> containing children views.</description>
+          <description>A <see cref="T:Android.Widget.RemoteViews">presentation template</see> containing children views.</description>
         </item>
         <item>
-          <description><c>Transformation Transformations</c> to populate the children views.</description>
+          <description><see cref="T:Android.Service.Autofill.ITransformation">Transformations</see> to populate the children views.</description>
         </item>
       </list>
       <para>For the credit card example mentioned above, the (simplified) template would be:</para>
       <code lang="text/java">&lt;LinearLayout&gt;
-              &lt;ImageView android:id="@+id/templateccLogo"/&gt;
-              &lt;TextView android:id="@+id/templateCcNumber"/&gt;
-              &lt;TextView android:id="@+id/templateExpDate"/&gt;
-            &lt;/LinearLayout&gt;
-            </code>
+  &lt;ImageView android:id="@+id/templateccLogo"/&gt;
+  &lt;TextView android:id="@+id/templateCcNumber"/&gt;
+  &lt;TextView android:id="@+id/templateExpDate"/&gt;
+&lt;/LinearLayout&gt;</code>
       <para>Which in code translates to:</para>
-      <code lang="text/java">CustomDescription.Builder buider = new Builder(new RemoteViews(pgkName, R.layout.cc_template);
-            </code>
+      <code lang="text/java">CustomDescription.Builder buider = new Builder(new RemoteViews(pgkName, R.layout.cc_template);</code>
       <para>Then the value of each of the 3 children would be changed at runtime based on the the value of
-            the screen fields and the <c>Transformation Transformations</c>:</para>
+            the screen fields and the <see cref="T:Android.Service.Autofill.ITransformation">Transformations</see>:</para>
       <code lang="text/java">// Image child - different logo for each bank, based on credit card prefix
-            builder.addChild(R.id.templateccLogo,
-              new ImageTransformation.Builder(ccNumberId)
-                .addOption(Pattern.compile("^4815.*$"), R.drawable.ic_credit_card_logo1)
-                .addOption(Pattern.compile("^1623.*$"), R.drawable.ic_credit_card_logo2)
-                .addOption(Pattern.compile("^42.*$"), R.drawable.ic_credit_card_logo3)
-                .build();
-            // Masked credit card number (as .....LAST_4_DIGITS)
-            builder.addChild(R.id.templateCcNumber, new CharSequenceTransformation
-                .Builder(ccNumberId, Pattern.compile("^.*(\\d\\d\\d\\d)$"), "...$1")
-                .build();
-            // Expiration date as MM / YYYY:
-            builder.addChild(R.id.templateExpDate, new CharSequenceTransformation
-                .Builder(ccExpMonthId, Pattern.compile("^(\\d\\d)$"), "Exp: $1")
-                .addField(ccExpYearId, Pattern.compile("^(\\d\\d)$"), "/$1")
-                .build();
-            </code>
-      <para>See <c>ImageTransformation</c>, <c>CharSequenceTransformation</c> for more info about these
+builder.addChild(R.id.templateccLogo,
+  new ImageTransformation.Builder(ccNumberId)
+    .addOption(Pattern.compile("^4815.*$"), R.drawable.ic_credit_card_logo1)
+    .addOption(Pattern.compile("^1623.*$"), R.drawable.ic_credit_card_logo2)
+    .addOption(Pattern.compile("^42.*$"), R.drawable.ic_credit_card_logo3)
+    .build();
+// Masked credit card number (as .....LAST_4_DIGITS)
+builder.addChild(R.id.templateCcNumber, new CharSequenceTransformation
+    .Builder(ccNumberId, Pattern.compile("^.*(\\d\\d\\d\\d)$"), "...$1")
+    .build();
+// Expiration date as MM / YYYY:
+builder.addChild(R.id.templateExpDate, new CharSequenceTransformation
+    .Builder(ccExpMonthId, Pattern.compile("^(\\d\\d)$"), "Exp: $1")
+    .addField(ccExpYearId, Pattern.compile("^(\\d\\d)$"), "/$1")
+    .build();</code>
+      <para>See <see cref="T:Android.Service.Autofill.ImageTransformation" />, <see cref="T:Android.Service.Autofill.CharSequenceTransformation" /> for more info about these
             transformations.</para>
       <para>
         <format type="text/html">

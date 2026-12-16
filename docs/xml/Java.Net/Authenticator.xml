@@ -37,12 +37,12 @@
             about the entity requesting authentication. It must then acquire a
             username and password either by interacting with the user or through
             some other non-interactive means. The credentials are then returned
-            as a <c>PasswordAuthentication</c> return value.</para>
+            as a <see cref="T:Java.Net.PasswordAuthentication" /> return value.</para>
       <para>An instance of this concrete sub-class is then registered
             with the system by calling <see cref="M:Java.Net.Authenticator.SetDefault(Java.Net.Authenticator)" />.
             When authentication is required, the system will invoke one of the
             requestPasswordAuthentication() methods which in turn will call the
-            <see cref="P:Java.Net.Authenticator.PasswordAuthentication" /> method of the registered object.</para>
+            getPasswordAuthentication() method of the registered object.</para>
       <para>All methods that request authentication have a default implementation
             that fails.</para>
       <para>Added in 1.2.</para>
@@ -565,6 +565,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and its
+                <c>checkPermission</c> method doesn't allow
+                the password authentication request.</exception>
       </Docs>
     </Member>
     <Member MemberName="RequestPasswordAuthentication">
@@ -628,6 +631,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and its
+                <c>checkPermission</c> method doesn't allow
+                the password authentication request.</exception>
       </Docs>
     </Member>
     <Member MemberName="RequestPasswordAuthentication">
@@ -661,20 +667,26 @@
       </Parameters>
       <Docs>
         <param name="host">The hostname of the site requesting authentication.</param>
-        <param name="addr">The InetAddress of the site requesting authentication,
-                        or null if not known.</param>
-        <param name="port">the port for the requested connection.</param>
+        <param name="addr">The InetAddress of the site requesting authorization,
+                or null if not known.</param>
+        <param name="port">the port for the requested connection</param>
         <param name="protocol">The protocol that's requesting the connection
                      (<see cref="P:Java.Net.Authenticator.RequestingProtocol" />)</param>
-        <param name="prompt">A prompt string for the user which identifies the authentication realm.</param>
+        <param name="prompt">A prompt string for the user</param>
         <param name="scheme">The authentication scheme</param>
         <param name="url">The requesting URL that caused the authentication</param>
-        <param name="reqType">requestor type of the connection that requests authentication.
-</param>
+        <param name="reqType">The type (server or proxy) of the entity requesting
+                authentication.</param>
         <summary>Ask the authenticator that has been registered with the system
             for a password.</summary>
         <returns>The username/password, or null if one can't be gotten.</returns>
         <remarks>
+          <para>Ask the authenticator that has been registered with the system
+            for a password.</para>
+          <para>First, if there is a security manager, its <c>checkPermission</c>
+            method is called with a
+            <c>NetPermission("requestPasswordAuthentication")</c> permission.
+            This may result in a java.lang.SecurityException.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/net/Authenticator#requestPasswordAuthentication(java.lang.String,%20java.net.InetAddress,%20int,%20java.lang.String,%20java.lang.String,%20java.lang.String,%20java.net.URL,%20java.net.Authenticator.RequestorType)" title="Reference documentation">Java documentation for <code>java.net.Authenticator.requestPasswordAuthentication(java.lang.String, java.net.InetAddress, int, java.lang.String, java.lang.String, java.lang.String, java.net.URL, java.net.Authenticator.RequestorType)</code>.</a>
@@ -688,6 +700,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and its
+                <c>checkPermission</c> method doesn't allow
+                the password authentication request.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetDefault">
@@ -736,6 +751,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and its
+                <c>checkPermission</c> method doesn't allow
+                setting the default authenticator.</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">
