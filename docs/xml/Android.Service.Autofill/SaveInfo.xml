@@ -40,94 +40,100 @@
             <see cref="M:Android.Service.Autofill.AutofillService.OnSaveRequest(Android.Service.Autofill.SaveRequest,Android.Service.Autofill.SaveCallback)" />
             call.</summary>
     <remarks>
-      <para>Information used to indicate that an <c>AutofillService</c> is interested on saving the
+      <para>Information used to indicate that an <see cref="T:Android.Service.Autofill.AutofillService" /> is interested on saving the
             user-inputed data for future use, through a
             <see cref="M:Android.Service.Autofill.AutofillService.OnSaveRequest(Android.Service.Autofill.SaveRequest,Android.Service.Autofill.SaveCallback)" />
             call.</para>
-      <para>A <c>SaveInfo</c> is always associated with a <c>FillResponse</c>, and it contains at least
+      <para>A <see cref="T:Android.Service.Autofill.SaveInfo" /> is always associated with a <see cref="T:Android.Service.Autofill.FillResponse" />, and it contains at least
             two pieces of information:</para>
       <list type="number">
         <item>
           <description>The type(s) of user data (like password or credit card info) that would be saved.</description>
         </item>
         <item>
-          <description>The minimum set of views (represented by their <c>AutofillId</c>) that need to be changed
-                  to trigger a save request.</description>
+          <description>The minimum set of views (represented by their <see cref="T:Android.Views.Autofill.AutofillId" />) that need to be changed
+            to trigger a save request.</description>
         </item>
       </list>
-      <para>Typically, the <c>SaveInfo</c> contains the same <c>id</c>s as the <c>Dataset</c>:</para>
+      <para>Typically, the <see cref="T:Android.Service.Autofill.SaveInfo" /> contains the same <c>id</c>s as the <see cref="T:Android.Service.Autofill.Dataset" />:</para>
       <code lang="text/java">new FillResponse.Builder()
-                  .addDataset(new Dataset.Builder()
-                      .setValue(id1, AutofillValue.forText("homer"), createPresentation("homer")) // username
-                      .setValue(id2, AutofillValue.forText("D'OH!"), createPresentation("password for homer")) // password
-                      .build())
-                  .setSaveInfo(new SaveInfo.Builder(
-                      SaveInfo.SAVE_DATA_TYPE_USERNAME | SaveInfo.SAVE_DATA_TYPE_PASSWORD,
-                      new AutofillId[] { id1, id2 }).build())
-                  .build();
-            </code>
+    .addDataset(new Dataset.Builder()
+        .setValue(id1, AutofillValue.forText("homer"), createPresentation("homer")) // username
+        .setValue(id2, AutofillValue.forText("D'OH!"), createPresentation("password for homer")) // password
+        .build())
+    .setSaveInfo(new SaveInfo.Builder(
+        SaveInfo.SAVE_DATA_TYPE_USERNAME | SaveInfo.SAVE_DATA_TYPE_PASSWORD,
+        new AutofillId[] { id1, id2 }).build())
+    .build();</code>
       <para>The save type flags are used to display the appropriate strings in the autofill save UI.
             You can pass multiple values, but try to keep it short if possible. In the above example, just
             <c>SaveInfo.SAVE_DATA_TYPE_PASSWORD</c> would be enough.</para>
-      <para>There might be cases where the <c>AutofillService</c> knows how to fill the screen,
-            but the user has no data for it. In that case, the <c>FillResponse</c> should contain just the
-            <c>SaveInfo</c>, but no <c>Dataset Datasets</c>:</para>
+      <para>There might be cases where the <see cref="T:Android.Service.Autofill.AutofillService" /> knows how to fill the screen,
+            but the user has no data for it. In that case, the <see cref="T:Android.Service.Autofill.FillResponse" /> should contain just the
+            <see cref="T:Android.Service.Autofill.SaveInfo" />, but no <see cref="T:Android.Service.Autofill.Dataset">Datasets</see>:</para>
       <code lang="text/java">new FillResponse.Builder()
-                  .setSaveInfo(new SaveInfo.Builder(SaveInfo.SAVE_DATA_TYPE_PASSWORD,
-                      new AutofillId[] { id1, id2 }).build())
-                  .build();
-            </code>
-      <para>There might be cases where the user data in the <c>AutofillService</c> is enough
+    .setSaveInfo(new SaveInfo.Builder(SaveInfo.SAVE_DATA_TYPE_PASSWORD,
+        new AutofillId[] { id1, id2 }).build())
+    .build();</code>
+      <para>There might be cases where the user data in the <see cref="T:Android.Service.Autofill.AutofillService" /> is enough
             to populate some fields but not all, and the service would still be interested on saving the
             other fields. In that case, the service could set the
             <see cref="M:Android.Service.Autofill.SaveInfo.Builder.SetOptionalIds(Android.Views.Autofill.AutofillId[])" /> as well:</para>
       <code lang="text/java">new FillResponse.Builder()
-                  .addDataset(new Dataset.Builder()
-                      .setValue(id1, AutofillValue.forText("742 Evergreen Terrace"),
-                          createPresentation("742 Evergreen Terrace")) // street
-                      .setValue(id2, AutofillValue.forText("Springfield"),
-                          createPresentation("Springfield")) // city
-                      .build())
-                  .setSaveInfo(new SaveInfo.Builder(SaveInfo.SAVE_DATA_TYPE_ADDRESS,
-                      new AutofillId[] { id1, id2 }) // street and  city
-                      .setOptionalIds(new AutofillId[] { id3, id4 }) // state and zipcode
-                      .build())
-                  .build();
-            </code>
-      <para>"TriggeringSaveRequest"&gt;&lt;h3&gt;Triggering a save request&lt;/h3&gt;</para>
+    .addDataset(new Dataset.Builder()
+        .setValue(id1, AutofillValue.forText("742 Evergreen Terrace"),
+            createPresentation("742 Evergreen Terrace")) // street
+        .setValue(id2, AutofillValue.forText("Springfield"),
+            createPresentation("Springfield")) // city
+        .build())
+    .setSaveInfo(new SaveInfo.Builder(SaveInfo.SAVE_DATA_TYPE_ADDRESS,
+        new AutofillId[] { id1, id2 }) // street and  city
+        .setOptionalIds(new AutofillId[] { id3, id4 }) // state and zipcode
+        .build())
+    .build();</code>
+      <para><b>Triggering a save request</b></para>
       <para>The <see cref="M:Android.Service.Autofill.AutofillService.OnSaveRequest(Android.Service.Autofill.SaveRequest,Android.Service.Autofill.SaveCallback)" /> can be triggered after
             any of the following events:</para>
       <list type="bullet">
         <item>
-          <description>The <c>Activity</c> finishes.</description>
+          <description>The <see cref="T:Android.App.Activity" /> finishes.</description>
         </item>
         <item>
           <description>The app explicitly calls <see cref="M:Android.Views.Autofill.AutofillManager.Commit" />.</description>
         </item>
         <item>
-          <description>All required views become invisible (if the <c>SaveInfo</c> was created with the
-                  <see cref="F:Android.Service.Autofill.SaveFlags.SaveOnAllViewsInvisible" /> flag).</description>
+          <description>All required views become invisible (if the <see cref="T:Android.Service.Autofill.SaveInfo" /> was created with the
+            <c>FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE</c> flag).</description>
         </item>
         <item>
           <description>The user clicks a specific view (defined by <see cref="M:Android.Service.Autofill.SaveInfo.Builder.SetTriggerId(Android.Views.Autofill.AutofillId)" />.</description>
         </item>
       </list>
-      <para>But it is only triggered when all conditions below are met:
-            &lt;ul&gt;
-              &lt;li&gt;The <c>SaveInfo</c> associated with the <c>FillResponse</c> is not <c>null</c> neither
-                  has the <see cref="F:Android.Service.Autofill.SaveFlags.DelaySave" /> flag.
-              &lt;li&gt;The <c>AutofillValue</c>s of all required views (as set by the <c>requiredIds</c> passed
-                  to the <c>SaveInfo.Builder</c> constructor are not empty.
-              &lt;li&gt;The <c>AutofillValue</c> of at least one view (be it required or optional) has changed
-                  (i.e., it's neither the same value passed in a <c>Dataset</c>, nor the initial value
-                  presented in the view).
-              &lt;li&gt;There is no <c>Dataset</c> in the last <c>FillResponse</c> that completely matches the
-                  screen state (i.e., all required and optional fields in the dataset have the same value as
-                  the fields in the screen).
-              &lt;li&gt;The user explicitly tapped the autofill save UI asking to save data for autofill.
-            &lt;/ul&gt;
-            
-            "CustomizingSaveUI"&gt;&lt;h3&gt;Customizing the autofill save UI&lt;/h3&gt;</para>
+      <para>But it is only triggered when all conditions below are met:</para>
+      <list type="bullet">
+        <item>
+          <description>The <see cref="T:Android.Service.Autofill.SaveInfo" /> associated with the <see cref="T:Android.Service.Autofill.FillResponse" /> is not <c>null</c> neither
+            has the <c>FLAG_DELAY_SAVE</c> flag.</description>
+        </item>
+        <item>
+          <description>The <see cref="T:Android.Views.Autofill.AutofillValue" />s of all required views (as set by the <c>requiredIds</c> passed
+            to the <see cref="T:Android.Service.Autofill.SaveInfo.Builder" /> constructor are not empty.</description>
+        </item>
+        <item>
+          <description>The <see cref="T:Android.Views.Autofill.AutofillValue" /> of at least one view (be it required or optional) has changed
+            (i.e., it's neither the same value passed in a <see cref="T:Android.Service.Autofill.Dataset" />, nor the initial value
+            presented in the view).</description>
+        </item>
+        <item>
+          <description>There is no <see cref="T:Android.Service.Autofill.Dataset" /> in the last <see cref="T:Android.Service.Autofill.FillResponse" /> that completely matches the
+            screen state (i.e., all required and optional fields in the dataset have the same value as
+            the fields in the screen).</description>
+        </item>
+        <item>
+          <description>The user explicitly tapped the autofill save UI asking to save data for autofill.</description>
+        </item>
+      </list>
+      <para><b>Customizing the autofill save UI</b></para>
       <para>The service can also customize some aspects of the autofill save UI:</para>
       <list type="bullet">
         <item>
@@ -135,15 +141,15 @@
         </item>
         <item>
           <description>Add a customized subtitle by calling
-                  <see cref="M:Android.Service.Autofill.SaveInfo.Builder.SetCustomDescription(Android.Service.Autofill.CustomDescription)" />.</description>
+            <see cref="M:Android.Service.Autofill.SaveInfo.Builder.SetCustomDescription(Android.Service.Autofill.CustomDescription)" />.</description>
         </item>
         <item>
           <description>Customize the button used to reject the save request by calling
-                  <see cref="M:Android.Service.Autofill.SaveInfo.Builder.SetNegativeAction(Android.Service.Autofill.NegativeButtonStyle,Android.Content.IntentSender)" />.</description>
+            <see cref="M:Android.Service.Autofill.SaveInfo.Builder.SetNegativeAction(Android.Service.Autofill.NegativeButtonStyle,Android.Content.IntentSender)" />.</description>
         </item>
         <item>
           <description>Decide whether the UI should be shown based on the user input validation by calling
-                  <see cref="M:Android.Service.Autofill.SaveInfo.Builder.SetValidator(Android.Service.Autofill.IValidator)" />.</description>
+            <see cref="M:Android.Service.Autofill.SaveInfo.Builder.SetValidator(Android.Service.Autofill.IValidator)" />.</description>
         </item>
       </list>
       <para>
@@ -227,9 +233,14 @@
       <Parameters />
       <Docs>
         <summary>Describe the kinds of special objects contained in this Parcelable instance's marshaled representation.</summary>
-        <returns>A bitmask of special object types. This method can return 0 even when a nested bundle contains file descriptors. Value is either 0 or <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor" /></returns>
+        <returns>a bitmask indicating the set of special object types marshaled
+                by this Parcelable object instance. Value is either 0 or <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor" /></returns>
         <remarks>
-          <para>The parcelable contract requires the file descriptor bit when the marshaled representation includes a file descriptor. This implementation can return 0 even when a nested bundle contains file descriptors.</para>
+          <para>Describe the kinds of special objects contained in this Parcelable
+            instance's marshaled representation. For example, if the object will
+            include a file descriptor in the output of <see cref="M:Android.Service.Autofill.SaveInfo.WriteToParcel(Android.OS.Parcel,Android.OS.ParcelableWriteFlags)" />,
+            the return value of this method must include the
+            <see cref="F:Android.OS.IParcelable.ContentsFileDescriptor" /> bit.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/autofill/SaveInfo#describeContents()" title="Reference documentation">Android reference for <code>android.service.autofill.SaveInfo.describeContents</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>

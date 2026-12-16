@@ -320,7 +320,37 @@ static partial class ImporterProgram
             "    zoneOffset = rules.getOffset(localDT);\n" +
             "  }",
             "M:Java.Time.Zone.ZoneRules.GetTransition(Java.Time.LocalDateTime)"),
+        // Presentations.onConstructed() throws IllegalStateException when every presentation is null.
+        new(
+            AndroidReference + "android/service/autofill/Dataset.Builder#setField(android.view.autofill.AutofillId,%20android.service.autofill.Field)",
+            DatasetSetFieldPresentationsExamplePrefix +
+            "fieldBuilder.setPresentations(presentationsBuilder.build());\n" +
+            "dataset.setField(id, fieldBuilder.build());",
+            DatasetSetFieldPresentationsExamplePrefix +
+            "if (presentation != null || inlinePresentation != null || dialogPresentation != null) {\n" +
+            "    fieldBuilder.setPresentations(presentationsBuilder.build());\n" +
+            "}\n" +
+            "dataset.setField(id, fieldBuilder.build());",
+            "M:Android.Service.Autofill.Dataset.Builder.SetField(Android.Views.Autofill.AutofillId,Android.Service.Autofill.Field)"),
     ];
+    const string DatasetSetFieldPresentationsExamplePrefix =
+        "Field.Builder fieldBuilder = new Field.Builder();\n" +
+        "if (value != null) {\n" +
+        "    fieldBuilder.setValue(value);\n" +
+        "}\n" +
+        "if (filter != null) {\n" +
+        "    fieldBuilder.setFilter(filter);\n" +
+        "}\n" +
+        "Presentations.Builder presentationsBuilder = new Presentations.Builder();\n" +
+        "if (presentation != null) {\n" +
+        "    presentationsBuilder.setMenuPresentation(presentation);\n" +
+        "}\n" +
+        "if (inlinePresentation != null) {\n" +
+        "    presentationsBuilder.setInlinePresentation(inlinePresentation);\n" +
+        "}\n" +
+        "if (dialogPresentation != null) {\n" +
+        "    presentationsBuilder.setDialogPresentation(dialogPresentation);\n" +
+        "}\n";
     static readonly KnownJavaProseRepair[] KnownJavaProseRepairs =
     [
         new(
@@ -6817,6 +6847,21 @@ static partial class ImporterProgram
     {
         if (docs.SourceKind != "android" || ownerId is null)
             return docs;
+        var exampleRepair = KnownJavaExampleRepairs.SingleOrDefault(candidate =>
+            candidate.MemberId == ownerId &&
+            candidate.SourceUrl == docs.SourceUrl &&
+            candidate.MemberId == "M:Android.Service.Autofill.Dataset.Builder.SetField(Android.Views.Autofill.AutofillId,Android.Service.Autofill.Field)");
+        if (exampleRepair is not null &&
+            docs.Paragraphs.Count(paragraph => paragraph.IsCode &&
+                paragraph.Text == exampleRepair.IncompleteCode) == 1)
+        {
+            docs = docs with
+            {
+                Paragraphs = docs.Paragraphs.Select(paragraph =>
+                    paragraph.IsCode && paragraph.Text == exampleRepair.IncompleteCode
+                        ? paragraph with { Text = exampleRepair.CorrectCode } : paragraph).ToList(),
+            };
+        }
         if (docs.TvAdCorrection is { CorrectText: { } corrected } correction && correction.MemberId == ownerId)
             return docs with
             {
@@ -10137,7 +10182,10 @@ static partial class ImporterProgram
             return JavaExampleRepairResult.NoChange(text);
         }
 
-        var replacement = $"<code lang=\"text/java\">{new XText(repair.CorrectCode).ToString(SaveOptions.DisableFormatting)}</code>";
+        var correctCode = NormalizeXmlNewlines(
+            new XText(repair.CorrectCode).ToString(SaveOptions.DisableFormatting))
+            .Replace("\n", file.Newline, StringComparison.Ordinal);
+        var replacement = $"<code lang=\"text/java\">{correctCode}</code>";
         var updatedBlock = blockText[..codeSpan.Start] + replacement +
             blockText[codeSpan.End..];
         return JavaExampleRepairResult.RepairedText(
@@ -26837,6 +26885,127 @@ static partial class ImporterProgram
                 zoneTransitionDocs,
                 zoneTransitionRepair.MemberId) is null,
             "the corrected ZoneRules example is idempotent");
+        var setFieldRepair = KnownJavaExampleRepairs.Single(repair =>
+            repair.MemberId == "M:Android.Service.Autofill.Dataset.Builder.SetField(Android.Views.Autofill.AutofillId,Android.Service.Autofill.Field)");
+        var setFieldDocs = javaExampleDocs with
+        {
+            SourceUrl = setFieldRepair.SourceUrl,
+            SourceLabel = "android.service.autofill.Dataset.Builder.setField",
+            SourceKind = "android",
+            Paragraphs =
+            [
+                new SourceParagraph("For example, the old workflow is:", IsCode: false),
+                new SourceParagraph("dataset.setValue(id, value);", IsCode: true),
+                new SourceParagraph("For example, the new workflow is:", IsCode: false),
+                new SourceParagraph(setFieldRepair.IncompleteCode, IsCode: true),
+            ],
+        };
+        var setFieldReplacement = ReplacementFor(
+            new Placeholder(0, "remarks", "", "remarks"), setFieldDocs, ownerId: setFieldRepair.MemberId);
+        Assert(
+            setFieldReplacement.Remarks is { } setFieldParagraphs &&
+            setFieldParagraphs.Where(paragraph => paragraph.IsCode).Select(paragraph => paragraph.Text)
+                .SequenceEqual(["dataset.setValue(id, value);", setFieldRepair.CorrectCode]),
+            "a fresh Dataset.Builder.setField remarks import guards only the new workflow");
+        Assert(
+            ReplacementFor(new Placeholder(0, "remarks", "", "remarks"), setFieldDocs,
+                ownerId: setFieldRepair.MemberId + ".Altered").Remarks!
+                .Any(paragraph => paragraph.IsCode && paragraph.Text == setFieldRepair.IncompleteCode) &&
+            ReplacementFor(new Placeholder(0, "remarks", "", "remarks"),
+                setFieldDocs with { SourceUrl = setFieldDocs.SourceUrl + ".Altered" },
+                ownerId: setFieldRepair.MemberId).Remarks!
+                .Any(paragraph => paragraph.IsCode && paragraph.Text == setFieldRepair.IncompleteCode),
+            "a fresh example correction requires the exact member and source URL");
+        var setFieldMarkup = new XElement(
+            "Docs",
+            XElement.Parse(RenderImporterOwnedRemarks(
+                UsableRemarks(setFieldDocs.Paragraphs),
+                setFieldDocs,
+                "\n",
+                "",
+                "")));
+        Assert(
+            FindKnownJavaExampleRepair(
+                setFieldMarkup,
+                setFieldDocs,
+                setFieldRepair.MemberId) == setFieldRepair,
+            "the exact Dataset.Builder.setField member, source, and example allow the null-presentations guard repair");
+        Assert(
+            FindKnownJavaExampleRepair(setFieldMarkup, setFieldDocs) is null &&
+            FindKnownJavaExampleRepair(
+                setFieldMarkup,
+                setFieldDocs,
+                setFieldRepair.MemberId + ".Altered") is null &&
+            FindKnownJavaExampleRepair(
+                setFieldMarkup,
+                setFieldDocs with { SourceUrl = setFieldDocs.SourceUrl + ".Altered" },
+                setFieldRepair.MemberId) is null,
+            "the Dataset.Builder.setField repair rejects missing or mismatched members and URLs");
+        var alteredSetFieldMarkup = new XElement(setFieldMarkup);
+        alteredSetFieldMarkup.Element("remarks")!.Elements("code").Last().Value =
+            setFieldRepair.IncompleteCode.Replace("dataset.setField", "other.setField", StringComparison.Ordinal);
+        Assert(
+            FindKnownJavaExampleRepair(
+                alteredSetFieldMarkup,
+                setFieldDocs,
+                setFieldRepair.MemberId) is null,
+            "the Dataset.Builder.setField repair preserves altered code");
+        var partialSetFieldMarkup = new XElement(setFieldMarkup);
+        partialSetFieldMarkup.Element("remarks")!.Elements("code").Last().Remove();
+        partialSetFieldMarkup.Element("remarks")!.Elements("para")
+            .Single(paragraph => paragraph.Value == "For example, the new workflow is:").Remove();
+        foreach (var newline in new[] { "\n", "\r\n" })
+        {
+            var setFieldLegacyBlock = NormalizeXmlNewlines(setFieldMarkup.ToString(SaveOptions.DisableFormatting))
+                .Replace("\n", newline, StringComparison.Ordinal);
+            var setFieldLegacyText = "<Type>" + newline + setFieldLegacyBlock + newline + "</Type>";
+            var setFieldFile = new LoadedFile
+            {
+                Path = file.Path,
+                RelativePath = file.RelativePath,
+                Text = setFieldLegacyText,
+                Newline = newline,
+                HasUtf8Bom = false,
+                Root = XElement.Parse(setFieldLegacyText),
+            };
+            setFieldFile.UpdateBlockOffsets(0, setFieldLegacyText);
+            var setFieldOwner = setTitle with
+            {
+                Order = 0,
+                Id = setFieldRepair.MemberId!,
+                Docs = XElement.Parse(setFieldLegacyBlock, LoadOptions.PreserveWhitespace),
+            };
+            var setFieldRepaired = RepairKnownJavaExample(setFieldLegacyText, setFieldFile, setFieldOwner, setFieldDocs);
+            Assert(
+                setFieldRepaired.Repaired &&
+                setFieldRepaired.Text == setFieldLegacyText.Replace(
+                    setFieldRepair.IncompleteCode.Replace("\n", newline, StringComparison.Ordinal),
+                    setFieldRepair.CorrectCode.Replace("\n", newline, StringComparison.Ordinal),
+                    StringComparison.Ordinal),
+                "the legacy Dataset example repair preserves the old code block and line endings");
+            var partialSetFieldText = "<Type>" + newline +
+                NormalizeXmlNewlines(partialSetFieldMarkup.ToString(SaveOptions.DisableFormatting))
+                    .Replace("\n", newline, StringComparison.Ordinal) +
+                newline + "</Type>";
+            setFieldFile.UpdateBlockOffsets(0, partialSetFieldText);
+            var refreshedSetField = RefreshImporterOwnedRemarks(
+                partialSetFieldText, setFieldFile, setFieldOwner, setFieldDocs);
+            Assert(
+                refreshedSetField.Reason is null &&
+                XElement.Parse(refreshedSetField.Text).Element("Docs")!.Element("remarks")!
+                    .Elements("code").Select(code => code.Value)
+                    .SequenceEqual(["dataset.setValue(id, value);", setFieldRepair.CorrectCode]) &&
+                refreshedSetField.Text == NormalizeXmlNewlines(refreshedSetField.Text)
+                    .Replace("\n", newline, StringComparison.Ordinal),
+                "a Dataset remarks refresh guards the new example and preserves line endings");
+        }
+        setFieldMarkup.Element("remarks")!.Elements("code").Last().Value = setFieldRepair.CorrectCode;
+        Assert(
+            FindKnownJavaExampleRepair(
+                setFieldMarkup,
+                setFieldDocs,
+                setFieldRepair.MemberId) is null,
+            "the guarded Dataset.Builder.setField example is idempotent");
         var knownJavaProseDocs = javaExampleDocs with
         {
             SourceUrl = KnownJavaProseRepairs[0].SourceUrl,
