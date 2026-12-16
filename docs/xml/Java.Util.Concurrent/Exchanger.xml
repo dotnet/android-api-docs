@@ -36,9 +36,9 @@
     <remarks>
       <para>A synchronization point at which threads can pair and swap elements
             within pairs.  Each thread presents some object on entry to the
-            <c>#exchange exchange</c> method, matches with a partner thread,
+            <c>exchange</c> method, matches with a partner thread,
             and receives its partner's object on return.  An Exchanger may be
-            viewed as a bidirectional form of a <c>SynchronousQueue</c>.
+            viewed as a bidirectional form of a <see cref="T:Java.Util.Concurrent.SynchronousQueue" />.
             Exchangers may be useful in applications such as genetic algorithms
             and pipeline designs.</para>
       <para><b>Sample Usage:</b>
@@ -46,43 +46,42 @@
             to swap buffers between threads so that the thread filling the
             buffer gets a freshly emptied one when it needs it, handing off the
             filled one to the thread emptying the buffer.</para>
-      <code lang="text/java">{@code
-            class FillAndEmpty {
-              Exchanger&lt;DataBuffer&gt; exchanger = new Exchanger&lt;&gt;();
-              DataBuffer initialEmptyBuffer = ...; // a made-up type
-              DataBuffer initialFullBuffer = ...;
-            
-              class FillingLoop implements Runnable {
-                public void run() {
-                  DataBuffer currentBuffer = initialEmptyBuffer;
-                  try {
-                    while (currentBuffer != null) {
-                      addToBuffer(currentBuffer);
-                      if (currentBuffer.isFull())
-                        currentBuffer = exchanger.exchange(currentBuffer);
-                    }
-                  } catch (InterruptedException ex) { ... handle ...}
-                }
-              }
-            
-              class EmptyingLoop implements Runnable {
-                public void run() {
-                  DataBuffer currentBuffer = initialFullBuffer;
-                  try {
-                    while (currentBuffer != null) {
-                      takeFromBuffer(currentBuffer);
-                      if (currentBuffer.isEmpty())
-                        currentBuffer = exchanger.exchange(currentBuffer);
-                    }
-                  } catch (InterruptedException ex) { ... handle ...}
-                }
-              }
-            
-              void start() {
-                new Thread(new FillingLoop()).start();
-                new Thread(new EmptyingLoop()).start();
-              }
-            }}</code>
+      <code lang="text/java">class FillAndEmpty {
+  Exchanger&lt;DataBuffer&gt; exchanger = new Exchanger&lt;&gt;();
+  DataBuffer initialEmptyBuffer = ...; // a made-up type
+  DataBuffer initialFullBuffer = ...;
+
+  class FillingLoop implements Runnable {
+    public void run() {
+      DataBuffer currentBuffer = initialEmptyBuffer;
+      try {
+        while (currentBuffer != null) {
+          addToBuffer(currentBuffer);
+          if (currentBuffer.isFull())
+            currentBuffer = exchanger.exchange(currentBuffer);
+        }
+      } catch (InterruptedException ex) { ... handle ...}
+    }
+  }
+
+  class EmptyingLoop implements Runnable {
+    public void run() {
+      DataBuffer currentBuffer = initialFullBuffer;
+      try {
+        while (currentBuffer != null) {
+          takeFromBuffer(currentBuffer);
+          if (currentBuffer.isEmpty())
+            currentBuffer = exchanger.exchange(currentBuffer);
+        }
+      } catch (InterruptedException ex) { ... handle ...}
+    }
+  }
+
+  void start() {
+    new Thread(new FillingLoop()).start();
+    new Thread(new EmptyingLoop()).start();
+  }
+}</code>
       <para>Memory consistency effects: For each pair of threads that
             successfully exchange objects via an <c>Exchanger</c>, actions
             prior to the <c>exchange()</c> in each thread
@@ -189,13 +188,13 @@
       <Docs>
         <param name="x">the object to exchange</param>
         <summary>Waits for another thread to arrive at this exchange point (unless
-            the current thread is Thread#interrupt interrupted),
+            the current thread is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>),
             and then transfers the given object to it, receiving its object
             in return.</summary>
         <returns>the object provided by the other thread</returns>
         <remarks>
           <para>Waits for another thread to arrive at this exchange point (unless
-            the current thread is Thread#interrupt interrupted),
+            the current thread is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>),
             and then transfers the given object to it, receiving its object
             in return.</para>
           <para>If another thread is already waiting at the exchange point then
@@ -210,8 +209,8 @@
               <description>Some other thread enters the exchange; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts
-            the current thread.</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see>
+                the current thread.</description>
             </item>
           </list>
           <para>If the current thread:</para>
@@ -220,11 +219,11 @@
               <description>has its interrupted status set on entry to this method; or</description>
             </item>
             <item>
-              <description>is Thread#interrupt interrupted while waiting
-            for the exchange,</description>
+              <description>is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see> while waiting
+                for the exchange,</description>
             </item>
           </list>
-          <para>then <c>InterruptedException</c> is thrown and the current thread's
+          <para>then <see cref="T:Java.Lang.InterruptedException" /> is thrown and the current thread's
             interrupted status is cleared.</para>
           <para>
             <format type="text/html">
@@ -237,6 +236,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.InterruptedException">if the current thread was
+                interrupted while waiting</exception>
       </Docs>
     </Member>
     <Member MemberName="Exchange">
@@ -272,13 +273,13 @@
         <param name="timeout">the maximum time to wait</param>
         <param name="unit">the time unit of the <c>timeout</c> argument</param>
         <summary>Waits for another thread to arrive at this exchange point (unless
-            the current thread is Thread#interrupt interrupted or
+            the current thread is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see> or
             the specified waiting time elapses), and then transfers the given
             object to it, receiving its object in return.</summary>
         <returns>the object provided by the other thread</returns>
         <remarks>
           <para>Waits for another thread to arrive at this exchange point (unless
-            the current thread is Thread#interrupt interrupted or
+            the current thread is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see> or
             the specified waiting time elapses), and then transfers the given
             object to it, receiving its object in return.</para>
           <para>If another thread is already waiting at the exchange point then
@@ -293,8 +294,8 @@
               <description>Some other thread enters the exchange; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts
-            the current thread; or</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see>
+                the current thread; or</description>
             </item>
             <item>
               <description>The specified waiting time elapses.</description>
@@ -306,13 +307,13 @@
               <description>has its interrupted status set on entry to this method; or</description>
             </item>
             <item>
-              <description>is Thread#interrupt interrupted while waiting
-            for the exchange,</description>
+              <description>is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see> while waiting
+                for the exchange,</description>
             </item>
           </list>
-          <para>then <c>InterruptedException</c> is thrown and the current thread's
+          <para>then <see cref="T:Java.Lang.InterruptedException" /> is thrown and the current thread's
             interrupted status is cleared.</para>
-          <para>If the specified waiting time elapses then <c>TimeoutException</c> is thrown.  If the time is less than or equal
+          <para>If the specified waiting time elapses then <see cref="T:Java.Util.Concurrent.TimeoutException" /> is thrown.  If the time is less than or equal
             to zero, the method will not wait at all.</para>
           <para>
             <format type="text/html">
@@ -325,6 +326,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.InterruptedException">if the current thread was
+                interrupted while waiting</exception>
+        <exception cref="T:Java.Util.Concurrent.TimeoutException">if the specified waiting time elapses
+                before another thread enters the exchange</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
