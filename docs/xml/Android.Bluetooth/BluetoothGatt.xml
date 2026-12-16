@@ -184,8 +184,7 @@
           <para>Initiates a reliable write transaction for a given remote device.</para>
           <para>Once a reliable write transaction has been initiated, all calls to <c>#writeCharacteristic</c> are sent to the remote device for verification and queued up for atomic
             execution. The application will receive a <see cref="M:Android.Bluetooth.BluetoothGattCallback.OnCharacteristicWrite(Android.Bluetooth.BluetoothGatt,Android.Bluetooth.BluetoothGattCharacteristic,Android.Bluetooth.GattStatus)" />
-            callback in response to every <c>#writeCharacteristic(BluetoothGattCharacteristic,
-            byte[], int)</c> call and is responsible for verifying if the value has been transmitted
+            callback in response to every <see cref="M:Android.Bluetooth.BluetoothGatt.WriteCharacteristic(Android.Bluetooth.BluetoothGattCharacteristic,System.Byte[],System.Int32)" /> call and is responsible for verifying if the value has been transmitted
             accurately.</para>
           <para>After all characteristics have been queued up and verified, <see cref="M:Android.Bluetooth.BluetoothGatt.ExecuteReliableWrite" />
             will execute all writes. If a characteristic was not written correctly, calling <c>#abortReliableWrite</c> will cancel the current transaction without committing any values on the
@@ -342,7 +341,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 18" />
-        <exception cref="T:Java.Lang.UnsupportedOperationException" />
+        <exception cref="T:Java.Lang.UnsupportedOperationException">on every call</exception>
       </Docs>
     </Member>
     <Member MemberName="ConnectionPriorityBalanced">
@@ -1348,7 +1347,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 18" />
-        <exception cref="T:Java.Lang.UnsupportedOperationException" />
+        <exception cref="T:Java.Lang.UnsupportedOperationException">on every call</exception>
       </Docs>
     </Member>
     <Member MemberName="GetDevicesMatchingConnectionStates">
@@ -1417,7 +1416,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 18" />
-        <exception cref="T:Java.Lang.UnsupportedOperationException" />
+        <exception cref="T:Java.Lang.UnsupportedOperationException">on every call</exception>
       </Docs>
     </Member>
     <Member MemberName="GetService">
@@ -1566,8 +1565,7 @@
         <remarks>
           <para>Reads the requested characteristic from the associated remote device.</para>
           <para>This is an asynchronous operation. The result of the read operation is reported by the
-            <c>BluetoothGattCallback#onCharacteristicRead(BluetoothGatt, BluetoothGattCharacteristic,
-            byte[], int)</c> callback.</para>
+            <see cref="M:Android.Bluetooth.BluetoothGattCallback.OnCharacteristicRead(Android.Bluetooth.BluetoothGatt,Android.Bluetooth.BluetoothGattCharacteristic,System.Byte[],Android.Bluetooth.GattStatus)" /> callback.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/bluetooth/BluetoothGatt#readCharacteristic(android.bluetooth.BluetoothGattCharacteristic)" title="Reference documentation">Java documentation for <code>android.bluetooth.BluetoothGatt.readCharacteristic(android.bluetooth.BluetoothGattCharacteristic)</code>.</a>
@@ -1869,7 +1867,7 @@
         <returns>An integer Bluetooth status code. <see cref="F:Android.Bluetooth.CurrentBluetoothStatusCodes.Success" /> (0) means that the request was sent to the Bluetooth stack.</returns>
         <remarks>
           <para>Request LE subrate mode.</para>
-          <para>This function will send a LE subrate request to the remote device.</para>
+          <para>Configure/Request subrating with this API, sending a subrate request to the remote device based on Subrate Mode. This function should be used in conjunction with <see cref="M:Android.Bluetooth.BluetoothGatt.RequestConnectionPriority(Android.Bluetooth.GattConnectionPriority)" /> to manage link latency and power consumption effectively.</para>
           <para>This method requires the calling app to have the <see cref="F:Android.Manifest.Permission.BluetoothConnect" /> permission. Additionally, an app must either
             have the <see cref="F:Android.Manifest.Permission.BluetoothPrivileged" /> or be associated with the
             Companion Device manager (see <see cref="M:Android.Companion.CompanionDeviceManager.Associate(Android.Companion.AssociationRequest,Android.Companion.CompanionDeviceManager.Callback,Android.OS.Handler)" />)</para>
@@ -1884,6 +1882,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the parameters are outside of their specified range.</exception>
       </Docs>
     </Member>
     <Member MemberName="Services">
@@ -1964,8 +1963,7 @@
         <returns>true, if the requested notification status was set successfully</returns>
         <remarks>
           <para>Enable or disable notifications/indications for a given characteristic.</para>
-          <para>Once notifications are enabled for a characteristic, a <c>BluetoothGattCallback#onCharacteristicChanged(BluetoothGatt, BluetoothGattCharacteristic,
-            byte[])</c> callback will be triggered if the remote device indicates that the given
+          <para>Once notifications are enabled for a characteristic, a <see cref="M:Android.Bluetooth.BluetoothGattCallback.OnCharacteristicChanged(Android.Bluetooth.BluetoothGatt,Android.Bluetooth.BluetoothGattCharacteristic,System.Byte[])" /> callback will be triggered if the remote device indicates that the given
             characteristic has changed.</para>
           <para>
             <format type="text/html">
@@ -2476,8 +2474,7 @@
           <para>Writes a given characteristic and its values to the associated remote device.</para>
           <para>Once the write operation has been completed, the <see cref="M:Android.Bluetooth.BluetoothGattCallback.OnCharacteristicWrite(Android.Bluetooth.BluetoothGatt,Android.Bluetooth.BluetoothGattCharacteristic,Android.Bluetooth.GattStatus)" /> callback is invoked, reporting the result of the
             operation.</para>
-          <para>This member is deprecated. Use <c>BluetoothGatt#writeCharacteristic(BluetoothGattCharacteristic, byte[],
-                int)</c> as this is not memory safe because it relies on a <c>BluetoothGattCharacteristic</c> object whose underlying fields are subject to change outside
+          <para>This member is deprecated. Use <see cref="M:Android.Bluetooth.BluetoothGatt.WriteCharacteristic(Android.Bluetooth.BluetoothGattCharacteristic,System.Byte[],System.Int32)" /> as this is not memory safe because it relies on a <c>BluetoothGattCharacteristic</c> object whose underlying fields are subject to change outside
                 this method.</para>
           <para>
             <format type="text/html">
@@ -2491,6 +2488,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 18" />
+        <exception cref="T:Java.Lang.IllegalArgumentException">if characteristic or its value are null</exception>
       </Docs>
     </Member>
     <Member MemberName="WriteCharacteristic">
@@ -2557,6 +2555,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if characteristic or value are null</exception>
       </Docs>
     </Member>
     <Member MemberName="WriteDescriptor">
@@ -2612,6 +2611,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 18" />
+        <exception cref="T:Java.Lang.IllegalArgumentException">if descriptor or its value are null</exception>
       </Docs>
     </Member>
     <Member MemberName="WriteDescriptor">
@@ -2669,6 +2669,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if descriptor or value are null</exception>
       </Docs>
     </Member>
   </Members>
