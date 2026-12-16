@@ -30,10 +30,10 @@
   </Attributes>
   <Docs>
     <summary>Interface for extending managed parallelism for tasks running
-            in <c>ForkJoinPool</c>s.</summary>
+            in <see cref="T:Java.Util.Concurrent.ForkJoinPool" />s.</summary>
     <remarks>
       <para>Interface for extending managed parallelism for tasks running
-            in <c>ForkJoinPool</c>s.</para>
+            in <see cref="T:Java.Util.Concurrent.ForkJoinPool" />s.</para>
       <para>A <c>ManagedBlocker</c> provides two methods.  Method
             <see cref="P:Java.Util.Concurrent.ForkJoinPool.IManagedBlocker.IsReleasable" /> must return <c>true</c> if blocking is
             not necessary. Method <see cref="M:Java.Util.Concurrent.ForkJoinPool.IManagedBlocker.Block" /> blocks the current thread
@@ -50,39 +50,37 @@
             of <c>isReleasable</c> or <c>block</c> returns <c>true</c>.</para>
       <para>For example, here is a ManagedBlocker based on a
             ReentrantLock:</para>
-      <code lang="text/java">{@code
-            class ManagedLocker implements ManagedBlocker {
-              final ReentrantLock lock;
-              boolean hasLock = false;
-              ManagedLocker(ReentrantLock lock) { this.lock = lock; }
-              public boolean block() {
-                if (!hasLock)
-                  lock.lock();
-                return true;
-              }
-              public boolean isReleasable() {
-                return hasLock || (hasLock = lock.tryLock());
-              }
-            }}</code>
+      <code lang="text/java">class ManagedLocker implements ManagedBlocker {
+  final ReentrantLock lock;
+  boolean hasLock = false;
+  ManagedLocker(ReentrantLock lock) { this.lock = lock; }
+  public boolean block() {
+    if (!hasLock)
+      lock.lock();
+    return true;
+  }
+  public boolean isReleasable() {
+    return hasLock || (hasLock = lock.tryLock());
+  }
+}</code>
       <para>Here is a class that possibly blocks waiting for an
             item on a given queue:</para>
-      <code lang="text/java">{@code
-            class QueueTaker&lt;E&gt; implements ManagedBlocker {
-              final BlockingQueue&lt;E&gt; queue;
-              volatile E item = null;
-              QueueTaker(BlockingQueue&lt;E&gt; q) { this.queue = q; }
-              public boolean block() throws InterruptedException {
-                if (item == null)
-                  item = queue.take();
-                return true;
-              }
-              public boolean isReleasable() {
-                return item != null || (item = queue.poll()) != null;
-              }
-              public E getItem() { // call after pool.managedBlock completes
-                return item;
-              }
-            }}</code>
+      <code lang="text/java">class QueueTaker&lt;E&gt; implements ManagedBlocker {
+  final BlockingQueue&lt;E&gt; queue;
+  volatile E item = null;
+  QueueTaker(BlockingQueue&lt;E&gt; q) { this.queue = q; }
+  public boolean block() throws InterruptedException {
+    if (item == null)
+      item = queue.take();
+    return true;
+  }
+  public boolean isReleasable() {
+    return item != null || (item = queue.poll()) != null;
+  }
+  public E getItem() { // call after pool.managedBlock completes
+    return item;
+  }
+}</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/java/util/concurrent/ForkJoinPool.ManagedBlocker" title="Reference documentation">Java documentation for <code>java.util.concurrent.ForkJoinPool.ManagedBlocker</code>.</a>
@@ -136,6 +134,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.InterruptedException">if interrupted while waiting
+                (the method is not required to do so, but is allowed to)</exception>
       </Docs>
     </Member>
     <Member MemberName="IsReleasable">

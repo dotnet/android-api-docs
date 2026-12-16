@@ -112,7 +112,7 @@
         <param name="mode">the access mode, as described
                                above</param>
         <summary>Creates a random access file stream to read from, and optionally to
-            write to, the file specified by the <c>File</c> argument.</summary>
+            write to, the file specified by the <see cref="T:Java.IO.File" /> argument.</summary>
         <remarks>
           <para>Creates a random access file stream to read from, and optionally to
             write to, the file specified by the <c>File</c> argument.  A new <c>FileDescriptor</c> object is created to represent this file connection.</para>
@@ -138,7 +138,7 @@
                 synchronously to the underlying storage device. &lt;/td&gt;&lt;/tr&gt;
             &lt;/table&gt;
             
-            The <c>"rws"</c> and <c>"rwd"</c> modes work much like the <c>java.nio.channels.FileChannel#force(boolean) force(boolean)</c> method of
+            The <c>"rws"</c> and <c>"rwd"</c> modes work much like the <see cref="M:Java.Nio.Channels.FileChannel.Force(System.Boolean)">force(boolean)</see> method of
             the <c>java.nio.channels.FileChannel</c> class, passing arguments of
             <c>true</c> and <c>false</c>, respectively, except that they always
             apply to every I/O operation and are therefore often more efficient.  If
@@ -171,9 +171,19 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.FileNotFoundException">if the file cannot be opened or created according to <c>mode</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>mode</c> is not <c>"r"</c>, <c>"rw"</c>, <c>"rws"</c> or <c>"rwd"</c>.
-</exception>
+        <exception cref="T:Java.IO.FileNotFoundException">if the mode is <c>"r"</c> but the given file object does
+                not denote an existing regular file, or if the mode begins
+                with <c>"rw"</c> but the given file object does not denote
+                an existing, writable regular file and a new regular file of
+                that name cannot be created, or if some other error occurs
+                while opening or creating the file</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the mode argument is not equal
+                to one of <c>"r"</c>, <c>"rw"</c>, <c>"rws"</c>, or
+                <c>"rwd"</c></exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and its
+                <c>checkRead</c> method denies read access to the file
+                or the mode is "rw" and the security manager's
+                <c>checkWrite</c> method denies write access to the file</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -230,11 +240,11 @@
         <remarks>
           <para>Creates a random access file stream to read from, and optionally
             to write to, a file with the specified name. A new
-            <c>FileDescriptor</c> object is created to represent the
+            <see cref="T:Java.IO.FileDescriptor" /> object is created to represent the
             connection to the file.</para>
           <para>The <c>mode</c> argument specifies the access mode with which the
             file is to be opened.  The permitted values and their meanings are as
-            specified for the &lt;c&gt;RandomAccessFile(File,String)&lt;/c&gt; constructor.</para>
+            specified for the <c>RandomAccessFile(File,String)</c> constructor.</para>
           <para>If there is a security manager, its <c>checkRead</c> method
             is called with the <c>name</c> argument
             as its argument to see if read access to the file is allowed.
@@ -254,9 +264,19 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.FileNotFoundException">if the file cannot be opened or created according to <c>mode</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>mode</c> is not <c>"r"</c>, <c>"rw"</c>, <c>"rws"</c> or <c>"rwd"</c>.
-</exception>
+        <exception cref="T:Java.IO.FileNotFoundException">if the mode is <c>"r"</c> but the given string does not
+                denote an existing regular file, or if the mode begins with
+                <c>"rw"</c> but the given string does not denote an
+                existing, writable regular file and a new regular file of
+                that name cannot be created, or if some other error occurs
+                while opening or creating the file</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the mode argument is not equal
+                to one of <c>"r"</c>, <c>"rw"</c>, <c>"rws"</c>, or
+                <c>"rwd"</c></exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and its
+                <c>checkRead</c> method denies read access to the file
+                or the mode is "rw" and the security manager's
+                <c>checkWrite</c> method denies write access to the file</exception>
       </Docs>
     </Member>
     <Member MemberName="Channel">
@@ -293,9 +313,8 @@
         <remarks>
           <para>Returns the unique <c>java.nio.channels.FileChannel FileChannel</c>
             object associated with this file.</para>
-          <para>The <c>java.nio.channels.FileChannel#position()
-            position</c> of the returned channel will always be equal to
-            this object's file-pointer offset as returned by the <c>#getFilePointer getFilePointer</c> method.  Changing this object's
+          <para>The <see cref="M:Java.Nio.Channels.FileChannel.Position" /> of the returned channel will always be equal to
+            this object's file-pointer offset as returned by the <see cref="P:Java.IO.RandomAccessFile.FilePointer" /> method.  Changing this object's
             file-pointer offset, whether explicitly or by reading or writing bytes,
             will change the position of the channel, and vice versa.  Changing the
             file's length via this object will change the length seen via the file
@@ -360,8 +379,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while closing this file.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
       </Docs>
     </Member>
     <Member MemberName="FD">
@@ -551,8 +569,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if this file is closed or some other I/O error occurs.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
       </Docs>
     </Member>
     <Member MemberName="Read">
@@ -599,8 +616,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs. Not thrown if
+                end-of-file has been reached.</exception>
       </Docs>
     </Member>
     <Member MemberName="Read">
@@ -656,8 +673,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.
-</exception>
+        <exception cref="T:Java.IO.IOException">If the first byte cannot be read for any reason
+                other than end of file, or if the random access file has been closed, or if
+                some other I/O error occurs.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">If <c>b</c> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="Read">
@@ -718,9 +737,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>byteOffset  buffer.length</c>.</exception>
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.
-</exception>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">If <c>off</c> is negative,
+                <c>len</c> is negative, or <c>len</c> is greater than
+                <c>b.length - off</c></exception>
+        <exception cref="T:Java.IO.IOException">If the first byte cannot be read for any reason
+                other than end of file, or if the random access file has been closed, or if
+                some other I/O error occurs.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">If <c>b</c> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadAsync">
@@ -858,8 +881,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of this file is detected.</exception>
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.</exception>
+        <exception cref="T:Java.IO.EOFException">if this file has reached the end.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.WriteBoolean(System.Boolean)" />
       </Docs>
     </Member>
@@ -936,8 +959,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of this file is detected.</exception>
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.</exception>
+        <exception cref="T:Java.IO.EOFException">if this file has reached the end.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.WriteBoolean(System.Boolean)" />
       </Docs>
     </Member>
@@ -1015,8 +1038,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of this file is detected.</exception>
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.</exception>
+        <exception cref="T:Java.IO.EOFException">if this file reaches the end before reading
+                two bytes.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.WriteChar(System.Int32)" />
       </Docs>
     </Member>
@@ -1090,8 +1114,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of this file is detected.</exception>
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.</exception>
+        <exception cref="T:Java.IO.EOFException">if this file reaches the end before reading
+                eight bytes.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.WriteDouble(System.Double)" />
       </Docs>
     </Member>
@@ -1165,8 +1190,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of this file is detected.</exception>
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.</exception>
+        <exception cref="T:Java.IO.EOFException">if this file reaches the end before reading
+                four bytes.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.WriteFloat(System.Single)" />
       </Docs>
     </Member>
@@ -1243,7 +1269,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException" />
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
+        <exception cref="T:Java.IO.EOFException">if this file reaches the end before reading
+                all the bytes.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadFully">
@@ -1301,11 +1329,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of the source stream is reached before enough
-             bytes have been read.</exception>
+        <exception cref="T:Java.IO.EOFException">if this file reaches the end before reading
+                all the bytes.</exception>
         <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>offset </c> or <c>byteCount </c>, or
              <c>offset + byteCount &gt; dst.length</c>.</exception>
-        <exception cref="T:Java.IO.IOException">if a problem occurs while reading from this stream.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <exception cref="T:Java.Lang.NullPointerException">if <c>dst</c> is null.
 </exception>
       </Docs>
@@ -1430,8 +1458,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of this file is detected.</exception>
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.</exception>
+        <exception cref="T:Java.IO.EOFException">if this file reaches the end before reading
+                four bytes.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.WriteInt(System.Int32)" />
       </Docs>
     </Member>
@@ -1516,8 +1545,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadLineAsync">
@@ -1608,8 +1636,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of this file is detected.</exception>
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.</exception>
+        <exception cref="T:Java.IO.EOFException">if this file reaches the end before reading
+                eight bytes.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.WriteLong(System.Int64)" />
       </Docs>
     </Member>
@@ -1687,8 +1716,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of this file is detected.</exception>
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.</exception>
+        <exception cref="T:Java.IO.EOFException">if this file reaches the end before reading
+                two bytes.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.WriteShort(System.Int32)" />
       </Docs>
     </Member>
@@ -1759,8 +1789,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of this file is detected.</exception>
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.</exception>
+        <exception cref="T:Java.IO.EOFException">if this file has reached the end.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.WriteByte(System.Int32)" />
       </Docs>
     </Member>
@@ -1838,8 +1868,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of this file is detected.</exception>
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.</exception>
+        <exception cref="T:Java.IO.EOFException">if this file reaches the end before reading
+                two bytes.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.WriteShort(System.Int32)" />
       </Docs>
     </Member>
@@ -1921,9 +1952,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of this file is detected.</exception>
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.</exception>
-        <exception cref="T:Java.IO.UTFDataFormatException">if the bytes read cannot be decoded into a character string.</exception>
+        <exception cref="T:Java.IO.EOFException">if this file reaches the end before
+                reading all the bytes.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
+        <exception cref="T:Java.IO.UTFDataFormatException">if the bytes do not represent
+                valid modified UTF-8 encoding of a Unicode string.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.WriteUTF(System.String)" />
       </Docs>
     </Member>
@@ -2002,9 +2035,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if this file is closed, <c>pos </c> or another I/O error
-             occurs.
-</exception>
+        <exception cref="T:Java.IO.IOException">if <c>pos</c> is less than
+                <c>0</c> or if an I/O error occurs.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetLength">
@@ -2058,8 +2090,7 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.IllegalArgumentException">if <c>newLength </c>.</exception>
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.
-</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="SkipBytes">
@@ -2113,8 +2144,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
       </Docs>
     </Member>
     <Member MemberName="SkipBytesAsync">
@@ -2250,8 +2280,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs while writing to this file.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
       </Docs>
     </Member>
     <Member MemberName="Write">
@@ -2297,7 +2326,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.Read" />
       </Docs>
     </Member>
@@ -2355,8 +2384,7 @@
         <since version="Added in API level 1" />
         <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>byteCount </c>, <c>byteOffset </c> or <c>byteCount +
              byteOffset</c> is greater than the size of <c>buffer</c>.</exception>
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs while writing to this file.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
       </Docs>
     </Member>
     <Member MemberName="WriteAsync">
@@ -2498,7 +2526,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.ReadBoolean" />
       </Docs>
     </Member>
@@ -2570,7 +2598,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if this file is closed or another I/O error occurs.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.ReadByte" />
         <altmember cref="M:Java.IO.RandomAccessFile.ReadUnsignedByte" />
       </Docs>
@@ -2649,8 +2677,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs while writing to this file.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
       </Docs>
     </Member>
     <Member MemberName="WriteBytesAsync">
@@ -2730,7 +2757,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs while writing to this file.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.ReadChar" />
       </Docs>
     </Member>
@@ -2808,7 +2835,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs while writing to this file.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.ReadChar" />
       </Docs>
     </Member>
@@ -2893,7 +2920,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs while writing to this file.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.ReadDouble" />
       </Docs>
     </Member>
@@ -2971,7 +2998,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs while writing to this file.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.ReadFloat" />
       </Docs>
     </Member>
@@ -3043,7 +3070,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs while writing to this file.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.ReadInt" />
       </Docs>
     </Member>
@@ -3115,7 +3142,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs while writing to this file.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.ReadLong" />
       </Docs>
     </Member>
@@ -3187,7 +3214,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs while writing to this file.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.ReadShort" />
         <altmember cref="M:Java.IO.IDataInput.ReadUnsignedShort" />
       </Docs>
@@ -3274,7 +3301,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs while writing to this file.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
         <exception cref="T:Java.IO.UTFDataFormatException">if the encoded string is longer than 65535 bytes.</exception>
         <altmember cref="M:Java.IO.RandomAccessFile.ReadUTF" />
       </Docs>
