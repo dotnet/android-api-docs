@@ -59,8 +59,8 @@
             available then an invocation of that method will return <c>null</c>.</para>
       <para>Read and write operations are synchronized to guarantee the atomic
             completion of critical operations; therefore invoking methods
-            <see cref="M:Java.IO.Console.ReadLine" />, <see cref="M:Java.IO.Console.ReadPassword" />, <c>#format format()</c>,
-            <c>#printf printf()</c> as well as the read, format and write operations
+            <see cref="M:Java.IO.Console.ReadLine" />, <see cref="M:Java.IO.Console.ReadPassword" />, <see cref="M:Java.IO.Console.Format(System.String,Java.Lang.Object[])" />,
+            <see cref="M:Java.IO.Console.Printf(System.String,Java.Lang.Object[])" /> as well as the read, format and write operations
             on the objects returned by <see cref="M:Java.IO.Console.Reader" /> and <see cref="M:Java.IO.Console.Writer" /> may
             block in multithreaded scenarios.</para>
       <para>Invoking <c>close()</c> on the objects returned by the <see cref="M:Java.IO.Console.Reader" />
@@ -72,22 +72,19 @@
             if additional characters are later entered on the console's input
             device.</para>
       <para>Unless otherwise specified, passing a <c>null</c> argument to any method
-            in this class will cause a <c>NullPointerException</c> to be thrown.</para>
+            in this class will cause a <see cref="T:Java.Lang.NullPointerException" /> to be thrown.</para>
       <para><b>Security note:</b>
             If an application needs to read a password or other secure data, it should
             use <see cref="M:Java.IO.Console.ReadPassword" /> or <see cref="M:Java.IO.Console.ReadPassword(System.String,Java.Lang.Object[])" /> and
             manually zero the returned character array after processing to minimize the
-            lifetime of sensitive data in memory.
-            
-            &lt;blockquote&gt;</para>
-      <code lang="text/java">            Console cons;
-            char[] passwd;
-            if ((cons = System.console()) != null &amp;&amp;
-                (passwd = cons.readPassword("[%s]", "Password:")) != null) {
-                ...
-                java.util.Arrays.fill(passwd, ' ');
-            }</code>
-      <para>&lt;/blockquote&gt;</para>
+            lifetime of sensitive data in memory.</para>
+      <code lang="text/java">Console cons;
+char[] passwd;
+if ((cons = System.console()) != null &amp;&amp;
+    (passwd = cons.readPassword("[%s]", "Password:")) != null) {
+    ...
+    java.util.Arrays.fill(passwd, ' ');
+}</code>
       <para>Added in 1.6.</para>
       <para>
         <format type="text/html">
@@ -128,17 +125,17 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns the <c>java.nio.charset.Charset Charset</c> object used for
+        <summary>Returns the <see cref="T:Java.Nio.Charset.Charset" /> object used for
             the <c>Console</c>.</summary>
-        <returns>a <c>java.nio.charset.Charset Charset</c> object used for the
-                     <c>Console</c></returns>
+        <returns>a <see cref="T:Java.Nio.Charset.Charset" /> object used for the
+                <c>Console</c></returns>
         <remarks>
-          <para>Returns the <c>java.nio.charset.Charset Charset</c> object used for
+          <para>Returns the <see cref="T:Java.Nio.Charset.Charset" /> object used for
             the <c>Console</c>.</para>
           <para>The returned charset corresponds to the input and output source
             (e.g., keyboard and/or display) specified by the host environment or user.
             It may not necessarily be the same as the default charset returned from
-            <c>java.nio.charset.Charset#defaultCharset() Charset.defaultCharset()</c>.</para>
+            <see cref="M:Java.Nio.Charset.Charset.DefaultCharset" />.</para>
           <para>Added in 17.</para>
           <para>
             <format type="text/html">
@@ -234,14 +231,13 @@
         <param name="fmt">A format string as described in &lt;a
                     href="../util/Formatter.html#syntax"&gt;Format string syntax&lt;/a&gt;</param>
         <param name="args">Arguments referenced by the format specifiers in the format
-                    string.  If there are more arguments than format specifiers, the
-                    extra arguments are ignored.  The number of arguments is
-                    variable and may be zero.  The maximum number of arguments is
-                    limited by the maximum dimension of a Java array as defined by
-                    <i>The Java&#8482; Virtual Machine Specification</i>.
-                    The behaviour on a
-                    <c>null</c> argument depends on the &lt;a
-                    href="../util/Formatter.html#syntax"&gt;conversion&lt;/a&gt;.</param>
+                string.  If there are more arguments than format specifiers, the
+                extra arguments are ignored.  The number of arguments is
+                variable and may be zero.  The maximum number of arguments is
+                limited by the maximum dimension of a Java array as defined by
+                <i>The Java Virtual Machine Specification</i>.
+                The behaviour on a
+                <c>null</c> argument depends on the conversion.</param>
         <summary>Writes a formatted string to this console's output stream using
             the specified format string and arguments.</summary>
         <returns>This console</returns>
@@ -257,6 +253,12 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Util.IllegalFormatException">If a format string contains an illegal syntax, a format
+                specifier that is incompatible with the given arguments,
+                insufficient arguments given the format string, or other
+                illegal conditions.  For specification of all possible
+                formatting errors, see the Details section
+                of the formatter class specification.</exception>
       </Docs>
     </Member>
     <Member MemberName="FormatAsync">
@@ -406,18 +408,24 @@
         <param name="format">A format string as described in &lt;a
                     href="../util/Formatter.html#syntax"&gt;Format string syntax&lt;/a&gt;.</param>
         <param name="args">Arguments referenced by the format specifiers in the format
-                    string.  If there are more arguments than format specifiers, the
-                    extra arguments are ignored.  The number of arguments is
-                    variable and may be zero.  The maximum number of arguments is
-                    limited by the maximum dimension of a Java array as defined by
-                    <i>The Java&#8482; Virtual Machine Specification</i>.
-                    The behaviour on a
-                    <c>null</c> argument depends on the &lt;a
-                    href="../util/Formatter.html#syntax"&gt;conversion&lt;/a&gt;.</param>
+                string.  If there are more arguments than format specifiers, the
+                extra arguments are ignored.  The number of arguments is
+                variable and may be zero.  The maximum number of arguments is
+                limited by the maximum dimension of a Java array as defined by
+                <i>The Java Virtual Machine Specification</i>.
+                The behaviour on a
+                <c>null</c> argument depends on the conversion.</param>
         <summary>A convenience method to write a formatted string to this console's
             output stream using the specified format string and arguments.</summary>
         <returns>This console</returns>
         <remarks>
+          <para>A convenience method to write a formatted string to this console's
+            output stream using the specified format string and arguments.</para>
+          <para>An invocation of this method of the form
+            <c>con.printf(format, args)</c> behaves in exactly the same way
+            as the invocation of</para>
+          <code lang="text/java">con.format(format, args)</code>
+          <para>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/io/Console#printf(java.lang.String,%20java.lang.Object[])" title="Reference documentation">Java documentation for <code>java.io.Console.printf(java.lang.String, java.lang.Object[])</code>.</a>
@@ -429,6 +437,12 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Util.IllegalFormatException">If a format string contains an illegal syntax, a format
+                specifier that is incompatible with the given arguments,
+                insufficient arguments given the format string, or other
+                illegal conditions.  For specification of all possible
+                formatting errors, see the Details section of the
+                formatter class specification.</exception>
       </Docs>
     </Member>
     <Member MemberName="PrintfAsync">
@@ -496,28 +510,25 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Retrieves the unique <c>java.io.Reader Reader</c> object associated
+        <summary>Retrieves the unique <see cref="T:Java.IO.Reader" /> object associated
             with this console.</summary>
         <returns>The reader associated with this console</returns>
         <remarks>
-          <para>Retrieves the unique <c>java.io.Reader Reader</c> object associated
+          <para>Retrieves the unique <see cref="T:Java.IO.Reader" /> object associated
             with this console.</para>
           <para>This method is intended to be used by sophisticated applications, for
-            example, a <c>java.util.Scanner</c> object which utilizes the rich
-            parsing/scanning functionality provided by the <c>Scanner</c>:
-            &lt;blockquote&gt;</para>
+            example, a <see cref="T:Java.Util.Scanner" /> object which utilizes the rich
+            parsing/scanning functionality provided by the <c>Scanner</c>:</para>
           <code lang="text/java">Console con = System.console();
-            if (con != null) {
-                Scanner sc = new Scanner(con.reader());
-                ...
-            }
-            </code>
-          <para>&lt;/blockquote&gt;</para>
+if (con != null) {
+    Scanner sc = new Scanner(con.reader());
+    ...
+}</code>
           <para>For simple applications requiring only line-oriented reading, use
-            <c>#readLine</c>.</para>
-          <para>The bulk read operations <c>java.io.Reader#read(char[]) read(char[]) </c>,
-            <c>java.io.Reader#read(char[], int, int) read(char[], int, int) </c> and
-            <c>java.io.Reader#read(java.nio.CharBuffer) read(java.nio.CharBuffer)</c>
+            <c>readLine</c>.</para>
+          <para>The bulk read operations <see cref="M:Java.IO.Reader.Read(System.Char[])">read(char[])</see>,
+            <see cref="M:Java.IO.Reader.Read(System.Char[],System.Int32,System.Int32)">read(char[], int, int)</see> and
+            <see cref="M:Java.IO.Reader.Read(Java.Nio.CharBuffer)">read(java.nio.CharBuffer)</see>
             on the returned object will not read in characters beyond the line
             bound for each invocation, even if the destination buffer has space for
             more characters. The <c>Reader</c>'s <c>read</c> methods may block if a
@@ -578,6 +589,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
+        <exception cref="T:Java.IO.IOError">If an I/O error occurs.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadLine">
@@ -634,6 +646,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Util.IllegalFormatException">If a format string contains an illegal syntax, a format
+                specifier that is incompatible with the given arguments,
+                insufficient arguments given the format string, or other
+                illegal conditions.  For specification of all possible
+                formatting errors, see the Details section
+                of the formatter class specification.</exception>
+        <exception cref="T:Java.IO.IOError">If an I/O error occurs.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadLineAsync">
@@ -747,6 +766,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
+        <exception cref="T:Java.IO.IOError">If an I/O error occurs.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadPassword">
@@ -803,6 +823,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Util.IllegalFormatException">If a format string contains an illegal syntax, a format
+                specifier that is incompatible with the given arguments,
+                insufficient arguments given the format string, or other
+                illegal conditions.  For specification of all possible
+                formatting errors, see the Details
+                section of the formatter class specification.</exception>
+        <exception cref="T:Java.IO.IOError">If an I/O error occurs.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadPasswordAsync">
@@ -966,11 +993,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Retrieves the unique <c>java.io.PrintWriter PrintWriter</c> object
+        <summary>Retrieves the unique <see cref="T:Java.IO.PrintWriter" /> object
             associated with this console.</summary>
         <returns>The printwriter associated with this console</returns>
         <remarks>
-          <para>Retrieves the unique <c>java.io.PrintWriter PrintWriter</c> object
+          <para>Retrieves the unique <see cref="T:Java.IO.PrintWriter" /> object
             associated with this console.</para>
           <para>
             <format type="text/html">

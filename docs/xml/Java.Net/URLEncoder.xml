@@ -31,30 +31,40 @@
       <para>Utility class for HTML form encoding. This class contains static methods
             for converting a String to the <c>application/x-www-form-urlencoded</c> MIME
             format. For more information about HTML form encoding, consult the HTML
-            <see href="http://www.w3.org/TR/html4/">specification</see>.</para>
-      <para>When encoding a String, the following rules apply:
-            
-            &lt;ul&gt;
-            &lt;li&gt;The alphanumeric characters &amp;quot;<c>a</c>&amp;quot; through
-                &amp;quot;<c>z</c>&amp;quot;, &amp;quot;<c>A</c>&amp;quot; through
-                &amp;quot;<c>Z</c>&amp;quot; and &amp;quot;<c>0</c>&amp;quot;
-                through &amp;quot;<c>9</c>&amp;quot; remain the same.
-            &lt;li&gt;The special characters &amp;quot;<c>.</c>&amp;quot;,
-                &amp;quot;<c>-</c>&amp;quot;, &amp;quot;<c>*</c>&amp;quot;, and
-                &amp;quot;<c>_</c>&amp;quot; remain the same.
-            &lt;li&gt;The space character &amp;quot; &amp;nbsp; &amp;quot; is
-                converted into a plus sign &amp;quot;<c>+</c>&amp;quot;.
-            &lt;li&gt;All other characters are unsafe and are first converted into
-                one or more bytes using some encoding scheme. Then each byte is
-                represented by the 3-character string
-                &amp;quot;<i><c>%xy</c></i>&amp;quot;, where <i>xy</i> is the
-                two-digit hexadecimal representation of the byte.
-                The recommended encoding scheme to use is UTF-8. However,
-                for compatibility reasons, if an encoding is not specified,
-                then the default encoding of the platform is used.
-            &lt;/ul&gt;</para>
-      <para>For example using UTF-8 as the encoding scheme the string &amp;quot;The
-            string &amp;#252;</para>
+            specification.</para>
+      <para>When encoding a String, the following rules apply:</para>
+      <list type="bullet">
+        <item>
+          <description>The alphanumeric characters "<c>a</c>" through
+            "<c>z</c>", "<c>A</c>" through
+            "<c>Z</c>" and "<c>0</c>"
+            through "<c>9</c>" remain the same.</description>
+        </item>
+        <item>
+          <description>The special characters "<c>.</c>",
+            "<c>-</c>", "<c>*</c>", and
+            "<c>_</c>" remain the same.</description>
+        </item>
+        <item>
+          <description>The space character "   " is
+            converted into a plus sign "<c>+</c>".</description>
+        </item>
+        <item>
+          <description>All other characters are unsafe and are first converted into
+            one or more bytes using some encoding scheme. Then each byte is
+            represented by the 3-character string
+            "<i><c>%xy</c></i>", where <i>xy</i> is the
+            two-digit hexadecimal representation of the byte.
+            The recommended encoding scheme to use is UTF-8. However,
+            for compatibility reasons, if an encoding is not specified,
+            then the default encoding of the platform is used.</description>
+        </item>
+      </list>
+      <para>For example using UTF-8 as the encoding scheme the string "The
+            string ü@foo-bar" would get converted to
+            "The+string+%C3%BC%40foo-bar" because in UTF-8 the character
+            ü is encoded as two bytes C3 (hex) and BC (hex), and the
+            character @ is encoded as one byte 40 (hex).</para>
       <para>Added in 1.0.</para>
       <para>
         <format type="text/html">
@@ -133,8 +143,8 @@
             format. This method uses the platform's default encoding
             as the encoding scheme to obtain the bytes for unsafe characters.</para>
           <para>This member is deprecated. The resulting string may vary depending on the platform's
-                        default encoding. Instead, use the <see cref="M:Java.Net.URLEncoder.Encode(System.String,System.String)" />
-                        method to specify the encoding.</para>
+            default encoding. Instead, use the encode(String,String)
+            method to specify the encoding.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/net/URLEncoder#encode(java.lang.String)" title="Reference documentation">Java documentation for <code>java.net.URLEncoder.encode(java.lang.String)</code>.</a>
@@ -185,16 +195,16 @@
           <c>String</c> to be translated.</param>
         <param name="charset">the given charset</param>
         <summary>Translates a string into <c>application/x-www-form-urlencoded</c>
-            format using a specific java.</summary>
+            format using a specific <see cref="T:Java.Nio.Charset.Charset" />.</summary>
         <returns>the translated <c>String</c>.</returns>
         <remarks>
           <para>Translates a string into <c>application/x-www-form-urlencoded</c>
-            format using a specific java.nio.charset.Charset Charset.
+            format using a specific <see cref="T:Java.Nio.Charset.Charset" />.
             This method uses the supplied charset to obtain the bytes for unsafe
             characters.</para>
-          <para>&lt;em&gt;&lt;strong&gt;Note:&lt;/strong&gt; The <see href="http://www.w3.org/TR/html40/appendix/notes.html#non-ascii-chars">
+          <para><i><b>Note:</b> The <see href="http://www.w3.org/TR/html40/appendix/notes.html#non-ascii-chars">
             World Wide Web Consortium Recommendation</see> states that
-            UTF-8 should be used. Not doing so may introduce incompatibilities.&lt;/em&gt;</para>
+            UTF-8 should be used. Not doing so may introduce incompatibilities.</i></para>
           <para>Added in 10.</para>
           <para>
             <format type="text/html">
@@ -207,6 +217,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>s</c> or <c>charset</c> is <c>null</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="Encode">
@@ -248,8 +259,8 @@
         <remarks>
           <para>Translates a string into <c>application/x-www-form-urlencoded</c>
             format using a specific encoding scheme.</para>
-          <para>This method behaves the same as String encode(String s, Charset charset)
-            except that it will java.nio.charset.Charset#forName look up the charset
+          <para>This method behaves the same as <see cref="M:Java.Net.URLEncoder.Encode(System.String,Java.Nio.Charset.Charset)">encode(String s, Charset charset)</see>
+            except that it will look up the charset
             using the given encoding name.</para>
           <para>Added in 1.4.</para>
           <para>
@@ -264,7 +275,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.UnsupportedEncodingException" />
+        <exception cref="T:Java.IO.UnsupportedEncodingException">If the named encoding is not supported</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
