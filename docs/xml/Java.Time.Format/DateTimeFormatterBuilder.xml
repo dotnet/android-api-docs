@@ -310,7 +310,7 @@
             preceding decimal point. The preceding value is not output.
             For example, the second-of-minute value of 15 would be output as <c>.25</c>.</para>
           <para>The width of the printed fraction can be controlled. Setting the
-            minimum width to zero will cause no output to be generated.
+            minimum width to zero will cause no output to be generated when the fractional value is zero.
             The printed fraction will have the minimum width necessary between
             the minimum and maximum widths - trailing zeroes are omitted.
             No rounding occurs due to the maximum width - digits are simply dropped.</para>
@@ -491,7 +491,7 @@
             may be outside the maximum range of <c>LocalDateTime</c>.</para>
           <para>The <see cref="T:Java.Time.Format.ResolverStyle">resolver style</see> has no effect on instant parsing.
             The end-of-day time of '24:00' is handled as midnight at the start of the following day.
-            The leap-second time of '23:59:59' is handled to some degree, see
+            The leap-second time of '23:59:60' is handled to some degree, see
             <see cref="M:Java.Time.Format.DateTimeFormatter.ParsedLeapSecond" /> for full details.</para>
           <para>When formatting, the instant will always be suffixed by 'Z' to indicate UTC.
             When parsing, the behaviour of <see cref="M:Java.Time.Format.DateTimeFormatterBuilder.AppendOffsetId" />
@@ -1838,15 +1838,15 @@ builder.appendText(MONTH_OF_YEAR, map);</code>
       </Parameters>
       <Docs>
         <param name="field">the field to append, not null</param>
-        <param name="width">the field width of the printed and parsed field, from 1 to 10</param>
-        <param name="maxWidth">the maximum field width of the printed field, from 1 to 10</param>
-        <param name="baseValue">the base value of the range of valid values</param>
+        <param name="width">the field width of the printed and parsed field, from 1 to 9</param>
+        <param name="maxWidth">the maximum field width of the printed field, from <paramref name="width" /> to 9</param>
+        <param name="baseValue">the base value of the range of valid values, within the field's valid range</param>
         <summary>Appends the reduced value of a date-time field to the formatter.</summary>
         <returns>this, for chaining, not null</returns>
         <remarks>
           <para>Appends the reduced value of a date-time field to the formatter.</para>
           <para>Since fields such as year vary by chronology, it is recommended to use the
-            <see cref="M:Java.Time.Format.DateTimeFormatterBuilder.AppendValueReduced(Java.Time.Temporal.ITemporalField,System.Int32,System.Int32,Java.Time.Chrono.IChronoLocalDate)" /> date}
+            <see cref="M:Java.Time.Format.DateTimeFormatterBuilder.AppendValueReduced(Java.Time.Temporal.ITemporalField,System.Int32,System.Int32,Java.Time.Chrono.IChronoLocalDate)">date</see>
             variant of this method in most cases. This variant is suitable for
             simple fields or working with only the ISO chronology.</para>
           <para>For formatting, the <c>width</c> and <c>maxWidth</c> are used to
@@ -1869,10 +1869,13 @@ builder.appendText(MONTH_OF_YEAR, map);</code>
             During parsing, the text <c>"12"</c> will result in the value <c>2012</c> as that
             is the value within the range where the last two characters are "12".
             By contrast, parsing the text <c>"1915"</c> will result in the value <c>1915</c>.</para>
+          <para>The sum of <paramref name="baseValue" /> and 10 raised to <paramref name="maxWidth" /> must not exceed 2,147,483,647.
+            Thus, a width of 10 is not accepted by this overload.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/java/time/format/DateTimeFormatterBuilder#appendValueReduced(java.time.temporal.TemporalField,%20int,%20int,%20int)" title="Reference documentation">Java documentation for <code>java.time.format.DateTimeFormatterBuilder.appendValueReduced(java.time.temporal.TemporalField, int, int, int)</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.IllegalArgumentException">if the width or base value is invalid</exception>
+        <exception cref="T:Java.Time.DateTimeException">if the sum of <paramref name="baseValue" /> and 10 raised to <paramref name="maxWidth" /> exceeds 2,147,483,647</exception>
       </Docs>
     </Member>
     <Member MemberName="AppendZoneId">
