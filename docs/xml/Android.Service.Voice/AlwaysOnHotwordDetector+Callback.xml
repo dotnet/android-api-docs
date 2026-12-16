@@ -193,9 +193,15 @@
         <Parameter Name="eventPayload" Type="Android.Service.Voice.AlwaysOnHotwordDetector+EventPayload" />
       </Parameters>
       <Docs>
-        <param name="eventPayload">The detection event data, which can include trigger audio if it was requested.</param>
-        <summary>Called when the keyphrase is detected.</summary>
+        <param name="eventPayload">Payload data for the detection event. This may contain the trigger
+                audio, if requested when calling <see cref="M:Android.Service.Voice.AlwaysOnHotwordDetector.StartRecognition(Android.Service.Voice.RecognitionFlag)" /> or if the audio comes from the <c>android.service.wearable.WearableSensingService</c>. This value cannot be null.</param>
+        <summary>Called when the keyphrase is spoken.</summary>
         <remarks>
+          <para>Called when the keyphrase is spoken.</para>
+          <para>If <c>eventPayload.isRecognitionStopped()</c> returns true, this implicitly stops
+            listening for the keyphrase once it's detected. Clients should start a recognition again
+            once they are done handling this detection.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/voice/AlwaysOnHotwordDetector.Callback#onDetected(android.service.voice.AlwaysOnHotwordDetector.EventPayload)" title="Reference documentation">Android reference for <code>android.service.voice.AlwaysOnHotwordDetector.Callback.onDetected</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -221,13 +227,13 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Called when hotword detection fails because of an error.</summary>
+        <summary>Called when the detection fails due to an error.</summary>
         <remarks>
-          <para>Called when hotword detection fails because of an error.</para>
+          <para>Called when the detection fails due to an error.</para>
           <para>This member is deprecated. On <see cref="F:Android.OS.BuildVersionCodes.UpsideDownCake" /> and above,
-            implement <c>HotwordDetector.Callback#onFailure(HotwordDetectionServiceFailure)</c>,
-            <c>AlwaysOnHotwordDetector.Callback#onFailure(SoundTriggerFailure)</c>,
-            <c>HotwordDetector.Callback#onUnknownFailure(String)</c> instead.</para>
+            implement <c>HotwordDetector.Callback.onFailure(HotwordDetectionServiceFailure)</c>,
+            <c>AlwaysOnHotwordDetector.Callback.onFailure(SoundTriggerFailure)</c>,
+            <c>HotwordDetector.Callback.onUnknownFailure(String)</c> instead.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/voice/AlwaysOnHotwordDetector.Callback#onError()" title="Reference documentation">Java documentation for <code>android.service.voice.AlwaysOnHotwordDetector.Callback.onError()</code>.</a>
@@ -262,9 +268,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Called when hotword recognition is temporarily paused.</summary>
+        <summary>Called when the recognition is paused temporarily for some reason.</summary>
         <remarks>
-          <para>Called when hotword recognition is temporarily paused. Use this notification to update the user interface if needed.</para>
+          <para>Called when the recognition is paused temporarily for some reason.
+            This is an informational callback, and the clients shouldn't be doing anything here
+            except showing an indication on their UI if they have to.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/voice/AlwaysOnHotwordDetector.Callback#onRecognitionPaused()" title="Reference documentation">Java documentation for <code>android.service.voice.AlwaysOnHotwordDetector.Callback.onRecognitionPaused()</code>.</a>
@@ -299,9 +307,11 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Called when hotword recognition resumes after a temporary pause.</summary>
+        <summary>Called when the recognition is resumed after it was temporarily paused.</summary>
         <remarks>
-          <para>Called when hotword recognition resumes after a temporary pause. Use this notification to update the user interface if needed.</para>
+          <para>Called when the recognition is resumed after it was temporarily paused.
+            This is an informational callback, and the clients shouldn't be doing anything here
+            except showing an indication on their UI if they have to.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/voice/AlwaysOnHotwordDetector.Callback#onRecognitionResumed()" title="Reference documentation">Java documentation for <code>android.service.voice.AlwaysOnHotwordDetector.Callback.onRecognitionResumed()</code>.</a>

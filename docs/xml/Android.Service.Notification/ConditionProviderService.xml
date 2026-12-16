@@ -44,29 +44,29 @@
             <see cref="F:Android.Service.Notification.ConditionProviderService.MetaDataRuleType" /> and <see cref="F:Android.Service.Notification.ConditionProviderService.MetaDataConfigurationActivity" /> tags and request the
             <see cref="F:Android.Manifest.Permission.AccessNotificationPolicy" /> permission. For example:</para>
       <code lang="text/java">&lt;service android:name=".MyConditionProvider"
-                     android:label="&#64;string/service_name"
-                     android:permission="android.permission.BIND_CONDITION_PROVIDER_SERVICE"&gt;
-                &lt;intent-filter&gt;
-                    &lt;action android:name="android.service.notification.ConditionProviderService" /&gt;
-                &lt;/intent-filter&gt;
-                &lt;meta-data
-                          android:name="android.service.zen.automatic.ruleType"
-                          android:value="@string/my_condition_rule"&gt;
-                      &lt;/meta-data&gt;
-                      &lt;meta-data
-                          android:name="android.service.zen.automatic.configurationActivity"
-                          android:value="com.my.package/.MyConditionConfigurationActivity"&gt;
-                      &lt;/meta-data&gt;
-            &lt;/service&gt;</code>
+         android:label="@string/service_name"
+         android:permission="android.permission.BIND_CONDITION_PROVIDER_SERVICE"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.service.notification.ConditionProviderService" /&gt;
+    &lt;/intent-filter&gt;
+    &lt;meta-data
+              android:name="android.service.zen.automatic.ruleType"
+              android:value="@string/my_condition_rule"&gt;
+          &lt;/meta-data&gt;
+          &lt;meta-data
+              android:name="android.service.zen.automatic.configurationActivity"
+              android:value="com.my.package/.MyConditionConfigurationActivity"&gt;
+          &lt;/meta-data&gt;
+&lt;/service&gt;</code>
       <para>Condition providers cannot be bound by the system on
-            <c>ActivityManager#isLowRamDevice() low ram</c> devices running Android Q (and below)</para>
+            <see cref="P:Android.App.ActivityManager.IsLowRamDevice">low ram</see> devices running Android Q (and below)</para>
       <para>This member is deprecated. Instead of using an automatically bound service, use
             <see cref="M:Android.App.NotificationManager.SetAutomaticZenRuleState(System.String,Android.Service.Notification.Condition)" /> to tell the
             system about the state of your rule. In order to maintain a link from
             Settings to your rule configuration screens, provide a configuration activity that handles
             <see cref="F:Android.App.NotificationManager.ActionAutomaticZenRule" /> on your
-            <c>android.app.AutomaticZenRule</c> via
-            <c>android.app.AutomaticZenRule#setConfigurationActivity(ComponentName)</c>.</para>
+            <see cref="T:Android.App.AutomaticZenRule" /> via
+            <see cref="P:Android.App.AutomaticZenRule.ConfigurationActivity" />.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/service/notification/ConditionProviderService" title="Reference documentation">Java documentation for <code>android.service.notification.ConditionProviderService</code>.</a>
@@ -389,7 +389,7 @@
         <remarks>
           <para>Informs the notification manager that the state of a Condition has changed. Use this method
             to put the system into Do Not Disturb mode or request that it exits Do Not Disturb mode. This
-            call will be ignored unless there is an enabled <c>android.app.AutomaticZenRule</c> owned by
+            call will be ignored unless there is an enabled <see cref="T:Android.App.AutomaticZenRule" /> owned by
             service that has an <see cref="P:Android.App.AutomaticZenRule.ConditionId" /> equal to this
             <see cref="P:Android.Service.Notification.Condition.Id" />.</para>
           <para>This member is deprecated. see
@@ -452,6 +452,10 @@
         <param name="conditions">the changed conditions.</param>
         <summary>Informs the notification manager that the state of one or more Conditions has changed.</summary>
         <remarks>
+          <para>Informs the notification manager that the state of one or more Conditions has changed. See
+            <see cref="M:Android.Service.Notification.ConditionProviderService.NotifyCondition(Android.Service.Notification.Condition)" /> for restrictions.</para>
+          <para>This member is deprecated. see
+            <see cref="M:Android.App.NotificationManager.SetAutomaticZenRuleState(System.String,Android.Service.Notification.Condition)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/notification/ConditionProviderService#notifyConditions(android.service.notification.Condition[])" title="Reference documentation">Java documentation for <code>android.service.notification.ConditionProviderService.notifyConditions(android.service.notification.Condition[])</code>.</a>
@@ -500,12 +504,22 @@
         <Parameter Name="intent" Type="Android.Content.Intent" />
       </Parameters>
       <Docs>
-        <param name="intent">The Intent that was used to bind to this service, as given to Context.bindService.</param>
+        <param name="intent">The Intent that was used to bind to this service,
+                as given to <c>Context.bindService</c>.  Note that any extras that were included with
+                the Intent at that point will <i>not</i> be seen here.</param>
         <summary>Return the communication channel to the service.</summary>
         <returns>Return an IBinder through which clients can call on to the service.</returns>
         <remarks>
-          <para>The default implementation returns a binder for the condition provider. An override may return null if clients cannot bind to the service.</para>
-          <para>Note that unlike other application components, calls on to the IBinder interface returned here may not happen on the main thread of the process. More information about the main thread can be found in Processes and Threads.</para>
+          <para>Return the communication channel to the service.  May return null if
+            clients can not bind to the service.  The returned
+            <see cref="T:Android.OS.IBinder" /> is usually for a complex interface
+            that has been <see href="https://developer.android.com/guide/components/aidl.html">described using
+            aidl</see>.</para>
+          <para><i>Note that unlike other application components, calls on to the
+            IBinder interface returned here may not happen on the main thread
+            of the process</i>.  More information about the main thread can be found in
+            <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html">Processes and
+            Threads</see>.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/notification/ConditionProviderService#onBind(android.content.Intent)" title="Reference documentation">Android reference for <code>android.service.notification.ConditionProviderService.onBind</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -741,9 +755,10 @@
       </Parameters>
       <Docs>
         <param name="componentName">The component that identifies the condition provider service to bind again.</param>
-        <summary>Request that the provider be rebound, after a previous call to (</summary>
+        <summary>Request that the provider be rebound, after a previous call to (@link #requestUnbind).</summary>
         <remarks>
-          <para>Request that the provider be rebound, after a previous call to (</para>
+          <para>Request that the provider be rebound, after a previous call to (@link #requestUnbind).</para>
+          <para>This method will fail for providers that have not been granted the permission by the user.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/notification/ConditionProviderService#requestRebind(android.content.ComponentName)" title="Reference documentation">Java documentation for <code>android.service.notification.ConditionProviderService.requestRebind(android.content.ComponentName)</code>.</a>
