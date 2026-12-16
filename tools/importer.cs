@@ -21548,7 +21548,12 @@ static partial class ImporterProgram
                 Directory.CreateDirectory(cache);
                 var path = Path.Combine(repositoryRoot, "docs", "xml", test.Namespace,
                     test.Name + ".reviewed-test-" + Guid.NewGuid().ToString("N") + ".xml");
-                File.Copy(Path.Combine(repositoryRoot, "docs", "xml", test.Namespace, test.File), path);
+                File.WriteAllText(path, test.Name switch
+                {
+                    "transfer-type" => TransferParametersHeldMetadataFixture,
+                    "adapt" => ColorSpaceAdaptHeldMetadataFixture,
+                    _ => RenderRequestSetColorSpaceHeldMetadataFixture,
+                });
                 File.WriteAllBytes(Path.Combine(cache, Convert.ToHexString(SHA256.HashData(
                     Encoding.UTF8.GetBytes(request.Url))).ToLowerInvariant() + ".html"), bytes);
                 var original = File.ReadAllBytes(path);
@@ -21586,6 +21591,240 @@ static partial class ImporterProgram
         }
         Console.WriteLine($"Reviewed source guards passed: {cases.Length} exact owners.");
     }
+
+    // The type Docs from before #2129, so that this test does not depend on the live docs.
+    const string TransferParametersHeldMetadataFixture = """
+        <Type Name="ColorSpace+Rgb+TransferParameters" FullName="Android.Graphics.ColorSpace+Rgb+TransferParameters">
+          <TypeSignature Language="C#" Value="public class ColorSpace.Rgb.TransferParameters : Java.Lang.Object" />
+          <TypeSignature Language="ILAsm" Value=".class nested public auto ansi beforefieldinit ColorSpace/Rgb/TransferParameters extends Java.Lang.Object" />
+          <TypeSignature Language="DocId" Value="T:Android.Graphics.ColorSpace.Rgb.TransferParameters" />
+          <TypeSignature Language="F#" Value="type ColorSpace.Rgb.TransferParameters = class&#xA;    inherit Object" />
+          <AssemblyInfo>
+            <AssemblyName>Mono.Android</AssemblyName>
+            <AssemblyVersion>0.0.0.0</AssemblyVersion>
+          </AssemblyInfo>
+          <Base>
+            <BaseTypeName>Java.Lang.Object</BaseTypeName>
+          </Base>
+          <Interfaces />
+          <Attributes>
+            <Attribute>
+              <AttributeName Language="C#">[Android.Runtime.Register("android/graphics/ColorSpace$Rgb$TransferParameters", ApiSince=26, DoNotGenerateAcw=true)]</AttributeName>
+              <AttributeName Language="F#">[&lt;Android.Runtime.Register("android/graphics/ColorSpace$Rgb$TransferParameters", ApiSince=26, DoNotGenerateAcw=true)&gt;]</AttributeName>
+            </Attribute>
+            <Attribute>
+              <AttributeName Language="C#">[System.Runtime.CompilerServices.Nullable(0)]</AttributeName>
+              <AttributeName Language="F#">[&lt;System.Runtime.CompilerServices.Nullable(0)&gt;]</AttributeName>
+            </Attribute>
+            <Attribute>
+              <AttributeName Language="C#">[System.Runtime.Versioning.SupportedOSPlatform("android26.0")]</AttributeName>
+              <AttributeName Language="F#">[&lt;System.Runtime.Versioning.SupportedOSPlatform("android26.0")&gt;]</AttributeName>
+            </Attribute>
+          </Attributes>
+          <Docs>
+            <summary>Defines the parameters for the ICC parametric curve type 4, as defined in ICC.1:2004-10, section 10.15. The electro-optical transfer function is <c>Y = c * X + f</c> for <c>X &lt; d</c>, and <c>Y = (a * X + b)^g + e</c> for <c>X &gt;= d</c>. The opto-electronic transfer function is its inverse.</summary>
+            <remarks>
+              <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ColorSpace.Rgb.TransferParameters" title="Reference documentation">Android reference for <code>android.graphics.ColorSpace.Rgb.TransferParameters</code>.</a></format></para>
+              <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+            </remarks>
+          </Docs>
+          <Members />
+        </Type>
+        """;
+
+    // The Adapt(ColorSpace, float[], Adaptation) Docs from before #2129, so that this test does not depend on the live docs.
+    const string ColorSpaceAdaptHeldMetadataFixture = """
+        <Type Name="ColorSpace" FullName="Android.Graphics.ColorSpace">
+          <TypeSignature Language="C#" Value="public abstract class ColorSpace : Java.Lang.Object" />
+          <TypeSignature Language="ILAsm" Value=".class public auto ansi abstract beforefieldinit ColorSpace extends Java.Lang.Object" />
+          <TypeSignature Language="DocId" Value="T:Android.Graphics.ColorSpace" />
+          <TypeSignature Language="F#" Value="type ColorSpace = class&#xA;    inherit Object" />
+          <AssemblyInfo>
+            <AssemblyName>Mono.Android</AssemblyName>
+            <AssemblyVersion>0.0.0.0</AssemblyVersion>
+          </AssemblyInfo>
+          <Base>
+            <BaseTypeName>Java.Lang.Object</BaseTypeName>
+          </Base>
+          <Interfaces />
+          <Attributes>
+            <Attribute>
+              <AttributeName Language="C#">[Android.Runtime.Register("android/graphics/ColorSpace", ApiSince=26, DoNotGenerateAcw=true)]</AttributeName>
+              <AttributeName Language="F#">[&lt;Android.Runtime.Register("android/graphics/ColorSpace", ApiSince=26, DoNotGenerateAcw=true)&gt;]</AttributeName>
+            </Attribute>
+            <Attribute>
+              <AttributeName Language="C#">[System.Runtime.CompilerServices.Nullable(0)]</AttributeName>
+              <AttributeName Language="F#">[&lt;System.Runtime.CompilerServices.Nullable(0)&gt;]</AttributeName>
+            </Attribute>
+            <Attribute>
+              <AttributeName Language="C#">[System.Runtime.CompilerServices.NullableContext(1)]</AttributeName>
+              <AttributeName Language="F#">[&lt;System.Runtime.CompilerServices.NullableContext(1)&gt;]</AttributeName>
+            </Attribute>
+            <Attribute>
+              <AttributeName Language="C#">[System.Runtime.Versioning.SupportedOSPlatform("android26.0")]</AttributeName>
+              <AttributeName Language="F#">[&lt;System.Runtime.Versioning.SupportedOSPlatform("android26.0")&gt;]</AttributeName>
+            </Attribute>
+          </Attributes>
+          <Docs>
+            <summary>{</summary>
+            <remarks>
+              <para>{</para>
+              <para>
+                <format type="text/html">
+                  <a href="https://developer.android.com/reference/android/graphics/ColorSpace" title="Reference documentation">Java documentation for <code>android.graphics.ColorSpace</code>.</a>
+                </format>
+              </para>
+              <para>
+                            Portions of this page are modifications based on work created and shared by the
+                            <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
+                             and used according to terms described in the
+                            <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+            </remarks>
+          </Docs>
+          <Members>
+            <Member MemberName="Adapt">
+              <MemberSignature Language="C#" Value="public static Android.Graphics.ColorSpace Adapt (Android.Graphics.ColorSpace colorSpace, float[] whitePoint, Android.Graphics.ColorSpace.Adaptation adaptation);" />
+              <MemberSignature Language="ILAsm" Value=".method public static hidebysig class Android.Graphics.ColorSpace Adapt(class Android.Graphics.ColorSpace colorSpace, float32[] whitePoint, class Android.Graphics.ColorSpace/Adaptation adaptation) cil managed" />
+              <MemberSignature Language="DocId" Value="M:Android.Graphics.ColorSpace.Adapt(Android.Graphics.ColorSpace,System.Single[],Android.Graphics.ColorSpace.Adaptation)" />
+              <MemberSignature Language="F#" Value="static member Adapt : Android.Graphics.ColorSpace * single[] * Android.Graphics.ColorSpace.Adaptation -&gt; Android.Graphics.ColorSpace" Usage="Android.Graphics.ColorSpace.Adapt (colorSpace, whitePoint, adaptation)" />
+              <MemberType>Method</MemberType>
+              <AssemblyInfo>
+                <AssemblyName>Mono.Android</AssemblyName>
+                <AssemblyVersion>0.0.0.0</AssemblyVersion>
+              </AssemblyInfo>
+              <Attributes>
+                <Attribute>
+                  <AttributeName Language="C#">[Android.Runtime.Register("adapt", "(Landroid/graphics/ColorSpace;[FLandroid/graphics/ColorSpace$Adaptation;)Landroid/graphics/ColorSpace;", "", ApiSince=26)]</AttributeName>
+                  <AttributeName Language="F#">[&lt;Android.Runtime.Register("adapt", "(Landroid/graphics/ColorSpace;[FLandroid/graphics/ColorSpace$Adaptation;)Landroid/graphics/ColorSpace;", "", ApiSince=26)&gt;]</AttributeName>
+                </Attribute>
+                <Attribute>
+                  <AttributeName Language="C#">[System.Runtime.Versioning.SupportedOSPlatform("android26.0")]</AttributeName>
+                  <AttributeName Language="F#">[&lt;System.Runtime.Versioning.SupportedOSPlatform("android26.0")&gt;]</AttributeName>
+                </Attribute>
+              </Attributes>
+              <ReturnValue>
+                <ReturnType>Android.Graphics.ColorSpace</ReturnType>
+              </ReturnValue>
+              <Parameters>
+                <Parameter Name="colorSpace" Type="Android.Graphics.ColorSpace" />
+                <Parameter Name="whitePoint" Type="System.Single[]" />
+                <Parameter Name="adaptation" Type="Android.Graphics.ColorSpace+Adaptation" />
+              </Parameters>
+              <Docs>
+                <param name="colorSpace">The color space to chromatically adapt</param>
+                <param name="whitePoint">The new white point</param>
+                <param name="adaptation">The chromatic adaptation method to use. This value cannot be null.</param>
+                <summary>Performs the chromatic adaptation of a color space from its native
+                    white point to the specified white point.</summary>
+                <returns>A <c>ColorSpace</c> instance with the same name, primaries,
+                            transfer functions and range as the specified color space</returns>
+                <remarks>
+                  <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/ColorSpace#adapt(android.graphics.ColorSpace,%20float[],%20android.graphics.ColorSpace.Adaptation)" title="Reference documentation">Android reference for <code>android.graphics.ColorSpace.adapt</code>.</a></format></para>
+                  <para>
+                            Portions of this page are modifications based on work created and shared by the
+                            <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
+                             and used according to terms described in the
+                            <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+                </remarks>
+              </Docs>
+            </Member>
+          </Members>
+        </Type>
+        """;
+
+    // The SetColorSpace Docs from before #2129, so that this test does not depend on the live docs.
+    const string RenderRequestSetColorSpaceHeldMetadataFixture = """
+        <Type Name="HardwareBufferRenderer+RenderRequest" FullName="Android.Graphics.HardwareBufferRenderer+RenderRequest">
+          <TypeSignature Language="C#" Value="public sealed class HardwareBufferRenderer.RenderRequest : Java.Lang.Object" />
+          <TypeSignature Language="ILAsm" Value=".class nested public auto ansi sealed beforefieldinit HardwareBufferRenderer/RenderRequest extends Java.Lang.Object" />
+          <TypeSignature Language="DocId" Value="T:Android.Graphics.HardwareBufferRenderer.RenderRequest" />
+          <TypeSignature Language="F#" Value="type HardwareBufferRenderer.RenderRequest = class&#xA;    inherit Object" />
+          <AssemblyInfo>
+            <AssemblyName>Mono.Android</AssemblyName>
+            <AssemblyVersion>0.0.0.0</AssemblyVersion>
+          </AssemblyInfo>
+          <Base>
+            <BaseTypeName>Java.Lang.Object</BaseTypeName>
+          </Base>
+          <Interfaces />
+          <Attributes>
+            <Attribute>
+              <AttributeName Language="C#">[Android.Runtime.Register("android/graphics/HardwareBufferRenderer$RenderRequest", ApiSince=34, DoNotGenerateAcw=true)]</AttributeName>
+              <AttributeName Language="F#">[&lt;Android.Runtime.Register("android/graphics/HardwareBufferRenderer$RenderRequest", ApiSince=34, DoNotGenerateAcw=true)&gt;]</AttributeName>
+            </Attribute>
+            <Attribute>
+              <AttributeName Language="C#">[System.Runtime.CompilerServices.Nullable(0)]</AttributeName>
+              <AttributeName Language="F#">[&lt;System.Runtime.CompilerServices.Nullable(0)&gt;]</AttributeName>
+            </Attribute>
+            <Attribute>
+              <AttributeName Language="C#">[System.Runtime.Versioning.SupportedOSPlatform("android34.0")]</AttributeName>
+              <AttributeName Language="F#">[&lt;System.Runtime.Versioning.SupportedOSPlatform("android34.0")&gt;]</AttributeName>
+            </Attribute>
+          </Attributes>
+          <Docs>
+            <summary>Sets the parameters that can be used to control a render request for a <c>HardwareBufferRenderer</c>.</summary>
+            <remarks>
+              <para>Sets the parameters that can be used to control a render request for a <c>HardwareBufferRenderer</c>. This is not thread-safe and must not be held on to for longer than a
+                    single request.</para>
+              <para>
+                <format type="text/html">
+                  <a href="https://developer.android.com/reference/android/graphics/HardwareBufferRenderer.RenderRequest" title="Reference documentation">Java documentation for <code>android.graphics.HardwareBufferRenderer.RenderRequest</code>.</a>
+                </format>
+              </para>
+              <para>
+                            Portions of this page are modifications based on work created and shared by the
+                            <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format>
+                             and used according to terms described in the
+                            <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+            </remarks>
+          </Docs>
+          <Members>
+            <Member MemberName="SetColorSpace">
+              <MemberSignature Language="C#" Value="public Android.Graphics.HardwareBufferRenderer.RenderRequest SetColorSpace (Android.Graphics.ColorSpace? colorSpace);" />
+              <MemberSignature Language="ILAsm" Value=".method public hidebysig instance class Android.Graphics.HardwareBufferRenderer/RenderRequest SetColorSpace(class Android.Graphics.ColorSpace colorSpace) cil managed" />
+              <MemberSignature Language="DocId" Value="M:Android.Graphics.HardwareBufferRenderer.RenderRequest.SetColorSpace(Android.Graphics.ColorSpace)" />
+              <MemberSignature Language="F#" Value="member this.SetColorSpace : Android.Graphics.ColorSpace -&gt; Android.Graphics.HardwareBufferRenderer.RenderRequest" Usage="renderRequest.SetColorSpace colorSpace" />
+              <MemberType>Method</MemberType>
+              <AssemblyInfo>
+                <AssemblyName>Mono.Android</AssemblyName>
+                <AssemblyVersion>0.0.0.0</AssemblyVersion>
+              </AssemblyInfo>
+              <Attributes>
+                <Attribute>
+                  <AttributeName Language="C#">[Android.Runtime.Register("setColorSpace", "(Landroid/graphics/ColorSpace;)Landroid/graphics/HardwareBufferRenderer$RenderRequest;", "", ApiSince=34)]</AttributeName>
+                  <AttributeName Language="F#">[&lt;Android.Runtime.Register("setColorSpace", "(Landroid/graphics/ColorSpace;)Landroid/graphics/HardwareBufferRenderer$RenderRequest;", "", ApiSince=34)&gt;]</AttributeName>
+                </Attribute>
+                <Attribute>
+                  <AttributeName Language="C#">[System.Runtime.Versioning.SupportedOSPlatform("android34.0")]</AttributeName>
+                  <AttributeName Language="F#">[&lt;System.Runtime.Versioning.SupportedOSPlatform("android34.0")&gt;]</AttributeName>
+                </Attribute>
+              </Attributes>
+              <ReturnValue>
+                <ReturnType>Android.Graphics.HardwareBufferRenderer+RenderRequest</ReturnType>
+              </ReturnValue>
+              <Parameters>
+                <Parameter Name="colorSpace" Type="Android.Graphics.ColorSpace">
+                  <Attributes>
+                    <Attribute>
+                      <AttributeName Language="C#">[System.Runtime.CompilerServices.Nullable(2)]</AttributeName>
+                      <AttributeName Language="F#">[&lt;System.Runtime.CompilerServices.Nullable(2)&gt;]</AttributeName>
+                    </Attribute>
+                  </Attributes>
+                </Parameter>
+              </Parameters>
+              <Docs>
+                <param name="colorSpace">The color space the content should be rendered in. If null is provided the default of SRGB will be used.</param>
+                <summary>Configures the color space which the content should be rendered in.</summary>
+                <returns>This request, after applying the color-space setting.</returns>
+                <remarks>
+                  <para><format type="text/html"><a href="https://developer.android.com/reference/android/graphics/HardwareBufferRenderer.RenderRequest#setColorSpace(android.graphics.ColorSpace)" title="Reference documentation">Android reference for <code>android.graphics.HardwareBufferRenderer.RenderRequest.setColorSpace</code>.</a></format></para>
+                  <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
+                </remarks>
+              </Docs>
+            </Member>
+          </Members>
+        </Type>
+        """;
 
     static void TestPreservedRemarksAndSourceGuards(string repositoryRoot)
     {
