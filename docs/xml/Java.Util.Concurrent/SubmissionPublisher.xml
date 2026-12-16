@@ -51,40 +51,40 @@
   </Attributes>
   <Docs>
     <param name="&lt;T&gt;&lt;T&gt;">the published item type</param>
-    <summary>A <c>Flow.Publisher</c> that asynchronously issues submitted
+    <summary>A <see cref="T:Java.Util.Concurrent.Flow.IPublisher" /> that asynchronously issues submitted
             (non-null) items to current subscribers until it is closed.</summary>
     <remarks>
-      <para>A <c>Flow.Publisher</c> that asynchronously issues submitted
+      <para>A <see cref="T:Java.Util.Concurrent.Flow.IPublisher" /> that asynchronously issues submitted
             (non-null) items to current subscribers until it is closed.  Each
             current subscriber receives newly submitted items in the same order
             unless drops or exceptions are encountered.  Using a
             SubmissionPublisher allows item generators to act as compliant <see href="http://www.reactive-streams.org/"> reactive-streams</see>
             Publishers relying on drop handling and/or blocking for flow
             control.</para>
-      <para>A SubmissionPublisher uses the <c>Executor</c> supplied in its
+      <para>A SubmissionPublisher uses the <see cref="T:Java.Util.Concurrent.IExecutor" /> supplied in its
             constructor for delivery to subscribers. The best choice of
             Executor depends on expected usage. If the generator(s) of
             submitted items run in separate threads, and the number of
-            subscribers can be estimated, consider using a <c>Executors#newFixedThreadPool</c>. Otherwise consider using the
+            subscribers can be estimated, consider using a <c>Executors.newFixedThreadPool</c>. Otherwise consider using the
             default, normally the <see cref="M:Java.Util.Concurrent.ForkJoinPool.CommonPool" />.</para>
       <para>Buffering allows producers and consumers to transiently operate
             at different rates.  Each subscriber uses an independent buffer.
             Buffers are created upon first use and expanded as needed up to the
             given maximum. (The enforced capacity may be rounded up to the
             nearest power of two and/or bounded by the largest value supported
-            by this implementation.)  Invocations of <c>Flow.Subscription#request(long) request</c> do not directly result in
+            by this implementation.)  Invocations of <see cref="M:Java.Util.Concurrent.Flow.ISubscription.Request(System.Int64)" /> do not directly result in
             buffer expansion, but risk saturation if unfilled requests exceed
             the maximum capacity.  The default value of <see cref="M:Java.Util.Concurrent.Flow.DefaultBufferSize" /> may provide a useful starting point for
             choosing a capacity based on expected rates, resources, and usages.</para>
       <para>A single SubmissionPublisher may be shared among multiple
             sources. Actions in a source thread prior to publishing an item or
-            issuing a signal 
+            issuing a signal
             <i>happen-before</i> actions subsequent to the corresponding
             access by each subscriber. But reported estimates of lag and demand
             are designed for use in monitoring, not for synchronization
             control, and may reflect stale or inaccurate views of progress.</para>
       <para>Publication methods support different policies about what to do
-            when buffers are saturated. Method <c>#submit(Object) submit</c>
+            when buffers are saturated. Method <see cref="M:Java.Util.Concurrent.SubmissionPublisher.Submit(Java.Lang.Object)" />
             blocks until resources are available. This is simplest, but least
             responsive.  The <c>offer</c> methods may drop items (either
             immediately or with bounded timeout), but provide an opportunity to
@@ -92,17 +92,17 @@
       <para>If any Subscriber method throws an exception, its subscription
             is cancelled.  If a handler is supplied as a constructor argument,
             it is invoked before cancellation upon an exception in method
-            <c>Flow.Subscriber#onNext onNext</c>, but exceptions in methods
-            <c>Flow.Subscriber#onSubscribe onSubscribe</c>,
-            <c>Flow.Subscriber#onError(Throwable) onError</c> and
-            <c>Flow.Subscriber#onComplete() onComplete</c> are not recorded or
+            <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnNext(Java.Lang.Object)" />, but exceptions in methods
+            <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnSubscribe(Java.Util.Concurrent.Flow.ISubscription)" />,
+            <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnError(Java.Lang.Throwable)" /> and
+            <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnComplete" /> are not recorded or
             handled before cancellation.  If the supplied Executor throws
-            <c>RejectedExecutionException</c> (or any other RuntimeException
+            <see cref="T:Java.Util.Concurrent.RejectedExecutionException" /> (or any other RuntimeException
             or Error) when attempting to execute a task, or a drop handler
             throws an exception when processing a dropped item, then the
             exception is rethrown. In these cases, not all subscribers will
             have been issued the published item. It is usually good practice to
-            <c>#closeExceptionally closeExceptionally</c> in these cases.</para>
+            <see cref="M:Java.Util.Concurrent.SubmissionPublisher.CloseExceptionally(Java.Lang.Throwable)" /> in these cases.</para>
       <para>Method <see cref="M:Java.Util.Concurrent.SubmissionPublisher.Consume(Java.Util.Functions.IConsumer)" /> simplifies support for a
             common case in which the only action of a subscriber is to request
             and process all items using a supplied function.</para>
@@ -113,49 +113,47 @@
             to independently start and stop generation, to share Executors
             among publishers, and so on, or use a SubmissionPublisher as a
             component rather than a superclass.)</para>
-      <code lang="text/java">{@code
-            class PeriodicPublisher&lt;T&gt; extends SubmissionPublisher&lt;T&gt; {
-              final ScheduledFuture&lt;?&gt; periodicTask;
-              final ScheduledExecutorService scheduler;
-              PeriodicPublisher(Executor executor, int maxBufferCapacity,
-                                Supplier&lt;? extends T&gt; supplier,
-                                long period, TimeUnit unit) {
-                super(executor, maxBufferCapacity);
-                scheduler = new ScheduledThreadPoolExecutor(1);
-                periodicTask = scheduler.scheduleAtFixedRate(
-                  () -&gt; submit(supplier.get()), 0, period, unit);
-              }
-              public void close() {
-                periodicTask.cancel(false);
-                scheduler.shutdown();
-                super.close();
-              }
-            }}</code>
-      <para>Here is an example of a <c>Flow.Processor</c> implementation.
+      <code lang="text/java">class PeriodicPublisher&lt;T&gt; extends SubmissionPublisher&lt;T&gt; {
+  final ScheduledFuture&lt;?&gt; periodicTask;
+  final ScheduledExecutorService scheduler;
+  PeriodicPublisher(Executor executor, int maxBufferCapacity,
+                    Supplier&lt;? extends T&gt; supplier,
+                    long period, TimeUnit unit) {
+    super(executor, maxBufferCapacity);
+    scheduler = new ScheduledThreadPoolExecutor(1);
+    periodicTask = scheduler.scheduleAtFixedRate(
+      () -&gt; submit(supplier.get()), 0, period, unit);
+  }
+  public void close() {
+    periodicTask.cancel(false);
+    scheduler.shutdown();
+    super.close();
+  }
+}</code>
+      <para>Here is an example of a <see cref="T:Java.Util.Concurrent.Flow.IProcessor" /> implementation.
             It uses single-step requests to its publisher for simplicity of
             illustration. A more adaptive version could monitor flow using the
             lag estimate returned from <c>submit</c>, along with other utility
             methods.</para>
-      <code lang="text/java">{@code
-            class TransformProcessor&lt;S,T&gt; extends SubmissionPublisher&lt;T&gt;
-              implements Flow.Processor&lt;S,T&gt; {
-              final Function&lt;? super S, ? extends T&gt; function;
-              Flow.Subscription subscription;
-              TransformProcessor(Executor executor, int maxBufferCapacity,
-                                 Function&lt;? super S, ? extends T&gt; function) {
-                super(executor, maxBufferCapacity);
-                this.function = function;
-              }
-              public void onSubscribe(Flow.Subscription subscription) {
-                (this.subscription = subscription).request(1);
-              }
-              public void onNext(S item) {
-                subscription.request(1);
-                submit(function.apply(item));
-              }
-              public void onError(Throwable ex) { closeExceptionally(ex); }
-              public void onComplete() { close(); }
-            }}</code>
+      <code lang="text/java">class TransformProcessor&lt;S,T&gt; extends SubmissionPublisher&lt;T&gt;
+  implements Flow.Processor&lt;S,T&gt; {
+  final Function&lt;? super S, ? extends T&gt; function;
+  Flow.Subscription subscription;
+  TransformProcessor(Executor executor, int maxBufferCapacity,
+                     Function&lt;? super S, ? extends T&gt; function) {
+    super(executor, maxBufferCapacity);
+    this.function = function;
+  }
+  public void onSubscribe(Flow.Subscription subscription) {
+    (this.subscription = subscription).request(1);
+  }
+  public void onNext(S item) {
+    subscription.request(1);
+    submit(function.apply(item));
+  }
+  public void onError(Throwable ex) { closeExceptionally(ex); }
+  public void onComplete() { close(); }
+}</code>
       <para>Added in 9.</para>
       <para>
         <format type="text/html">
@@ -195,13 +193,13 @@
             (unless it does not support a parallelism level of at least two,
             in which case, a new Thread is created to run each task), with
             maximum buffer capacity of <see cref="M:Java.Util.Concurrent.Flow.DefaultBufferSize" />, and no
-            handler for Subscriber exceptions in method <c>Flow.Subscriber#onNext(Object) onNext</c>.</summary>
+            handler for Subscriber exceptions in method <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnNext(Java.Lang.Object)" />.</summary>
         <remarks>
           <para>Creates a new SubmissionPublisher using the <see cref="M:Java.Util.Concurrent.ForkJoinPool.CommonPool" /> for async delivery to subscribers
             (unless it does not support a parallelism level of at least two,
             in which case, a new Thread is created to run each task), with
             maximum buffer capacity of <see cref="M:Java.Util.Concurrent.Flow.DefaultBufferSize" />, and no
-            handler for Subscriber exceptions in method <c>Flow.Subscriber#onNext(Object) onNext</c>.</para>
+            handler for Subscriber exceptions in method <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnNext(Java.Lang.Object)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/SubmissionPublisher#SubmissionPublisher()" title="Reference documentation">Java documentation for <code>java.util.concurrent.SubmissionPublisher.SubmissionPublisher()</code>.</a>
@@ -250,12 +248,12 @@
         <summary>Creates a new SubmissionPublisher using the given Executor for
             async delivery to subscribers, with the given maximum buffer size
             for each subscriber, and no handler for Subscriber exceptions in
-            method <c>Flow.Subscriber#onNext(Object) onNext</c>.</summary>
+            method <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnNext(Java.Lang.Object)" />.</summary>
         <remarks>
           <para>Creates a new SubmissionPublisher using the given Executor for
             async delivery to subscribers, with the given maximum buffer size
             for each subscriber, and no handler for Subscriber exceptions in
-            method <c>Flow.Subscriber#onNext(Object) onNext</c>.</para>
+            method <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnNext(Java.Lang.Object)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/SubmissionPublisher#SubmissionPublisher(java.util.concurrent.Executor,%20int)" title="Reference documentation">Java documentation for <code>java.util.concurrent.SubmissionPublisher.SubmissionPublisher(java.util.concurrent.Executor, int)</code>.</a>
@@ -267,6 +265,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if executor is null</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if maxBufferCapacity not
+                positive</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -330,12 +331,12 @@
         <summary>Creates a new SubmissionPublisher using the given Executor for
             async delivery to subscribers, with the given maximum buffer size
             for each subscriber, and, if non-null, the given handler invoked
-            when any Subscriber throws an exception in method <c>Flow.Subscriber#onNext(Object) onNext</c>.</summary>
+            when any Subscriber throws an exception in method <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnNext(Java.Lang.Object)" />.</summary>
         <remarks>
           <para>Creates a new SubmissionPublisher using the given Executor for
             async delivery to subscribers, with the given maximum buffer size
             for each subscriber, and, if non-null, the given handler invoked
-            when any Subscriber throws an exception in method <c>Flow.Subscriber#onNext(Object) onNext</c>.</para>
+            when any Subscriber throws an exception in method <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnNext(Java.Lang.Object)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/SubmissionPublisher#SubmissionPublisher(java.util.concurrent.Executor,%20int,%20java.util.function.BiConsumer%3C?%20super%20java.util.concurrent.Flow.Subscriber%3C?%20super%20T%3E,%20?%20super%20java.lang.Throwable%3E)" title="Reference documentation">Java documentation for <code>java.util.concurrent.SubmissionPublisher.SubmissionPublisher(java.util.concurrent.Executor, int, java.util.function.BiConsumer&lt;? super java.util.concurrent.Flow.Subscriber&lt;? super T&gt;, ? super java.lang.Throwable&gt;)</code>.</a>
@@ -347,6 +348,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if executor is null</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if maxBufferCapacity not
+                positive</exception>
       </Docs>
     </Member>
     <Member MemberName="Close">
@@ -377,10 +381,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Unless already closed, issues <c>Flow.Subscriber#onComplete() onComplete</c> signals to current
+        <summary>Unless already closed, issues <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnComplete" /> signals to current
             subscribers, and disallows subsequent attempts to publish.</summary>
         <remarks>
-          <para>Unless already closed, issues <c>Flow.Subscriber#onComplete() onComplete</c> signals to current
+          <para>Unless already closed, issues <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnComplete" /> signals to current
             subscribers, and disallows subsequent attempts to publish.
             Upon return, this method does <i>NOT</i> guarantee that all
             subscribers have yet completed.</para>
@@ -468,11 +472,11 @@
       </Parameters>
       <Docs>
         <param name="error">the <c>onError</c> argument sent to subscribers</param>
-        <summary>Unless already closed, issues <c>Flow.Subscriber#onError(Throwable) onError</c> signals to current
+        <summary>Unless already closed, issues <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnError(Java.Lang.Throwable)" /> signals to current
             subscribers with the given error, and disallows subsequent
             attempts to publish.</summary>
         <remarks>
-          <para>Unless already closed, issues <c>Flow.Subscriber#onError(Throwable) onError</c> signals to current
+          <para>Unless already closed, issues <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnError(Java.Lang.Throwable)" /> signals to current
             subscribers with the given error, and disallows subsequent
             attempts to publish.  Future subscribers also receive the given
             error. Upon return, this method does <i>NOT</i> guarantee
@@ -488,6 +492,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if error is null</exception>
       </Docs>
     </Member>
     <Member MemberName="Consume">
@@ -525,8 +530,7 @@
         <remarks>
           <para>Processes all published items using the given Consumer function.
             Returns a CompletableFuture that is completed normally when this
-            publisher signals <c>Flow.Subscriber#onComplete()
-            onComplete</c>, or completed exceptionally upon any error, or an
+            publisher signals <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnComplete" />, or completed exceptionally upon any error, or an
             exception is thrown by the Consumer, or the returned
             CompletableFuture is cancelled, in which case no further items
             are processed.</para>
@@ -541,6 +545,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if consumer is null</exception>
       </Docs>
     </Member>
     <Member MemberName="EstimateMaximumLag">
@@ -613,12 +618,12 @@
       <Parameters />
       <Docs>
         <summary>Returns an estimate of the minimum number of items requested
-            (via <c>Flow.Subscription#request(long) request</c>) but not
+            (via <see cref="M:Java.Util.Concurrent.Flow.ISubscription.Request(System.Int64)" />) but not
             yet produced, among all current subscribers.</summary>
         <returns>the estimate, or zero if no subscribers</returns>
         <remarks>
           <para>Returns an estimate of the minimum number of items requested
-            (via <c>Flow.Subscription#request(long) request</c>) but not
+            (via <see cref="M:Java.Util.Concurrent.Flow.ISubscription.Request(System.Int64)" />) but not
             yet produced, among all current subscribers.</para>
           <para>
             <format type="text/html">
@@ -788,8 +793,10 @@
         <returns>true if currently subscribed</returns>
         <remarks>
           <para>Returns true if the given Subscriber is currently subscribed.</para>
-          <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/SubmissionPublisher.html#isSubscribed(java.util.concurrent.Flow.Subscriber)" title="Reference documentation">Java reference for <code>java.util.concurrent.SubmissionPublisher.isSubscribed</code>.</a></format></para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/concurrent/SubmissionPublisher#isSubscribed(java.util.concurrent.Flow.Subscriber%3C?%20super%20T%3E)" title="Reference documentation">Java documentation for <code>java.util.concurrent.SubmissionPublisher.isSubscribed(java.util.concurrent.Flow.Subscriber&lt;? super T&gt;)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if subscriber is null</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Interop.IJavaPeerable.UnregisterFromRuntime">
@@ -973,18 +980,18 @@
             subscriber, with arguments of the subscriber and item; if it
             returns true, an offer is re-attempted (once)</param>
         <summary>Publishes the given item, if possible, to each current subscriber
-            by asynchronously invoking its <c>Flow.Subscriber#onNext(Object) onNext</c> method.</summary>
+            by asynchronously invoking its <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnNext(Java.Lang.Object)" /> method.</summary>
         <returns>if negative, the (negative) number of drops; otherwise
             an estimate of maximum lag</returns>
         <remarks>
           <para>Publishes the given item, if possible, to each current subscriber
-            by asynchronously invoking its <c>Flow.Subscriber#onNext(Object) onNext</c> method. The item may be
+            by asynchronously invoking its <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnNext(Java.Lang.Object)" /> method. The item may be
             dropped by one or more subscribers if resource limits are
             exceeded, in which case the given handler (if non-null) is
             invoked, and if it returns true, retried once.  Other calls to
             methods in this class by other threads are blocked while the
             handler is invoked.  Unless recovery is assured, options are
-            usually limited to logging the error and/or issuing an <c>Flow.Subscriber#onError(Throwable) onError</c> signal to the
+            usually limited to logging the error and/or issuing an <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnError(Java.Lang.Throwable)" /> signal to the
             subscriber.</para>
           <para>This method returns a status indicator: If negative, it
             represents the (negative) number of drops (failed attempts to
@@ -1009,6 +1016,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if closed</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if item is null</exception>
+        <exception cref="T:Java.Util.Concurrent.RejectedExecutionException">if thrown by Executor</exception>
       </Docs>
     </Member>
     <Member MemberName="Offer">
@@ -1050,7 +1060,7 @@
             subscriber, with arguments of the subscriber and item; if it
             returns true, an offer is re-attempted (once)</param>
         <summary>Publishes the given item, if possible, to each current subscriber
-            by asynchronously invoking its <c>Flow.Subscriber#onNext(Object) onNext</c> method, blocking while
+            by asynchronously invoking its <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnNext(Java.Lang.Object)" /> method, blocking while
             resources for any subscription are unavailable, up to the
             specified timeout or until the caller thread is interrupted, at
             which point the given handler (if non-null) is invoked, and if it
@@ -1059,7 +1069,7 @@
             an estimate of maximum lag</returns>
         <remarks>
           <para>Publishes the given item, if possible, to each current subscriber
-            by asynchronously invoking its <c>Flow.Subscriber#onNext(Object) onNext</c> method, blocking while
+            by asynchronously invoking its <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnNext(Java.Lang.Object)" /> method, blocking while
             resources for any subscription are unavailable, up to the
             specified timeout or until the caller thread is interrupted, at
             which point the given handler (if non-null) is invoked, and if it
@@ -1068,8 +1078,7 @@
             is interrupted.)  Other calls to methods in this class by other
             threads are blocked while the handler is invoked.  Unless
             recovery is assured, options are usually limited to logging the
-            error and/or issuing an <c>Flow.Subscriber#onError(Throwable)
-            onError</c> signal to the subscriber.</para>
+            error and/or issuing an <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnError(Java.Lang.Throwable)" /> signal to the subscriber.</para>
           <para>This method returns a status indicator: If negative, it
             represents the (negative) number of drops (failed attempts to
             issue the item to a subscriber). Otherwise it is an estimate of
@@ -1093,6 +1102,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if closed</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if item is null</exception>
+        <exception cref="T:Java.Util.Concurrent.RejectedExecutionException">if thrown by Executor</exception>
       </Docs>
     </Member>
     <Member MemberName="Submit">
@@ -1124,14 +1136,12 @@
       <Docs>
         <param name="item">the (non-null) item to publish</param>
         <summary>Publishes the given item to each current subscriber by
-            asynchronously invoking its <c>Flow.Subscriber#onNext(Object)
-            onNext</c> method, blocking uninterruptibly while resources for any
+            asynchronously invoking its <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnNext(Java.Lang.Object)" /> method, blocking uninterruptibly while resources for any
             subscriber are unavailable.</summary>
         <returns>the estimated maximum lag among subscribers</returns>
         <remarks>
           <para>Publishes the given item to each current subscriber by
-            asynchronously invoking its <c>Flow.Subscriber#onNext(Object)
-            onNext</c> method, blocking uninterruptibly while resources for any
+            asynchronously invoking its <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnNext(Java.Lang.Object)" /> method, blocking uninterruptibly while resources for any
             subscriber are unavailable. This method returns an estimate of
             the maximum lag (number of items submitted but not yet consumed)
             among all current subscribers. This value is at least one
@@ -1153,6 +1163,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if closed</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if item is null</exception>
+        <exception cref="T:Java.Util.Concurrent.RejectedExecutionException">if thrown by Executor</exception>
       </Docs>
     </Member>
     <Member MemberName="Subscribe">
@@ -1188,9 +1201,23 @@
         <param name="subscriber">the subscriber</param>
         <summary>Adds the given Subscriber unless already subscribed.</summary>
         <remarks>
-          <para>Adds the given Subscriber unless already subscribed. If already subscribed, the Subscriber's onError method is invoked on the existing subscription with an IllegalStateException. Otherwise, upon success, the Subscriber's onSubscribe method is invoked asynchronously with a new Flow.Subscription. If onSubscribe throws an exception, the subscription is cancelled. Otherwise, if this SubmissionPublisher was closed exceptionally, then the subscriber's onError method is invoked with the corresponding exception, or if closed without exception, the subscriber's onComplete method is invoked. Subscribers may enable receiving items by invoking the request method of the new Subscription, and may unsubscribe by invoking its cancel method.</para>
-          <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/SubmissionPublisher.html#subscribe(java.util.concurrent.Flow.Subscriber)" title="Reference documentation">Java reference for <code>java.util.concurrent.SubmissionPublisher.subscribe</code>.</a></format></para>
+          <para>Adds the given Subscriber unless already subscribed.  If already
+            subscribed, the Subscriber's <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnError(Java.Lang.Throwable)" /> method is invoked on
+            the existing subscription with an <see cref="T:Java.Lang.IllegalStateException" />.
+            Otherwise, upon success, the Subscriber's <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnSubscribe(Java.Util.Concurrent.Flow.ISubscription)" /> method is invoked
+            asynchronously with a new <see cref="T:Java.Util.Concurrent.Flow.ISubscription" />.  If <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnSubscribe(Java.Util.Concurrent.Flow.ISubscription)" /> throws an exception, the
+            subscription is cancelled. Otherwise, if this SubmissionPublisher
+            was closed exceptionally, then the subscriber's <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnError(Java.Lang.Throwable)" /> method is invoked with the
+            corresponding exception, or if closed without exception, the
+            subscriber's <see cref="M:Java.Util.Concurrent.Flow.ISubscriber.OnComplete" />
+            method is invoked.  Subscribers may enable receiving items by
+            invoking the <see cref="M:Java.Util.Concurrent.Flow.ISubscription.Request(System.Int64)" />
+            method of the new Subscription, and may unsubscribe by invoking
+            its <see cref="M:Java.Util.Concurrent.Flow.ISubscription.Cancel" /> method.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/util/concurrent/SubmissionPublisher#subscribe(java.util.concurrent.Flow.Subscriber%3C?%20super%20T%3E)" title="Reference documentation">Java documentation for <code>java.util.concurrent.SubmissionPublisher.subscribe(java.util.concurrent.Flow.Subscriber&lt;? super T&gt;)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if subscriber is null</exception>
       </Docs>
     </Member>
     <Member MemberName="Subscribers">

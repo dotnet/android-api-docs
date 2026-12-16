@@ -44,64 +44,62 @@
   </Attributes>
   <Docs since="1">
     <param name="&lt;V&gt;&lt;V&gt;">the type of values the tasks of this service produce and consume</param>
-    <summary>A <c>CompletionService</c> that uses a supplied <c>Executor</c>
+    <summary>A <see cref="T:Java.Util.Concurrent.ICompletionService" /> that uses a supplied <see cref="T:Java.Util.Concurrent.IExecutor" />
             to execute tasks.</summary>
     <remarks>
-      <para>A <c>CompletionService</c> that uses a supplied <c>Executor</c>
+      <para>A <see cref="T:Java.Util.Concurrent.ICompletionService" /> that uses a supplied <see cref="T:Java.Util.Concurrent.IExecutor" />
             to execute tasks.  This class arranges that submitted tasks are,
             upon completion, placed on a queue accessible using <c>take</c>.
             The class is lightweight enough to be suitable for transient use
             when processing groups of tasks.</para>
       <para><b>Usage Examples.</b>
-            
+
             Suppose you have a set of solvers for a certain problem, each
             returning a value of some type <c>Result</c>, and would like to
             run them concurrently, processing the results of each of them that
             return a non-null value, in some method <c>use(Result r)</c>. You
             could write this as:</para>
-      <code lang="text/java">{@code
-            void solve(Executor e,
-                       Collection&lt;Callable&lt;Result&gt;&gt; solvers)
-                throws InterruptedException, ExecutionException {
-              CompletionService&lt;Result&gt; cs
-                  = new ExecutorCompletionService&lt;&gt;(e);
-              solvers.forEach(cs::submit);
-              for (int i = solvers.size(); i &gt; 0; i--) {
-                Result r = cs.take().get();
-                if (r != null)
-                  use(r);
-              }
-            }}</code>
+      <code lang="text/java">void solve(Executor e,
+           Collection&lt;Callable&lt;Result&gt;&gt; solvers)
+    throws InterruptedException, ExecutionException {
+  CompletionService&lt;Result&gt; cs
+      = new ExecutorCompletionService&lt;&gt;(e);
+  solvers.forEach(cs::submit);
+  for (int i = solvers.size(); i &gt; 0; i--) {
+    Result r = cs.take().get();
+    if (r != null)
+      use(r);
+  }
+}</code>
       <para>Suppose instead that you would like to use the first non-null result
             of the set of tasks, ignoring any that encounter exceptions,
             and cancelling all other tasks when the first one is ready:</para>
-      <code lang="text/java">{@code
-            void solve(Executor e,
-                       Collection&lt;Callable&lt;Result&gt;&gt; solvers)
-                throws InterruptedException {
-              CompletionService&lt;Result&gt; cs
-                  = new ExecutorCompletionService&lt;&gt;(e);
-              int n = solvers.size();
-              List&lt;Future&lt;Result&gt;&gt; futures = new ArrayList&lt;&gt;(n);
-              Result result = null;
-              try {
-                solvers.forEach(solver -&gt; futures.add(cs.submit(solver)));
-                for (int i = n; i &gt; 0; i--) {
-                  try {
-                    Result r = cs.take().get();
-                    if (r != null) {
-                      result = r;
-                      break;
-                    }
-                  } catch (ExecutionException ignore) {}
-                }
-              } finally {
-                futures.forEach(future -&gt; future.cancel(true));
-              }
-            
-              if (result != null)
-                use(result);
-            }}</code>
+      <code lang="text/java">void solve(Executor e,
+           Collection&lt;Callable&lt;Result&gt;&gt; solvers)
+    throws InterruptedException {
+  CompletionService&lt;Result&gt; cs
+      = new ExecutorCompletionService&lt;&gt;(e);
+  int n = solvers.size();
+  List&lt;Future&lt;Result&gt;&gt; futures = new ArrayList&lt;&gt;(n);
+  Result result = null;
+  try {
+    solvers.forEach(solver -&gt; futures.add(cs.submit(solver)));
+    for (int i = n; i &gt; 0; i--) {
+      try {
+        Result r = cs.take().get();
+        if (r != null) {
+          result = r;
+          break;
+        }
+      } catch (ExecutionException ignore) {}
+    }
+  } finally {
+    futures.forEach(future -&gt; future.cancel(true));
+  }
+
+  if (result != null)
+    use(result);
+}</code>
       <para>Added in 1.5.</para>
       <para>
         <format type="text/html">
@@ -140,11 +138,11 @@
         <param name="executor">the executor to use</param>
         <summary>Creates an ExecutorCompletionService using the supplied
             executor for base task execution and a
-            <c>LinkedBlockingQueue</c> as a completion queue.</summary>
+            <see cref="T:Java.Util.Concurrent.LinkedBlockingQueue" /> as a completion queue.</summary>
         <remarks>
           <para>Creates an ExecutorCompletionService using the supplied
             executor for base task execution and a
-            <c>LinkedBlockingQueue</c> as a completion queue.</para>
+            <see cref="T:Java.Util.Concurrent.LinkedBlockingQueue" /> as a completion queue.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/ExecutorCompletionService#ExecutorCompletionService(java.util.concurrent.Executor)" title="Reference documentation">Java documentation for <code>java.util.concurrent.ExecutorCompletionService.ExecutorCompletionService(java.util.concurrent.Executor)</code>.</a>
@@ -205,6 +203,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if executor or completionQueue are <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -363,14 +362,16 @@
         <summary>Retrieves and removes the Future representing the next
  completed task, waiting if necessary up to the specified wait
  time if none are yet present.</summary>
-        <returns>the Future representing the next completed task, or null if the wait timed out</returns>
+        <returns>the Future representing the next completed task or
+                <c>null</c> if the specified waiting time elapses
+                before one is present</returns>
         <remarks>
           <para>Retrieves and removes the Future representing the next completed task, waiting if necessary up to the specified wait time if none are yet present.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorCompletionService.html#poll(long,java.util.concurrent.TimeUnit)" title="Reference documentation">Java reference for <code>java.util.concurrent.ExecutorCompletionService.poll</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.InterruptedException" />
+        <exception cref="T:Java.Lang.InterruptedException">if interrupted while waiting</exception>
       </Docs>
     </Member>
     <Member MemberName="PollAsync">
@@ -472,6 +473,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Util.Concurrent.RejectedExecutionException">if the task cannot be
+                scheduled for execution</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the task is null</exception>
       </Docs>
     </Member>
     <Member MemberName="Submit">
@@ -514,6 +518,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Util.Concurrent.RejectedExecutionException">if the task cannot be
+                scheduled for execution</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the task is null</exception>
       </Docs>
     </Member>
     <Member MemberName="Take">
@@ -549,7 +556,7 @@
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.InterruptedException" />
+        <exception cref="T:Java.Lang.InterruptedException">if interrupted while waiting</exception>
       </Docs>
     </Member>
     <Member MemberName="TakeAsync">

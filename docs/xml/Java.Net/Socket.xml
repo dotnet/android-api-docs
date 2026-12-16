@@ -124,8 +124,8 @@
         <Parameter Name="proxy" Type="Java.Net.Proxy" />
       </Parameters>
       <Docs>
-        <param name="proxy">a <c>java.net.Proxy Proxy</c> object specifying what kind
-                         of proxying should be used.</param>
+        <param name="proxy">a <see cref="T:Java.Net.Proxy" /> object specifying what kind
+                of proxying should be used.</param>
         <summary>Creates an unconnected socket, specifying the type of proxy, if any,
             that should be used regardless of any other settings.</summary>
         <remarks>
@@ -159,8 +159,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the argument <c>proxy</c> is <c>null</c> or of an
-             invalid type.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the proxy is of an invalid type
+                or <c>null</c>.</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager is present and
+                permission to connect to the proxy is
+                denied.</exception>
         <altmember cref="T:Java.Net.ISocketImplFactory" />
         <altmember cref="T:Java.Net.SocketImpl" />
       </Docs>
@@ -205,8 +208,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Net.SocketException">if an error occurs while creating the socket.
-</exception>
+        <exception cref="T:Java.Net.SocketException">if there is an error in the underlying protocol,
+                such as a TCP error.</exception>
+        <exception cref="T:Java.Lang.SecurityException">if <c>impl</c> is non-null and a security manager is set
+                and its <c>checkPermission</c> method doesn't allow <c>NetPermission("setSocketImpl")</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -256,8 +261,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while creating the socket.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs when creating the socket.</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and its
+                <c>checkConnect</c> method doesn't allow the operation.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the port parameter is outside
+                the specified range of valid port values, which is between
+                0 and 65535, inclusive.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>address</c> is null.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -312,7 +322,7 @@
             number on the named host.</para>
           <para>If the specified host is <c>null</c> it is the equivalent of
             specifying the address as
-            <c>java.net.InetAddress#getByName InetAddress.getByName</c><c>(null)</c>.
+            <see cref="M:Java.Net.InetAddress.GetByName(System.String)" /><c>(null)</c>.
             In other words, it is equivalent to specifying an address of the
             loopback interface.</para>
           <para>If the application has specified a server socket factory, that
@@ -334,9 +344,14 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Net.UnknownHostException">if the host name could not be resolved into an IP address.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while creating the socket.
-</exception>
+        <exception cref="T:Java.Net.UnknownHostException">if the IP address of
+                the host could not be determined.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs when creating the socket.</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and its
+                <c>checkConnect</c> method doesn't allow the operation.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the port parameter is outside
+                the specified range of valid port values, which is between
+                0 and 65535, inclusive.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -398,7 +413,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while creating the socket.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs when creating the socket.</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and its
+                <c>checkConnect</c> method doesn't allow the operation.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the port parameter is outside
+                the specified range of valid port values, which is between
+                0 and 65535, inclusive.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>host</c> is null.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -438,7 +459,7 @@
             number on the named host.</para>
           <para>If the specified host is <c>null</c> it is the equivalent of
             specifying the address as
-            <c>java.net.InetAddress#getByName InetAddress.getByName</c><c>(null)</c>.
+            <see cref="M:Java.Net.InetAddress.GetByName(System.String)" /><c>(null)</c>.
             In other words, it is equivalent to specifying an address of the
             loopback interface.</para>
           <para>If the stream argument is <c>true</c>, this creates a
@@ -466,7 +487,12 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Net.UnknownHostException">if the host name could not be resolved into an IP address.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while creating the socket.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs when creating the socket.</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and its
+                <c>checkConnect</c> method doesn't allow the operation.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the port parameter is outside
+                the specified range of valid port values, which is between
+                0 and 65535, inclusive.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -506,7 +532,7 @@
             address and port supplied.</para>
           <para>If the specified local address is <c>null</c> it is the equivalent of
             specifying the address as the AnyLocal address
-            (see <c>java.net.InetAddress#isAnyLocalAddress InetAddress.isAnyLocalAddress</c><c>()</c>).</para>
+            (see <see cref="P:Java.Net.InetAddress.IsAnyLocalAddress" /><c>()</c>).</para>
           <para>A local port number of <c>zero</c> will let the system pick up a
             free port in the <c>bind</c> operation.</para>
           <para>If there is a security manager, its
@@ -526,8 +552,15 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while creating the socket.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs when creating the socket.</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and its
+                <c>checkConnect</c> method doesn't allow the connection
+                to the destination, or if its <c>checkListen</c> method
+                doesn't allow the bind to the local port.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the port parameter or localPort
+                parameter is outside the specified range of valid port values,
+                which is between 0 and 65535, inclusive.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>address</c> is null.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -567,7 +600,7 @@
             address and port supplied.</para>
           <para>If the specified host is <c>null</c> it is the equivalent of
             specifying the address as
-            <c>java.net.InetAddress#getByName InetAddress.getByName</c><c>(null)</c>.
+            <see cref="M:Java.Net.InetAddress.GetByName(System.String)" /><c>(null)</c>.
             In other words, it is equivalent to specifying an address of the
             loopback interface.</para>
           <para>A local port number of <c>zero</c> will let the system pick up a
@@ -590,8 +623,14 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Net.UnknownHostException">if the host name could not be resolved into an IP address.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while creating the socket.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs when creating the socket.</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and its
+                <c>checkConnect</c> method doesn't allow the connection
+                to the destination, or if its <c>checkListen</c> method
+                doesn't allow the bind to the local port.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the port parameter or localPort
+                parameter is outside the specified range of valid port values,
+                which is between 0 and 65535, inclusive.</exception>
       </Docs>
     </Member>
     <Member MemberName="Bind">
@@ -636,10 +675,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the given SocketAddress is invalid or not supported.</exception>
-        <exception cref="T:Java.IO.IOException">if the socket is already bound or an error occurs while
-             binding.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if bindpoint is a
+                SocketAddress subclass not supported by this socket</exception>
+        <exception cref="T:Java.IO.IOException">if the bind operation fails, or if the socket
+                is already bound.</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and its
+                <c>checkListen</c> method doesn't allow the bind
+                to the local port.</exception>
       </Docs>
     </Member>
     <Member MemberName="Channel">
@@ -672,7 +714,7 @@
             object associated with this socket, if any.</para>
           <para>A socket will have a channel if, and only if, the channel itself was
             created via the <c>java.nio.channels.SocketChannel#open
-            SocketChannel.open</c> or <c>java.nio.channels.ServerSocketChannel#accept ServerSocketChannel.accept</c>
+            SocketChannel.open</c> or <see cref="M:Java.Nio.Channels.ServerSocketChannel.Accept" />
             methods.</para>
           <para>Added in 1.4.</para>
           <para>
@@ -717,13 +759,13 @@
         <remarks>
           <para>Closes this socket.</para>
           <para>Any thread currently blocked in an I/O operation upon this socket
-            will throw a <c>SocketException</c>.</para>
+            will throw a <see cref="T:Java.Net.SocketException" />.</para>
           <para>Once a socket has been closed, it is not available for further networking
             use (i.e. can't be reconnected or rebound). A new socket needs to be
             created.</para>
           <para>Closing this socket will also close the socket's
-            <c>java.io.InputStream InputStream</c> and
-            <c>java.io.OutputStream OutputStream</c>.</para>
+            <see cref="T:Java.IO.InputStream" /> and
+            <see cref="T:Java.IO.OutputStream" />.</para>
           <para>If this socket has an associated channel then the channel is closed
             as well.</para>
           <para>
@@ -738,8 +780,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while closing the socket.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs when closing this socket.</exception>
       </Docs>
     </Member>
     <Member MemberName="Connect">
@@ -782,10 +823,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the given SocketAddress is invalid or not supported.</exception>
-        <exception cref="T:Java.IO.IOException">if the socket is already connected or an error occurs while
-             connecting.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if endpoint is null or is a
+                SocketAddress subclass not supported by this socket</exception>
+        <exception cref="T:Java.IO.IOException">if an error occurs during the connection</exception>
+        <exception cref="T:Java.Nio.Channels.IllegalBlockingModeException">if this socket has an associated channel,
+                and the channel is in non-blocking mode</exception>
       </Docs>
     </Member>
     <Member MemberName="Connect">
@@ -832,11 +874,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the given SocketAddress is invalid or not supported or the
-             timeout value is negative.</exception>
-        <exception cref="T:Java.IO.IOException">if the socket is already connected or an error occurs while
-             connecting.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if endpoint is null, the timeout is negative,
+                or endpoint is a SocketAddress subclass not supported by this socket</exception>
+        <exception cref="T:Java.IO.IOException">if an error occurs during the connection</exception>
+        <exception cref="T:Java.Net.SocketTimeoutException">if timeout expires before connecting</exception>
+        <exception cref="T:Java.Nio.Channels.IllegalBlockingModeException">if this socket has an associated channel,
+                and the channel is in non-blocking mode</exception>
       </Docs>
     </Member>
     <Member MemberName="ConnectAsync">
@@ -965,6 +1008,15 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the socket does not support
+                the option.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs, or if the socket is closed.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if name is <c>null</c></exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager is set and if the socket
+                option requires a security permission and if the caller does
+                not have the required permission.
+                <see cref="T:Java.Net.StandardSocketOptions" />
+                do not require any security permission.</exception>
       </Docs>
     </Member>
     <Member MemberName="InetAddress">
@@ -992,7 +1044,7 @@
                      or <c>null</c> if the socket is not connected.</value>
         <remarks>
           <para>Returns the address to which the socket is connected.</para>
-          <para>If the socket was connected prior to being <c>#close closed</c>,
+          <para>If the socket was connected prior to being <see cref="M:Java.Net.Socket.Close">closed</see>,
             then this method will continue to return the connected address
             after the socket is closed.</para>
           <para>
@@ -1057,8 +1109,8 @@
             </item>
             <item>
               <description>If there are no bytes buffered on the socket, and the
-              socket has not been closed using <c>#close close</c>, then
-              <c>java.io.InputStream#available available</c> will
+              socket has not been closed using <see cref="M:Java.Net.Socket.Close" />, then
+              <see cref="M:Java.IO.InputStream.Available" /> will
               return <c>0</c>.</description>
             </item>
           </list>
@@ -1433,7 +1485,7 @@
           <para>If there is a security manager set, its <c>checkConnect</c> method is
             called with the local address and <c>-1</c> as its arguments to see
             if the operation is allowed. If the operation is not allowed,
-            the <c>InetAddress#getLoopbackAddress loopback</c> address is returned.</para>
+            the <see cref="P:Java.Net.InetAddress.LoopbackAddress">loopback</see> address is returned.</para>
           <para>Added in 1.1.</para>
           <para>
             <format type="text/html">
@@ -1474,7 +1526,7 @@
                      if the socket is not bound yet.</value>
         <remarks>
           <para>Returns the local port number to which this socket is bound.</para>
-          <para>If the socket was bound prior to being <c>#close closed</c>,
+          <para>If the socket was bound prior to being <see cref="M:Java.Net.Socket.Close">closed</see>,
             then this method will continue to return the local port number
             after the socket is closed.</para>
           <para>
@@ -1519,17 +1571,17 @@
         <remarks>
           <para>Returns the address of the endpoint this socket is bound to.</para>
           <para>If a socket bound to an endpoint represented by an
-            <c>InetSocketAddress</c> is <c>#close closed</c>,
+            <c>InetSocketAddress</c> is <see cref="M:Java.Net.Socket.Close">closed</see>,
             then this method will continue to return an <c>InetSocketAddress</c>
             after the socket is closed. In that case the returned
             <c>InetSocketAddress</c>'s address is the
-            <c>InetAddress#isAnyLocalAddress wildcard</c> address
+            <see cref="P:Java.Net.InetAddress.IsAnyLocalAddress">wildcard</see> address
             and its port is the local port that it was bound to.</para>
           <para>If there is a security manager set, its <c>checkConnect</c> method is
             called with the local address and <c>-1</c> as its arguments to see
             if the operation is allowed. If the operation is not allowed,
             a <c>SocketAddress</c> representing the
-            <c>InetAddress#getLoopbackAddress loopback</c> address and the local
+            <see cref="P:Java.Net.InetAddress.LoopbackAddress">loopback</see> address and the local
             port to which this socket is bound is returned.</para>
           <para>Added in 1.4.</para>
           <para>
@@ -1690,7 +1742,7 @@
                      0 if the socket is not connected yet.</value>
         <remarks>
           <para>Returns the remote port number to which this socket is connected.</para>
-          <para>If the socket was connected prior to being <c>#close closed</c>,
+          <para>If the socket was connected prior to being <see cref="M:Java.Net.Socket.Close">closed</see>,
             then this method will continue to return the connected port number
             after the socket is closed.</para>
           <para>
@@ -1761,7 +1813,7 @@
             help reduce the backlog of incoming data.</para>
           <para>Because <c>SocketOptions#SO_RCVBUF SO_RCVBUF</c> is a hint,
             applications that want to verify what size the buffers were set to
-            should call <c>#getReceiveBufferSize()</c>.</para>
+            should call <see cref="P:Java.Net.Socket.ReceiveBufferSize" />.</para>
           <para>The value of <c>SocketOptions#SO_RCVBUF SO_RCVBUF</c> is also used
             to set the TCP receive window that is advertized to the remote peer.
             Generally, the window size can be modified at any time when a socket is
@@ -1771,7 +1823,7 @@
           <list type="number">
             <item>
               <description>For sockets accepted from a ServerSocket, this must be done by calling
-            <c>ServerSocket#setReceiveBufferSize(int)</c> before the ServerSocket
+            <see cref="P:Java.Net.ServerSocket.ReceiveBufferSize" /> before the ServerSocket
             is bound to a local address.</description>
             </item>
             <item>
@@ -1822,7 +1874,7 @@
         <remarks>
           <para>Returns the address of the endpoint this socket is connected to, or
             <c>null</c> if it is unconnected.</para>
-          <para>If the socket was connected prior to being <c>#close closed</c>,
+          <para>If the socket was connected prior to being <see cref="M:Java.Net.Socket.Close">closed</see>,
             then this method will continue to return the connected address
             after the socket is closed.</para>
           <para>Added in 1.4.</para>
@@ -1965,7 +2017,7 @@
             network I/O buffers.</para>
           <para>Because <c>SocketOptions#SO_SNDBUF SO_SNDBUF</c> is a hint,
             applications that want to verify what size the buffers were set to
-            should call <c>#getSendBufferSize()</c>.</para>
+            should call <see cref="P:Java.Net.Socket.SendBufferSize" />.</para>
           <para>Added in 1.2.</para>
           <para>
             <format type="text/html">
@@ -2025,8 +2077,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while sending urgent data.
-</exception>
+        <exception cref="T:Java.IO.IOException">if there is an error
+                sending the data.</exception>
       </Docs>
     </Member>
     <Member MemberName="SendUrgentDataAsync">
@@ -2111,6 +2163,17 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the socket does not support
+                the option.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the value is not valid for
+                the option.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs, or if the socket is closed.</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if name is <c>null</c></exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager is set and if the socket
+                option requires a security permission and if the caller does
+                not have the required permission.
+                <see cref="T:Java.Net.StandardSocketOptions" />
+                do not require any security permission.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetPerformancePreferences">
@@ -2230,8 +2293,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if the factory has been already set.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs when setting the
+                socket factory.</exception>
+        <exception cref="T:Java.Net.SocketException">if the factory is already defined.</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and its
+                <c>checkSetFactory</c> method doesn't allow the operation.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetSoLinger">
@@ -2260,13 +2326,13 @@
       <Docs>
         <param name="on">whether or not to linger on.</param>
         <param name="linger">how long to linger for, if on is true.</param>
-        <summary>Enable/disable <c>SocketOptions#SO_LINGER SO_LINGER</c> with the
+        <summary>Enable/disable SO_LINGER with the
             specified linger time in seconds.</summary>
         <remarks>
-          <para>Enable/disable <c>SocketOptions#SO_LINGER SO_LINGER</c> with the
+          <para>Enable/disable <c>SO_LINGER</c> with the
             specified linger time in seconds. The maximum timeout value is platform
             specific.
-            
+
             The setting only affects socket close.</para>
           <para>Added in 1.1.</para>
           <para>
@@ -2281,7 +2347,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Net.SocketException" />
+        <exception cref="T:Java.Net.SocketException">if there is an error
+                in the underlying protocol, such as a TCP error.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the linger value is negative.</exception>
       </Docs>
     </Member>
     <Member MemberName="ShutdownInput">
@@ -2326,7 +2394,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while closing the socket input stream.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs when shutting down this
+                socket.</exception>
         <exception cref="T:Java.Net.SocketException">if the input stream is already closed.
 </exception>
       </Docs>
@@ -2373,7 +2442,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while closing the socket output stream.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs when shutting down this
+                socket.</exception>
         <exception cref="T:Java.Net.SocketException">if the output stream is already closed.
 </exception>
       </Docs>
@@ -2699,9 +2769,9 @@
           <para>Gets traffic class or type-of-service in the IP header
             for packets sent from this Socket</para>
           <para>As the underlying network implementation may ignore the
-            traffic class or type-of-service set using <c>#setTrafficClass(int)</c>
+            traffic class or type-of-service set using <see cref="P:Java.Net.Socket.TrafficClass">setTrafficClass(int)</see>
             this method may return a different value than was previously
-            set using the <c>#setTrafficClass(int)</c> method on this Socket.</para>
+            set using the <see cref="P:Java.Net.Socket.TrafficClass">setTrafficClass(int)</see> method on this Socket.</para>
           <para>Added in 1.4.</para>
           <para>
             <format type="text/html">
