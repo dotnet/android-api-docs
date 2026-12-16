@@ -30,18 +30,17 @@
             operations than can be obtained using <c>synchronized</c> methods
             and statements.</summary>
     <remarks>
-      <para>
-        <c>Lock</c> implementations provide more extensive locking
+      <para><c>Lock</c> implementations provide more extensive locking
             operations than can be obtained using <c>synchronized</c> methods
             and statements.  They allow more flexible structuring, may have
             quite different properties, and may support multiple associated
-            <c>Condition</c> objects.</para>
+            <see cref="T:Java.Util.Concurrent.Locks.ICondition" /> objects.</para>
       <para>A lock is a tool for controlling access to a shared resource by
             multiple threads. Commonly, a lock provides exclusive access to a
             shared resource: only one thread at a time can acquire the lock and
             all access to the shared resource requires that the lock be
             acquired first. However, some locks may allow concurrent access to
-            a shared resource, such as the read lock of a <c>ReadWriteLock</c>.</para>
+            a shared resource, such as the read lock of a <see cref="T:Java.Util.Concurrent.Locks.IReadWriteLock" />.</para>
       <para>The use of <c>synchronized</c> methods or statements provides
             access to the implicit monitor lock associated with every object, but
             forces all lock acquisition and release to occur in a block-structured way:
@@ -54,7 +53,7 @@
             there are occasions where you need to work with locks in a more
             flexible way. For example, some algorithms for traversing
             concurrently accessed data structures require the use of
-            &quot;hand-over-hand&quot; or &quot;chain locking&quot;: you
+            "hand-over-hand" or "chain locking": you
             acquire the lock of node A, then node B, then release A and acquire
             C, then release B and acquire D and so on.  Implementations of the
             <c>Lock</c> interface enable the use of such techniques by
@@ -66,20 +65,18 @@
             automatic release of locks that occurs with <c>synchronized</c>
             methods and statements. In most cases, the following idiom
             should be used:</para>
-      <code lang="text/java">{@code
-            Lock l = ...;
-            l.lock();
-            try {
-              // access the resource protected by this lock
-            } finally {
-              l.unlock();
-            }}</code>
+      <code lang="text/java">Lock l = ...;
+l.lock(); // lock() as the last statement before the try block
+try {
+  // access the resource protected by this lock
+} finally {
+  l.unlock(); // unlock() as the first statement in the finally block
+}</code>
       <para>When locking and unlocking occur in different scopes, care must be
             taken to ensure that all code that is executed while the lock is
             held is protected by try-finally or try-catch to ensure that the
             lock is released when necessary.</para>
-      <para>
-        <c>Lock</c> implementations provide additional functionality
+      <para><c>Lock</c> implementations provide additional functionality
             over the use of <c>synchronized</c> methods and statements by
             providing a non-blocking attempt to acquire a lock (<see cref="M:Java.Util.Concurrent.Locks.ILock.TryLock" />), an attempt to acquire the lock that can be
             interrupted (<see cref="M:Java.Util.Concurrent.Locks.ILock.LockInterruptibly" />, and an attempt to acquire
@@ -97,14 +94,14 @@
             It is recommended that to avoid confusion you never use <c>Lock</c>
             instances in this way, except within their own implementation.</para>
       <para>Except where noted, passing a <c>null</c> value for any
-            parameter will result in a <c>NullPointerException</c> being
+            parameter will result in a <see cref="T:Java.Lang.NullPointerException" /> being
             thrown.</para>
       <para><b>Memory Synchronization</b></para>
       <para>All <c>Lock</c> implementations <i>must</i> enforce the same
             memory synchronization semantics as provided by the built-in monitor
             lock, as described in
             Chapter 17 of
-            &lt;cite&gt;The Java Language Specification&lt;/cite&gt;:</para>
+            <i>The Java Language Specification</i>:</para>
       <list type="bullet">
         <item>
           <description>A successful <c>lock</c> operation has the same memory
@@ -222,10 +219,10 @@
       <Parameters />
       <Docs>
         <summary>Acquires the lock unless the current thread is
-            Thread#interrupt interrupted.</summary>
+            <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</summary>
         <remarks>
           <para>Acquires the lock unless the current thread is
-            Thread#interrupt interrupted.</para>
+            <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</para>
           <para>Acquires the lock if it is available and returns immediately.</para>
           <para>If the lock is not available then the current thread becomes
             disabled for thread scheduling purposes and lies dormant until
@@ -235,8 +232,8 @@
               <description>The lock is acquired by the current thread; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts the
-            current thread, and interruption of lock acquisition is supported.</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see> the
+                current thread, and interruption of lock acquisition is supported.</description>
             </item>
           </list>
           <para>If the current thread:</para>
@@ -245,11 +242,11 @@
               <description>has its interrupted status set on entry to this method; or</description>
             </item>
             <item>
-              <description>is Thread#interrupt interrupted while acquiring the
-            lock, and interruption of lock acquisition is supported,</description>
+              <description>is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see> while acquiring the
+                lock, and interruption of lock acquisition is supported,</description>
             </item>
           </list>
-          <para>then <c>InterruptedException</c> is thrown and the current thread's
+          <para>then <see cref="T:Java.Lang.InterruptedException" /> is thrown and the current thread's
             interrupted status is cleared.</para>
           <para><b>Implementation Considerations</b></para>
           <para>The ability to interrupt a lock acquisition in some
@@ -307,18 +304,18 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a new <c>Condition</c> instance that is bound to this
+        <summary>Returns a new <see cref="T:Java.Util.Concurrent.Locks.ICondition" /> instance that is bound to this
             <c>Lock</c> instance.</summary>
-        <returns>A new <c>Condition</c> instance for this <c>Lock</c> instance</returns>
+        <returns>A new <see cref="T:Java.Util.Concurrent.Locks.ICondition" /> instance for this <c>Lock</c> instance</returns>
         <remarks>
-          <para>Returns a new <c>Condition</c> instance that is bound to this
+          <para>Returns a new <see cref="T:Java.Util.Concurrent.Locks.ICondition" /> instance that is bound to this
             <c>Lock</c> instance.</para>
           <para>Before waiting on the condition the lock must be held by the
             current thread.
             A call to <see cref="M:Java.Util.Concurrent.Locks.ICondition.Await" /> will atomically release the lock
             before waiting and re-acquire the lock before the wait returns.</para>
           <para><b>Implementation Considerations</b></para>
-          <para>The exact operation of the <c>Condition</c> instance depends on
+          <para>The exact operation of the <see cref="T:Java.Util.Concurrent.Locks.ICondition" /> instance depends on
             the <c>Lock</c> implementation and must be documented by that
             implementation.</para>
           <para>
@@ -370,17 +367,16 @@
             If the lock is not available then this method will return
             immediately with the value <c>false</c>.</para>
           <para>A typical usage idiom for this method would be:</para>
-          <code lang="text/java">{@code
-            Lock lock = ...;
-            if (lock.tryLock()) {
-              try {
-                // manipulate protected state
-              } finally {
-                lock.unlock();
-              }
-            } else {
-              // perform alternative actions
-            }}</code>
+          <code lang="text/java">Lock lock = ...;
+if (lock.tryLock()) {
+  try {
+    // manipulate protected state
+  } finally {
+    lock.unlock();
+  }
+} else {
+  // perform alternative actions
+}</code>
           <para>This usage ensures that the lock is unlocked if it was acquired, and
             doesn't try to unlock if the lock was not acquired.</para>
           <para>
@@ -428,13 +424,13 @@
         <param name="time">the maximum time to wait for the lock</param>
         <param name="unit">the time unit of the <c>time</c> argument</param>
         <summary>Acquires the lock if it is free within the given waiting time and the
-            current thread has not been Thread#interrupt interrupted.</summary>
+            current thread has not been <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</summary>
         <returns>
           <c>true</c> if the lock was acquired and <c>false</c>
                     if the waiting time elapsed before the lock was acquired</returns>
         <remarks>
           <para>Acquires the lock if it is free within the given waiting time and the
-            current thread has not been Thread#interrupt interrupted.</para>
+            current thread has not been <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</para>
           <para>If the lock is available this method returns immediately
             with the value <c>true</c>.
             If the lock is not available then
@@ -445,8 +441,8 @@
               <description>The lock is acquired by the current thread; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts the
-            current thread, and interruption of lock acquisition is supported; or</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see> the
+                current thread, and interruption of lock acquisition is supported; or</description>
             </item>
             <item>
               <description>The specified waiting time elapses</description>
@@ -459,11 +455,11 @@
               <description>has its interrupted status set on entry to this method; or</description>
             </item>
             <item>
-              <description>is Thread#interrupt interrupted while acquiring
-            the lock, and interruption of lock acquisition is supported,</description>
+              <description>is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see> while acquiring
+                the lock, and interruption of lock acquisition is supported,</description>
             </item>
           </list>
-          <para>then <c>InterruptedException</c> is thrown and the current thread's
+          <para>then <see cref="T:Java.Lang.InterruptedException" /> is thrown and the current thread's
             interrupted status is cleared.</para>
           <para>If the specified waiting time elapses then the value <c>false</c>
             is returned.

@@ -42,12 +42,12 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>A reentrant mutual exclusion <c>Lock</c> with the same basic
+    <summary>A reentrant mutual exclusion <see cref="T:Java.Util.Concurrent.Locks.ILock" /> with the same basic
             behavior and semantics as the implicit monitor lock accessed using
             <c>synchronized</c> methods and statements, but with extended
             capabilities.</summary>
     <remarks>
-      <para>A reentrant mutual exclusion <c>Lock</c> with the same basic
+      <para>A reentrant mutual exclusion <see cref="T:Java.Util.Concurrent.Locks.ILock" /> with the same basic
             behavior and semantics as the implicit monitor lock accessed using
             <c>synchronized</c> methods and statements, but with extended
             capabilities.</para>
@@ -74,23 +74,23 @@
             honor the fairness setting. It will succeed if the lock
             is available even if other threads are waiting.</para>
       <para>It is recommended practice to <i>always</i> immediately
-            follow a call to <c>lock</c> with a <c>try</c> block, most
-            typically in a before/after construction such as:</para>
-      <code lang="text/java">{@code
-            class X {
-              private final ReentrantLock lock = new ReentrantLock();
-              // ...
-            
-              public void m() {
-                lock.lock();  // block until condition holds
-                try {
-                  // ... method body
-                } finally {
-                  lock.unlock();
-                }
-              }
-            }}</code>
-      <para>In addition to implementing the <c>Lock</c> interface, this
+            follow a call to <c>lock</c> with a <c>try</c> block, and
+            to <i>always</i> immediately call <c>unlock</c> as the
+            first statement in the finally block, as follows:</para>
+      <code lang="text/java">class X {
+  private final ReentrantLock lock = new ReentrantLock();
+  // ...
+
+  public void m() {
+    lock.lock();  // lock() as the last statement before the try block
+    try {
+      // ... method body
+    } finally {
+      lock.unlock(); // unlock() as the first statement in the finally block
+    }
+  }
+}</code>
+      <para>In addition to implementing the <see cref="T:Java.Util.Concurrent.Locks.ILock" /> interface, this
             class defines a number of <c>public</c> and <c>protected</c>
             methods for inspecting the state of the lock.  Some of these
             methods are only useful for instrumentation and monitoring.</para>
@@ -99,7 +99,7 @@
             its state when serialized.</para>
       <para>This lock supports a maximum of 2147483647 recursive locks by
             the same thread. Attempts to exceed this limit result in
-            <c>Error</c> throws from locking methods.</para>
+            <see cref="T:Java.Lang.Error" /> throws from locking methods.</para>
       <para>Added in 1.5.</para>
       <para>
         <format type="text/html">
@@ -825,10 +825,10 @@
       <Parameters />
       <Docs>
         <summary>Acquires the lock unless the current thread is
-            Thread#interrupt interrupted.</summary>
+            <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</summary>
         <remarks>
           <para>Acquires the lock unless the current thread is
-            Thread#interrupt interrupted.</para>
+            <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</para>
           <para>Acquires the lock if it is not held by another thread and returns
             immediately, setting the lock hold count to one.</para>
           <para>If the current thread already holds this lock then the hold count
@@ -841,8 +841,8 @@
               <description>The lock is acquired by the current thread; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts the
-            current thread.</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see> the
+                current thread.</description>
             </item>
           </list>
           <para>If the lock is acquired by the current thread then the lock hold
@@ -853,11 +853,11 @@
               <description>has its interrupted status set on entry to this method; or</description>
             </item>
             <item>
-              <description>is Thread#interrupt interrupted while acquiring
-            the lock,</description>
+              <description>is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see> while acquiring
+                the lock,</description>
             </item>
           </list>
-          <para>then <c>InterruptedException</c> is thrown and the current thread's
+          <para>then <see cref="T:Java.Lang.InterruptedException" /> is thrown and the current thread's
             interrupted status is cleared.</para>
           <para>In this implementation, as this method is an explicit
             interruption point, preference is given to responding to the
@@ -902,39 +902,40 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Returns a <c>Condition</c> instance for use with this
-            <c>Lock</c> instance.</summary>
+        <summary>Returns a <see cref="T:Java.Util.Concurrent.Locks.ICondition" /> instance for use with this
+            <see cref="T:Java.Util.Concurrent.Locks.ILock" /> instance.</summary>
         <returns>the Condition object</returns>
         <remarks>
-          <para>Returns a <c>Condition</c> instance for use with this
-            <c>Lock</c> instance.</para>
-          <para>The returned <c>Condition</c> instance supports the same
-            usages as do the <c>Object</c> monitor methods (<c>Object#wait() wait</c>, <c>Object#notify notify</c>, and <c>Object#notifyAll notifyAll</c>) when used with the built-in
+          <para>Returns a <see cref="T:Java.Util.Concurrent.Locks.ICondition" /> instance for use with this
+            <see cref="T:Java.Util.Concurrent.Locks.ILock" /> instance.</para>
+          <para>The returned <see cref="T:Java.Util.Concurrent.Locks.ICondition" /> instance supports the same
+            usages as do the <see cref="T:Java.Lang.Object" /> monitor methods (<see cref="M:Java.Lang.Object.Wait" />, <see cref="M:Java.Lang.Object.Notify" />, and <see cref="M:Java.Lang.Object.NotifyAll" />) when used with the built-in
             monitor lock.</para>
           <list type="bullet">
             <item>
-              <description>If this lock is not held when any of the <c>Condition</c><see cref="M:Java.Util.Concurrent.Locks.ICondition.Await" /> waiting or Condition#signal signalling methods are called, then an <c>IllegalMonitorStateException</c> is thrown.</description>
+              <description>If this lock is not held when any of the <see cref="T:Java.Util.Concurrent.Locks.ICondition" />
+                <see cref="M:Java.Util.Concurrent.Locks.ICondition.Await">waiting</see> or <see cref="M:Java.Util.Concurrent.Locks.ICondition.Signal">signalling</see> methods are called, then an <see cref="T:Java.Lang.IllegalMonitorStateException" /> is thrown.</description>
             </item>
             <item>
-              <description>When the condition <see cref="M:Java.Util.Concurrent.Locks.ICondition.Await" /> waiting
-            methods are called the lock is released and, before they
-            return, the lock is reacquired and the lock hold count restored
-            to what it was when the method was called.</description>
+              <description>When the condition <see cref="M:Java.Util.Concurrent.Locks.ICondition.Await">waiting</see>
+                methods are called the lock is released and, before they
+                return, the lock is reacquired and the lock hold count restored
+                to what it was when the method was called.</description>
             </item>
             <item>
-              <description>If a thread is Thread#interrupt interrupted
-            while waiting then the wait will terminate, an <c>InterruptedException</c> will be thrown, and the thread's
-            interrupted status will be cleared.</description>
+              <description>If a thread is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>
+                while waiting then the wait will terminate, an <see cref="T:Java.Lang.InterruptedException" /> will be thrown, and the thread's
+                interrupted status will be cleared.</description>
             </item>
             <item>
               <description>Waiting threads are signalled in FIFO order.</description>
             </item>
             <item>
               <description>The ordering of lock reacquisition for threads returning
-            from waiting methods is the same as for threads initially
-            acquiring the lock, which is in the default case not specified,
-            but for <i>fair</i> locks favors those threads that have been
-            waiting the longest.</description>
+                from waiting methods is the same as for threads initially
+                acquiring the lock, which is in the default case not specified,
+                but for <i>fair</i> locks favors those threads that have been
+                waiting the longest.</description>
             </item>
           </list>
           <para>
@@ -1197,10 +1198,10 @@
             fair ordering policy, a call to <c>tryLock()</c> <i>will</i>
             immediately acquire the lock if it is available, whether or not
             other threads are currently waiting for the lock.
-            This &quot;barging&quot; behavior can be useful in certain
+            This "barging" behavior can be useful in certain
             circumstances, even though it breaks fairness. If you want to honor
             the fairness setting for this lock, then use
-            <c>#tryLock(long, TimeUnit) tryLock(0, TimeUnit.SECONDS)</c>
+            <see cref="M:Java.Util.Concurrent.Locks.ReentrantLock.TryLock(System.Int64,Java.Util.Concurrent.TimeUnit)">tryLock(0, TimeUnit.SECONDS)</see>
             which is almost equivalent (it also detects interruption).</para>
           <para>If the current thread already holds this lock then the hold
             count is incremented by one and the method returns <c>true</c>.</para>
@@ -1251,7 +1252,7 @@
         <param name="unit">the time unit of the timeout argument</param>
         <summary>Acquires the lock if it is not held by another thread within the given
             waiting time and the current thread has not been
-            Thread#interrupt interrupted.</summary>
+            <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</summary>
         <returns>
           <c>true</c> if the lock was free and was acquired by the
                     current thread, or the lock was already held by the current
@@ -1260,7 +1261,7 @@
         <remarks>
           <para>Acquires the lock if it is not held by another thread within the given
             waiting time and the current thread has not been
-            Thread#interrupt interrupted.</para>
+            <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see>.</para>
           <para>Acquires the lock if it is not held by another thread and returns
             immediately with the value <c>true</c>, setting the lock hold count
             to one. If this lock has been set to use a fair ordering policy then
@@ -1268,11 +1269,10 @@
             are waiting for the lock. This is in contrast to the <see cref="M:Java.Util.Concurrent.Locks.ReentrantLock.TryLock" />
             method. If you want a timed <c>tryLock</c> that does permit barging on
             a fair lock then combine the timed and un-timed forms together:</para>
-          <code lang="text/java">{@code
-            if (lock.tryLock() ||
-                lock.tryLock(timeout, unit)) {
-              ...
-            }}</code>
+          <code lang="text/java">if (lock.tryLock() ||
+    lock.tryLock(timeout, unit)) {
+  ...
+}</code>
           <para>If the current thread
             already holds this lock then the hold count is incremented by one and
             the method returns <c>true</c>.</para>
@@ -1284,8 +1284,8 @@
               <description>The lock is acquired by the current thread; or</description>
             </item>
             <item>
-              <description>Some other thread Thread#interrupt interrupts
-            the current thread; or</description>
+              <description>Some other thread <see cref="M:Java.Lang.Thread.Interrupt">interrupts</see>
+                the current thread; or</description>
             </item>
             <item>
               <description>The specified waiting time elapses</description>
@@ -1299,11 +1299,11 @@
               <description>has its interrupted status set on entry to this method; or</description>
             </item>
             <item>
-              <description>is Thread#interrupt interrupted while
-            acquiring the lock,</description>
+              <description>is <see cref="M:Java.Lang.Thread.Interrupt">interrupted</see> while
+                acquiring the lock,</description>
             </item>
           </list>
-          <para>then <c>InterruptedException</c> is thrown and the current thread's
+          <para>then <see cref="T:Java.Lang.InterruptedException" /> is thrown and the current thread's
             interrupted status is cleared.</para>
           <para>If the specified waiting time elapses then the value <c>false</c>
             is returned.  If the time is less than or equal to zero, the method
@@ -1359,7 +1359,7 @@
           <para>If the current thread is the holder of this lock then the hold
             count is decremented.  If the hold count is now zero then the lock
             is released.  If the current thread is not the holder of this
-            lock then <c>IllegalMonitorStateException</c> is thrown.</para>
+            lock then <see cref="T:Java.Lang.IllegalMonitorStateException" /> is thrown.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/concurrent/locks/ReentrantLock#unlock()" title="Reference documentation">Java documentation for <code>java.util.concurrent.locks.ReentrantLock.unlock()</code>.</a>

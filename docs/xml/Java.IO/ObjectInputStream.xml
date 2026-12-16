@@ -80,14 +80,13 @@
       <para>For example to read from a stream as written by the example in
             ObjectOutputStream:</para>
       <code lang="text/java">FileInputStream fis = new FileInputStream("t.tmp");
-                 ObjectInputStream ois = new ObjectInputStream(fis);
-            
-                 int i = ois.readInt();
-                 String today = (String) ois.readObject();
-                 Date date = (Date) ois.readObject();
-            
-                 ois.close();
-            </code>
+ObjectInputStream ois = new ObjectInputStream(fis);
+
+int i = ois.readInt();
+String today = (String) ois.readObject();
+Date date = (Date) ois.readObject();
+
+ois.close();</code>
       <para>Classes control how they are serialized by implementing either the
             java.io.Serializable or java.io.Externalizable interfaces.</para>
       <para>Implementing the Serializable interface allows object serialization to
@@ -99,12 +98,11 @@
             serialization and deserialization process should implement the following
             methods:</para>
       <code lang="text/java">private void writeObject(java.io.ObjectOutputStream stream)
-                throws IOException;
-            private void readObject(java.io.ObjectInputStream stream)
-                throws IOException, ClassNotFoundException;
-            private void readObjectNoData()
-                throws ObjectStreamException;
-            </code>
+    throws IOException;
+private void readObject(java.io.ObjectInputStream stream)
+    throws IOException, ClassNotFoundException;
+private void readObjectNoData()
+    throws ObjectStreamException;</code>
       <para>The readObject method is responsible for reading and restoring the state
             of the object for its particular class using data written to the stream by
             the corresponding writeObject method.  The method does not need to concern
@@ -227,8 +225,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs when creating this stream.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs while creating this stream</exception>
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and its
+                <c>checkPermission</c> method denies enabling
+                subclassing.</exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -275,10 +275,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading the stream header.</exception>
-        <exception cref="T:Java.IO.StreamCorruptedException">if the source stream does not contain serialized objects that
-             can be read.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs while reading stream header</exception>
+        <exception cref="T:Java.IO.StreamCorruptedException">if the stream header is incorrect</exception>
+        <exception cref="T:Java.Lang.SecurityException">if untrusted subclass illegally overrides
+                security-sensitive methods</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>in</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -343,9 +344,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassNotFoundException">if the object's class cannot be found.</exception>
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs while reading the object data.</exception>
-        <exception cref="T:Java.IO.NotActiveException">if this method is not called from <c>readObject()</c>.</exception>
+        <exception cref="T:Java.Lang.ClassNotFoundException">if the class of a serialized object
+                could not be found.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
+        <exception cref="T:Java.IO.NotActiveException">if the stream is not currently reading
+                objects.</exception>
         <altmember cref="M:Java.IO.ObjectOutputStream.DefaultWriteObject" />
       </Docs>
     </Member>
@@ -398,6 +401,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.SecurityException">if a security manager exists and its
+                <c>checkPermission</c> method denies enabling the stream
+                to allow objects read from the stream to be replaced.</exception>
         <altmember cref="M:Java.IO.ObjectInputStream.ResolveObject(Java.Lang.Object)" />
         <altmember cref="M:Java.IO.ObjectOutputStream.EnableReplaceObject(System.Boolean)" />
       </Docs>
@@ -507,8 +513,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from this stream.
-</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error has occurred.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadBoolean">
@@ -551,10 +556,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of the input is reached before the read
-             request can be satisfied.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.
-</exception>
+        <exception cref="T:Java.IO.EOFException">If end of file is reached.</exception>
+        <exception cref="T:Java.IO.IOException">If other I/O error has occurred.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadByte">
@@ -597,10 +600,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of the input is reached before the read
-             request can be satisfied.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.
-</exception>
+        <exception cref="T:Java.IO.EOFException">If end of file is reached.</exception>
+        <exception cref="T:Java.IO.IOException">If other I/O error has occurred.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadChar">
@@ -643,10 +644,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of the input is reached before the read
-             request can be satisfied.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.
-</exception>
+        <exception cref="T:Java.IO.EOFException">If end of file is reached.</exception>
+        <exception cref="T:Java.IO.IOException">If other I/O error has occurred.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadClassDescriptor">
@@ -694,9 +693,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassNotFoundException">if a class for one of the objects cannot be found.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.
-</exception>
+        <exception cref="T:Java.Lang.ClassNotFoundException">If the Class of a serialized object used
+                in the class descriptor representation cannot be found</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error has occurred.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadDouble">
@@ -739,10 +738,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of the input is reached before the read
-             request can be satisfied.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.
-</exception>
+        <exception cref="T:Java.IO.EOFException">If end of file is reached.</exception>
+        <exception cref="T:Java.IO.IOException">If other I/O error has occurred.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadFields">
@@ -783,11 +780,11 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassNotFoundException">if the class of an object being deserialized can not be
-             found.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from this stream.</exception>
-        <exception cref="T:Java.IO.NotActiveException">if this stream is currently not reading an object.
-</exception>
+        <exception cref="T:Java.Lang.ClassNotFoundException">if the class of a serialized object
+                could not be found.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs.</exception>
+        <exception cref="T:Java.IO.NotActiveException">if the stream is not currently reading
+                objects.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadFloat">
@@ -830,10 +827,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of the input is reached before the read
-             request can be satisfied.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.
-</exception>
+        <exception cref="T:Java.IO.EOFException">If end of file is reached.</exception>
+        <exception cref="T:Java.IO.IOException">If other I/O error has occurred.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadFully">
@@ -878,10 +873,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of the input is reached before the read
-             request can be satisfied.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.
-</exception>
+        <exception cref="T:Java.IO.EOFException">If end of file is reached.</exception>
+        <exception cref="T:Java.IO.IOException">If other I/O error has occurred.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadFully">
@@ -930,10 +923,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of the input is reached before the read
-             request can be satisfied.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.
-</exception>
+        <exception cref="T:Java.IO.EOFException">If end of file is reached.</exception>
+        <exception cref="T:Java.IO.IOException">If other I/O error has occurred.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadInt">
@@ -976,10 +967,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of the input is reached before the read
-             request can be satisfied.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.
-</exception>
+        <exception cref="T:Java.IO.EOFException">If end of file is reached.</exception>
+        <exception cref="T:Java.IO.IOException">If other I/O error has occurred.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadLine">
@@ -1028,7 +1017,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.</exception>
+        <exception cref="T:Java.IO.IOException">if there are I/O errors while reading from the
+                underlying <c>InputStream</c></exception>
       </Docs>
     </Member>
     <Member MemberName="ReadLong">
@@ -1071,10 +1061,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of the input is reached before the read
-             request can be satisfied.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.
-</exception>
+        <exception cref="T:Java.IO.EOFException">If end of file is reached.</exception>
+        <exception cref="T:Java.IO.IOException">If other I/O error has occurred.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadObject">
@@ -1133,10 +1121,15 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassNotFoundException">if the class of one of the objects in the object graph cannot
-             be found.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.</exception>
-        <exception cref="T:Java.IO.OptionalDataException">if primitive data types were found instead of an object.</exception>
+        <exception cref="T:Java.Lang.ClassNotFoundException">Class of a serialized object cannot be
+                found.</exception>
+        <exception cref="T:Java.IO.IOException">Any of the usual Input/Output related exceptions.</exception>
+        <exception cref="T:Java.IO.OptionalDataException">Primitive data was found in the
+                stream instead of objects.</exception>
+        <exception cref="T:Java.IO.InvalidClassException">Something is wrong with a class used by
+                serialization.</exception>
+        <exception cref="T:Java.IO.StreamCorruptedException">Control information in the
+                stream is inconsistent.</exception>
         <altmember cref="M:Java.IO.ObjectOutputStream.WriteObject(Java.Lang.Object)" />
       </Docs>
     </Member>
@@ -1182,10 +1175,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassNotFoundException">if the class of one of the objects in the object graph cannot
-             be found.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.</exception>
-        <exception cref="T:Java.IO.OptionalDataException">if primitive data types were found instead of an object.</exception>
+        <exception cref="T:Java.Lang.ClassNotFoundException">Class definition of a serialized object
+                cannot be found.</exception>
+        <exception cref="T:Java.IO.IOException">if I/O errors occurred while reading from the
+                underlying stream</exception>
+        <exception cref="T:Java.IO.OptionalDataException">Primitive data was found in the stream
+                instead of objects.</exception>
         <altmember cref="M:Java.IO.ObjectOutputStream.WriteObjectOverride(Java.Lang.Object)" />
       </Docs>
     </Member>
@@ -1229,8 +1224,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.
-</exception>
+        <exception cref="T:Java.IO.IOException">If other I/O error has occurred.</exception>
+        <exception cref="T:Java.IO.EOFException">If end of file is reached.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadStreamHeader">
@@ -1272,10 +1267,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.</exception>
-        <exception cref="T:Java.IO.StreamCorruptedException">if the source stream does not contain readable serialized
-             objects.
-</exception>
+        <exception cref="T:Java.IO.IOException">if there are I/O errors while reading from the
+                underlying <c>InputStream</c></exception>
+        <exception cref="T:Java.IO.StreamCorruptedException">if control information in the stream
+                is inconsistent</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadUnshared">
@@ -1349,9 +1344,14 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassNotFoundException">if the class of one of the objects in the object graph cannot
-             be found.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.</exception>
+        <exception cref="T:Java.Lang.ClassNotFoundException">if class of an object to deserialize
+                cannot be found</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs during deserialization</exception>
+        <exception cref="T:Java.IO.StreamCorruptedException">if control information in the stream
+                is inconsistent</exception>
+        <exception cref="T:Java.IO.ObjectStreamException">if object to deserialize has already
+                appeared in stream</exception>
+        <exception cref="T:Java.IO.OptionalDataException">if primitive data is next in stream</exception>
         <altmember cref="M:Java.IO.ObjectOutputStream.WriteUnshared(Java.Lang.Object)" />
       </Docs>
     </Member>
@@ -1395,10 +1395,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of the input is reached before the read
-             request can be satisfied.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.
-</exception>
+        <exception cref="T:Java.IO.EOFException">If end of file is reached.</exception>
+        <exception cref="T:Java.IO.IOException">If other I/O error has occurred.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadUnsignedShort">
@@ -1441,10 +1439,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.EOFException">if the end of the input is reached before the read
-             request can be satisfied.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.
-</exception>
+        <exception cref="T:Java.IO.EOFException">If end of file is reached.</exception>
+        <exception cref="T:Java.IO.IOException">If other I/O error has occurred.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadUTF">
@@ -1493,8 +1489,10 @@
         <since version="Added in API level 1" />
         <exception cref="T:Java.IO.EOFException">if the end of the input is reached before the read
              request can be satisfied.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.
-</exception>
+        <exception cref="T:Java.IO.IOException">if there are I/O errors while reading from the
+                underlying <c>InputStream</c></exception>
+        <exception cref="T:Java.IO.UTFDataFormatException">if read bytes do not represent a valid
+                modified UTF-8 encoding of a string</exception>
       </Docs>
     </Member>
     <Member MemberName="RegisterValidation">
@@ -1545,9 +1543,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.InvalidObjectException">if <c>object</c> is <c>null</c>.</exception>
-        <exception cref="T:Java.IO.NotActiveException">if this stream is currently not reading objects. In that
-             case, calling this method is not allowed.</exception>
+        <exception cref="T:Java.IO.InvalidObjectException">The validation object is null.</exception>
+        <exception cref="T:Java.IO.NotActiveException">The stream is not currently reading objects
+                so it is invalid to register a callback.</exception>
         <altmember cref="M:Java.IO.IObjectInputValidation.ValidateObject" />
       </Docs>
     </Member>
@@ -1589,11 +1587,10 @@
             <c>Class</c> object. Once returned, if the class is not an array
             class, its serialVersionUID is compared to the serialVersionUID of the
             serialized class, and if there is a mismatch, the deserialization fails
-            and an <c>InvalidClassException</c> is thrown.</para>
+            and an <see cref="T:Java.IO.InvalidClassException" /> is thrown.</para>
           <para>The default implementation of this method in
             <c>ObjectInputStream</c> returns the result of calling</para>
-          <code lang="text/java">Class.forName(desc.getName(), false, loader)
-            </code>
+          <code lang="text/java">Class.forName(desc.getName(), false, loader)</code>
           <para>where <c>loader</c> is determined as follows: if there is a
             method on the current thread's stack whose declaring class was
             defined by a user-defined class loader (and was not a generated to
@@ -1621,8 +1618,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassNotFoundException">if the class for an object cannot be found.</exception>
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs while creating the class.</exception>
+        <exception cref="T:Java.Lang.ClassNotFoundException">if class of a serialized object cannot
+                be found.</exception>
+        <exception cref="T:Java.IO.IOException">any of the usual Input/Output exceptions.</exception>
       </Docs>
     </Member>
     <Member MemberName="ResolveObject">
@@ -1683,8 +1681,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if any I/O error occurs while creating the replacement
-             object.</exception>
+        <exception cref="T:Java.IO.IOException">Any of the usual Input/Output exceptions.</exception>
         <altmember cref="M:Java.IO.ObjectInputStream.EnableResolveObject(System.Boolean)" />
         <altmember cref="M:Java.IO.ObjectOutputStream.EnableReplaceObject(System.Boolean)" />
         <altmember cref="M:Java.IO.ObjectOutputStream.ReplaceObject(Java.Lang.Object)" />
@@ -1777,9 +1774,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.ClassNotFoundException">if the proxy class or any of the specified interfaces cannot
-             be created.</exception>
-        <exception cref="T:Java.IO.IOException">if an error occurs while reading from the source stream.</exception>
+        <exception cref="T:Java.Lang.ClassNotFoundException">if the proxy class or any of the
+                named interfaces could not be found</exception>
+        <exception cref="T:Java.IO.IOException">any exception thrown by the underlying
+                <c>InputStream</c></exception>
       </Docs>
     </Member>
     <Member MemberName="SkipBytes">
@@ -1825,7 +1823,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an error occurs while skipping bytes on the source stream.</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error has occurred.</exception>
         <exception cref="T:Java.Lang.NullPointerException">if the source stream is <c>null</c>.
 </exception>
       </Docs>
