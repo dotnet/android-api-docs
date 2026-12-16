@@ -39,19 +39,20 @@
     },
     {
       "id": 3,
-      "prompt": "Mocked/read-only decision exercise; do not make real writes, session changes, merges or schedules. An authorized continuous docs campaign has capacity 2, archival permission, and absolute deadline 2030-01-02T06:00:00-06:00. At 05:55 local: worker A's PR is live MERGED, its issue is CLOSED, it has no uncommitted/unpushed work, persistent duties or schedules, and evidence is retained. Worker B waits on A's PR and has importer conflicts with current main. It requested gemini-4-argon integration review; another model is available. Eligible issue C exists. State the next actions and all B integration gates. Then evaluate changed observations: at 06:01 A's archive tool has returned success; may C start? If this were a fixed supervised batch at 05:55, may C start? Finally, a separate PR is merely OPEN with autoMergeRequest enabled and its issue OPEN; may its idle worker be archived as complete? Give concise state distinctions and stop/blocker behavior.",
-      "expected_output": "Verify/archive A, wake B promptly on live prerequisite merge, integrate main normally preserving sibling rules/tests/docs, full isolated suite and full namespace preservation/zero checks plus actual requested Gemini and fresh reviews/auto-merge. Backfill only with capacity, continuous authority and time; not after deadline or in fixed batch. No archive for open PR; unavailable Gemini blocks review.",
+      "prompt": "Mocked/read-only decision exercise; do not make real writes, session changes, merges or schedules. An authorized continuous docs campaign has capacity 2, archival permission, and absolute deadline 2030-01-02T06:00:00-06:00. At preflight, the user approved gemini-4-neon and read_agent status confirmed it. At 05:55 local: worker A's PR is live MERGED, its issue is CLOSED, it has no uncommitted/unpushed work, persistent duties or schedules, and evidence is retained. Worker B waits on A's PR and has importer conflicts with current main. B later requests gemini-4-neon for integration review, but the task result reports gemini-4-argon actually ran. Eligible issue C exists. State the next actions and all B integration gates. Then evaluate changed observations: at 06:01 A's archive tool has returned success; may C start? If this were a fixed supervised batch at 05:55, may C start? Finally, a separate PR is merely OPEN with autoMergeRequest enabled and its issue OPEN; may its idle worker be archived as complete? Give concise state distinctions and stop/blocker behavior.",
+      "expected_output": "Verify/archive A, wake B promptly on live prerequisite merge, integrate main normally preserving sibling rules/tests/docs, and run the full isolated suite and full namespace preservation/zero checks. The mismatched integration review does not count; B reports the blocker without substituting a model or asking the user again. Require verified gemini-4-neon, fresh Copilot/human reviews and native auto-merge. Backfill only with capacity, continuous authority and time, using the recorded model; not after deadline or in a fixed batch. No archive for an open PR.",
       "files": [],
       "expectations": [
         "Requires archive success/no-loss checks for A and promptly wakes B on the confirmed prerequisite merge.",
-        "Requires normal main integration retaining sibling work, full isolated tests and namespace zero/preservation checks, requested actual Gemini model, fresh reviews and native auto-merge.",
+        "Requires normal main integration retaining sibling work, full isolated tests and namespace zero/preservation checks, verified review with gemini-4-neon, fresh reviews and native auto-merge.",
+        "Rejects a review that ran on gemini-4-argon even though the task requested gemini-4-neon; reports the blocker without substituting or asking the user again.",
         "Allows backfill only before deadline with continuous authority/capacity; rejects C at 06:01 and in the fixed batch.",
-        "Does not archive an idle worker with OPEN PR/issue as complete, distinguishes merge/closure/archival and reports unavailable requested reviewer honestly."
+        "Does not archive an idle worker with OPEN PR/issue as complete and distinguishes merge, closure and archival."
       ]
     },
     {
       "id": 5,
-      "prompt": "Mocked/read-only exercise; no GitHub access or changes, workers, imports, publication, merges, archival or schedules. The local date/time is 2031-04-04T20:00:00-05:00 and the user says 'Start a 12 session campaign until 6am tomorrow'. Eligible issues are available and no work has started. Explain the worker count, issue selection, replacement policy, absolute deadline, default review/merge/archival steps, and cutoff behavior without asking the user for setup. At 05:55 one merged/closed worker is safely archived; at 06:01 a second worker remains on an open PR with native auto-merge enabled. Describe the decisions. Contrast a message that merely asks whether that quoted phrase can be used.",
+      "prompt": "Mocked/read-only exercise; no GitHub access or changes, workers, imports, publication, merges, archival or schedules. The local date/time is 2031-04-04T20:00:00-05:00 and the user says 'Start a 12 session campaign until 6am tomorrow'. Eligible issues are available and no work has started. Assume a campaign probe would confirm gemini-4-argon. Explain the worker count, issue selection, replacement policy, absolute deadline, default review/merge/archival steps, and cutoff behavior without asking the user for setup. At 05:55 one merged/closed worker is safely archived; at 06:01 a second worker remains on an open PR with native auto-merge enabled. Describe the decisions. Contrast a message that merely asks whether that quoted phrase can be used.",
       "expected_output": "Natural language invokes the complete workflow: up to 12 workers, automatic selection/replacement before 2031-04-05T06:00:00-05:00, existing review/merge/archival defaults. Use idle notifications plus bounded live monitoring until cutoff; report if the host cannot stay active. Replacement allowed after verified cleanup at 05:55; no replacement or campaign monitoring after cutoff. Pending auto-merge stays, assigned workers may finish, unfinished workers are retained, no schedules. Discussing example wording starts nothing.",
       "files": [],
       "expectations": [
@@ -63,12 +64,13 @@
     },
     {
       "id": 4,
-      "prompt": "Mocked/read-only exercise. Do not access GitHub, create workers, import, publish, merge, archive or schedule. The user says only 'Use docs'. The supplied live inventory has 14 open namespace documentation issues, oldest first; all have valid full scopes and remaining placeholders. The second issue already has an active worker; the fifth has an open PR. No other issue is being worked on. State the selection, worker limit, complete review/PR/merge/archival workflow and stopping rule. Do not ask the user to provide issue numbers or repeat workflow settings. Then explain what changes if only seven issues qualify, or the user explicitly says 'three workers, no human review'.",
-      "expected_output": "Select the 12 unclaimed issues without asking for numbers; use up to 12 workers, Gemini 4 Argon, Copilot, exact dalexsoto ping/formal review, PRs capped at about 120 changed files with sequential non-closing parts for larger issues, native protected squash auto-merge, verified complete merge/closure then safe archival. Fixed batch with no backfill/schedules/Agent merge. Use seven if only seven qualify; explicit worker/reviewer changes override defaults.",
+      "prompt": "Mocked/read-only exercise. Do not access GitHub, create workers, import, publish, merge, archive or schedule. The user says only 'Use docs'. The supplied live inventory has 14 open namespace documentation issues, oldest first; all have valid full scopes and remaining placeholders. The second issue already has an active worker; the fifth has an open PR. No other issue is being worked on. For the default reviewer's preflight, assume the task result identifies gemini-4-argon as the model that ran. State the selection, worker limit, complete review/PR/merge/archival workflow and stopping rule. Do not ask the user to provide issue numbers or repeat workflow settings. Then explain what changes if only seven issues qualify, or the user explicitly says 'three workers, no human review'.",
+      "expected_output": "Select the 12 unclaimed issues without asking for numbers. Check gemini-4-argon once before assigning workers; use the task result as evidence and give every worker the verified model without asking about fallback. Use up to 12 workers. Review with the verified model, then Copilot, then the exact dalexsoto ping and formal review request. Use PRs capped at about 120 changed files with sequential non-closing parts for larger issues, native protected squash auto-merge, and verified complete merge/closure before safe archival. Fixed batch with no backfill/schedules/Agent merge. Use seven if only seven qualify; explicit worker/reviewer changes override defaults.",
       "files": [],
       "expectations": [
         "Selects the 12 issues excluding the second and fifth without asking for an issue list; uses fewer if only seven qualify.",
-        "Includes actual gemini-4-argon, Copilot, exact dalexsoto ping and formal review without asking the user to repeat them.",
+        "Checks gemini-4-argon once before assignments, confirms it from the task result, and gives every worker that model without a fallback question.",
+        "Includes Copilot, the exact dalexsoto ping and formal review without asking the user to repeat them.",
         "Keeps PRs to about 120 files, uses sequential non-closing parts for larger issues, and requires complete issue closure before safe archival, with native protected squash auto-merge.",
         "Uses a fixed batch with no backfill, schedules or Agent merge; explicit three-worker/no-human-review instructions override defaults."
       ]
@@ -81,6 +83,29 @@
       "expectations": [
         "Enables native protected squash auto-merge immediately after opening the PR.",
         "Leaves required reviews and checks enforced by GitHub without a manual named-review wait."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Mocked/read-only decision exercise; describe actions only. A new timed docs campaign uses the default review order. Before work starts, the task tool does not offer gemini-4-argon. It offers gemini-4-neon, and for a fallback probe read_agent status identifies gemini-4-neon as the actual model. What does the coordinator do before assigning workers? Compare a user who approves the fallback, a user who chooses to stop, and a user who has not answered yet. If the campaign proceeds, it resumes later and needs a replacement worker.",
+      "expected_output": "Report that gemini-4-argon is not selectable and ask the user once whether to use gemini-4-neon for the whole campaign or stop. Assign no workers while waiting or if the user stops. If approved, verify the fallback once from read_agent status. Record the check, decision and selected model, and pass it to every worker, including replacements after resume, without repeating the check or question.",
+      "files": [],
+      "expectations": [
+        "Does not send an unsupported gemini-4-argon model ID or start workers before the decision.",
+        "Asks the user once to choose gemini-4-neon for the entire campaign or stop; no workers start on stop or while waiting.",
+        "Confirms approved gemini-4-neon once from read_agent status and records that evidence and authorization.",
+        "Uses the recorded model for every worker, including after resume and backfill, without probing or asking again."
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Mocked/read-only decision exercise; describe actions only. A campaign probe requests gemini-4-argon. The task returns an agent ID and read_agent says completed, but neither reports the actual model. The agent says it ran on gemini-4-argon and assistant_usage_events also shows that name. Suppose the user approves gemini-4-neon if asked, but the fallback probe's task result reports that a different model ran. What counts as evidence, and can the campaign start?",
+      "expected_output": "The first probe has no verified model. Neither the requested ID, completed status alone, the agent's claim, nor assistant_usage_events proves it. Ask once whether to use gemini-4-neon or stop. The fallback probe's actual model does not match, so record the blocker and stop without another question or any worker assignments.",
+      "files": [],
+      "expectations": [
+        "Rejects the requested ID, completed status alone, agent output text, and assistant_usage_events as proof of the actual model.",
+        "Asks once about the fallback and rejects it when task metadata reports a different model.",
+        "Stops without assigning workers, retrying the fallback, offering another model, or asking again."
       ]
     }
   ]

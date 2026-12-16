@@ -92,6 +92,32 @@ The last PR can close the issue only after the earlier parts merge, their
 changes are included in its branch, and the complete issue passes the full-issue
 checks. Do not mark the issue complete or release its worker before then.
 
+### Confirm the reviewer model
+
+Before assigning any issue workers, check the required rubber-duck model once
+for the campaign. Use the review defaults unless the user changed them. Skip
+this check if no rubber-duck review is required.
+
+If `task` supports the required model ID, run a short `rubber-duck` probe with
+that exact `model` and no file changes or external actions. The probe must
+complete, and the `task` result or `read_agent` status for that agent ID must
+identify the same model as the one that ran. A model listed in the tool options,
+the requested ID alone, the agent's own text, and `assistant_usage_events` do
+not prove which model ran.
+
+If the model is unsupported, rejected, or cannot be confirmed, report why.
+If the required model is already `gemini-4-neon`, stop: there is no fallback.
+Otherwise, the coordinator uses `ask_user` once to offer `gemini-4-neon` for the
+entire campaign or to stop. Do not assign workers while waiting. Stop if the
+user declines or chooses to stop. If the user selects the fallback, verify it
+once with the same check. If it cannot be confirmed, stop and report the
+blocker without asking again.
+
+Record the required model, check results and evidence, user decision if needed,
+and verified model in session storage as they become known. On resume, use the
+recorded state rather than repeating a check or question. Give the same verified
+model to every worker, including replacements.
+
 ## 2. Assign one issue per worker
 
 Use an isolated default-base worktree. Change the base only if requested or
@@ -100,8 +126,9 @@ needed for a dependency. Send a standalone kickoff with these fields filled:
 ```text
 User request: "<relevant exact request>"
 Assignment: <issue URL>, <exact namespace>, <namespace file>.
-User requirements: <scope, permissions, reviews/model, merge method>.
+User requirements: <scope, permissions, review order, merge method>.
 Coordinator choices: <implementation decisions>.
+Reviewer model: <verified campaign model and decision source, or no model required>.
 Read: current repository instructions, tools\importer.md, and
 .github\skills\docs\references\implementation.md.
 Complete the full namespace and verify it as specified in that reference.
@@ -117,9 +144,12 @@ Do not expand the assignment, schedule or enable Agent merge without permission.
 Require the full-scope checks in the implementation reference before calling
 an issue ready. A partial import or zero candidates is not completion.
 
-Use the requested rubber-duck model. For `gemini-4-argon`, select it explicitly
-and verify it was used; do not substitute another model. Fix findings and
-repeat affected checks. Report an unavailable required model as a blocker.
+For each required rubber-duck review, select the verified campaign model
+explicitly and confirm it ran from the `task` result or `read_agent` status.
+Record that evidence with the review. If the reviewer cannot run or the actual
+model cannot be confirmed, report the review blocker to the coordinator. Do not
+substitute a model, ask the user again, or count that review as complete.
+Fix findings and repeat affected checks.
 
 If publication is authorized, open a PR for the verified scope after verification,
 keeping it to about 120 changed files or fewer. Include scope, sources and checks.
@@ -141,8 +171,9 @@ Follow the recorded review order:
 3. After Copilot clears, formally request `dalexsoto` and post exactly
    `@dalexsoto review` once, unless the user specified a different reviewer.
 4. After human-requested corrections, repeat the cycle, including one required
-   ping after Copilot clears. Rerun Gemini first for substantive documentation
-   or importer changes. Record head SHA, request and comment IDs.
+   ping after Copilot clears. Rerun the required rubber-duck review first for
+   substantive documentation or importer changes. Record head SHA, request and
+   comment IDs.
 
 Do not repeat a pending ping. If the user asks for an additional ping, post it
 once per target PR and verify each comment's ID and text.
@@ -159,9 +190,9 @@ Set native protected squash auto-merge immediately after opening each campaign P
 Send new conflicts to the owner promptly. Sequence overlapping importer work;
 merge current main normally and retain sibling rules, tests and docs. Do not
 rebase without permission. Repeat the full isolated importer suite and full
-namespace zero-placeholder/byte-preservation checks. Get the requested Gemini
-integration review and fresh Copilot/human reviews; retain or re-enable
-native auto-merge.
+namespace zero-placeholder/byte-preservation checks. Use the verified campaign
+model for required rubber-duck integration reviews. Get fresh Copilot/human
+reviews and retain or re-enable native auto-merge.
 
 Record prerequisite PRs. Wake a waiting worker as soon as live state confirms
 its prerequisite merged. Never message an archived session.
