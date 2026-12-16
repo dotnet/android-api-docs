@@ -19,7 +19,7 @@ status does not start work.
 | --- | --- |
 | Issues | Find 12 open Android API namespace documentation issues |
 | Workers | One isolated worker per issue; up to 12 concurrent |
-| Reviews | `gemini-4-argon`, then Copilot, then `dalexsoto` |
+| Reviews | `gemini-4-carbon`, then Copilot, then `dalexsoto` |
 | Human ping | Post exactly `@dalexsoto review` and formally request review |
 | PRs | Keep each PR to about 120 changed files or fewer; set native protected squash auto-merge immediately after opening |
 | Finish | Verify merge and issue closure, then archive each finished worker |
@@ -67,6 +67,37 @@ current state without starting work.
 
 ## Check the campaign before assigning workers
 
+### Confirm the reviewer model
+
+Before any campaign dry run or issue assignment, check the required rubber-duck
+model once for the campaign. Use the review defaults unless the user changed
+them. Skip this check if no rubber-duck review is required.
+
+If `task` supports the required model ID, run a short `rubber-duck` probe with
+that exact `model` and no file changes or external actions. Give each probe
+and review a unique task name. The probe must complete, and the `task` result
+or `read_agent` status for that agent ID must identify the same model as the
+one that ran. If the task result omits the agent ID, find the exact task name
+with `list_agents` scoped to `children`. If there is no unique match, the
+model is not confirmed. A model listed in the tool options, the requested
+ID alone, the agent's own text, and `assistant_usage_events` do not prove which
+model ran.
+
+If the model is unsupported, rejected, or cannot be confirmed, report why.
+If the required model is already `gemini-4-neon` or `task` does not support
+`gemini-4-neon`, stop: there is no fallback. Otherwise, the coordinator uses
+`ask_user` once to offer `gemini-4-neon` for the entire campaign or to stop.
+Do not assign workers while waiting. Stop if the user declines or chooses to
+stop. If the user selects the fallback, verify it once with the same check.
+If it cannot be confirmed, stop and report the blocker without asking again.
+
+Record the required model, check results and evidence, user decision if needed,
+and verified model in session storage as they become known. On resume, use the
+recorded state rather than repeating a check or question. Give the same verified
+model to every worker, including replacements.
+
+### Preview importer changes
+
 Before starting parallel workers, run a full-repository dry run over `docs\xml`
 with the intended importer mode and patterns. Set the dry-run reporting limit
 high enough to include all candidates. Retain and review both reports in session
@@ -92,32 +123,6 @@ The last PR can close the issue only after the earlier parts merge, their
 changes are included in its branch, and the complete issue passes the full-issue
 checks. Do not mark the issue complete or release its worker before then.
 
-### Confirm the reviewer model
-
-Before assigning any issue workers, check the required rubber-duck model once
-for the campaign. Use the review defaults unless the user changed them. Skip
-this check if no rubber-duck review is required.
-
-If `task` supports the required model ID, run a short `rubber-duck` probe with
-that exact `model` and no file changes or external actions. The probe must
-complete, and the `task` result or `read_agent` status for that agent ID must
-identify the same model as the one that ran. A model listed in the tool options,
-the requested ID alone, the agent's own text, and `assistant_usage_events` do
-not prove which model ran.
-
-If the model is unsupported, rejected, or cannot be confirmed, report why.
-If the required model is already `gemini-4-neon`, stop: there is no fallback.
-Otherwise, the coordinator uses `ask_user` once to offer `gemini-4-neon` for the
-entire campaign or to stop. Do not assign workers while waiting. Stop if the
-user declines or chooses to stop. If the user selects the fallback, verify it
-once with the same check. If it cannot be confirmed, stop and report the
-blocker without asking again.
-
-Record the required model, check results and evidence, user decision if needed,
-and verified model in session storage as they become known. On resume, use the
-recorded state rather than repeating a check or question. Give the same verified
-model to every worker, including replacements.
-
 ## 2. Assign one issue per worker
 
 Use an isolated default-base worktree. Change the base only if requested or
@@ -129,12 +134,16 @@ Assignment: <issue URL>, <exact namespace>, <namespace file>.
 User requirements: <scope, permissions, review order, merge method>.
 Coordinator choices: <implementation decisions>.
 Reviewer model: <verified campaign model and decision source, or no model required>.
-Read: current repository instructions, tools\importer.md, and
+For each required rubber-duck review, set task.model to that exact model and
+verify it from tool metadata. If verification fails, report the blocker without
+substituting or asking the user.
+Read: current repository instructions, tools\importer.md,
+.github\skills\docs\SKILL.md (review instructions), and
 .github\skills\docs\references\implementation.md.
 Complete the full namespace and verify it as specified in that reference.
 Review cycle: <reviewer order, exact ping, requirements after corrective pushes>.
 Limits: <deadline, unfinished-work policy, dependencies, archival permission>.
-Report: counts before/after, changed paths, unresolved channels, checks,
+Report: counts before/after, changed paths, unresolved channels, checks, reviewer model evidence,
 session-storage paths for cache/reports/sources, and PR/head/review state.
 Do not expand the assignment, schedule or enable Agent merge without permission.
 ```
@@ -145,7 +154,7 @@ Require the full-scope checks in the implementation reference before calling
 an issue ready. A partial import or zero candidates is not completion.
 
 For each required rubber-duck review, select the verified campaign model
-explicitly and confirm it ran from the `task` result or `read_agent` status.
+explicitly and confirm it ran from tool metadata as in the campaign check.
 Record that evidence with the review. If the reviewer cannot run or the actual
 model cannot be confirmed, report the review blocker to the coordinator. Do not
 substitute a model, ask the user again, or count that review as complete.
