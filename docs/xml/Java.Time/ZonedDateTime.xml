@@ -1061,7 +1061,9 @@
           <para>This returns a <c>ZonedDateTime</c>, based on this one, with the specified amount subtracted.
             The amount is typically <see cref="T:Java.Time.Period" /> or <see cref="T:Java.Time.Duration" /> but may be
             any other type implementing the <see cref="T:Java.Time.Temporal.ITemporalAmount" /> interface.</para>
-          <para>The calculation is delegated to the amount object by calling
+          <para>For a <see cref="T:Java.Time.Period" />, the local date-time is adjusted and then resolved once, using the zone
+            and the existing offset if possible.
+            For other amounts, the calculation is delegated to the amount object by calling
             <see cref="M:Java.Time.Temporal.ITemporalAmount.SubtractFrom(Java.Time.Temporal.ITemporal)" />. The amount implementation is free
             to implement the subtraction in any way it wishes, however it typically
             calls back to <see cref="M:Java.Time.ZonedDateTime.Minus(System.Int64,Java.Time.Temporal.ITemporalUnit)" />. Consult the documentation
@@ -2358,7 +2360,9 @@
           <para>This returns a <c>ZonedDateTime</c>, based on this one, with the specified amount added.
             The amount is typically <see cref="T:Java.Time.Period" /> or <see cref="T:Java.Time.Duration" /> but may be
             any other type implementing the <see cref="T:Java.Time.Temporal.ITemporalAmount" /> interface.</para>
-          <para>The calculation is delegated to the amount object by calling
+          <para>For a <see cref="T:Java.Time.Period" />, the local date-time is adjusted and then resolved once, using the zone
+            and the existing offset if possible.
+            For other amounts, the calculation is delegated to the amount object by calling
             <see cref="M:Java.Time.Temporal.ITemporalAmount.AddTo(Java.Time.Temporal.ITemporal)" />. The amount implementation is free
             to implement the addition in any way it wishes, however it typically
             calls back to <see cref="M:Java.Time.ZonedDateTime.Plus(System.Int64,Java.Time.Temporal.ITemporalUnit)" />. Consult the documentation
@@ -3181,14 +3185,13 @@
         <returns>a ZonedDateTime based on this date-time with the time truncated, not null</returns>
         <remarks>
           <para>Returns a copy of this <c>ZonedDateTime</c> with the time truncated.</para>
-          <para>Truncation returns a copy of the original date-time with fields
-            smaller than the specified unit set to zero.
+          <para>Truncation rounds the underlying local time down to a multiple of the unit within a standard day.
             For example, truncating with the <see cref="P:Java.Time.Temporal.ChronoUnit.Minutes" /> unit
-            will set the second-of-minute and nano-of-second field to zero.</para>
+            will set the second-of-minute and nano-of-second field of the local time to zero.</para>
           <para>The unit must have a <see cref="P:Java.Time.Temporal.ITemporalUnit.Duration">duration</see>
             that divides into the length of a standard day without remainder.
             This includes all supplied time units on <see cref="T:Java.Time.Temporal.ChronoUnit" /> and
-            <see cref="P:Java.Time.Temporal.ChronoUnit.Days" />. Other units throw an exception.</para>
+            <see cref="P:Java.Time.Temporal.ChronoUnit.Days" />. Other <c>ChronoUnit</c> values throw an exception.</para>
           <para>This operates on the local time-line,
             <see cref="M:Java.Time.LocalDateTime.TruncatedTo(Java.Time.Temporal.ITemporalUnit)">truncating</see>
             the underlying local date-time. This is then converted back to a
