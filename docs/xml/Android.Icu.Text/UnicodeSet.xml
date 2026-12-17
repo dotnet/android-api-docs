@@ -4608,17 +4608,19 @@
           <para>Provide for faster iteration than by String. Returns an Iterable/Iterator over ranges of code points.
             The UnicodeSet must not be altered during the iteration.
             The EntryRange instance is the same each time; the contents are just reset.</para>
-          <para>&lt;b&gt;Warning: &lt;/b&gt;To iterate over the full contents, you have to also iterate over the strings.</para>
-          <para>&lt;b&gt;Warning: &lt;/b&gt;For speed, UnicodeSet iteration does not check for concurrent modification.
+          <para>Warning: To iterate over the full contents, you have to also iterate over the strings.</para>
+          <para>Warning: For speed, UnicodeSet iteration does not check for concurrent modification.
             Do not alter the UnicodeSet while iterating.</para>
-          <code lang="text/java">// Sample code
-            for (EntryRange range : us1.ranges()) {
-                // do something with code points between range.codepoint and range.codepointEnd;
-            }
-            for (String s : us1.strings()) {
-                // do something with each string;
-            }
-            </code>
+          <code lang="csharp">using var set = new Android.Icu.Text.UnicodeSet("[a-c{ch}]");
+using var ranges = set.Ranges()!;
+using var iterator = ranges.Iterator()!;
+while (iterator.HasNext)
+{
+    var range = Android.Runtime.Extensions.JavaCast&lt;Android.Icu.Text.UnicodeSet.EntryRange&gt;(iterator.Next())!;
+    System.Console.WriteLine($"{range.Codepoint:X4}..{range.CodepointEnd:X4}");
+}
+foreach (var value in set.Strings()!)
+    System.Console.WriteLine(value);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/text/UnicodeSet#ranges()" title="Reference documentation">Java documentation for <code>android.icu.text.UnicodeSet.ranges()</code>.</a>
@@ -5952,10 +5954,9 @@
         <returns>A read-only collection of string elements, excluding the set's single-code-point elements.</returns>
         <remarks>
           <para>For iterating through the strings in the set. Example:</para>
-          <code lang="text/java">for (String key : myUnicodeSet.strings()) {
-              doSomethingWith(key);
-            }
-            </code>
+          <code lang="csharp">using var set = new Android.Icu.Text.UnicodeSet("[a-c{ch}]");
+foreach (var value in set.Strings()!)
+    System.Console.WriteLine(value);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/text/UnicodeSet#strings()" title="Reference documentation">Java documentation for <code>android.icu.text.UnicodeSet.strings()</code>.</a>
