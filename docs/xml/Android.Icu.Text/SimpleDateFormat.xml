@@ -30,7 +30,7 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary><b>[icu enhancement]</b> ICU's replacement for <c>java.text.SimpleDateFormat</c>.</summary>
+    <summary><b>[icu enhancement]</b> ICU's replacement for <see cref="T:Java.Text.SimpleDateFormat" />.</summary>
     <remarks>
       <para><b>[icu enhancement]</b> ICU's replacement for <c>java.text.SimpleDateFormat</c>.&#160;Methods, fields, and other functionality specific to ICU are labeled '&lt;strong&gt;[icu]&lt;/strong&gt;'.</para>
       <para>
@@ -47,7 +47,7 @@
             However, if the client needs something more unusual than
             the default patterns in the locales, he can construct a <c>SimpleDateFormat</c> directly
             and give it an appropriate pattern (or use one of the factory methods on DateFormat
-            and modify the pattern after the fact with <see cref="M:Android.Icu.Text.SimpleDateFormat.ToPattern" /> and <c>applyPattern()</c>.
+            and modify the pattern after the fact with <see cref="M:Android.Icu.Text.SimpleDateFormat.ToPattern" /> and <see cref="M:Android.Icu.Text.SimpleDateFormat.ApplyPattern(System.String)" />.
             For more information on using these methods, see
             <c>DateFormat</c>.</para>
       <para><b>Date and Time Patterns:</b></para>
@@ -260,7 +260,75 @@
             &lt;/blockquote&gt;</para>
       <para>Any characters in the pattern that are not in the ranges of ['a'..'z']
             and ['A'..'Z'] will be treated as quoted text. For instance, characters
-            like ':', '.', ' ', '#' and '</para>
+            like ':', '.', ' ', '#' and '@' will appear in the resulting time text
+            even they are not embraced within single quotes.</para>
+      <para>A pattern containing any invalid pattern letter will result in a thrown
+            exception during formatting or parsing.</para>
+      <para><b>Examples Using the US Locale:</b></para>
+      <code lang="text">Format Pattern                         Result
+--------------                         -------
+"yyyy.MM.dd G 'at' HH:mm:ss vvvv" -&gt;&gt;  1996.07.10 AD at 15:08:56 Pacific Time
+"EEE, MMM d, ''yy"                -&gt;&gt;  Wed, July 10, '96
+"h:mm a"                          -&gt;&gt;  12:08 PM
+"hh 'o''clock' a, zzzz"           -&gt;&gt;  12 o'clock PM, Pacific Daylight Time
+"K:mm a, vvv"                     -&gt;&gt;  0:00 PM, PT
+"yyyyy.MMMMM.dd GGG hh:mm aaa"    -&gt;&gt;  01996.July.10 AD 12:08 PM</code>
+      <para><b>Code Sample:</b></para>
+      <code lang="csharp">var pdt = new Java.Util.SimpleTimeZone(-8 * 60 * 60 * 1000, "PST");
+pdt.SetStartRule(Java.Util.Calendar.April, 1, Java.Util.Calendar.Sunday, 2 * 60 * 60 * 1000);
+pdt.SetEndRule(Java.Util.Calendar.October, -1, Java.Util.Calendar.Sunday, 2 * 60 * 60 * 1000);
+
+// Format the current time.
+var formatter = new SimpleDateFormat("yyyy.MM.dd G 'at' hh:mm:ss a zzz");
+var currentTime_1 = new Java.Util.Date();
+string dateString = formatter.Format(currentTime_1)!;
+
+// Parse the previous string back into a Date.
+var pos = new Java.Text.ParsePosition(0);
+Java.Util.Date? currentTime_2 = formatter.Parse(dateString, pos);</code>
+      <para>In the example, the time value <c>currentTime_2</c> obtained from
+            parsing will be equal to <c>currentTime_1</c>. However, they may not be
+            equal if the am/pm marker 'a' is left out from the format pattern while
+            the "hour in am/pm" pattern symbol is used. This information loss can
+            happen when formatting the time in PM.</para>
+      <para>When parsing a date string using the abbreviated year pattern ("yy"),
+            SimpleDateFormat must interpret the abbreviated year
+            relative to some century.  It does this by adjusting dates to be
+            within 80 years before and 20 years after the time the SimpleDateFormat
+            instance is created. For example, using a pattern of "MM/dd/yy" and a
+            SimpleDateFormat instance created on Jan 1, 1997,  the string
+            "01/11/12" would be interpreted as Jan 11, 2012 while the string "05/04/64"
+            would be interpreted as May 4, 1964.
+            During parsing, only strings consisting of exactly two digits, as defined by
+            <see cref="M:Android.Icu.Lang.UCharacter.IsDigit(System.Int32)" />, will be parsed into the default
+            century.
+            Any other numeric string, such as a one digit string, a three or more digit
+            string, or a two digit string that isn't all digits (for example, "-1"), is
+            interpreted literally.  So "01/02/3" or "01/02/003" are parsed, using the
+            same pattern, as Jan 2, 3 AD.  Likewise, "01/02/-3" is parsed as Jan 2, 4 BC.</para>
+      <para>If the year pattern does not have exactly two 'y' characters, the year is
+            interpreted literally, regardless of the number of digits.  So using the
+            pattern "MM/dd/yyyy", "01/11/12" parses to Jan 11, 12 A.D.</para>
+      <para>When numeric fields abut one another directly, with no intervening delimiter
+            characters, they constitute a run of abutting numeric fields.  Such runs are
+            parsed specially.  For example, the format "HHmmss" parses the input text
+            "123456" to 12:34:56, parses the input text "12345" to 1:23:45, and fails to
+            parse "1234".  In other words, the leftmost field of the run is flexible,
+            while the others keep a fixed width.  If the parse fails anywhere in the run,
+            then the leftmost field is shortened by one character, and the entire run is
+            parsed again. This is repeated until either the parse succeeds or the
+            leftmost field is one character in length.  If the parse still fails at that
+            point, the parse of the run fails.</para>
+      <para>For time zones that have no names, use strings GMT+hours:minutes or
+            GMT-hours:minutes.</para>
+      <para>The calendar defines what is the first day of the week, the first week
+            of the year, whether hours are zero based or not (0 vs 12 or 24), and the
+            time zone. There is one common decimal format to handle all the numbers;
+            the digit count is handled programmatically according to the pattern.</para>
+      <para><b>Synchronization</b></para>
+      <para>Date formats are not synchronized. It is recommended to create separate
+            format instances for each thread. If multiple threads access a format
+            concurrently, it must be synchronized externally.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/icu/text/SimpleDateFormat" title="Reference documentation">Java documentation for <code>android.icu.text.SimpleDateFormat</code>.</a>
