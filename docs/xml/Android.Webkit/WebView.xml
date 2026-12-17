@@ -385,20 +385,22 @@
             accessed from JavaScript. For applications targeted to API
             level <see cref="F:Android.OS.BuildVersionCodes.JellyBeanMr1" />
             and above, only public methods that are annotated with
-            <c>android.webkit.JavascriptInterface</c> can be accessed from JavaScript.
+            <see cref="T:Android.Webkit.JavascriptInterfaceAttribute" /> can be accessed from JavaScript.
             For applications targeted to API level <see cref="F:Android.OS.BuildVersionCodes.JellyBean" /> or below,
             all public methods (including the inherited ones) can be accessed, see the
             important security note below for implications.</para>
           <para>Note that injected objects will not appear in JavaScript until the page is next
             (re)loaded. JavaScript should be enabled before injecting the object. For example:</para>
-          <code lang="text/java">class JsObject {
-               {@literal @}JavascriptInterface
-               public String toString() { return "injectedObject"; }
-            }
-            webview.getSettings().setJavaScriptEnabled(true);
-            webView.addJavascriptInterface(new JsObject(), "injectedObject");
-            webView.loadData("&lt;!DOCTYPE html&gt;&lt;title&gt;&lt;/title&gt;", "text/html", null);
-            webView.loadUrl("javascript:alert(injectedObject.toString())");</code>
+          <code lang="csharp">class JsObject : Java.Lang.Object
+{
+    [JavascriptInterface]
+    [Java.Interop.Export("toString")]
+    public string JsToString() { return "injectedObject"; }
+}
+webView.Settings.JavaScriptEnabled = true;
+webView.AddJavascriptInterface(new JsObject(), "injectedObject");
+webView.LoadData("&lt;!DOCTYPE html&gt;&lt;title&gt;&lt;/title&gt;", "text/html", null);
+webView.LoadUrl("javascript:alert(injectedObject.toString())");</code>
           <para><b>IMPORTANT:</b></para>
           <list type="bullet">
             <item>
@@ -715,7 +717,7 @@
             should only be drawn into bitmap-backed Canvas - using any other type of Canvas will involve
             additional conversion at a cost in memory and performance.</para>
           <para>This member is deprecated. Use <see cref="M:Android.Views.View.OnDraw(Android.Graphics.Canvas)" /> to obtain a bitmap snapshot of the WebView, or
-            <c>#saveWebArchive</c> to save the content to a file.</para>
+            <c>SaveWebArchive</c> to save the content to a file.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/webkit/WebView#capturePicture()" title="Reference documentation">Java documentation for <code>android.webkit.WebView.capturePicture()</code>.</a>
@@ -1076,7 +1078,8 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Clears this WebView so that drawing leaves only a white background and measurement returns 0 unless the measure mode is <see cref="F:Android.Views.MeasureSpecMode.Exactly" />.</summary>
+        <summary>Clears this WebView so that onDraw() will draw nothing but white background,
+            and onMeasure() will return 0 if MeasureSpec is not MeasureSpec.EXACTLY.</summary>
         <remarks>
           <para>Clears this WebView so that onDraw() will draw nothing but white background,
             and onMeasure() will return 0 if MeasureSpec is not MeasureSpec.EXACTLY.</para>
@@ -1249,7 +1252,7 @@
       </Parameters>
       <Docs>
         <param name="documentName">The user-facing name of the printed document. See
-                                 <c>android.print.PrintDocumentInfo</c></param>
+                                 <see cref="T:Android.Print.PrintDocumentInfo" /></param>
         <summary>Creates a PrintDocumentAdapter that provides the content of this WebView for printing.</summary>
         <returns>A print adapter for this WebView's content, using the supplied document name.</returns>
         <remarks>
@@ -1260,7 +1263,7 @@
             to use a dedicated off screen WebView for the printing. If necessary, an application may
             temporarily hide a visible WebView by using a custom PrintDocumentAdapter instance
             wrapped around the object returned and observing the onStart and onFinish methods. See
-            <c>android.print.PrintDocumentAdapter</c> for more information.</para>
+            <see cref="T:Android.Print.PrintDocumentAdapter" /> for more information.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/webkit/WebView#createPrintDocumentAdapter(java.lang.String)" title="Reference documentation">Java documentation for <code>android.webkit.WebView.createPrintDocumentAdapter(java.lang.String)</code>.</a>
@@ -1748,14 +1751,18 @@
             memory footprint and increases performance by intelligently choosing
             the portion of the HTML document that needs to be drawn. These
             optimizations are transparent to the developers. However, under certain
-            circumstances, an App developer may want to disable them:
-            &lt;ol&gt;
-              &lt;li&gt;When an app uses <see cref="M:Android.Views.View.OnDraw(Android.Graphics.Canvas)" /> to do own drawing and accesses portions
-                  of the page that is way outside the visible portion of the page.&lt;/li&gt;
-              &lt;li&gt;When an app uses <c>#capturePicture</c> to capture a very large HTML document.
-                  Note that capturePicture is a deprecated API.&lt;/li&gt;
-            &lt;/ol&gt;
-            Enabling drawing the entire HTML document has a significant performance
+            circumstances, an App developer may want to disable them:</para>
+          <list type="number">
+            <item>
+              <description>When an app uses <see cref="M:Android.Views.View.OnDraw(Android.Graphics.Canvas)" /> to do own drawing and accesses portions
+                  of the page that is way outside the visible portion of the page.</description>
+            </item>
+            <item>
+              <description>When an app uses <see cref="M:Android.Webkit.WebView.CapturePicture" /> to capture a very large HTML document.
+                  Note that capturePicture is a deprecated API.</description>
+            </item>
+          </list>
+          <para>Enabling drawing the entire HTML document has a significant performance
             cost. This method should be called before any WebViews are created.</para>
           <para>
             <format type="text/html">
@@ -1967,10 +1974,9 @@
             United States and has a high rate of false positives. On API level
             <see cref="F:Android.OS.BuildVersionCodes.OMr1" /> and earlier, it also causes
             the entire WebView implementation to be loaded and initialized, which
-            can throw <c>android.util.AndroidRuntimeException</c> or other exceptions
+            can throw <see cref="T:Android.Util.AndroidRuntimeException" /> or other exceptions
             if the WebView implementation is currently being updated.</para>
-          <para>This member is deprecated. This method is superseded by <c>TextClassifier#generateLinks(
-            android.view.textclassifier.TextLinks.Request)</c>. Avoid using this method even when targeting
+          <para>This member is deprecated. This method is superseded by <see cref="M:Android.Views.TextClassifiers.ITextClassifier.GenerateLinks(Android.Views.TextClassifiers.TextLinks.Request)" />. Avoid using this method even when targeting
             API levels where no alternative is available.</para>
           <para>
             <format type="text/html">
@@ -2234,6 +2240,27 @@
         <summary>Gets a HitTestResult based on the current cursor node.</summary>
         <returns>The target type and related data at the current cursor node.</returns>
         <remarks>
+          <para>Gets a HitTestResult based on the current cursor node. If a HTML::a
+            tag is found and the anchor has a non-JavaScript URL, the HitTestResult
+            type is set to SRC_ANCHOR_TYPE and the URL is set in the "extra" field.
+            If the anchor does not have a URL or if it is a JavaScript URL, the type
+            will be UNKNOWN_TYPE and the URL has to be retrieved through
+            <see cref="M:Android.Webkit.WebView.RequestFocusNodeHref(Android.OS.Message)" /> asynchronously. If a HTML::img tag is
+            found, the HitTestResult type is set to IMAGE_TYPE and the URL is set in
+            the "extra" field. A type of
+            SRC_IMAGE_ANCHOR_TYPE indicates an anchor with a URL that has an image as
+            a child node. If a phone number is found, the HitTestResult type is set
+            to PHONE_TYPE and the phone number is set in the "extra" field of
+            HitTestResult. If a map address is found, the HitTestResult type is set
+            to GEO_TYPE and the address is set in the "extra" field of HitTestResult.
+            If an email address is found, the HitTestResult type is set to EMAIL_TYPE
+            and the email is set in the "extra" field of HitTestResult. Otherwise,
+            HitTestResult type is set to UNKNOWN_TYPE.</para>
+          <para>
+            <format type="text/html">
+              <a href="https://developer.android.com/reference/android/webkit/WebView#getHitTestResult()" title="Reference documentation">Java documentation for <code>android.webkit.WebView.getHitTestResult()</code>.</a>
+            </format>
+          </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -2604,16 +2631,14 @@
           <para>Note that JavaScript's same origin policy means that script running in a
             page loaded using this method will be unable to access content loaded
             using any scheme other than 'data', including 'http(s)'. To avoid this
-            restriction, use <c>#loadDataWithBaseURL(String,String,String,String,String)
-            loadDataWithBaseURL()</c> with an appropriate base URL.</para>
+            restriction, use <see cref="M:Android.Webkit.WebView.LoadDataWithBaseURL(System.String,System.String,System.String,System.String,System.String)" /> with an appropriate base URL.</para>
           <para>The <c>encoding</c> parameter specifies whether the data is base64 or URL
             encoded. If the data is base64 encoded, the value of the encoding
             parameter must be <c>"base64"</c>. HTML can be encoded with <see cref="M:Android.Util.Base64.EncodeToString(System.Byte[],Android.Util.Base64Flags)" /> like so:</para>
-          <code lang="text/java">String unencodedHtml =
-                "&amp;lt;html&amp;gt;&amp;lt;body&amp;gt;'%28' is the code for '('&amp;lt;/body&amp;gt;&amp;lt;/html&amp;gt;";
-            String encodedHtml = Base64.encodeToString(unencodedHtml.getBytes(), Base64.NO_PADDING);
-            webView.loadData(encodedHtml, "text/html", "base64");
-            </code>
+          <code lang="csharp">string unencodedHtml =
+    "&lt;html&gt;&lt;body&gt;'%28' is the code for '('&lt;/body&gt;&lt;/html&gt;";
+string encodedHtml = Base64.EncodeToString(System.Text.Encoding.UTF8.GetBytes(unencodedHtml), Base64Flags.NoPadding)!;
+webView.LoadData(encodedHtml, "text/html", "base64");</code>
           <para>For all other values of <c>encoding</c> (including <c>null</c>) it is assumed that the
             data uses ASCII encoding for octets inside the range of safe URL characters and use the
             standard %xx hex encoding of URLs for octets outside that range. See <see href="https://tools.ietf.org/html/rfc3986#section-2.2">RFC 3986</see> for more information.
@@ -2636,8 +2661,7 @@
             (for example, event sources in DOM event handlers or web messages),
             because malicious content can also create frames with a null origin. If
             you need to identify the main frame's origin in a trustworthy way, you
-            should use <c>#loadDataWithBaseURL(String,String,String,String,String)
-            loadDataWithBaseURL()</c> with a valid HTTP or HTTPS base URL to set the
+            should use <see cref="M:Android.Webkit.WebView.LoadDataWithBaseURL(System.String,System.String,System.String,System.String,System.String)" /> with a valid HTTP or HTTPS base URL to set the
             origin.</para>
           <para>
             <format type="text/html">
@@ -2712,7 +2736,7 @@
             (via 'file' scheme URLs) only if baseUrl specifies a scheme other than
             'http', 'https', 'ftp', 'ftps', 'about' or 'javascript'.</para>
           <para>If the base URL uses the data scheme, this method is equivalent to
-            calling <c>#loadData(String,String,String) loadData()</c> and the
+            calling <see cref="M:Android.Webkit.WebView.LoadData(System.String,System.String,System.String)" /> and the
             historyUrl is ignored, and the data will be treated as part of a data: URL,
             including the requirement that the content be URL-encoded or base64 encoded.
             If the base URL uses any other scheme, then the data will be loaded into
@@ -3501,8 +3525,71 @@
       <Docs>
         <param name="requestId">An id that will be returned in the callback to allow callers to match requests with callbacks.</param>
         <param name="callback">The callback to be invoked. This value cannot be null.</param>
-        <summary>Posts a VisualStateCallback, which will be called when the current state of the WebView is ready to be drawn.</summary>
+        <summary>Posts a <see cref="T:Android.Webkit.WebView.VisualStateCallback" />, which will be called when
+            the current state of the WebView is ready to be drawn.</summary>
         <remarks>
+          <para>Posts a <see cref="T:Android.Webkit.WebView.VisualStateCallback" />, which will be called when
+            the current state of the WebView is ready to be drawn.</para>
+          <para>Because updates to the DOM are processed asynchronously, updates to the DOM may not
+            immediately be reflected visually by subsequent <see cref="M:Android.Views.View.OnDraw(Android.Graphics.Canvas)" /> invocations. The
+            <see cref="T:Android.Webkit.WebView.VisualStateCallback" /> provides a mechanism to notify the caller when the contents of
+            the DOM at the current time are ready to be drawn the next time the <see cref="T:Android.Webkit.WebView" />
+            draws.</para>
+          <para>The next draw after the callback completes is guaranteed to reflect all the updates to the
+            DOM up to the point at which the <see cref="T:Android.Webkit.WebView.VisualStateCallback" /> was posted, but it may also
+            contain updates applied after the callback was posted.</para>
+          <para>The state of the DOM covered by this API includes the following:</para>
+          <list type="bullet">
+            <item>
+              <description>primitive HTML elements (div, img, span, etc..)</description>
+            </item>
+            <item>
+              <description>images</description>
+            </item>
+            <item>
+              <description>CSS animations</description>
+            </item>
+            <item>
+              <description>WebGL</description>
+            </item>
+            <item>
+              <description>canvas</description>
+            </item>
+          </list>
+          <para>It does not include the state of:</para>
+          <list type="bullet">
+            <item>
+              <description>the video tag</description>
+            </item>
+          </list>
+          <para>To guarantee that the <see cref="T:Android.Webkit.WebView" /> will successfully render the first frame
+            after the <see cref="M:Android.Webkit.WebView.VisualStateCallback.OnComplete(System.Int64)" /> method has been called a set of conditions
+            must be met:</para>
+          <list type="bullet">
+            <item>
+              <description>If the <see cref="T:Android.Webkit.WebView" />'s visibility is set to <see cref="F:Android.Views.ViewStates.Visible" /> then
+            the <see cref="T:Android.Webkit.WebView" /> must be attached to the view hierarchy.</description>
+            </item>
+            <item>
+              <description>If the <see cref="T:Android.Webkit.WebView" />'s visibility is set to <see cref="F:Android.Views.ViewStates.Invisible" />
+            then the <see cref="T:Android.Webkit.WebView" /> must be attached to the view hierarchy and must be made
+            <see cref="F:Android.Views.ViewStates.Visible" /> from the <see cref="M:Android.Webkit.WebView.VisualStateCallback.OnComplete(System.Int64)" /> method.</description>
+            </item>
+            <item>
+              <description>If the <see cref="T:Android.Webkit.WebView" />'s visibility is set to <see cref="F:Android.Views.ViewStates.Gone" /> then the
+            <see cref="T:Android.Webkit.WebView" /> must be attached to the view hierarchy and its
+            <see cref="T:Android.Widget.AbsoluteLayout.LayoutParams" />'s width and height need to be set to fixed
+            values and must be made <see cref="F:Android.Views.ViewStates.Visible" /> from the
+            <see cref="M:Android.Webkit.WebView.VisualStateCallback.OnComplete(System.Int64)" /> method.</description>
+            </item>
+          </list>
+          <para>When using this API it is also recommended to enable pre-rasterization if the <see cref="T:Android.Webkit.WebView" /> is off screen to avoid flickering. See <see cref="P:Android.Webkit.WebSettings.OffscreenPreRaster" /> for
+            more details and do consider its caveats.</para>
+          <para>
+            <format type="text/html">
+              <a href="https://developer.android.com/reference/android/webkit/WebView#postVisualStateCallback(long,%20android.webkit.WebView.VisualStateCallback)" title="Reference documentation">Java documentation for <code>android.webkit.WebView.postVisualStateCallback(long, android.webkit.WebView.VisualStateCallback)</code>.</a>
+            </format>
+          </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -3946,11 +4033,11 @@
       <Docs>
         <param name="b">a Bundle containing the saved display data</param>
         <param name="src">the file where the picture data was stored</param>
-        <summary>Restores the display data that was saved in <c>#savePicture</c>.</summary>
+        <summary>Restores the display data that was saved in <see cref="M:Android.Webkit.WebView.SavePicture(Android.OS.Bundle,Java.IO.File)" />.</summary>
         <returns>
           <c>true</c> if the picture was successfully restored</returns>
         <remarks>
-          <para>Restores the display data that was saved in <c>#savePicture</c>. Used in
+          <para>Restores the display data that was saved in <see cref="M:Android.Webkit.WebView.SavePicture(Android.OS.Bundle,Java.IO.File)" />. Used in
             conjunction with <see cref="M:Android.Webkit.WebView.RestoreState(Android.OS.Bundle)" />. Note that this will not work if
             this WebView is hardware accelerated.</para>
           <para>This member is deprecated. This method is now obsolete.</para>
@@ -4001,7 +4088,7 @@
         <returns>the restored back/forward list or <c>null</c> if restoreState failed</returns>
         <remarks>
           <para>Restores the state of this WebView from the given Bundle. This method is
-            intended for use in <c>android.app.Activity#onRestoreInstanceState</c>
+            intended for use in <c>Android.App.Activity.OnRestoreInstanceState</c>
             and should be called to restore the state of this WebView. If
             it is called after this WebView has had a chance to build state (load
             pages, create a back/forward list, etc.) there may be undesirable
@@ -4250,12 +4337,12 @@
       <Docs>
         <param name="outState">the Bundle to store this WebView's state</param>
         <summary>Saves the state of this WebView used in
-            <c>android.app.Activity#onSaveInstanceState</c>.</summary>
+            <c>Android.App.Activity.OnSaveInstanceState</c>.</summary>
         <returns>the same copy of the back/forward list used to save the state, <c>null</c> if the
                     method fails.</returns>
         <remarks>
           <para>Saves the state of this WebView used in
-            <c>android.app.Activity#onSaveInstanceState</c>. Please note that this
+            <c>Android.App.Activity.OnSaveInstanceState</c>. Please note that this
             method no longer stores the display data for this WebView. The previous
             behavior could potentially leak files if <see cref="M:Android.Webkit.WebView.RestoreState(Android.OS.Bundle)" /> was never
             called.</para>
@@ -4669,6 +4756,13 @@
         <summary>Registers the listener to be notified as find-on-page operations
  progress.</summary>
         <remarks>
+          <para>Registers the listener to be notified as find-on-page operations
+            progress. This will replace the current listener.</para>
+          <para>
+            <format type="text/html">
+              <a href="https://developer.android.com/reference/android/webkit/WebView#setFindListener(android.webkit.WebView.FindListener)" title="Reference documentation">Java documentation for <code>android.webkit.WebView.setFindListener(android.webkit.WebView.FindListener)</code>.</a>
+            </format>
+          </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 16" />
@@ -4958,6 +5052,14 @@
         <param name="listener">an implementation of WebView.PictureListener</param>
         <summary>Sets the Picture listener.</summary>
         <remarks>
+          <para>Sets the Picture listener. This is an interface used to receive
+            notifications of a new Picture.</para>
+          <para>This member is deprecated. This method is now obsolete.</para>
+          <para>
+            <format type="text/html">
+              <a href="https://developer.android.com/reference/android/webkit/WebView#setPictureListener(android.webkit.WebView.PictureListener)" title="Reference documentation">Java documentation for <code>android.webkit.WebView.setPictureListener(android.webkit.WebView.PictureListener)</code>.</a>
+            </format>
+          </para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
@@ -5081,13 +5183,13 @@
           <para>Sets the list of hosts (domain names/IP addresses) that are exempt from SafeBrowsing checks.
             The list is global for all the WebViews.</para>
           <para>Each rule should take one of these:
-            &lt;table&gt;
-            &lt;tr&gt;&lt;th&gt; Rule &lt;/th&gt; &lt;th&gt; Example &lt;/th&gt; &lt;th&gt; Matches Subdomain&lt;/th&gt; &lt;/tr&gt;
-            &lt;tr&gt;&lt;td&gt; HOSTNAME &lt;/td&gt; &lt;td&gt; example.com &lt;/td&gt; &lt;td&gt; Yes &lt;/td&gt; &lt;/tr&gt;
-            &lt;tr&gt;&lt;td&gt; .HOSTNAME &lt;/td&gt; &lt;td&gt; .example.com &lt;/td&gt; &lt;td&gt; No &lt;/td&gt; &lt;/tr&gt;
-            &lt;tr&gt;&lt;td&gt; IPV4_LITERAL &lt;/td&gt; &lt;td&gt; 192.168.1.1 &lt;/td&gt; &lt;td&gt; No &lt;/td&gt;&lt;/tr&gt;
-            &lt;tr&gt;&lt;td&gt; IPV6_LITERAL_WITH_BRACKETS &lt;/td&gt;&lt;td&gt;[10:20:30:40:50:60:70:80]&lt;/td&gt;&lt;td&gt;No&lt;/td&gt;&lt;/tr&gt;
-            &lt;/table&gt;</para>
+            <format type="text/html"><table>
+            <tr><th> Rule </th> <th> Example </th> <th> Matches Subdomain</th> </tr>
+            <tr><td> HOSTNAME </td> <td> example.com </td> <td> Yes </td> </tr>
+            <tr><td> .HOSTNAME </td> <td> .example.com </td> <td> No </td> </tr>
+            <tr><td> IPV4_LITERAL </td> <td> 192.168.1.1 </td> <td> No </td></tr>
+            <tr><td> IPV6_LITERAL_WITH_BRACKETS </td><td>[10:20:30:40:50:60:70:80]</td><td>No</td></tr>
+            </table></format></para>
           <para>All other rules, including wildcards, are invalid.</para>
           <para>The correct syntax for hosts is defined by <see href="https://tools.ietf.org/html/rfc3986#section-3.2.2">RFC 3986</see>.</para>
           <para>
@@ -5501,7 +5603,7 @@
           <para>URL loads are not guaranteed to be protected by Safe Browsing until after <c>callback</c> is
             invoked with <c>true</c>. Safe Browsing is not fully supported on all devices. For those
             devices <c>callback</c> will receive <c>false</c>.</para>
-          <para>This should not be called if Safe Browsing has been disabled by manifest tag or <c>WebSettings#setSafeBrowsingEnabled</c>. This prepares resources used for Safe Browsing.</para>
+          <para>This should not be called if Safe Browsing has been disabled by manifest tag or <see cref="P:Android.Webkit.WebSettings.SafeBrowsingEnabled" />. This prepares resources used for Safe Browsing.</para>
           <para>This should be called with the Application Context (and will always use the Application
             context to do its work regardless).</para>
           <para>This member is deprecated. In WebView version 122.0.6174.0 and later, this initialization is done
