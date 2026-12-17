@@ -139,6 +139,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs when loading data from raw assets.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the <c>location</c> has an invalid latitude, longitude, or altitude above WGS84. Specifically, the latitude must be between -90 and 90 (both inclusive), the longitude must be between -180 and 180 (both inclusive), and the altitude above WGS84 must be finite.</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
@@ -272,21 +274,21 @@
             <c>location</c> unchanged.</para>
           <para>Prior calls to <see cref="M:Android.Locations.Altitude.AltitudeConverter.AddMslAltitudeToLocation(Android.Content.Context,Android.Locations.Location)" /> off the main thread
             are necessary to load data from raw assets. Example code on the main thread is as follows:</para>
-          <code lang="text/java">              if (!mAltitudeConverter.tryAddMslAltitudeToLocation(location)) {
-                  // Queue up only one call off the main thread.
-                  if (mIsAltitudeConverterIdle) {
-                      mIsAltitudeConverterIdle = false;
-                      executeOffMainThread(() -&gt; {
-                          try {
-                              // Load raw assets for next call attempt on main thread.
-                              mAltitudeConverter.addMslAltitudeToLocation(mContext, location);
-                          } catch (IOException e) {
-                              Log.e(TAG, "Not loading raw assets: " + e);
-                          }
-                          mIsAltitudeConverterIdle = true;
-                      });
-                  }
-              }</code>
+          <code lang="csharp">if (!mAltitudeConverter.TryAddMslAltitudeToLocation(location)) {
+    // Queue up only one call off the main thread.
+    if (mIsAltitudeConverterIdle) {
+        mIsAltitudeConverterIdle = false;
+        ExecuteOffMainThread(() =&gt; {
+            try {
+                // Load raw assets for next call attempt on main thread.
+                mAltitudeConverter.AddMslAltitudeToLocation(mContext, location);
+            } catch (Java.IO.IOException e) {
+                Log.Error(TAG, "Not loading raw assets: " + e);
+            }
+            mIsAltitudeConverterIdle = true;
+        });
+    }
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/location/altitude/AltitudeConverter#tryAddMslAltitudeToLocation(android.location.Location)" title="Reference documentation">Java documentation for <code>android.location.altitude.AltitudeConverter.tryAddMslAltitudeToLocation(android.location.Location)</code>.</a>
