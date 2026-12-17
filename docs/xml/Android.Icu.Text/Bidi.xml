@@ -30,9 +30,7 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>&lt;h2&gt;Bidi algorithm for ICU&lt;/h2&gt;
-            
-            This is an implementation of the Unicode Bidirectional Algorithm.</summary>
+    <summary>This is an implementation of the Unicode Bidirectional Algorithm.</summary>
     <remarks>
       <para><b>Bidi algorithm for ICU</b></para>
       <para>This is an implementation of the Unicode Bidirectional Algorithm. The
@@ -130,7 +128,7 @@
           <description><see cref="F:Android.Icu.Text.Bidi.MaxExplicitLevel" /></description>
         </item>
         <item>
-          <description><c>#setPara</c></description>
+          <description><c>SetPara</c></description>
         </item>
       </list>
       <para><b>Basic concept: Reordering Mode</b></para>
@@ -209,254 +207,250 @@
             and therefore its implementation omitted from this sample code.</description>
         </item>
       </list>
-      <code lang="text/java">package android.icu.dev.test.bidi;
-            
-             import android.icu.text.Bidi;
-             import android.icu.text.BidiRun;
-            
-             public class Sample {
-            
-                 static final int styleNormal = 0;
-                 static final int styleSelected = 1;
-                 static final int styleBold = 2;
-                 static final int styleItalics = 4;
-                 static final int styleSuper=8;
-                 static final int styleSub = 16;
-            
-                 static class StyleRun {
-                     int limit;
-                     int style;
-            
-                     public StyleRun(int limit, int style) {
-                         this.limit = limit;
-                         this.style = style;
-                     }
-                 }
-            
-                 static class Bounds {
-                     int start;
-                     int limit;
-            
-                     public Bounds(int start, int limit) {
-                         this.start = start;
-                         this.limit = limit;
-                     }
-                 }
-            
-                 static int getTextWidth(String text, int start, int limit,
-                                         StyleRun[] styleRuns, int styleRunCount) {
-                     // simplistic way to compute the width
-                     return limit - start;
-                 }
-            
-                 // set limit and StyleRun limit for a line
-                 // from text[start] and from styleRuns[styleRunStart]
-                 // using Bidi.getLogicalRun(...)
-                 // returns line width
-                 static int getLineBreak(String text, Bounds line, Bidi para,
-                                         StyleRun styleRuns[], Bounds styleRun) {
-                     // dummy return
-                     return 0;
-                 }
-            
-                 // render runs on a line sequentially, always from left to right
-            
-                 // prepare rendering a new line
-                 static void startLine(byte textDirection, int lineWidth) {
-                     System.out.println();
-                 }
-            
-                 // render a run of text and advance to the right by the run width
-                 // the text[start..limit-1] is always in logical order
-                 static void renderRun(String text, int start, int limit,
-                                       byte textDirection, int style) {
-                 }
-            
-                 // We could compute a cross-product
-                 // from the style runs with the directional runs
-                 // and then reorder it.
-                 // Instead, here we iterate over each run type
-                 // and render the intersections -
-                 // with shortcuts in simple (and common) cases.
-                 // renderParagraph() is the main function.
-            
-                 // render a directional run with
-                 // (possibly) multiple style runs intersecting with it
-                 static void renderDirectionalRun(String text, int start, int limit,
-                                                  byte direction, StyleRun styleRuns[],
-                                                  int styleRunCount) {
-                     int i;
-            
-                     // iterate over style runs
-                     if (direction == Bidi.LTR) {
-                         int styleLimit;
-                         for (i = 0; i &lt; styleRunCount; ++i) {
-                             styleLimit = styleRuns[i].limit;
-                             if (start &lt; styleLimit) {
-                                 if (styleLimit &gt; limit) {
-                                     styleLimit = limit;
-                                 }
-                                 renderRun(text, start, styleLimit,
-                                           direction, styleRuns[i].style);
-                                 if (styleLimit == limit) {
-                                     break;
-                                 }
-                                 start = styleLimit;
-                             }
-                         }
-                     } else {
-                         int styleStart;
-            
-                         for (i = styleRunCount-1; i &gt;= 0; --i) {
-                             if (i &gt; 0) {
-                                 styleStart = styleRuns[i-1].limit;
-                             } else {
-                                 styleStart = 0;
-                             }
-                             if (limit &gt;= styleStart) {
-                                 if (styleStart &lt; start) {
-                                     styleStart = start;
-                                 }
-                                 renderRun(text, styleStart, limit, direction,
-                                           styleRuns[i].style);
-                                 if (styleStart == start) {
-                                     break;
-                                 }
-                                 limit = styleStart;
-                             }
-                         }
-                     }
-                 }
-            
-                 // the line object represents text[start..limit-1]
-                 static void renderLine(Bidi line, String text, int start, int limit,
-                                        StyleRun styleRuns[], int styleRunCount) {
-                     byte direction = line.getDirection();
-                     if (direction != Bidi.MIXED) {
-                         // unidirectional
-                         if (styleRunCount &lt;= 1) {
-                             renderRun(text, start, limit, direction, styleRuns[0].style);
-                         } else {
-                             renderDirectionalRun(text, start, limit, direction,
-                                                  styleRuns, styleRunCount);
-                         }
-                     } else {
-                         // mixed-directional
-                         int count, i;
-                         BidiRun run;
-            
-                         try {
-                             count = line.countRuns();
-                         } catch (IllegalStateException e) {
-                             e.printStackTrace();
-                             return;
-                         }
-                         if (styleRunCount &lt;= 1) {
-                             int style = styleRuns[0].style;
-            
-                             // iterate over directional runs
-                             for (i = 0; i &lt; count; ++i) {
-                                 run = line.getVisualRun(i);
-                                 renderRun(text, run.getStart(), run.getLimit(),
-                                           run.getDirection(), style);
-                             }
-                         } else {
-                             // iterate over both directional and style runs
-                             for (i = 0; i &lt; count; ++i) {
-                                 run = line.getVisualRun(i);
-                                 renderDirectionalRun(text, run.getStart(),
-                                                      run.getLimit(), run.getDirection(),
-                                                      styleRuns, styleRunCount);
-                             }
-                         }
-                     }
-                 }
-            
-                 static void renderParagraph(String text, byte textDirection,
-                                             StyleRun styleRuns[], int styleRunCount,
-                                             int lineWidth) {
-                     int length = text.length();
-                     Bidi para = new Bidi();
-                     try {
-                         para.setPara(text,
-                                      textDirection != 0 ? Bidi.LEVEL_DEFAULT_RTL
-                                                         : Bidi.LEVEL_DEFAULT_LTR,
-                                      null);
-                     } catch (Exception e) {
-                         e.printStackTrace();
-                         return;
-                     }
-                     byte paraLevel = (byte)(1 &amp; para.getParaLevel());
-                     StyleRun styleRun = new StyleRun(length, styleNormal);
-            
-                     if (styleRuns == null || styleRunCount &lt;= 0) {
-                         styleRuns = new StyleRun[1];
-                         styleRunCount = 1;
-                         styleRuns[0] = styleRun;
-                     }
-                     // assume styleRuns[styleRunCount-1].limit&gt;=length
-            
-                     int width = getTextWidth(text, 0, length, styleRuns, styleRunCount);
-                     if (width &lt;= lineWidth) {
-                         // everything fits onto one line
-            
-                         // prepare rendering a new line from either left or right
-                         startLine(paraLevel, width);
-            
-                         renderLine(para, text, 0, length, styleRuns, styleRunCount);
-                     } else {
-                         // we need to render several lines
-                         Bidi line = new Bidi(length, 0);
-                         int start = 0, limit;
-                         int styleRunStart = 0, styleRunLimit;
-            
-                         for (;;) {
-                             limit = length;
-                             styleRunLimit = styleRunCount;
-                             width = getLineBreak(text, new Bounds(start, limit),
-                                                  para, styleRuns,
-                                                  new Bounds(styleRunStart, styleRunLimit));
-                             try {
-                                 line = para.setLine(start, limit);
-                             } catch (Exception e) {
-                                 e.printStackTrace();
-                                 return;
-                             }
-                             // prepare rendering a new line
-                             // from either left or right
-                             startLine(paraLevel, width);
-            
-                             if (styleRunStart &gt; 0) {
-                                 int newRunCount = styleRuns.length - styleRunStart;
-                                 StyleRun[] newRuns = new StyleRun[newRunCount];
-                                 System.arraycopy(styleRuns, styleRunStart, newRuns, 0,
-                                                  newRunCount);
-                                 renderLine(line, text, start, limit, newRuns,
-                                            styleRunLimit - styleRunStart);
-                             } else {
-                                 renderLine(line, text, start, limit, styleRuns,
-                                            styleRunLimit - styleRunStart);
-                             }
-                             if (limit == length) {
-                                 break;
-                             }
-                             start = limit;
-                             styleRunStart = styleRunLimit - 1;
-                             if (start &gt;= styleRuns[styleRunStart].limit) {
-                                 ++styleRunStart;
-                             }
-                         }
-                     }
-                 }
-            
-                 public static void main(String[] args)
-                 {
-                     renderParagraph("Some Latin text...", Bidi.LTR, null, 0, 80);
-                     renderParagraph("Some Hebrew text...", Bidi.RTL, null, 0, 60);
-                 }
-             }
-            
-            </code>
+      <code lang="csharp">using System;
+using Android.Icu.Text;
+
+public class Sample {
+
+    const int styleNormal = 0;
+    const int styleSelected = 1;
+    const int styleBold = 2;
+    const int styleItalics = 4;
+    const int styleSuper = 8;
+    const int styleSub = 16;
+
+    class StyleRun {
+        public int limit;
+        public int style;
+
+        public StyleRun(int limit, int style) {
+            this.limit = limit;
+            this.style = style;
+        }
+    }
+
+    class Bounds {
+        public int start;
+        public int limit;
+
+        public Bounds(int start, int limit) {
+            this.start = start;
+            this.limit = limit;
+        }
+    }
+
+    static int GetTextWidth(string text, int start, int limit,
+                            StyleRun[] styleRuns, int styleRunCount) {
+        // simplistic way to compute the width
+        return limit - start;
+    }
+
+    // set limit and StyleRun limit for a line
+    // from text[start] and from styleRuns[styleRunStart]
+    // using Bidi.GetLogicalRun(...)
+    // returns line width
+    static int GetLineBreak(string text, Bounds line, Bidi para,
+                            StyleRun[] styleRuns, Bounds styleRun) {
+        // dummy return
+        return 0;
+    }
+
+    // render runs on a line sequentially, always from left to right
+
+    // prepare rendering a new line
+    static void StartLine(sbyte textDirection, int lineWidth) {
+        Console.WriteLine();
+    }
+
+    // render a run of text and advance to the right by the run width
+    // the text[start..limit-1] is always in logical order
+    static void RenderRun(string text, int start, int limit,
+                          sbyte textDirection, int style) {
+    }
+
+    // We could compute a cross-product
+    // from the style runs with the directional runs
+    // and then reorder it.
+    // Instead, here we iterate over each run type
+    // and render the intersections -
+    // with shortcuts in simple (and common) cases.
+    // RenderParagraph() is the main function.
+
+    // render a directional run with
+    // (possibly) multiple style runs intersecting with it
+    static void RenderDirectionalRun(string text, int start, int limit,
+                                     sbyte direction, StyleRun[] styleRuns,
+                                     int styleRunCount) {
+        int i;
+
+        // iterate over style runs
+        if (direction == Bidi.Ltr) {
+            int styleLimit;
+            for (i = 0; i &lt; styleRunCount; ++i) {
+                styleLimit = styleRuns[i].limit;
+                if (start &lt; styleLimit) {
+                    if (styleLimit &gt; limit) {
+                        styleLimit = limit;
+                    }
+                    RenderRun(text, start, styleLimit,
+                              direction, styleRuns[i].style);
+                    if (styleLimit == limit) {
+                        break;
+                    }
+                    start = styleLimit;
+                }
+            }
+        } else {
+            int styleStart;
+
+            for (i = styleRunCount - 1; i &gt;= 0; --i) {
+                if (i &gt; 0) {
+                    styleStart = styleRuns[i - 1].limit;
+                } else {
+                    styleStart = 0;
+                }
+                if (limit &gt;= styleStart) {
+                    if (styleStart &lt; start) {
+                        styleStart = start;
+                    }
+                    RenderRun(text, styleStart, limit, direction,
+                              styleRuns[i].style);
+                    if (styleStart == start) {
+                        break;
+                    }
+                    limit = styleStart;
+                }
+            }
+        }
+    }
+
+    // the line object represents text[start..limit-1]
+    static void RenderLine(Bidi line, string text, int start, int limit,
+                           StyleRun[] styleRuns, int styleRunCount) {
+        sbyte direction = line.Direction;
+        if (direction != Bidi.Mixed) {
+            // unidirectional
+            if (styleRunCount &lt;= 1) {
+                RenderRun(text, start, limit, direction, styleRuns[0].style);
+            } else {
+                RenderDirectionalRun(text, start, limit, direction,
+                                     styleRuns, styleRunCount);
+            }
+        } else {
+            // mixed-directional
+            int count, i;
+            BidiRun run;
+
+            try {
+                count = line.CountRuns();
+            } catch (Java.Lang.IllegalStateException e) {
+                Console.WriteLine(e);
+                return;
+            }
+            if (styleRunCount &lt;= 1) {
+                int style = styleRuns[0].style;
+
+                // iterate over directional runs
+                for (i = 0; i &lt; count; ++i) {
+                    run = line.GetVisualRun(i)!;
+                    RenderRun(text, run.Start, run.Limit,
+                              run.Direction, style);
+                }
+            } else {
+                // iterate over both directional and style runs
+                for (i = 0; i &lt; count; ++i) {
+                    run = line.GetVisualRun(i)!;
+                    RenderDirectionalRun(text, run.Start,
+                                         run.Limit, run.Direction,
+                                         styleRuns, styleRunCount);
+                }
+            }
+        }
+    }
+
+    static void RenderParagraph(string text, sbyte textDirection,
+                                StyleRun[]? styleRuns, int styleRunCount,
+                                int lineWidth) {
+        int length = text.Length;
+        Bidi para = new Bidi();
+        try {
+            para.SetPara(text,
+                         textDirection != 0 ? Bidi.LevelDefaultRtl
+                                            : Bidi.LevelDefaultLtr,
+                         null);
+        } catch (Exception e) {
+            Console.WriteLine(e);
+            return;
+        }
+        sbyte paraLevel = (sbyte)(1 &amp; para.ParaLevel);
+        StyleRun styleRun = new StyleRun(length, styleNormal);
+
+        if (styleRuns == null || styleRunCount &lt;= 0) {
+            styleRuns = new StyleRun[1];
+            styleRunCount = 1;
+            styleRuns[0] = styleRun;
+        }
+        // assume styleRuns[styleRunCount-1].limit&gt;=length
+
+        int width = GetTextWidth(text, 0, length, styleRuns, styleRunCount);
+        if (width &lt;= lineWidth) {
+            // everything fits onto one line
+
+            // prepare rendering a new line from either left or right
+            StartLine(paraLevel, width);
+
+            RenderLine(para, text, 0, length, styleRuns, styleRunCount);
+        } else {
+            // we need to render several lines
+            Bidi line = new Bidi(length, 0);
+            int start = 0, limit;
+            int styleRunStart = 0, styleRunLimit;
+
+            for (;;) {
+                limit = length;
+                styleRunLimit = styleRunCount;
+                width = GetLineBreak(text, new Bounds(start, limit),
+                                     para, styleRuns,
+                                     new Bounds(styleRunStart, styleRunLimit));
+                try {
+                    line = para.SetLine(start, limit)!;
+                } catch (Exception e) {
+                    Console.WriteLine(e);
+                    return;
+                }
+                // prepare rendering a new line
+                // from either left or right
+                StartLine(paraLevel, width);
+
+                if (styleRunStart &gt; 0) {
+                    int newRunCount = styleRuns.Length - styleRunStart;
+                    StyleRun[] newRuns = new StyleRun[newRunCount];
+                    Array.Copy(styleRuns, styleRunStart, newRuns, 0,
+                               newRunCount);
+                    RenderLine(line, text, start, limit, newRuns,
+                               styleRunLimit - styleRunStart);
+                } else {
+                    RenderLine(line, text, start, limit, styleRuns,
+                               styleRunLimit - styleRunStart);
+                }
+                if (limit == length) {
+                    break;
+                }
+                start = limit;
+                styleRunStart = styleRunLimit - 1;
+                if (start &gt;= styleRuns[styleRunStart].limit) {
+                    ++styleRunStart;
+                }
+            }
+        }
+    }
+
+    public static void Main(string[] args)
+    {
+        RenderParagraph("Some Latin text...", Bidi.Ltr, null, 0, 80);
+        RenderParagraph("Some Hebrew text...", Bidi.Rtl, null, 0, 60);
+    }
+}</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/icu/text/Bidi" title="Reference documentation">Java documentation for <code>android.icu.text.Bidi</code>.</a>
@@ -501,7 +495,7 @@
             <c>setLine()</c>.</para>
           <para>This object can be reused.</para>
           <para>
-            <c>setPara()</c> and <c>setLine()</c> will allocate
+            <c>SetPara</c> and <see cref="M:Android.Icu.Text.Bidi.SetLine(System.Int32,System.Int32)" /> will allocate
             additional memory for internal structures as necessary.</para>
           <para>
             <format type="text/html">
@@ -947,7 +941,7 @@
             This method may invoke the actual reordering on the
             <c>Bidi</c> object, after <c>setPara()</c>
             may have resolved only the levels of the text. Therefore,
-            <c>countRuns()</c> may have to allocate memory,
+            <see cref="M:Android.Icu.Text.Bidi.CountRuns" /> may have to allocate memory,
             and may throw an exception if it fails to do so.</para>
           <para>
             <format type="text/html">
@@ -1582,7 +1576,7 @@
         <remarks>
           <para>Get an array of levels for each character.</para>
           <para>Note that this method may allocate memory under some
-            circumstances, unlike <c>getLevelAt()</c>.</para>
+            circumstances, unlike <see cref="M:Android.Icu.Text.Bidi.GetLevelAt(System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/text/Bidi#getLevels()" title="Reference documentation">Java documentation for <code>android.icu.text.Bidi.getLevels()</code>.</a>
@@ -1635,9 +1629,9 @@
             logical position because the corresponding text character is a Bidi
             mark inserted in the output by option
             <c>OPTION_INSERT_MARKS</c>.</para>
-          <para>This is the inverse method to <c>getVisualIndex()</c>.</para>
+          <para>This is the inverse method to <see cref="M:Android.Icu.Text.Bidi.GetVisualIndex(System.Int32)" />.</para>
           <para>When the visual output is altered by using options of
-            <c>writeReordered()</c> such as <c>INSERT_LRM_FOR_NUMERIC</c>,
+            <see cref="M:Android.Icu.Text.Bidi.WriteReordered(Android.Icu.Text.BidiOptions)" /> such as <c>INSERT_LRM_FOR_NUMERIC</c>,
             <c>KEEP_BASE_COMBINING</c>, <c>OUTPUT_REVERSE</c>,
             <c>REMOVE_BIDI_CONTROLS</c>, the logical position returned may not
             be correct. It is advised to use, when possible, reordering options
@@ -1683,7 +1677,7 @@
         <summary>Get a logical-to-visual index map (array) for the characters in the
             <c>Bidi</c> (paragraph or line) object.</summary>
         <returns>an array of <see cref="P:Android.Icu.Text.Bidi.ProcessedLength" />
-                   indexes which will reflect the reordering of the characters.&lt;br&gt;&lt;br&gt;
+                   indexes which will reflect the reordering of the characters.
                    The index map will result in
                    <c>indexMap[logicalIndex]==visualIndex</c>, where
                    <c>indexMap</c> represents the returned array.</returns>
@@ -1694,7 +1688,7 @@
             corresponding text characters are Bidi controls removed from the visual
             output by the option <c>OPTION_REMOVE_CONTROLS</c>.</para>
           <para>When the visual output is altered by using options of
-            <c>writeReordered()</c> such as <c>INSERT_LRM_FOR_NUMERIC</c>,
+            <see cref="M:Android.Icu.Text.Bidi.WriteReordered(Android.Icu.Text.BidiOptions)" /> such as <c>INSERT_LRM_FOR_NUMERIC</c>,
             <c>KEEP_BASE_COMBINING</c>, <c>OUTPUT_REVERSE</c>,
             <c>REMOVE_BIDI_CONTROLS</c>, the visual positions returned may not
             be correct. It is advised to use, when possible, reordering options
@@ -2146,7 +2140,7 @@
             control removed from output by the option
             <c>OPTION_REMOVE_CONTROLS</c>.</para>
           <para>When the visual output is altered by using options of
-            <c>writeReordered()</c> such as <c>INSERT_LRM_FOR_NUMERIC</c>,
+            <see cref="M:Android.Icu.Text.Bidi.WriteReordered(Android.Icu.Text.BidiOptions)" /> such as <c>INSERT_LRM_FOR_NUMERIC</c>,
             <c>KEEP_BASE_COMBINING</c>, <c>OUTPUT_REVERSE</c>,
             <c>REMOVE_BIDI_CONTROLS</c>, the visual position returned may not
             be correct. It is advised to use, when possible, reordering options
@@ -2198,7 +2192,7 @@
         <summary>Get a visual-to-logical index map (array) for the characters in the
             <c>Bidi</c> (paragraph or line) object.</summary>
         <returns>an array of <see cref="P:Android.Icu.Text.Bidi.ResultLength" />
-                   indexes which will reflect the reordering of the characters.&lt;br&gt;&lt;br&gt;
+                   indexes which will reflect the reordering of the characters.
                    The index map will result in
                    <c>indexMap[visualIndex]==logicalIndex</c>, where
                    <c>indexMap</c> represents the returned array.</returns>
@@ -2209,7 +2203,7 @@
             corresponding text characters are Bidi marks inserted in the visual
             output by the option <c>OPTION_INSERT_MARKS</c>.</para>
           <para>When the visual output is altered by using options of
-            <c>writeReordered()</c> such as <c>INSERT_LRM_FOR_NUMERIC</c>,
+            <see cref="M:Android.Icu.Text.Bidi.WriteReordered(Android.Icu.Text.BidiOptions)" /> such as <c>INSERT_LRM_FOR_NUMERIC</c>,
             <c>KEEP_BASE_COMBINING</c>, <c>OUTPUT_REVERSE</c>,
             <c>REMOVE_BIDI_CONTROLS</c>, the logical positions returned may not
             be correct. It is advised to use, when possible, reordering options
@@ -4761,20 +4755,20 @@ System.Console.WriteLine(visual.ToString());</code>
             may affect the result of this computation.</para>
           <para>This function specifies the prologue and/or the epilogue for the next
             call to setPara(). If successive calls to setPara()
-            all need specification of a context, setContext() must be called
+            all need specification of a context, <see cref="M:Android.Icu.Text.Bidi.SetContext(System.String,System.String)" /> must be called
             before each call to setPara(). In other words, a context is not
             "remembered" after the following successful call to setPara().</para>
           <para>If a call to setPara() specifies DEFAULT_LTR or
             DEFAULT_RTL as paraLevel and is preceded by a call to
-            setContext() which specifies a prologue, the paragraph level will
+            <see cref="M:Android.Icu.Text.Bidi.SetContext(System.String,System.String)" /> which specifies a prologue, the paragraph level will
             be computed taking in consideration the text in the prologue.</para>
           <para>When setPara() is called without a previous call to
-            setContext, the main text is handled as if preceded and followed
+            <see cref="M:Android.Icu.Text.Bidi.SetContext(System.String,System.String)" />, the main text is handled as if preceded and followed
             by strong directional characters at the current paragraph level.
-            Calling setContext() with specification of a prologue will change
+            Calling <see cref="M:Android.Icu.Text.Bidi.SetContext(System.String,System.String)" /> with specification of a prologue will change
             this behavior by handling the main text as if preceded by the last
             strong character appearing in the prologue, if any.
-            Calling setContext() with specification of an epilogue will change
+            Calling <see cref="M:Android.Icu.Text.Bidi.SetContext(System.String,System.String)" /> with specification of an epilogue will change
             the behavior of setPara() by handling the main text as if followed
             by the first strong character or digit appearing in the epilogue, if any.</para>
           <para>Note 1: if <c>setContext</c> is called repeatedly without
@@ -5006,7 +5000,7 @@ System.Console.WriteLine(visual.ToString());</code>
                    override levels, ignoring characters like LRE and PDF in the text.
                    A level overrides the directional property of its corresponding
                    (same index) character if the level has the
-                   <c>LEVEL_OVERRIDE</c> bit set.&lt;br&gt;&lt;br&gt;
+                   <c>LEVEL_OVERRIDE</c> bit set.
                    Aside from that bit, it must be
                    <c>paraLevel&lt;=embeddingLevels[]&lt;=MAX_EXPLICIT_LEVEL</c>,
                    except that level 0 is always allowed.
@@ -5014,14 +5008,14 @@ System.Console.WriteLine(visual.ToString());</code>
                    this only works reliably if <c>LEVEL_OVERRIDE</c>
                    is also set for paragraph separators.
                    Level 0 for other characters is treated as a wildcard
-                   and is lifted up to the resolved level of the surrounding paragraph.&lt;br&gt;&lt;br&gt;
-                   &lt;strong&gt;Caution: &lt;/strong&gt;A reference to this array, not a copy
+                   and is lifted up to the resolved level of the surrounding paragraph.
+                   <b>Caution: </b>A reference to this array, not a copy
                    of the levels, will be stored in the <c>Bidi</c> object;
                    the <c>embeddingLevels</c>
                    should not be modified to avoid unexpected results on subsequent
                    Bidi operations. However, the <c>setPara()</c> and
-                   <c>setLine()</c> methods may modify some or all of the
-                   levels.&lt;br&gt;&lt;br&gt;
+                   <see cref="M:Android.Icu.Text.Bidi.SetLine(System.Int32,System.Int32)" /> methods may modify some or all of the
+                   levels.
                    <b>Note:</b> the <c>embeddingLevels</c> array must
                    have one entry for each character in <c>text</c>.</param>
         <summary>Perform the Unicode Bidi algorithm.</summary>
@@ -5108,7 +5102,7 @@ System.Console.WriteLine(visual.ToString());</code>
                    ignoring characters like LRE and PDF in the text.
                    A level overrides the directional property of its corresponding
                    (same index) character if the level has the
-                   <c>LEVEL_OVERRIDE</c> bit set.&lt;br&gt;&lt;br&gt;
+                   <c>LEVEL_OVERRIDE</c> bit set.
                    Aside from that bit, it must be
                    <c>paraLevel&lt;=embeddingLevels[]&lt;=MAX_EXPLICIT_LEVEL</c>,
                    except that level 0 is always allowed.
@@ -5116,14 +5110,14 @@ System.Console.WriteLine(visual.ToString());</code>
                    this only works reliably if <c>LEVEL_OVERRIDE</c>
                    is also set for paragraph separators.
                    Level 0 for other characters is treated as a wildcard
-                   and is lifted up to the resolved level of the surrounding paragraph.&lt;br&gt;&lt;br&gt;
-                   &lt;strong&gt;Caution: &lt;/strong&gt;A reference to this array, not a copy
+                   and is lifted up to the resolved level of the surrounding paragraph.
+                   <b>Caution: </b>A reference to this array, not a copy
                    of the levels, will be stored in the <c>Bidi</c> object;
                    the <c>embeddingLevels</c>
                    should not be modified to avoid unexpected results on subsequent
                    Bidi operations. However, the <c>setPara()</c> and
-                   <c>setLine()</c> methods may modify some or all of the
-                   levels.&lt;br&gt;&lt;br&gt;
+                   <see cref="M:Android.Icu.Text.Bidi.SetLine(System.Int32,System.Int32)" /> methods may modify some or all of the
+                   levels.
                    <b>Note:</b> the <c>embeddingLevels</c> array must
                    have one entry for each character in <c>text</c>.</param>
         <summary>Perform the Unicode Bidi algorithm.</summary>
@@ -5332,7 +5326,7 @@ System.Console.WriteLine(visual.ToString());</code>
         <returns>The reordered text.
                     If the <c>INSERT_LRM_FOR_NUMERIC</c> option is set, then
                     the length of the returned string could be as large as
-                    <c>getLength()+2*countRuns()</c>.&lt;br&gt;
+                    <see cref="P:Android.Icu.Text.Bidi.Length" /> + 2 * <see cref="M:Android.Icu.Text.Bidi.CountRuns" />.
                     If the <c>REMOVE_BIDI_CONTROLS</c> option is set, then the
                     length of the returned string may be less than
                     <see cref="P:Android.Icu.Text.Bidi.Length" />.&lt;br&gt;
