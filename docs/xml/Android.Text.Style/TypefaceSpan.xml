@@ -55,12 +55,21 @@
             only keep the bold style, overriding the <c>TextView</c>'s textStyle. When applying a
             <c>TypefaceSpan</c> based on a font family: "monospace", the resulted text will keep the
             italic style.</para>
-      <code lang="text/java">Typeface myTypeface = Typeface.create(ResourcesCompat.getFont(context, R.font.acme),
-            Typeface.BOLD);
-            SpannableString string = new SpannableString("Text with typeface span.");
-            string.setSpan(new TypefaceSpan(myTypeface), 10, 18, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-            string.setSpan(new TypefaceSpan("monospace"), 19, 22, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-            </code>
+      <code lang="csharp">static class TypefaceSpanExample
+{
+    public static Android.Text.SpannableString Create(Android.Graphics.Typeface font)
+    {
+        var text = new Android.Text.SpannableString("Text with typeface span.");
+        const Android.Text.SpanTypes flags = Android.Text.SpanTypes.ExclusiveExclusive;
+        if (System.OperatingSystem.IsAndroidVersionAtLeast(28))
+        {
+            var boldFont = Android.Graphics.Typeface.Create(font, Android.Graphics.TypefaceStyle.Bold)!;
+            text.SetSpan(new Android.Text.Style.TypefaceSpan(boldFont), 10, 18, flags);
+        }
+        text.SetSpan(new Android.Text.Style.TypefaceSpan("monospace"), 19, 22, flags);
+        return text;
+    }
+}</code>
       <para>&lt;img src="https://developer.android.com/reference/android/images/text/style/typefacespan.png" /&gt;
             &lt;figcaption&gt;Text with <c>TypefaceSpan</c>s constructed based on a font from resource and
             from a font family.&lt;/figcaption&gt;</para>
