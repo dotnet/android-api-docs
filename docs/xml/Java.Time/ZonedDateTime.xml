@@ -3244,14 +3244,15 @@
           <para>This calculates the amount of time between two <c>ZonedDateTime</c>
             objects in terms of a single <c>TemporalUnit</c>.
             The start and end points are <c>this</c> and the specified date-time.
-            The result will be negative if the end is before the start.
+            The result is negative if the end is before the start and at least one complete unit
+            separates them. The result is zero if less than one complete unit separates them.
             For example, the amount in days between two date-times can be calculated
             using <c>startDateTime.until(endDateTime, DAYS)</c>.</para>
           <para>The <c>Temporal</c> passed to this method is converted to a
-            <c>ZonedDateTime</c> using <see cref="M:Java.Time.ZonedDateTime.From(Java.Time.Temporal.ITemporalAccessor)" />.
-            If the time-zone differs between the two zoned date-times, the specified
-            end date-time is normalized to have the same zone as this date-time.</para>
-          <para>For a <c>ChronoUnit</c>, if the zones differ, the end is normally converted to the start's zone. On Android 8.0 through 13, this conversion throws a DateTimeException if the resulting date-time is outside the supported range. On Android 14 through 17, if this conversion fails, the method instead converts the start to the end's zone. This second conversion can also throw a DateTimeException if the resulting date-time is outside the supported range.</para>
+            <c>ZonedDateTime</c> using <see cref="M:Java.Time.ZonedDateTime.From(Java.Time.Temporal.ITemporalAccessor)" />.</para>
+          <para>For a <c>ChronoUnit</c>, if the zones differ, the end is normally converted to the start's zone. On Android 8.0 through 13, this conversion throws a DateTimeException if the resulting date-time is outside the supported range. On Android 14 through 17, if this conversion fails, the method instead converts the start to the end's zone. This second conversion can also throw a DateTimeException if the resulting date-time is outside the supported range.
+            For a unit that is not a <c>ChronoUnit</c>, the converted end is passed to the unit with its original zone,
+            without this normalization.</para>
           <para>The calculation returns a whole number, representing the number of
             complete units between the two date-times.
             For example, the amount in months between 2012-06-15T00:00Z and 2012-08-14T23:59Z

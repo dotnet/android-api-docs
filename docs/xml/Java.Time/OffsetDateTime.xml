@@ -3222,14 +3222,14 @@ temporal = temporal.with(thisOffsetDateTime);</code>
           <para>This calculates the amount of time between two <c>OffsetDateTime</c>
             objects in terms of a single <c>TemporalUnit</c>.
             The start and end points are <c>this</c> and the specified date-time.
-            The result will be negative if the end is before the start.
+            The result is negative if the end is before the start and at least one complete unit
+            separates them. The result is zero if less than one complete unit separates them.
             For example, the amount in days between two date-times can be calculated
             using <c>startDateTime.until(endDateTime, DAYS)</c>.</para>
           <para>The <c>Temporal</c> passed to this method is converted to a
-            <c>OffsetDateTime</c> using <see cref="M:Java.Time.OffsetDateTime.From(Java.Time.Temporal.ITemporalAccessor)" />.
-            If the offset differs between the two date-times, the specified
-            end date-time is normalized to have the same offset as this date-time.</para>
-          <para>For a <c>ChronoUnit</c>, if the offsets differ, the end is normally converted to the start's offset. If that conversion exceeds the supported date range, Android releases 8.0 through 13 throw a DateTimeException. In Android releases 14 through 17, the method instead tries to convert the start to the end's offset, which can also exceed the supported range.</para>
+            <c>OffsetDateTime</c> using <see cref="M:Java.Time.OffsetDateTime.From(Java.Time.Temporal.ITemporalAccessor)" />.</para>
+          <para>For a <c>ChronoUnit</c>, if the offsets differ, the end is normally converted to the start's offset. If that conversion exceeds the supported date range, Android releases 8.0 through 13 throw a DateTimeException. In Android releases 14 through 17, the method instead tries to convert the start to the end's offset, which can also exceed the supported range. For a unit that is not a <c>ChronoUnit</c>, the converted end is
+            passed to the unit with its original offset, without this normalization.</para>
           <para>The calculation returns a whole number, representing the number of
             complete units between the two date-times.
             For example, the amount in months between 2012-06-15T00:00Z and 2012-08-14T23:59Z

@@ -55,7 +55,7 @@ Document result = parser.parse(binaryStream);</code>
       <para>or to parse an XML value with a SAX parser to your handler:</para>
       <code lang="text/java">SAXParser parser = SAXParserFactory.newInstance().newSAXParser();
 parser.parse(binaryStream, myHandler);</code>
-      <para>or to parse an XML value with a StAX parser:</para>
+      <para>or to parse an XML value with a StAX parser (Java SE only; the StAX API is not available on Android):</para>
       <code lang="text/java">XMLInputFactory factory = XMLInputFactory.newInstance();
 XMLStreamReader streamReader = factory.createXMLStreamReader(binaryStream);</code>
       <para>Because databases may use an optimized representation for the XML,
@@ -75,14 +75,14 @@ xmlReader.setContentHandler(myHandler);
 xmlReader.parse(saxSource.getInputSource());</code>
       <para>or, to set the result value from SAX events:</para>
       <code lang="text/java">SAXResult saxResult = sqlxml.setResult(SAXResult.class);
-ContentHandler contentHandler = saxResult.getXMLReader().getContentHandler();
+ContentHandler contentHandler = saxResult.getHandler();
 contentHandler.startDocument();
 // set the XML elements and attributes into the result
 contentHandler.endDocument();</code>
-      <para>or, to obtain StAX events:</para>
+      <para>or, to obtain StAX events (Java SE only; <c>StAXSource</c> is not available on Android):</para>
       <code lang="text/java">StAXSource staxSource = sqlxml.getSource(StAXSource.class);
 XMLStreamReader streamReader = staxSource.getXMLStreamReader();</code>
-      <para>or, to set the result value from StAX events:</para>
+      <para>or, to set the result value from StAX events (Java SE only; <c>StAXResult</c> is not available on Android):</para>
       <code lang="text/java">StAXResult staxResult = sqlxml.setResult(StAXResult.class);
 XMLStreamWriter streamWriter = staxResult.getXMLStreamWriter();</code>
       <para>or, to perform XSLT transformations on the XML value using the XSLT in xsltFile
@@ -296,7 +296,7 @@ identity.transform(source, result);</code>
             &lt;pre&gt;
               javax.xml.transform.dom.DOMSource - returns a DOMSource
               javax.xml.transform.sax.SAXSource - returns a SAXSource
-              javax.xml.transform.stax.StAXSource - returns a StAXSource
+              javax.xml.transform.stax.StAXSource - returns a StAXSource (Java SE only; not available on Android)
               javax.xml.transform.stream.StreamSource - returns a StreamSource
             &lt;/pre&gt;</param>
         <summary>Returns a Source for reading the XML value designated by this SQLXML instance.</summary>
@@ -476,7 +476,7 @@ identity.transform(source, result);</code>
             &lt;pre&gt;
               javax.xml.transform.dom.DOMResult - returns a DOMResult
               javax.xml.transform.sax.SAXResult - returns a SAXResult
-              javax.xml.transform.stax.StAXResult - returns a StAXResult
+              javax.xml.transform.stax.StAXResult - returns a StAXResult (Java SE only; not available on Android)
               javax.xml.transform.stream.StreamResult - returns a StreamResult
             &lt;/pre&gt;</param>
         <summary>Returns a Result for setting the XML value designated by this SQLXML instance.</summary>
@@ -491,7 +491,7 @@ identity.transform(source, result);</code>
             SAX events based on the contents of the XML.  Call the content
             handler with the contents of the XML document to assign the values.</para>
           <code lang="text/java">SAXResult saxResult = sqlxml.setResult(SAXResult.class);
-              ContentHandler contentHandler = saxResult.getXMLReader().getContentHandler();
+              ContentHandler contentHandler = saxResult.getHandler();
               contentHandler.startDocument();
               // set the XML elements and attributes into the result
               contentHandler.endDocument();
