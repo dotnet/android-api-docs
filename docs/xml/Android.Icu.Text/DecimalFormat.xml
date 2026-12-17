@@ -32,14 +32,13 @@
   <Docs>
     <summary><b>[icu enhancement]</b> ICU's replacement for <c>java.text.DecimalFormat</c>.</summary>
     <remarks>
-      <para><b>[icu enhancement]</b> ICU's replacement for <c>java.text.DecimalFormat</c>.&#160;Methods, fields, and other functionality specific to ICU are labeled '&lt;strong&gt;[icu]&lt;/strong&gt;'.</para>
+      <para><b>[icu enhancement]</b> ICU's replacement for <c>java.text.DecimalFormat</c>.&#160;Methods, fields, and other functionality specific to ICU are labeled '<b>[icu]</b>'.</para>
       <para><b>IMPORTANT:</b> New users are strongly encouraged to see if
             <c>NumberFormatter</c> fits their use case.  Although not deprecated, this
-            class, DecimalFormat, is only provided for java.text.DecimalFormat compatibility.
-            &lt;hr&gt;
-            
+            class, DecimalFormat, is only provided for <see cref="T:Java.Text.DecimalFormat"/> compatibility.
+
             <c>DecimalFormat</c> is the primary
-            concrete subclass of <c>NumberFormat</c>. It has a variety of features designed to make it
+            concrete subclass of <see cref="T:Android.Icu.Text.NumberFormat"/>. It has a variety of features designed to make it
             possible to parse and format numbers in any locale, including support for Western, Arabic, or
             Indic digits. It supports different flavors of numbers, including integers ("123"), fixed-point
             numbers ("123.4"), scientific notation ("1.23E4"), percentages ("12%"), and currency amounts
@@ -56,34 +55,34 @@
       <para>Customize settings on a DecimalFormat instance from the NumberFormat factory:
             
             &lt;blockquote&gt;</para>
-      <code lang="text/java">NumberFormat f = NumberFormat.getInstance(loc);
-            if (f instanceof DecimalFormat) {
-                ((DecimalFormat) f).setDecimalSeparatorAlwaysShown(true);
-                ((DecimalFormat) f).setMinimumGroupingDigits(2);
-            }
-            </code>
+      <code lang="csharp">NumberFormat f = NumberFormat.GetInstance(loc)!;
+if (f is DecimalFormat df) {
+    df.DecimalSeparatorAlwaysShown = true;
+    if (OperatingSystem.IsAndroidVersionAtLeast(31)) {
+        df.MinimumGroupingDigits = 2;
+    }
+}</code>
       <para>&lt;/blockquote&gt;</para>
       <para>Quick and dirty print out a number using the localized number, currency, and percent format
             for each locale:
             
             &lt;blockquote&gt;</para>
-      <code lang="text/java">for (ULocale uloc : ULocale.getAvailableLocales()) {
-                System.out.print(uloc + ":\t");
-                System.out.print(NumberFormat.getInstance(uloc).format(1.23));
-                System.out.print("\t");
-                System.out.print(NumberFormat.getCurrencyInstance(uloc).format(1.23));
-                System.out.print("\t");
-                System.out.print(NumberFormat.getPercentInstance(uloc).format(1.23));
-                System.out.println();
-            }
-            </code>
+      <code lang="csharp">foreach (ULocale uloc in ULocale.GetAvailableLocales()!) {
+    Console.Write(uloc + ":\t");
+    Console.Write(NumberFormat.GetInstance(uloc)!.Format(1.23));
+    Console.Write("\t");
+    Console.Write(NumberFormat.GetCurrencyInstance(uloc)!.Format(1.23));
+    Console.Write("\t");
+    Console.Write(NumberFormat.GetPercentInstance(uloc)!.Format(1.23));
+    Console.WriteLine();
+}</code>
       <para>&lt;/blockquote&gt;
             
             &lt;h3&gt;Properties and Symbols&lt;/h3&gt;</para>
       <para>A DecimalFormat object encapsulates a set of <i>properties</i> and a set of
             <i>symbols</i>. Grouping size, rounding mode, and affixes are examples of properties. Locale
             digits and the characters used for grouping and decimal separators are examples of symbols.</para>
-      <para>To set a custom set of symbols, use <c>#setDecimalFormatSymbols</c>. Use the various other
+      <para>To set a custom set of symbols, use <see cref="P:Android.Icu.Text.DecimalFormat.DecimalFormatSymbols"/>. Use the various other
             setters in this class to set custom values for the properties.</para>
       <para><b>Rounding</b></para>
       <para>DecimalFormat provides three main strategies to specify the position at which numbers should
@@ -168,15 +167,14 @@
         <c>DecimalFormat</c> parses all Unicode characters that represent decimal digits, as
             defined by <c>UCharacter#digit</c>. In addition, <c>DecimalFormat</c> also recognizes as
             digits the ten consecutive characters starting with the localized zero digit defined in the
-            <c>DecimalFormatSymbols</c> object. During formatting, the <c>DecimalFormatSymbols</c>-based
+            <see cref="T:Android.Icu.Text.DecimalFormatSymbols"/> object. During formatting, the <see cref="T:Android.Icu.Text.DecimalFormatSymbols"/>-based
             digits are output.</para>
       <para>Grouping separators are ignored in lenient mode (default). In strict mode, grouping separators
             must match the locale-specified grouping sizes.</para>
       <para>When using <see cref="M:Android.Icu.Text.NumberFormat.ParseCurrency(Java.Lang.ICharSequence,Java.Text.ParsePosition)" />, all currencies are accepted, not just the currency
             currently set in the formatter. In addition, the formatter is able to parse every currency style
             format for a particular locale no matter which style the formatter is constructed with. For
-            example, a formatter instance gotten from NumberFormat.getInstance(ULocale,
-            NumberFormat.CURRENCYSTYLE) can parse both "USD1.00" and "3.00 US dollars".</para>
+            example, a formatter instance gotten from <c>NumberFormat.GetInstance(ULocale, NumberFormatStyles.Currency)</c> can parse both "USD1.00" and "3.00 US dollars".</para>
       <para>Whitespace characters (lenient mode) and control characters (lenient and strict mode),
             collectively called "ignorables", do not need to match in identity or quantity between the
             pattern string and the input string. For example, the pattern "# %" matches "35 %" (with a single
@@ -188,7 +186,7 @@
             Ignorable control characters are those in the Unicode set [:Default_Ignorable_Code_Point:].</para>
       <para>If <see cref="M:Android.Icu.Text.DecimalFormat.Parse(System.String,Java.Text.ParsePosition)" /> fails to parse a string, it returns <c>null</c>
             and leaves the parse position unchanged. The convenience method <see cref="M:Android.Icu.Text.NumberFormat.Parse(System.String)" /> indicates
-            parse failure by throwing a <c>java.text.ParseException</c>.</para>
+            parse failure by throwing a <see cref="T:Java.Text.ParseException"/>.</para>
       <para>Under the hood, a state table parsing engine is used. To debug a parsing failure during
             development, use the following pattern to print details about the state table transitions:</para>
       <code lang="text/java">android.icu.impl.number.Parse.DEBUGGING = true;
@@ -416,7 +414,7 @@
         <remarks>
           <para>Creates a DecimalFormat based on the given pattern and symbols, with additional control over
             the behavior of currency. The style argument determines whether currency rounding rules should
-            override the pattern, and the <c>CurrencyPluralInfo</c> object is used for customizing the
+            override the pattern, and the <see cref="T:Android.Icu.Text.CurrencyPluralInfo"/> object is used for customizing the
             plural forms used for currency long names.</para>
           <para>Most users should call the factory methods on NumberFormat, such as <c>NumberFormat#getNumberInstance</c>, which return localized formatter objects, instead of the
             DecimalFormat constructors.</para>
@@ -3162,10 +3160,9 @@
         <remarks>
           <para><b>[icu]</b> <b>Rounding and Digit Limits:</b> Sets whether significant digits are to be
             used in rounding.</para>
-          <para>Calling <c>df.setSignificantDigitsUsed(true)</c> is functionally equivalent to:</para>
-          <code lang="text/java">df.setMinimumSignificantDigits(1);
-            df.setMaximumSignificantDigits(6);
-            </code>
+          <para>Calling <c>df.SetSignificantDigitsUsed(true)</c> is functionally equivalent to:</para>
+          <code lang="csharp">df.MinimumSignificantDigits = 1;
+df.MaximumSignificantDigits = 6;</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/text/DecimalFormat#setSignificantDigitsUsed(boolean)" title="Reference documentation">Java documentation for <code>android.icu.text.DecimalFormat.setSignificantDigitsUsed(boolean)</code>.</a>
