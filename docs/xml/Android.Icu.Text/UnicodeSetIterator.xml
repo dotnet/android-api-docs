@@ -39,20 +39,21 @@
       <para>This class is not intended for public subclassing.</para>
       <para>To iterate over code points and multicharacter strings,
             use a loop like this:</para>
-      <code lang="text/java">for (UnicodeSetIterator it = new UnicodeSetIterator(set); it.next();) {
-              processString(it.getString());
-            }
-            </code>
+      <code lang="csharp">using var set = new Android.Icu.Text.UnicodeSet("[a-c{ch}]");
+using var iterator = new Android.Icu.Text.UnicodeSetIterator(set);
+while (iterator.Next())
+    System.Console.WriteLine(iterator.String);</code>
       <para>To iterate over code point ranges, use a loop like this:</para>
-      <code lang="text/java">for (UnicodeSetIterator it = new UnicodeSetIterator(set); it.nextRange();) {
-              if (it.codepoint != UnicodeSetIterator.IS_STRING) {
-                processCodepointRange(it.codepoint, it.codepointEnd);
-              } else {
-                processString(it.getString());
-              }
-            }
-            </code>
-      <para>To iterate over only the strings, start with <c>new UnicodeSetIterator(set).skipToStrings()</c>.</para>
+      <code lang="csharp">using var set = new Android.Icu.Text.UnicodeSet("[a-c{ch}]");
+using var iterator = new Android.Icu.Text.UnicodeSetIterator(set);
+while (iterator.NextRange())
+{
+    if (iterator.Codepoint != Android.Icu.Text.UnicodeSetIterator.IsString)
+        System.Console.WriteLine($"{iterator.Codepoint:X4}..{iterator.CodepointEnd:X4}");
+    else
+        System.Console.WriteLine(iterator.String);
+}</code>
+      <para>On Android API level 34 and later, call <see cref="M:Android.Icu.Text.UnicodeSetIterator.SkipToStrings" /> before iterating to visit only the strings.</para>
       <para>&lt;b&gt;Warning: &lt;/b&gt;For speed, UnicodeSet iteration does not check for concurrent modification.
             Do not alter the UnicodeSet while iterating.</para>
       <para>
