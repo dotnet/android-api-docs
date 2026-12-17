@@ -2319,11 +2319,11 @@ temporal = temporal.with(thisOffsetTime);</code>
             using <c>startTime.until(endTime, HOURS)</c>.</para>
           <para>The <c>Temporal</c> passed to this method is converted to a
             <c>OffsetTime</c> using <see cref="M:Java.Time.OffsetTime.From(Java.Time.Temporal.ITemporalAccessor)" />.
-            For a <c>ChronoUnit</c>, if the offset differs between the two times, then the specified
-            end time is normalized to have the same offset as this time. For a unit that is not a
-            <c>ChronoUnit</c>, the converted end is passed to the unit with its original offset.
-            The difference is not limited to one day. It can be longer than 24 hours,
-            because the offsets can move the end time to a different day.</para>
+            For a <c>ChronoUnit</c>, the calculation puts both times on the same nominal date, applies
+            the offset of each time, and subtracts the results. The end time is not wrapped into one day,
+            so a day rollover is kept. For example, the amount in hours from 23:30Z to 00:30+01:00 is -24.
+            The difference can be longer than 24 hours.
+            For a unit that is not a <c>ChronoUnit</c>, the converted end is passed to the unit with its original offset.</para>
           <para>The calculation returns a whole number, representing the number of
             complete units between the two times.
             For example, the amount in hours between 11:30Z and 13:29Z will only
