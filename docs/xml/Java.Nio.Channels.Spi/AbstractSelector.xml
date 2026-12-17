@@ -31,25 +31,22 @@
       <para>Base implementation class for selectors.</para>
       <para>This class encapsulates the low-level machinery required to implement
             the interruption of selection operations.  A concrete selector class must
-            invoke the <c>#begin begin</c> and <c>#end end</c> methods before and
+            invoke the <see cref="M:Java.Nio.Channels.Spi.AbstractSelector.Begin" /> and <see cref="M:Java.Nio.Channels.Spi.AbstractSelector.End" /> methods before and
             after, respectively, invoking an I/O operation that might block
-            indefinitely.  In order to ensure that the <c>#end end</c> method is always
+            indefinitely.  In order to ensure that the <see cref="M:Java.Nio.Channels.Spi.AbstractSelector.End" /> method is always
             invoked, these methods should be used within a
-            <c>try</c>&#160;...&#160;<c>finally</c> block:
-            
-            &lt;blockquote&gt;</para>
+            <c>try</c> ... <c>finally</c> block:</para>
       <code lang="text/java">try {
-                begin();
-                // Perform blocking I/O operation here
-                ...
-            } finally {
-                end();
-            }</code>
-      <para>&lt;/blockquote&gt;</para>
+    begin();
+    // Perform blocking I/O operation here
+    ...
+} finally {
+    end();
+}</code>
       <para>This class also defines methods for maintaining a selector's
             cancelled-key set and for removing a key from its channel's key set, and
-            declares the abstract <c>#register register</c> method that is invoked by a
-            selectable channel's <c>AbstractSelectableChannel#register register</c>
+            declares the abstract <see cref="M:Java.Nio.Channels.Spi.AbstractSelector.Register(Java.Nio.Channels.Spi.AbstractSelectableChannel,System.Int32,Java.Lang.Object)" /> method that is invoked by a
+            selectable channel's <see cref="M:Java.Nio.Channels.Spi.AbstractSelectableChannel.Register(Java.Nio.Channels.Selector,Java.Nio.Channels.Operations,Java.Lang.Object)" />
             method in order to perform the actual work of registering a channel.</para>
       <para>Added in 1.4.</para>
       <para>
@@ -154,11 +151,11 @@
         <summary>Marks the beginning of an I/O operation that might block indefinitely.</summary>
         <remarks>
           <para>Marks the beginning of an I/O operation that might block indefinitely.</para>
-          <para>This method should be invoked in tandem with the <c>#end end</c>
-            method, using a <c>try</c>&#160;...&#160;<c>finally</c> block as
+          <para>This method should be invoked in tandem with the <see cref="M:Java.Nio.Channels.Spi.AbstractSelector.End" />
+            method, using a <c>try</c> ... <c>finally</c> block as
             shown above, in order to implement interruption for
             this selector.</para>
-          <para>Invoking this method arranges for the selector's <c>Selector#wakeup wakeup</c> method to be invoked if a thread's <c>Thread#interrupt interrupt</c> method is invoked while the thread is
+          <para>Invoking this method arranges for the selector's <see cref="M:Java.Nio.Channels.Selector.Wakeup" /> method to be invoked if a thread's <see cref="M:Java.Lang.Thread.Interrupt" /> method is invoked while the thread is
             blocked in an I/O operation upon the selector.</para>
           <para>
             <format type="text/html">
@@ -246,7 +243,7 @@
           <para>Closes this selector.</para>
           <para>If the selector has already been closed then this method returns
             immediately.  Otherwise it marks the selector as closed and then invokes
-            the <c>#implCloseSelector implCloseSelector</c> method in order to
+            the <see cref="M:Java.Nio.Channels.Spi.AbstractSelector.ImplCloseSelector" /> method in order to
             complete the close operation.</para>
           <para>
             <format type="text/html">
@@ -260,7 +257,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException" />
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Deregister">
@@ -334,8 +331,8 @@
         <summary>Marks the end of an I/O operation that might block indefinitely.</summary>
         <remarks>
           <para>Marks the end of an I/O operation that might block indefinitely.</para>
-          <para>This method should be invoked in tandem with the <c>#begin begin</c>
-            method, using a <c>try</c>&#160;...&#160;<c>finally</c> block as
+          <para>This method should be invoked in tandem with the <see cref="M:Java.Nio.Channels.Spi.AbstractSelector.Begin" />
+            method, using a <c>try</c> ... <c>finally</c> block as
             shown above, in order to implement interruption for
             this selector.</para>
           <para>
@@ -376,13 +373,13 @@
         <summary>Closes this selector.</summary>
         <remarks>
           <para>Closes this selector.</para>
-          <para>This method is invoked by the <c>#close close</c> method in order
+          <para>This method is invoked by the <see cref="M:Java.Nio.Channels.Spi.AbstractSelector.Close" /> method in order
             to perform the actual work of closing the selector.  This method is only
             invoked if the selector has not yet been closed, and it is never invoked
             more than once.</para>
           <para>An implementation of this method must arrange for any other thread
             that is blocked in a selection operation upon this selector to return
-            immediately as if by invoking the <c>java.nio.channels.Selector#wakeup wakeup</c> method.</para>
+            immediately as if by invoking the <see cref="M:Java.Nio.Channels.Selector.Wakeup" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/spi/AbstractSelector#implCloseSelector()" title="Reference documentation">Java documentation for <code>java.nio.channels.spi.AbstractSelector.implCloseSelector()</code>.</a>
@@ -395,7 +392,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException" />
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs while closing the selector</exception>
       </Docs>
     </Member>
     <Member MemberName="IsOpen">
@@ -537,7 +534,7 @@
                      with this selector</returns>
         <remarks>
           <para>Registers the given channel with this selector.</para>
-          <para>This method is invoked by a channel's <c>AbstractSelectableChannel#register register</c> method in order to perform
+          <para>This method is invoked by a channel's <see cref="M:Java.Nio.Channels.Spi.AbstractSelectableChannel.Register(Java.Nio.Channels.Selector,Java.Nio.Channels.Operations,Java.Lang.Object)" /> method in order to perform
             the actual work of registering the channel with this selector.</para>
           <para>
             <format type="text/html">

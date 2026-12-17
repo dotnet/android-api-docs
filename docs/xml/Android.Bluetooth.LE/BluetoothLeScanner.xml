@@ -280,10 +280,11 @@
           <para>Start Bluetooth LE scan with default parameters and no filters. The scan results will be
             delivered through <c>callback</c>. For unfiltered scans, scanning is stopped on screen off
             to save power. Scanning is resumed when screen is turned on again. To avoid this, use <see cref="M:Android.Bluetooth.LE.BluetoothLeScanner.StartScan(System.Collections.Generic.IList{Android.Bluetooth.LE.ScanFilter},Android.Bluetooth.LE.ScanSettings,Android.Bluetooth.LE.ScanCallback)" /> with desired <c>ScanFilter</c>.</para>
-          <para>An app must have <c>android.Manifest.permission#ACCESS_COARSE_LOCATION
-            ACCESS_COARSE_LOCATION</c> permission in order to get results. An App targeting Android Q or
+          <para>An app must have <see cref="F:Android.Manifest.Permission.AccessCoarseLocation" /> permission in order to get results. An App targeting Android Q or
             later must have <see cref="F:Android.Manifest.Permission.AccessFineLocation" />
             permission in order to get results.</para>
+          <para>For apps targeting <see cref="F:Android.OS.BuildVersionCodes.R" /> or lower, this method requires the <see cref="F:Android.Manifest.Permission.BluetoothAdmin" /> permission. For apps targeting <see cref="F:Android.OS.BuildVersionCodes.S" /> or higher, this method requires the <see cref="F:Android.Manifest.Permission.BluetoothScan" /> permission. On Android 11 and lower, all apps need the <see cref="F:Android.Manifest.Permission.BluetoothAdmin" /> permission. For apps targeting <see cref="F:Android.OS.BuildVersionCodes.S" /> or higher, instead of the location permission, an alternative is a strong assertion that you will never derive the physical location of the device, made by declaring <c>usesPermissionFlags="neverForLocation"</c> on the relevant <c>&lt;uses-permission&gt;</c> manifest tag. However, this assertion may restrict the types of Bluetooth devices you can interact with.</para>
+          <para>Additionally, an app must have the <see cref="F:Android.Manifest.Permission.BluetoothPrivileged" /> if it is used for BLE scan only mode (when the adapter state is not <see cref="F:Android.Bluetooth.State.On" />).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/bluetooth/le/BluetoothLeScanner#startScan(android.bluetooth.le.ScanCallback)" title="Reference documentation">Java documentation for <code>android.bluetooth.le.BluetoothLeScanner.startScan(android.bluetooth.le.ScanCallback)</code>.</a>
@@ -352,13 +353,20 @@
           <para>Start Bluetooth LE scan using a <c>PendingIntent</c>. The scan results will be delivered via
             the PendingIntent. Use this method of scanning if your process is not always running and it
             should be started when scan results are available.</para>
-          <para>An app must have <c>android.Manifest.permission#ACCESS_COARSE_LOCATION
-            ACCESS_COARSE_LOCATION</c> permission in order to get results. An App targeting Android Q or
+          <para>An app must have <see cref="F:Android.Manifest.Permission.AccessCoarseLocation" /> permission in order to get results. An App targeting Android Q or
             later must have <see cref="F:Android.Manifest.Permission.AccessFineLocation" />
             permission in order to get results.</para>
           <para>When the PendingIntent is delivered, the Intent passed to the receiver or activity will
             contain one or more of the extras <see cref="F:Android.Bluetooth.LE.BluetoothLeScanner.ExtraCallbackType" />, <see cref="F:Android.Bluetooth.LE.BluetoothLeScanner.ExtraErrorCode" /> and
             <see cref="F:Android.Bluetooth.LE.BluetoothLeScanner.ExtraListScanResult" /> to indicate the result of the scan.</para>
+          <para>For apps targeting <see cref="F:Android.OS.BuildVersionCodes.R" /> or lower, this method requires the <see cref="F:Android.Manifest.Permission.BluetoothAdmin" /> permission. For apps targeting <see cref="F:Android.OS.BuildVersionCodes.S" /> or higher, this method requires the <see cref="F:Android.Manifest.Permission.BluetoothScan" /> permission. On Android 11 and lower, all apps need the <see cref="F:Android.Manifest.Permission.BluetoothAdmin" /> permission. For apps targeting <see cref="F:Android.OS.BuildVersionCodes.S" /> or higher, instead of the location permission, an alternative is a strong assertion that you will never derive the physical location of the device, made by declaring <c>usesPermissionFlags="neverForLocation"</c> on the relevant <c>&lt;uses-permission&gt;</c> manifest tag. However, this assertion may restrict the types of Bluetooth devices you can interact with.</para>
+          <para>Additionally, an app must have the <see cref="F:Android.Manifest.Permission.BluetoothPrivileged" /> if any of the following is true:</para>
+          <list type="bullet">
+            <item><description>it is used for BLE scan only mode (when the adapter state is not <see cref="F:Android.Bluetooth.State.On" />).</description></item>
+            <item><description>the <see cref="T:Android.Bluetooth.LE.ScanSettings" /> uses <c>ScanSettings.SCAN_MODE_AMBIENT_DISCOVERY</c>.</description></item>
+            <item><description>the <see cref="T:Android.Bluetooth.LE.ScanSettings" /> uses batched scanning (<see cref="P:Android.Bluetooth.LE.ScanSettings.ReportDelayMillis" /> &gt; 0) with <c>ScanSettings.SCAN_RESULT_TYPE_ABBREVIATED</c>.</description></item>
+            <item><description>a <see cref="T:Android.Bluetooth.LE.ScanFilter" /> has a device address set, and either the address type is not <see cref="F:Android.Bluetooth.BluetoothDevice.AddressTypePublic" /> or the IRK is not null.</description></item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/bluetooth/le/BluetoothLeScanner#startScan(java.util.List%3Candroid.bluetooth.le.ScanFilter%3E,%20android.bluetooth.le.ScanSettings,%20android.app.PendingIntent)" title="Reference documentation">Java documentation for <code>android.bluetooth.le.BluetoothLeScanner.startScan(java.util.List&lt;android.bluetooth.le.ScanFilter&gt;, android.bluetooth.le.ScanSettings, android.app.PendingIntent)</code>.</a>
@@ -413,10 +421,17 @@
           <para>Start Bluetooth LE scan. The scan results will be delivered through <c>callback</c>. For
             unfiltered scans, scanning is stopped on screen off to save power. Scanning is resumed when
             screen is turned on again. To avoid this, do filtered scanning by using proper <c>ScanFilter</c>.</para>
-          <para>An app must have <c>android.Manifest.permission#ACCESS_COARSE_LOCATION
-            ACCESS_COARSE_LOCATION</c> permission in order to get results. An App targeting Android Q or
+          <para>An app must have <see cref="F:Android.Manifest.Permission.AccessCoarseLocation" /> permission in order to get results. An App targeting Android Q or
             later must have <see cref="F:Android.Manifest.Permission.AccessFineLocation" />
             permission in order to get results.</para>
+          <para>For apps targeting <see cref="F:Android.OS.BuildVersionCodes.R" /> or lower, this method requires the <see cref="F:Android.Manifest.Permission.BluetoothAdmin" /> permission. For apps targeting <see cref="F:Android.OS.BuildVersionCodes.S" /> or higher, this method requires the <see cref="F:Android.Manifest.Permission.BluetoothScan" /> permission. On Android 11 and lower, all apps need the <see cref="F:Android.Manifest.Permission.BluetoothAdmin" /> permission. For apps targeting <see cref="F:Android.OS.BuildVersionCodes.S" /> or higher, instead of the location permission, an alternative is a strong assertion that you will never derive the physical location of the device, made by declaring <c>usesPermissionFlags="neverForLocation"</c> on the relevant <c>&lt;uses-permission&gt;</c> manifest tag. However, this assertion may restrict the types of Bluetooth devices you can interact with.</para>
+          <para>Additionally, an app must have the <see cref="F:Android.Manifest.Permission.BluetoothPrivileged" /> if any of the following is true:</para>
+          <list type="bullet">
+            <item><description>it is used for BLE scan only mode (when the adapter state is not <see cref="F:Android.Bluetooth.State.On" />).</description></item>
+            <item><description>the <see cref="T:Android.Bluetooth.LE.ScanSettings" /> uses <c>ScanSettings.SCAN_MODE_AMBIENT_DISCOVERY</c>.</description></item>
+            <item><description>the <see cref="T:Android.Bluetooth.LE.ScanSettings" /> uses batched scanning (<see cref="P:Android.Bluetooth.LE.ScanSettings.ReportDelayMillis" /> &gt; 0) with <c>ScanSettings.SCAN_RESULT_TYPE_ABBREVIATED</c>.</description></item>
+            <item><description>a <see cref="T:Android.Bluetooth.LE.ScanFilter" /> has a device address set, and either the address type is not <see cref="F:Android.Bluetooth.BluetoothDevice.AddressTypePublic" /> or the IRK is not null.</description></item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/bluetooth/le/BluetoothLeScanner#startScan(java.util.List%3Candroid.bluetooth.le.ScanFilter%3E,%20android.bluetooth.le.ScanSettings,%20android.bluetooth.le.ScanCallback)" title="Reference documentation">Java documentation for <code>android.bluetooth.le.BluetoothLeScanner.startScan(java.util.List&lt;android.bluetooth.le.ScanFilter&gt;, android.bluetooth.le.ScanSettings, android.bluetooth.le.ScanCallback)</code>.</a>
@@ -428,6 +443,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If <c>settings</c> or <c>callback</c> is null.</exception>
       </Docs>
     </Member>
     <Member MemberName="StopScan">

@@ -19,7 +19,7 @@ status does not start work.
 | --- | --- |
 | Issues | Find 12 open Android API namespace documentation issues |
 | Workers | One isolated worker per issue; up to 12 concurrent |
-| Reviews | `gemini-4-carbon`, then Copilot, then `dalexsoto` |
+| Reviews | Claude Opus 5.5 (`claude-opus-5.5`) for rubber-duck review, then Copilot, then `dalexsoto` |
 | Human ping | Post exactly `@dalexsoto review` and formally request review |
 | PRs | Keep each PR to about 120 changed files or fewer; set native protected squash auto-merge immediately after opening |
 | Finish | Verify merge and issue closure, then archive each finished worker |

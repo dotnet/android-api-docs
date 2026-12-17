@@ -32,50 +32,46 @@
       <para>A buffer is a linear, finite sequence of elements of a specific
             primitive type.  Aside from its content, the essential properties of a
             buffer are its capacity, limit, and position:</para>
-      <para>&lt;blockquote&gt;</para>
       <para>A buffer's <i>capacity</i> is the number of elements it contains.  The
-              capacity of a buffer is never negative and never changes.</para>
+            capacity of a buffer is never negative and never changes.</para>
       <para>A buffer's <i>limit</i> is the index of the first element that should
-              not be read or written.  A buffer's limit is never negative and is never
-              greater than its capacity.</para>
+            not be read or written.  A buffer's limit is never negative and is never
+            greater than its capacity.</para>
       <para>A buffer's <i>position</i> is the index of the next element to be
-              read or written.  A buffer's position is never negative and is never
-              greater than its limit.</para>
-      <para>&lt;/blockquote&gt;</para>
+            read or written.  A buffer's position is never negative and is never
+            greater than its limit.</para>
       <para>There is one subclass of this class for each non-boolean primitive type.</para>
       <para><b>Transferring data</b></para>
       <para>Each subclass of this class defines two categories of <i>get</i> and
             <i>put</i> operations:</para>
-      <para>&lt;blockquote&gt;</para>
-      <para>
-        <i>Relative</i> operations read or write one or more elements starting
-              at the current position and then increment the position by the number of
-              elements transferred.  If the requested transfer exceeds the limit then a
-              relative <i>get</i> operation throws a <c>BufferUnderflowException</c>
-              and a relative <i>put</i> operation throws a <c>BufferOverflowException</c>; in either case, no data is transferred.</para>
-      <para>
-        <i>Absolute</i> operations take an explicit element index and do not
-              affect the position.  Absolute <i>get</i> and <i>put</i> operations throw
-              an <c>IndexOutOfBoundsException</c> if the index argument exceeds the
-              limit.</para>
-      <para>&lt;/blockquote&gt;</para>
+      <para><i>Relative</i> operations read or write one or more elements starting
+            at the current position and then increment the position by the number of
+            elements transferred.  If the requested transfer exceeds the limit then a
+            relative <i>get</i> operation throws a <see cref="T:Java.Nio.BufferUnderflowException" />
+            and a relative <i>put</i> operation throws a <see cref="T:Java.Nio.BufferOverflowException" />; in either case, no data is transferred.</para>
+      <para><i>Absolute</i> operations take an explicit element index and do not
+            affect the position.  Absolute <i>get</i> and <i>put</i> operations throw
+            an <see cref="T:Java.Lang.IndexOutOfBoundsException" /> if the index argument exceeds the
+            limit.</para>
       <para>Data may also, of course, be transferred in to or out of a buffer by the
             I/O operations of an appropriate channel, which are always relative to the
             current position.</para>
       <para><b>Marking and resetting</b></para>
       <para>A buffer's <i>mark</i> is the index to which its position will be reset
-            when the <c>#reset reset</c> method is invoked.  The mark is not always
+            when the <see cref="M:Java.Nio.Buffer.Reset" /> method is invoked.  The mark is not always
             defined, but when it is defined it is never negative and is never greater
             than the position.  If the mark is defined then it is discarded when the
             position or the limit is adjusted to a value smaller than the mark.  If the
-            mark is not defined then invoking the <c>#reset reset</c> method causes an
-            <c>InvalidMarkException</c> to be thrown.</para>
+            mark is not defined then invoking the <see cref="M:Java.Nio.Buffer.Reset" /> method causes an
+            <see cref="T:Java.Nio.InvalidMarkException" /> to be thrown.</para>
       <para><b>Invariants</b></para>
       <para>The following invariant holds for the mark, position, limit, and
-            capacity values:
-            
-            &lt;blockquote&gt;
-                <c>0</c><c>&lt;=</c><i>mark</i><c>&lt;=</c><i>position</i><c>&lt;=</c><i>limit</i><c>&lt;=</c><i>capacity</i>&lt;/blockquote&gt;</para>
+            capacity values:</para>
+      <para><c>0</c> <c>&lt;=</c>
+            <i>mark</i> <c>&lt;=</c>
+            <i>position</i> <c>&lt;=</c>
+            <i>limit</i> <c>&lt;=</c>
+            <i>capacity</i></para>
       <para>A newly-created buffer always has a position of zero and a mark that is
             undefined.  The initial limit may be zero, or it may be some other value
             that depends upon the type of the buffer and the manner in which it is
@@ -84,54 +80,41 @@
       <para><b>Additional operations</b></para>
       <para>In addition to methods for accessing the position, limit, and capacity
             values and for marking and resetting, this class also defines the following
-            operations upon buffers:
-            
-            &lt;ul&gt;
-            
-              &lt;li&gt;</para>
-      <para>
-        <see cref="M:Java.Nio.Buffer.Clear" /> makes a buffer ready for a new sequence of
-              channel-read or relative <i>put</i> operations: It sets the limit to the
-              capacity and the position to zero.</para>
-      <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-      <para>
-        <see cref="M:Java.Nio.Buffer.Flip" /> makes a buffer ready for a new sequence of
-              channel-write or relative <i>get</i> operations: It sets the limit to the
-              current position and then sets the position to zero.</para>
-      <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-      <para>
-        <see cref="M:Java.Nio.Buffer.Rewind" /> makes a buffer ready for re-reading the data that
-              it already contains: It leaves the limit unchanged and sets the position
-              to zero.</para>
-      <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-      <para>The <c>#slice</c> and <c>#slice(int,int) slice(index,length)</c>
-              methods create a subsequence of a buffer: They leave the limit and the
-              position unchanged.</para>
-      <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-      <para>
-        <see cref="M:Java.Nio.Buffer.Duplicate" /> creates a shallow copy of a buffer: It leaves
-              the limit and the position unchanged.</para>
-      <para>&lt;/li&gt;
-            
-            &lt;/ul&gt;
-            
-            
-            &lt;h2&gt; Read-only buffers &lt;/h2&gt;</para>
+            operations upon buffers:</para>
+      <list type="bullet">
+        <item>
+          <description><see cref="M:Java.Nio.Buffer.Clear" /> makes a buffer ready for a new sequence of
+            channel-read or relative <i>put</i> operations: It sets the limit to the
+            capacity and the position to zero.</description>
+        </item>
+        <item>
+          <description><see cref="M:Java.Nio.Buffer.Flip" /> makes a buffer ready for a new sequence of
+            channel-write or relative <i>get</i> operations: It sets the limit to the
+            current position and then sets the position to zero.</description>
+        </item>
+        <item>
+          <description><see cref="M:Java.Nio.Buffer.Rewind" /> makes a buffer ready for re-reading the data that
+            it already contains: It leaves the limit unchanged and sets the position
+            to zero.</description>
+        </item>
+        <item>
+          <description>The <c>slice</c> and <see cref="M:Java.Nio.Buffer.Slice(System.Int32,System.Int32)">slice(index,length)</see>
+            methods create a subsequence of a buffer: They leave the limit and the
+            position unchanged.</description>
+        </item>
+        <item>
+          <description><see cref="M:Java.Nio.Buffer.Duplicate" /> creates a shallow copy of a buffer: It leaves
+            the limit and the position unchanged.</description>
+        </item>
+      </list>
+      <para><b>Read-only buffers</b></para>
       <para>Every buffer is readable, but not every buffer is writable.  The
             mutation methods of each buffer class are specified as <i>optional
-            operations</i> that will throw a <c>ReadOnlyBufferException</c> when
+            operations</i> that will throw a <see cref="T:Java.Nio.ReadOnlyBufferException" /> when
             invoked upon a read-only buffer.  A read-only buffer does not allow its
             content to be changed, but its mark, position, and limit values are mutable.
             Whether or not a buffer is read-only may be determined by invoking its
-            <c>#isReadOnly isReadOnly</c> method.</para>
+            <see cref="P:Java.Nio.Buffer.IsReadOnly" /> method.</para>
       <para><b>Thread safety</b></para>
       <para>Buffers are not safe for use by multiple concurrent threads.  If a
             buffer is to be used by more than one thread then access to the buffer
@@ -139,19 +122,12 @@
       <para><b>Invocation chaining</b></para>
       <para>Methods in this class that do not otherwise have a value to return are
             specified to return the buffer upon which they are invoked.  This allows
-            method invocations to be chained; for example, the sequence of statements
-            
-            &lt;blockquote&gt;</para>
+            method invocations to be chained; for example, the sequence of statements</para>
       <code lang="text/java">b.flip();
-            b.position(23);
-            b.limit(42);</code>
-      <para>&lt;/blockquote&gt;
-            
-            can be replaced by the single, more compact statement
-            
-            &lt;blockquote&gt;</para>
+b.position(23);
+b.limit(42);</code>
+      <para>can be replaced by the single, more compact statement</para>
       <code lang="text/java">b.flip().position(23).limit(42);</code>
-      <para>&lt;/blockquote&gt;</para>
       <para>Added in 1.4.</para>
       <para>
         <format type="text/html">
@@ -216,10 +192,10 @@
                      of the first element of the buffer</returns>
         <remarks>
           <para>Returns the offset within this buffer's backing array of the first
-            element of the buffer&#160;&#160;<i>(optional operation)</i>.</para>
+            element of the buffer  <i>(optional operation)</i>.</para>
           <para>If this buffer is backed by an array then buffer position <i>p</i>
-            corresponds to array index <i>p</i>&#160;+&#160;<c>arrayOffset()</c>.</para>
-          <para>Invoke the <c>#hasArray hasArray</c> method before invoking this
+            corresponds to array index <i>p</i> + <c>arrayOffset()</c>.</para>
+          <para>Invoke the <see cref="P:Java.Nio.Buffer.HasArray" /> method before invoking this
             method in order to ensure that this buffer has an accessible backing
             array.</para>
           <para>Added in 1.6.</para>
@@ -235,8 +211,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 9" />
-        <exception cref="T:Java.Nio.ReadOnlyBufferException">if the buffer is read-only
-         UnsupportedOperationException if the buffer does not expose an array</exception>
+        <exception cref="T:Java.Nio.ReadOnlyBufferException">If this buffer is backed by an array but is read-only</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">If this buffer is not backed by an accessible array</exception>
       </Docs>
     </Member>
     <Member MemberName="Capacity">
@@ -408,15 +384,12 @@
             discarded.</para>
           <para>After a sequence of channel-read or <i>put</i> operations, invoke
             this method to prepare for a sequence of channel-write or relative
-            <i>get</i> operations.  For example:
-            
-            &lt;blockquote&gt;</para>
+            <i>get</i> operations.  For example:</para>
           <code lang="text/java">buf.put(magic);    // Prepend header
-            in.read(buf);      // Read data into rest of buffer
-            buf.flip();        // Flip buffer
-            out.write(buf);    // Write header + data to channel</code>
-          <para>&lt;/blockquote&gt;</para>
-          <para>This method is often used in conjunction with the <c>java.nio.ByteBuffer#compact compact</c> method when transferring data from
+in.read(buf);      // Read data into rest of buffer
+buf.flip();        // Flip buffer
+out.write(buf);    // Write header + data to channel</code>
+          <para>This method is often used in conjunction with the <see cref="M:Java.Nio.ByteBuffer.Compact" /> method when transferring data from
             one place to another.</para>
           <para>
             <format type="text/html">
@@ -705,8 +678,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>newLimit</c> is invalid.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the preconditions on <c>newLimit</c> do not hold</exception>
       </Docs>
     </Member>
     <Member MemberName="Mark">
@@ -829,8 +801,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>newPosition</c> is invalid.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the preconditions on <c>newPosition</c> do not hold</exception>
       </Docs>
     </Member>
     <Member MemberName="Remaining">
@@ -913,8 +884,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Nio.InvalidMarkException">if the mark is not set.
-</exception>
+        <exception cref="T:Java.Nio.InvalidMarkException">If the mark has not been set</exception>
       </Docs>
     </Member>
     <Member MemberName="Rewind">
@@ -1049,8 +1019,8 @@
       </Parameters>
       <Docs>
         <param name="index">The position in this buffer at which the content of the new
-                     buffer will start; must be non-negative and no larger than
-                     <c>#limit() limit()</c></param>
+                buffer will start; must be non-negative and no larger than
+                <see cref="M:Java.Nio.Buffer.Limit" /></param>
         <param name="length">The number of elements the new buffer will contain; must be
                      non-negative and no larger than <c>limit() - index</c></param>
         <summary>Creates a new buffer whose content is a shared subsequence of
@@ -1079,6 +1049,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">If <c>index</c> is negative or greater than <c>limit()</c>,
+                <c>length</c> is negative, or <c>length &gt; limit() - index</c></exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">

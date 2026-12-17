@@ -51,17 +51,16 @@
             PKIX-compliant certification path.</para>
       <para>When first constructed, an <c>X509CertSelector</c> has no criteria
             enabled and each of the <c>get</c> methods return a default value
-            (<c>null</c>, or <c>-1</c> for the <c>#getBasicConstraints
-            getBasicConstraints</c> method). Therefore, the <c>#match match</c>
+            (<c>null</c>, or <c>-1</c> for the <see cref="P:Java.Security.Cert.X509CertSelector.BasicConstraints">getBasicConstraints</see> method). Therefore, the <see cref="M:Java.Security.Cert.X509CertSelector.Match(Java.Security.Cert.Certificate)" />
             method would return <c>true</c> for any <c>X509Certificate</c>.
             Typically, several criteria are enabled (by calling
-            <c>#setIssuer setIssuer</c> or
-            <c>#setKeyUsage setKeyUsage</c>, for instance) and then the
+            <c>setIssuer</c> or
+            <see cref="M:Java.Security.Cert.X509CertSelector.SetKeyUsage(System.Boolean[])" />, for instance) and then the
             <c>X509CertSelector</c> is passed to
-            <c>CertStore#getCertificates CertStore.getCertificates</c> or some similar
+            <see cref="M:Java.Security.Cert.CertStore.GetCertificates(Java.Security.Cert.ICertSelector)" /> or some similar
             method.</para>
-      <para>Several criteria can be enabled (by calling <c>#setIssuer setIssuer</c>
-            and <c>#setSerialNumber setSerialNumber</c>,
+      <para>Several criteria can be enabled (by calling <c>setIssuer</c>
+            and <see cref="P:Java.Security.Cert.X509CertSelector.SerialNumber">setSerialNumber</see>,
             for example) such that the <c>match</c> method
             usually uniquely matches a single <c>X509Certificate</c>. We say
             usually, since it is possible for two issuing CAs to have the same
@@ -189,8 +188,7 @@
             the DER encoded name, as it would appear in the GeneralName structure
             defined in RFC 5280 and X.509. The ASN.1 definition of this structure
             appears in the documentation for
-            <c>#addSubjectAlternativeName(int type, byte [] name)
-            addSubjectAlternativeName(int type, byte [] name)</c>.</para>
+            <see cref="M:Java.Security.Cert.X509CertSelector.AddSubjectAlternativeName(System.Int32,System.Byte[])">addSubjectAlternativeName(int type, byte [] name)</see>.</para>
           <para>Note that the byte array supplied here is cloned to protect against
             subsequent modifications.</para>
           <para>
@@ -205,7 +203,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if decoding fails.</exception>
+        <exception cref="T:Java.IO.IOException">if a parsing error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="AddPathToName">
@@ -253,9 +251,8 @@
             No standard string format is defined for otherNames, X.400 names,
             EDI party names, IPv6 address names, or any other type of names. They
             should be specified using the
-            <c>#addPathToName(int type, byte [] name)
-            addPathToName(int type, byte [] name)</c> method.</para>
-          <para>&lt;strong&gt;Note:&lt;/strong&gt; for distinguished names, use
+            <see cref="M:Java.Security.Cert.X509CertSelector.AddPathToName(System.Int32,System.Byte[])">addPathToName(int type, byte [] name)</see> method.</para>
+          <para><b>Note:</b> for distinguished names, use
             <see cref="M:Java.Security.Cert.X509CertSelector.AddPathToName(System.Int32,System.Byte[])" /> instead.
             This method should not be relied on as it can fail to match some
             certificates because of a loss of encoding information in the RFC 2253
@@ -272,7 +269,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if parsing fails.</exception>
+        <exception cref="T:Java.IO.IOException">if a parsing error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="AddSubjectAlternativeName">
@@ -306,8 +303,7 @@
           <para>Adds a name to the subjectAlternativeNames criterion. The
             <c>X509Certificate</c> must contain all or at least one
             of the specified subjectAlternativeNames, depending on the value of
-            the matchAllNames flag (see <c>#setMatchAllSubjectAltNames
-            setMatchAllSubjectAltNames</c>).</para>
+            the matchAllNames flag (see <see cref="P:Java.Security.Cert.X509CertSelector.MatchAllSubjectAltNames" />).</para>
           <para>This method allows the caller to add a name to the set of subject
             alternative names.
             The specified name is added to any previous value for the
@@ -319,16 +315,16 @@
             the encoded value of the name, and should not include the tag associated
             with the name in the GeneralName structure. The ASN.1 definition of this
             structure appears below.</para>
-          <code lang="text/java">             GeneralName ::= CHOICE {
-                  otherName                       [0]     OtherName,
-                  rfc822Name                      [1]     IA5String,
-                  dNSName                         [2]     IA5String,
-                  x400Address                     [3]     ORAddress,
-                  directoryName                   [4]     Name,
-                  ediPartyName                    [5]     EDIPartyName,
-                  uniformResourceIdentifier       [6]     IA5String,
-                  iPAddress                       [7]     OCTET STRING,
-                  registeredID                    [8]     OBJECT IDENTIFIER}</code>
+          <code lang="text/java">GeneralName ::= CHOICE {
+     otherName                       [0]     OtherName,
+     rfc822Name                      [1]     IA5String,
+     dNSName                         [2]     IA5String,
+     x400Address                     [3]     ORAddress,
+     directoryName                   [4]     Name,
+     ediPartyName                    [5]     EDIPartyName,
+     uniformResourceIdentifier       [6]     IA5String,
+     iPAddress                       [7]     OCTET STRING,
+     registeredID                    [8]     OBJECT IDENTIFIER}</code>
           <para>Note that the byte array supplied here is cloned to protect against
             subsequent modifications.</para>
           <para>
@@ -343,8 +339,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if the decoding of the name fails.
-</exception>
+        <exception cref="T:Java.IO.IOException">if a parsing error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="AddSubjectAlternativeName">
@@ -379,8 +374,7 @@
           <para>Adds a name to the subjectAlternativeNames criterion. The
             <c>X509Certificate</c> must contain all or at least one
             of the specified subjectAlternativeNames, depending on the value of
-            the matchAllNames flag (see <c>#setMatchAllSubjectAltNames
-            setMatchAllSubjectAltNames</c>).</para>
+            the matchAllNames flag (see <see cref="P:Java.Security.Cert.X509CertSelector.MatchAllSubjectAltNames" />).</para>
           <para>This method allows the caller to add a name to the set of subject
             alternative names.
             The specified name is added to any previous value for the
@@ -396,10 +390,9 @@
             No standard string format is defined for otherNames, X.400 names,
             EDI party names, IPv6 address names, or any other type of names. They
             should be specified using the
-            <c>#addSubjectAlternativeName(int type, byte [] name)
-            addSubjectAlternativeName(int type, byte [] name)</c>
+            <see cref="M:Java.Security.Cert.X509CertSelector.AddSubjectAlternativeName(System.Int32,System.Byte[])">addSubjectAlternativeName(int type, byte [] name)</see>
             method.</para>
-          <para>&lt;strong&gt;Note:&lt;/strong&gt; for distinguished names, use
+          <para><b>Note:</b> for distinguished names, use
             <see cref="M:Java.Security.Cert.X509CertSelector.AddSubjectAlternativeName(System.Int32,System.Byte[])" /> instead.
             This method should not be relied on as it can fail to match some
             certificates because of a loss of encoding information in the RFC 2253
@@ -416,8 +409,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if parsing the name fails.
-</exception>
+        <exception cref="T:Java.IO.IOException">if a parsing error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="BasicConstraints">
@@ -797,7 +789,7 @@
             array containing a single DER encoded distinguished name, as defined in
             X.501. The ASN.1 notation for this structure is supplied in the
             documentation for
-            <c>#setIssuer(byte [] issuerDN) setIssuer(byte [] issuerDN)</c>.</para>
+            <see cref="M:Java.Security.Cert.X509CertSelector.SetIssuer(System.Byte[])">setIssuer(byte [] issuerDN)</see>.</para>
           <para>Note that the byte array returned is cloned to protect against
             subsequent modifications.</para>
           <para>
@@ -812,8 +804,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if encoding the issuer fails.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an encoding error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="GetKeyUsage">
@@ -839,9 +830,9 @@
       <Docs>
         <summary>Returns the keyUsage criterion.</summary>
         <returns>a boolean array in the same format as the boolean
-                            array returned by
-            <c>X509Certificate#getKeyUsage() X509Certificate.getKeyUsage()</c>.
-                            Or <c>null</c>.</returns>
+                array returned by
+                <see cref="M:Java.Security.Cert.X509Certificate.GetKeyUsage" />.
+                Or <c>null</c>.</returns>
         <remarks>
           <para>Returns the keyUsage criterion. The <c>X509Certificate</c>
             must allow the specified keyUsage values. If null, no keyUsage
@@ -896,7 +887,7 @@
             would appear in the NameConstraints structure defined in RFC 5280
             and X.509. The ASN.1 notation for this structure is supplied in the
             documentation for
-            <c>#setNameConstraints(byte [] bytes) setNameConstraints(byte [] bytes)</c>.</para>
+            <see cref="M:Java.Security.Cert.X509CertSelector.SetNameConstraints(System.Byte[])">setNameConstraints(byte [] bytes)</see>.</para>
           <para>Note that the byte array returned is cloned to protect against
             subsequent modifications.</para>
           <para>
@@ -947,7 +938,7 @@
             array containing a single DER encoded distinguished name, as defined in
             X.501. The ASN.1 notation for this structure is supplied in the
             documentation for
-            <c>#setSubject(byte [] subjectDN) setSubject(byte [] subjectDN)</c>.</para>
+            <see cref="M:Java.Security.Cert.X509CertSelector.SetSubject(System.Byte[])">setSubject(byte [] subjectDN)</see>.</para>
           <para>Note that the byte array returned is cloned to protect against
             subsequent modifications.</para>
           <para>
@@ -962,8 +953,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if encoding the subject fails.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an encoding error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="GetSubjectKeyIdentifier">
@@ -1261,12 +1251,8 @@
             if <c>false</c>, the flag is disabled.</param>
         <summary>Indicates if the <c>X509Certificate</c> must contain all
             or at least one of the subjectAlternativeNames
-            specified in the <c>#setSubjectAlternativeNames
-            setSubjectAlternativeNames</c> or <c>#addSubjectAlternativeName
-            addSubjectAlternativeName</c> methods. -or- Enables/disables matching all of the subjectAlternativeNames
-            specified in the <c>#setSubjectAlternativeNames
-            setSubjectAlternativeNames</c> or <c>#addSubjectAlternativeName
-            addSubjectAlternativeName</c> methods.</summary>
+            specified in the <see cref="P:Java.Security.Cert.X509CertSelector.SubjectAlternativeNames">setSubjectAlternativeNames</see> or <c>addSubjectAlternativeName</c> methods. -or- Enables/disables matching all of the subjectAlternativeNames
+            specified in the <see cref="P:Java.Security.Cert.X509CertSelector.SubjectAlternativeNames">setSubjectAlternativeNames</see> or <c>addSubjectAlternativeName</c> methods.</summary>
         <value>
           <c>true</c> if the flag is enabled;
             <c>false</c> if the flag is disabled. The flag is
@@ -1275,9 +1261,7 @@
           <para>Property getter documentation:</para>
           <para>Indicates if the <c>X509Certificate</c> must contain all
             or at least one of the subjectAlternativeNames
-            specified in the <c>#setSubjectAlternativeNames
-            setSubjectAlternativeNames</c> or <c>#addSubjectAlternativeName
-            addSubjectAlternativeName</c> methods. If <c>true</c>,
+            specified in the <see cref="P:Java.Security.Cert.X509CertSelector.SubjectAlternativeNames">setSubjectAlternativeNames</see> or <c>addSubjectAlternativeName</c> methods. If <c>true</c>,
             the <c>X509Certificate</c> must contain all of the
             specified subject alternative names. If <c>false</c>, the
             <c>X509Certificate</c> must contain at least one of the
@@ -1289,9 +1273,7 @@
           </para>
           <para>Property setter documentation:</para>
           <para>Enables/disables matching all of the subjectAlternativeNames
-            specified in the <c>#setSubjectAlternativeNames
-            setSubjectAlternativeNames</c> or <c>#addSubjectAlternativeName
-            addSubjectAlternativeName</c> methods. If enabled,
+            specified in the <see cref="P:Java.Security.Cert.X509CertSelector.SubjectAlternativeNames">setSubjectAlternativeNames</see> or <c>addSubjectAlternativeName</c> methods. If enabled,
             the <c>X509Certificate</c> must contain all of the
             specified subject alternative names. If disabled, the
             <c>X509Certificate</c> must contain at least one of the
@@ -1362,10 +1344,8 @@
           <para>Each name in the <c>Collection</c>
             may be specified either as a <c>String</c> or as an ASN.1 encoded
             byte array. For more details about the formats used, see
-            <c>#addPathToName(int type, String name)
-            addPathToName(int type, String name)</c> and
-            <c>#addPathToName(int type, byte [] name)
-            addPathToName(int type, byte [] name)</c>.</para>
+            <see cref="M:Java.Security.Cert.X509CertSelector.AddPathToName(System.Int32,System.String)">addPathToName(int type, String name)</see> and
+            <see cref="M:Java.Security.Cert.X509CertSelector.AddPathToName(System.Int32,System.Byte[])">addPathToName(int type, byte [] name)</see>.</para>
           <para>Note that a deep copy is performed on the <c>Collection</c> to
             protect against subsequent modifications.</para>
           <para>
@@ -1398,17 +1378,15 @@
           <para>Each name in the <c>Collection</c>
             may be specified either as a <c>String</c> or as an ASN.1 encoded
             byte array. For more details about the formats used, see
-            <c>#addPathToName(int type, String name)
-            addPathToName(int type, String name)</c> and
-            <c>#addPathToName(int type, byte [] name)
-            addPathToName(int type, byte [] name)</c>.</para>
+            <see cref="M:Java.Security.Cert.X509CertSelector.AddPathToName(System.Int32,System.String)">addPathToName(int type, String name)</see> and
+            <see cref="M:Java.Security.Cert.X509CertSelector.AddPathToName(System.Int32,System.Byte[])">addPathToName(int type, byte [] name)</see>.</para>
           <para>&lt;strong&gt;Note:&lt;/strong&gt; for distinguished names, specify the byte
             array form instead of the String form. See the note in
             <see cref="M:Java.Security.Cert.X509CertSelector.AddPathToName(System.Int32,System.String)" /> for more information.</para>
           <para>Note that the <c>names</c> parameter can contain duplicate
             names (same name and name type), but they may be removed from the
             <c>Collection</c> of names returned by the
-            <c>#getPathToNames getPathToNames</c> method.</para>
+            <see cref="P:Java.Security.Cert.X509CertSelector.PathToNames">getPathToNames</see> method.</para>
           <para>Note that a deep copy is performed on the <c>Collection</c> to
             protect against subsequent modifications.</para>
           <para>
@@ -1656,12 +1634,12 @@
             criticality setting, and encapsulating OCTET STRING)
             for an AuthorityKeyIdentifier extension.
             The ASN.1 notation for this structure follows.</para>
-          <code lang="text/java">            AuthorityKeyIdentifier ::= SEQUENCE {
-               keyIdentifier             [0] KeyIdentifier           OPTIONAL,
-               authorityCertIssuer       [1] GeneralNames            OPTIONAL,
-               authorityCertSerialNumber [2] CertificateSerialNumber OPTIONAL  }
-            
-            KeyIdentifier ::= OCTET STRING</code>
+          <code lang="text/java">AuthorityKeyIdentifier ::= SEQUENCE {
+   keyIdentifier             [0] KeyIdentifier           OPTIONAL,
+   authorityCertIssuer       [1] GeneralNames            OPTIONAL,
+   authorityCertSerialNumber [2] CertificateSerialNumber OPTIONAL  }
+
+KeyIdentifier ::= OCTET STRING</code>
           <para>Authority key identifiers are not parsed by the
             <c>X509CertSelector</c>.  Instead, the values are
             compared using a byte-by-byte comparison.</para>
@@ -1681,7 +1659,7 @@
             <c>KeyIdentifier</c> OCTET STRING, then DER encode this OCTET
             STRING inside a SEQUENCE.
             For more details on SubjectKeyIdentifier, see
-            <c>#setSubjectKeyIdentifier(byte[] subjectKeyID)</c>.</para>
+            <see cref="M:Java.Security.Cert.X509CertSelector.SetSubjectKeyIdentifier(System.Byte[])" />.</para>
           <para>Note also that the byte array supplied here is cloned to protect against
             subsequent modifications.</para>
           <para>
@@ -1769,8 +1747,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if decoding the issuer fail.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an encoding error occurs (incorrect form for DN)</exception>
       </Docs>
     </Member>
     <Member MemberName="SetIssuer">
@@ -1798,10 +1775,10 @@
       <Docs>
         <param name="issuerDN">a distinguished name in RFC 2253 format
                             (or <c>null</c>)</param>
-        <summary><b>Denigrated</b>, use #setIssuer(X500Principal)
+        <summary><b>Denigrated</b>, use <see cref="P:Java.Security.Cert.X509CertSelector.Issuer">setIssuer(X500Principal)</see>
             or <see cref="M:Java.Security.Cert.X509CertSelector.SetIssuer(System.Byte[])" /> instead.</summary>
         <remarks>
-          <para>&lt;strong&gt;Denigrated&lt;/strong&gt;, use #setIssuer(X500Principal)
+          <para><b>Denigrated</b>, use <see cref="P:Java.Security.Cert.X509CertSelector.Issuer">setIssuer(X500Principal)</see>
             or <see cref="M:Java.Security.Cert.X509CertSelector.SetIssuer(System.Byte[])" /> instead. This method should not be
             relied on as it can fail to match some certificates because of a loss of
             encoding information in the
@@ -1825,8 +1802,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if parsing the issuer fails.
-</exception>
+        <exception cref="T:Java.IO.IOException">if a parsing error occurs (incorrect form for DN)</exception>
       </Docs>
     </Member>
     <Member MemberName="SetKeyUsage">
@@ -1853,9 +1829,9 @@
       </Parameters>
       <Docs>
         <param name="keyUsage">a boolean array in the same format as the boolean
-                            array returned by
-            <c>X509Certificate#getKeyUsage() X509Certificate.getKeyUsage()</c>.
-                            Or <c>null</c>.</param>
+                array returned by
+                <see cref="M:Java.Security.Cert.X509Certificate.GetKeyUsage" />.
+                Or <c>null</c>.</param>
         <summary>Sets the keyUsage criterion.</summary>
         <remarks>
           <para>Sets the keyUsage criterion. The <c>X509Certificate</c>
@@ -1953,8 +1929,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if decoding the name constraints fail.
-</exception>
+        <exception cref="T:Java.IO.IOException">if a parsing error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="SetSubject">
@@ -1991,7 +1966,7 @@
           <para>If <c>subjectDN</c> is not <c>null</c>, it should contain a
             single DER encoded distinguished name, as defined in X.501. For the ASN.1
             notation for this structure, see
-            <c>#setIssuer(byte [] issuerDN) setIssuer(byte [] issuerDN)</c>.</para>
+            <see cref="M:Java.Security.Cert.X509CertSelector.SetIssuer(System.Byte[])">setIssuer(byte [] issuerDN)</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/security/cert/X509CertSelector#setSubject(byte[])" title="Reference documentation">Java documentation for <code>java.security.cert.X509CertSelector.setSubject(byte[])</code>.</a>
@@ -2004,8 +1979,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if decoding the subject fails.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an encoding error occurs (incorrect form for DN)</exception>
       </Docs>
     </Member>
     <Member MemberName="SetSubject">
@@ -2033,10 +2007,10 @@
       <Docs>
         <param name="subjectDN">a distinguished name in RFC 2253 format
                              (or <c>null</c>)</param>
-        <summary><b>Denigrated</b>, use #setSubject(X500Principal)
+        <summary><b>Denigrated</b>, use <see cref="P:Java.Security.Cert.X509CertSelector.Subject">setSubject(X500Principal)</see>
             or <see cref="M:Java.Security.Cert.X509CertSelector.SetSubject(System.Byte[])" /> instead.</summary>
         <remarks>
-          <para>&lt;strong&gt;Denigrated&lt;/strong&gt;, use #setSubject(X500Principal)
+          <para><b>Denigrated</b>, use <see cref="P:Java.Security.Cert.X509CertSelector.Subject">setSubject(X500Principal)</see>
             or <see cref="M:Java.Security.Cert.X509CertSelector.SetSubject(System.Byte[])" /> instead. This method should not be
             relied on as it can fail to match some certificates because of a loss of
             encoding information in the RFC 2253 String form of some distinguished
@@ -2059,8 +2033,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if decoding the subject fails.
-</exception>
+        <exception cref="T:Java.IO.IOException">if a parsing error occurs (incorrect form for DN)</exception>
       </Docs>
     </Member>
     <Member MemberName="SetSubjectKeyIdentifier">
@@ -2183,8 +2156,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if decoding the the public key fails.
-</exception>
+        <exception cref="T:Java.IO.IOException">if an encoding error occurs (incorrect form for
+                subject public key)</exception>
       </Docs>
     </Member>
     <Member MemberName="Subject">
@@ -2284,8 +2257,7 @@
           <para>Returns a copy of the subjectAlternativeNames criterion.
             The <c>X509Certificate</c> must contain all or at least one
             of the specified subjectAlternativeNames, depending on the value
-            of the matchAllNames flag (see <c>#getMatchAllSubjectAltNames
-            getMatchAllSubjectAltNames</c>). If the value returned is
+            of the matchAllNames flag (see <see cref="P:Java.Security.Cert.X509CertSelector.MatchAllSubjectAltNames" />). If the value returned is
             <c>null</c>, no subjectAlternativeNames check will be performed.</para>
           <para>If the value returned is not <c>null</c>, it is a
             <c>Collection</c> with
@@ -2300,10 +2272,8 @@
           <para>Each subject alternative name in the <c>Collection</c>
             may be specified either as a <c>String</c> or as an ASN.1 encoded
             byte array. For more details about the formats used, see
-            <c>#addSubjectAlternativeName(int type, String name)
-            addSubjectAlternativeName(int type, String name)</c> and
-            <c>#addSubjectAlternativeName(int type, byte [] name)
-            addSubjectAlternativeName(int type, byte [] name)</c>.</para>
+            <see cref="M:Java.Security.Cert.X509CertSelector.AddSubjectAlternativeName(System.Int32,System.String)">addSubjectAlternativeName(int type, String name)</see> and
+            <see cref="M:Java.Security.Cert.X509CertSelector.AddSubjectAlternativeName(System.Int32,System.Byte[])">addSubjectAlternativeName(int type, byte [] name)</see>.</para>
           <para>Note that a deep copy is performed on the <c>Collection</c> to
             protect against subsequent modifications.</para>
           <para>
@@ -2315,8 +2285,7 @@
           <para>Sets the subjectAlternativeNames criterion. The
             <c>X509Certificate</c> must contain all or at least one of the
             specified subjectAlternativeNames, depending on the value of
-            the matchAllNames flag (see <c>#setMatchAllSubjectAltNames
-            setMatchAllSubjectAltNames</c>).</para>
+            the matchAllNames flag (see <see cref="P:Java.Security.Cert.X509CertSelector.MatchAllSubjectAltNames" />).</para>
           <para>This method allows the caller to specify, with a single method call,
             the complete set of subject alternative names for the
             subjectAlternativeNames criterion. The specified value replaces
@@ -2334,17 +2303,15 @@
           <para>Each subject alternative name in the <c>Collection</c>
             may be specified either as a <c>String</c> or as an ASN.1 encoded
             byte array. For more details about the formats used, see
-            <c>#addSubjectAlternativeName(int type, String name)
-            addSubjectAlternativeName(int type, String name)</c> and
-            <c>#addSubjectAlternativeName(int type, byte [] name)
-            addSubjectAlternativeName(int type, byte [] name)</c>.</para>
+            <see cref="M:Java.Security.Cert.X509CertSelector.AddSubjectAlternativeName(System.Int32,System.String)">addSubjectAlternativeName(int type, String name)</see> and
+            <see cref="M:Java.Security.Cert.X509CertSelector.AddSubjectAlternativeName(System.Int32,System.Byte[])">addSubjectAlternativeName(int type, byte [] name)</see>.</para>
           <para>&lt;strong&gt;Note:&lt;/strong&gt; for distinguished names, specify the byte
             array form instead of the String form. See the note in
             <see cref="M:Java.Security.Cert.X509CertSelector.AddSubjectAlternativeName(System.Int32,System.String)" /> for more information.</para>
           <para>Note that the <c>names</c> parameter can contain duplicate
             names (same name and name type), but they may be removed from the
             <c>Collection</c> of names returned by the
-            <c>#getSubjectAlternativeNames getSubjectAlternativeNames</c> method.</para>
+            <see cref="P:Java.Security.Cert.X509CertSelector.SubjectAlternativeNames">getSubjectAlternativeNames</see> method.</para>
           <para>Note that a deep copy is performed on the <c>Collection</c> to
             protect against subsequent modifications.</para>
           <para>
