@@ -37,27 +37,27 @@
             <c>android.graphics.pdf.PdfDocument.PageInfo PageInfo</c> is initialized with the precomputed
             values for width, height, and content rectangle.</para>
       <para>A typical use of the APIs looks like this:</para>
-      <code lang="text/java">// open a new document
+      <code lang="csharp">// Use your content View and destination Stream for content and outputStream.
+            // open a new document
             PrintedPdfDocument document = new PrintedPdfDocument(context,
                     printAttributes);
             
             // start a page
-            Page page = document.startPage(0);
+            PdfDocument.Page page = document.StartPage(0);
             
             // draw something on the page
-            View content = getContentView();
-            content.draw(page.getCanvas());
+            content.Draw(page.Canvas!);
             
             // finish the page
-            document.finishPage(page);
-            . . .
+            document.FinishPage(page);
+
             // add more pages
-            . . .
+
             // write the document content
-            document.writeTo(getOutputStream());
+            document.WriteTo(outputStream);
             
             //close the document
-            document.close();
+            document.Close();
             </code>
       <para>
         <format type="text/html">
@@ -304,6 +304,9 @@
         <summary>Starts a new page.</summary>
         <returns>A blank page.</returns>
         <remarks>
+          <para>Starts a new page. The page is created using width, height and content rectangle computed from the print attributes passed in the constructor and the given page number to create an appropriate <see cref="T:Android.Graphics.Pdf.PdfDocument.PageInfo" />.</para>
+          <para>After the page is created you can draw arbitrary content on the page's canvas which you can get by calling <see cref="P:Android.Graphics.Pdf.PdfDocument.Page.Canvas" />. After you are done drawing the content you should finish the page by calling <see cref="M:Android.Graphics.Pdf.PdfDocument.FinishPage(Android.Graphics.Pdf.PdfDocument.Page)" />. After the page is finished you should no longer access the page or its canvas.</para>
+          <para><b>Note:</b> Do not call this method after <see cref="M:Android.Graphics.Pdf.PdfDocument.Close" />. Also do not call this method if the last page returned by this method is not finished by calling <see cref="M:Android.Graphics.Pdf.PdfDocument.FinishPage(Android.Graphics.Pdf.PdfDocument.Page)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/print/pdf/PrintedPdfDocument#startPage(int)" title="Reference documentation">Java documentation for <code>android.print.pdf.PrintedPdfDocument.startPage(int)</code>.</a>
