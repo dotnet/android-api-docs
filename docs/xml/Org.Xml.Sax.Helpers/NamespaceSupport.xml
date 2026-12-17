@@ -43,28 +43,27 @@
             automatically processes qualified XML names into their Namespace
             parts; it can also be used in reverse for generating XML qnames
             from Namespaces.</para>
-      <para>Namespace support objects are reusable, but the reset method
+      <para>Namespace support objects are reusable, but the <see cref="M:Org.Xml.Sax.Helpers.NamespaceSupport.Reset" /> method
             must be invoked between each session.</para>
       <para>Here is a simple session:</para>
-      <code lang="text/java">String parts[] = new String[3];
-            NamespaceSupport support = new NamespaceSupport();
-            
-            support.pushContext();
-            support.declarePrefix("", "http://www.w3.org/1999/xhtml");
-            support.declarePrefix("dc", "http://www.purl.org/dc#");
-            
-            parts = support.processName("p", parts, false);
-            System.out.println("Namespace URI: " + parts[0]);
-            System.out.println("Local name: " + parts[1]);
-            System.out.println("Raw name: " + parts[2]);
-            
-            parts = support.processName("dc:title", parts, false);
-            System.out.println("Namespace URI: " + parts[0]);
-            System.out.println("Local name: " + parts[1]);
-            System.out.println("Raw name: " + parts[2]);
-            
-            support.popContext();
-            </code>
+      <code lang="csharp">var parts = new string[3];
+            using var support = new Org.Xml.Sax.Helpers.NamespaceSupport();
+
+            support.PushContext();
+            support.DeclarePrefix("", "http://www.w3.org/1999/xhtml");
+            support.DeclarePrefix("dc", "http://www.purl.org/dc#");
+
+            parts = support.ProcessName("p", parts, false)!;
+            System.Console.WriteLine("Namespace URI: " + parts[0]);
+            System.Console.WriteLine("Local name: " + parts[1]);
+            System.Console.WriteLine("Raw name: " + parts[2]);
+
+            parts = support.ProcessName("dc:title", parts, false)!;
+            System.Console.WriteLine("Namespace URI: " + parts[0]);
+            System.Console.WriteLine("Local name: " + parts[1]);
+            System.Console.WriteLine("Raw name: " + parts[2]);
+
+            support.PopContext();</code>
       <para>Note that this class is optimized for the use case where most
             elements do not contain Namespace declarations: if the same
             prefix/URI mapping is repeated for each context (for example), this

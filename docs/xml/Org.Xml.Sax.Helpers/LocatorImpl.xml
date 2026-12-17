@@ -39,9 +39,9 @@
     </Attribute>
   </Attributes>
   <Docs since="1">
-    <summary>Provide an optional convenience implementation of Locator.</summary>
+    <summary>Provide an optional convenience implementation of <see cref="T:Org.Xml.Sax.ILocator" />.</summary>
     <remarks>
-      <para>Provide an optional convenience implementation of Locator.
+      <para>Provide an optional convenience implementation of <see cref="T:Org.Xml.Sax.ILocator" />.
             
             &lt;blockquote&gt;
             &lt;em&gt;This module, both source code and documentation, is in the
@@ -52,22 +52,22 @@
       <para>This class is available mainly for application writers, who
             can use it to make a persistent snapshot of a locator at any
             point during a document parse:</para>
-      <code lang="text/java">Locator locator;
-            Locator startloc;
-            
-            public void setLocator (Locator locator)
+      <code lang="csharp">class Handler : Org.Xml.Sax.Helpers.DefaultHandler
             {
-                    // note the locator
-              this.locator = locator;
-            }
-            
-            public void startDocument ()
-            {
-                    // save the location of the start of the document
-                    // for future use.
-              Locator startloc = new LocatorImpl(locator);
-            }
-            </code>
+                Org.Xml.Sax.ILocator? locator;
+                public Org.Xml.Sax.Helpers.LocatorImpl? StartLocation { get; private set; }
+
+                public override void SetDocumentLocator(Org.Xml.Sax.ILocator? locator)
+                {
+                    this.locator = locator;
+                }
+
+                public override void StartDocument()
+                {
+                    StartLocation?.Dispose();
+                    StartLocation = locator is null ? null : new Org.Xml.Sax.Helpers.LocatorImpl(locator);
+                }
+            }</code>
       <para>Normally, parser writers will not use this class, since it
             is more efficient to provide location information only when
             requested, rather than constantly updating a Locator object.</para>
