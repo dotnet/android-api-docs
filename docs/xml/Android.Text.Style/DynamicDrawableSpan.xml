@@ -35,27 +35,28 @@
             <c>Drawable</c>, resource id or <c>Uri</c>) use <c>ImageSpan</c>.</para>
       <para>A simple implementation of <c>DynamicDrawableSpan</c> that uses drawables from resources
             looks like this:</para>
-      <code lang="text/java">class MyDynamicDrawableSpan extends DynamicDrawableSpan {
-            
-            private final Context mContext;
-            private final int mResourceId;
-            
-            public MyDynamicDrawableSpan(Context context, @DrawableRes int resourceId) {
-                mContext = context;
-                mResourceId = resourceId;
-            }
-            
-            {@literal @}Override
-            public Drawable getDrawable() {
-                 Drawable drawable = mContext.getDrawable(mResourceId);
-                 drawable.setBounds(0, 0, drawable.getIntrinsicWidth(), drawable.getIntrinsicHeight());
-                 return drawable;
-            }
-            }</code>
+      <code lang="csharp">class MyDynamicDrawableSpan : Android.Text.Style.DynamicDrawableSpan
+{
+    public MyDynamicDrawableSpan(Android.Content.Context context, int resourceId)
+    {
+        Drawable = context.GetDrawable(resourceId)
+            ?? throw new System.ArgumentException("A drawable resource is required.", nameof(resourceId));
+        Drawable.SetBounds(0, 0, Drawable.IntrinsicWidth, Drawable.IntrinsicHeight);
+    }
+
+    public override Android.Graphics.Drawables.Drawable Drawable { get; }
+}</code>
       <para>The class can be used like this:</para>
-      <code lang="text/java">SpannableString string = new SpannableString("Text with a drawable span");
-            string.setSpan(new MyDynamicDrawableSpan(context, R.mipmap.ic_launcher), 12, 20, Spanned
-            .SPAN_EXCLUSIVE_EXCLUSIVE);</code>
+      <code lang="csharp">static class DynamicDrawableExample
+{
+    public static Android.Text.SpannableString Create(Android.Content.Context context, int resourceId)
+    {
+        var text = new Android.Text.SpannableString("Text with a drawable span");
+        var span = new MyDynamicDrawableSpan(context, resourceId);
+        text.SetSpan(span, 12, 20, Android.Text.SpanTypes.ExclusiveExclusive);
+        return text;
+    }
+}</code>
       <para>&lt;img src="https://developer.android.com/reference/android/images/text/style/dynamicdrawablespan.png" /&gt;
             &lt;figcaption&gt;Replacing text with a drawable.&lt;/figcaption&gt;</para>
       <para>

@@ -54,11 +54,11 @@
       <para>A time-based amount of time, such as '34.5 seconds'.</para>
       <para>This class models a quantity or amount of time in terms of seconds and nanoseconds.
             It can be accessed using other duration-based units, such as minutes and hours.
-            In addition, the <c>ChronoUnit#DAYS DAYS</c> unit can be used and is treated as
+            In addition, the <see cref="P:Java.Time.Temporal.ChronoUnit.Days" /> unit can be used and is treated as
             exactly equal to 24 hours, thus ignoring daylight savings effects.
-            See <c>Period</c> for the date-based equivalent to this class.</para>
+            See <see cref="T:Java.Time.Period" /> for the date-based equivalent to this class.</para>
       <para>A physical duration could be of infinite length.
-            For practicality, the duration is stored with constraints similar to <c>Instant</c>.
+            For practicality, the duration is stored with constraints similar to <see cref="T:Java.Time.Instant" />.
             The duration uses nanosecond resolution with a maximum value of the seconds that can
             be held in a <c>long</c>. This is greater than the current estimated age of the universe.</para>
       <para>The range of a duration requires the storage of a number larger than a <c>long</c>.
@@ -69,7 +69,13 @@
             the scientific "SI second" definition based on atomic clocks.
             This difference only impacts durations measured near a leap-second and should not affect
             most applications.
-            See <c>Instant</c> for a discussion as to the meaning of the second and time-scales.</para>
+            See <see cref="T:Java.Time.Instant" /> for a discussion as to the meaning of the second and time-scales.</para>
+      <para>This is a <see href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/doc-files/ValueBased.html">value-based</see>
+            class; programmers should treat instances that are
+            <see cref="M:Java.Lang.Object.Equals(Java.Lang.Object)">equal</see> as interchangeable and should not
+            use instances for synchronization, or unpredictable behavior may
+            occur. For example, in a future release, synchronization may fail.
+            The <c>equals</c> method should be used for comparisons.</para>
       <para>Added in 1.8.</para>
       <para>
         <format type="text/html">
@@ -112,9 +118,14 @@
         <summary>Returns a copy of this duration with a non-negative length.</summary>
         <returns>a Duration based on this duration with an absolute length, not null</returns>
         <remarks>
-          <para>Returns a copy of this duration with a non-negative length. This method returns a non-negative duration by effectively removing the sign from any negative total length. For example, PT-1.3S will be returned as PT1.3S. This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this duration with a non-negative length.</para>
+          <para>This method returns a non-negative duration by effectively removing the sign from any negative total length.
+            For example, <c>PT-1.3S</c> will be returned as <c>PT1.3S</c>.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#abs()" title="Reference documentation">Java reference for <code>java.time.Duration.abs</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="AddTo">
@@ -156,7 +167,10 @@
    dateTime = dateTime.plus(thisDuration);</code>
 <para>The calculation will add the seconds, then nanos. Only non-zero amounts will be added. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#addTo(java.time.temporal.Temporal)" title="Reference documentation">Java reference for <code>java.time.Duration.addTo</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to add</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Between">
@@ -192,9 +206,21 @@
         <summary>Obtains a Duration representing the duration between two temporal objects.</summary>
         <returns>a Duration, not null</returns>
         <remarks>
-          <para>Obtains a Duration representing the duration between two temporal objects. This calculates the duration between two temporal objects. If the objects are of different types, then the duration is calculated based on the type of the first object. For example, if the first argument is a LocalTime then the second argument is converted to a LocalTime. The specified temporal objects must support the SECONDS unit. For full accuracy, either the NANOS unit or the NANO_OF_SECOND field should be supported. The result of this method can be a negative duration if the end is before the start. To obtain a non-negative duration, call <see cref="M:Java.Time.Duration.Abs" /> on the result.</para>
+          <para>Obtains a <c>Duration</c> representing the duration between two temporal objects.</para>
+          <para>This calculates the duration between two temporal objects. If the objects
+            are of different types, then the duration is calculated based on the type
+            of the first object. For example, if the first argument is a <c>LocalTime</c>
+            then the second argument is converted to a <c>LocalTime</c>.</para>
+          <para>The specified temporal objects must support the <see cref="P:Java.Time.Temporal.ChronoUnit.Seconds" /> unit.
+            For full accuracy, either the <see cref="P:Java.Time.Temporal.ChronoUnit.Nanos" /> unit or the
+            <see cref="P:Java.Time.Temporal.ChronoField.NanoOfSecond" /> field should be supported.</para>
+          <para>The result of this method can be a negative duration if the end is before the start.
+            To obtain a non-negative duration, call <see cref="M:Java.Time.Duration.Abs" /> on the result.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#between(java.time.temporal.Temporal,java.time.temporal.Temporal)" title="Reference documentation">Java reference for <code>java.time.Duration.between</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the seconds between the temporals cannot be obtained</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if the calculation exceeds the capacity of <c>Duration</c></exception>
       </Docs>
     </Member>
     <Member MemberName="CompareTo">
@@ -228,8 +254,11 @@
         <summary>Compares this duration to the specified Duration.</summary>
         <returns>the comparator value, that is less than zero if this duration is less than otherDuration, zero if they are equal, greater than zero if this duration is greater than otherDuration</returns>
         <remarks>
-          <para>Compares this duration to the specified Duration. The comparison is based on the total length of the durations. It is "consistent with equals", as defined by Comparable.</para>
+          <para>Compares this duration to the specified <c>Duration</c>.</para>
+          <para>The comparison is based on the total length of the durations.
+            It is "consistent with equals", as defined by <see cref="T:Java.Lang.IComparable" />.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#compareTo(java.time.Duration)" title="Reference documentation">Java reference for <code>java.time.Duration.compareTo</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -265,7 +294,9 @@
         <returns>number of whole times, rounded toward zero, a specified Duration occurs within this Duration, may be negative</returns>
         <remarks><para>Returns number of whole times a specified Duration occurs within this Duration. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#dividedBy(java.time.Duration)" title="Reference documentation">Java reference for <code>java.time.Duration.dividedBy</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if the divisor is zero, or if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="DividedBy">
@@ -301,7 +332,9 @@
         <remarks>
           <para>Returns a copy of this duration divided by the specified value. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#dividedBy(long)" title="Reference documentation">Java reference for <code>java.time.Duration.dividedBy</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if the divisor is zero or if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="From">
@@ -335,9 +368,22 @@
         <summary>Obtains an instance of Duration from a temporal amount.</summary>
         <returns>the equivalent duration, not null</returns>
         <remarks>
-          <para>Obtains an instance of Duration from a temporal amount. This obtains a duration based on the specified amount. A TemporalAmount represents an amount of time, which may be date-based or time-based, which this factory extracts to a duration. The conversion loops around the set of units from the amount and uses the duration of the unit to calculate the total Duration. Only a subset of units are accepted by this method. The unit must either have an exact duration or be ChronoUnit.DAYS which is treated as 24 hours. If any other units are found then an exception is thrown.</para>
+          <para>Obtains an instance of <c>Duration</c> from a temporal amount.</para>
+          <para>This obtains a duration based on the specified amount.
+            A <c>TemporalAmount</c> represents an amount of time, which may be
+            date-based or time-based, which this factory extracts to a duration.</para>
+          <para>The conversion loops around the set of units from the amount and uses
+            the <see cref="P:Java.Time.Temporal.ITemporalUnit.Duration">duration</see> of the unit to
+            calculate the total <c>Duration</c>.
+            Only a subset of units are accepted by this method. The unit must either
+            have an <see cref="P:Java.Time.Temporal.ITemporalUnit.IsDurationEstimated">exact duration</see>
+            or be <see cref="P:Java.Time.Temporal.ChronoUnit.Days" /> which is treated as 24 hours.
+            If any other units are found then an exception is thrown.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#from(java.time.temporal.TemporalAmount)" title="Reference documentation">Java reference for <code>java.time.Duration.from</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to convert to a <c>Duration</c></exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Get">
@@ -374,9 +420,15 @@
         <summary>Gets the value of the requested unit.</summary>
         <returns>the long value of the unit</returns>
         <remarks>
-          <para>Gets the value of the requested unit. This returns a value for each of the two supported units, SECONDS and NANOS. All other units throw an exception.</para>
+          <para>Gets the value of the requested unit.</para>
+          <para>This returns a value for each of the two supported units,
+            <see cref="P:Java.Time.Temporal.ChronoUnit.Seconds" /> and <see cref="P:Java.Time.Temporal.ChronoUnit.Nanos" />.
+            All other units throw an exception.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#get(java.time.temporal.TemporalUnit)" title="Reference documentation">Java reference for <code>java.time.Duration.get</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the unit is not supported</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the unit is not supported</exception>
       </Docs>
     </Member>
     <Member MemberName="IsNegative">
@@ -646,7 +698,9 @@
         <remarks>
           <para>Returns a copy of this duration with the specified duration subtracted. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#minus(java.time.Duration)" title="Reference documentation">Java reference for <code>java.time.Duration.minus</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Minus">
@@ -678,12 +732,20 @@
       </Parameters>
       <Docs>
         <param name="amountToSubtract">the amount to subtract, measured in terms of the unit, positive or negative</param>
-        <param name="unit">the unit that the amount is measured in; it must have an exact duration or be ChronoUnit.DAYS, not null</param>
+        <param name="unit">the unit that the amount is measured in, must have an exact duration or be <see cref="P:Java.Time.Temporal.ChronoUnit.Days" />, not null</param>
         <summary>Returns a copy of this duration with the specified duration subtracted.</summary>
         <returns>a Duration based on this duration with the specified duration subtracted, not null</returns>
-        <remarks><para>Returns a copy of this duration with the specified duration subtracted. The duration amount is measured in terms of the specified unit. Only a subset of units are accepted by this method. The unit must either have an exact duration or be ChronoUnit.DAYS which is treated as 24 hours. Other units throw an exception. This instance is immutable and unaffected by this method call.</para>
+        <remarks>
+          <para>Returns a copy of this duration with the specified duration subtracted.</para>
+          <para>The duration amount is measured in terms of the specified unit.
+            Only a subset of units are accepted by this method.
+            The unit must either have an <see cref="P:Java.Time.Temporal.ITemporalUnit.IsDurationEstimated">exact duration</see> or
+            be <see cref="P:Java.Time.Temporal.ChronoUnit.Days" /> which is treated as 24 hours. Other units throw an exception.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#minus(long,java.time.temporal.TemporalUnit)" title="Reference documentation">Java reference for <code>java.time.Duration.minus</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="MinusDays">
@@ -719,7 +781,9 @@
         <remarks>
           <para>Returns a copy of this duration with the specified duration in standard 24 hour days subtracted. The number of days is multiplied by 86400 to obtain the number of seconds to subtract. This is based on the standard definition of a day as 24 hours. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#minusDays(long)" title="Reference documentation">Java reference for <code>java.time.Duration.minusDays</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="MinusHours">
@@ -755,7 +819,9 @@
         <remarks>
           <para>Returns a copy of this duration with the specified duration in hours subtracted. The number of hours is multiplied by 3600 to obtain the number of seconds to subtract. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#minusHours(long)" title="Reference documentation">Java reference for <code>java.time.Duration.minusHours</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="MinusMillis">
@@ -791,7 +857,9 @@
         <remarks>
           <para>Returns a copy of this duration with the specified duration in milliseconds subtracted. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#minusMillis(long)" title="Reference documentation">Java reference for <code>java.time.Duration.minusMillis</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="MinusMinutes">
@@ -825,9 +893,13 @@
         <summary>Returns a copy of this duration with the specified duration in minutes subtracted.</summary>
         <returns>a Duration based on this duration with the specified minutes subtracted, not null</returns>
         <remarks>
-          <para>Returns a copy of this duration with the specified duration in minutes subtracted. The number of minutes is multiplied by 60 to obtain the number of seconds to subtract. This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this duration with the specified duration in minutes subtracted.</para>
+          <para>The number of minutes is multiplied by 60 to obtain the number of seconds to subtract.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#minusMinutes(long)" title="Reference documentation">Java reference for <code>java.time.Duration.minusMinutes</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="MinusNanos">
@@ -862,7 +934,9 @@
         <returns>a Duration based on this duration with the specified nanoseconds subtracted, not null</returns>
         <remarks><para>Returns a copy of this duration with the specified duration in nanoseconds subtracted. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#minusNanos(long)" title="Reference documentation">Java reference for <code>java.time.Duration.minusNanos</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="MinusSeconds">
@@ -898,7 +972,9 @@
         <remarks>
           <para>Returns a copy of this duration with the specified duration in seconds subtracted. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#minusSeconds(long)" title="Reference documentation">Java reference for <code>java.time.Duration.minusSeconds</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="MultipliedBy">
@@ -934,7 +1010,9 @@
         <remarks>
           <para>Returns a copy of this duration multiplied by the scalar. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#multipliedBy(long)" title="Reference documentation">Java reference for <code>java.time.Duration.multipliedBy</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Nano">
@@ -1014,7 +1092,9 @@
         <returns>a Duration based on this duration with the amount negated, not null</returns>
         <remarks><para>Returns a copy of this duration with the length negated. This method swaps the sign of the total length of this duration. For example, PT1.3S will be returned as PT-1.3S. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#negated()" title="Reference documentation">Java reference for <code>java.time.Duration.negated</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Of">
@@ -1046,16 +1126,22 @@
       </Parameters>
       <Docs>
         <param name="amount">the amount of the duration, measured in terms of the unit, positive or negative</param>
-        <param name="unit">the unit that the duration is measured in; it must have an exact duration or be ChronoUnit.DAYS, not null</param>
+        <param name="unit">the unit that the duration is measured in, must have an exact duration or be <see cref="P:Java.Time.Temporal.ChronoUnit.Days" />, not null</param>
         <summary>Obtains a Duration representing an amount in the specified unit.</summary>
         <returns>a Duration, not null</returns>
         <remarks>
-          <para>Obtains a Duration representing an amount in the specified unit. The parameters represent the two parts of a phrase like '6 Hours'. For example:</para>
-<code lang="text/java">  Duration.of(3, SECONDS);
-  Duration.of(465, HOURS);</code>
-<para>Only a subset of units are accepted by this method. The unit must either have an exact duration or be ChronoUnit.DAYS which is treated as 24 hours. Other units throw an exception.</para>
+          <para>Obtains a <c>Duration</c> representing an amount in the specified unit.</para>
+          <para>The parameters represent the two parts of a phrase like '6 Hours'. For example:</para>
+          <code lang="text/java">Duration.of(3, SECONDS);
+Duration.of(465, HOURS);</code>
+          <para>Only a subset of units are accepted by this method.
+            The unit must either have an <see cref="P:Java.Time.Temporal.ITemporalUnit.IsDurationEstimated">exact duration</see> or
+            be <see cref="P:Java.Time.Temporal.ChronoUnit.Days" /> which is treated as 24 hours. Other units throw an exception.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#of(long,java.time.temporal.TemporalUnit)" title="Reference documentation">Java reference for <code>java.time.Duration.of</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the unit has an estimated duration and is not <see cref="P:Java.Time.Temporal.ChronoUnit.Days" /></exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if a numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="OfDays">
@@ -1091,7 +1177,9 @@
         <remarks>
           <para>Obtains a Duration representing a number of standard 24 hour days. The seconds are calculated based on the standard definition of a day, where each day is 86400 seconds which implies a 24 hour day. The nanosecond in second field is set to zero.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#ofDays(long)" title="Reference documentation">Java reference for <code>java.time.Duration.ofDays</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if the input days exceeds the capacity of <c>Duration</c></exception>
       </Docs>
     </Member>
     <Member MemberName="OfHours">
@@ -1127,7 +1215,9 @@
         <remarks>
           <para>Obtains a Duration representing a number of standard hours. The seconds are calculated based on the standard definition of an hour, where each hour is 3600 seconds. The nanosecond in second field is set to zero.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#ofHours(long)" title="Reference documentation">Java reference for <code>java.time.Duration.ofHours</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if the input hours exceeds the capacity of <c>Duration</c></exception>
       </Docs>
     </Member>
     <Member MemberName="OfMillis">
@@ -1199,7 +1289,9 @@
         <remarks>
           <para>Obtains a Duration representing a number of standard minutes. The seconds are calculated based on the standard definition of a minute, where each minute is 60 seconds. The nanosecond in second field is set to zero.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#ofMinutes(long)" title="Reference documentation">Java reference for <code>java.time.Duration.ofMinutes</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if the input minutes exceeds the capacity of <c>Duration</c></exception>
       </Docs>
     </Member>
     <Member MemberName="OfNanos">
@@ -1311,7 +1403,9 @@
   Duration.ofSeconds(4, -999_999_999);
   Duration.ofSeconds(2, 1000_000_001);</code>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#ofSeconds(long,long)" title="Reference documentation">Java reference for <code>java.time.Duration.ofSeconds</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if the adjustment causes the seconds to exceed the capacity of <c>Duration</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Parse">
@@ -1355,7 +1449,9 @@
     "-PT6H3M"    -- parses as "-6 hours and -3 minutes"
     "-PT-6H+3M"  -- parses as "+6 hours and -3 minutes"</code>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#parse(java.lang.CharSequence)" title="Reference documentation">Java reference for <code>java.time.Duration.parse</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.Format.DateTimeParseException">if the text cannot be parsed to a duration</exception>
       </Docs>
     </Member>
     <Member MemberName="Parse">
@@ -1387,6 +1483,7 @@
         <remarks>
           <para>This string overload calls <see cref="M:Java.Time.Duration.Parse(Java.Lang.ICharSequence)" />. Its input format is based on ISO-8601 durations; each parsed day is exactly 24 hours.</para>
         </remarks>
+        <exception cref="T:Java.Time.Format.DateTimeParseException">if the text cannot be parsed to a duration</exception>
       </Docs>
     </Member>
     <Member MemberName="Plus">
@@ -1422,7 +1519,9 @@
         <remarks>
           <para>Returns a copy of this duration with the specified duration added. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#plus(java.time.Duration)" title="Reference documentation">Java reference for <code>java.time.Duration.plus</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Plus">
@@ -1454,12 +1553,21 @@
       </Parameters>
       <Docs>
         <param name="amountToAdd">the amount to add, measured in terms of the unit, positive or negative</param>
-        <param name="unit">the unit that the amount is measured in; it must have an exact duration or be ChronoUnit.DAYS, not null</param>
+        <param name="unit">the unit that the amount is measured in, must have an exact duration or be <see cref="P:Java.Time.Temporal.ChronoUnit.Days" />, not null</param>
         <summary>Returns a copy of this duration with the specified duration added.</summary>
         <returns>a Duration based on this duration with the specified duration added, not null</returns>
-        <remarks><para>Returns a copy of this duration with the specified duration added. The duration amount is measured in terms of the specified unit. Only a subset of units are accepted by this method. The unit must either have an exact duration or be ChronoUnit.DAYS which is treated as 24 hours. Other units throw an exception. This instance is immutable and unaffected by this method call.</para>
+        <remarks>
+          <para>Returns a copy of this duration with the specified duration added.</para>
+          <para>The duration amount is measured in terms of the specified unit.
+            Only a subset of units are accepted by this method.
+            The unit must either have an <see cref="P:Java.Time.Temporal.ITemporalUnit.IsDurationEstimated">exact duration</see> or
+            be <see cref="P:Java.Time.Temporal.ChronoUnit.Days" /> which is treated as 24 hours. Other units throw an exception.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#plus(long,java.time.temporal.TemporalUnit)" title="Reference documentation">Java reference for <code>java.time.Duration.plus</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the unit is not supported</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="PlusDays">
@@ -1495,7 +1603,9 @@
         <remarks>
           <para>Returns a copy of this duration with the specified duration in standard 24 hour days added. The number of days is multiplied by 86400 to obtain the number of seconds to add. This is based on the standard definition of a day as 24 hours. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#plusDays(long)" title="Reference documentation">Java reference for <code>java.time.Duration.plusDays</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="PlusHours">
@@ -1531,7 +1641,9 @@
         <remarks>
           <para>Returns a copy of this duration with the specified duration in hours added. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#plusHours(long)" title="Reference documentation">Java reference for <code>java.time.Duration.plusHours</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="PlusMillis">
@@ -1567,7 +1679,9 @@
         <remarks>
           <para>Returns a copy of this duration with the specified duration in milliseconds added. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#plusMillis(long)" title="Reference documentation">Java reference for <code>java.time.Duration.plusMillis</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="PlusMinutes">
@@ -1603,7 +1717,9 @@
         <remarks>
           <para>Returns a copy of this duration with the specified duration in minutes added. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#plusMinutes(long)" title="Reference documentation">Java reference for <code>java.time.Duration.plusMinutes</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="PlusNanos">
@@ -1638,7 +1754,9 @@
         <returns>a Duration based on this duration with the specified nanoseconds added, not null</returns>
         <remarks><para>Returns a copy of this duration with the specified duration in nanoseconds added. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#plusNanos(long)" title="Reference documentation">Java reference for <code>java.time.Duration.plusNanos</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="PlusSeconds">
@@ -1674,7 +1792,9 @@
         <remarks>
           <para>Returns a copy of this duration with the specified duration in seconds added. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#plusSeconds(long)" title="Reference documentation">Java reference for <code>java.time.Duration.plusSeconds</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Seconds">
@@ -1759,9 +1879,22 @@
         <summary>Subtracts this duration from the specified temporal object.</summary>
         <returns>an object of the same type with the adjustment made, not null</returns>
         <remarks>
-          <para>Subtracts this duration from the specified temporal object. This returns a temporal object of the same observable type as the input with this duration subtracted. In most cases, it is clearer to reverse the calling pattern by using <see cref="M:Java.Time.Temporal.ITemporal.Minus(Java.Time.Temporal.ITemporalAmount)" />. The calculation will subtract the seconds, then nanos. Only non-zero amounts will be subtracted. This instance is immutable and unaffected by this method call.</para>
+          <para>Subtracts this duration from the specified temporal object.</para>
+          <para>This returns a temporal object of the same observable type as the input
+            with this duration subtracted.</para>
+          <para>In most cases, it is clearer to reverse the calling pattern by using
+            <see cref="M:Java.Time.Temporal.ITemporal.Minus(Java.Time.Temporal.ITemporalAmount)" />.</para>
+          <code lang="text/java">// these two lines are equivalent, but the second approach is recommended
+dateTime = thisDuration.subtractFrom(dateTime);
+dateTime = dateTime.minus(thisDuration);</code>
+          <para>The calculation will subtract the seconds, then nanos.
+            Only non-zero amounts will be subtracted.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#subtractFrom(java.time.temporal.Temporal)" title="Reference documentation">Java reference for <code>java.time.Duration.subtractFrom</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to subtract</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">
@@ -2064,6 +2197,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="ToMillisPart">
@@ -2249,6 +2383,7 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="ToNanosPart">
@@ -2421,9 +2556,24 @@
         <param name="unit">the unit to truncate to, not null</param>
         <summary>Returns a copy of this Duration truncated to the specified unit.</summary>
         <returns>a Duration based on this duration with the time truncated, not null</returns>
-        <remarks><para>Returns a copy of this Duration truncated to the specified unit. Truncating the duration returns a copy of the original with conceptual fields smaller than the specified unit set to zero. For example, truncating with the MINUTES unit will round down towards zero to the nearest minute, setting the seconds and nanoseconds to zero. The unit must have a duration that divides into the length of a standard day without remainder. This includes all time-based units on ChronoUnit and DAYS. Other ChronoUnits throw an exception. This instance is immutable and unaffected by this method call.</para>
+        <remarks>
+          <para>Returns a copy of this <c>Duration</c> truncated to the specified unit.</para>
+          <para>Truncating the duration returns a copy of the original with conceptual fields
+            smaller than the specified unit set to zero.
+            For example, truncating with the <see cref="P:Java.Time.Temporal.ChronoUnit.Minutes" /> unit will
+            round down towards zero to the nearest minute, setting the seconds and
+            nanoseconds to zero.</para>
+          <para>The unit must have a <see cref="P:Java.Time.Temporal.ITemporalUnit.Duration">duration</see>
+            that divides into the length of a standard day without remainder.
+            This includes all
+            <see cref="P:Java.Time.Temporal.ChronoUnit.IsTimeBased">time-based units on ChronoUnit</see>
+            and <see cref="P:Java.Time.Temporal.ChronoUnit.Days" />. Other ChronoUnits throw an exception.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#truncatedTo(java.time.temporal.TemporalUnit)" title="Reference documentation">Java reference for <code>java.time.Duration.truncatedTo</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the unit is invalid for truncation</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the unit is not supported</exception>
       </Docs>
     </Member>
     <Member MemberName="Units">
@@ -2498,7 +2648,9 @@
         <remarks>
           <para>Returns a copy of this duration with the specified nano-of-second. This returns a duration with the specified nano-of-second, retaining the seconds part of this duration. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html#withNanos(int)" title="Reference documentation">Java reference for <code>java.time.Duration.withNanos</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the nano-of-second is invalid</exception>
       </Docs>
     </Member>
     <Member MemberName="WithSeconds">

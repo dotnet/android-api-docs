@@ -104,8 +104,8 @@
             
             &lt;h2&gt;Week Based Year&lt;/h2&gt;
             Two fields are used for week-based-year, one for the
-            <c>#weekOfWeekBasedYear() week-of-week-based-year</c> and one for
-            <c>#weekBasedYear() week-based-year</c>.  In a week-based-year, each week
+            <see cref="M:Java.Time.Temporal.WeekFields.WeekOfWeekBasedYear">week-of-week-based-year</see> and one for
+            <see cref="M:Java.Time.Temporal.WeekFields.WeekBasedYear">week-based-year</see>.  In a week-based-year, each week
             belongs to only a single year.  Week 1 of a year is the first week that
             starts on the first day-of-week and has at least the minimum number of days.
             The first and last weeks of a year may contain days from the
@@ -174,7 +174,7 @@
           <para>This is similar to <see cref="P:Java.Time.Temporal.ChronoField.DayOfWeek" /> but uses values for
             the day-of-week based on this <c>WeekFields</c>.
             The days are numbered from 1 to 7 where the
-            <c>#getFirstDayOfWeek() first day-of-week</c> is assigned the value 1.</para>
+            <see cref="P:Java.Time.Temporal.WeekFields.FirstDayOfWeek">first day-of-week</see> is assigned the value 1.</para>
           <para>For example, if the first day-of-week is Sunday, then that will have the
             value 1, with other days ranging from Monday as 2 to Saturday as 7.</para>
           <para>In the resolving phase of parsing, a localized day-of-week will be converted
@@ -431,9 +431,14 @@
           <para>Obtains an instance of <c>WeekFields</c> appropriate for a locale.</para>
           <para>This will look up appropriate values from the provider of localization data.
             Since Android 13, if the locale contains "fw" (First day of week)
-            
+
             Unicode extensions, returned instance will reflect the values specified with
             those extensions.</para>
+          <para>For example, users who are interested in using an English locale,
+            but want the first day of the week that corresponds with the ISO-8601
+            standard can call</para>
+          <code lang="text/java">Locale enIsoLoc = Locale.forLanguageTag("en-u-fw-mon");
+WeekFields.of(enIsoLoc).getFirstDayOfWeek(); // returns MONDAY</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/time/temporal/WeekFields#of(java.util.Locale)" title="Reference documentation">Java documentation for <code>java.time.temporal.WeekFields.of(java.util.Locale)</code>.</a>
@@ -501,6 +506,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the minimal days value is less than one
+                or greater than 7</exception>
       </Docs>
     </Member>
     <Member MemberName="SundayStart">
@@ -657,15 +664,15 @@
           <para>This field can be used with any calendar system.</para>
           <para>In the resolving phase of parsing, a date can be created from a week-based-year,
             week-of-year and day-of-week.</para>
-          <para>In ResolverStyle#STRICT strict mode, all three fields are
+          <para>In <see cref="P:Java.Time.Format.ResolverStyle.Strict">strict mode</see>, all three fields are
             validated against their range of valid values. The week-of-year field
             is validated to ensure that the resulting week-based-year is the
             week-based-year requested.</para>
-          <para>In ResolverStyle#SMART smart mode, all three fields are
+          <para>In <see cref="P:Java.Time.Format.ResolverStyle.Smart">smart mode</see>, all three fields are
             validated against their range of valid values. The week-of-week-based-year field
             is validated from 1 to 53, meaning that the resulting date can be in the
             following week-based-year to that specified.</para>
-          <para>In ResolverStyle#LENIENT lenient mode, the year and day-of-week
+          <para>In <see cref="P:Java.Time.Format.ResolverStyle.Lenient">lenient mode</see>, the year and day-of-week
             are validated against the range of valid values. The resulting date is calculated
             equivalent to the following three stage approach.
             First, create a date on the first day of the first week in the requested week-based-year.
@@ -771,22 +778,26 @@
             where there are at least <see cref="P:Java.Time.Temporal.WeekFields.MinimalDaysInFirstWeek" /> days in the month.
             Thus, week one may start up to <c>minDays</c> days before the start of the month.
             If the first week starts after the start of the month then the period before is week zero (0).</para>
-          <para>For example:</para>
-          <para>- if the 1st day of the month is a Monday, week one starts on the 1st and there is no week zero</para>
-          <para>- if the 2nd day of the month is a Monday, week one starts on the 2nd and the 1st is in week zero</para>
-          <para>- if the 4th day of the month is a Monday, week one starts on the 4th and the 1st to 3rd is in week zero</para>
-          <para>- if the 5th day of the month is a Monday, week two starts on the 5th and the 1st to 4th is in week one</para>
+          <para>For example:
+
+            - if the 1st day of the month is a Monday, week one starts on the 1st and there is no week zero
+
+            - if the 2nd day of the month is a Monday, week one starts on the 2nd and the 1st is in week zero
+
+            - if the 4th day of the month is a Monday, week one starts on the 4th and the 1st to 3rd is in week zero
+
+            - if the 5th day of the month is a Monday, week two starts on the 5th and the 1st to 4th is in week one</para>
           <para>This field can be used with any calendar system.</para>
           <para>In the resolving phase of parsing, a date can be created from a year,
             week-of-month, month-of-year and day-of-week.</para>
-          <para>In ResolverStyle#STRICT strict mode, all four fields are
+          <para>In <see cref="P:Java.Time.Format.ResolverStyle.Strict">strict mode</see>, all four fields are
             validated against their range of valid values. The week-of-month field
             is validated to ensure that the resulting month is the month requested.</para>
-          <para>In ResolverStyle#SMART smart mode, all four fields are
+          <para>In <see cref="P:Java.Time.Format.ResolverStyle.Smart">smart mode</see>, all four fields are
             validated against their range of valid values. The week-of-month field
             is validated from 0 to 6, meaning that the resulting date can be in a
             different month to that specified.</para>
-          <para>In ResolverStyle#LENIENT lenient mode, the year and day-of-week
+          <para>In <see cref="P:Java.Time.Format.ResolverStyle.Lenient">lenient mode</see>, the year and day-of-week
             are validated against the range of valid values. The resulting date is calculated
             equivalent to the following four stage approach.
             First, create a date on the first day of the first week of January in the requested year.
@@ -843,26 +854,30 @@
             where there are at least <see cref="P:Java.Time.Temporal.WeekFields.MinimalDaysInFirstWeek" /> days in the year.
             If the first week starts after the start of the year then the period before
             is in the last week of the previous year.</para>
-          <para>For example:</para>
-          <para>- if the 1st day of the year is a Monday, week one starts on the 1st</para>
-          <para>- if the 2nd day of the year is a Monday, week one starts on the 2nd and
-              the 1st is in the last week of the previous year</para>
-          <para>- if the 4th day of the year is a Monday, week one starts on the 4th and
-              the 1st to 3rd is in the last week of the previous year</para>
-          <para>- if the 5th day of the year is a Monday, week two starts on the 5th and
-              the 1st to 4th is in week one</para>
+          <para>For example:
+
+            - if the 1st day of the year is a Monday, week one starts on the 1st
+
+            - if the 2nd day of the year is a Monday, week one starts on the 2nd and
+            the 1st is in the last week of the previous year
+
+            - if the 4th day of the year is a Monday, week one starts on the 4th and
+            the 1st to 3rd is in the last week of the previous year
+
+            - if the 5th day of the year is a Monday, week two starts on the 5th and
+            the 1st to 4th is in week one</para>
           <para>This field can be used with any calendar system.</para>
           <para>In the resolving phase of parsing, a date can be created from a week-based-year,
             week-of-year and day-of-week.</para>
-          <para>In ResolverStyle#STRICT strict mode, all three fields are
+          <para>In <see cref="P:Java.Time.Format.ResolverStyle.Strict">strict mode</see>, all three fields are
             validated against their range of valid values. The week-of-year field
             is validated to ensure that the resulting week-based-year is the
             week-based-year requested.</para>
-          <para>In ResolverStyle#SMART smart mode, all three fields are
+          <para>In <see cref="P:Java.Time.Format.ResolverStyle.Smart">smart mode</see>, all three fields are
             validated against their range of valid values. The week-of-week-based-year field
             is validated from 1 to 53, meaning that the resulting date can be in the
             following week-based-year to that specified.</para>
-          <para>In ResolverStyle#LENIENT lenient mode, the year and day-of-week
+          <para>In <see cref="P:Java.Time.Format.ResolverStyle.Lenient">lenient mode</see>, the year and day-of-week
             are validated against the range of valid values. The resulting date is calculated
             equivalent to the following three stage approach.
             First, create a date on the first day of the first week in the requested week-based-year.
@@ -917,22 +932,26 @@
             where there are at least <see cref="P:Java.Time.Temporal.WeekFields.MinimalDaysInFirstWeek" /> days in the year.
             Thus, week one may start up to <c>minDays</c> days before the start of the year.
             If the first week starts after the start of the year then the period before is week zero (0).</para>
-          <para>For example:</para>
-          <para>- if the 1st day of the year is a Monday, week one starts on the 1st and there is no week zero</para>
-          <para>- if the 2nd day of the year is a Monday, week one starts on the 2nd and the 1st is in week zero</para>
-          <para>- if the 4th day of the year is a Monday, week one starts on the 4th and the 1st to 3rd is in week zero</para>
-          <para>- if the 5th day of the year is a Monday, week two starts on the 5th and the 1st to 4th is in week one</para>
+          <para>For example:
+
+            - if the 1st day of the year is a Monday, week one starts on the 1st and there is no week zero
+
+            - if the 2nd day of the year is a Monday, week one starts on the 2nd and the 1st is in week zero
+
+            - if the 4th day of the year is a Monday, week one starts on the 4th and the 1st to 3rd is in week zero
+
+            - if the 5th day of the year is a Monday, week two starts on the 5th and the 1st to 4th is in week one</para>
           <para>This field can be used with any calendar system.</para>
           <para>In the resolving phase of parsing, a date can be created from a year,
             week-of-year and day-of-week.</para>
-          <para>In ResolverStyle#STRICT strict mode, all three fields are
+          <para>In <see cref="P:Java.Time.Format.ResolverStyle.Strict">strict mode</see>, all three fields are
             validated against their range of valid values. The week-of-year field
             is validated to ensure that the resulting year is the year requested.</para>
-          <para>In ResolverStyle#SMART smart mode, all three fields are
+          <para>In <see cref="P:Java.Time.Format.ResolverStyle.Smart">smart mode</see>, all three fields are
             validated against their range of valid values. The week-of-year field
             is validated from 0 to 54, meaning that the resulting date can be in a
             different year to that specified.</para>
-          <para>In ResolverStyle#LENIENT lenient mode, the year and day-of-week
+          <para>In <see cref="P:Java.Time.Format.ResolverStyle.Lenient">lenient mode</see>, the year and day-of-week
             are validated against the range of valid values. The resulting date is calculated
             equivalent to the following three stage approach.
             First, create a date on the first day of the first week in the requested year.
