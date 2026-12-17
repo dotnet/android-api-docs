@@ -259,6 +259,14 @@
 </param>
         <summary>Print the Service's state into the given stream.</summary>
         <remarks>
+          <para>Print the Service's state into the given stream.  This gets invoked if
+            you run "adb shell dumpsys activity service &lt;yourservicename&gt;"
+            (note that for this command to work, the service must be running, and
+            you must specify a fully-qualified service name).
+            This is distinct from "dumpsys &lt;servicename&gt;", which only works for
+            named system services and which invokes the <see cref="M:Android.OS.IBinder.Dump(Java.IO.FileDescriptor,System.String[])" /> method
+            on the <see cref="T:Android.OS.IBinder" /> interface registered with ServiceManager.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/media/MediaBrowserService#dump(java.io.FileDescriptor,%20java.io.PrintWriter,%20java.lang.String[])" title="Reference documentation">Android reference for <code>android.service.media.MediaBrowserService.dump</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -416,11 +424,23 @@
       </Parameters>
       <Docs>
         <param name="intent">The Intent that was used to bind to this service,
- as given to <see cref="M:Android.Content.Context.BindService(Android.Content.Intent,Android.Content.IServiceConnection,Android.Content.Bind)" />.  Note that any extras that were included with
- the Intent at that point will <i>not</i> be seen here.</param>
+                as given to <c>Context.bindService</c>.  Note that any extras that were included with
+                the Intent at that point will <i>not</i> be seen here.</param>
         <summary>Return the communication channel to the service.</summary>
-        <returns>An <see cref="T:Android.OS.IBinder" /> through which clients can call the service, or <see langword="null" /> if clients cannot bind to it.</returns>
+        <returns>Return an IBinder through which clients can call on to the
+                service.</returns>
         <remarks>
+          <para>Return the communication channel to the service.  May return null if
+            clients can not bind to the service.  The returned
+            <see cref="T:Android.OS.IBinder" /> is usually for a complex interface
+            that has been <see href="https://developer.android.com/guide/components/aidl.html">described using
+            aidl</see>.</para>
+          <para><i>Note that unlike other application components, calls on to the
+            IBinder interface returned here may not happen on the main thread
+            of the process</i>.  More information about the main thread can be found in
+            <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html">Processes and
+            Threads</see>.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/media/MediaBrowserService#onBind(android.content.Intent)" title="Reference documentation">Android reference for <code>android.service.media.MediaBrowserService.onBind</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -472,6 +492,11 @@
         <summary>Called to get the root information for browsing by a particular client.</summary>
         <returns>The <c>BrowserRoot</c> for accessing this app's content or null.</returns>
         <remarks>
+          <para>Called to get the root information for browsing by a particular client.</para>
+          <para>The implementation should verify that the client package has permission
+            to access browse media information before returning the root id; it
+            should return null if the client is not allowed to access this
+            information.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/media/MediaBrowserService#onGetRoot(java.lang.String,%20int,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.service.media.MediaBrowserService.onGetRoot(java.lang.String, int, android.os.Bundle)</code>.</a>
@@ -514,6 +539,17 @@
         <param name="result">The Result to send the list of children to.</param>
         <summary>Called to get information about the children of a media item.</summary>
         <remarks>
+          <para>Called to get information about the children of a media item.</para>
+          <para>Implementations must call <see cref="M:Android.Service.Media.MediaBrowserService.Result.SendResult(Java.Lang.Object)" />
+            with the list of children. If loading the children will be an expensive
+            operation that should be performed on another thread,
+            <see cref="M:Android.Service.Media.MediaBrowserService.Result.Detach" /> may be called before returning from
+            this function, and then <see cref="M:Android.Service.Media.MediaBrowserService.Result.SendResult(Java.Lang.Object)" />
+            called when the loading is complete.</para>
+          <para>In case the media item does not have any children, call <see cref="M:Android.Service.Media.MediaBrowserService.Result.SendResult(Java.Lang.Object)" />
+            with an empty list. When the given <c>parentId</c> is invalid, implementations must
+            call <see cref="M:Android.Service.Media.MediaBrowserService.Result.SendResult(Java.Lang.Object)" /> with <c>null</c>, which will invoke
+            <c>MediaBrowser.SubscriptionCallback.onError</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/media/MediaBrowserService#onLoadChildren(java.lang.String,%20android.service.media.Result)" title="Reference documentation">Java documentation for <code>android.service.media.MediaBrowserService.onLoadChildren(java.lang.String, android.service.media.Result)</code>.</a>
@@ -559,9 +595,22 @@
         <param name="parentId">The id of the parent media item whose children are to be
                        queried.</param>
         <param name="result">The Result to send the list of children to.</param>
-        <param name="options">The bundle of service-specific arguments sent from the media browser. The returned information should be affected by this bundle.</param>
+        <param name="options">The bundle of service-specific arguments sent from the media
+                browser. The information returned through the result should be
+                affected by the contents of this bundle. This value cannot be null.</param>
         <summary>Called to get information about the children of a media item.</summary>
         <remarks>
+          <para>Called to get information about the children of a media item.</para>
+          <para>Implementations must call <see cref="M:Android.Service.Media.MediaBrowserService.Result.SendResult(Java.Lang.Object)" />
+            with the list of children. If loading the children will be an expensive
+            operation that should be performed on another thread,
+            <see cref="M:Android.Service.Media.MediaBrowserService.Result.Detach" /> may be called before returning from
+            this function, and then <see cref="M:Android.Service.Media.MediaBrowserService.Result.SendResult(Java.Lang.Object)" />
+            called when the loading is complete.</para>
+          <para>In case the media item does not have any children, call <see cref="M:Android.Service.Media.MediaBrowserService.Result.SendResult(Java.Lang.Object)" />
+            with an empty list. When the given <c>parentId</c> is invalid, implementations must
+            call <see cref="M:Android.Service.Media.MediaBrowserService.Result.SendResult(Java.Lang.Object)" /> with <c>null</c>, which will invoke
+            <c>MediaBrowser.SubscriptionCallback.onError</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/media/MediaBrowserService#onLoadChildren(java.lang.String,%20android.service.media.Result)" title="Reference documentation">Java documentation for <code>android.service.media.MediaBrowserService.onLoadChildren(java.lang.String, android.service.media.Result)</code>.</a>
@@ -612,6 +661,14 @@
         <param name="result">The Result to send the item to.</param>
         <summary>Called to get information about a specific media item.</summary>
         <remarks>
+          <para>Called to get information about a specific media item.</para>
+          <para>Implementations must call <see cref="M:Android.Service.Media.MediaBrowserService.Result.SendResult(Java.Lang.Object)" />. If
+            loading the item will be an expensive operation <see cref="M:Android.Service.Media.MediaBrowserService.Result.Detach" /> may be called before returning from this function, and
+            then <see cref="M:Android.Service.Media.MediaBrowserService.Result.SendResult(Java.Lang.Object)" /> called when the item has
+            been loaded.</para>
+          <para>When the given <c>itemId</c> is invalid, implementations must call
+            <see cref="M:Android.Service.Media.MediaBrowserService.Result.SendResult(Java.Lang.Object)" /> with <c>null</c>.</para>
+          <para>The default implementation will invoke <see cref="M:Android.Media.Browse.MediaBrowser.ItemCallback.OnError(System.String)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/media/MediaBrowserService#onLoadItem(java.lang.String,%20android.service.media.Result)" title="Reference documentation">Java documentation for <code>android.service.media.MediaBrowserService.onLoadItem(java.lang.String, android.service.media.Result)</code>.</a>

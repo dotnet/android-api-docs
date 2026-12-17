@@ -38,66 +38,73 @@
             and access other important passes, such as tickets and transit passes, without leaving the
             context of their current app.</para>
       <para>An <c>QuickAccessWalletService</c> is only bound to the Android System for the purposes of
-            showing wallet cards if:
-            &lt;ol&gt;
-              &lt;li&gt;The application hosting the QuickAccessWalletService is also the default NFC payment
-              application. This means that the same application must also have a
-              <c>android.nfc.cardemulation.HostApduService</c> or
-              <c>android.nfc.cardemulation.OffHostApduService</c> that requires the
-              android.permission.BIND_NFC_SERVICE permission.
-              &lt;li&gt;The user explicitly selected the application as the default payment application in
-              the Tap &amp; pay settings screen.
-              &lt;li&gt;The QuickAccessWalletService requires that the binding application hold the
-              <c>android.permission.BIND_QUICK_ACCESS_WALLET_SERVICE</c> permission, which only the System
-              Service can hold.
-              &lt;li&gt;The user explicitly enables it using Android Settings (the
-                  <see cref="F:Android.Provider.Settings.ActionQuickAccessWalletSettings" /> intent can be used to launch it).
-            &lt;/ol&gt;
-            
-            "BasicUsage"&gt;&lt;h3&gt;Basic usage&lt;/h3&gt;</para>
+            showing wallet cards if:</para>
+      <list type="number">
+        <item>
+          <description>The application hosting the QuickAccessWalletService is also the default NFC payment
+            application. This means that the same application must also have a
+            <see cref="T:Android.Nfc.CardEmulators.HostApduService" /> or
+            <see cref="T:Android.Nfc.CardEmulators.OffHostApduService" /> that requires the
+            android.permission.BIND_NFC_SERVICE permission.</description>
+        </item>
+        <item>
+          <description>The user explicitly selected the application as the default payment application in
+            the Tap &amp; pay settings screen.</description>
+        </item>
+        <item>
+          <description>The QuickAccessWalletService requires that the binding application hold the
+            <c>android.permission.BIND_QUICK_ACCESS_WALLET_SERVICE</c> permission, which only the System
+            Service can hold.</description>
+        </item>
+        <item>
+          <description>The user explicitly enables it using Android Settings (the
+            <see cref="F:Android.Provider.Settings.ActionQuickAccessWalletSettings" /> intent can be used to launch it).</description>
+        </item>
+      </list>
+      <para><b>Basic usage</b></para>
       <para>The basic Quick Access Wallet process is defined by the workflow below:</para>
       <list type="number">
         <item>
           <description>User performs a gesture to bring up the Quick Access Wallet, which is displayed by the
-              Android System.</description>
+            Android System.</description>
         </item>
         <item>
-          <description>The Android System creates a <c>GetWalletCardsRequest</c>, binds to the
-              <c>QuickAccessWalletService</c>, and delivers the request.</description>
+          <description>The Android System creates a <see cref="T:Android.Service.QuickAccessWallet.GetWalletCardsRequest" />, binds to the
+            <see cref="T:Android.Service.QuickAccessWallet.QuickAccessWalletService" />, and delivers the request.</description>
         </item>
         <item>
           <description>The service receives the request through <see cref="M:Android.Service.QuickAccessWallet.QuickAccessWalletService.OnWalletCardsRequested(Android.Service.QuickAccessWallet.GetWalletCardsRequest,Android.Service.QuickAccessWallet.IGetWalletCardsCallback)" /></description>
         </item>
         <item>
           <description>The service responds by calling <see cref="M:Android.Service.QuickAccessWallet.IGetWalletCardsCallback.OnSuccess(Android.Service.QuickAccessWallet.GetWalletCardsResponse)" /> with a
-              <c>GetWalletCardsResponse response</c> that contains between 1 and
-              <c>GetWalletCardsRequest#getMaxCards() maxCards</c> cards.</description>
+            <see cref="T:Android.Service.QuickAccessWallet.GetWalletCardsResponse">response</see> that contains between 1 and
+            <see cref="P:Android.Service.QuickAccessWallet.GetWalletCardsRequest.MaxCards">maxCards</see> cards.</description>
         </item>
         <item>
           <description>The Android System displays the Quick Access Wallet containing the provided cards. The
-              card at the <c>GetWalletCardsResponse#getSelectedIndex() selectedIndex</c> will initially
-              be presented as the 'selected' card.</description>
+            card at the <see cref="P:Android.Service.QuickAccessWallet.GetWalletCardsResponse.SelectedIndex">selectedIndex</see> will initially
+            be presented as the 'selected' card.</description>
         </item>
         <item>
           <description>As soon as the cards are displayed, the Android System will notify the service that the
-              card at the selected index has been selected through <see cref="M:Android.Service.QuickAccessWallet.QuickAccessWalletService.OnWalletCardSelected(Android.Service.QuickAccessWallet.SelectWalletCardRequest)" />.</description>
+            card at the selected index has been selected through <see cref="M:Android.Service.QuickAccessWallet.QuickAccessWalletService.OnWalletCardSelected(Android.Service.QuickAccessWallet.SelectWalletCardRequest)" />.</description>
         </item>
         <item>
           <description>The user interacts with the wallet and may select one or more cards in sequence. Each time
-              a new card is selected, the Android System will notify the service through
-              <see cref="M:Android.Service.QuickAccessWallet.QuickAccessWalletService.OnWalletCardSelected(Android.Service.QuickAccessWallet.SelectWalletCardRequest)" /> and will provide the <c>WalletCard#getCardId() cardId</c> of the
-              card that is now selected.</description>
+            a new card is selected, the Android System will notify the service through
+            <see cref="M:Android.Service.QuickAccessWallet.QuickAccessWalletService.OnWalletCardSelected(Android.Service.QuickAccessWallet.SelectWalletCardRequest)" /> and will provide the <see cref="P:Android.Service.QuickAccessWallet.WalletCard.CardId">cardId</see> of the
+            card that is now selected.</description>
         </item>
         <item>
-          <description>If the user commences an NFC payment, the service may send a <c>WalletServiceEvent</c>
-              to the System indicating that the wallet application now needs to show the activity associated
-              with making a payment. Sending a <c>WalletServiceEvent</c> of type
-              <see cref="F:Android.Service.QuickAccessWallet.WalletServiceEventType.NfcPaymentStarted" /> should cause the quick access wallet UI
-              to be dismissed.</description>
+          <description>If the user commences an NFC payment, the service may send a <see cref="T:Android.Service.QuickAccessWallet.WalletServiceEvent" />
+            to the System indicating that the wallet application now needs to show the activity associated
+            with making a payment. Sending a <see cref="T:Android.Service.QuickAccessWallet.WalletServiceEvent" /> of type
+            <see cref="F:Android.Service.QuickAccessWallet.WalletServiceEventType.NfcPaymentStarted" /> should cause the quick access wallet UI
+            to be dismissed.</description>
         </item>
         <item>
           <description>When the wallet is dismissed, the Android System will notify the service through
-              <see cref="M:Android.Service.QuickAccessWallet.QuickAccessWalletService.OnWalletDismissed" />.</description>
+            <see cref="M:Android.Service.QuickAccessWallet.QuickAccessWalletService.OnWalletDismissed" />.</description>
         </item>
       </list>
       <para>The workflow is designed to minimize the time that the Android System is bound to the
@@ -108,7 +115,7 @@
       <para>The service also provides pending intents to override the system's Quick Access activities
             via the <see cref="P:Android.Service.QuickAccessWallet.QuickAccessWalletService.TargetActivityPendingIntent" /> and the
             <see cref="P:Android.Service.QuickAccessWallet.QuickAccessWalletService.GestureTargetActivityPendingIntent" /> method.</para>
-      <para>"ErrorHandling"&gt;&lt;h3&gt;Error handling&lt;/h3&gt;</para>
+      <para><b>Error handling</b></para>
       <para>If the service encountered an error processing the request, it should call
             <see cref="M:Android.Service.QuickAccessWallet.IGetWalletCardsCallback.OnFailure(Android.Service.QuickAccessWallet.GetWalletCardsError)" />.
             For performance reasons, it's paramount that the service calls either
@@ -116,38 +123,32 @@
             <see cref="M:Android.Service.QuickAccessWallet.IGetWalletCardsCallback.OnFailure(Android.Service.QuickAccessWallet.GetWalletCardsError)" /> for each
             <see cref="M:Android.Service.QuickAccessWallet.QuickAccessWalletService.OnWalletCardsRequested(Android.Service.QuickAccessWallet.GetWalletCardsRequest,Android.Service.QuickAccessWallet.IGetWalletCardsCallback)" /> received - if it doesn't, the request will eventually time out
             and be discarded by the Android System.</para>
-      <para>"ManifestEntry"&gt;&lt;h3&gt;Manifest entry&lt;/h3&gt;</para>
+      <para><b>Manifest entry</b></para>
       <para>QuickAccessWalletService must require the permission
             "android.permission.BIND_QUICK_ACCESS_WALLET_SERVICE".</para>
-      <code lang="text/java">{@literal
-            &lt;service
-                android:name=".MyQuickAccessWalletService"
-                android:label="@string/my_default_tile_label"
-                android:icon="@drawable/my_default_icon_label"
-                android:logo="@drawable/my_wallet_logo"
-                android:permission="android.permission.BIND_QUICK_ACCESS_WALLET_SERVICE"&gt;
-                &lt;intent-filter&gt;
-                    &lt;action android:name="android.service.quickaccesswallet.QuickAccessWalletService" /&gt;
-                    &lt;category android:name="android.intent.category.DEFAULT"/&gt;
-                &lt;/intent-filter&gt;
-                &lt;meta-data android:name="android.quickaccesswallet"
-                     android:resource="@xml/quickaccesswallet_configuration" /&gt;;
-            &lt;/service&gt;}
-            </code>
+      <code lang="text/java">&lt;service
+    android:name=".MyQuickAccessWalletService"
+    android:label="@string/my_default_tile_label"
+    android:icon="@drawable/my_default_icon_label"
+    android:logo="@drawable/my_wallet_logo"
+    android:permission="android.permission.BIND_QUICK_ACCESS_WALLET_SERVICE"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.service.quickaccesswallet.QuickAccessWalletService" /&gt;
+        &lt;category android:name="android.intent.category.DEFAULT"/&gt;
+    &lt;/intent-filter&gt;
+    &lt;meta-data android:name="android.quickaccesswallet"
+         android:resource="@xml/quickaccesswallet_configuration" /&gt;;
+&lt;/service&gt;</code>
       <para>The &lt;meta-data&gt; element includes an android:resource attribute that points to an
             XML resource with further details about the service. The <c>quickaccesswallet_configuration</c>
             in the example above specifies an activity that allows the users to view the entire wallet.
             The following example shows the quickaccesswallet_configuration XML resource:</para>
-      <para />
-      <code lang="text/java">{@literal
-            &lt;quickaccesswallet-service
-              xmlns:android="http://schemas.android.com/apk/res/android"
-              android:settingsActivity="com.example.android.SettingsActivity"
-              android:shortcutLongLabel="@string/my_wallet_empty_state_text"
-              android:shortcutShortLabel="@string/my_wallet_button_text"
-              android:targetActivity="com.example.android.WalletActivity"/&gt;
-            }
-            </code>
+      <code lang="text/java">&lt;quickaccesswallet-service
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  android:settingsActivity="com.example.android.SettingsActivity"
+  android:shortcutLongLabel="@string/my_wallet_empty_state_text"
+  android:shortcutShortLabel="@string/my_wallet_button_text"
+  android:targetActivity="com.example.android.WalletActivity"/&gt;</code>
       <para>The entry for <c>settingsActivity</c> should contain the fully qualified class name of an
             activity that allows the user to modify the settings for this service. The <c>targetActivity</c>
             entry should contain the fully qualified class name of an activity that allows the user to view
@@ -421,9 +422,12 @@
         <Parameter Name="intent" Type="Android.Content.Intent" />
       </Parameters>
       <Docs>
-        <param name="intent">The binding intent. Its action must be <see cref="F:Android.Service.QuickAccessWallet.QuickAccessWalletService.ServiceInterface" />.</param>
+        <param name="intent">The Intent that was used to bind to this service,
+                as given to <c>Context.bindService</c>.  Note that any extras that were included with
+                the Intent at that point will <i>not</i> be seen here. This value cannot be null.</param>
         <summary>Return the communication channel to the service.</summary>
-        <returns>The wallet service communication interface when the intent action matches <see cref="F:Android.Service.QuickAccessWallet.QuickAccessWalletService.ServiceInterface" />; otherwise, <see langword="null" />.</returns>
+        <returns>Return an IBinder through which clients can call on to the
+                service. This value may be null.</returns>
         <remarks>
           <para>Return the communication channel to the service. May return null if clients can not bind to the service. The returned IBinder is usually for a complex interface that has been described using aidl.</para>
           <para>Note that unlike other application components, calls on to the IBinder interface returned here may not happen on the main thread of the process. More information about the main thread can be found in Processes and Threads.</para>

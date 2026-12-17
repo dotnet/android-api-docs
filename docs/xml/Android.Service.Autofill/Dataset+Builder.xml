@@ -214,6 +214,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if no field was set (through
+                <see cref="M:Android.Service.Autofill.Dataset.Builder.SetField(Android.Views.Autofill.AutofillId,Android.Service.Autofill.Field)" />), or if <see cref="M:Android.Service.Autofill.Dataset.Builder.Build" /> was already called.</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
@@ -334,29 +336,32 @@
         <summary>Sets the value of a field.</summary>
         <returns>this builder.</returns>
         <remarks>
-          <para>Sets the value of a field. Before Android 13, this information could be provided using several overloads such as <see cref="M:Android.Service.Autofill.Dataset.Builder.SetValue(Android.Views.Autofill.AutofillId,Android.Views.Autofill.AutofillValue)" />. This method replaces those with a Builder pattern. For example, the old workflow for setting a field would be:</para>
-          <code lang="text/java"> Dataset.Builder dataset = new Dataset.Builder();
- if (filter != null) {
-     if (presentation != null) {
-         if (inlinePresentation != null) {
-             dataset.setValue(id, value, filter, presentation, inlinePresentation);
-         } else {
-             dataset.setValue(id, value, filter, presentation);
-         }
-     } else {
-         dataset.setValue(id, value, filter);
-     }
- } else {
-     if (presentation != null) {
-         if (inlinePresentation != null) {
-             dataset.setValue(id, value, presentation, inlinePresentation);
-         } else {
-             dataset.setValue(id, value, presentation);
-         }
-     } else {
-         dataset.setValue(id, value);
-     }
- }</code>
+          <para>Sets the value of a field.
+            Before Android 13, this information could be provided using several overloaded
+            setValue(...) methods. This method replaces those with a Builder pattern.
+            For example, in the old workflow, the app sets a field would be:</para>
+          <code lang="text/java">Dataset.Builder dataset = new Dataset.Builder();
+if (filter != null) {
+    if (presentation != null) {
+        if (inlinePresentation != null) {
+            dataset.setValue(id, value, filter, presentation, inlinePresentation)
+        } else {
+            dataset.setValue(id, value, filter, presentation);
+        }
+    } else {
+        dataset.setValue(id, value, filter);
+    }
+} else {
+    if (presentation != null) {
+        if (inlinePresentation != null) {
+            dataset.setValue(id, value, presentation, inlinePresentation)
+        } else {
+            dataset.setValue(id, value, presentation);
+        }
+    } else {
+        dataset.setValue(id, value);
+    }
+}</code>
           <para>The new workflow would be:</para>
           <code lang="text/java">Field.Builder fieldBuilder = new Field.Builder();
 if (value != null) {
@@ -382,6 +387,7 @@ dataset.setField(id, fieldBuilder.build());</code>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/autofill/Dataset.Builder#setField(android.view.autofill.AutofillId,%20android.service.autofill.Field)" title="Reference documentation">Android reference for <code>android.service.autofill.Dataset.Builder.setField</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if <see cref="M:Android.Service.Autofill.Dataset.Builder.Build" /> was already called.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetField">
@@ -417,10 +423,22 @@ dataset.setField(id, fieldBuilder.build());</code>
         <summary>Adds a field to this Dataset with a specific type.</summary>
         <returns>this builder. This value cannot be null.</returns>
         <remarks>
-          <para>Adds a field to this Dataset with a specific type. This is used to send back Field information when Autofilling with platform detections is on. Platform detections are on when receiving a populated list from <see cref="P:Android.Service.Autofill.FillRequest.Hints" />. Populate every field/type known for this user for this app. For example, if <see cref="P:Android.Service.Autofill.FillRequest.Hints" /> contains "username" and "password", a new Dataset should be created that calls this method twice, one for the username, then another for the password (assuming the only one credential pair is found for the user). If a user has two credential pairs, then two Datasets should be created, and so on.</para>
+          <para>Adds a field to this Dataset with a specific type. This is used to send back Field
+            information when Autofilling with platform detections is on.
+            Platform detections are on when receiving a populated list from
+            FillRequest#getHints().
+            Populate every field/type known for this user for this app.
+            For example, if getHints() contains "username" and "password",
+            a new Dataset should be created that calls this method twice,
+            one for the username, then another for the password (assuming
+            the only one credential pair is found for the user). If a user
+            has two credential pairs, then two Datasets should be created,
+            and so on.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/autofill/Dataset.Builder#setField(java.lang.String,%20android.service.autofill.Field)" title="Reference documentation">Android reference for <code>android.service.autofill.Dataset.Builder.setField</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if <see cref="M:Android.Service.Autofill.Dataset.Builder.Build" /> was already called
+                or this builder also contains AutofillId information</exception>
       </Docs>
     </Member>
     <Member MemberName="SetFieldForAllHints">
@@ -454,10 +472,15 @@ dataset.setField(id, fieldBuilder.build());</code>
         <summary>Adds a field to this Dataset that is relevant to all applicable hints.</summary>
         <returns>this builder. This value cannot be null.</returns>
         <remarks>
-          <para>Adds a field to this Dataset that is relevant to all applicable hints. This is used to provide field information when autofill with platform detections is enabled. Platform detections are on when receiving a populated list from <see cref="P:Android.Service.Autofill.FillRequest.Hints" />.</para>
+          <para>Adds a field to this Dataset that is relevant to all applicable hints. This is used to
+            provide field information when autofill with platform detections is enabled.
+            Platform detections are on when receiving a populated list from
+            FillRequest#getHints().</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/autofill/Dataset.Builder#setFieldForAllHints(android.service.autofill.Field)" title="Reference documentation">Android reference for <code>android.service.autofill.Dataset.Builder.setFieldForAllHints</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if <see cref="M:Android.Service.Autofill.Dataset.Builder.Build" /> was already called
+                or this builder also contains AutofillId information</exception>
       </Docs>
     </Member>
     <Member MemberName="SetId">
@@ -499,10 +522,23 @@ dataset.setField(id, fieldBuilder.build());</code>
         <returns>this builder. This value cannot be null.</returns>
         <remarks>
           <para>Sets the id for the dataset so its usage can be tracked.</para>
-          <para>Dataset usage can be tracked for 2 purposes: For statistical purposes, the service can read <see cref="P:Android.Service.Autofill.AutofillService.FillEventHistory" /> when handling <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" /> calls; For normal autofill workflow, the service can read <see cref="P:Android.Service.Autofill.SaveRequest.DatasetIds" /> when handling <see cref="M:Android.Service.Autofill.AutofillService.OnSaveRequest(Android.Service.Autofill.SaveRequest,Android.Service.Autofill.SaveCallback)" /> calls.</para>
+          <para>Dataset usage can be tracked for 2 purposes:</para>
+          <list type="bullet">
+            <item>
+              <description>For statistical purposes, the service can call
+                <see cref="P:Android.Service.Autofill.AutofillService.FillEventHistory" /> when handling <see cref="M:Android.Service.Autofill.AutofillService.OnFillRequest(Android.Service.Autofill.FillRequest,Android.OS.CancellationSignal,Android.Service.Autofill.FillCallback)" />
+                calls.</description>
+            </item>
+            <item>
+              <description>For normal autofill workflow, the service can call
+                <see cref="P:Android.Service.Autofill.SaveRequest.DatasetIds" /> when handling
+                <see cref="M:Android.Service.Autofill.AutofillService.OnSaveRequest(Android.Service.Autofill.SaveRequest,Android.Service.Autofill.SaveCallback)" /> calls.</description>
+            </item>
+          </list>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/autofill/Dataset.Builder#setId(java.lang.String)" title="Reference documentation">Android reference for <code>android.service.autofill.Dataset.Builder.setId</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if <see cref="M:Android.Service.Autofill.Dataset.Builder.Build" /> was already called.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetInlinePresentation">
