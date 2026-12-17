@@ -467,7 +467,7 @@
         </remarks>
         <since version="Added in API level 3" />
         <exception cref="T:Java.Lang.NullPointerException">if either argument is <c>null</c></exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <see cref="P:Android.Text.Format.Time.AllDay" /> is true but <c>hour</c>, <c>minute</c>, and <c>second</c> are not 0.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If either argument has <see cref="P:Android.Text.Format.Time.AllDay" /> set to <see langword="true" /> and at least one of its hour, minute, or second fields is not zero.</exception>
       </Docs>
     </Member>
     <Member MemberName="CurrentTimezone">
@@ -1386,11 +1386,10 @@
             
             To parse a date-time string and convert it to UTC milliseconds, do
             something like this:</para>
-          <code lang="text/java">Time time = new Time();
-              String date = "20081013T160000Z";
-              time.parse(date);
-              long millis = time.normalize(false);
-            </code>
+          <code lang="csharp">using var time = new Android.Text.Format.Time();
+const string date = "20081013T160000Z";
+time.Parse(date);
+long millis = time.Normalize(false);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/text/format/Time#parse(java.lang.String)" title="Reference documentation">Java documentation for <code>android.text.format.Time.parse(java.lang.String)</code>.</a>
@@ -2059,15 +2058,14 @@
             correct value of the "isDst" field is when the time is inherently
             ambiguous because it falls in the hour that is repeated when switching
             from Daylight-Saving Time to Standard Time.</para>
-          <para>Here is an example where <c>toMillis(true)</c> adjusts the time,
-            assuming that DST changes at 2am on Sunday, Nov 4, 2007.</para>
-          <code lang="text/java">Time time = new Time();
-            time.set(4, 10, 2007);  // set the date to Nov 4, 2007, 12am
-            time.normalize(false);       // this sets isDst = 1
-            time.monthDay += 1;     // changes the date to Nov 5, 2007, 12am
-            millis = time.toMillis(false);   // millis is Nov 4, 2007, 11pm
-            millis = time.toMillis(true);    // millis is Nov 5, 2007, 12am
-            </code>
+          <para>Here is an example where <c>ToMillis(true)</c> gives a different result from
+            <c>ToMillis(false)</c>. In Los Angeles, daylight saving time ended at 2 a.m. on November 4, 2007.</para>
+          <code lang="csharp">using var time = new Android.Text.Format.Time("America/Los_Angeles");
+time.Set(4, 10, 2007); // November 4, 2007, at midnight. Months are zero-based.
+time.Normalize(false); // Sets IsDst to 1.
+time.MonthDay += 1; // November 5, 2007, at midnight; IsDst is still 1.
+long usingStoredDst = time.ToMillis(false); // November 4, 2007, at 11 p.m.
+long ignoringStoredDst = time.ToMillis(true); // November 5, 2007, at midnight.</code>
           <para>To avoid this problem, use <c>toMillis(true)</c>
             after adding or subtracting days or explicitly setting the "monthDay"
             field.  On the other hand, if you are adding
