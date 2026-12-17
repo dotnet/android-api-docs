@@ -1217,7 +1217,7 @@
             always be a duration of one hour earlier.
             This may cause the local date-time to change by an amount other than one hour.
             Note that this is a different approach to that used by days, months and years,
-            thus subtracting one day is not the same as subtracting 24 hours.</para>
+            thus subtracting one day is not always the same as subtracting 24 hours.</para>
           <para>For example, consider a time-zone, such as 'Europe/Paris', where the
             Autumn DST cutover means that the local times 02:00 to 02:59 occur twice
             changing from offset +02:00 in summer to +01:00 in winter.</para>
@@ -2521,7 +2521,7 @@
             always be a duration of one hour later.
             This may cause the local date-time to change by an amount other than one hour.
             Note that this is a different approach to that used by days, months and years,
-            thus adding one day is not the same as adding 24 hours.</para>
+            thus adding one day is not always the same as adding 24 hours.</para>
           <para>For example, consider a time-zone, such as 'Europe/Paris', where the
             Autumn DST cutover means that the local times 02:00 to 02:59 occur twice
             changing from offset +02:00 in summer to +01:00 in winter.</para>
@@ -3276,13 +3276,13 @@ amount = MONTHS.between(start, end);</code>
           <para>The calculation for date and time units differ.</para>
           <para>Date units operate on the local time-line, using the local date-time.
             For example, the period from noon on day 1 to noon the following day
-            in days will always be counted as exactly one day, irrespective of whether
+            in the same zone in days will always be counted as exactly one day, irrespective of whether
             there was a daylight savings change or not.</para>
           <para>Time units operate on the instant time-line.
             The calculation effectively converts both zoned date-times to instants
             and then calculates the period between the instants.
             For example, the period from noon on day 1 to noon the following day
-            in hours may be 23, 24 or 25 hours (or some other amount) depending on
+            in the same zone in hours may be 23, 24 or 25 hours (or some other amount) depending on
             whether there was a daylight savings change or not.</para>
           <para>If the unit is not a <c>ChronoUnit</c>, then the result of this method
             is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalUnit.Between(Java.Time.Temporal.ITemporal,Java.Time.Temporal.ITemporal)" />
@@ -3355,9 +3355,11 @@ result = zonedDateTime.with(time);</code>
             as an argument typically has no effect. The offset of a <c>ZonedDateTime</c> is
             controlled primarily by the time-zone. As such, changing the offset does not generally
             make sense, because there is only one valid offset for the local date-time and zone.
-            If the zoned date-time is in a daylight savings overlap, then the offset is used
-            to switch between the two valid offsets. In all other cases, the offset is ignored.</para>
-          <para>The result of this method is obtained by invoking the
+            If the zoned date-time is in a daylight savings overlap, then an offset that is valid for the
+            local date-time and zone is used to switch between the two valid offsets.
+            An offset that is not valid for the local date-time and zone is ignored, as is the offset in all other cases.</para>
+          <para>For adjusters other than <c>LocalDate</c>, <c>LocalTime</c>, <c>LocalDateTime</c>, <c>OffsetDateTime</c>,
+            <c>Instant</c> and <c>ZoneOffset</c>, the result of this method is obtained by invoking the
             <see cref="M:Java.Time.Temporal.ITemporalAdjuster.AdjustInto(Java.Time.Temporal.ITemporal)" /> method on the
             specified adjuster passing <c>this</c> as the argument.</para>
           <para>This instance is immutable and unaffected by this method call.</para>
@@ -3420,8 +3422,9 @@ result = zonedDateTime.with(time);</code>
             The offset of a <c>ZonedDateTime</c> is controlled primarily by the time-zone.
             As such, changing the offset does not generally make sense, because there is only
             one valid offset for the local date-time and zone.
-            If the zoned date-time is in a daylight savings overlap, then the offset is used
-            to switch between the two valid offsets. In all other cases, the offset is ignored.
+            If the zoned date-time is in a daylight savings overlap, then an offset that is valid for the
+            local date-time and zone is used to switch between the two valid offsets.
+            An offset that is not valid for the local date-time and zone is ignored, as is the offset in all other cases.
             If the new offset value is outside the valid range then a <c>DateTimeException</c> will be thrown.</para>
           <para>The other <see cref="M:Java.Time.ZonedDateTime.IsSupported(Java.Time.Temporal.ITemporalField)">supported fields</see> will behave as per
             the matching method on <see cref="M:Java.Time.LocalDateTime.With(Java.Time.Temporal.ITemporalField,System.Int64)">LocalDateTime</see>.
