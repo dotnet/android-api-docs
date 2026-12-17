@@ -333,7 +333,7 @@
         <remarks>
           <para>Report a JavaScript error message to the host application. The ChromeClient
             should override this to process the log message as they see fit.</para>
-          <para>This member is deprecated. Use <c>#onConsoleMessage(ConsoleMessage) onConsoleMessage(ConsoleMessage)</c>
+          <para>This member is deprecated. Use <see cref="M:Android.Webkit.WebChromeClient.OnConsoleMessage(Android.Webkit.ConsoleMessage)" />
                  instead.</para>
           <para>
             <format type="text/html">
@@ -385,10 +385,9 @@
                                  such as the user clicking a link.</param>
         <param name="resultMsg">The message to send when once a new WebView has been
                              created. resultMsg.obj is a
-                             <c>WebView.WebViewTransport</c> object. This should be
+                             <see cref="T:Android.Webkit.WebView.WebViewTransport" /> object. This should be
                              used to transport the new WebView, by calling
-                             <c>WebView.WebViewTransport#setWebView(WebView)
-                             WebView.WebViewTransport.setWebView(WebView)</c>.</param>
+                             <see cref="P:Android.Webkit.WebView.WebViewTransport.WebView" />.</param>
         <summary>Request the host application to create a new window.</summary>
         <returns>This method should return <c>true</c> if the host application will
                     create a new window, in which case resultMsg should be sent to
@@ -467,11 +466,21 @@
         <param name="estimatedDatabaseSize">The estimated size of the offending
                                          database, in bytes</param>
         <param name="totalQuota">The total quota for all origins, in bytes</param>
-        <param name="quotaUpdater">An instance of <c>WebStorage.QuotaUpdater</c> which
+        <param name="quotaUpdater">An instance of <see cref="T:Android.Webkit.WebStorage.IQuotaUpdater" /> which
                                 must be used to inform the WebView of the new quota.</param>
         <summary>Tell the client that the quota has been exceeded for the Web SQL Database
             API for a particular origin and request a new quota.</summary>
         <remarks>
+          <para>Tell the client that the quota has been exceeded for the Web SQL Database
+            API for a particular origin and request a new quota. The client must
+            respond by invoking the
+            <see cref="M:Android.Webkit.WebStorage.IQuotaUpdater.UpdateQuota(System.Int64)" />
+            method of the supplied <see cref="T:Android.Webkit.WebStorage.IQuotaUpdater" /> instance. The
+            minimum value that can be set for the new quota is the current quota. The
+            default implementation responds with the current quota, so the quota will
+            not be increased.</para>
+          <para>This member is deprecated. This method is no longer called; WebView now uses the HTML5 / JavaScript Quota
+            Management API.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/webkit/WebChromeClient#onExceededDatabaseQuota(java.lang.String,%20java.lang.String,%20long,%20long,%20long,%20android.webkit.WebStorage.QuotaUpdater)" title="Reference documentation">Java documentation for <code>android.webkit.WebChromeClient.onExceededDatabaseQuota(java.lang.String, java.lang.String, long, long, long, android.webkit.WebStorage.QuotaUpdater)</code>.</a>
@@ -509,12 +518,12 @@
       <Docs>
         <summary>Notify the host application that a request for Geolocation permissions,
             made with a previous call to
-            <c>#onGeolocationPermissionsShowPrompt(String,GeolocationPermissions.Callback) onGeolocationPermissionsShowPrompt()</c>
+            <see cref="M:Android.Webkit.WebChromeClient.OnGeolocationPermissionsShowPrompt(System.String,Android.Webkit.GeolocationPermissions.ICallback)" />
             has been canceled.</summary>
         <remarks>
           <para>Notify the host application that a request for Geolocation permissions,
             made with a previous call to
-            <c>#onGeolocationPermissionsShowPrompt(String,GeolocationPermissions.Callback) onGeolocationPermissionsShowPrompt()</c>
+            <see cref="M:Android.Webkit.WebChromeClient.OnGeolocationPermissionsShowPrompt(System.String,Android.Webkit.GeolocationPermissions.ICallback)" />
             has been canceled. Any related UI should therefore be hidden.</para>
           <para>
             <format type="text/html">
@@ -562,6 +571,16 @@
             is attempting to use the Geolocation API, but no permission state is
             currently set for that origin.</summary>
         <remarks>
+          <para>Notify the host application that web content from the specified origin
+            is attempting to use the Geolocation API, but no permission state is
+            currently set for that origin. The host application should invoke the
+            specified callback with the desired permission state. See
+            <see cref="T:Android.Webkit.GeolocationPermissions" /> for details.</para>
+          <para>Note that for applications targeting Android N and later SDKs
+            (API level &gt; <see cref="F:Android.OS.BuildVersionCodes.M" />)
+            this method is only called for requests originating from secure
+            origins such as https. On non-secure origins geolocation requests
+            are automatically denied.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/webkit/WebChromeClient#onGeolocationPermissionsShowPrompt(java.lang.String,%20android.webkit.GeolocationPermissions.Callback)" title="Reference documentation">Java documentation for <code>android.webkit.WebChromeClient.onGeolocationPermissionsShowPrompt(java.lang.String, android.webkit.GeolocationPermissions.Callback)</code>.</a>
@@ -600,10 +619,10 @@
         <summary>Notify the host application that the current page has exited full screen mode.</summary>
         <remarks>
           <para>Notify the host application that the current page has exited full screen mode. The host
-            application must hide the custom View (the View which was previously passed to <c>#onShowCustomView(View, CustomViewCallback) onShowCustomView()</c>). After this call, web
+            application must hide the custom View (the View which was previously passed to <see cref="M:Android.Webkit.WebChromeClient.OnShowCustomView(Android.Views.View,Android.Webkit.WebChromeClient.ICustomViewCallback)" />). After this call, web
             content will render in the original WebView again.</para>
           <para><b>Note:</b> if overriding this method, the application must also override
-            <c>#onShowCustomView(View, CustomViewCallback) onShowCustomView()</c>.</para>
+            <see cref="M:Android.Webkit.WebChromeClient.OnShowCustomView(Android.Views.View,Android.Webkit.WebChromeClient.ICustomViewCallback)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/webkit/WebChromeClient#onHideCustomView()" title="Reference documentation">Java documentation for <code>android.webkit.WebChromeClient.onHideCustomView()</code>.</a>
@@ -1117,11 +1136,20 @@
                                    Cache operation that triggered this notification,
                                    in bytes.</param>
         <param name="quota">the current maximum Application Cache size, in bytes</param>
-        <param name="quotaUpdater">An instance of <c>WebStorage.QuotaUpdater</c> which
+        <param name="quotaUpdater">An instance of <see cref="T:Android.Webkit.WebStorage.IQuotaUpdater" /> which
                                 must be used to inform the WebView of the new quota.</param>
         <summary>Notify the host application that the Application Cache has reached the
             maximum size.</summary>
         <remarks>
+          <para>Notify the host application that the Application Cache has reached the
+            maximum size. The client must respond by invoking the
+            <see cref="M:Android.Webkit.WebStorage.IQuotaUpdater.UpdateQuota(System.Int64)" />
+            method of the supplied <see cref="T:Android.Webkit.WebStorage.IQuotaUpdater" /> instance. The
+            minimum value that can be set for the new quota is the current quota. The
+            default implementation responds with the current quota, so the quota will
+            not be increased.</para>
+          <para>This member is deprecated. This method is no longer called; WebView now uses the HTML5 / JavaScript Quota
+            Management API.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/webkit/WebChromeClient#onReachedMaxAppCacheSize(long,%20long,%20android.webkit.QuotaUpdater)" title="Reference documentation">Java documentation for <code>android.webkit.WebChromeClient.onReachedMaxAppCacheSize(long, long, android.webkit.QuotaUpdater)</code>.</a>
@@ -1336,11 +1364,24 @@
       </Parameters>
       <Docs>
         <param name="view">is the View object to be shown.</param>
-        <param name="callback">is the callback to be invoked if and when the view
-            is dismissed.</param>
-        <summary>Notify the host application that the current page would
-            like to show a custom View in a particular orientation.</summary>
+        <param name="callback">invoke this callback to request the page to exit
+            full screen mode.</param>
+        <summary>Notify the host application that the current page has entered full screen mode.</summary>
         <remarks>
+          <para>Notify the host application that the current page has entered full screen mode. After this
+            call, web content will no longer be rendered in the WebView, but will instead be rendered
+            in <c>view</c>. The host application should add this View to a Window which is configured
+            with <see cref="F:Android.Views.WindowManagerFlags.Fullscreen" /> flag in order to
+            actually display this web content full screen.</para>
+          <para>The application may explicitly exit fullscreen mode by invoking <c>callback</c> (ex. when
+            the user presses the back button). However, this is generally not necessary as the web page
+            will often show its own UI to close out of fullscreen. Regardless of how the WebView exits
+            fullscreen mode, WebView will invoke <see cref="M:Android.Webkit.WebChromeClient.OnHideCustomView" />, signaling for the
+            application to remove the custom View.</para>
+          <para>If this method is not overridden, WebView will report to the web page it does not support
+            fullscreen mode and will not honor the web page's request to run in fullscreen mode.</para>
+          <para><b>Note:</b> if overriding this method, the application must also override
+            <see cref="M:Android.Webkit.WebChromeClient.OnHideCustomView" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/webkit/WebChromeClient#onShowCustomView(android.view.View,%20android.webkit.WebChromeClient.CustomViewCallback)" title="Reference documentation">Java documentation for <code>android.webkit.WebChromeClient.onShowCustomView(android.view.View, android.webkit.WebChromeClient.CustomViewCallback)</code>.</a>
@@ -1393,12 +1434,16 @@
       <Docs>
         <param name="view">is the View object to be shown.</param>
         <param name="requestedOrientation">An orientation constant as used in
-            <c>ActivityInfo#screenOrientation ActivityInfo.screenOrientation</c>.</param>
+            <see cref="P:Android.Content.PM.ActivityInfo.ScreenOrientation" />.</param>
         <param name="callback">is the callback to be invoked if and when the view
             is dismissed.</param>
         <summary>Notify the host application that the current page would
             like to show a custom View in a particular orientation.</summary>
         <remarks>
+          <para>Notify the host application that the current page would
+            like to show a custom View in a particular orientation.</para>
+          <para>This member is deprecated. This method supports the obsolete plugin mechanism,
+            and will not be invoked in future</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/webkit/WebChromeClient#onShowCustomView(android.view.View,%20int,%20android.webkit.WebChromeClient.CustomViewCallback)" title="Reference documentation">Java documentation for <code>android.webkit.WebChromeClient.onShowCustomView(android.view.View, int, android.webkit.WebChromeClient.CustomViewCallback)</code>.</a>
@@ -1441,14 +1486,35 @@
         <param name="webView">The WebView instance that is initiating the request.</param>
         <param name="filePathCallback">Invoke this callback to supply the list of paths to files to upload,
                                     or <c>null</c> to cancel. Must only be called if the
-                                    <c>#onShowFileChooser</c> implementation returns <c>true</c>.</param>
+                                    <see cref="M:Android.Webkit.WebChromeClient.OnShowFileChooser(Android.Webkit.WebView,Android.Webkit.IValueCallback,Android.Webkit.WebChromeClient.FileChooserParams)" /> implementation returns <c>true</c>.</param>
         <param name="fileChooserParams">Describes the mode of file chooser to be opened, and options to be
                                      used with it.</param>
-        <summary>Tell the client to show a file chooser.</summary>
+        <summary>Asks the client app to show a file chooser.</summary>
         <returns>
           <c>true</c> if filePathCallback will be invoked, <c>false</c> to use default
                     handling.</returns>
         <remarks>
+          <para>Asks the client app to show a file chooser. The web page has requested to either upload or
+            save a file, such as from a 'file' input in an HTML form or due to a JavaScript API call. The
+            client app can decide whether to show the user a file chooser dialog or to programmatically
+            handle the request. This can be invoked both for uploads and downloads, and it can also be
+            invoked for single files, multiple files, or entire folders. Client apps should check <c>fileChooserParams</c> for details about what type of file is being requested.</para>
+          <para>To show the user a file chooser dialog, override this callback to return <c>true</c> and
+            store the <c>filePathCallback</c> in a variable. Present the dialog to the user and when
+            they reply, invoke the callback with a URI which points to the file. Make sure to check the
+            <c>fileChooserParams</c> in order to show appropriate options in the file chooser dialog,
+            such as automatically filtering by relevant file type (see <see cref="M:Android.Webkit.WebChromeClient.FileChooserParams.GetAcceptTypes" />).</para>
+          <para>To handle each request programmatically, respond to this callback with <c>true</c>. You
+            can invoke <c>filePathCallback</c> with <c>null</c> in order to cancel the request or you
+            can invoke the callback with a URI to actual file or folder.</para>
+          <para>The default behavior is that WebView will cancel all file requests.</para>
+          <para><b>Note:</b> WebView does not enforce any restrictions on
+            the chosen file(s). WebView can access all files that your app can access.
+            In case the file(s) are chosen through an untrusted source such as a third-party
+            app, it is your own app's responsibility to check what the returned Uris
+            refer to before calling the <c>filePathCallback</c>. See
+            <see cref="M:Android.Webkit.WebChromeClient.FileChooserParams.CreateIntent" /> and <see cref="M:Android.Webkit.WebChromeClient.FileChooserParams.ParseResult(System.Int32,Android.Content.Intent)" /> for more
+            details.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/webkit/WebChromeClient#onShowFileChooser(android.webkit.WebView,%20android.webkit.ValueCallback,%20android.webkit.FileChooserParams)" title="Reference documentation">Java documentation for <code>android.webkit.WebChromeClient.onShowFileChooser(android.webkit.WebView, android.webkit.ValueCallback, android.webkit.FileChooserParams)</code>.</a>
