@@ -35,7 +35,7 @@
       <para>CallControl provides client side control of a call.  Each Call will get an individual CallControl
             instance in which the client can alter the state of the associated call.  Outgoing and incoming
             calls should move to active (via <see cref="M:Android.Telecom.CallControl.SetActive(Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver)" /> or
-            answered (via <c>CallControl#answer(int, Executor, OutcomeReceiver)</c> before 60 seconds.  If
+            answered (via <see cref="M:Android.Telecom.CallControl.Answer(System.Int32,Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver)" /> before 60 seconds.  If
             the new call is not moved to active or answered before 60 seconds, the call will be disconnected.</para>
       <para>Each method is Transactional meaning that it can succeed or fail. If a transaction succeeds,
             the <see cref="M:Android.OS.IOutcomeReceiver.OnResult(Java.Lang.Object)" /> will be called by Telecom.  Otherwise, the
@@ -90,8 +90,7 @@
         <Parameter Name="callback" Type="Android.OS.IOutcomeReceiver" />
       </Parameters>
       <Docs>
-        <param name="callType">The integer value of <see cref="F:Android.Telecom.CallType.AudioCall" />
-                              or <see cref="F:Android.Telecom.CallType.VideoCall" /> to report to Telecom. Telecom will store the call type if another
+        <param name="callType">to report to Telecom. Telecom will store CallType in the event another
                               service/device requests it in order to continue the call on another screen.</param>
         <param name="executor">The <c>Executor</c> on which the <c>OutcomeReceiver</c> callback
                               will be called on.</param>
@@ -192,13 +191,13 @@
       </Parameters>
       <Docs>
         <param name="disconnectCause">represents the cause for disconnecting the call.  The only valid
-                                   codes for the <c>android.telecom.DisconnectCause</c> passed in are:
-                                   &lt;ul&gt;
-                                   &lt;li&gt;<see cref="F:Android.Telecom.Causes.Local" />&lt;/li&gt;
-                                   &lt;li&gt;<see cref="F:Android.Telecom.Causes.Remote" />&lt;/li&gt;
-                                   &lt;li&gt;<see cref="F:Android.Telecom.Causes.Rejected" />&lt;/li&gt;
-                                   &lt;li&gt;<see cref="F:Android.Telecom.Causes.Missed" />&lt;/li&gt;
-                                   &lt;/ul&gt;</param>
+                                   codes for the <see cref="T:Android.Telecom.DisconnectCause" /> passed in are:
+                                   <list type="bullet">
+                                   <item><description><see cref="F:Android.Telecom.Causes.Local" /></description></item>
+                                   <item><description><see cref="F:Android.Telecom.Causes.Remote" /></description></item>
+                                   <item><description><see cref="F:Android.Telecom.Causes.Rejected" /></description></item>
+                                   <item><description><see cref="F:Android.Telecom.Causes.Missed" /></description></item>
+                                   </list></param>
         <param name="executor">The <c>Executor</c> on which the <c>OutcomeReceiver</c> callback
                                    will be called on.</param>
         <param name="callback">That will be completed on the Telecom side that details success or
@@ -211,7 +210,6 @@
                                    to disconnect the call.  A <c>CallException</c> will be passed
                                    that details why the operation failed.
             
-            &lt;p&gt;
             Note: After the call has been successfully disconnected, calling any CallControl API will
             result in the <see cref="M:Android.OS.IOutcomeReceiver.OnError(Java.Lang.Object)" /> with
             <see cref="F:Android.Telecom.CallExceptionErrorCode.CallIsNotBeingTracked" />.</param>
@@ -350,8 +348,8 @@
         <Parameter Name="callback" Type="Android.OS.IOutcomeReceiver" />
       </Parameters>
       <Docs>
-        <param name="isMuted">The new mute state. <see langword="true" /> mutes the call.
-                            <see langword="false" /> unmutes the call.</param>
+        <param name="isMuted">The new mute state.  Passing in a <see langword="true" /> for the isMuted
+                            parameter will mute the call.  <see langword="false" /> will unmute the call.</param>
         <param name="executor">The <c>Executor</c> on which the <c>OutcomeReceiver</c> callback
                             will be called on.</param>
         <param name="callback">The <c>OutcomeReceiver</c> that will be completed on the Telecom side
@@ -417,8 +415,8 @@
         <Parameter Name="callback" Type="Android.OS.IOutcomeReceiver" />
       </Parameters>
       <Docs>
-        <param name="callType">The call type to report to Telecom. Pass the integer value of
-                              <see cref="F:Android.Telecom.CallType.AudioCall" /> or <see cref="F:Android.Telecom.CallType.VideoCall" />.</param>
+        <param name="callType">to report to Telecom. To see the valid argument to pass,
+                              see <see cref="T:Android.Telecom.CallType" />.</param>
         <param name="executor">The <c>Executor</c> on which the <c>OutcomeReceiver</c> callback
                               will be called on.</param>
         <param name="callback">that will be completed on the Telecom side that details success or failure
@@ -431,14 +429,14 @@
                               the new video state.  A <c>CallException</c> will be passed
                               that details why the operation failed.</param>
         <summary>Request a new video state for the ongoing call.</summary>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="callType" /> is not the integer value of
-          <see cref="F:Android.Telecom.CallType.AudioCall" /> or <see cref="F:Android.Telecom.CallType.VideoCall" />.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the argument passed for callType is invalid.  To see a
+          list of valid states, see <see cref="T:Android.Telecom.CallType" />.</exception>
         <remarks>
           <para>Request a new video state for the ongoing call. This can only be changed if the application
             has registered a <c>PhoneAccount</c> with the
             <see cref="F:Android.Telecom.PhoneAccountCapability.SupportsVideoCalling" /> and set the
             <see cref="F:Android.Telecom.CallCapabilities.VideoCalling" /> when adding the call via
-            <see cref="M:Android.Telecom.TelecomManager.AddCall(Android.Telecom.CallAttributes,Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver,Android.Telecom.ICallControlCallback,Android.Telecom.ICallEventCallback)" />.</para>
+            <see cref="M:Android.Telecom.TelecomManager.AddCall(Android.Telecom.CallAttributes,Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver,Android.Telecom.ICallControlCallback,Android.Telecom.ICallEventCallback)" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/CallControl#requestVideoState(int,%20java.util.concurrent.Executor,%20android.os.OutcomeReceiver%3Cjava.lang.Void,%20android.telecom.CallException%3E)" title="Reference documentation">Java documentation for <code>android.telecom.CallControl.requestVideoState(int, java.util.concurrent.Executor, android.os.OutcomeReceiver&lt;java.lang.Void, android.telecom.CallException&gt;)</code>.</a>
@@ -489,10 +487,10 @@
         <remarks>
           <para>Raises an event to the <see cref="T:Android.Telecom.InCallService" /> implementations tracking this
             call via <see cref="M:Android.Telecom.Call.Callback.OnConnectionEvent(Android.Telecom.Call,System.String,Android.OS.Bundle)" />.
-            These events and the associated extra keys for the <paramref name="extras" /> parameter are mutually
+            These events and the associated extra keys for the <c>Bundle</c> parameter are mutually
             defined by a VoIP application and <see cref="T:Android.Telecom.InCallService" />. This API is used to
             relay additional information about a call other than what is specified in the
-            <see cref="T:Android.Telecom.CallAttributes" /> to <see cref="T:Android.Telecom.InCallService" /> implementations. This might
+            <see cref="T:Android.Telecom.CallAttributes" /> to <see cref="T:Android.Telecom.InCallService" />s. This might
             include, for example, a change to the list of participants in a meeting, or the name of the
             speakers who have their hand raised. Where appropriate, the <c>InCallService</c>s tracking
             this call may choose to render this additional information about the call. An automotive
@@ -556,7 +554,7 @@
           <para>Request Telecom set the call state to active. This method should be called when either an
             outgoing call is ready to go active or a held call is ready to go active again. For incoming
             calls that are ready to be answered, use
-            <c>CallControl#answer(int, Executor, OutcomeReceiver)</c>.</para>
+            <see cref="M:Android.Telecom.CallControl.Answer(System.Int32,Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/CallControl#setActive(java.util.concurrent.Executor,%20android.os.OutcomeReceiver%3Cjava.lang.Void,%20android.telecom.CallException%3E)" title="Reference documentation">Java documentation for <code>android.telecom.CallControl.setActive(java.util.concurrent.Executor, android.os.OutcomeReceiver&lt;java.lang.Void, android.telecom.CallException&gt;)</code>.</a>
@@ -616,8 +614,8 @@
                                called on success. <see cref="M:Android.OS.IOutcomeReceiver.OnError(Java.Lang.Object)" /> is called if the
                                operation fails; the <c>CallException</c> describes the failure.</param>
         <summary>Sets the VoIP contact URI for an ongoing call.</summary>
-        <exception cref="T:Java.Lang.IllegalArgumentException">A non-null <paramref name="uri" /> has a scheme other than <c>content</c>,
-          has no authority ending in <c>com.android.contacts</c>, or identifies a different user profile.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the provided <c>uri</c> is invalid or improperly
+          formatted.</exception>
         <remarks>
           <para>Sets the VoIP contact URI for an ongoing call.</para>
           <para>Call this method when a VoIP call transitions to or from a group call, such as when a one-to-one call adds participants and becomes a conference. Call it alongside <see cref="M:Android.Telecom.CallControl.SetGroupCallState(System.Boolean,Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver)" />.</para>
@@ -888,8 +886,7 @@
         <Parameter Name="callback" Type="Android.OS.IOutcomeReceiver" FrameworkAlternate="net-android-35.0" />
       </Parameters>
       <Docs>
-        <param name="videoState"><see cref="F:Android.Telecom.CallType.AudioCall" /> or
-                                <see cref="F:Android.Telecom.CallType.VideoCall" /> to report to Telecom. Telecom will store the call type if another
+        <param name="videoState">to report to Telecom. Telecom will store VideoState in the event another
                               service/device requests it in order to continue the call on another screen.</param>
         <param name="executor">The <c>Executor</c> on which the <c>OutcomeReceiver</c> callback
                               will be called on.</param>
@@ -955,8 +952,8 @@
         <Parameter Name="callback" Type="Android.OS.IOutcomeReceiver" FrameworkAlternate="net-android-35.0" />
       </Parameters>
       <Docs>
-        <param name="videoState">The call type to report to Telecom. Pass
-                              <see cref="F:Android.Telecom.CallType.AudioCall" /> or <see cref="F:Android.Telecom.CallType.VideoCall" />.</param>
+        <param name="videoState">to report to Telecom. To see the valid argument to pass,
+                              see <see cref="T:Android.Telecom.CallType" />.</param>
         <param name="executor">The <c>Executor</c> on which the <c>OutcomeReceiver</c> callback
                               will be called on.</param>
         <param name="callback">that will be completed on the Telecom side that details success or failure
@@ -969,14 +966,14 @@
                               the new video state.  A <c>CallException</c> will be passed
                               that details why the operation failed.</param>
         <summary>Request a new video state for the ongoing call.</summary>
-        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="videoState" /> is not
-          <see cref="F:Android.Telecom.CallType.AudioCall" /> or <see cref="F:Android.Telecom.CallType.VideoCall" />.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the argument passed for videoState is invalid.  To see a
+          list of valid states, see <see cref="T:Android.Telecom.CallType" />.</exception>
         <remarks>
           <para>Request a new video state for the ongoing call. This can only be changed if the application
             has registered a <c>PhoneAccount</c> with the
             <see cref="F:Android.Telecom.PhoneAccountCapability.SupportsVideoCalling" /> and set the
             <see cref="F:Android.Telecom.CallCapabilities.VideoCalling" /> when adding the call via
-            <see cref="M:Android.Telecom.TelecomManager.AddCall(Android.Telecom.CallAttributes,Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver,Android.Telecom.ICallControlCallback,Android.Telecom.ICallEventCallback)" />.</para>
+            <see cref="M:Android.Telecom.TelecomManager.AddCall(Android.Telecom.CallAttributes,Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver,Android.Telecom.ICallControlCallback,Android.Telecom.ICallEventCallback)" /></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/CallControl#requestVideoState(int,%20java.util.concurrent.Executor,%20android.os.OutcomeReceiver%3Cjava.lang.Void,%20android.telecom.CallException%3E)" title="Reference documentation">Java documentation for <code>android.telecom.CallControl.requestVideoState(int, java.util.concurrent.Executor, android.os.OutcomeReceiver&lt;java.lang.Void, android.telecom.CallException&gt;)</code>.</a>

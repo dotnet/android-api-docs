@@ -31,13 +31,13 @@
   </Attributes>
   <Docs>
     <summary>This service can be implemented by the default dialer (see
-            <see cref="P:Android.Telecom.TelecomManager.DefaultDialerPackage" />) to allow or disallow
-            incoming calls before they are shown to a user. On Android 10 (API level 29) and later, a third-party app can also implement this service.</summary>
+            <see cref="P:Android.Telecom.TelecomManager.DefaultDialerPackage" />) or a third party app to allow or disallow
+            incoming calls before they are shown to a user.</summary>
     <remarks>
       <para>This service can be implemented by the default dialer (see
-            <see cref="P:Android.Telecom.TelecomManager.DefaultDialerPackage" />) to allow or disallow
-            incoming calls before they are shown to a user. On Android 10 (API level 29) and later, a third-party app can also implement this service,
-            and a <c>CallScreeningService</c> can see outgoing calls for the purpose of providing caller ID services for those calls.</para>
+            <see cref="P:Android.Telecom.TelecomManager.DefaultDialerPackage" />) or a third party app to allow or disallow
+            incoming calls before they are shown to a user. A <c>CallScreeningService</c> can also see
+            outgoing calls for the purpose of providing caller ID services for those calls.</para>
       <para>Below is an example manifest registration for a <c>CallScreeningService</c>.</para>
       <code lang="xml">&lt;service android:name="your.package.YourCallScreeningServiceImplementation"
                      android:permission="android.permission.BIND_SCREENING_SERVICE"
@@ -59,10 +59,10 @@
         </item>
       </list>
       <para><b>Becoming the CallScreeningService</b></para>
-      <para>On Android 10 (API level 29) and later, Telecom will bind to a single app chosen by the user which implements the
+      <para>Telecom will bind to a single app chosen by the user which implements the
             <c>CallScreeningService</c> API when there are new incoming and outgoing calls.</para>
       <para>The code snippet below illustrates how your app can request that it fills the call screening
-            role on Android 10 (API level 29) and later.</para>
+            role.</para>
       <code lang="csharp">using Android.App;
             using Android.App.Roles;
             using Android.Content;
@@ -97,7 +97,7 @@
             }
             </code>
       <para><b>CallScreeningService Lifecycle</b></para>
-      <para>On Android 10 (API level 29) and later, the framework binds to the <c>CallScreeningService</c> implemented by the user-chosen app
+      <para>The framework binds to the <c>CallScreeningService</c> implemented by the user-chosen app
             filling the <see cref="F:Android.App.Roles.RoleManager.RoleCallScreening" /> role when incoming calls are
             received (prior to ringing) and when outgoing calls are placed.  The platform calls the
             <see cref="M:Android.Telecom.CallScreeningService.OnScreenCall(Android.Telecom.Call.Details)" /> method to provide your service with details about the call.</para>
@@ -273,12 +273,8 @@
       </Parameters>
       <Docs>
         <param name="callDetails">Information about a new call, see <c>Call.Details</c>.</param>
-        <summary>Called when a new incoming call is added, or when a new outgoing call is added on Android 10 (API level 29) and later.</summary>
+        <summary>Called when a new incoming or outgoing call is added.</summary>
         <remarks>
-          <para>A <see cref="T:Android.Telecom.CallScreeningService" /> must indicate whether an incoming call is allowed or not by calling
-            <see cref="M:Android.Telecom.CallScreeningService.RespondToCall(Android.Telecom.Call.Details,Android.Telecom.CallScreeningService.CallResponse)" />.</para>
-          <para>On Android 10 (API level 29) and later, your app can tell if a call is an incoming call by checking to see if
-            <see cref="P:Android.Telecom.Call.Details.CallDirection" /> is <see cref="F:Android.Telecom.CallDirection.Incoming" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/CallScreeningService#onScreenCall(android.telecom.Call.Details)" title="Reference documentation">Java documentation for <code>android.telecom.CallScreeningService.onScreenCall(android.telecom.Call.Details)</code>.</a>
@@ -320,8 +316,9 @@
         <Parameter Name="response" Type="Android.Telecom.CallScreeningService+CallResponse" />
       </Parameters>
       <Docs>
-        <param name="callDetails">The call to allow. Must be the same <see cref="T:Android.Telecom.Call.Details" /> instance provided to the
-                               <see cref="T:Android.Telecom.CallScreeningService" /> via <see cref="M:Android.Telecom.CallScreeningService.OnScreenCall(Android.Telecom.Call.Details)" />.</param>
+        <param name="callDetails">The call to allow.
+                               Must be the same <see cref="T:Android.Telecom.Call.Details" /> call which was provided to the
+                               <c>CallScreeningService</c> via <see cref="M:Android.Telecom.CallScreeningService.OnScreenCall(Android.Telecom.Call.Details)" />.</param>
         <param name="response">The <c>CallScreeningService.CallResponse</c> which contains information
             about how to respond to a call.</param>
         <summary>Responds to the given incoming call, either allowing it, silencing it or disallowing it.</summary>

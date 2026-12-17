@@ -126,8 +126,7 @@
             is referred to as the source of the handover, and the video calling app is referred to as the
             destination.</para>
           <para>When considering a handover scenario the <i>initiating</i> device is where a user initiated
-            the handover process (e.g. by calling <c>android.telecom.Call#handoverTo(
-            PhoneAccountHandle, int, Bundle)</c>, and the other device is considered the <i>receiving</i>
+            the handover process (e.g. by calling <see cref="M:Android.Telecom.Call.HandoverTo(Android.Telecom.PhoneAccountHandle,Android.Telecom.VideoProfileState,Android.OS.Bundle)" />, and the other device is considered the <i>receiving</i>
             device.</para>
           <para>For a full discussion of the handover process and the APIs involved, see
             <see cref="M:Android.Telecom.Call.HandoverTo(Android.Telecom.PhoneAccountHandle,Android.Telecom.VideoProfileState,Android.OS.Bundle)" />.</para>
@@ -1013,15 +1012,14 @@
                                   disconnect the call that was added.</param>
         <param name="handshakes">callback that receives <b>actionable</b> updates that originate from
                                   Telecom.</param>
-        <param name="events">callback that receives &lt;b&gt;non&lt;/b&gt;-actionable updates that originate
+        <param name="events">callback that receives <b>non</b>-actionable updates that originate
                                   from Telecom.</param>
         <summary>Add a call to the Android system service Telecom.</summary>
         <remarks>
           <para>Add a call to the Android system service Telecom. This allows the system to start tracking an
             incoming or outgoing call with the specified <c>CallAttributes</c>.  Once a call is added,
             a <c>android.app.Notification.CallStyle</c> notification should be posted and when the
-            call is ready to be disconnected, use <c>CallControl#disconnect(DisconnectCause,
-            Executor, OutcomeReceiver)</c> which is provided by the
+            call is ready to be disconnected, use <see cref="M:Android.Telecom.CallControl.Disconnect(Android.Telecom.DisconnectCause,Java.Util.Concurrent.IExecutor,Android.OS.IOutcomeReceiver)" /> which is provided by the
             <c>pendingControl#onResult(CallControl)</c>.</para>
           <para />
           <para />
@@ -1044,37 +1042,61 @@
           <para />
           <para />
           <para><b>Usage example:</b></para>
-          <code lang="text/java">// Its up to your app on how you want to wrap the objects. One such implementation can be:
-             class MyVoipCall {
-               ...
-                 public CallControlCallEventCallback handshakes = new  CallControlCallback() {
-                                    ...
-                                   }
+          <code lang="csharp">using Android.OS;
+using Android.Runtime;
+using Android.Telecom;
+using Java.Util.Concurrent;
 
-                 public CallEventCallback events = new CallEventCallback() {
-                                    ...
-                                   }
+// Its up to your app on how you want to wrap the objects. One such implementation can be:
+class MyVoipCall
+{
+    // ...
+    public ICallControlCallback Handshakes { get; }
+    public ICallEventCallback Events { get; }
 
-                 public MyVoipCall(String id){
-                     ...
-                 }
-             }
+    public MyVoipCall(string id, ICallControlCallback handshakes, ICallEventCallback events)
+    {
+        // ...
+        Handshakes = handshakes;
+        Events = events;
+    }
+}
 
-            MyVoipCall myFirstOutgoingCall = new MyVoipCall("1");
+class AddCallReceiver : Java.Lang.Object, IOutcomeReceiver
+{
+    readonly IExecutor executor;
+    readonly IOutcomeReceiver disconnectReceiver;
 
-            telecomManager.addCall(callAttributes,
-                                   Runnable::run,
-                                   new OutcomeReceiver() {
-                                         public void onResult(CallControl callControl) {
-                                            // The call has been added successfully. For demonstration
-                                            // purposes, the call is disconnected immediately ...
-                                            callControl.disconnect(
-                                                            new DisconnectCause(DisconnectCause.LOCAL) )
-                                         }
-                                      },
-                                      myFirstOutgoingCall.handshakes,
-                                      myFirstOutgoingCall.events);
-            </code>
+    public AddCallReceiver(IExecutor executor, IOutcomeReceiver disconnectReceiver)
+    {
+        this.executor = executor;
+        this.disconnectReceiver = disconnectReceiver;
+    }
+
+    public void OnResult(Java.Lang.Object? result)
+    {
+        // The call has been added successfully. For demonstration
+        // purposes, the call is disconnected immediately ...
+        var callControl = result.JavaCast&lt;CallControl&gt;();
+        callControl?.Disconnect(new DisconnectCause(Causes.Local), executor, disconnectReceiver);
+    }
+}
+
+static class AddCallExample
+{
+    public static void AddFirstCall(TelecomManager telecomManager, CallAttributes callAttributes,
+        IExecutor executor, ICallControlCallback handshakes, ICallEventCallback events,
+        IOutcomeReceiver disconnectReceiver)
+    {
+        var myFirstOutgoingCall = new MyVoipCall("1", handshakes, events);
+
+        telecomManager.AddCall(callAttributes,
+                               executor,
+                               new AddCallReceiver(executor, disconnectReceiver),
+                               myFirstOutgoingCall.Handshakes,
+                               myFirstOutgoingCall.Events);
+    }
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/TelecomManager#addCall(android.telecom.CallAttributes,%20java.util.concurrent.Executor,%20android.os.OutcomeReceiver%3Candroid.telecom.CallControl,%20android.telecom.CallException%3E,%20android.telecom.CallControlCallback,%20android.telecom.CallEventCallback)" title="Reference documentation">Java documentation for <code>android.telecom.TelecomManager.addCall(android.telecom.CallAttributes, java.util.concurrent.Executor, android.os.OutcomeReceiver&lt;android.telecom.CallControl, android.telecom.CallException&gt;, android.telecom.CallControlCallback, android.telecom.CallEventCallback)</code>.</a>
@@ -4480,10 +4502,10 @@
             <see cref="F:Android.Manifest.Permission.CallPhone" />
 
             Usage example:</para>
-          <code lang="text/java">Uri uri = Uri.fromParts("tel", "12345", null);
-            Bundle extras = new Bundle();
-            extras.putBoolean(TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE, true);
-            telecomManager.placeCall(uri, extras);
+          <code lang="csharp">var uri = Android.Net.Uri.FromParts("tel", "12345", null);
+            var extras = new Bundle();
+            extras.PutBoolean(TelecomManager.ExtraStartCallWithSpeakerphone, true);
+            telecomManager.PlaceCall(uri, extras);
             </code>
           <para>The following keys are supported in the supplied extras.</para>
           <list type="bullet">
@@ -4501,7 +4523,7 @@
             </item>
           </list>
           <para>An app which implements the self-managed <c>ConnectionService</c> API uses
-            <c>#placeCall(Uri, Bundle)</c> to inform Telecom of a new outgoing call.  A self-managed
+            <see cref="M:Android.Telecom.TelecomManager.PlaceCall(Android.Net.Uri,Android.OS.Bundle)" /> to inform Telecom of a new outgoing call.  A self-managed
             <c>ConnectionService</c> must include <see cref="F:Android.Telecom.TelecomManager.ExtraPhoneAccountHandle" /> to specify its
             associated <c>android.telecom.PhoneAccountHandle</c>.
 
