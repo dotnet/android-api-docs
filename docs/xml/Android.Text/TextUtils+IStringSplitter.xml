@@ -39,14 +39,22 @@
             interface. This also has less overhead than split, which uses regular expressions and
             allocates an array to hold the results.</para>
       <para>The most efficient way to use this class is:</para>
-      <code lang="csharp">// Once
-using var splitter = new Android.Text.TextUtils.SimpleStringSplitter(',');
-
-// Once per string to split
-splitter.SetString("a,b");
-while (splitter.HasNext)
+      <code lang="csharp">static class StringSplitterExample
 {
-    System.Console.WriteLine(splitter.Next());
+    static void Split(char delimiter, string text)
+    {
+        // Once
+        Android.Text.TextUtils.IStringSplitter splitter = new Android.Text.TextUtils.SimpleStringSplitter(delimiter);
+
+        // Once per string to split
+        splitter.SetString(text);
+        var iterator = splitter.Iterator();
+        while (iterator.HasNext)
+        {
+            var s = iterator.Next();
+            // ...
+        }
+    }
 }</code>
       <para>
         <format type="text/html">
