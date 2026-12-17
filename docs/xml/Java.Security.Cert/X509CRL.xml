@@ -58,39 +58,35 @@
             entry may be removed when the certificate expiration date is reached.</para>
       <para>The X.509 v2 CRL format is described below in ASN.1:</para>
       <code lang="text/java">CertificateList  ::=  SEQUENCE  {
-                tbsCertList          TBSCertList,
-                signatureAlgorithm   AlgorithmIdentifier,
-                signature            BIT STRING  }
-            </code>
+    tbsCertList          TBSCertList,
+    signatureAlgorithm   AlgorithmIdentifier,
+    signature            BIT STRING  }</code>
       <para>More information can be found in
             <see href="http://www.ietf.org/rfc/rfc3280.txt">RFC 3280: Internet X.509
             Public Key Infrastructure Certificate and CRL Profile</see>.</para>
       <para>The ASN.1 definition of <c>tbsCertList</c> is:</para>
       <code lang="text/java">TBSCertList  ::=  SEQUENCE  {
-                version                 Version OPTIONAL,
-                                        -- if present, must be v2
-                signature               AlgorithmIdentifier,
-                issuer                  Name,
-                thisUpdate              ChoiceOfTime,
-                nextUpdate              ChoiceOfTime OPTIONAL,
-                revokedCertificates     SEQUENCE OF SEQUENCE  {
-                    userCertificate         CertificateSerialNumber,
-                    revocationDate          ChoiceOfTime,
-                    crlEntryExtensions      Extensions OPTIONAL
-                                            -- if present, must be v2
-                    }  OPTIONAL,
-                crlExtensions           [0]  EXPLICIT Extensions OPTIONAL
-                                             -- if present, must be v2
-                }
-            </code>
+    version                 Version OPTIONAL,
+                            -- if present, must be v2
+    signature               AlgorithmIdentifier,
+    issuer                  Name,
+    thisUpdate              ChoiceOfTime,
+    nextUpdate              ChoiceOfTime OPTIONAL,
+    revokedCertificates     SEQUENCE OF SEQUENCE  {
+        userCertificate         CertificateSerialNumber,
+        revocationDate          ChoiceOfTime,
+        crlEntryExtensions      Extensions OPTIONAL
+                                -- if present, must be v2
+        }  OPTIONAL,
+    crlExtensions           [0]  EXPLICIT Extensions OPTIONAL
+                                 -- if present, must be v2
+    }</code>
       <para>CRLs are instantiated using a certificate factory. The following is an
             example of how to instantiate an X.509 CRL:</para>
-      <code lang="text/java">{@code
-            try (InputStream inStream = new FileInputStream("fileName-of-crl")) {
-                CertificateFactory cf = CertificateFactory.getInstance("X.509");
-                X509CRL crl = (X509CRL)cf.generateCRL(inStream);
-            }
-            }</code>
+      <code lang="text/java">try (InputStream inStream = new FileInputStream("fileName-of-crl")) {
+    CertificateFactory cf = CertificateFactory.getInstance("X.509");
+    X509CRL crl = (X509CRL)cf.generateCRL(inStream);
+}</code>
       <para>In .NET, <see cref="M:Java.Security.Cert.CertificateFactory.GenerateCRL(System.IO.Stream)" /> takes a <c>System.IO.Stream</c>, such as a stream from <c>System.IO.File.OpenRead</c>. A C# <c>using</c> statement disposes the .NET stream, and this closes it.</para>
       <para>If you use a Java stream object instead, such as <see cref="T:Java.IO.FileInputStream" />, a C# <c>using</c> statement on that object calls <c>Dispose</c>, not <see cref="M:Java.IO.InputStream.Close" />. <c>Dispose</c> releases the .NET reference to the Java object, but it does not close the stream. Call <see cref="M:Java.IO.InputStream.Close" /> explicitly, for example in a <c>finally</c> block.</para>
       <para>
@@ -219,7 +215,7 @@
       <Parameters />
       <Docs>
         <summary>Returns the ASN.1 DER-encoded form of this CRL.</summary>
-        <returns>The DER-encoded form of this CRL.</returns>
+        <returns>the encoded form of this CRL</returns>
         <remarks>
           <para>Returns the ASN.1 DER-encoded form of this CRL.</para>
           <para>
@@ -234,8 +230,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Security.Cert.CRLException">if encoding fails.
-</exception>
+        <exception cref="T:Java.Security.Cert.CRLException">if an encoding error occurs.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetExtensionValue">
@@ -413,6 +408,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">if certificate is null</exception>
       </Docs>
     </Member>
     <Member MemberName="GetSigAlgParams">
@@ -446,10 +442,10 @@
             algorithm parameters are null; the parameters are usually
             supplied with the public key.
             If access to individual parameter values is needed then use
-            <c>java.security.AlgorithmParameters AlgorithmParameters</c>
+            <see cref="T:Java.Security.AlgorithmParameters" />
             and instantiate with the name returned by
-            <c>#getSigAlgName() getSigAlgName</c>.</para>
-          <para>See <c>#getSigAlgName() getSigAlgName</c> for
+            <see cref="P:Java.Security.Cert.X509CRL.SigAlgName" />.</para>
+          <para>See <see cref="P:Java.Security.Cert.X509CRL.SigAlgName" /> for
             relevant ASN.1 definitions.</para>
           <para>
             <format type="text/html">
@@ -549,8 +545,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Security.Cert.CRLException">if encoding fails.
-</exception>
+        <exception cref="T:Java.Security.Cert.CRLException">if an encoding error occurs.</exception>
       </Docs>
     </Member>
     <Member MemberName="HasUnsupportedCriticalExtension">
@@ -1048,12 +1043,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Security.Cert.CRLException">if encoding or decoding fails.</exception>
-        <exception cref="T:Java.Security.NoSuchAlgorithmException">if a needed algorithm is not present.</exception>
-        <exception cref="T:Java.Security.InvalidKeyException">if the specified key is invalid.</exception>
-        <exception cref="T:Java.Security.NoSuchProviderException">if no provider can be found.</exception>
-        <exception cref="T:Java.Security.SignatureException">if errors occur on signatures.
-</exception>
+        <exception cref="T:Java.Security.Cert.CRLException">on encoding errors.</exception>
+        <exception cref="T:Java.Security.NoSuchAlgorithmException">on unsupported signature
+                algorithms.</exception>
+        <exception cref="T:Java.Security.InvalidKeyException">on incorrect key.</exception>
+        <exception cref="T:Java.Security.NoSuchProviderException">if there's no default provider.</exception>
+        <exception cref="T:Java.Security.SignatureException">on signature errors.</exception>
       </Docs>
     </Member>
     <Member MemberName="Verify">
@@ -1086,19 +1081,9 @@
       <Docs>
         <param name="key">the PublicKey used to carry out the verification.</param>
         <param name="sigProvider">the signature provider.</param>
-        <summary>Verifies that this CRL was signed using the
-            private key that corresponds to the given public key.</summary>
+        <summary>When supported by the implementation, verifies that this CRL was signed with the private key that corresponds to the given public key.</summary>
         <remarks>
-          <para>Verifies that this CRL was signed using the
-            private key that corresponds to the given public key.
-            This method uses the signature verification engine
-            supplied by the given provider. Note that the specified Provider object
-            does not have to be registered in the provider list.
-            
-            This method was added to version 1.8 of the Java Platform Standard
-            Edition. In order to maintain backwards compatibility with existing
-            service providers, this method is not <c>abstract</c>
-            and it provides a default implementation.</para>
+          <para>The default Android implementation does not verify the CRL. Implementations that override this method to support verification use the signature verification engine supplied by the given provider, which does not have to be registered.</para>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -1111,6 +1096,11 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the implementation does not support this operation. The default Android implementation always throws this exception.</exception>
+        <exception cref="T:Java.Security.NoSuchAlgorithmException">if the implementation supports verification but the signature algorithm is not supported.</exception>
+        <exception cref="T:Java.Security.InvalidKeyException">if the implementation supports verification but the key is incorrect.</exception>
+        <exception cref="T:Java.Security.SignatureException">if the implementation supports verification and a signature error occurs.</exception>
+        <exception cref="T:Java.Security.Cert.CRLException">if the implementation supports verification and an encoding error occurs.</exception>
       </Docs>
     </Member>
     <Member MemberName="Verify">
@@ -1158,12 +1148,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Security.Cert.CRLException">if encoding decoding fails.</exception>
-        <exception cref="T:Java.Security.NoSuchAlgorithmException">if a needed algorithm is not present.</exception>
-        <exception cref="T:Java.Security.InvalidKeyException">if the specified key is invalid.</exception>
-        <exception cref="T:Java.Security.NoSuchProviderException">if the specified provider cannot be found.</exception>
-        <exception cref="T:Java.Security.SignatureException">if errors occur on signatures.
-</exception>
+        <exception cref="T:Java.Security.Cert.CRLException">on encoding errors.</exception>
+        <exception cref="T:Java.Security.NoSuchAlgorithmException">on unsupported signature
+                algorithms.</exception>
+        <exception cref="T:Java.Security.InvalidKeyException">on incorrect key.</exception>
+        <exception cref="T:Java.Security.NoSuchProviderException">on incorrect provider.</exception>
+        <exception cref="T:Java.Security.SignatureException">on signature errors.</exception>
       </Docs>
     </Member>
     <Member MemberName="Version">

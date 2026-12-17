@@ -63,56 +63,48 @@
     <summary>A channel for reading, writing, mapping, and manipulating a file.</summary>
     <remarks>
       <para>A channel for reading, writing, mapping, and manipulating a file.</para>
-      <para>A file channel is a <c>SeekableByteChannel</c> that is connected to
+      <para>A file channel is a <see cref="T:Java.Nio.Channels.ISeekableByteChannel" /> that is connected to
             a file. It has a current <i>position</i> within its file which can
-            be both <c>#position() &lt;i&gt;queried&lt;/i&gt;</c> and <c>#position(long)
-            &lt;i&gt;modified&lt;/i&gt;</c>.  The file itself contains a variable-length sequence
-            of bytes that can be read and written and whose current <c>#size
-            &lt;i&gt;size&lt;/i&gt;</c> can be queried.  The size of the file increases
+            be both <see cref="M:Java.Nio.Channels.FileChannel.Position">queried</see> and <see cref="M:Java.Nio.Channels.FileChannel.Position(System.Int64)">modified</see>.  The file itself contains a variable-length sequence
+            of bytes that can be read and written and whose current <see cref="M:Java.Nio.Channels.FileChannel.Size">size</see> can be queried.  The size of the file increases
             when bytes are written beyond its current size; the size of the file
-            decreases when it is <c>#truncate &lt;i&gt;truncated&lt;/i&gt;</c>.  The
+            decreases when it is <see cref="M:Java.Nio.Channels.FileChannel.Truncate(System.Int64)">truncated</see>.  The
             file may also have some associated <i>metadata</i> such as access
             permissions, content type, and last-modification time; this class does not
             define methods for metadata access.</para>
       <para>In addition to the familiar read, write, and close operations of byte
             channels, this class defines the following file-specific operations:</para>
-      <para>&lt;ul&gt;
-            
-              &lt;li&gt;</para>
-      <para>Bytes may be <c>#read(ByteBuffer, long) read</c> or
-              <c>#write(ByteBuffer, long) &lt;i&gt;written&lt;/i&gt;</c> at an absolute
-              position in a file in a way that does not affect the channel's current
-              position.</para>
-      <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-      <para>A region of a file may be <c>#map &lt;i&gt;mapped&lt;/i&gt;</c>
-              directly into memory; for large files this is often much more efficient
-              than invoking the usual <c>read</c> or <c>write</c> methods.</para>
-      <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-      <para>Updates made to a file may be <c>#force &lt;i&gt;forced
-              out&lt;/i&gt;</c> to the underlying storage device, ensuring that data are not
-              lost in the event of a system crash.</para>
-      <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-      <para>Bytes can be transferred from a file <c>#transferTo &lt;i&gt;to
-              some other channel&lt;/i&gt;</c>, and <c>#transferFrom &lt;i&gt;vice
-              versa&lt;/i&gt;</c>, in a way that can be optimized by many operating systems
-              into a very fast transfer directly to or from the filesystem cache.</para>
-      <para>&lt;/li&gt;
-            
-              &lt;li&gt;</para>
-      <para>A region of a file may be <c>FileLock &lt;i&gt;locked&lt;/i&gt;</c>
-              against access by other programs.</para>
-      <para>&lt;/li&gt;
-            
-            &lt;/ul&gt;</para>
+      <list type="bullet">
+        <item>
+          <description>Bytes may be <see cref="M:Java.Nio.Channels.FileChannel.Read(Java.Nio.ByteBuffer,System.Int64)" /> or
+            <see cref="M:Java.Nio.Channels.FileChannel.Write(Java.Nio.ByteBuffer,System.Int64)">written</see> at an absolute
+            position in a file in a way that does not affect the channel's current
+            position.</description>
+        </item>
+        <item>
+          <description>A region of a file may be <see cref="M:Java.Nio.Channels.FileChannel.Map(Java.Nio.Channels.FileChannel.MapMode,System.Int64,System.Int64)">mapped</see>
+            directly into memory; for large files this is often much more efficient
+            than invoking the usual <c>read</c> or <c>write</c> methods.</description>
+        </item>
+        <item>
+          <description>Updates made to a file may be <see cref="M:Java.Nio.Channels.FileChannel.Force(System.Boolean)">forced
+            out</see> to the underlying storage device, ensuring that data are not
+            lost in the event of a system crash.</description>
+        </item>
+        <item>
+          <description>Bytes can be transferred from a file <see cref="M:Java.Nio.Channels.FileChannel.TransferTo(System.Int64,System.Int64,Java.Nio.Channels.IWritableByteChannel)">to
+            some other channel</see>, and <see cref="M:Java.Nio.Channels.FileChannel.TransferFrom(Java.Nio.Channels.IReadableByteChannel,System.Int64,System.Int64)">vice
+            versa</see>, in a way that can be optimized by many operating systems
+            into a very fast transfer directly to or from the filesystem cache.</description>
+        </item>
+        <item>
+          <description>A region of a file may be <see cref="T:Java.Nio.Channels.FileLock">locked</see>
+            against access by other programs.</description>
+        </item>
+      </list>
       <para>File channels are safe for use by multiple concurrent threads.  The
-            <c>Channel#close close</c> method may be invoked at any time, as specified
-            by the <c>Channel</c> interface.  Only one operation that involves the
+            <see cref="M:Java.Nio.Channels.IChannel.Close" /> method may be invoked at any time, as specified
+            by the <see cref="T:Java.Nio.Channels.IChannel" /> interface.  Only one operation that involves the
             channel's position or can change its file's size may be in progress at any
             given time; attempts to initiate a second such operation while the first is
             still in progress will block until the first operation completes.  Other
@@ -129,9 +121,9 @@
             written, and whether they are running on the same machine or on some other
             machine.  The exact nature of any such inconsistencies are system-dependent
             and are therefore unspecified.</para>
-      <para>A file channel is created by invoking one of the <c>#open open</c>
+      <para>A file channel is created by invoking one of the <c>open</c>
             methods defined by this class. A file channel can also be obtained from an
-            existing <c>java.io.FileInputStream#getChannel FileInputStream</c>, <c>java.io.FileOutputStream#getChannel FileOutputStream</c>, or <c>java.io.RandomAccessFile#getChannel RandomAccessFile</c> object by invoking
+            existing <see cref="P:Java.IO.FileInputStream.Channel">FileInputStream</see>, <see cref="P:Java.IO.FileOutputStream.Channel">FileOutputStream</see>, or <see cref="P:Java.IO.RandomAccessFile.Channel">RandomAccessFile</see> object by invoking
             that object's <c>getChannel</c> method, which returns a file channel that
             is connected to the same underlying file. Where the file channel is obtained
             from an existing stream or random access file then the state of the file
@@ -141,23 +133,18 @@
             the originating object, and vice versa. Changing the file's length via the
             file channel will change the length seen via the originating object, and vice
             versa.  Changing the file's content by writing bytes will change the content
-            seen by the originating object, and vice versa.
-            
-            "open-mode"&gt;</para>
+            seen by the originating object, and vice versa.</para>
       <para>At various points this class specifies that an
             instance that is "open for reading," "open for writing," or "open for
-            reading and writing" is required.  A channel obtained via the <c>java.io.FileInputStream#getChannel getChannel</c> method of a <c>java.io.FileInputStream</c> instance will be open for reading.  A channel
-            obtained via the <c>java.io.FileOutputStream#getChannel getChannel</c>
-            method of a <c>java.io.FileOutputStream</c> instance will be open for
-            writing.  Finally, a channel obtained via the <c>java.io.RandomAccessFile#getChannel getChannel</c> method of a <c>java.io.RandomAccessFile</c> instance will be open for reading if the instance
+            reading and writing" is required.  A channel obtained via the <see cref="P:Java.IO.FileInputStream.Channel" /> method of a <see cref="T:Java.IO.FileInputStream" /> instance will be open for reading.  A channel
+            obtained via the <see cref="P:Java.IO.FileOutputStream.Channel" />
+            method of a <see cref="T:Java.IO.FileOutputStream" /> instance will be open for
+            writing.  Finally, a channel obtained via the <see cref="P:Java.IO.RandomAccessFile.Channel" /> method of a <see cref="T:Java.IO.RandomAccessFile" /> instance will be open for reading if the instance
             was created with mode <c>"r"</c> and will be open for reading and writing
-            if the instance was created with mode <c>"rw"</c>.
-            
-            "append-mode"&gt;</para>
+            if the instance was created with mode <c>"rw"</c>.</para>
       <para>A file channel that is open for writing may be in
             <i>append mode</i>, for example if it was obtained from a file-output stream
-            that was created by invoking the <c>java.io.FileOutputStream#FileOutputStream(java.io.File,boolean)
-            FileOutputStream(File,boolean)</c> constructor and passing <c>true</c> for
+            that was created by invoking the <see cref="M:Java.IO.FileOutputStream.#ctor(Java.IO.File,System.Boolean)">FileOutputStream(File,boolean)</see> constructor and passing <c>true</c> for
             the second parameter.  In this mode each invocation of a relative write
             operation first advances the position to the end of the file and then writes
             the requested data.  Whether the advancement of the position and the writing
@@ -289,8 +276,8 @@
           <para>This method is only guaranteed to force changes that were made to
             this channel's file via the methods defined in this class.  It may or
             may not force changes that were made by modifying the content of a
-            <c>MappedByteBuffer &lt;i&gt;mapped byte buffer&lt;/i&gt;</c> obtained by
-            invoking the <c>#map map</c> method.  Invoking the <c>MappedByteBuffer#force force</c> method of the mapped byte buffer will
+            <see cref="T:Java.Nio.MappedByteBuffer">mapped byte buffer</see> obtained by
+            invoking the <see cref="M:Java.Nio.Channels.FileChannel.Map(Java.Nio.Channels.FileChannel.MapMode,System.Int64,System.Int64)" /> method.  Invoking the <c>force</c> method of the mapped byte buffer will
             force changes made to the buffer's content to be written.</para>
           <para>
             <format type="text/html">
@@ -304,9 +291,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">if this channel is already closed.</exception>
-        <exception cref="T:Java.IO.IOException">if another I/O error occurs.
-</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="ForceAsync">
@@ -505,18 +491,17 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">the file channel is closed.</exception>
-        <exception cref="T:Java.Nio.Channels.NonWritableChannelException">this channel was not opened for writing.</exception>
-        <exception cref="T:Java.Nio.Channels.OverlappingFileLockException">either a lock is already held that overlaps this lock
-             request, or another thread is waiting to acquire a lock that
-             will overlap with this request.</exception>
-        <exception cref="T:Java.Nio.Channels.FileLockInterruptionException">the calling thread was interrupted while waiting to acquire
-             the lock.</exception>
-        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">the channel was closed while the calling thread was waiting
-             to acquire the lock.</exception>
-        <exception cref="T:Java.IO.IOException">if another I/O error occurs while obtaining the requested
-             lock.
-</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.Nio.Channels.NonWritableChannelException">If this channel was not opened for writing</exception>
+        <exception cref="T:Java.Nio.Channels.OverlappingFileLockException">If a lock that overlaps the requested region is already held by
+                this Java virtual machine, or if another thread is already
+                blocked in this method and is attempting to lock an overlapping
+                region of the same file</exception>
+        <exception cref="T:Java.Nio.Channels.FileLockInterruptionException">If the invoking thread is interrupted while blocked in this
+                method</exception>
+        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">If another thread closes this channel while the invoking
+                thread is blocked in this method</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Lock">
@@ -561,9 +546,9 @@
             locked, this channel is closed, or the invoking thread is interrupted,
             whichever comes first.</para>
           <para>If this channel is closed by another thread during an invocation of
-            this method then an <c>AsynchronousCloseException</c> will be thrown.</para>
+            this method then an <see cref="T:Java.Nio.Channels.AsynchronousCloseException" /> will be thrown.</para>
           <para>If the invoking thread is interrupted while waiting to acquire the
-            lock then its interrupt status will be set and a <c>FileLockInterruptionException</c> will be thrown.  If the invoker's
+            lock then its interrupt status will be set and a <see cref="T:Java.Nio.Channels.FileLockInterruptionException" /> will be thrown.  If the invoker's
             interrupt status is set when this method is invoked then that exception
             will be thrown immediately; the thread's interrupt status will not be
             changed.</para>
@@ -579,7 +564,7 @@
           <para>Some operating systems do not support shared locks, in which case a
             request for a shared lock is automatically converted into a request for
             an exclusive lock.  Whether the newly-acquired lock is shared or
-            exclusive may be tested by invoking the resulting lock object's <c>FileLock#isShared() isShared</c> method.</para>
+            exclusive may be tested by invoking the resulting lock object's <see cref="P:Java.Nio.Channels.FileLock.IsShared" /> method.</para>
           <para>File locks are held on behalf of the entire Java virtual machine.
             They are not suitable for controlling access to a file by multiple
             threads within the same virtual machine.</para>
@@ -595,19 +580,21 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>position</c> or <c>size</c> is negative.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">if this channel is closed.</exception>
-        <exception cref="T:Java.Nio.Channels.OverlappingFileLockException">if the requested region overlaps an existing lock or pending
-             lock request.</exception>
-        <exception cref="T:Java.Nio.Channels.NonReadableChannelException">if the channel is not opened in read-mode but shared is true.</exception>
-        <exception cref="T:Java.Nio.Channels.NonWritableChannelException">if the channel is not opened in write mode but shared is
-             false.</exception>
-        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">if this channel is closed by another thread while this method
-             is executing.</exception>
-        <exception cref="T:Java.Nio.Channels.FileLockInterruptionException">if the thread is interrupted while in the state of waiting on
-             the desired file lock.</exception>
-        <exception cref="T:Java.IO.IOException">if another I/O error occurs.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the preconditions on the parameters do not hold</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.Nio.Channels.OverlappingFileLockException">If a lock that overlaps the requested region is already held by
+                this Java virtual machine, or if another thread is already
+                blocked in this method and is attempting to lock an overlapping
+                region</exception>
+        <exception cref="T:Java.Nio.Channels.NonReadableChannelException">If <c>shared</c> is <c>true</c> this channel was not
+                opened for reading</exception>
+        <exception cref="T:Java.Nio.Channels.NonWritableChannelException">If <c>shared</c> is <c>false</c> but this channel was not
+                opened for writing</exception>
+        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">If another thread closes this channel while the invoking
+                thread is blocked in this method</exception>
+        <exception cref="T:Java.Nio.Channels.FileLockInterruptionException">If the invoking thread is interrupted while blocked in this
+                method</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Map">
@@ -635,10 +622,9 @@
         <Parameter Name="size" Type="System.Int64" />
       </Parameters>
       <Docs>
-        <param name="mode">One of the constants <c>MapMode#READ_ONLY READ_ONLY</c>, <c>MapMode#READ_WRITE READ_WRITE</c>, or <c>MapMode#PRIVATE
-                    PRIVATE</c> defined in the <c>MapMode</c> class, according to
-                    whether the file is to be mapped read-only, read/write, or
-                    privately (copy-on-write), respectively</param>
+        <param name="mode">One of the constants <see cref="P:Java.Nio.Channels.FileChannel.MapMode.ReadOnly" />, <see cref="P:Java.Nio.Channels.FileChannel.MapMode.ReadWrite" />, or <see cref="P:Java.Nio.Channels.FileChannel.MapMode.Private" /> defined in the <see cref="T:Java.Nio.Channels.FileChannel.MapMode" /> class, according to
+                whether the file is to be mapped read-only, read/write, or
+                privately (copy-on-write), respectively</param>
         <param name="position">The position within the file at which the mapped region
                     is to start; must be non-negative</param>
         <param name="size">The size of the region to be mapped; must be non-negative and
@@ -646,6 +632,49 @@
         <summary>Maps a region of this channel's file directly into memory.</summary>
         <returns>The mapped byte buffer</returns>
         <remarks>
+          <para>Maps a region of this channel's file directly into memory.</para>
+          <para>A region of a file may be mapped into memory in one of three modes:</para>
+          <list type="bullet">
+            <item>
+              <description><i>Read-only:</i> Any attempt to modify the resulting buffer
+                will cause a <see cref="T:Java.Nio.ReadOnlyBufferException" /> to be thrown.
+                (<see cref="P:Java.Nio.Channels.FileChannel.MapMode.ReadOnly" />)</description>
+            </item>
+            <item>
+              <description><i>Read/write:</i> Changes made to the resulting buffer will
+                eventually be propagated to the file; they may or may not be made
+                visible to other programs that have mapped the same file.  (<see cref="P:Java.Nio.Channels.FileChannel.MapMode.ReadWrite" />)</description>
+            </item>
+            <item>
+              <description><i>Private:</i> Changes made to the resulting buffer will not
+                be propagated to the file and will not be visible to other programs
+                that have mapped the same file; instead, they will cause private
+                copies of the modified portions of the buffer to be created.  (<see cref="P:Java.Nio.Channels.FileChannel.MapMode.Private" />)</description>
+            </item>
+          </list>
+          <para>For a read-only mapping, this channel must have been opened for
+            reading; for a read/write or private mapping, this channel must have
+            been opened for both reading and writing.</para>
+          <para>The <see cref="T:Java.Nio.MappedByteBuffer">mapped byte buffer</see>
+            returned by this method will have a position of zero and a limit and
+            capacity of <c>size</c>; its mark will be undefined.  The buffer and
+            the mapping that it represents will remain valid until the buffer itself
+            is garbage-collected.</para>
+          <para>A mapping, once established, is not dependent upon the file channel
+            that was used to create it.  Closing the channel, in particular, has no
+            effect upon the validity of the mapping.</para>
+          <para>Many of the details of memory-mapped files are inherently dependent
+            upon the underlying operating system and are therefore unspecified.  The
+            behavior of this method when the requested region is not completely
+            contained within this channel's file is unspecified.  Whether changes
+            made to the content or size of the underlying file, by this program or
+            another, are propagated to the buffer is unspecified.  The rate at which
+            changes to the buffer are propagated to the file is unspecified.</para>
+          <para>For most operating systems, mapping a file into memory is more
+            expensive than reading or writing a few tens of kilobytes of data via
+            the usual <c>read</c> and <c>write</c> methods.  From the
+            standpoint of performance it is generally only worth mapping relatively
+            large files into memory.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/FileChannel#map(java.nio.channels.FileChannel.MapMode,%20long,%20long)" title="Reference documentation">Java documentation for <code>java.nio.channels.FileChannel.map(java.nio.channels.FileChannel.MapMode, long, long)</code>.</a>
@@ -658,15 +687,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Nio.Channels.NonReadableChannelException">if the FileChannel is not opened for reading but the given
-             mode is "READ_ONLY".</exception>
-        <exception cref="T:Java.Nio.Channels.NonWritableChannelException">if the FileChannel is not opened for writing but the given
-             mode is not "READ_ONLY".</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the given parameters of position and size are not correct.
-             Both must be non negative. <c>size</c> also must not be
-             bigger than max integer.</exception>
-        <exception cref="T:Java.IO.IOException">if any I/O error occurs.
-</exception>
+        <exception cref="T:Java.Nio.Channels.NonReadableChannelException">If this channel was not opened for reading and either
+                <paramref name="mode" /> is <see cref="P:Java.Nio.Channels.FileChannel.MapMode.ReadOnly" /> or this channel was opened for writing.</exception>
+        <exception cref="T:Java.Nio.Channels.NonWritableChannelException">If <paramref name="mode" /> is not
+                <see cref="P:Java.Nio.Channels.FileChannel.MapMode.ReadOnly" /> and this channel was not opened for writing.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the preconditions on the parameters do not hold</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Open">
@@ -713,6 +739,11 @@
         <summary>Opens or creates a file, returning a file channel to access the file.</summary>
         <returns>A new file channel</returns>
         <remarks>
+          <para>Opens or creates a file, returning a file channel to access the file.</para>
+          <para>An invocation of this method behaves in exactly the same way as the
+            invocation</para>
+          <code lang="text/java">fc.open(file, opts, new FileAttribute&lt;?&gt;[0]);</code>
+          <para>where <c>opts</c> is a set of the options specified in the <c>options</c> array.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/FileChannel#open(java.nio.file.Path,%20java.nio.file.OpenOption[])" title="Reference documentation">Java documentation for <code>java.nio.channels.FileChannel.open(java.nio.file.Path, java.nio.file.OpenOption[])</code>.</a>
@@ -724,6 +755,16 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the set contains an invalid combination of options</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">If the <c>path</c> is associated with a provider that does not
+                support creating file channels, or an unsupported open option is
+                specified</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager is installed and it denies an
+                unspecified permission required by the implementation.
+                In the case of the default provider, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" /> method is invoked to check
+                read access if the file is opened for reading. The <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" /> method is invoked to check
+                write access if the file is opened for writing</exception>
       </Docs>
     </Member>
     <Member MemberName="Open">
@@ -794,7 +835,11 @@
         <exception cref="T:Java.Lang.IllegalArgumentException">If the set contains an invalid combination of options</exception>
         <exception cref="T:Java.Lang.UnsupportedOperationException">If the path is associated with a provider that does not support creating file channels, or an unsupported open option is specified, or the array contains an attribute that cannot be set atomically when creating the file</exception>
         <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
-        <exception cref="T:Java.Lang.SecurityException">If a security manager is installed and it denies an unspecified permission required by the implementation. In the case of the default provider, the checkRead method is invoked to check read access if the file is opened for reading. The checkWrite method is invoked to check write access if the file is opened for writing</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager is installed and it denies an
+                unspecified permission required by the implementation.
+                In the case of the default provider, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" /> method is invoked to check
+                read access if the file is opened for reading. The <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" /> method is invoked to check
+                write access if the file is opened for writing</exception>
       </Docs>
     </Member>
     <Member MemberName="Position">
@@ -839,9 +884,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">if this channel is closed.</exception>
-        <exception cref="T:Java.IO.IOException">if another I/O error occurs.
-</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Position">
@@ -892,10 +936,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the new position is negative.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">if this channel is closed.</exception>
-        <exception cref="T:Java.IO.IOException">if another I/O error occurs.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the new position is negative</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Read">
@@ -932,7 +975,7 @@
           <para>Reads a sequence of bytes from this channel into the given buffer.</para>
           <para>Bytes are read starting at this channel's current file position, and
             then the file position is updated with the number of bytes actually
-            read.  Otherwise this method behaves exactly as specified in the <c>ReadableByteChannel</c> interface.</para>
+            read.  Otherwise this method behaves exactly as specified in the <see cref="T:Java.Nio.Channels.IReadableByteChannel" /> interface.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/FileChannel#read(java.nio.ByteBuffer)" title="Reference documentation">Java documentation for <code>java.nio.channels.FileChannel.read(java.nio.ByteBuffer)</code>.</a>
@@ -996,7 +1039,7 @@
           <para>Reads a sequence of bytes from this channel into the given buffers.</para>
           <para>Bytes are read starting at this channel's current file position, and
             then the file position is updated with the number of bytes actually
-            read.  Otherwise this method behaves exactly as specified in the <c>ScatteringByteChannel</c> interface.</para>
+            read.  Otherwise this method behaves exactly as specified in the <see cref="T:Java.Nio.Channels.IScatteringByteChannel" /> interface.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/FileChannel#read(java.nio.ByteBuffer[])" title="Reference documentation">Java documentation for <code>java.nio.channels.FileChannel.read(java.nio.ByteBuffer[])</code>.</a>
@@ -1072,17 +1115,16 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">if this channel is closed by another thread while this method
-             is executing.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedByInterruptException">if another thread interrupts the calling thread while this
-             operation is in progress. The calling thread will have the
-             interrupt state set, and the channel will be closed.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">if this channel is closed.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>position</c> is less than 0.</exception>
-        <exception cref="T:Java.IO.IOException">if another I/O error occurs.</exception>
-        <exception cref="T:Java.Nio.Channels.NonReadableChannelException">if the channel has not been opened in a mode that permits
-             reading.
-</exception>
+        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">If another thread closes this channel
+                while the read operation is in progress</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedByInterruptException">If another thread interrupts the current thread
+                while the read operation is in progress, thereby
+                closing the channel and setting the current thread's
+                interrupt status</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the position is negative</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
+        <exception cref="T:Java.Nio.Channels.NonReadableChannelException">If this channel was not opened for reading</exception>
       </Docs>
     </Member>
     <Member MemberName="Read">
@@ -1131,7 +1173,7 @@
             given buffers.</para>
           <para>Bytes are read starting at this channel's current file position, and
             then the file position is updated with the number of bytes actually
-            read.  Otherwise this method behaves exactly as specified in the <c>ScatteringByteChannel</c> interface.</para>
+            read.  Otherwise this method behaves exactly as specified in the <see cref="T:Java.Nio.Channels.IScatteringByteChannel" /> interface.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/FileChannel#read(java.nio.ByteBuffer[],%20int,%20int)" title="Reference documentation">Java documentation for <code>java.nio.channels.FileChannel.read(java.nio.ByteBuffer[], int, int)</code>.</a>
@@ -1358,9 +1400,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">if this channel is closed.</exception>
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs while getting the size of the file.
-</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">
@@ -1498,15 +1539,16 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the parameters are invalid.</exception>
-        <exception cref="T:Java.Nio.Channels.NonReadableChannelException">if the source channel is not readable.</exception>
-        <exception cref="T:Java.Nio.Channels.NonWritableChannelException">if this channel is not writable.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">if either channel has already been closed.</exception>
-        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">if either channel is closed by other threads during this
-             operation.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedByInterruptException">if the thread is interrupted during this operation.</exception>
-        <exception cref="T:Java.IO.IOException">if any I/O error occurs.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the preconditions on the parameters do not hold</exception>
+        <exception cref="T:Java.Nio.Channels.NonReadableChannelException">If the source channel was not opened for reading</exception>
+        <exception cref="T:Java.Nio.Channels.NonWritableChannelException">If this channel was not opened for writing</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If either this channel or the source channel is closed</exception>
+        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">If another thread closes either channel
+                while the transfer is in progress</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedByInterruptException">If another thread interrupts the current thread while the
+                transfer is in progress, thereby closing both channels and
+                setting the current thread's interrupt status</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="TransferFromAsync">
@@ -1618,15 +1660,16 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the parameters are invalid.</exception>
-        <exception cref="T:Java.Nio.Channels.NonReadableChannelException">if this channel is not readable.</exception>
-        <exception cref="T:Java.Nio.Channels.NonWritableChannelException">if the target channel is not writable.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">if either channel has already been closed.</exception>
-        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">if either channel is closed by other threads during this
-             operation.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedByInterruptException">if the thread is interrupted during this operation.</exception>
-        <exception cref="T:Java.IO.IOException">if any I/O error occurs.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the preconditions on the parameters do not hold</exception>
+        <exception cref="T:Java.Nio.Channels.NonReadableChannelException">If this channel was not opened for reading</exception>
+        <exception cref="T:Java.Nio.Channels.NonWritableChannelException">If the target channel was not opened for writing</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If either this channel or the target channel is closed</exception>
+        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">If another thread closes either channel
+                while the transfer is in progress</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedByInterruptException">If another thread interrupts the current thread while the
+                transfer is in progress, thereby closing both channels and
+                setting the current thread's interrupt status</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="TransferToAsync">
@@ -1716,10 +1759,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the requested size is negative.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">if this channel is closed.</exception>
-        <exception cref="T:Java.Nio.Channels.NonWritableChannelException">if the channel cannot be written to.</exception>
-        <exception cref="T:Java.IO.IOException">if another I/O error occurs.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the new size is negative</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.Nio.Channels.NonWritableChannelException">If this channel was not opened for writing</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="TruncateAsync">
@@ -1795,12 +1838,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">if the file channel is closed.</exception>
-        <exception cref="T:Java.Nio.Channels.OverlappingFileLockException">if a lock already exists that overlaps this lock request or
-             another thread is waiting to acquire a lock that will overlap
-             with this request.</exception>
-        <exception cref="T:Java.IO.IOException">if any I/O error occurs.
-</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.Nio.Channels.OverlappingFileLockException">If a lock that overlaps the requested region is already held by
+                this Java virtual machine, or if another thread is already
+                blocked in this method and is attempting to lock an overlapping
+                region</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="TryLock">
@@ -1859,7 +1902,7 @@
           <para>Some operating systems do not support shared locks, in which case a
             request for a shared lock is automatically converted into a request for
             an exclusive lock.  Whether the newly-acquired lock is shared or
-            exclusive may be tested by invoking the resulting lock object's <c>FileLock#isShared() isShared</c> method.</para>
+            exclusive may be tested by invoking the resulting lock object's <see cref="P:Java.Nio.Channels.FileLock.IsShared" /> method.</para>
           <para>File locks are held on behalf of the entire Java virtual machine.
             They are not suitable for controlling access to a file by multiple
             threads within the same virtual machine.</para>
@@ -1875,13 +1918,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if any parameters are invalid.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">if the file channel is closed.</exception>
-        <exception cref="T:Java.Nio.Channels.OverlappingFileLockException">if a lock is already held that overlaps this lock request or
-             another thread is waiting to acquire a lock that will overlap
-             with this request.</exception>
-        <exception cref="T:Java.IO.IOException">if any I/O error occurs.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the preconditions on the parameters do not hold</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.Nio.Channels.OverlappingFileLockException">If a lock that overlaps the requested region is already held by
+                this Java virtual machine, or if another thread is already
+                blocked in this method and is attempting to lock an overlapping
+                region of the same file</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Write">
@@ -1911,7 +1954,7 @@
         <Parameter Name="src" Type="Java.Nio.ByteBuffer" />
       </Parameters>
       <Docs>
-        <param name="src">the byte buffer containing the bytes to be written.</param>
+        <param name="src">The buffer from which bytes are to be retrieved</param>
         <summary>Writes a sequence of bytes to this channel from the given buffer.</summary>
         <returns>The number of bytes written, possibly zero</returns>
         <remarks>
@@ -1921,7 +1964,7 @@
             first advanced to the end of the file.  The file is grown, if necessary,
             to accommodate the written bytes, and then the file position is updated
             with the number of bytes actually written.  Otherwise this method
-            behaves exactly as specified by the <c>WritableByteChannel</c>
+            behaves exactly as specified by the <see cref="T:Java.Nio.Channels.IWritableByteChannel" />
             interface.</para>
           <para>
             <format type="text/html">
@@ -1989,7 +2032,7 @@
             first advanced to the end of the file.  The file is grown, if necessary,
             to accommodate the written bytes, and then the file position is updated
             with the number of bytes actually written.  Otherwise this method
-            behaves exactly as specified in the <c>GatheringByteChannel</c>
+            behaves exactly as specified in the <see cref="T:Java.Nio.Channels.IGatheringByteChannel" />
             interface.</para>
           <para>
             <format type="text/html">
@@ -2066,16 +2109,16 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>position</c> is less than 0.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">if this channel is closed.</exception>
-        <exception cref="T:Java.Nio.Channels.NonWritableChannelException">if the channel was not opened in write-mode.</exception>
-        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">if this channel is closed by another thread while this method
-             is executing.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedByInterruptException">if another thread interrupts the calling thread while this
-             operation is in progress. The interrupt state of the calling
-             thread is set and the channel is closed.</exception>
-        <exception cref="T:Java.IO.IOException">if another I/O error occurs.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the position is negative</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.Nio.Channels.NonWritableChannelException">If this channel was not opened for writing</exception>
+        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">If another thread closes this channel
+                while the write operation is in progress</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedByInterruptException">If another thread interrupts the current thread
+                while the write operation is in progress, thereby
+                closing the channel and setting the current thread's
+                interrupt status</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Write">
@@ -2114,9 +2157,12 @@
       </Parameters>
       <Docs>
         <param name="srcs">The buffers from which bytes are to be retrieved</param>
-        <param name="offset">the index of the first buffer in <c>buffers </c>to get bytes
-            from.</param>
-        <param name="length">the number of buffers to get bytes from.</param>
+        <param name="offset">The offset within the buffer array of the first buffer from
+                which bytes are to be retrieved; must be non-negative and no
+                larger than <c>srcs.length</c></param>
+        <param name="length">The maximum number of buffers to be accessed; must be
+                non-negative and no larger than
+                <c>srcs.length</c> - <c>offset</c></param>
         <summary>Writes a sequence of bytes to this channel from a subsequence of the
             given buffers.</summary>
         <returns>The number of bytes written, possibly zero</returns>
@@ -2128,7 +2174,7 @@
             first advanced to the end of the file.  The file is grown, if necessary,
             to accommodate the written bytes, and then the file position is updated
             with the number of bytes actually written.  Otherwise this method
-            behaves exactly as specified in the <c>GatheringByteChannel</c>
+            behaves exactly as specified in the <see cref="T:Java.Nio.Channels.IGatheringByteChannel" />
             interface.</para>
           <para>
             <format type="text/html">

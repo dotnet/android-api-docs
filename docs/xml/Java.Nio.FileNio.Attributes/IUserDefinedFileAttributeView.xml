@@ -35,7 +35,7 @@
             attributes, sometimes known as <i>extended attributes</i>.</summary>
     <remarks>
       <para>A file attribute view that provides a view of a file's user-defined
-            attributes, sometimes known as &lt;em&gt;extended attributes&lt;/em&gt;. User-defined
+            attributes, sometimes known as <i>extended attributes</i>. User-defined
             file attributes are used to store metadata with a file that is not meaningful
             to the file system. It is primarily intended for file system implementations
             that support such a capability directly but may be emulated. The details of
@@ -45,22 +45,21 @@
             represented by a <c>String</c>. An implementation may require to encode and
             decode from the platform or file system representation when accessing the
             attribute. The value has opaque content. This attribute view defines the
-            <c>#read read</c> and <c>#write write</c> methods to read the value into
-            or write from a <c>ByteBuffer</c>. This <c>FileAttributeView</c> is not
+            <see cref="M:Java.Nio.FileNio.Attributes.IUserDefinedFileAttributeView.Read(System.String,Java.Nio.ByteBuffer)" /> and <see cref="M:Java.Nio.FileNio.Attributes.IUserDefinedFileAttributeView.Write(System.String,Java.Nio.ByteBuffer)" /> methods to read the value into
+            or write from a <see cref="T:Java.Nio.ByteBuffer" />. This <c>FileAttributeView</c> is not
             intended for use where the size of an attribute value is larger than <see cref="F:Java.Lang.Integer.MaxValue" />.</para>
       <para>User-defined attributes may be used in some implementations to store
             security related attributes so consequently, in the case of the default
             provider at least, all methods that access user-defined attributes require the
             <c>RuntimePermission("accessUserDefinedAttributes")</c> permission when a
             security manager is installed.</para>
-      <para>The <c>java.nio.file.FileStore#supportsFileAttributeView
-            supportsFileAttributeView</c> method may be used to test if a specific <c>java.nio.file.FileStore FileStore</c> supports the storage of user-defined
+      <para>The <c>supportsFileAttributeView</c> method may be used to test if a specific <see cref="T:Java.Nio.FileNio.FileStore" /> supports the storage of user-defined
             attributes.</para>
-      <para>Where dynamic access to file attributes is required, the <c>java.nio.file.Files#getAttribute getAttribute</c> method may be used to read
+      <para>Where dynamic access to file attributes is required, the <see cref="M:Java.Nio.FileNio.Files.GetAttribute(Java.Nio.FileNio.IPath,System.String,Java.Nio.FileNio.LinkOption[])" /> method may be used to read
             the attribute value. The attribute value is returned as a byte array (byte[]).
-            The <c>java.nio.file.Files#setAttribute setAttribute</c> method may be used
+            The <see cref="M:Java.Nio.FileNio.Files.SetAttribute(Java.Nio.FileNio.IPath,System.String,Java.Lang.Object,Java.Nio.FileNio.LinkOption[])" /> method may be used
             to write the value of a user-defined attribute from a buffer (as if by
-            invoking the <c>#write write</c> method), or byte array (byte[]).</para>
+            invoking the <see cref="M:Java.Nio.FileNio.Attributes.IUserDefinedFileAttributeView.Write(System.String,Java.Nio.ByteBuffer)" /> method), or byte array (byte[]).</para>
       <para>Added in 1.7.</para>
       <para>
         <format type="text/html">
@@ -121,6 +120,11 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs or the attribute does not exist</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, a security manager is
+                installed, and it denies <see cref="T:Java.Lang.RuntimePermission" /><c>("accessUserDefinedAttributes")</c>
+                or its <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method denies write access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="List">
@@ -170,6 +174,11 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, a security manager is
+                installed, and it denies <see cref="T:Java.Lang.RuntimePermission" /><c>("accessUserDefinedAttributes")</c>
+                or its <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" /> method
+                denies read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="Name">
@@ -205,7 +214,7 @@
       <Parameters />
       <Docs>
         <summary>Returns the name of this attribute view.</summary>
-        <returns>The name of the user-defined attribute view, <c>"user"</c>.</returns>
+        <returns>the name of the attribute view</returns>
         <remarks>
           <para>Returns the name of this attribute view. Attribute views of this type
             have the name <c>"user"</c>.</para>
@@ -290,6 +299,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the destination buffer is read-only</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs or there is insufficient space in the
+                destination buffer for the attribute value</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, a security manager is
+                installed, and it denies <see cref="T:Java.Lang.RuntimePermission" /><c>("accessUserDefinedAttributes")</c>
+                or its <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" /> method
+                denies read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="Size">
@@ -339,6 +355,12 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ArithmeticException">If the size of the attribute is larger than <see cref="F:Java.Lang.Integer.MaxValue" /></exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, a security manager is
+                installed, and it denies <see cref="T:Java.Lang.RuntimePermission" /><c>("accessUserDefinedAttributes")</c>
+                or its <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" /> method
+                denies read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="Write">
@@ -411,6 +433,11 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, a security manager is
+                installed, and it denies <see cref="T:Java.Lang.RuntimePermission" /><c>("accessUserDefinedAttributes")</c>
+                or its <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method denies write access to the file.</exception>
       </Docs>
     </Member>
   </Members>

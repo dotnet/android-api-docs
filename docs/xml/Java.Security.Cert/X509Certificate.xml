@@ -46,10 +46,9 @@
       <para>In June of 1996, the basic X.509 v3 format was completed by
             ISO/IEC and ANSI X9, which is described below in ASN.1:</para>
       <code lang="text/java">Certificate  ::=  SEQUENCE  {
-                tbsCertificate       TBSCertificate,
-                signatureAlgorithm   AlgorithmIdentifier,
-                signature            BIT STRING  }
-            </code>
+    tbsCertificate       TBSCertificate,
+    signatureAlgorithm   AlgorithmIdentifier,
+    signature            BIT STRING  }</code>
       <para>These certificates are widely used to support authentication and
             other functionality in Internet security systems. Common applications
             include Privacy Enhanced Mail (PEM), Transport Layer Security (SSL),
@@ -67,28 +66,26 @@
             Public Key Infrastructure Certificate and CRL Profile</see>.</para>
       <para>The ASN.1 definition of <c>tbsCertificate</c> is:</para>
       <code lang="text/java">TBSCertificate  ::=  SEQUENCE  {
-                version         [0]  EXPLICIT Version DEFAULT v1,
-                serialNumber         CertificateSerialNumber,
-                signature            AlgorithmIdentifier,
-                issuer               Name,
-                validity             Validity,
-                subject              Name,
-                subjectPublicKeyInfo SubjectPublicKeyInfo,
-                issuerUniqueID  [1]  IMPLICIT UniqueIdentifier OPTIONAL,
-                                     -- If present, version must be v2 or v3
-                subjectUniqueID [2]  IMPLICIT UniqueIdentifier OPTIONAL,
-                                     -- If present, version must be v2 or v3
-                extensions      [3]  EXPLICIT Extensions OPTIONAL
-                                     -- If present, version must be v3
-                }
-            </code>
+    version         [0]  EXPLICIT Version DEFAULT v1,
+    serialNumber         CertificateSerialNumber,
+    signature            AlgorithmIdentifier,
+    issuer               Name,
+    validity             Validity,
+    subject              Name,
+    subjectPublicKeyInfo SubjectPublicKeyInfo,
+    issuerUniqueID  [1]  IMPLICIT UniqueIdentifier OPTIONAL,
+                         -- If present, version must be v2 or v3
+    subjectUniqueID [2]  IMPLICIT UniqueIdentifier OPTIONAL,
+                         -- If present, version must be v2 or v3
+    extensions      [3]  EXPLICIT Extensions OPTIONAL
+                         -- If present, version must be v3
+    }</code>
       <para>Certificates are instantiated using a certificate factory. The following is
             an example of how to instantiate an X.509 certificate:</para>
       <code lang="text/java">try (InputStream inStream = new FileInputStream("fileName-of-cert")) {
-                CertificateFactory cf = CertificateFactory.getInstance("X.509");
-                X509Certificate cert = (X509Certificate)cf.generateCertificate(inStream);
-            }
-            </code>
+    CertificateFactory cf = CertificateFactory.getInstance("X.509");
+    X509Certificate cert = (X509Certificate)cf.generateCertificate(inStream);
+}</code>
       <para>In .NET, <see cref="M:Java.Security.Cert.CertificateFactory.GenerateCertificate(System.IO.Stream)" /> takes a <c>System.IO.Stream</c>, such as a stream from <c>System.IO.File.OpenRead</c>. A C# <c>using</c> statement disposes the .NET stream, and this closes it.</para>
       <para>If you use a Java stream object instead, such as <see cref="T:Java.IO.FileInputStream" />, a C# <c>using</c> statement on that object calls <c>Dispose</c>, not <see cref="M:Java.IO.InputStream.Close" />. <c>Dispose</c> releases the .NET reference to the Java object, but it does not close the stream. Call <see cref="M:Java.IO.InputStream.Close" /> explicitly, for example in a <c>finally</c> block.</para>
       <para>
@@ -294,8 +291,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Security.Cert.CertificateExpiredException">if the certificate has expired.</exception>
-        <exception cref="T:Java.Security.Cert.CertificateNotYetValidException">if the certificate is not yet valid.</exception>
+        <exception cref="T:Java.Security.Cert.CertificateExpiredException">if the certificate has expired
+                with respect to the <c>date</c> supplied.</exception>
+        <exception cref="T:Java.Security.Cert.CertificateNotYetValidException">if the certificate is not
+                yet valid with respect to the <c>date</c> supplied.</exception>
         <altmember cref="M:Java.Security.Cert.X509Certificate.CheckValidity" />
       </Docs>
     </Member>
@@ -558,7 +557,7 @@
       <Parameters />
       <Docs>
         <summary>Gets a boolean array representing bits of
-            the <c>KeyUsage</c> extension, (OID = 2.</summary>
+            the <c>KeyUsage</c> extension, (OID = 2.5.29.15).</summary>
         <returns>the KeyUsage extension of this certificate, represented as
             an array of booleans. The order of KeyUsage values in the array is
             the same as in the above ASN.1 definition. The array will contain a
@@ -631,10 +630,10 @@
             algorithm parameters are null; the parameters are usually
             supplied with the certificate's public key.
             If access to individual parameter values is needed then use
-            <c>java.security.AlgorithmParameters AlgorithmParameters</c>
+            <see cref="T:Java.Security.AlgorithmParameters" />
             and instantiate with the name returned by
-            <c>#getSigAlgName() getSigAlgName</c>.</para>
-          <para>See <c>#getSigAlgName() getSigAlgName</c> for
+            <see cref="P:Java.Security.Cert.X509Certificate.SigAlgName" />.</para>
+          <para>See <see cref="P:Java.Security.Cert.X509Certificate.SigAlgName" /> for
             relevant ASN.1 definitions.</para>
           <para>
             <format type="text/html">
@@ -779,8 +778,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Security.Cert.CertificateEncodingException">if an error occurs in encoding
-</exception>
+        <exception cref="T:Java.Security.Cert.CertificateEncodingException">if an encoding error occurs.</exception>
       </Docs>
     </Member>
     <Member MemberName="HasUnsupportedCriticalExtension">
@@ -849,7 +847,7 @@
           <code lang="text/java">IssuerAltName ::= GeneralNames
             </code>
           <para>The ASN.1 definition of <c>GeneralNames</c> is defined
-            in <c>#getSubjectAlternativeNames getSubjectAlternativeNames</c>.</para>
+            in <see cref="P:Java.Security.Cert.X509Certificate.SubjectAlternativeNames" />.</para>
           <para>If this certificate does not contain an <c>IssuerAltName</c>
             extension, <c>null</c> is returned. Otherwise, a
             <c>Collection</c> is returned with an entry representing each
@@ -1541,6 +1539,12 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Security.NoSuchAlgorithmException">on unsupported signature
+                algorithms.</exception>
+        <exception cref="T:Java.Security.InvalidKeyException">on incorrect key.</exception>
+        <exception cref="T:Java.Security.SignatureException">on signature errors.</exception>
+        <exception cref="T:Java.Security.Cert.CertificateException">on encoding errors.</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the method is not supported</exception>
       </Docs>
     </Member>
     <Member MemberName="Version">
