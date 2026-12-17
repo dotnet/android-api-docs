@@ -86,8 +86,7 @@
             <c>InCallService</c> will play the ringtone for incoming calls.  See
             below for more information on showing the incoming call
             UI and playing the ringtone in your app.</para>
-      <code lang="text/java">{@code
-            &lt;service android:name="your.package.YourInCallServiceImplementation"
+      <code lang="xml">&lt;service android:name="your.package.YourInCallServiceImplementation"
                      android:permission="android.permission.BIND_INCALL_SERVICE"
                      android:exported="true"&gt;
                  &lt;meta-data android:name="android.telecom.IN_CALL_SERVICE_UI" android:value="true" /&gt;
@@ -97,16 +96,15 @@
                      &lt;action android:name="android.telecom.InCallService"/&gt;
                  &lt;/intent-filter&gt;
             &lt;/service&gt;
-            }
             </code>
-      <para>&lt;em&gt;Note: You should NOT mark your <c>InCallService</c> with the attribute
+      <para><i>Note: You should NOT mark your <c>InCallService</c> with the attribute
             <c>android:exported="false"</c>; doing so can result in a failure to bind to your implementation
-            during calls.&lt;/em&gt;</para>
+            during calls.</i></para>
       <para>In addition to implementing the <c>InCallService</c> API, you must also declare an activity in
             your manifest which handles the <see cref="F:Android.Content.Intent.ActionDial" /> intent.  The example below illustrates
             how this is done:</para>
-      <code lang="text/java">{@code
-            &lt;activity android:name="your.package.YourDialerActivity"
+      <code lang="xml">&lt;activity android:name="your.package.YourDialerActivity"
+                      android:exported="true"
                       android:label="@string/yourDialerActivityLabel"&gt;
                  &lt;intent-filter&gt;
                       &lt;action android:name="android.intent.action.DIAL" /&gt;
@@ -118,110 +116,111 @@
                       &lt;data android:scheme="tel" /&gt;
                  &lt;/intent-filter&gt;
             &lt;/activity&gt;
-            }
             </code>
-      <para>When a user installs your application and runs it for the first time, you should use the
-            <c>android.app.role.RoleManager</c> to prompt the user to see if they would like your app to
+      <para>On Android 10 (API level 29) and later, when a user installs your application and runs it for the first time, you should use the
+            <see cref="T:Android.App.Roles.RoleManager" /> to prompt the user to see if they would like your app to
             be the new default phone app.</para>
       <para>The code below shows how your app can request to become the default phone/dialer app:</para>
-      <code lang="text/java">{@code
-            private static final int REQUEST_ID = 1;
-            
-            public void requestRole() {
-                RoleManager roleManager = (RoleManager) getSystemService(ROLE_SERVICE);
-                Intent intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER);
-                startActivityForResult(intent, REQUEST_ID);
-            }
-            
-            &#64;Override
-            public void onActivityResult(int requestCode, int resultCode, Intent data) {
-                if (requestCode == REQUEST_ID) {
-                    if (resultCode == android.app.Activity.RESULT_OK) {
-                        // Your app is now the default dialer app
-                    } else {
-                        // Your app is not the default dialer app
-                    }
-                }
-            }
-            }
-            
-            </code>
-      <para>&lt;h3&gt;Access to InCallService for Wearable Devices&lt;/h3&gt;
-            &lt;ol&gt;
-            If your app is a third-party companion app and wants to access InCallService APIs, what your
+      <code lang="csharp">using Android.App;
+using Android.App.Roles;
+using Android.Content;
+
+public class DialerRoleActivity : Activity
+{
+    private const int RequestId = 1;
+
+    public void RequestRole()
+    {
+        if (System.OperatingSystem.IsAndroidVersionAtLeast(29) &amp;&amp;
+            GetSystemService(RoleService) is RoleManager roleManager &amp;&amp;
+            roleManager.IsRoleAvailable(RoleManager.RoleDialer))
+        {
+            Intent intent = roleManager.CreateRequestRoleIntent(RoleManager.RoleDialer);
+            StartActivityForResult(intent, RequestId);
+        }
+    }
+
+    protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+    {
+        base.OnActivityResult(requestCode, resultCode, data);
+        if (requestCode == RequestId &amp;&amp; resultCode == Result.Ok)
+        {
+            // Your app is now the default dialer app
+        }
+        else if (requestCode == RequestId)
+        {
+            // Your app is not the default dialer app
+        }
+    }
+}</code>
+      <para><b>Access to InCallService for Wearable Devices</b></para>
+      <para>If your app is a third-party companion app and wants to access InCallService APIs, what your
             app could do are:</para>
-      <para>&lt;ol&gt;
-                &lt;li&gt; Declare MANAGE_ONGOING_CALLS permission in your manifest
-                &lt;li&gt; Associate with a physical wearable device via the
-                     <c>android.companion.CompanionDeviceManager</c> API as a companion app. See:
-                     https://developer.android.com/guide/topics/connectivity/companion-device-pairing
-                &lt;li&gt; Implement this InCallService with BIND_INCALL_SERVICE permission
-              &lt;/ol&gt;
-            &lt;/ol&gt;</para>
-      <para>&lt;/pre&gt;</para>
+      <list type="number">
+        <item><description>Declare <c>MANAGE_ONGOING_CALLS</c> permission in your manifest</description></item>
+        <item><description>Associate with a physical wearable device via the
+          <see cref="T:Android.Companion.CompanionDeviceManager" /> API as a companion app. See:
+          <see href="https://developer.android.com/guide/topics/connectivity/companion-device-pairing" /></description></item>
+        <item><description>Implement this InCallService with <c>BIND_INCALL_SERVICE</c> permission</description></item>
+      </list>
       <para><b>Showing the Incoming Call Notification</b></para>
       <para>When your app receives a new incoming call via <see cref="M:Android.Telecom.InCallService.OnCallAdded(Android.Telecom.Call)" />, it is
             responsible for displaying an incoming call UI for the incoming call.  It should do this using
             <c>android.app.NotificationManager</c> APIs to post a new incoming call notification.</para>
       <para>Where your app declares the meta-data <see cref="F:Android.Telecom.TelecomManager.MetadataInCallServiceRinging" />, it
-            is responsible for playing the ringtone for incoming calls.  Your app should create a
-            <c>android.app.NotificationChannel</c> which specifies the desired ringtone.  For example:</para>
-      <code lang="text/java">&lt;code&gt;
-            NotificationChannel channel = new NotificationChannel(YOUR_CHANNEL_ID, "Incoming Calls",
-                     NotificationManager.IMPORTANCE_MAX);
-            // other channel setup stuff goes here.
-            
-            // We'll use the default system ringtone for our incoming call notification channel.  You can
-            // use your own audio resource here.
-            Uri ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-            channel.setSound(ringtoneUri, new AudioAttributes.Builder()
-                     // Setting the AudioAttributes is important as it identifies the purpose of your
-                     // notification sound.
-                     .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
-                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                 .build());
-            
-            NotificationManager mgr = getSystemService(NotificationManager.class);
-            mgr.createNotificationChannel(channel);
-            &lt;/code&gt;</code>
+            is responsible for playing the ringtone for incoming calls. On Android 8.0 (API level 26) and later,
+            your app should create a <see cref="T:Android.App.NotificationChannel" /> which specifies the desired ringtone.</para>
       <para>When your app receives a new incoming call, it creates a <c>android.app.Notification</c> for the
-            incoming call and associates it with your incoming call notification channel. You can specify a
+            incoming call and, on Android 8.0 and later, associates it with your incoming call notification channel. You can specify a
             <c>android.app.PendingIntent</c> on the notification which will launch your full screen
             incoming call UI.  The notification manager framework will display your notification as a
             heads-up notification if the user is actively using the phone.  When the user is not using the
             phone, your full-screen incoming call UI is used instead.
             For example:</para>
-      <code lang="text/java">&lt;code&gt;{@code
-            // Create an intent which triggers your fullscreen incoming call user interface.
-            Intent intent = new Intent(Intent.ACTION_MAIN, null);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION | Intent.FLAG_ACTIVITY_NEW_TASK);
-            intent.setClass(context, YourIncomingCallActivity.class);
-            PendingIntent pendingIntent = PendingIntent.getActivity(context, 1, intent, PendingIntent.FLAG_MUTABLE_UNAUDITED);
-            
-            // Build the notification as an ongoing high priority item; this ensures it will show as
-            // a heads up notification which slides down over top of the current content.
-            final Notification.Builder builder = new Notification.Builder(context);
-            builder.setOngoing(true);
-            builder.setPriority(Notification.PRIORITY_HIGH);
-            
-            // Set notification content intent to take user to the fullscreen UI if user taps on the
-            // notification body.
-            builder.setContentIntent(pendingIntent);
-            // Set full screen intent to trigger display of the fullscreen UI when the notification
-            // manager deems it appropriate.
-            builder.setFullScreenIntent(pendingIntent, true);
-            
-            // Setup notification content.
-            builder.setSmallIcon( yourIconResourceId );
-            builder.setContentTitle("Your notification title");
-            builder.setContentText("Your notification content.");
-            
-            // Use builder.addAction(..) to add buttons to answer or reject the call.
-            
-            NotificationManager notificationManager = mContext.getSystemService(
-                NotificationManager.class);
-            notificationManager.notify(YOUR_CHANNEL_ID, YOUR_TAG, YOUR_ID, builder.build());
-            }</code>
+      <code lang="csharp">using Android.App;
+using Android.Content;
+using Android.Media;
+
+public static class IncomingCallNotifications
+{
+    public static void Show(Context context, NotificationManager manager,
+        System.Type incomingCallActivity, int notificationId, int icon)
+    {
+        const string ChannelId = "incoming-calls";
+        var ringtone = RingtoneManager.GetDefaultUri(RingtoneType.Ringtone);
+        var soundAttributes = new AudioAttributes.Builder()
+            .SetUsage(AudioUsageKind.NotificationRingtone)!
+            .SetContentType(AudioContentType.Sonification)!
+            .Build();
+
+        Notification.Builder builder;
+        if (System.OperatingSystem.IsAndroidVersionAtLeast(26))
+        {
+            var channel = new NotificationChannel(ChannelId, "Incoming Calls", NotificationImportance.Max);
+            channel.SetSound(ringtone, soundAttributes);
+            manager.CreateNotificationChannel(channel);
+            builder = new Notification.Builder(context, ChannelId);
+        }
+        else
+        {
+            builder = new Notification.Builder(context);
+            builder.SetPriority((int)NotificationPriority.High);
+            builder.SetSound(ringtone, soundAttributes);
+        }
+
+        var intent = new Intent(context, incomingCallActivity);
+        intent.SetFlags(ActivityFlags.NoUserAction | ActivityFlags.NewTask);
+        var pendingIntent = PendingIntent.GetActivity(context, notificationId, intent, PendingIntentFlags.Immutable);
+        builder.SetOngoing(true);
+        builder.SetContentIntent(pendingIntent);
+        builder.SetFullScreenIntent(pendingIntent, true);
+        builder.SetSmallIcon(icon);
+        builder.SetContentTitle("Incoming call");
+        builder.SetContentText("Tap to open the call");
+        // Add actions for answering or rejecting the call before building the notification.
+        manager.Notify(notificationId, builder.Build());
+    }
+}</code>
       <para />
       <para>
         <format type="text/html">
