@@ -78,19 +78,19 @@
             the constructors that takes a <c>ULocale</c> object. To
             specify the message pattern, you can either pass it to the
             constructor or set it explicitly using the
-            <c>applyPattern()</c> method. The <c>format()</c>
+            <see cref="M:Android.Icu.Text.PluralFormat.ApplyPattern(System.String)"/> method. The <c>format()</c>
             method takes a number object and selects the message of the
             matching plural case. This message will be returned.</para>
       <para><b>Patterns and Their Interpretation</b></para>
       <para>The pattern text defines the message output for each plural case of the
             specified locale. Syntax:
             &lt;blockquote&gt;</para>
-      <code lang="text/java">pluralStyle = [offsetValue] (selector '{' message '}')+
+      <code lang="text">pluralStyle = [offsetValue] (selector '{' message '}')+
             offsetValue = "offset:" number
             selector = explicitValue | keyword
             explicitValue = '=' number  // adjacent, no white space in between
             keyword = [^[[:Pattern_Syntax:][:Pattern_White_Space:]]]+
-            message: see {@link MessageFormat}
+            message: see MessageFormat
             </code>
       <para>&lt;/blockquote&gt;
             Pattern_White_Space between syntax elements is ignored, except
@@ -117,7 +117,7 @@
             <b>Note:</b> That argument is formatting without subtracting the offset!
             If you need a custom format and have a non-zero offset, then you need to pass the
             number-minus-offset value as a separate parameter.</para>
-      <para>For a usage example, see the <c>MessageFormat</c> class documentation.</para>
+      <para>For a usage example, see the <see cref="T:Android.Icu.Text.MessageFormat"/> class documentation.</para>
       <para><b>Defining Custom Plural Rules</b></para>
       <para>If you need to use <c>PluralFormat</c> with custom rules, you can
             create a <c>PluralRules</c> object and pass it to
@@ -514,17 +514,16 @@
         <remarks>
           <para>Creates a new cardinal-number PluralFormat for a given pattern string and locale. The locale will be used to get the set of plural rules and for standard number formatting.</para>
           <para>Example code:</para>
-          <code lang="text/java">import java.text.FieldPosition;
-
-import android.icu.text.MessageFormat;
-import android.icu.text.PluralFormat;
-import android.icu.util.ULocale;
-...
+          <code lang="csharp">using System;
+using Android.Icu.Text;
+using Android.Icu.Util;
+using Java.Lang;
+// ...
 ULocale locEn = new ULocale("en");
 ULocale locSl = new ULocale("sl");
 
-String patEn = "one{dog} other{dogs}";                      // English 'dog'
-String patSl = "one{pes} two{psa} few{psi} other{psov}";    // Slovenian translation of dog in Plural Form
+string patEn = "one{dog} other{dogs}";                      // English 'dog'
+string patSl = "one{pes} two{psa} few{psi} other{psov}";    // Slovenian translation of dog in Plural Form
 
 // Create a new PluralFormat for a given locale locale and pattern string
 PluralFormat plfmtEn = new PluralFormat(locEn, patEn);
@@ -533,41 +532,41 @@ PluralFormat plfmtSl = new PluralFormat(locSl, patSl);
 MessageFormat msgfmtEn = new MessageFormat("{0,number} {1}", locEn);
 MessageFormat msgfmtSl = new MessageFormat("{0,number} {1}", locSl);
 
-final int[] numbers = {0, 1, 2, 3, 4, 5, 10, 100, 101, 102};
-System.out.println("Output by using PluralFormat and MessageFormat API\n");
-System.out.printf("%-16s%-16s%-16s\n", "Number", "English", "Slovenian");
+int[] numbers = {0, 1, 2, 3, 4, 5, 10, 100, 101, 102};
+Console.WriteLine("Output by using PluralFormat and MessageFormat API\n");
+Console.WriteLine($"{"Number",-16}{"English",-16}{"Slovenian",-16}");
 
-// Use MessageFormat.format () to format the objects and appends to the given StringBuffer
-for (int num : numbers) {
+// Use MessageFormat.Format() to format the objects and append to the given StringBuffer
+foreach (int num in numbers) {
     StringBuffer msgEn = new StringBuffer();
     StringBuffer msgSl = new StringBuffer();
 
-    msgfmtEn.format(new Object[] {num, plfmtEn.format(num)}, msgEn, new FieldPosition(0));
-    msgfmtSl.format(new Object[] {num, plfmtSl.format(num)}, msgSl, new FieldPosition(0));
+    msgfmtEn.Format(new Java.Lang.Object[] {num, plfmtEn.Format(num)!}, msgEn, new Java.Text.FieldPosition(0));
+    msgfmtSl.Format(new Java.Lang.Object[] {num, plfmtSl.Format(num)!}, msgSl, new Java.Text.FieldPosition(0));
 
-    System.out.printf("%-16s%-16s%-16s\n", num, msgEn, msgSl);
+    Console.WriteLine($"{num,-16}{msgEn,-16}{msgSl,-16}");
 }
 
-System.out.println();
+Console.WriteLine();
 
 // Equivalent code with message format pattern
-String msgPatEn = "{0,plural, one{# dog} other{# dogs}}";
-String msgPatSl = "{0,plural, one{# pes} two{# psa} few{# psi} other{# psov}}";
+string msgPatEn = "{0,plural, one{# dog} other{# dogs}}";
+string msgPatSl = "{0,plural, one{# pes} two{# psa} few{# psi} other{# psov}}";
 
 MessageFormat altMsgfmtEn = new MessageFormat(msgPatEn, locEn);
 MessageFormat altMsgfmtSl = new MessageFormat(msgPatSl, locSl);
-System.out.println("Same Output by using MessageFormat API only\n");
-System.out.printf("%-16s%-16s%-16s\n", "Number", "English", "Slovenian");
-for (int num : numbers) {
+Console.WriteLine("Same Output by using MessageFormat API only\n");
+Console.WriteLine($"{"Number",-16}{"English",-16}{"Slovenian",-16}");
+foreach (int num in numbers) {
     StringBuffer msgEn = new StringBuffer();
     StringBuffer msgSl = new StringBuffer();
 
-    altMsgfmtEn.format(new Object[] {num}, msgEn, new FieldPosition(0));
-    altMsgfmtSl.format(new Object[] {num}, msgSl, new FieldPosition(0));
+    altMsgfmtEn.Format(new Java.Lang.Object[] {num}, msgEn, new Java.Text.FieldPosition(0));
+    altMsgfmtSl.Format(new Java.Lang.Object[] {num}, msgSl, new Java.Text.FieldPosition(0));
 
-    System.out.printf("%-16s%-16s%-16s\n", num, msgEn, msgSl);
+    Console.WriteLine($"{num,-16}{msgEn,-16}{msgSl,-16}");
 }
-/** output of the sample code:
+/* output of the sample code:
  ********************************************************************
   Number          English         Slovenian
   0               0 dogs          0 psov
