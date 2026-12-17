@@ -2775,8 +2775,7 @@ bool isIdeographic = Android.Icu.Lang.UCharacter.GetIntPropertyValue(
         <param name="property">UProperty selector constant.
             UProperty.INT_START &lt;= property &lt; UProperty.INT_LIMIT or
             UProperty.BINARY_START &lt;= property &lt; UProperty.BINARY_LIMIT or
-            UProperty.MASK_START &lt; = property &lt; UProperty.MASK_LIMIT.
-            If out of range, null is returned.</param>
+            UProperty.MASK_START &lt;= property &lt; UProperty.MASK_LIMIT.</param>
         <param name="value">selector for a value for the given property.  In
             general, valid values range from 0 up to some maximum.  There
             are a few exceptions: (1.) UProperty.BLOCK values begin at the
@@ -2792,12 +2791,14 @@ bool isIdeographic = Android.Icu.Lang.UCharacter.GetIntPropertyValue(
             present these will be returned by UProperty.NameChoice.LONG + i,
             where i=1, 2,...</param>
         <summary><b>[icu]</b> Return the Unicode name for a given property value, as given in the Unicode database file PropertyValueAliases.txt.</summary>
-        <returns>a name, or null if Unicode explicitly defines no name
-            ("n/a") for a given property/value/nameChoice.  If a given
-            nameChoice throws an exception, then all larger values of
-            nameChoice will throw an exception.  If null is returned for a
-            given nameChoice, then other nameChoice values may return
-            non-null results.</returns>
+        <returns>a name, or <see langword="null" /> if Unicode explicitly defines no name
+            ("n/a") for a given property/value/nameChoice. For the canonical, lead, and trail
+            canonical combining class properties, the method also returns <see langword="null" />
+            for a value in the canonical combining class range that has no name for the short or long name choice.
+            If a non-negative <paramref name="nameChoice" /> throws an exception, all larger choices will
+            also throw an exception. If <see langword="null" /> is returned for one choice, another choice
+            may return a name.</returns>
+        <exception cref="T:Java.Lang.IllegalArgumentException"><paramref name="property" />, <paramref name="value" />, or <paramref name="nameChoice" /> is invalid, except for the combining class cases described in the return value.</exception>
         <remarks>
           <para><b>[icu]</b> Return the Unicode name for a given property value, as given in
             the Unicode database file PropertyValueAliases.txt.  Most
