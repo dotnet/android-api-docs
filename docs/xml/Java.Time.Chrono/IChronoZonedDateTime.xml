@@ -487,7 +487,9 @@
           <para>This checks if the specified field can be queried on this date-time.
             If false, then calling the <see cref="M:Java.Time.Chrono.IChronoZonedDateTime.Java#Time#Temporal#ITemporalAccessor#Range(Java.Time.Temporal.ITemporalField)" />,
             <see cref="M:Java.Time.Chrono.IChronoZonedDateTime.Java#Time#Temporal#ITemporalAccessor#Get(Java.Time.Temporal.ITemporalField)" /> and <see cref="M:Java.Time.Chrono.IChronoZonedDateTime.With(Java.Time.Temporal.ITemporalField,System.Int64)" />
-            methods will throw an exception.</para>
+            methods will throw an exception.
+            A standard Japanese chronology zoned date-time can report <see cref="P:Java.Time.Temporal.ChronoField.AlignedWeekOfMonth" /> as supported
+            even though reading that field throws.</para>
           <para>The set of supported fields is defined by the chronology and normally includes
             all <c>ChronoField</c> fields.</para>
           <para>If the field is not a <c>ChronoField</c>, then the result of this method
@@ -584,10 +586,10 @@
         <remarks>
           <para>Returns an object of the same type as this object with an amount subtracted.</para>
           <para>This adjusts this temporal, subtracting according to the rules of the specified amount.
-            The amount is typically a <see cref="T:Java.Time.Period" /> but may be any other type implementing
-            the <see cref="T:Java.Time.Temporal.ITemporalAmount" /> interface, such as <see cref="T:Java.Time.Duration" />.</para>
+            The amount is typically a period compatible with the chronology, but may be any other compatible type implementing
+            the <see cref="T:Java.Time.Temporal.ITemporalAmount" /> interface (such as <see cref="T:Java.Time.Duration" />).</para>
           <para>Some example code indicating how and why this method is used:</para>
-          <code lang="text/java">date = date.minus(period);               // subtract a Period instance
+          <code lang="text/java">date = date.minus(period);               // subtract a chronology-compatible period
 date = date.minus(duration);             // subtract a Duration instance
 date = date.minus(workingDays(6));       // example user-written workingDays method</code>
           <para>Note that calling <c>plus</c> followed by <c>minus</c> is not guaranteed to
@@ -686,10 +688,10 @@ date = date.minus(workingDays(6));       // example user-written workingDays met
         <remarks>
           <para>Returns an object of the same type as this object with an amount added.</para>
           <para>This adjusts this temporal, adding according to the rules of the specified amount.
-            The amount is typically a <see cref="T:Java.Time.Period" /> but may be any other type implementing
-            the <see cref="T:Java.Time.Temporal.ITemporalAmount" /> interface, such as <see cref="T:Java.Time.Duration" />.</para>
+            The amount is typically a period compatible with the chronology, but may be any other compatible type implementing
+            the <see cref="T:Java.Time.Temporal.ITemporalAmount" /> interface (such as <see cref="T:Java.Time.Duration" />).</para>
           <para>Some example code indicating how and why this method is used:</para>
-          <code lang="text/java">date = date.plus(period);                // add a Period instance
+          <code lang="text/java">date = date.plus(period);                // add a chronology-compatible period
 date = date.plus(duration);              // add a Duration instance
 date = date.plus(workingDays(6));        // example user-written workingDays method</code>
           <para>Note that calling <c>plus</c> followed by <c>minus</c> is not guaranteed to
@@ -794,10 +796,18 @@ date = date.with(next(WEDNESDAY));   // static import from Adjusters and DayOfWe
             The returned value will always be within the valid range of values for the field.
             If the date-time cannot return the value, because the field is unsupported or for
             some other reason, an exception will be thrown.</para>
+          <para>If the field is unsupported, or if the range of values for the field does not fit in an <c>int</c>,
+            an <see cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException" /> is thrown. Use <c>GetLong</c> for such fields.
+            A <see cref="T:Java.Time.DateTimeException" /> is thrown if the value cannot be obtained or is out of range.
+            Calling this method with <see cref="P:Java.Time.Temporal.ChronoField.InstantSeconds" /> throws an exception,
+            even when <c>IsSupported</c> returns true.</para>
           <para>This member implements <see cref="M:Java.Time.Temporal.ITemporalAccessor.Get(Java.Time.Temporal.ITemporalField)" />. Access it through <see cref="T:Java.Time.Temporal.ITemporalAccessor" />.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/temporal/TemporalAccessor.html#get(java.time.temporal.TemporalField)" title="Reference documentation">Java reference for the inherited <code>java.time.temporal.TemporalAccessor.get</code> contract.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the value for the field cannot be obtained or the value is outside the range of valid values for the field</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the field is not supported or the range of values exceeds an <c>int</c></exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Time.Temporal.ITemporalAccessor.GetLong">
@@ -939,6 +949,8 @@ date = date.with(next(WEDNESDAY));   // static import from Adjusters and DayOfWe
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/temporal/TemporalAccessor.html#range(java.time.temporal.TemporalField)" title="Reference documentation">Java reference for the inherited <code>java.time.temporal.TemporalAccessor.range</code> contract.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the range for the field cannot be obtained</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the field is not supported</exception>
       </Docs>
     </Member>
     <Member MemberName="Offset">
@@ -1098,7 +1110,7 @@ date = date.with(next(WEDNESDAY));   // static import from Adjusters and DayOfWe
           <para>This uses the <see cref="M:Java.Time.Chrono.IChronoZonedDateTime.ToLocalDateTime">local date-time</see> and
             <see cref="P:Java.Time.Chrono.IChronoZonedDateTime.Offset">offset</see> to calculate the epoch-second value,
             which is the number of elapsed seconds from 1970-01-01T00:00:00Z.
-            Instants on the time-line after the epoch are positive, earlier are negative.</para>
+            Instants on the time-line on or after the epoch are non-negative, earlier are negative.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/time/chrono/ChronoZonedDateTime#toEpochSecond()" title="Reference documentation">Java documentation for <code>java.time.chrono.ChronoZonedDateTime.toEpochSecond()</code>.</a>
