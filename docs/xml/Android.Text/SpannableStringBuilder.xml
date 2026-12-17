@@ -310,7 +310,7 @@
       </Parameters>
       <Docs>
         <param name="text">the character sequence to append.</param>
-        <summary>Appends the character sequence <c>text</c> and spans <c>what</c> over the appended part.</summary>
+        <summary>Convenience for replace(length(), length(), text, 0, text.length())</summary>
         <returns>this <c>SpannableStringBuilder</c>.</returns>
         <remarks>
           <para>Convenience for replace(length(), length(), text, 0, text.length())</para>
@@ -346,8 +346,8 @@
         <Parameter Name="text" Type="System.Char" />
       </Parameters>
       <Docs>
-        <param name="text">the character sequence to append.</param>
-        <summary>Appends the character sequence <c>text</c> and spans <c>what</c> over the appended part.</summary>
+        <param name="text">The character to append</param>
+        <summary>Convenience for append(String.valueOf(text)).</summary>
         <returns>this <c>SpannableStringBuilder</c>.</returns>
         <remarks>
           <para>Convenience for append(String.valueOf(text)).</para>
@@ -375,7 +375,7 @@
       </Parameters>
       <Docs>
         <param name="text">the character sequence to append.</param>
-        <summary>Appends the character sequence <c>text</c> and spans <c>what</c> over the appended part.</summary>
+        <summary>Convenience for replace(length(), length(), text, 0, text.length())</summary>
         <returns>this <c>SpannableStringBuilder</c>.</returns>
         <remarks>
           <para>
@@ -473,11 +473,9 @@
       </Parameters>
       <Docs>
         <param name="text">the character sequence to append.</param>
-        <param name="start">the first index of the subsequence of <c>csq</c> that is
-            appended.</param>
-        <param name="end">the last index of the subsequence of <c>csq</c> that is
-            appended.</param>
-        <summary>Appends the character sequence <c>text</c> and spans <c>what</c> over the appended part.</summary>
+        <param name="start">The index of the first character in the subsequence</param>
+        <param name="end">The index of the character following the last character in the subsequence</param>
+        <summary>Convenience for replace(length(), length(), text, start, end)</summary>
         <returns>this <c>SpannableStringBuilder</c>.</returns>
         <remarks>
           <para>Convenience for replace(length(), length(), text, start, end)</para>
@@ -556,7 +554,7 @@
         <param name="text">the character sequence to append.</param>
         <param name="start">The first character index to append from the source string.</param>
         <param name="end">The source index at which appending stops, excluding that character.</param>
-        <summary>Appends the character sequence <c>text</c> and spans <c>what</c> over the appended part.</summary>
+        <summary>Convenience for replace(length(), length(), text, start, end)</summary>
         <returns>this <c>SpannableStringBuilder</c>.</returns>
         <remarks>
           <para>
@@ -1570,12 +1568,14 @@
         <param name="tb">The source text that contains the replacement range.</param>
         <param name="tbstart">The first source character index to include.</param>
         <param name="tbend">The source index at which the replacement range stops, excluding that character.</param>
-        <summary>Replaces the buffer range from <paramref name="start" /> to <paramref name="end" /> with a copy of the slice from <paramref name="tbstart" /> to <paramref name="tbend" /> in <paramref name="tb" />.</summary>
+        <summary>Replaces the specified range (<paramref name="start" />…<paramref name="end" />) of text in this
+ Editable with a copy of the slice <paramref name="tbstart" />…<paramref name="tbend" /> from
+ <paramref name="tb" />.</summary>
         <returns>a reference to this object.</returns>
         <remarks>
-          <para>An empty destination range allows insertion. An empty source slice allows deletion.</para>
+          <para>Replaces the specified range (start…end) of text in this Editable with a copy of the slice tbstart…tbend from tb. The destination slice may be empty, in which case the operation is an insertion, or the source slice may be empty, in which case the operation is a deletion.</para>
           <para>Before the change is committed, each filter that was set with <see cref="M:Android.Text.SpannableStringBuilder.SetFilters(Android.Text.IInputFilter[])" /> is given the opportunity to modify the source text.</para>
-          <para>If the source implements <see cref="T:Android.Text.ISpanned" />, spans in the source slice can be copied into the buffer. A span already attached to the buffer is not copied. Existing spans that cover more than the replaced range are retained. An existing <see cref="F:Android.Text.SpanTypes.ExclusiveExclusive" /> span within the replaced range is removed if it would become empty. A source span with <see cref="F:Android.Text.SpanTypes.Paragraph" /> is not copied if it does not satisfy the paragraph boundary constraint. When both ranges are nonempty, a selection endpoint strictly inside the replaced range moves to a corresponding position in the replacement, in proportion to the range lengths.</para>
+          <para>If tb is Spanned, the spans from it are preserved into the Editable. Existing spans within the Editable that entirely cover the replaced range are retained, but any that were strictly within the range that was replaced are removed. If tb contains a span with <see cref="F:Android.Text.SpanTypes.Paragraph" /> flag, and it does not satisfy the paragraph boundary constraint, it is not retained. As a special case, the cursor position is preserved even when the entire range where it is located is replaced.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/text/SpannableStringBuilder#replace(int,%20int,%20java.lang.CharSequence,%20int,%20int)" title="Reference documentation">Android reference for <code>android.text.SpannableStringBuilder.replace</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>

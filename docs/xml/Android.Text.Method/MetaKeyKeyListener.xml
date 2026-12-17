@@ -49,7 +49,7 @@
       </list>
       <para>The behavior of this class varies according to the keyboard capabilities
             described by the <c>KeyCharacterMap</c> of the keyboard device such as
-            the <c>KeyCharacterMap#getModifierBehavior() key modifier behavior</c>.</para>
+            the <see cref="P:Android.Views.KeyCharacterMap.ModifierBehavior">key modifier behavior</see>.</para>
       <para>
         <c>MetaKeyKeyListener</c> implements chorded and toggled key modifiers.
             When key modifiers are toggled into a latched or locked state, the state
@@ -64,15 +64,12 @@
             taken into consideration.</para>
       <para>To ensure correct meta key behavior, the following pattern should be used
             when mapping key codes to characters:</para>
-      <para>
-        <c>
-            private char getUnicodeChar(TextKeyListener listener, KeyEvent event, Editable textBuffer) {
-                // Use the combined meta states from the event and the key listener.
-                int metaState = event.getMetaState() | listener.getMetaState(textBuffer);
-                return event.getUnicodeChar(metaState);
-            }
-            </c>
-      </para>
+      <code lang="csharp">static char GetUnicodeChar(KeyEvent e, IEditable textBuffer)
+{
+    // Use the combined meta states from the event and the key listener.
+    var metaState = e.MetaState | (MetaKeyStates) MetaKeyKeyListener.GetMetaState(textBuffer);
+    return (char) e.GetUnicodeChar(metaState);
+}</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/text/method/MetaKeyKeyListener" title="Reference documentation">Java documentation for <code>android.text.method.MetaKeyKeyListener</code>.</a>
