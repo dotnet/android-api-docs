@@ -34,143 +34,122 @@
     <remarks>
       <para>Provides text shaping for multi-styled text.</para>
       <para>Here is an example of animating text size and letter spacing for simple text.</para>
-      <code lang="text/java">&lt;code&gt;
-            // In this example, shape the text once for start and end state, then animate between two shape
-            // result without re-shaping in each frame.
-            class SimpleAnimationView @JvmOverloads constructor(
-                    context: Context,
-                    attrs: AttributeSet? = null,
-                    defStyleAttr: Int = 0
-            ) : View(context, attrs, defStyleAttr) {
-                private val textDir = TextDirectionHeuristics.LOCALE
-                private val text = "Hello, World."  // The text to be displayed
-            
-                // Class for keeping drawing parameters.
-                data class DrawStyle(val textSize: Float, val alpha: Int)
-            
-                // The start and end text shaping result. This class will animate between these two.
-                private val start = mutableListOf&lt;Pair&lt;PositionedGlyphs, DrawStyle&gt;&gt;()
-                private val end = mutableListOf&lt;Pair&lt;PositionedGlyphs, DrawStyle&gt;&gt;()
-            
-                init {
-                    val startPaint = TextPaint().apply {
-                        alpha = 0 // Alpha only affect text drawing but not text shaping
-                        textSize = 36f // TextSize affect both text shaping and drawing.
-                        letterSpacing = 0f // Letter spacing only affect text shaping but not drawing.
-                    }
-            
-                    val endPaint = TextPaint().apply {
-                        alpha = 255
-                        textSize =128f
-                        letterSpacing = 0.1f
-                    }
-            
-                    TextShaper.shapeText(text, 0, text.length, textDir, startPaint) { _, _, glyphs, paint -&gt;
-                        start.add(Pair(glyphs, DrawStyle(paint.textSize, paint.alpha)))
-                    }
-                    TextShaper.shapeText(text, 0, text.length, textDir, endPaint) { _, _, glyphs, paint -&gt;
-                        end.add(Pair(glyphs, DrawStyle(paint.textSize, paint.alpha)))
-                    }
-                }
-            
-                override fun onDraw(canvas: Canvas) {
-                    super.onDraw(canvas)
-            
-                    // Set the baseline to the vertical center of the view.
-                    canvas.translate(0f, height / 2f)
-            
-                    // Assume the number of PositionedGlyphs are the same. If different, you may want to
-                    // animate in a different way, e.g. cross fading.
-                    start.zip(end) { (startGlyphs, startDrawStyle), (endGlyphs, endDrawStyle) -&gt;
-                        // Tween the style and set to paint.
-                        paint.textSize = lerp(startDrawStyle.textSize, endDrawStyle.textSize, progress)
-                        paint.alpha = lerp(startDrawStyle.alpha, endDrawStyle.alpha, progress)
-            
-                        // Assume the number of glyphs are the same. If different, you may want to animate in
-                        // a different way, e.g. cross fading.
-                        require(startGlyphs.glyphCount() == endGlyphs.glyphCount())
-            
-                        if (startGlyphs.glyphCount() == 0) return@zip
-            
-                        var curFont = startGlyphs.getFont(0)
-                        var drawStart = 0
-                        for (i in 1 until startGlyphs.glyphCount()) {
-                            // Assume the pair of Glyph ID and font is the same. If different, you may want
-                            // to animate in a different way, e.g. cross fading.
-                            require(startGlyphs.getGlyphId(i) == endGlyphs.getGlyphId(i))
-                            require(startGlyphs.getFont(i) === endGlyphs.getFont(i))
-            
-                            val font = startGlyphs.getFont(i)
-                            if (curFont != font) {
-                                drawGlyphs(canvas, startGlyphs, endGlyphs, drawStart, i, curFont, paint)
-                                curFont = font
-                                drawStart = i
-                            }
-                        }
-                        if (drawStart != startGlyphs.glyphCount() - 1) {
-                            drawGlyphs(canvas, startGlyphs, endGlyphs, drawStart, startGlyphs.glyphCount(),
-                                    curFont, paint)
-                        }
-                    }
-                }
-            
-                // Draws Glyphs for the same font run.
-                private fun drawGlyphs(canvas: Canvas, startGlyph: PositionedGlyphs,
-                                       endGlyph: PositionedGlyphs, start: Int, end: Int, font: Font,
-                                       paint: Paint) {
-                    var cacheIndex = 0
-                    for (i in start until end) {
-                        intArrayCache[cacheIndex] = startGlyph.getGlyphId(i)
-                        // The glyph positions are different from start to end since they are shaped
-                        // with different letter spacing. Use linear interpolation for positions
-                        // during animation.
-                        floatArrayCache[cacheIndex * 2] =
-                                lerp(startGlyph.getGlyphX(i), endGlyph.getGlyphX(i), progress)
-                        floatArrayCache[cacheIndex * 2 + 1] =
-                                lerp(startGlyph.getGlyphY(i), endGlyph.getGlyphY(i), progress)
-                        if (cacheIndex == CACHE_SIZE) {  // Cached int array is full. Flashing.
-                            canvas.drawGlyphs(
-                                    intArrayCache, 0, // glyphID array and its starting offset
-                                    floatArrayCache, 0, // position array and its starting offset
-                                    cacheIndex, // glyph count
-                                    font,
-                                    paint
-                            )
-                            cacheIndex = 0
-                        }
-                        cacheIndex++
-                    }
-                    if (cacheIndex != 0) {
-                        canvas.drawGlyphs(
-                                intArrayCache, 0, // glyphID array and its starting offset
-                                floatArrayCache, 0, // position array and its starting offset
-                                cacheIndex, // glyph count
-                                font,
-                                paint
-                        )
-                    }
-                }
-            
-                // Linear Interpolator
-                private fun lerp(start: Float, end: Float, t: Float) = start * (1f - t) + end * t
-                private fun lerp(start: Int, end: Int, t: Float) = (start * (1f - t) + end * t).toInt()
-            
-                // The animation progress.
-                var progress: Float = 0f
-                    set(value) {
-                        field = value
-                        invalidate()
-                    }
-            
-                // working copy of paint.
-                private val paint = Paint()
-            
-                // Array cache for reducing allocation during drawing.
-                private var intArrayCache = IntArray(CACHE_SIZE)
-                private var floatArrayCache = FloatArray(CACHE_SIZE * 2)
-            }
-            &lt;/code&gt;
-            </code>
+      <code lang="csharp">using Android.Content;
+using Android.Graphics;
+using Android.Graphics.Fonts;
+using Android.Graphics.Text;
+using Android.Text;
+using Android.Views;
+using System;
+using System.Collections.Generic;
+using System.Runtime.Versioning;
+
+[SupportedOSPlatform("android31.0")]
+sealed class ShapedTextView : View
+{
+    const string Text = "Hello, World.";
+    const float StartSize = 36f;
+    const float EndSize = 128f;
+
+    readonly Glyph[] start;
+    readonly Glyph[] end;
+    readonly bool canInterpolate;
+    readonly Paint paint = new(PaintFlags.AntiAlias);
+    readonly int[] id = new int[1];
+    readonly float[] position = new float[2];
+    float progress;
+
+    public ShapedTextView(Context context) : base(context)
+    {
+        start = Shape(StartSize, 0f);
+        end = Shape(EndSize, 0.1f);
+        canInterpolate = CanInterpolate(start, end);
+    }
+
+    // Set this property from 0 to 1 as the animation runs.
+    public float Progress
+    {
+        get =&gt; progress;
+        set
+        {
+            progress = Math.Clamp(value, 0f, 1f);
+            Invalidate();
+        }
+    }
+
+    protected override void OnDraw(Canvas canvas)
+    {
+        base.OnDraw(canvas);
+        int saved = canvas.Save();
+        canvas.Translate(0f, Height / 2f);
+        if (canInterpolate)
+        {
+            paint.TextSize = Lerp(StartSize, EndSize);
+            paint.Alpha = 255;
+            for (int i = 0; i &lt; start.Length; i++)
+                DrawGlyph(canvas, start[i], Lerp(start[i].X, end[i].X), Lerp(start[i].Y, end[i].Y));
+        }
+        else
+        {
+            DrawState(canvas, start, StartSize, 1f - progress);
+            DrawState(canvas, end, EndSize, progress);
+        }
+        canvas.RestoreToCount(saved);
+    }
+
+    void DrawState(Canvas canvas, Glyph[] glyphs, float size, float opacity)
+    {
+        paint.TextSize = size;
+        paint.Alpha = (int)(255 * opacity);
+        foreach (Glyph glyph in glyphs)
+            DrawGlyph(canvas, glyph, glyph.X, glyph.Y);
+    }
+
+    void DrawGlyph(Canvas canvas, Glyph glyph, float x, float y)
+    {
+        id[0] = glyph.Id;
+        position[0] = x;
+        position[1] = y;
+        canvas.DrawGlyphs(id, 0, position, 0, 1, glyph.Font, paint);
+    }
+
+    float Lerp(float from, float to) =&gt; from * (1f - progress) + to * progress;
+
+    static bool CanInterpolate(Glyph[] from, Glyph[] to)
+    {
+        if (from.Length != to.Length)
+            return false;
+        for (int i = 0; i &lt; from.Length; i++)
+            if (from[i].Id != to[i].Id || !from[i].Font.Equals(to[i].Font))
+                return false;
+        return true;
+    }
+
+    static Glyph[] Shape(float size, float spacing)
+    {
+        using var shapingPaint = new TextPaint { TextSize = size, LetterSpacing = spacing };
+        using var consumer = new GlyphConsumer();
+        var direction = TextDirectionHeuristics.Ltr
+            ?? throw new InvalidOperationException("The left-to-right heuristic is unavailable.");
+        TextShaper.ShapeText(Text, 0, Text.Length, direction, shapingPaint, consumer);
+        return consumer.Glyphs.ToArray();
+    }
+
+    readonly record struct Glyph(int Id, float X, float Y, Font Font);
+
+    sealed class GlyphConsumer : Java.Lang.Object, TextShaper.IGlyphsConsumer
+    {
+        public List&lt;Glyph&gt; Glyphs { get; } = new();
+
+        public void Accept(int start, int count, PositionedGlyphs glyphs, TextPaint paint)
+        {
+            // The callback paint can change between runs. Keep only the glyph data.
+            for (int i = 0; i &lt; glyphs.GlyphCount(); i++)
+                Glyphs.Add(new Glyph(glyphs.GetGlyphId(i), glyphs.GetGlyphX(i),
+                    glyphs.GetGlyphY(i), glyphs.GetFont(i)));
+        }
+    }
+}</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/text/TextShaper" title="Reference documentation">Java documentation for <code>android.text.TextShaper</code>.</a>
