@@ -39,25 +39,29 @@
             compromised. Implementing confirmation prompts with these guarantees requires dedicated
             hardware-support and may not always be available.</para>
       <para>Confirmation prompts are typically used with an external entity - the <i>Relying Party</i> -
-            in the following way. The setup steps are as follows:
-            &lt;ul&gt;
-            &lt;li&gt; Before first use, the application generates a key-pair with the
-            <c>android.security.keystore.KeyGenParameterSpec.Builder#setUserConfirmationRequired
-            CONFIRMATION tag</c> set. AndroidKeyStore key attestation, e.g.,
+            in the following way. The setup steps are as follows:</para>
+      <list type="bullet">
+        <item>
+          <description>Before first use, the application generates a key-pair with the
+            CONFIRMATION tag (<see cref="M:Android.Security.Keystore.KeyGenParameterSpec.Builder.SetUserConfirmationRequired(System.Boolean)" />) set. AndroidKeyStore key attestation, e.g.,
             <see cref="M:Android.Security.Keystore.KeyGenParameterSpec.Builder.SetAttestationChallenge(System.Byte[])" />
             is used to generate a certificate chain that includes the public key (<c>Kpub</c> in the
-            following) of the newly generated key.
-            &lt;li&gt; The application sends <c>Kpub</c> and the certificate chain resulting from device
-            attestation to the <i>Relying Party</i>.
-            &lt;li&gt; The <i>Relying Party</i> validates the certificate chain which involves checking the root
+            following) of the newly generated key.</description>
+        </item>
+        <item>
+          <description>The application sends <c>Kpub</c> and the certificate chain resulting from device
+            attestation to the <i>Relying Party</i>.</description>
+        </item>
+        <item>
+          <description>The <i>Relying Party</i> validates the certificate chain which involves checking the root
             certificate is what is expected (e.g. a certificate from Google), each certificate signs the
             next one in the chain, ending with <c>Kpub</c>, and that the attestation certificate
             asserts that <c>Kpub</c> has the
-            <c>android.security.keystore.KeyGenParameterSpec.Builder#setUserConfirmationRequired
-            CONFIRMATION tag</c> set.
+            CONFIRMATION tag (<see cref="M:Android.Security.Keystore.KeyGenParameterSpec.Builder.SetUserConfirmationRequired(System.Boolean)" />) set.
             Additionally the relying party stores <c>Kpub</c> and associates it with the device
-            it was received from.
-            &lt;/ul&gt;</para>
+            it was received from.</description>
+        </item>
+      </list>
       <para>The <i>Relying Party</i> is typically an external device (for example connected via
             Bluetooth) or application server.</para>
       <para>Before executing a transaction which requires a high assurance of user content, the
@@ -66,12 +70,12 @@
         <item>
           <description>The application gets a cryptographic nonce from the <i>Relying Party</i> and passes this as
             the <c>extraData</c> (via the Builder helper class) to the
-            <c>#presentPrompt presentPrompt()</c> method. The <i>Relying Party</i> stores the nonce locally
+            <see cref="M:Android.Security.ConfirmationPrompt.PresentPrompt(Java.Util.Concurrent.IExecutor,Android.Security.ConfirmationCallback)" /> method. The <i>Relying Party</i> stores the nonce locally
             since it'll use it in a later step.</description>
         </item>
         <item>
           <description>If the user approves the prompt a <i>Confirmation Response</i> is returned in the
-            <c>ConfirmationCallback#onConfirmed onConfirmed(byte[])</c> callback as the
+            <see cref="M:Android.Security.ConfirmationCallback.OnConfirmed(System.Byte[])" /> callback as the
             <c>dataThatWasConfirmed</c> parameter. This blob contains the text that was shown to the
             user, the <c>extraData</c> parameter, and possibly other data.</description>
         </item>
@@ -155,7 +159,7 @@
           <para>Cancels a prompt currently being displayed.
             
             On success, the
-            <c>ConfirmationCallback#onCanceled onCanceled()</c> method on
+            <see cref="M:Android.Security.ConfirmationCallback.OnCanceled" /> method on
             the supplied callback object will be called asynchronously.</para>
           <para>
             <format type="text/html">
