@@ -77,42 +77,48 @@
             as an ASCII-decimal-digit string (without leading zero).</para>
       <para><b>Patterns and Their Interpretation</b></para>
       <para><c>MessageFormat</c> uses patterns of the following form:</para>
-      <code lang="text/java">message = messageText (argument messageText)*
-            argument = noneArg | simpleArg | complexArg
-            complexArg = choiceArg | pluralArg | selectArg | selectordinalArg
-            
-            noneArg = '{' argNameOrNumber '}'
-            simpleArg = '{' argNameOrNumber ',' argType [',' argStyle] '}'
-            choiceArg = '{' argNameOrNumber ',' "choice" ',' choiceStyle '}'
-            pluralArg = '{' argNameOrNumber ',' "plural" ',' pluralStyle '}'
-            selectArg = '{' argNameOrNumber ',' "select" ',' selectStyle '}'
-            selectordinalArg = '{' argNameOrNumber ',' "selectordinal" ',' pluralStyle '}'
-            
-            choiceStyle: see ChoiceFormat
-            pluralStyle: see PluralFormat
-            selectStyle: see SelectFormat
-            
-            argNameOrNumber = argName | argNumber
-            argName = [^[[:Pattern_Syntax:][:Pattern_White_Space:]]]+
-            argNumber = '0' | ('1'..'9' ('0'..'9')*)
-            
-            argType = "number" | "date" | "time" | "spellout" | "ordinal" | "duration"
-            argStyle = "short" | "medium" | "long" | "full" | "integer" | "currency" | "percent" | argStyleText
-            </code>
-      <para>&lt;/blockquote&gt;
-            
-            &lt;ul&gt;
-              &lt;li&gt;messageText can contain quoted literal strings including syntax characters.
-                  A quoted literal string begins with an ASCII apostrophe and a syntax character
-                  (usually a {curly brace}) and continues until the next single apostrophe.
-                  A double ASCII apostrophe inside or outside of a quoted string represents
-                  one literal apostrophe.
-              &lt;li&gt;Quotable syntax characters are the {curly braces} in all messageText parts,
-                  plus the '#' sign in a messageText immediately inside a pluralStyle,
-                  and the '|' symbol in a messageText immediately inside a choiceStyle.
-              &lt;li&gt;See also <c>MessagePattern.ApostropheMode</c>&lt;li&gt;In argStyleText, every single ASCII apostrophe begins and ends quoted literal text,
-                  and unquoted {curly braces} must occur in matched pairs.
-            &lt;/ul&gt;</para>
+      <code lang="text">message = messageText (argument messageText)*
+argument = noneArg | simpleArg | complexArg
+complexArg = choiceArg | pluralArg | selectArg | selectordinalArg
+
+noneArg = '{' argNameOrNumber '}'
+simpleArg = '{' argNameOrNumber ',' argType [',' argStyle] '}'
+choiceArg = '{' argNameOrNumber ',' "choice" ',' choiceStyle '}'
+pluralArg = '{' argNameOrNumber ',' "plural" ',' pluralStyle '}'
+selectArg = '{' argNameOrNumber ',' "select" ',' selectStyle '}'
+selectordinalArg = '{' argNameOrNumber ',' "selectordinal" ',' pluralStyle '}'
+
+choiceStyle: see ChoiceFormat
+pluralStyle: see PluralFormat
+selectStyle: see SelectFormat
+
+argNameOrNumber = argName | argNumber
+argName = [^[[:Pattern_Syntax:][:Pattern_White_Space:]]]+
+argNumber = '0' | ('1'..'9' ('0'..'9')*)
+
+argType = "number" | "date" | "time" | "spellout" | "ordinal" | "duration"
+argStyle = "short" | "medium" | "long" | "full" | "integer" | "currency" | "percent" | argStyleText</code>
+      <list type="bullet">
+        <item>
+          <description>messageText can contain quoted literal strings including syntax characters.
+            A quoted literal string begins with an ASCII apostrophe and a syntax character
+            (usually a {curly brace}) and continues until the next single apostrophe.
+            A double ASCII apostrophe inside or outside of a quoted string represents
+            one literal apostrophe.</description>
+        </item>
+        <item>
+          <description>Quotable syntax characters are the {curly braces} in all messageText parts,
+            plus the '#' sign in a messageText immediately inside a pluralStyle,
+            and the '|' symbol in a messageText immediately inside a choiceStyle.</description>
+        </item>
+        <item>
+          <description>See also <see cref="T:Android.Icu.Text.MessagePattern.ApostropheMode" /></description>
+        </item>
+        <item>
+          <description>In argStyleText, every single ASCII apostrophe begins and ends quoted literal text,
+            and unquoted {curly braces} must occur in matched pairs.</description>
+        </item>
+      </list>
       <para>Recommendation: Use the real apostrophe (single quote) character \\u2019 for
             human-readable text, and use the ASCII apostrophe (\\u0027 ' )
             only in program syntax, like quoting in MessageFormat.
@@ -124,40 +130,101 @@
             a <c>Format</c> instance for the format element. The following
             table shows how the values map to Format instances. Combinations not
             shown in the table are illegal. Any <c>argStyleText</c> must
-            be a valid pattern string for the Format subclass used.
-            
-            &lt;table border=1&gt;
-               &lt;tr&gt;
-                  &lt;th&gt;argType
-                  &lt;th&gt;argStyle
-                  &lt;th&gt;resulting Format object
-               &lt;tr&gt;
-                  &lt;td colspan=2&gt;<i>(none)</i>&lt;td&gt;<c>null</c>&lt;tr&gt;
-                  &lt;td rowspan=5&gt;<c>number</c>&lt;td&gt;<i>(none)</i>&lt;td&gt;<c>NumberFormat.getInstance(getLocale())</c>&lt;tr&gt;
-                  &lt;td&gt;<c>integer</c>&lt;td&gt;<c>NumberFormat.getIntegerInstance(getLocale())</c>&lt;tr&gt;
-                  &lt;td&gt;<c>currency</c>&lt;td&gt;<c>NumberFormat.getCurrencyInstance(getLocale())</c>&lt;tr&gt;
-                  &lt;td&gt;<c>percent</c>&lt;td&gt;<c>NumberFormat.getPercentInstance(getLocale())</c>&lt;tr&gt;
-                  &lt;td&gt;<i>argStyleText</i>&lt;td&gt;<c>new DecimalFormat(argStyleText, new DecimalFormatSymbols(getLocale()))</c>&lt;tr&gt;
-                  &lt;td rowspan=6&gt;<c>date</c>&lt;td&gt;<i>(none)</i>&lt;td&gt;<c>DateFormat.getDateInstance(DateFormat.DEFAULT, getLocale())</c>&lt;tr&gt;
-                  &lt;td&gt;<c>short</c>&lt;td&gt;<c>DateFormat.getDateInstance(DateFormat.SHORT, getLocale())</c>&lt;tr&gt;
-                  &lt;td&gt;<c>medium</c>&lt;td&gt;<c>DateFormat.getDateInstance(DateFormat.DEFAULT, getLocale())</c>&lt;tr&gt;
-                  &lt;td&gt;<c>long</c>&lt;td&gt;<c>DateFormat.getDateInstance(DateFormat.LONG, getLocale())</c>&lt;tr&gt;
-                  &lt;td&gt;<c>full</c>&lt;td&gt;<c>DateFormat.getDateInstance(DateFormat.FULL, getLocale())</c>&lt;tr&gt;
-                  &lt;td&gt;<i>argStyleText</i>&lt;td&gt;<c>new SimpleDateFormat(argStyleText, getLocale())</c>&lt;tr&gt;
-                  &lt;td rowspan=6&gt;<c>time</c>&lt;td&gt;<i>(none)</i>&lt;td&gt;<c>DateFormat.getTimeInstance(DateFormat.DEFAULT, getLocale())</c>&lt;tr&gt;
-                  &lt;td&gt;<c>short</c>&lt;td&gt;<c>DateFormat.getTimeInstance(DateFormat.SHORT, getLocale())</c>&lt;tr&gt;
-                  &lt;td&gt;<c>medium</c>&lt;td&gt;<c>DateFormat.getTimeInstance(DateFormat.DEFAULT, getLocale())</c>&lt;tr&gt;
-                  &lt;td&gt;<c>long</c>&lt;td&gt;<c>DateFormat.getTimeInstance(DateFormat.LONG, getLocale())</c>&lt;tr&gt;
-                  &lt;td&gt;<c>full</c>&lt;td&gt;<c>DateFormat.getTimeInstance(DateFormat.FULL, getLocale())</c>&lt;tr&gt;
-                  &lt;td&gt;<i>argStyleText</i>&lt;td&gt;<c>new SimpleDateFormat(argStyleText, getLocale())</c>&lt;tr&gt;
-                  &lt;td&gt;<c>spellout</c>&lt;td&gt;<i>argStyleText (optional)</i>&lt;td&gt;<c>new RuleBasedNumberFormat(getLocale(), RuleBasedNumberFormat.SPELLOUT)
-                      &lt;br&gt;&#160;&#160;&#160;&#160;.setDefaultRuleset(argStyleText);</c>&lt;tr&gt;
-                  &lt;td&gt;<c>ordinal</c>&lt;td&gt;<i>argStyleText (optional)</i>&lt;td&gt;<c>new RuleBasedNumberFormat(getLocale(), RuleBasedNumberFormat.ORDINAL)
-                      &lt;br&gt;&#160;&#160;&#160;&#160;.setDefaultRuleset(argStyleText);</c>&lt;tr&gt;
-                  &lt;td&gt;<c>duration</c>&lt;td&gt;<i>argStyleText (optional)</i>&lt;td&gt;<c>new RuleBasedNumberFormat(getLocale(), RuleBasedNumberFormat.DURATION)
-                      &lt;br&gt;&#160;&#160;&#160;&#160;.setDefaultRuleset(argStyleText);</c>&lt;/table&gt;
-            
-            &lt;h4&gt;"diffsjdk"&gt;Differences from java.text.MessageFormat&lt;/h4&gt;</para>
+            be a valid pattern string for the Format subclass used.</para>
+      <list type="table">
+        <listheader>
+          <term>argType</term>
+          <description>argStyle — resulting Format object</description>
+        </listheader>
+        <item>
+          <term><i>(none)</i></term>
+          <description><i>(none)</i> — <c>null</c></description>
+        </item>
+        <item>
+          <term><c>number</c></term>
+          <description><i>(none)</i> — <c>NumberFormat.getInstance(getLocale())</c></description>
+        </item>
+        <item>
+          <term><c>number</c></term>
+          <description><c>integer</c> — <c>NumberFormat.getIntegerInstance(getLocale())</c></description>
+        </item>
+        <item>
+          <term><c>number</c></term>
+          <description><c>currency</c> — <c>NumberFormat.getCurrencyInstance(getLocale())</c></description>
+        </item>
+        <item>
+          <term><c>number</c></term>
+          <description><c>percent</c> — <c>NumberFormat.getPercentInstance(getLocale())</c></description>
+        </item>
+        <item>
+          <term><c>number</c></term>
+          <description><i>argStyleText</i> — <c>new DecimalFormat(argStyleText, new DecimalFormatSymbols(getLocale()))</c></description>
+        </item>
+        <item>
+          <term><c>date</c></term>
+          <description><i>(none)</i> — <c>DateFormat.getDateInstance(DateFormat.DEFAULT, getLocale())</c></description>
+        </item>
+        <item>
+          <term><c>date</c></term>
+          <description><c>short</c> — <c>DateFormat.getDateInstance(DateFormat.SHORT, getLocale())</c></description>
+        </item>
+        <item>
+          <term><c>date</c></term>
+          <description><c>medium</c> — <c>DateFormat.getDateInstance(DateFormat.DEFAULT, getLocale())</c></description>
+        </item>
+        <item>
+          <term><c>date</c></term>
+          <description><c>long</c> — <c>DateFormat.getDateInstance(DateFormat.LONG, getLocale())</c></description>
+        </item>
+        <item>
+          <term><c>date</c></term>
+          <description><c>full</c> — <c>DateFormat.getDateInstance(DateFormat.FULL, getLocale())</c></description>
+        </item>
+        <item>
+          <term><c>date</c></term>
+          <description><i>argStyleText</i> — <c>new SimpleDateFormat(argStyleText, getLocale())</c></description>
+        </item>
+        <item>
+          <term><c>time</c></term>
+          <description><i>(none)</i> — <c>DateFormat.getTimeInstance(DateFormat.DEFAULT, getLocale())</c></description>
+        </item>
+        <item>
+          <term><c>time</c></term>
+          <description><c>short</c> — <c>DateFormat.getTimeInstance(DateFormat.SHORT, getLocale())</c></description>
+        </item>
+        <item>
+          <term><c>time</c></term>
+          <description><c>medium</c> — <c>DateFormat.getTimeInstance(DateFormat.DEFAULT, getLocale())</c></description>
+        </item>
+        <item>
+          <term><c>time</c></term>
+          <description><c>long</c> — <c>DateFormat.getTimeInstance(DateFormat.LONG, getLocale())</c></description>
+        </item>
+        <item>
+          <term><c>time</c></term>
+          <description><c>full</c> — <c>DateFormat.getTimeInstance(DateFormat.FULL, getLocale())</c></description>
+        </item>
+        <item>
+          <term><c>time</c></term>
+          <description><i>argStyleText</i> — <c>new SimpleDateFormat(argStyleText, getLocale())</c></description>
+        </item>
+        <item>
+          <term><c>spellout</c></term>
+          <description><i>argStyleText (optional)</i> — <c>new RuleBasedNumberFormat(getLocale(), RuleBasedNumberFormat.SPELLOUT)
+            .setDefaultRuleset(argStyleText);</c></description>
+        </item>
+        <item>
+          <term><c>ordinal</c></term>
+          <description><i>argStyleText (optional)</i> — <c>new RuleBasedNumberFormat(getLocale(), RuleBasedNumberFormat.ORDINAL)
+            .setDefaultRuleset(argStyleText);</c></description>
+        </item>
+        <item>
+          <term><c>duration</c></term>
+          <description><i>argStyleText (optional)</i> — <c>new RuleBasedNumberFormat(getLocale(), RuleBasedNumberFormat.DURATION)
+            .setDefaultRuleset(argStyleText);</c></description>
+        </item>
+      </list>
+      <para><b>Differences from java.text.MessageFormat</b></para>
       <para>The ICU MessageFormat supports both named and numbered arguments,
             while the JDK MessageFormat only supports numbered arguments.
             Named arguments make patterns more readable.</para>
@@ -174,58 +241,50 @@
             (<c>new ChoiceFormat(argStyleText)</c>).
             The JDK does not support plural and select arguments at all.</para>
       <para><b>Usage Information</b></para>
-      <para>Here are some examples of usage:
-            &lt;blockquote&gt;</para>
-      <code lang="text/java">Object[] arguments = {
-                7,
-                new Date(System.currentTimeMillis()),
-                "a disturbance in the Force"
-            };
-            
-            String result = MessageFormat.format(
-                "At {1,time} on {1,date}, there was {2} on planet {0,number,integer}.",
-                arguments);
-            
-            &lt;em&gt;output&lt;/em&gt;: At 12:30 PM on Jul 3, 2053, there was a disturbance
-                      in the Force on planet 7.
-            
-            </code>
-      <para>&lt;/blockquote&gt;
-            Typically, the message format will come from resources, and the
+      <para>Here are some examples of usage:</para>
+      <code lang="csharp">Java.Lang.Object[] arguments = {
+    7,
+    new Java.Util.Date(Java.Lang.JavaSystem.CurrentTimeMillis()),
+    new Java.Lang.String("a disturbance in the Force")
+};
+
+string? result = MessageFormat.Format(
+    "At {1,time} on {1,date}, there was {2} on planet {0,number,integer}.",
+    arguments);
+
+// output: At 12:30 PM on Jul 3, 2053, there was a disturbance
+//           in the Force on planet 7.</code>
+      <para>Typically, the message format will come from resources, and the
             arguments will be dynamically set at runtime.</para>
-      <para>Example 2:
-            &lt;blockquote&gt;</para>
-      <code lang="text/java">Object[] testArgs = { 3, "MyDisk" };
-            
-            MessageFormat form = new MessageFormat(
-                "The disk \"{1}\" contains {0} file(s).");
-            
-            System.out.println(form.format(testArgs));
-            
-            // output, with different testArgs
-            &lt;em&gt;output&lt;/em&gt;: The disk "MyDisk" contains 0 file(s).
-            &lt;em&gt;output&lt;/em&gt;: The disk "MyDisk" contains 1 file(s).
-            &lt;em&gt;output&lt;/em&gt;: The disk "MyDisk" contains 1,273 file(s).
-            </code>
-      <para>&lt;/blockquote&gt;</para>
+      <para>Example 2:</para>
+      <code lang="csharp">Java.Lang.Object[] testArgs = { 3, new Java.Lang.String("MyDisk") };
+
+var form = new MessageFormat(
+    "The disk \"{1}\" contains {0} file(s).");
+
+System.Console.WriteLine(form.Format(testArgs, new Java.Lang.StringBuffer(), new Java.Text.FieldPosition(0)));
+
+// output, with different testArgs
+// output: The disk "MyDisk" contains 0 file(s).
+// output: The disk "MyDisk" contains 1 file(s).
+// output: The disk "MyDisk" contains 1,273 file(s).</code>
       <para>For messages that include plural forms, you can use a plural argument:</para>
-      <code lang="text/java">MessageFormat msgFmt = new MessageFormat(
-                "{num_files, plural, " +
-                "=0{There are no files on disk \"{disk_name}\".}" +
-                "=1{There is one file on disk \"{disk_name}\".}" +
-                "other{There are # files on disk \"{disk_name}\".}}",
-                ULocale.ENGLISH);
-            Map args = new HashMap();
-            args.put("num_files", 0);
-            args.put("disk_name", "MyDisk");
-            System.out.println(msgFmt.format(args));
-            args.put("num_files", 3);
-            System.out.println(msgFmt.format(args));
-            
-            &lt;em&gt;output&lt;/em&gt;:
-            There are no files on disk "MyDisk".
-            There are 3 files on "MyDisk".
-            </code>
+      <code lang="csharp">var msgFmt = new MessageFormat(
+    "{num_files, plural, " +
+    "=0{There are no files on disk \"{disk_name}\".}" +
+    "=1{There is one file on disk \"{disk_name}\".}" +
+    "other{There are # files on disk \"{disk_name}\".}}",
+    ULocale.English);
+var args = new Dictionary&lt;string, Java.Lang.Object&gt;();
+args["num_files"] = 0;
+args["disk_name"] = new Java.Lang.String("MyDisk");
+System.Console.WriteLine(msgFmt.Format(args, new Java.Lang.StringBuffer(), new Java.Text.FieldPosition(0)));
+args["num_files"] = 3;
+System.Console.WriteLine(msgFmt.Format(args, new Java.Lang.StringBuffer(), new Java.Text.FieldPosition(0)));
+
+// output:
+// There are no files on disk "MyDisk".
+// There are 3 files on "MyDisk".</code>
       <para>See <see cref="T:Android.Icu.Text.PluralFormat" /> and <see cref="T:Android.Icu.Text.PluralRules" /> for details.</para>
       <para><b>Synchronization</b></para>
       <para>MessageFormats are not synchronized.
@@ -851,25 +910,46 @@
             as indicated by the first matching line of the following table. An
             argument is <i>unavailable</i> if <c>arguments</c> is
             <c>null</c> or has fewer than argumentIndex+1 elements.  When
-            an argument is unavailable no substitution is performed.
-            
-            &lt;table border=1&gt;
-               &lt;tr&gt;
-                  &lt;th&gt;argType or Format
-                  &lt;th&gt;value object
-                  &lt;th&gt;Formatted Text
-               &lt;tr&gt;
-                  &lt;td&gt;<i>any</i>&lt;td&gt;<i>unavailable</i>&lt;td&gt;<c>"{" + argNameOrNumber + "}"</c>&lt;tr&gt;
-                  &lt;td&gt;<i>any</i>&lt;td&gt;<c>null</c>&lt;td&gt;<c>"null"</c>&lt;tr&gt;
-                  &lt;td&gt;custom Format <c>!= null</c>&lt;td&gt;<i>any</i>&lt;td&gt;<c>customFormat.format(argument)</c>&lt;tr&gt;
-                  &lt;td&gt;noneArg, or custom Format <c>== null</c>&lt;td&gt;<c>instanceof Number</c>&lt;td&gt;<c>NumberFormat.getInstance(getLocale()).format(argument)</c>&lt;tr&gt;
-                  &lt;td&gt;noneArg, or custom Format <c>== null</c>&lt;td&gt;<c>instanceof Date</c>&lt;td&gt;<c>DateFormat.getDateTimeInstance(DateFormat.SHORT,
-                      DateFormat.SHORT, getLocale()).format(argument)</c>&lt;tr&gt;
-                  &lt;td&gt;noneArg, or custom Format <c>== null</c>&lt;td&gt;<c>instanceof String</c>&lt;td&gt;<c>argument</c>&lt;tr&gt;
-                  &lt;td&gt;noneArg, or custom Format <c>== null</c>&lt;td&gt;<i>any</i>&lt;td&gt;<c>argument.toString()</c>&lt;tr&gt;
-                  &lt;td&gt;complexArg
-                  &lt;td&gt;<i>any</i>&lt;td&gt;result of recursive formatting of a selected sub-message
-            &lt;/table&gt;</para>
+            an argument is unavailable no substitution is performed.</para>
+          <list type="table">
+            <listheader>
+              <term>argType or Format</term>
+              <description>value object — Formatted Text</description>
+            </listheader>
+            <item>
+              <term><i>any</i></term>
+              <description><i>unavailable</i> — <c>"{" + argNameOrNumber + "}"</c></description>
+            </item>
+            <item>
+              <term><i>any</i></term>
+              <description><c>null</c> — <c>"null"</c></description>
+            </item>
+            <item>
+              <term>custom Format <c>!= null</c></term>
+              <description><i>any</i> — <c>customFormat.format(argument)</c></description>
+            </item>
+            <item>
+              <term>noneArg, or custom Format <c>== null</c></term>
+              <description><c>instanceof Number</c> — <c>NumberFormat.getInstance(getLocale()).format(argument)</c></description>
+            </item>
+            <item>
+              <term>noneArg, or custom Format <c>== null</c></term>
+              <description><c>instanceof Date</c> — <c>DateFormat.getDateTimeInstance(DateFormat.SHORT,
+                DateFormat.SHORT, getLocale()).format(argument)</c></description>
+            </item>
+            <item>
+              <term>noneArg, or custom Format <c>== null</c></term>
+              <description><c>instanceof String</c> — <c>argument</c></description>
+            </item>
+            <item>
+              <term>noneArg, or custom Format <c>== null</c></term>
+              <description><i>any</i> — <c>argument.toString()</c></description>
+            </item>
+            <item>
+              <term>complexArg</term>
+              <description><i>any</i> — result of recursive formatting of a selected sub-message</description>
+            </item>
+          </list>
           <para>If <c>pos</c> is non-null, and refers to
             <c>Field.ARGUMENT</c>, the location of the first formatted
             string will be returned.
