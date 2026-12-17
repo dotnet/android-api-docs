@@ -80,67 +80,58 @@
             the right-hand operand.</para>
       <para>For example, adding two <c>BigDecimal</c> objects referred to by the names <c>award</c> and
             <c>extra</c> could be written as any of:</para>
-      <para>
-        <c>
-                award.add(extra)
-            &lt;br&gt;award.add(extra, MathContext.DEFAULT)
-            &lt;br&gt;award.add(extra, acontext)
-            </c>
-      </para>
+      <code lang="text">award.add(extra)
+award.add(extra, MathContext.DEFAULT)
+award.add(extra, acontext)</code>
       <para>(where <c>acontext</c> is a <c>MathContext</c> object), which would return a <c>BigDecimal</c>
             object whose value is the result of adding <c>award</c> and <c>extra</c> under the appropriate context
             settings.</para>
       <para>When a <c>BigDecimal</c> operator method is used, a set of rules define what the result will be (and, by
             implication, how the result would be represented as a character string). These rules are defined in the BigDecimal
-            arithmetic documentation (see the URL above), but in summary:
-            &lt;ul&gt;
-            &lt;li&gt;Results are normally calculated with up to some maximum number of significant digits. For example, if the
+            arithmetic documentation (see the URL above), but in summary:</para>
+      <list type="bullet">
+        <item>
+          <description>Results are normally calculated with up to some maximum number of significant digits. For example, if the
             <c>MathContext</c> parameter for an operation were <c>MathContext.DEFAULT</c> then the result would be
-            rounded to 9 digits; the division of 2 by 3 would then result in 0.666666667. &lt;br&gt;
+            rounded to 9 digits; the division of 2 by 3 would then result in 0.666666667.
             You can change the default of 9 significant digits by providing the method with a suitable <c>MathContext</c>
             object. This lets you calculate using as many digits as you need -- thousands, if necessary. Fixed point (scaled)
             arithmetic is indicated by using a <c>digits</c> setting of 0 (or omitting the <c>MathContext</c>
-            parameter). &lt;br&gt;
-            Similarly, you can change the algorithm used for rounding from the default "classic" algorithm.
-            &lt;li&gt;
-            In standard arithmetic (that is, when the <c>form</c> setting is not <c>PLAIN</c>), a zero result is
-            always expressed as the single digit <c>'0'</c> (that is, with no sign, decimal point, or exponent part).
-            &lt;li&gt;
-            Except for the division and power operators in standard arithmetic, trailing zeros are preserved (this is in contrast
+            parameter).
+            Similarly, you can change the algorithm used for rounding from the default "classic" algorithm.</description>
+        </item>
+        <item>
+          <description>In standard arithmetic (that is, when the <c>form</c> setting is not <c>PLAIN</c>), a zero result is
+            always expressed as the single digit <c>'0'</c> (that is, with no sign, decimal point, or exponent part).</description>
+        </item>
+        <item>
+          <description>Except for the division and power operators in standard arithmetic, trailing zeros are preserved (this is in contrast
             to binary floating point operations and most electronic calculators, which lose the information about trailing zeros
-            in the fractional part of results). &lt;br&gt;
-            So, for example:</para>
-      <para>
-        <c>
-                new BigDecimal("2.40").add(     new BigDecimal("2"))      =&gt; "4.40"
-            &lt;br&gt;new BigDecimal("2.40").subtract(new BigDecimal("2"))      =&gt; "0.40"
-            &lt;br&gt;new BigDecimal("2.40").multiply(new BigDecimal("2"))      =&gt; "4.80"
-            &lt;br&gt;new BigDecimal("2.40").divide(  new BigDecimal("2"), def) =&gt; "1.2"
-            </c>
-      </para>
+            in the fractional part of results).
+            So, for example:</description>
+        </item>
+      </list>
+      <code lang="text">new BigDecimal("2.40").add(     new BigDecimal("2"))      =&gt; "4.40"
+new BigDecimal("2.40").subtract(new BigDecimal("2"))      =&gt; "0.40"
+new BigDecimal("2.40").multiply(new BigDecimal("2"))      =&gt; "4.80"
+new BigDecimal("2.40").divide(  new BigDecimal("2"), def) =&gt; "1.2"</code>
       <para>where the value on the right of the <c>=&gt;</c> would be the result of the operation, expressed as a
             <c>String</c>, and <c>def</c> (in this and following examples) refers to <c>MathContext.DEFAULT</c>
             ). This preservation of trailing zeros is desirable for most calculations (including financial calculations). If
-            necessary, trailing zeros may be easily removed using division by 1.
-            &lt;li&gt;
-            In standard arithmetic, exponential form is used for a result depending on its value and the current setting of
+            necessary, trailing zeros may be easily removed using division by 1.</para>
+      <list type="bullet">
+        <item>
+          <description>In standard arithmetic, exponential form is used for a result depending on its value and the current setting of
             <c>digits</c> (the default is 9 digits). If the number of places needed before the decimal point exceeds the
             <c>digits</c> setting, or the absolute value of the number is less than <c>0.000001</c>, then the number
-            will be expressed in exponential notation; thus</para>
-      <para>
-        <c>
-              new BigDecimal("1e+6").multiply(new BigDecimal("1e+6"), def)
-            </c>
-      </para>
+            will be expressed in exponential notation; thus</description>
+        </item>
+      </list>
+      <code lang="text">new BigDecimal("1e+6").multiply(new BigDecimal("1e+6"), def)</code>
       <para>results in <c>1E+12</c> instead of <c>1000000000000</c>, and</para>
-      <para>
-        <c>
-              new BigDecimal("1").divide(new BigDecimal("3E+10"), def)
-            </c>
-      </para>
+      <code lang="text">new BigDecimal("1").divide(new BigDecimal("3E+10"), def)</code>
       <para>results in <c>3.33333333E-11</c> instead of <c>0.0000000000333333333</c>.</para>
-      <para>The form of the exponential notation (scientific or engineering) is determined by the <c>form</c> setting.
-            &lt;/ul&gt;</para>
+      <para>The form of the exponential notation (scientific or engineering) is determined by the <c>form</c> setting.</para>
       <para>The names of methods in this class follow the conventions established by <c>java.lang.Number</c>,
             <c>java.math.BigInteger</c>, and <c>java.math.BigDecimal</c> in Java 1.1 and Java 1.2.</para>
       <para>
@@ -464,11 +455,9 @@
           <para>In summary, numbers in <c>String</c> form must have at least one digit, may have a leading sign, may have a
             decimal point, and exponential notation may be used. They follow conventional syntax, and may not contain blanks.</para>
           <para>Some valid strings from which a <c>BigDecimal</c> might be constructed are:</para>
-          <code lang="text/java">"0" -- Zero "12" -- A whole number "-76" -- A signed whole number "12.70" -- Some decimal places "+0.003" -- Plus
-            sign is allowed "17." -- The same as 17 ".5" -- The same as 0.5 "4E+9" -- Exponential notation "0.73e-7" --
-            Exponential notation
-            
-            </code>
+          <code lang="text">"0" -- Zero "12" -- A whole number "-76" -- A signed whole number "12.70" -- Some decimal places "+0.003" -- Plus
+sign is allowed "17." -- The same as 17 ".5" -- The same as 0.5 "4E+9" -- Exponential notation "0.73e-7" --
+Exponential notation</code>
           <para>(Exponential notation means that the number includes an optional sign and a power of ten following an
             '<c>E</c>' that indicates how the decimal point will be shifted. Thus the <c>"4E+9"</c> above is
             just a short way of writing <c>4000000000</c>, and the <c>"0.73e-7"</c> is short for <c>
@@ -935,18 +924,21 @@
           <para>Compares this <c>BigDecimal</c> to another.</para>
           <para>Implements numeric comparison, (as defined in the decimal documentation, see <see cref="T:Android.Icu.Math.BigDecimal" /> class header),
             and returns a result of type <c>int</c>.</para>
-          <para>The result will be:
-            &lt;table cellpadding=2&gt;
-            &lt;tr&gt;
-            &lt;td align=right&gt;&lt;b&gt;-1&lt;/b&gt;&lt;/td&gt; &lt;td&gt;if the current object is less than the first parameter&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td align=right&gt;&lt;b&gt;0&lt;/b&gt;&lt;/td&gt; &lt;td&gt;if the current object is equal to the first parameter&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td align=right&gt;&lt;b&gt;1&lt;/b&gt;&lt;/td&gt; &lt;td&gt;if the current object is greater than the first parameter.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;/table&gt;</para>
+          <para>The result will be:</para>
+          <list type="table">
+            <item>
+              <term><b>-1</b></term>
+              <description>if the current object is less than the first parameter</description>
+            </item>
+            <item>
+              <term><b>0</b></term>
+              <description>if the current object is equal to the first parameter</description>
+            </item>
+            <item>
+              <term><b>1</b></term>
+              <description>if the current object is greater than the first parameter.</description>
+            </item>
+          </list>
           <para>A <see cref="M:Android.Icu.Math.BigDecimal.CompareTo(Android.Icu.Math.BigDecimal)" /> method is also provided.</para>
           <para>
             <format type="text/html">
@@ -2234,7 +2226,7 @@
         <returns>A <c>BigDecimal</c> whose value is <c>this*rhs</c>.</returns>
         <remarks>
           <para>Returns a <c>BigDecimal</c> whose value is <c>this*rhs</c>.</para>
-          <para>Implements the multiplication (&lt;b&gt;<c>&#42;</c>&lt;/b&gt;) operator (as defined in the decimal documentation, see
+          <para>Implements the multiplication (<b><c>&#42;</c></b>) operator (as defined in the decimal documentation, see
             <see cref="T:Android.Icu.Math.BigDecimal" /> class header), and returns the result as a <c>BigDecimal</c> object.</para>
           <para>
             <format type="text/html">

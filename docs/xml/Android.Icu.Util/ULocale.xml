@@ -64,23 +64,37 @@
             further fallback may be required to reach a locale containing the
             specific data required by the service (the <i>actual</i> locale).</para>
       <para>ULocale performs <b>'normalization'</b> and <b>'canonicalization'</b> of locale ids.
-            Normalization 'cleans up' ICU locale ids as follows:
-            &lt;ul&gt;
-            &lt;li&gt;language, script, country, variant, and keywords are properly cased&lt;br&gt;
-            (lower, title, upper, upper, and lower case respectively)&lt;/li&gt;
-            &lt;li&gt;hyphens used as separators are converted to underscores&lt;/li&gt;
-            &lt;li&gt;three-letter language and country ids are converted to two-letter
-            equivalents where available&lt;/li&gt;
-            &lt;li&gt;surrounding spaces are removed from keywords and values&lt;/li&gt;
-            &lt;li&gt;if there are multiple keywords, they are put in sorted order&lt;/li&gt;
-            &lt;/ul&gt;
-            Canonicalization additionally performs the following:
-            &lt;ul&gt;
-            &lt;li&gt;POSIX ids are converted to ICU format IDs&lt;/li&gt;
-            &lt;li&gt;Legacy language tags (marked as “Type: grandfathered” in BCP 47)
-            are converted to ICU standard form&lt;/li&gt;
-            &lt;/ul&gt;
-            All ULocale constructors automatically normalize the locale id.  To handle
+            Normalization 'cleans up' ICU locale ids as follows:</para>
+      <list type="bullet">
+        <item>
+          <description>language, script, country, variant, and keywords are properly cased
+            (lower, title, upper, upper, and lower case respectively)</description>
+        </item>
+        <item>
+          <description>hyphens used as separators are converted to underscores</description>
+        </item>
+        <item>
+          <description>three-letter language and country ids are converted to two-letter
+            equivalents where available</description>
+        </item>
+        <item>
+          <description>surrounding spaces are removed from keywords and values</description>
+        </item>
+        <item>
+          <description>if there are multiple keywords, they are put in sorted order</description>
+        </item>
+      </list>
+      <para>Canonicalization additionally performs the following:</para>
+      <list type="bullet">
+        <item>
+          <description>POSIX ids are converted to ICU format IDs</description>
+        </item>
+        <item>
+          <description>Legacy language tags (marked as “Type: grandfathered” in BCP 47)
+            are converted to ICU standard form</description>
+        </item>
+      </list>
+      <para>All ULocale constructors automatically normalize the locale id.  To handle
             POSIX ids, <c>canonicalize</c> can be called to convert the id
             to canonical form, or the <c>canonicalInstance</c> factory method
             can be called.</para>
@@ -1164,7 +1178,7 @@
         <value>the localized country name.</value>
         <remarks>
           <para>Returns this locale's country localized for display in the default <c>DISPLAY</c> locale.
-            &lt;b&gt;Warning: &lt;/b&gt;this is for the region part of a valid locale ID; it cannot just be the region code (like "FR").
+            <b>Warning: </b>this is for the region part of a valid locale ID; it cannot just be the region code (like "FR").
             To get the display name for a region alone, or for other options, use <c>LocaleDisplayNames</c> instead.</para>
           <para>
             <format type="text/html">
@@ -1595,15 +1609,18 @@
             the first such subtag and all following subtags are ignored.  Compare
             to <see cref="M:Android.Icu.Util.ULocale.Builder.SetLanguageTag(System.String)" /> which throws an exception
             in this case.</para>
-          <para>The following <b>conversions</b> are performed:
-            &lt;ul&gt;
-            
-            &lt;li&gt;The language code "und" is mapped to language "".
-            
-            &lt;li&gt;The portion of a private use subtag prefixed by "lvariant",
+          <para>The following <b>conversions</b> are performed:</para>
+          <list type="bullet">
+            <item>
+              <description>The language code "und" is mapped to language "".</description>
+            </item>
+            <item>
+              <description>The portion of a private use subtag prefixed by "lvariant",
             if any, is removed and appended to the variant field in the
             result locale (without case normalization).  If it is then
-            empty, the private use subtag is discarded:</para>
+            empty, the private use subtag is discarded:</description>
+            </item>
+          </list>
           <code lang="csharp">ULocale loc;
 loc = ULocale.ForLanguageTag("en-US-x-lvariant-icu4j")!;
 string? variant = loc.Variant; // returns "ICU4J"
@@ -1612,16 +1629,22 @@ string? ext = loc.GetExtension('x'); // returns null
 loc = ULocale.ForLanguageTag("de-icu4j-x-URP-lvariant-Abc-Def")!;
 variant = loc.Variant; // returns "ICU4J_ABC_DEF"
 ext = loc.GetExtension('x'); // returns "urp"</code>
-          <para>&lt;li&gt;When the languageTag argument contains an extlang subtag,
+          <list type="bullet">
+            <item>
+              <description>When the languageTag argument contains an extlang subtag,
             the first such subtag is used as the language, and the primary
-            language subtag and other extlang subtags are ignored:</para>
+            language subtag and other extlang subtags are ignored:</description>
+            </item>
+          </list>
           <code lang="csharp">string? language = ULocale.ForLanguageTag("ar-aao")!.Language; // returns "aao"
 string? name = ULocale.ForLanguageTag("en-abc-def-us")!.ToString(); // returns "abc_US"</code>
-          <para>&lt;li&gt;Case is normalized. Language is normalized to lower case,
+          <list type="bullet">
+            <item>
+              <description>Case is normalized. Language is normalized to lower case,
             script to title case, country to upper case, variant to upper case,
-            and extensions to lower case.
-            
-            &lt;/ul&gt;</para>
+            and extensions to lower case.</description>
+            </item>
+          </list>
           <para>This implements the 'Language-Tag' production of BCP 47, and so
             supports legacy language tags (marked as “Type: grandfathered” in BCP 47)
             (regular and irregular) as well as private use language tags.</para>

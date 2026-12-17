@@ -67,18 +67,16 @@
             class method, <c>getInstance</c>, for getting a generally useful
             object of this type. <c>Calendar</c>'s <c>getInstance</c> method
             returns a calendar of a type appropriate to the locale, whose
-            time fields have been initialized with the current date and time:
-            &lt;blockquote&gt;</para>
+            time fields have been initialized with the current date and time:</para>
       <code lang="csharp">Calendar rightNow = Calendar.Instance!;</code>
-      <para>&lt;/blockquote&gt;</para>
       <para>When a <c>ULocale</c> is used by <c>getInstance</c>, its
             '<c>calendar</c>' tag and value are retrieved if present.  If a recognized
             value is supplied, a calendar is provided and configured as appropriate.
             Currently recognized tags are "buddhist", "chinese", "coptic", "ethiopic",
             "gregorian", "hebrew", "islamic", "islamic-civil", "japanese", and "roc".  For
-            example: &lt;blockquote&gt;</para>
+            example:</para>
       <code lang="csharp">Calendar cal = Calendar.GetInstance(new ULocale("en_US@calendar=japanese"))!;</code>
-      <para>&lt;/blockquote&gt; will return an instance of JapaneseCalendar (using en_US conventions for
+      <para>will return an instance of JapaneseCalendar (using en_US conventions for
             minimum days in first week, start day of week, et cetera).</para>
       <para>A <c>Calendar</c> object can produce all the time field values
             needed to implement the date-time formatting for a particular language and
@@ -129,22 +127,15 @@
             will give preference to fields set more recently. For example, when
             determining the day, the calendar will look for one of the following
             combinations of fields.  The most recent combination, as determined by the
-            most recently set single field, will be used.
-            
-            &lt;blockquote&gt;</para>
-      <code lang="text/java">MONTH + DAY_OF_MONTH
-            MONTH + WEEK_OF_MONTH + DAY_OF_WEEK
-            MONTH + DAY_OF_WEEK_IN_MONTH + DAY_OF_WEEK
-            DAY_OF_YEAR
-            DAY_OF_WEEK + WEEK_OF_YEAR</code>
-      <para>&lt;/blockquote&gt;
-            
-            For the time of day:
-            
-            &lt;blockquote&gt;</para>
-      <code lang="text/java">HOUR_OF_DAY
-            AM_PM + HOUR</code>
-      <para>&lt;/blockquote&gt;</para>
+            most recently set single field, will be used.</para>
+      <code lang="text">MONTH + DAY_OF_MONTH
+MONTH + WEEK_OF_MONTH + DAY_OF_WEEK
+MONTH + DAY_OF_WEEK_IN_MONTH + DAY_OF_WEEK
+DAY_OF_YEAR
+DAY_OF_WEEK + WEEK_OF_YEAR</code>
+      <para>For the time of day:</para>
+      <code lang="text">HOUR_OF_DAY
+AM_PM + HOUR</code>
       <para><b>Ambiguous Wall Clock Time.</b> When time offset from UTC has
             changed, it produces an ambiguous time slot around the transition. For example,
             many US locations observe daylight saving time. On the date switching to daylight
@@ -209,10 +200,9 @@
             call to <c>Set(CalendarField.DayOfMonth, 30)</c> before the call to
             <see cref="P:Android.Icu.Util.Calendar.Time"/> sets the calendar to September 30, 1999, since
             no recomputation occurs after <c>Set</c> itself.</para>
-      <para>&lt;strong&gt;<c>Add(f, delta)</c>&lt;/strong&gt; adds <c>delta</c>
+      <para><b><c>Add(f, delta)</c></b> adds <c>delta</c>
             to field <c>f</c>.  This is equivalent to calling <c>Set(f,
             Get(f) + delta)</c> with two adjustments:</para>
-      <para>&lt;blockquote&gt;</para>
       <para><b>Add rule 1</b>. The value of field <c>f</c>
               after the call minus the value of field <c>f</c> before the
               call is <c>delta</c>, modulo any overflow that has occurred in
@@ -228,7 +218,6 @@
               <c>DAY_OF_MONTH</c>. No adjustment is made to smaller fields
               that are not expected to be invariant. The calendar system
               determines what fields are expected to be invariant.</para>
-      <para>&lt;/blockquote&gt;</para>
       <para>In addition, unlike <c>Set</c>, <see cref="M:Android.Icu.Util.Calendar.Add(Android.Icu.Util.CalendarField,System.Int32)" /> forces
             an immediate recomputation of the calendar's milliseconds and all
             fields.</para>
@@ -243,16 +232,14 @@
             it is a smaller field, <c>DAY_OF_WEEK</c> is not adjusted by
             rule 2, since it is expected to change when the month changes in a
             <c>GregorianCalendar</c>.</para>
-      <para>&lt;strong&gt;<c>Roll(f, delta)</c>&lt;/strong&gt; adds
+      <para><b><c>Roll(f, delta)</c></b> adds
             <c>delta</c> to field <c>f</c> without changing larger
             fields. This is equivalent to calling <c>Add(f, delta)</c> with
             the following adjustment:</para>
-      <para>&lt;blockquote&gt;</para>
       <para><b>Roll rule</b>. Larger fields are unchanged after the
               call. A larger field represents a larger unit of
               time. <c>DAY_OF_MONTH</c> is a larger field than
               <c>HOUR</c>.</para>
-      <para>&lt;/blockquote&gt;</para>
       <para><i>Example</i>: Consider a <c>GregorianCalendar</c>
             originally set to August 31, 1999. Calling <c>Roll(CalendarField.Month,
             8)</c> sets the calendar to April 30, <b>1999</b>.  Add
@@ -294,7 +281,7 @@
             or days during non-leap years.  The subclasses' <c>add</c> and <c>roll</c>
             methods will take this into account, while simple arithmetic manipulations
             may give invalid results.</para>
-      <para>&lt;big&gt;&lt;big&gt;&lt;b&gt;Calendar Architecture in ICU4J&lt;/b&gt;&lt;/big&gt;&lt;/big&gt;</para>
+      <para><b>Calendar Architecture in ICU4J</b></para>
       <para>Recently the implementation of <c>Calendar</c> has changed
             significantly in order to better support subclassing. The original
             <c>Calendar</c> class was designed to support subclassing, but
@@ -306,7 +293,7 @@
             thoroughly. This section details the new subclassing API and other
             ways in which <c>android.icu.util.Calendar</c> differs from
             <c>java.util.Calendar</c>.</para>
-      <para>&lt;big&gt;&lt;b&gt;Changes&lt;/b&gt;&lt;/big&gt;</para>
+      <para><b>Changes</b></para>
       <para>Overview of changes between the classic <c>Calendar</c>
             architecture and the new architecture.</para>
       <list type="bullet">
@@ -393,7 +380,7 @@
                 various international calendar systems.</description>
         </item>
       </list>
-      <para>&lt;big&gt;&lt;b&gt;Subclass API&lt;/b&gt;&lt;/big&gt;</para>
+      <para><b>Subclass API</b></para>
       <para>The original <c>Calendar</c> API was based on the experience
             of implementing a only a single subclass,
             <c>GregorianCalendar</c>. As a result, all of the subclassing
@@ -415,7 +402,7 @@
             <c>Calendar</c>. Subclasses no longer compute the week related
             fields and the time related fields. These are commonly handled for all
             calendars by the base class.</para>
-      <para>&lt;b&gt;Subclass computation of time <c>=&gt;</c> fields&lt;/b&gt;</para>
+      <para><b>Subclass computation of time <c>=&gt;</c> fields</b></para>
       <para>The <see cref="F:Android.Icu.Util.CalendarField.Era" />, <see cref="F:Android.Icu.Util.CalendarField.Year" />,
             <see cref="F:Android.Icu.Util.CalendarField.ExtendedYear" />, <see cref="F:Android.Icu.Util.CalendarField.Month" />,
             <see cref="F:Android.Icu.Util.CalendarField.DayOfMonth" />, and <see cref="F:Android.Icu.Util.CalendarField.DayOfYear" /> fields are
@@ -439,7 +426,7 @@
                 month, day of month, and extended year for the given date.</description>
         </item>
       </list>
-      <para>&lt;b&gt;Subclass computation of fields <c>=&gt;</c> time&lt;/b&gt;</para>
+      <para><b>Subclass computation of fields <c>=&gt;</c> time</b></para>
       <para>The interpretation of most field values is handled entirely by
             <c>Calendar</c>. <c>Calendar</c> determines which fields
             are set, which are not, which are set more recently, and so on. In
@@ -528,7 +515,7 @@
                 methods.</description>
         </item>
       </list>
-      <para>&lt;big&gt;&lt;b&gt;Normalized behavior&lt;/b&gt;&lt;/big&gt;</para>
+      <para><b>Normalized behavior</b></para>
       <para>The behavior of certain fields has been made consistent across all
             calendar systems and implemented in <c>Calendar</c>.</para>
       <list type="bullet">
@@ -569,7 +556,7 @@
                 computed by the subclass.</description>
         </item>
       </list>
-      <para>&lt;big&gt;&lt;b&gt;Supported range&lt;/b&gt;&lt;/big&gt;</para>
+      <para><b>Supported range</b></para>
       <para>The allowable range of <c>Calendar</c> has been
             narrowed. <c>GregorianCalendar</c> used to attempt to support
             the range of dates with millisecond values from
@@ -582,7 +569,7 @@
             corresponds to years from ~5,800,000 BCE to ~5,800,000 CE. Programmers
             should use the protected constants in <c>Calendar</c> to
             specify an extremely early or extremely late date.</para>
-      <para>&lt;big&gt;&lt;b&gt;General notes&lt;/b&gt;&lt;/big&gt;</para>
+      <para><b>General notes</b></para>
       <list type="bullet">
         <item>
           <description>Calendars implementations are <i>proleptic</i>. For example,
@@ -4784,16 +4771,16 @@ int d2 = cal.FieldDifference(date1, CalendarField.Date);</code>
           <para>Subclass API for defining limits of different types.
             Subclasses must implement this method to return limits for the
             following fields:</para>
-          <code lang="text/java">ERA
-            YEAR
-            MONTH
-            WEEK_OF_YEAR
-            WEEK_OF_MONTH
-            DAY_OF_MONTH
-            DAY_OF_YEAR
-            DAY_OF_WEEK_IN_MONTH
-            YEAR_WOY
-            EXTENDED_YEAR</code>
+          <code lang="text">ERA
+YEAR
+MONTH
+WEEK_OF_YEAR
+WEEK_OF_MONTH
+DAY_OF_MONTH
+DAY_OF_YEAR
+DAY_OF_WEEK_IN_MONTH
+YEAR_WOY
+EXTENDED_YEAR</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/util/Calendar#handleGetLimit(int,%20int)" title="Reference documentation">Java documentation for <code>android.icu.util.Calendar.handleGetLimit(int, int)</code>.</a>
@@ -7684,14 +7671,14 @@ int d2 = cal.FieldDifference(date1, CalendarField.Date);</code>
       <Docs>
         <param name="option">the behavior for handling repeating wall time, either
             <c>WALLTIME_FIRST</c> or <c>WALLTIME_LAST</c>.</param>
-        <summary>&lt;strong&gt;[icu]&lt;/strong&gt;Gets the behavior for handling wall time repeating multiple times
-            at negative time zone offset transitions. -or- &lt;strong&gt;[icu]&lt;/strong&gt;Sets the behavior for handling wall time repeating multiple times
+        <summary><b>[icu]</b>Gets the behavior for handling wall time repeating multiple times
+            at negative time zone offset transitions. -or- <b>[icu]</b>Sets the behavior for handling wall time repeating multiple times
             at negative time zone offset transitions.</summary>
         <value>the behavior for handling repeating wall time, either
             <c>WALLTIME_FIRST</c> or <c>WALLTIME_LAST</c>.</value>
         <remarks>
           <para>Property getter documentation:</para>
-          <para>&lt;strong&gt;[icu]&lt;/strong&gt;Gets the behavior for handling wall time repeating multiple times
+          <para><b>[icu]</b>Gets the behavior for handling wall time repeating multiple times
             at negative time zone offset transitions.</para>
           <para>
             <format type="text/html">
@@ -7699,7 +7686,7 @@ int d2 = cal.FieldDifference(date1, CalendarField.Date);</code>
             </format>
           </para>
           <para>Property setter documentation:</para>
-          <para>&lt;strong&gt;[icu]&lt;/strong&gt;Sets the behavior for handling wall time repeating multiple times
+          <para><b>[icu]</b>Sets the behavior for handling wall time repeating multiple times
             at negative time zone offset transitions. For example, 1:30 AM on
             November 6, 2011 in US Eastern time (America/New_York) occurs twice;
             1:30 AM EDT, then 1:30 AM EST one hour later. When <c>WALLTIME_FIRST</c>
@@ -8455,14 +8442,14 @@ int d2 = cal.FieldDifference(date1, CalendarField.Date);</code>
         <param name="option">the behavior for handling skipped wall time at positive time zone
             offset transitions, one of <c>WALLTIME_FIRST</c>, <c>WALLTIME_LAST</c> and
             <c>WALLTIME_NEXT_VALID</c>.</param>
-        <summary>&lt;strong&gt;[icu]&lt;/strong&gt;Gets the behavior for handling skipped wall time at positive time zone offset
-            transitions. -or- &lt;strong&gt;[icu]&lt;/strong&gt;Sets the behavior for handling skipped wall time at positive time zone offset
+        <summary><b>[icu]</b>Gets the behavior for handling skipped wall time at positive time zone offset
+            transitions. -or- <b>[icu]</b>Sets the behavior for handling skipped wall time at positive time zone offset
             transitions.</summary>
         <value>the behavior for handling skipped wall time, one of
             <c>WALLTIME_FIRST</c>, <c>WALLTIME_LAST</c> and <c>WALLTIME_NEXT_VALID</c>.</value>
         <remarks>
           <para>Property getter documentation:</para>
-          <para>&lt;strong&gt;[icu]&lt;/strong&gt;Gets the behavior for handling skipped wall time at positive time zone offset
+          <para><b>[icu]</b>Gets the behavior for handling skipped wall time at positive time zone offset
             transitions.</para>
           <para>
             <format type="text/html">
@@ -8470,7 +8457,7 @@ int d2 = cal.FieldDifference(date1, CalendarField.Date);</code>
             </format>
           </para>
           <para>Property setter documentation:</para>
-          <para>&lt;strong&gt;[icu]&lt;/strong&gt;Sets the behavior for handling skipped wall time at positive time zone offset
+          <para><b>[icu]</b>Sets the behavior for handling skipped wall time at positive time zone offset
             transitions. For example, 2:30 AM on March 13, 2011 in US Eastern time (America/New_York)
             does not exist because the wall time jump from 1:59 AM EST to 3:00 AM EDT. When
             <c>WALLTIME_FIRST</c> is used, 2:30 AM is interpreted as 30 minutes before 3:00 AM
@@ -8479,7 +8466,7 @@ int d2 = cal.FieldDifference(date1, CalendarField.Date);</code>
             resolved as 3:30 AM EDT. When <c>WALLTIME_NEXT_VALID</c> is used, 2:30 AM will
             be resolved as next valid wall time, that is 3:00 AM EDT. The default value is
             <c>WALLTIME_LAST</c>.</para>
-          <para>&lt;b&gt;Note:&lt;/b&gt;This option is effective only when this calendar is <c>#isLenient() lenient</c>.
+          <para><b>Note:</b>This option is effective only when this calendar is <c>#isLenient() lenient</c>.
             When the calendar is strict, such non-existing wall time will cause an exception.</para>
           <para>
             <format type="text/html">
@@ -9272,11 +9259,11 @@ int d2 = cal.FieldDifference(date1, CalendarField.Date);</code>
       </ReturnValue>
       <MemberValue>1</MemberValue>
       <Docs>
-        <summary>&lt;strong&gt;[icu]&lt;/strong&gt;Option used by <see cref="P:Android.Icu.Util.Calendar.RepeatedWallTimeOption" /> and
+        <summary><b>[icu]</b>Option used by <see cref="P:Android.Icu.Util.Calendar.RepeatedWallTimeOption" /> and
             <see cref="P:Android.Icu.Util.Calendar.SkippedWallTimeOption" /> specifying an ambiguous wall time
             to be interpreted as the earliest.</summary>
         <remarks>
-          <para>&lt;strong&gt;[icu]&lt;/strong&gt;Option used by <see cref="P:Android.Icu.Util.Calendar.RepeatedWallTimeOption" /> and
+          <para><b>[icu]</b>Option used by <see cref="P:Android.Icu.Util.Calendar.RepeatedWallTimeOption" /> and
             <see cref="P:Android.Icu.Util.Calendar.SkippedWallTimeOption" /> specifying an ambiguous wall time
             to be interpreted as the earliest.</para>
           <para>
@@ -9321,11 +9308,11 @@ int d2 = cal.FieldDifference(date1, CalendarField.Date);</code>
       </ReturnValue>
       <MemberValue>0</MemberValue>
       <Docs>
-        <summary>&lt;strong&gt;[icu]&lt;/strong&gt;Option used by <see cref="P:Android.Icu.Util.Calendar.RepeatedWallTimeOption" /> and
+        <summary><b>[icu]</b>Option used by <see cref="P:Android.Icu.Util.Calendar.RepeatedWallTimeOption" /> and
             <see cref="P:Android.Icu.Util.Calendar.SkippedWallTimeOption" /> specifying an ambiguous wall time
             to be interpreted as the latest.</summary>
         <remarks>
-          <para>&lt;strong&gt;[icu]&lt;/strong&gt;Option used by <see cref="P:Android.Icu.Util.Calendar.RepeatedWallTimeOption" /> and
+          <para><b>[icu]</b>Option used by <see cref="P:Android.Icu.Util.Calendar.RepeatedWallTimeOption" /> and
             <see cref="P:Android.Icu.Util.Calendar.SkippedWallTimeOption" /> specifying an ambiguous wall time
             to be interpreted as the latest.</para>
           <para>
@@ -9370,10 +9357,10 @@ int d2 = cal.FieldDifference(date1, CalendarField.Date);</code>
       </ReturnValue>
       <MemberValue>2</MemberValue>
       <Docs>
-        <summary>&lt;strong&gt;[icu]&lt;/strong&gt;Option used by <see cref="P:Android.Icu.Util.Calendar.SkippedWallTimeOption" /> specifying an
+        <summary><b>[icu]</b>Option used by <see cref="P:Android.Icu.Util.Calendar.SkippedWallTimeOption" /> specifying an
             ambiguous wall time to be interpreted as the next valid wall time.</summary>
         <remarks>
-          <para>&lt;strong&gt;[icu]&lt;/strong&gt;Option used by <see cref="P:Android.Icu.Util.Calendar.SkippedWallTimeOption" /> specifying an
+          <para><b>[icu]</b>Option used by <see cref="P:Android.Icu.Util.Calendar.SkippedWallTimeOption" /> specifying an
             ambiguous wall time to be interpreted as the next valid wall time.</para>
           <para>
             <format type="text/html">

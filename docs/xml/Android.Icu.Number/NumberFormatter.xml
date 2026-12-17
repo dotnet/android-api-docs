@@ -35,30 +35,53 @@
       <para>All-in-one formatter for localized numbers, currencies, and units.
             
             For a full list of options, see <see cref="T:Android.Icu.Number.NumberFormatterSettings"/>.</para>
-      <code lang="text/java">// Most basic usage:
-            NumberFormatter.withLocale(...).format(123).toString();  // 1,234 in en-US
-            
-            // Custom notation, unit, and rounding strategy:
-            NumberFormatter.with()
-                .notation(Notation.compactShort())
-                .unit(Currency.getInstance("EUR"))
-                .precision(Precision.maxDigits(2))
-                .locale(...)
-                .format(1234)
-                .toString();  // €1.2K in en-US
-            
-            // Create a formatter in a private static final field:
-            private static final LocalizedNumberFormatter formatter = NumberFormatter.withLocale(...)
-                .unit(NoUnit.PERCENT)
-                .precision(Precision.fixedFraction(3));
-            formatter.format(5.9831).toString();  // 5.983% in en-US
-            
-            // Create a "template" in a private static final field but without setting a locale until the call site:
-            private static final UnlocalizedNumberFormatter template = NumberFormatter.with()
-                .sign(SignDisplay.ALWAYS)
-                .unitWidth(UnitWidth.FULL_NAME);
-            template.locale(...).format(new Measure(1234, MeasureUnit.METER)).toString();  // +1,234 meters in en-US
-            </code>
+      <code lang="csharp">using Android.Icu.Number;
+using Android.Icu.Util;
+
+static class NumberFormatterSamples
+{
+    static void MostBasicUsage()
+    {
+        // Most basic usage:
+        NumberFormatter.WithLocale(ULocale.Us)!.Format(1234)!.ToString();  // 1,234 in en-US
+    }
+
+    static void CustomUsage()
+    {
+        // Custom notation, unit, and rounding strategy:
+        var f = NumberFormatter.With()!;
+        f = Android.Runtime.Extensions.JavaCast&lt;UnlocalizedNumberFormatter&gt;(f.Notation(Notation.CompactShort()))!;
+        f = Android.Runtime.Extensions.JavaCast&lt;UnlocalizedNumberFormatter&gt;(f.Unit(Currency.GetInstance("EUR")))!;
+        f = Android.Runtime.Extensions.JavaCast&lt;UnlocalizedNumberFormatter&gt;(f.Precision(Precision.MaxSignificantDigits(2)))!;
+        f.Locale(ULocale.Us)!
+            .Format(1234)!
+            .ToString();  // €1.2K in en-US
+    }
+
+    // Create a formatter in a private static final field:
+    private static readonly LocalizedNumberFormatter formatter =
+        Android.Runtime.Extensions.JavaCast&lt;LocalizedNumberFormatter&gt;(
+            Android.Runtime.Extensions.JavaCast&lt;LocalizedNumberFormatter&gt;(
+                NumberFormatter.WithLocale(ULocale.Us)!.Unit(MeasureUnit.Percent))!
+            .Precision(Precision.FixedFraction(3)))!;
+
+    static void UseFormatter()
+    {
+        formatter.Format(5.9831)!.ToString();  // 5.983% in en-US
+    }
+
+    // Create a "template" in a private static final field but without setting a locale until the call site:
+    private static readonly UnlocalizedNumberFormatter template =
+        Android.Runtime.Extensions.JavaCast&lt;UnlocalizedNumberFormatter&gt;(
+            Android.Runtime.Extensions.JavaCast&lt;UnlocalizedNumberFormatter&gt;(
+                NumberFormatter.With()!.Sign(NumberFormatter.SignDisplay.Always))!
+            .UnitWidth(NumberFormatter.UnitWidth.FullName))!;
+
+    static void UseTemplate()
+    {
+        template.Locale(ULocale.Us)!.Format(new Measure(Java.Lang.Integer.ValueOf(1234), MeasureUnit.Meter))!.ToString();  // +1,234 meters in en-US
+    }
+}</code>
       <para>This API offers more features than <see cref="T:Android.Icu.Text.DecimalFormat"/> and is geared toward new
             users of ICU.</para>
       <para>NumberFormatter instances (i.e., LocalizedNumberFormatter and UnlocalizedNumberFormatter)
