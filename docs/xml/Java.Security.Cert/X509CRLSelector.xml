@@ -51,12 +51,12 @@
             of a particular certificate.</para>
       <para>When first constructed, an <c>X509CRLSelector</c> has no criteria
             enabled and each of the <c>get</c> methods return a default
-            value (<c>null</c>). Therefore, the <c>#match match</c> method
+            value (<c>null</c>). Therefore, the <see cref="M:Java.Security.Cert.X509CRLSelector.Match(Java.Security.Cert.CRL)" /> method
             would return <c>true</c> for any <c>X509CRL</c>. Typically,
-            several criteria are enabled (by calling <c>#setIssuers setIssuers</c>
-            or <c>#setDateAndTime setDateAndTime</c>, for instance) and then the
+            several criteria are enabled (by calling <see cref="P:Java.Security.Cert.X509CRLSelector.Issuers">setIssuers</see>
+            or <see cref="P:Java.Security.Cert.X509CRLSelector.DateAndTime">setDateAndTime</see>, for instance) and then the
             <c>X509CRLSelector</c> is passed to
-            <c>CertStore#getCRLs CertStore.getCRLs</c> or some similar
+            <see cref="M:Java.Security.Cert.CertStore.GetCRLs(Java.Security.Cert.ICRLSelector)" /> or some similar
             method.</para>
       <para>Please refer to <see href="http://tools.ietf.org/html/rfc5280">RFC 5280:
             Internet X.509 Public Key Infrastructure Certificate and CRL Profile</see>
@@ -226,7 +226,7 @@
           <para>The name is provided as a byte array. This byte array should contain
             a single DER encoded distinguished name, as defined in X.501. The ASN.1
             notation for this structure appears in the documentation for
-            <c>#setIssuerNames setIssuerNames(Collection names)</c>.</para>
+            <see cref="M:Java.Security.Cert.X509CRLSelector.SetIssuerNames(System.Collections.Generic.ICollection{System.Object})">setIssuerNames(Collection names)</see>.</para>
           <para>Note that the byte array supplied here is cloned to protect against
             subsequent modifications.</para>
           <para>
@@ -241,8 +241,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if parsing fails.
-</exception>
+        <exception cref="T:Java.IO.IOException">if a parsing error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="AddIssuerName">
@@ -298,8 +297,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if parsing fails.
-</exception>
+        <exception cref="T:Java.IO.IOException">if a parsing error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="CertificateChecking">
@@ -509,7 +507,7 @@
           <para>If a name is specified as a byte array, it should contain a single DER
             encoded distinguished name, as defined in X.501. The ASN.1 notation for
             this structure is given in the documentation for
-            <c>#setIssuerNames setIssuerNames(Collection names)</c>.</para>
+            <see cref="M:Java.Security.Cert.X509CRLSelector.SetIssuerNames(System.Collections.Generic.ICollection{System.Object})">setIssuerNames(Collection names)</see>.</para>
           <para>Note that a deep copy is performed on the <c>Collection</c> to
             protect against subsequent modifications.</para>
           <para>
@@ -587,7 +585,7 @@
           <para>Note that the <c>names</c> parameter can contain duplicate
             distinguished names, but they may be removed from the
             <c>Collection</c> of names returned by the
-            <c>#getIssuers getIssuers</c> method.</para>
+            <see cref="P:Java.Security.Cert.X509CRLSelector.Issuers">getIssuers</see> method.</para>
           <para>Note that a copy is performed on the <c>Collection</c> to
             protect against subsequent modifications.</para>
           <para>Added in 1.5.</para>
@@ -829,11 +827,11 @@
       </Parameters>
       <Docs>
         <param name="names">a <c>Collection</c> of names (or <c>null</c>)</param>
-        <summary><b>Note:</b> use #setIssuers(Collection) instead
+        <summary><b>Note:</b> use <see cref="P:Java.Security.Cert.X509CRLSelector.Issuers">setIssuers(Collection)</see> instead
             or only specify the byte array form of distinguished names when using
             this method.</summary>
         <remarks>
-          <para>&lt;strong&gt;Note:&lt;/strong&gt; use #setIssuers(Collection) instead
+          <para><b>Note:</b> use <see cref="P:Java.Security.Cert.X509CRLSelector.Issuers">setIssuers(Collection)</see> instead
             or only specify the byte array form of distinguished names when using
             this method. See <see cref="M:Java.Security.Cert.X509CRLSelector.AddIssuerName(System.String)" /> for more information.</para>
           <para>Sets the issuerNames criterion. The issuer distinguished name in the
@@ -853,32 +851,32 @@
           <para>Note that the <c>names</c> parameter can contain duplicate
             distinguished names, but they may be removed from the
             <c>Collection</c> of names returned by the
-            <c>#getIssuerNames getIssuerNames</c> method.</para>
+            <see cref="P:Java.Security.Cert.X509CRLSelector.IssuerNames">getIssuerNames</see> method.</para>
           <para>If a name is specified as a byte array, it should contain a single DER
             encoded distinguished name, as defined in X.501. The ASN.1 notation for
             this structure is as follows.</para>
-          <code lang="text/java">            Name ::= CHOICE {
-              RDNSequence }
-            
-            RDNSequence ::= SEQUENCE OF RelativeDistinguishedName
-            
-            RelativeDistinguishedName ::=
-              SET SIZE (1 .. MAX) OF AttributeTypeAndValue
-            
-            AttributeTypeAndValue ::= SEQUENCE {
-              type     AttributeType,
-              value    AttributeValue }
-            
-            AttributeType ::= OBJECT IDENTIFIER
-            
-            AttributeValue ::= ANY DEFINED BY AttributeType
-            ....
-            DirectoryString ::= CHOICE {
-                  teletexString           TeletexString (SIZE (1..MAX)),
-                  printableString         PrintableString (SIZE (1..MAX)),
-                  universalString         UniversalString (SIZE (1..MAX)),
-                  utf8String              UTF8String (SIZE (1.. MAX)),
-                  bmpString               BMPString (SIZE (1..MAX)) }</code>
+          <code lang="text/java">Name ::= CHOICE {
+  RDNSequence }
+
+RDNSequence ::= SEQUENCE OF RelativeDistinguishedName
+
+RelativeDistinguishedName ::=
+  SET SIZE (1 .. MAX) OF AttributeTypeAndValue
+
+AttributeTypeAndValue ::= SEQUENCE {
+  type     AttributeType,
+  value    AttributeValue }
+
+AttributeType ::= OBJECT IDENTIFIER
+
+AttributeValue ::= ANY DEFINED BY AttributeType
+....
+DirectoryString ::= CHOICE {
+      teletexString           TeletexString (SIZE (1..MAX)),
+      printableString         PrintableString (SIZE (1..MAX)),
+      universalString         UniversalString (SIZE (1..MAX)),
+      utf8String              UTF8String (SIZE (1.. MAX)),
+      bmpString               BMPString (SIZE (1..MAX)) }</code>
           <para>Note that a deep copy is performed on the <c>Collection</c> to
             protect against subsequent modifications.</para>
           <para>
@@ -892,6 +890,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if a parsing error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="SetMaxCRLNumber">

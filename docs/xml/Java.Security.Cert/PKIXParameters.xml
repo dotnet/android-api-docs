@@ -54,18 +54,17 @@
             application must specify one or more <i>most-trusted CAs</i> as defined by
             the PKIX certification path validation algorithm. The most-trusted CAs
             can be specified using one of two constructors. An application
-            can call <c>#PKIXParameters(Set) PKIXParameters(Set)</c>,
+            can call <see cref="M:Java.Security.Cert.PKIXParameters.#ctor(System.Collections.Generic.ICollection{Java.Security.Cert.TrustAnchor})">PKIXParameters(Set)</see>,
             specifying a <c>Set</c> of <c>TrustAnchor</c> objects, each
             of which identify a most-trusted CA. Alternatively, an application can call
-            <c>#PKIXParameters(KeyStore) PKIXParameters(KeyStore)</c>, specifying a
+            <see cref="M:Java.Security.Cert.PKIXParameters.#ctor(Java.Security.KeyStore)">PKIXParameters(KeyStore)</see>, specifying a
             <c>KeyStore</c> instance containing trusted certificate entries, each
             of which will be considered as a most-trusted CA.</para>
       <para>Once a <c>PKIXParameters</c> object has been created, other parameters
-            can be specified (by calling <c>#setInitialPolicies setInitialPolicies</c>
-            or <c>#setDate setDate</c>, for instance) and then the
+            can be specified (by calling <see cref="P:Java.Security.Cert.PKIXParameters.InitialPolicies">setInitialPolicies</see>
+            or <see cref="P:Java.Security.Cert.PKIXParameters.Date">setDate</see>, for instance) and then the
             <c>PKIXParameters</c> is passed along with the <c>CertPath</c>
-            to be validated to <c>CertPathValidator#validate
-            CertPathValidator.validate</c>.</para>
+            to be validated to <see cref="M:Java.Security.Cert.CertPathValidator.Validate(Java.Security.Cert.CertPath,Java.Security.Cert.ICertPathParameters)" />.</para>
       <para>Any parameter that is not set (or is set to <c>null</c>) will
             be set to the default value for that parameter. The default value for the
             <c>date</c> parameter is <c>null</c>, which indicates
@@ -135,10 +134,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Security.KeyStoreException">if the <c>keyStore</c> is not initialized.</exception>
-        <exception cref="T:Java.Security.InvalidAlgorithmParameterException">if <c>keyStore</c> does not contained any trusted
-             certificate entry.
-</exception>
+        <exception cref="T:Java.Security.KeyStoreException">if the keystore has not been initialized</exception>
+        <exception cref="T:Java.Security.InvalidAlgorithmParameterException">if the keystore does
+                not contain at least one trusted certificate entry</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the keystore is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -174,7 +173,7 @@
         <remarks>
           <para>Creates an instance of <c>PKIXParameters</c> with the specified
             <c>Set</c> of most-trusted CAs. Each element of the
-            set is a <c>TrustAnchor TrustAnchor</c>.</para>
+            set is a <see cref="T:Java.Security.Cert.TrustAnchor" />.</para>
           <para>Note that the <c>Set</c> is copied to protect against
             subsequent modifications.</para>
           <para>
@@ -188,6 +187,12 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Security.InvalidAlgorithmParameterException">if the specified
+                <c>Set</c> is empty <c>(trustAnchors.isEmpty() == true)</c></exception>
+        <exception cref="T:Java.Lang.NullPointerException">if the specified <c>Set</c> is
+                <c>null</c></exception>
+        <exception cref="T:Java.Lang.ClassCastException">if any of the elements in the <c>Set</c>
+                are not of type <c>java.security.cert.TrustAnchor</c></exception>
       </Docs>
     </Member>
     <Member MemberName=".ctor">
@@ -241,7 +246,7 @@
             path checkers.</summary>
         <remarks>
           <para>Adds a <c>PKIXCertPathChecker</c> to the list of certification
-            path checkers. See the <c>#setCertPathCheckers setCertPathCheckers</c>
+            path checkers. See the <see cref="P:Java.Security.Cert.PKIXParameters.CertPathCheckers">setCertPathCheckers</see>
             method for more details.</para>
           <para>Note that the <c>PKIXCertPathChecker</c> is cloned to protect
             against subsequent modifications.</para>
@@ -348,7 +353,7 @@
           <para>Property setter documentation:</para>
           <para>Sets state to determine if the any policy OID should be processed
             if it is included in a certificate. By default, the any policy OID
-            is not inhibited (<c>#isAnyPolicyInhibited isAnyPolicyInhibited()</c>
+            is not inhibited (<see cref="P:Java.Security.Cert.PKIXParameters.AnyPolicyInhibited" />
             returns <c>false</c>).</para>
           <para>
             <format type="text/html">
@@ -429,7 +434,7 @@
             are set, a PKIX <c>CertPathValidator</c> or
             <c>CertPathBuilder</c> must perform all of the required PKIX
             checks on each certificate. The one exception to this rule is if the
-            RevocationEnabled flag is set to false (see the <c>#setRevocationEnabled setRevocationEnabled</c> method).</para>
+            RevocationEnabled flag is set to false (see the <see cref="P:Java.Security.Cert.PKIXParameters.RevocationEnabled">setRevocationEnabled</see> method).</para>
           <para>Note that the <c>List</c> supplied here is copied and each
             <c>PKIXCertPathChecker</c> in the list is cloned to protect
             against subsequent modifications.</para>
@@ -978,7 +983,7 @@
           <para>Checks the RevocationEnabled flag. If this flag is true, the default
             revocation checking mechanism of the underlying PKIX service provider
             will be used. If this flag is false, the default revocation checking
-            mechanism will be disabled (not used). See the <c>#setRevocationEnabled setRevocationEnabled</c> method for more details on
+            mechanism will be disabled (not used). See the <see cref="P:Java.Security.Cert.PKIXParameters.RevocationEnabled">setRevocationEnabled</see> method for more details on
             setting the value of this flag.</para>
           <para>
             <format type="text/html">
@@ -997,7 +1002,7 @@
             this flag to false when it is not practical to use a PKIX service
             provider's default revocation checking mechanism or when an alternative
             revocation checking mechanism is to be substituted (by also calling the
-            <c>#addCertPathChecker addCertPathChecker</c> or <c>#setCertPathCheckers setCertPathCheckers</c> methods).</para>
+            <see cref="M:Java.Security.Cert.PKIXParameters.AddCertPathChecker(Java.Security.Cert.PKIXCertPathChecker)" /> or <see cref="P:Java.Security.Cert.PKIXParameters.CertPathCheckers">setCertPathCheckers</see> methods).</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/security/cert/PKIXParameters#setRevocationEnabled(boolean)" title="Reference documentation">Java documentation for <code>java.security.cert.PKIXParameters.setRevocationEnabled(boolean)</code>.</a>
