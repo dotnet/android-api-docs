@@ -40,24 +40,24 @@
       <para>This is the base interface type for date, time and offset objects that
             are complete enough to be manipulated using plus and minus.
             It is implemented by those classes that can provide and manipulate information
-            as TemporalField fields or TemporalQuery queries.
-            See <c>TemporalAccessor</c> for the read-only version of this interface.</para>
+            as <see cref="T:Java.Time.Temporal.ITemporalField">fields</see> or <see cref="T:Java.Time.Temporal.ITemporalQuery">queries</see>.
+            See <see cref="T:Java.Time.Temporal.ITemporalAccessor" /> for the read-only version of this interface.</para>
       <para>Most date and time information can be represented as a number.
             These are modeled using <c>TemporalField</c> with the number held using
             a <c>long</c> to handle large values. Year, month and day-of-month are
             simple examples of fields, but they also include instant and offsets.
-            See <c>ChronoField</c> for the standard set of fields.</para>
+            See <see cref="T:Java.Time.Temporal.ChronoField" /> for the standard set of fields.</para>
       <para>Two pieces of date/time information cannot be represented by numbers,
-            the java.time.chrono.Chronology chronology and the
-            java.time.ZoneId time-zone.
-            These can be accessed via <c>#query(TemporalQuery) queries</c> using
-            the static methods defined on <c>TemporalQuery</c>.</para>
+            the <see cref="T:Java.Time.Chrono.IChronology">chronology</see> and the
+            <see cref="T:Java.Time.ZoneId">time-zone</see>.
+            These can be accessed via <see cref="M:Java.Time.Temporal.ITemporalAccessor.Query(Java.Time.Temporal.ITemporalQuery)">queries</see> using
+            the static methods defined on <see cref="T:Java.Time.Temporal.TemporalQueries" />.</para>
       <para>This interface is a framework-level interface that should not be widely
             used in application code. Instead, applications should create and pass
             around instances of concrete types, such as <c>LocalDate</c>.
             There are many reasons for this, part of which is that implementations
             of this interface may be in calendar systems other than ISO.
-            See <c>java.time.chrono.ChronoLocalDate</c> for a fuller discussion of the issues.</para>
+            See <see cref="T:Java.Time.Chrono.IChronoLocalDate" /> for a fuller discussion of the issues.</para>
       <para><b>When to implement</b></para>
       <para>A class should implement this interface if it meets three criteria:</para>
       <list type="bullet">
@@ -69,31 +69,31 @@
         </item>
         <item>
           <description>the set of fields are complete, such that no other field is needed to define the
-             valid range of values for the fields that are represented</description>
+            valid range of values for the fields that are represented</description>
         </item>
       </list>
       <para>Four examples make this clear:</para>
       <list type="bullet">
         <item>
           <description><c>LocalDate</c> implements this interface as it represents a set of fields
-             that are contiguous from days to forever and require no external information to determine
-             the validity of each date. It is therefore able to implement plus/minus correctly.</description>
+            that are contiguous from days to forever and require no external information to determine
+            the validity of each date. It is therefore able to implement plus/minus correctly.</description>
         </item>
         <item>
           <description><c>LocalTime</c> implements this interface as it represents a set of fields
-             that are contiguous from nanos to within days and require no external information to determine
-             validity. It is able to implement plus/minus correctly, by wrapping around the day.</description>
+            that are contiguous from nanos to within days and require no external information to determine
+            validity. It is able to implement plus/minus correctly, by wrapping around the day.</description>
         </item>
         <item>
           <description><c>MonthDay</c>, the combination of month-of-year and day-of-month, does not implement
-             this interface.  While the combination is contiguous, from days to months within years,
-             the combination does not have sufficient information to define the valid range of values
-             for day-of-month.  As such, it is unable to implement plus/minus correctly.</description>
+            this interface.  While the combination is contiguous, from days to months within years,
+            the combination does not have sufficient information to define the valid range of values
+            for day-of-month.  As such, it is unable to implement plus/minus correctly.</description>
         </item>
         <item>
           <description>The combination day-of-week and day-of-month ("Friday the 13th") should not implement
-             this interface. It does not represent a contiguous set of fields, as days to weeks overlaps
-             days to months.</description>
+            this interface. It does not represent a contiguous set of fields, as days to weeks overlaps
+            days to months.</description>
         </item>
       </list>
       <para>Added in 1.8.</para>
@@ -144,7 +144,7 @@
           <para>Checks if the specified unit is supported.</para>
           <para>This checks if the specified unit can be added to, or subtracted from, this date-time.
             If false, then calling the <see cref="M:Java.Time.Temporal.ITemporal.Plus(System.Int64,Java.Time.Temporal.ITemporalUnit)" /> and
-            <c>#minus(long, TemporalUnit) minus</c> methods will throw an exception.</para>
+            <see cref="M:Java.Time.Temporal.ITemporal.Minus(System.Int64,Java.Time.Temporal.ITemporalUnit)" /> methods will throw an exception.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/time/temporal/Temporal#isSupported(java.time.temporal.TemporalUnit)" title="Reference documentation">Java documentation for <code>java.time.temporal.Temporal.isSupported(java.time.temporal.TemporalUnit)</code>.</a>
@@ -191,13 +191,12 @@
         <remarks>
           <para>Returns an object of the same type as this object with an amount subtracted.</para>
           <para>This adjusts this temporal, subtracting according to the rules of the specified amount.
-            The amount is typically a <c>java.time.Period</c> but may be any other type implementing
-            the <c>TemporalAmount</c> interface, such as <c>java.time.Duration</c>.</para>
+            The amount is typically a <see cref="T:Java.Time.Period" /> but may be any other type implementing
+            the <see cref="T:Java.Time.Temporal.ITemporalAmount" /> interface, such as <see cref="T:Java.Time.Duration" />.</para>
           <para>Some example code indicating how and why this method is used:</para>
           <code lang="text/java">date = date.minus(period);               // subtract a Period instance
-             date = date.minus(duration);             // subtract a Duration instance
-             date = date.minus(workingDays(6));       // example user-written workingDays method
-            </code>
+date = date.minus(duration);             // subtract a Duration instance
+date = date.minus(workingDays(6));       // example user-written workingDays method</code>
           <para>Note that calling <c>plus</c> followed by <c>minus</c> is not guaranteed to
             return the same date-time.</para>
           <para>
@@ -211,6 +210,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the subtraction cannot be made</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Minus">
@@ -265,6 +266,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the unit cannot be subtracted</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the unit is not supported</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Plus">
@@ -300,13 +304,12 @@
         <remarks>
           <para>Returns an object of the same type as this object with an amount added.</para>
           <para>This adjusts this temporal, adding according to the rules of the specified amount.
-            The amount is typically a <c>java.time.Period</c> but may be any other type implementing
-            the <c>TemporalAmount</c> interface, such as <c>java.time.Duration</c>.</para>
+            The amount is typically a <see cref="T:Java.Time.Period" /> but may be any other type implementing
+            the <see cref="T:Java.Time.Temporal.ITemporalAmount" /> interface, such as <see cref="T:Java.Time.Duration" />.</para>
           <para>Some example code indicating how and why this method is used:</para>
           <code lang="text/java">date = date.plus(period);                // add a Period instance
-             date = date.plus(duration);              // add a Duration instance
-             date = date.plus(workingDays(6));        // example user-written workingDays method
-            </code>
+date = date.plus(duration);              // add a Duration instance
+date = date.plus(workingDays(6));        // example user-written workingDays method</code>
           <para>Note that calling <c>plus</c> followed by <c>minus</c> is not guaranteed to
             return the same date-time.</para>
           <para>
@@ -320,6 +323,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the addition cannot be made</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Plus">
@@ -374,6 +379,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the unit cannot be added</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the unit is not supported</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Until">
@@ -409,15 +417,20 @@
         <param name="unit">the unit to measure the amount in, not null</param>
         <summary>Calculates the amount of time until another temporal in terms of the specified unit.</summary>
         <returns>the amount of time between this temporal object and the specified one
-             in terms of the unit; positive if the specified object is later than this one,
-             negative if it is earlier than this one</returns>
+             in terms of the unit, normally as a number of complete units; zero if less than one complete unit
+             separates them, otherwise positive if the specified object is later than this one and
+             negative if it is earlier than this one. See the remarks for an Android exception.</returns>
         <remarks>
           <para>Calculates the amount of time until another temporal in terms of the specified unit.</para>
           <para>This calculates the amount of time between two temporal objects
             in terms of a single <c>TemporalUnit</c>.
             The start and end points are <c>this</c> and the specified temporal.
             The end point is converted to be of the same type as the start point if different.
-            The result will be negative if the end is before the start.
+            Normally, the result is negative if the end is before the start and at least one complete unit
+            separates them, and zero if less than one complete unit separates them.
+            There is one known exception: from Android 8 through API 37.1, <see cref="M:Java.Time.Instant.Until(Java.Time.Temporal.ITemporal,Java.Time.Temporal.ITemporalUnit)">Instant.Until</see> with
+            <see cref="P:Java.Time.Temporal.ChronoUnit.Millis" /> subtracts the epoch-millisecond values of the two instants,
+            so it can return -1 or 1 when the instants are less than one millisecond apart.
             For example, the amount in hours between two temporal objects can be
             calculated using <c>startTime.until(endTime, HOURS)</c>.</para>
           <para>The calculation returns a whole number, representing the number of
@@ -449,6 +462,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the amount cannot be calculated, or the end
+                temporal cannot be converted to the same type as this temporal</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the unit is not supported</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="With">
@@ -487,15 +504,14 @@
             A simple adjuster might simply set the one of the fields, such as the year field.
             A more complex adjuster might set the date to the last day of the month.
             A selection of common adjustments is provided in
-            <c>java.time.temporal.TemporalAdjusters TemporalAdjusters</c>.
+            <see cref="T:Java.Time.Temporal.TemporalAdjusters" />.
             These include finding the "last day of the month" and "next Wednesday".
             The adjuster is responsible for handling special cases, such as the varying
             lengths of month and leap years.</para>
           <para>Some example code indicating how and why this method is used:</para>
           <code lang="text/java">date = date.with(Month.JULY);        // most key classes implement TemporalAdjuster
-             date = date.with(lastDayOfMonth());  // static import from Adjusters
-             date = date.with(next(WEDNESDAY));   // static import from Adjusters and DayOfWeek
-            </code>
+date = date.with(lastDayOfMonth());  // static import from Adjusters
+date = date.with(next(WEDNESDAY));   // static import from Adjusters and DayOfWeek</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/time/temporal/Temporal#with(java.time.temporal.TemporalAdjuster)" title="Reference documentation">Java documentation for <code>java.time.temporal.Temporal.with(java.time.temporal.TemporalAdjuster)</code>.</a>
@@ -507,6 +523,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to make the adjustment</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="With">
@@ -561,6 +579,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the field cannot be set</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the field is not supported</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
   </Members>

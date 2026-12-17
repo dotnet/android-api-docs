@@ -60,8 +60,7 @@
     <remarks>
       <para>A date-time with a time-zone in the ISO-8601 calendar system,
             such as <c>2007-12-03T10:15:30+01:00 Europe/Paris</c>.</para>
-      <para>
-        <c>ZonedDateTime</c> is an immutable representation of a date-time with a time-zone.
+      <para><c>ZonedDateTime</c> is an immutable representation of a date-time with a time-zone.
             This class stores all date and time fields, to a precision of nanoseconds,
             and a time-zone, with a zone offset used to handle ambiguous local date-times.
             For example, the value
@@ -72,24 +71,24 @@
             The difference between the two time-lines is the offset from UTC/Greenwich,
             represented by a <c>ZoneOffset</c>.</para>
       <para>Converting between the two time-lines involves calculating the offset using the
-            <c>ZoneRules rules</c> accessed from the <c>ZoneId</c>.
+            <see cref="T:Java.Time.Zone.ZoneRules">rules</see> accessed from the <c>ZoneId</c>.
             Obtaining the offset for an instant is simple, as there is exactly one valid
             offset for each instant. By contrast, obtaining the offset for a local date-time
             is not straightforward. There are three cases:</para>
       <list type="bullet">
         <item>
           <description>Normal, with one valid offset. For the vast majority of the year, the normal
-             case applies, where there is a single valid offset for the local date-time.</description>
+            case applies, where there is a single valid offset for the local date-time.</description>
         </item>
         <item>
           <description>Gap, with zero valid offsets. This is when clocks jump forward typically
-             due to the spring daylight savings change from "winter" to "summer".
-             In a gap there are local date-time values with no valid offset.</description>
+            due to the spring daylight savings change from "winter" to "summer".
+            In a gap there are local date-time values with no valid offset.</description>
         </item>
         <item>
           <description>Overlap, with two valid offsets. This is when clocks are set back typically
-             due to the autumn daylight savings change from "summer" to "winter".
-             In an overlap there are local date-time values with two valid offsets.</description>
+            due to the autumn daylight savings change from "summer" to "winter".
+            In an overlap there are local date-time values with two valid offsets.</description>
         </item>
       </list>
       <para>Any method that converts directly or implicitly from a local date-time to an
@@ -108,6 +107,12 @@
             of a <c>LocalDateTime</c> and a <c>ZoneId</c>. The <c>ZoneOffset</c> is
             a vital, but secondary, piece of information, used to ensure that the class
             represents an instant, especially during a daylight savings overlap.</para>
+      <para>This is a <see href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/doc-files/ValueBased.html">value-based</see>
+            class; programmers should treat instances that are
+            <see cref="M:Java.Lang.Object.Equals(Java.Lang.Object)">equal</see> as interchangeable and should not
+            use instances for synchronization, or unpredictable behavior may
+            occur. For example, in a future release, synchronization may fail.
+            The <c>equals</c> method should be used for comparisons.</para>
       <para>Added in 1.8.</para>
       <para>
         <format type="text/html">
@@ -308,7 +313,9 @@
         <remarks>
           <para>Formats this date-time using the specified formatter. This date-time will be passed to the formatter to produce a string.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#format(java.time.format.DateTimeFormatter)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.format</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if an error occurs during printing</exception>
       </Docs>
     </Member>
     <Member MemberName="From">
@@ -342,9 +349,23 @@
         <summary>Obtains an instance of ZonedDateTime from a temporal object.</summary>
         <returns>the zoned date-time, not null</returns>
         <remarks>
-          <para>Obtains an instance of ZonedDateTime from a temporal object. This obtains a zoned date-time based on the specified temporal. A TemporalAccessor represents an arbitrary set of date and time information, which this factory converts to an instance of ZonedDateTime. The conversion will first obtain a ZoneId from the temporal object, falling back to a ZoneOffset if necessary. It will then try to obtain an Instant, falling back to a LocalDateTime if necessary. The result will be either the combination of ZoneId or ZoneOffset with Instant or LocalDateTime. Implementations are permitted to perform optimizations such as accessing those fields that are equivalent to the relevant objects. This method matches the signature of the functional interface TemporalQuery allowing it to be used as a query via method reference, ZonedDateTime::from.</para>
+          <para>Obtains an instance of <c>ZonedDateTime</c> from a temporal object.</para>
+          <para>This obtains a zoned date-time based on the specified temporal.
+            A <c>TemporalAccessor</c> represents an arbitrary set of date and time information,
+            which this factory converts to an instance of <c>ZonedDateTime</c>.</para>
+          <para>The conversion will first obtain a <c>ZoneId</c> from the temporal object,
+            falling back to a <c>ZoneOffset</c> if necessary. It will then try to obtain
+            an <c>Instant</c>, falling back to a <c>LocalDateTime</c> if necessary.
+            The result will be either the combination of <c>ZoneId</c> or <c>ZoneOffset</c>
+            with <c>Instant</c> or <c>LocalDateTime</c>.
+            Implementations are permitted to perform optimizations such as accessing
+            those fields that are equivalent to the relevant objects.</para>
+          <para>This method matches the signature of the functional interface <see cref="T:Java.Time.Temporal.ITemporalQuery" />
+            allowing it to be used as a query via method reference, <c>ZonedDateTime::from</c>.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#from(java.time.temporal.TemporalAccessor)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.from</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to convert to an <c>ZonedDateTime</c></exception>
       </Docs>
     </Member>
     <Member MemberName="Get">
@@ -380,9 +401,30 @@
         <param name="field">the field to get, not null</param>
         <summary>Gets the value of the specified field from this date-time as an int.</summary>
         <returns>the value for the field</returns>
-        <remarks><para>Gets the value of the specified field from this date-time as an int. This queries this date-time for the value of the specified field. The returned value will always be within the valid range of values for the field. If it is not possible to return the value, because the field is not supported or for some other reason, an exception is thrown. If the field is a ChronoField then the query is implemented here. The supported fields will return valid values based on this date-time, except NANO_OF_DAY, MICRO_OF_DAY, EPOCH_DAY, PROLEPTIC_MONTH and INSTANT_SECONDS, whose ranges are too large to fit in an int and which throw an UnsupportedTemporalTypeException. All other ChronoField instances will throw an UnsupportedTemporalTypeException. If the field is not a ChronoField, then the result of this method is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalField.GetFrom(Java.Time.Temporal.ITemporalAccessor)" /> passing this as the argument. Whether the value can be obtained, and what the value represents, is determined by the field.</para>
+        <remarks>
+          <para>Gets the value of the specified field from this date-time as an <c>int</c>.</para>
+          <para>This queries this date-time for the value of the specified field.
+            The returned value will always be within the valid range of values for the field.
+            If it is not possible to return the value, because the field is not supported
+            or for some other reason, an exception is thrown.</para>
+          <para>If the field is a <see cref="T:Java.Time.Temporal.ChronoField" /> then the query is implemented here.
+            The <see cref="M:Java.Time.ZonedDateTime.IsSupported(Java.Time.Temporal.ITemporalField)">supported fields</see> will return valid
+            values based on this date-time, except <c>NANO_OF_DAY</c>, <c>MICRO_OF_DAY</c>,
+            <c>EPOCH_DAY</c>, <c>PROLEPTIC_MONTH</c> and <c>INSTANT_SECONDS</c> which are too
+            large to fit in an <c>int</c> and throw an <c>UnsupportedTemporalTypeException</c>.
+            All other <c>ChronoField</c> instances will throw an <c>UnsupportedTemporalTypeException</c>.</para>
+          <para>If the field is not a <c>ChronoField</c>, then the result of this method
+            is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalField.GetFrom(Java.Time.Temporal.ITemporalAccessor)" />
+            passing <c>this</c> as the argument. Whether the value can be obtained,
+            and what the value represents, is determined by the field.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#get(java.time.temporal.TemporalField)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.get</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if a value for the field cannot be obtained or
+                the value is outside the range of valid values for the field</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the field is not supported or
+                the range of values exceeds an <c>int</c></exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="GetLong">
@@ -419,9 +461,24 @@
         <summary>Gets the value of the specified field from this date-time as a long.</summary>
         <returns>the value for the field</returns>
         <remarks>
-          <para>Gets the value of the specified field from this date-time as a long. This queries this date-time for the value of the specified field. If it is not possible to return the value, because the field is not supported or for some other reason, an exception is thrown. If the field is a ChronoField then the query is implemented here. The supported fields will return valid values based on this date-time. All other ChronoField instances will throw an UnsupportedTemporalTypeException. If the field is not a ChronoField, then the result of this method is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalField.GetFrom(Java.Time.Temporal.ITemporalAccessor)" /> passing this as the argument. Whether the value can be obtained, and what the value represents, is determined by the field.</para>
+          <para>Gets the value of the specified field from this date-time as a <c>long</c>.</para>
+          <para>This queries this date-time for the value of the specified field.
+            If it is not possible to return the value, because the field is not supported
+            or for some other reason, an exception is thrown.</para>
+          <para>If the field is a <see cref="T:Java.Time.Temporal.ChronoField" /> then the query is implemented here.
+            The <see cref="M:Java.Time.ZonedDateTime.IsSupported(Java.Time.Temporal.ITemporalField)">supported fields</see> will return valid
+            values based on this date-time.
+            All other <c>ChronoField</c> instances will throw an <c>UnsupportedTemporalTypeException</c>.</para>
+          <para>If the field is not a <c>ChronoField</c>, then the result of this method
+            is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalField.GetFrom(Java.Time.Temporal.ITemporalAccessor)" />
+            passing <c>this</c> as the argument. Whether the value can be obtained,
+            and what the value represents, is determined by the field.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#getLong(java.time.temporal.TemporalField)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.getLong</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if a value for the field cannot be obtained</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the field is not supported</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Hour">
@@ -499,41 +556,112 @@
         <summary>Checks if the specified field is supported.</summary>
         <returns>true if the field is supported on this date-time, false if not</returns>
         <remarks>
-          <para>Checks if the specified field is supported. This checks if this date-time can be queried for the specified field. If false, then calling the range, get and <see cref="M:Java.Time.ZonedDateTime.With(Java.Time.Temporal.ITemporalField,System.Int64)" /> methods will throw an exception. If the field is a ChronoField then the query is implemented here. The supported fields are:</para>
+          <para>Checks if the specified field is supported.</para>
+          <para>This checks if this date-time can be queried for the specified field.
+            If false, then calling the <see cref="M:Java.Time.ZonedDateTime.Range(Java.Time.Temporal.ITemporalField)" />,
+            <see cref="M:Java.Time.ZonedDateTime.Get(Java.Time.Temporal.ITemporalField)" /> and <see cref="M:Java.Time.ZonedDateTime.With(Java.Time.Temporal.ITemporalField,System.Int64)" />
+            methods will throw an exception.</para>
+          <para>If the field is a <see cref="T:Java.Time.Temporal.ChronoField" /> then the query is implemented here.
+            The supported fields are:</para>
           <list type="bullet">
-            <item><term>NANO_OF_SECOND</term></item>
-            <item><term>NANO_OF_DAY</term></item>
-            <item><term>MICRO_OF_SECOND</term></item>
-            <item><term>MICRO_OF_DAY</term></item>
-            <item><term>MILLI_OF_SECOND</term></item>
-            <item><term>MILLI_OF_DAY</term></item>
-            <item><term>SECOND_OF_MINUTE</term></item>
-            <item><term>SECOND_OF_DAY</term></item>
-            <item><term>MINUTE_OF_HOUR</term></item>
-            <item><term>MINUTE_OF_DAY</term></item>
-            <item><term>HOUR_OF_AMPM</term></item>
-            <item><term>CLOCK_HOUR_OF_AMPM</term></item>
-            <item><term>HOUR_OF_DAY</term></item>
-            <item><term>CLOCK_HOUR_OF_DAY</term></item>
-            <item><term>AMPM_OF_DAY</term></item>
-            <item><term>DAY_OF_WEEK</term></item>
-            <item><term>ALIGNED_DAY_OF_WEEK_IN_MONTH</term></item>
-            <item><term>ALIGNED_DAY_OF_WEEK_IN_YEAR</term></item>
-            <item><term>DAY_OF_MONTH</term></item>
-            <item><term>DAY_OF_YEAR</term></item>
-            <item><term>EPOCH_DAY</term></item>
-            <item><term>ALIGNED_WEEK_OF_MONTH</term></item>
-            <item><term>ALIGNED_WEEK_OF_YEAR</term></item>
-            <item><term>MONTH_OF_YEAR</term></item>
-            <item><term>PROLEPTIC_MONTH</term></item>
-            <item><term>YEAR_OF_ERA</term></item>
-            <item><term>YEAR</term></item>
-            <item><term>ERA</term></item>
-            <item><term>INSTANT_SECONDS</term></item>
-            <item><term>OFFSET_SECONDS</term></item>
+            <item>
+              <description><c>NANO_OF_SECOND</c></description>
+            </item>
+            <item>
+              <description><c>NANO_OF_DAY</c></description>
+            </item>
+            <item>
+              <description><c>MICRO_OF_SECOND</c></description>
+            </item>
+            <item>
+              <description><c>MICRO_OF_DAY</c></description>
+            </item>
+            <item>
+              <description><c>MILLI_OF_SECOND</c></description>
+            </item>
+            <item>
+              <description><c>MILLI_OF_DAY</c></description>
+            </item>
+            <item>
+              <description><c>SECOND_OF_MINUTE</c></description>
+            </item>
+            <item>
+              <description><c>SECOND_OF_DAY</c></description>
+            </item>
+            <item>
+              <description><c>MINUTE_OF_HOUR</c></description>
+            </item>
+            <item>
+              <description><c>MINUTE_OF_DAY</c></description>
+            </item>
+            <item>
+              <description><c>HOUR_OF_AMPM</c></description>
+            </item>
+            <item>
+              <description><c>CLOCK_HOUR_OF_AMPM</c></description>
+            </item>
+            <item>
+              <description><c>HOUR_OF_DAY</c></description>
+            </item>
+            <item>
+              <description><c>CLOCK_HOUR_OF_DAY</c></description>
+            </item>
+            <item>
+              <description><c>AMPM_OF_DAY</c></description>
+            </item>
+            <item>
+              <description><c>DAY_OF_WEEK</c></description>
+            </item>
+            <item>
+              <description><c>ALIGNED_DAY_OF_WEEK_IN_MONTH</c></description>
+            </item>
+            <item>
+              <description><c>ALIGNED_DAY_OF_WEEK_IN_YEAR</c></description>
+            </item>
+            <item>
+              <description><c>DAY_OF_MONTH</c></description>
+            </item>
+            <item>
+              <description><c>DAY_OF_YEAR</c></description>
+            </item>
+            <item>
+              <description><c>EPOCH_DAY</c></description>
+            </item>
+            <item>
+              <description><c>ALIGNED_WEEK_OF_MONTH</c></description>
+            </item>
+            <item>
+              <description><c>ALIGNED_WEEK_OF_YEAR</c></description>
+            </item>
+            <item>
+              <description><c>MONTH_OF_YEAR</c></description>
+            </item>
+            <item>
+              <description><c>PROLEPTIC_MONTH</c></description>
+            </item>
+            <item>
+              <description><c>YEAR_OF_ERA</c></description>
+            </item>
+            <item>
+              <description><c>YEAR</c></description>
+            </item>
+            <item>
+              <description><c>ERA</c></description>
+            </item>
+            <item>
+              <description><c>INSTANT_SECONDS</c></description>
+            </item>
+            <item>
+              <description><c>OFFSET_SECONDS</c></description>
+            </item>
           </list>
-          <para>All other ChronoField instances will return false. If the field is not a ChronoField, then the result of this method is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalField.IsSupportedBy(Java.Time.Temporal.ITemporalAccessor)" /> passing this as the argument. Whether the field is supported is determined by the field.</para>
+          <para>All other <c>ChronoField</c> instances will return false.</para>
+          <para>If the field is not a <c>ChronoField</c>, then the result of this method
+            is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalField.IsSupportedBy(Java.Time.Temporal.ITemporalAccessor)" />
+            passing <c>this</c> as the argument.
+            Whether the field is supported is determined by the field.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#isSupported(java.time.temporal.TemporalField)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.isSupported</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -571,26 +699,66 @@
         <summary>Checks if the specified unit is supported.</summary>
         <returns>true if the unit can be added/subtracted, false if not</returns>
         <remarks>
-          <para>Checks if the specified unit is supported. This checks if the specified unit can be added to, or subtracted from, this date-time. If false, then calling the <see cref="M:Java.Time.ZonedDateTime.Plus(System.Int64,Java.Time.Temporal.ITemporalUnit)" /> and minus methods will throw an exception. If the unit is a ChronoUnit then the query is implemented here. The supported units are:</para>
+          <para>Checks if the specified unit is supported.</para>
+          <para>This checks if the specified unit can be added to, or subtracted from, this date-time.
+            If false, then calling the <see cref="M:Java.Time.ZonedDateTime.Plus(System.Int64,Java.Time.Temporal.ITemporalUnit)" /> and
+            <see cref="M:Java.Time.ZonedDateTime.Minus(System.Int64,Java.Time.Temporal.ITemporalUnit)" /> methods will throw an exception.</para>
+          <para>If the unit is a <see cref="T:Java.Time.Temporal.ChronoUnit" /> then the query is implemented here.
+            The supported units are:</para>
           <list type="bullet">
-            <item><term>NANOS</term></item>
-            <item><term>MICROS</term></item>
-            <item><term>MILLIS</term></item>
-            <item><term>SECONDS</term></item>
-            <item><term>MINUTES</term></item>
-            <item><term>HOURS</term></item>
-            <item><term>HALF_DAYS</term></item>
-            <item><term>DAYS</term></item>
-            <item><term>WEEKS</term></item>
-            <item><term>MONTHS</term></item>
-            <item><term>YEARS</term></item>
-            <item><term>DECADES</term></item>
-            <item><term>CENTURIES</term></item>
-            <item><term>MILLENNIA</term></item>
-            <item><term>ERAS</term></item>
+            <item>
+              <description><c>NANOS</c></description>
+            </item>
+            <item>
+              <description><c>MICROS</c></description>
+            </item>
+            <item>
+              <description><c>MILLIS</c></description>
+            </item>
+            <item>
+              <description><c>SECONDS</c></description>
+            </item>
+            <item>
+              <description><c>MINUTES</c></description>
+            </item>
+            <item>
+              <description><c>HOURS</c></description>
+            </item>
+            <item>
+              <description><c>HALF_DAYS</c></description>
+            </item>
+            <item>
+              <description><c>DAYS</c></description>
+            </item>
+            <item>
+              <description><c>WEEKS</c></description>
+            </item>
+            <item>
+              <description><c>MONTHS</c></description>
+            </item>
+            <item>
+              <description><c>YEARS</c></description>
+            </item>
+            <item>
+              <description><c>DECADES</c></description>
+            </item>
+            <item>
+              <description><c>CENTURIES</c></description>
+            </item>
+            <item>
+              <description><c>MILLENNIA</c></description>
+            </item>
+            <item>
+              <description><c>ERAS</c></description>
+            </item>
           </list>
-          <para>All other ChronoUnit instances will return false. If the unit is not a ChronoUnit, then the result of this method is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalUnit.IsSupportedBy(Java.Time.Temporal.ITemporal)" /> passing this as the argument. Whether the unit is supported is determined by the unit.</para>
+          <para>All other <c>ChronoUnit</c> instances will return false.</para>
+          <para>If the unit is not a <c>ChronoUnit</c>, then the result of this method
+            is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalUnit.IsSupportedBy(Java.Time.Temporal.ITemporal)" />
+            passing <c>this</c> as the argument.
+            Whether the unit is supported is determined by the unit.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#isSupported(java.time.temporal.TemporalUnit)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.isSupported</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -889,9 +1057,23 @@
         <summary>Returns a copy of this date-time with the specified amount subtracted.</summary>
         <returns>a ZonedDateTime based on this date-time with the subtraction made, not null</returns>
         <remarks>
-          <para>Returns a copy of this date-time with the specified amount subtracted. This returns a ZonedDateTime, based on this one, with the specified amount subtracted. The amount is typically Period or Duration but may be any other type implementing the TemporalAmount interface. For a Period, the local date-time is adjusted and then resolved using the zone and existing offset. For other amounts, the method calls <see cref="M:Java.Time.Temporal.ITemporalAmount.SubtractFrom(Java.Time.Temporal.ITemporal)" />. The amount implementation determines how to perform the subtraction. Consult the documentation of the amount implementation to determine if it can be successfully subtracted. This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this date-time with the specified amount subtracted.</para>
+          <para>This returns a <c>ZonedDateTime</c>, based on this one, with the specified amount subtracted.
+            The amount is typically <see cref="T:Java.Time.Period" /> or <see cref="T:Java.Time.Duration" /> but may be
+            any other type implementing the <see cref="T:Java.Time.Temporal.ITemporalAmount" /> interface.</para>
+          <para>For a <see cref="T:Java.Time.Period" />, the local date-time is adjusted and then resolved once, using the zone
+            and the existing offset if possible.
+            For other amounts, the calculation is delegated to the amount object by calling
+            <see cref="M:Java.Time.Temporal.ITemporalAmount.SubtractFrom(Java.Time.Temporal.ITemporal)" />. The amount implementation is free
+            to implement the subtraction in any way it wishes, however it typically
+            calls back to <see cref="M:Java.Time.ZonedDateTime.Minus(System.Int64,Java.Time.Temporal.ITemporalUnit)" />. Consult the documentation
+            of the amount implementation to determine if it can be successfully subtracted.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#minus(java.time.temporal.TemporalAmount)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.minus</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the subtraction cannot be made</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Minus">
@@ -926,9 +1108,31 @@
         <param name="unit">the unit of the amount to subtract, not null</param>
         <summary>Returns a copy of this date-time with the specified amount subtracted.</summary>
         <returns>a ZonedDateTime based on this date-time with the specified amount subtracted, not null</returns>
-        <remarks><para>Returns a copy of this date-time with the specified amount subtracted. This returns a ZonedDateTime, based on this one, with the amount in terms of the unit subtracted. If it is not possible to subtract the amount, because the unit is not supported or for some other reason, an exception is thrown. For ChronoUnit, the calculation for date and time units differs. Date units operate on the local time-line. The period is first subtracted from the local date-time, then converted back to a zoned date-time using the zone ID. The conversion uses <see cref="M:Java.Time.ZonedDateTime.OfLocal(Java.Time.LocalDateTime,Java.Time.ZoneId,Java.Time.ZoneOffset)" /> with the offset before the subtraction. Time units operate on the instant time-line. The period is first subtracted from the local date-time, then converted back to a zoned date-time using the zone ID. The conversion uses <see cref="M:Java.Time.ZonedDateTime.OfInstant(Java.Time.LocalDateTime,Java.Time.ZoneOffset,Java.Time.ZoneId)" /> with the offset before the subtraction. Except for the minimum long value, this method calls <see cref="M:Java.Time.ZonedDateTime.Plus(System.Int64,Java.Time.Temporal.ITemporalUnit)" /> with the amount negated. For the minimum long value, it calls plus with the maximum long value, then calls plus again with one. See that method for a full description of how addition, and thus subtraction, works. This instance is immutable and unaffected by this method call.</para>
+        <remarks>
+          <para>Returns a copy of this date-time with the specified amount subtracted.</para>
+          <para>This returns a <c>ZonedDateTime</c>, based on this one, with the amount
+            in terms of the unit subtracted. If it is not possible to subtract the amount,
+            because the unit is not supported or for some other reason, an exception is thrown.</para>
+          <para>The calculation for date and time units differ.</para>
+          <para>Date units operate on the local time-line.
+            The period is first subtracted from the local date-time, then converted back
+            to a zoned date-time using the zone ID.
+            The conversion uses <see cref="M:Java.Time.ZonedDateTime.OfLocal(Java.Time.LocalDateTime,Java.Time.ZoneId,Java.Time.ZoneOffset)" />
+            with the offset before the subtraction.</para>
+          <para>Time units operate on the instant time-line.
+            The period is first subtracted from the local date-time, then converted back to
+            a zoned date-time using the zone ID.
+            The conversion uses <see cref="M:Java.Time.ZonedDateTime.OfInstant(Java.Time.LocalDateTime,Java.Time.ZoneOffset,Java.Time.ZoneId)" />
+            with the offset before the subtraction.</para>
+          <para>This method is equivalent to <see cref="M:Java.Time.ZonedDateTime.Plus(System.Int64,Java.Time.Temporal.ITemporalUnit)" /> with the amount negated.
+            See that method for a full description of how addition, and thus subtraction, works.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#minus(long,java.time.temporal.TemporalUnit)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.minus</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the subtraction cannot be made</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the unit is not supported</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="MinusDays">
@@ -962,9 +1166,19 @@
         <summary>Returns a copy of this ZonedDateTime with the specified number of days subtracted.</summary>
         <returns>a ZonedDateTime based on this date-time with the days subtracted, not null</returns>
         <remarks>
-          <para>Returns a copy of this ZonedDateTime with the specified number of days subtracted. This operates on the local time-line, subtracting days from the local date-time. This is then converted back to a ZonedDateTime, using the zone ID to obtain the offset. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the specified number of days subtracted.</para>
+          <para>This operates on the local time-line,
+            <see cref="M:Java.Time.LocalDateTime.MinusDays(System.Int64)">subtracting days</see> to the local date-time.
+            This is then converted back to a <c>ZonedDateTime</c>, using the zone ID
+            to obtain the offset.</para>
+          <para>When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#minusDays(long)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.minusDays</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported date range</exception>
       </Docs>
     </Member>
     <Member MemberName="MinusHours">
@@ -998,9 +1212,38 @@
         <summary>Returns a copy of this ZonedDateTime with the specified number of hours subtracted.</summary>
         <returns>a ZonedDateTime based on this date-time with the hours subtracted, not null</returns>
         <remarks>
-          <para>Returns a copy of this ZonedDateTime with the specified number of hours subtracted. This operates on the instant time-line, such that subtracting one hour will always be a duration of one hour earlier. This may cause the local date-time to change by an amount other than one hour. Note that this is a different approach to that used by days, months and years, thus subtracting one day is not always the same as subtracting 24 hours. For example, consider a time-zone, such as 'Europe/Paris', where the Autumn DST cutover means that the local times 02:00 to 02:59 occur twice changing from offset +02:00 in summer to +01:00 in winter. Subtracting one hour from 03:30+01:00 will result in 02:30+01:00 (both in winter time); subtracting one hour from 02:30+01:00 will result in 02:30+02:00 (moving from winter to summer time); subtracting one hour from 02:30+02:00 will result in 01:30+02:00 (both in summer time); subtracting three hours from 03:30+01:00 will result in 01:30+02:00 (moving from winter to summer time). This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the specified number of hours subtracted.</para>
+          <para>This operates on the instant time-line, such that subtracting one hour will
+            always be a duration of one hour earlier.
+            This may cause the local date-time to change by an amount other than one hour.
+            Note that this is a different approach to that used by days, months and years,
+            thus subtracting one day is not always the same as subtracting 24 hours.</para>
+          <para>For example, consider a time-zone, such as 'Europe/Paris', where the
+            Autumn DST cutover means that the local times 02:00 to 02:59 occur twice
+            changing from offset +02:00 in summer to +01:00 in winter.</para>
+          <list type="bullet">
+            <item>
+              <description>Subtracting one hour from 03:30+01:00 will result in 02:30+01:00
+                (both in winter time)</description>
+            </item>
+            <item>
+              <description>Subtracting one hour from 02:30+01:00 will result in 02:30+02:00
+                (moving from winter to summer time)</description>
+            </item>
+            <item>
+              <description>Subtracting one hour from 02:30+02:00 will result in 01:30+02:00
+                (both in summer time)</description>
+            </item>
+            <item>
+              <description>Subtracting three hours from 03:30+01:00 will result in 01:30+02:00
+                (moving from winter to summer time)</description>
+            </item>
+          </list>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#minusHours(long)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.minusHours</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported date range</exception>
       </Docs>
     </Member>
     <Member MemberName="MinusMinutes">
@@ -1036,7 +1279,9 @@
         <remarks>
           <para>Returns a copy of this ZonedDateTime with the specified number of minutes subtracted. This operates on the instant time-line, such that subtracting one minute will always be a duration of one minute earlier. This may cause the local date-time to change by an amount other than one minute. Note that this is a different approach to that used by days, months and years. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#minusMinutes(long)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.minusMinutes</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported date range</exception>
       </Docs>
     </Member>
     <Member MemberName="MinusMonths">
@@ -1070,9 +1315,19 @@
         <summary>Returns a copy of this ZonedDateTime with the specified number of months subtracted.</summary>
         <returns>a ZonedDateTime based on this date-time with the months subtracted, not null</returns>
         <remarks>
-          <para>Returns a copy of this ZonedDateTime with the specified number of months subtracted. This operates on the local time-line, subtracting months from the local date-time. This is then converted back to a ZonedDateTime, using the zone ID to obtain the offset. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the specified number of months subtracted.</para>
+          <para>This operates on the local time-line,
+            <see cref="M:Java.Time.LocalDateTime.MinusMonths(System.Int64)">subtracting months</see> to the local date-time.
+            This is then converted back to a <c>ZonedDateTime</c>, using the zone ID
+            to obtain the offset.</para>
+          <para>When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#minusMonths(long)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.minusMonths</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported date range</exception>
       </Docs>
     </Member>
     <Member MemberName="MinusNanos">
@@ -1107,7 +1362,9 @@
         <returns>a ZonedDateTime based on this date-time with the nanoseconds subtracted, not null</returns>
         <remarks><para>Returns a copy of this ZonedDateTime with the specified number of nanoseconds subtracted. This operates on the instant time-line, such that subtracting one nano will always be a duration of one nano earlier. This may cause the local date-time to change by an amount other than one nano. Note that this is a different approach to that used by days, months and years. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#minusNanos(long)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.minusNanos</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported date range</exception>
       </Docs>
     </Member>
     <Member MemberName="MinusSeconds">
@@ -1143,7 +1400,9 @@
         <remarks>
           <para>Returns a copy of this ZonedDateTime with the specified number of seconds subtracted. This operates on the instant time-line, such that subtracting one second will always be a duration of one second earlier. This may cause the local date-time to change by an amount other than one second. Note that this is a different approach to that used by days, months and years. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#minusSeconds(long)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.minusSeconds</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported date range</exception>
       </Docs>
     </Member>
     <Member MemberName="MinusWeeks">
@@ -1177,9 +1436,19 @@
         <summary>Returns a copy of this ZonedDateTime with the specified number of weeks subtracted.</summary>
         <returns>a ZonedDateTime based on this date-time with the weeks subtracted, not null</returns>
         <remarks>
-          <para>Returns a copy of this ZonedDateTime with the specified number of weeks subtracted. This operates on the local time-line, subtracting weeks from the local date-time. This is then converted back to a ZonedDateTime, using the zone ID to obtain the offset. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the specified number of weeks subtracted.</para>
+          <para>This operates on the local time-line,
+            <see cref="M:Java.Time.LocalDateTime.MinusWeeks(System.Int64)">subtracting weeks</see> to the local date-time.
+            This is then converted back to a <c>ZonedDateTime</c>, using the zone ID
+            to obtain the offset.</para>
+          <para>When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#minusWeeks(long)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.minusWeeks</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported date range</exception>
       </Docs>
     </Member>
     <Member MemberName="MinusYears">
@@ -1212,9 +1481,20 @@
         <param name="years">the years to subtract, may be negative</param>
         <summary>Returns a copy of this ZonedDateTime with the specified number of years subtracted.</summary>
         <returns>a ZonedDateTime based on this date-time with the years subtracted, not null</returns>
-        <remarks><para>Returns a copy of this ZonedDateTime with the specified number of years subtracted. This operates on the local time-line, subtracting years from the local date-time. This is then converted back to a ZonedDateTime, using the zone ID to obtain the offset. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. This instance is immutable and unaffected by this method call.</para>
+        <remarks>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the specified number of years subtracted.</para>
+          <para>This operates on the local time-line,
+            <see cref="M:Java.Time.LocalDateTime.MinusYears(System.Int64)">subtracting years</see> to the local date-time.
+            This is then converted back to a <c>ZonedDateTime</c>, using the zone ID
+            to obtain the offset.</para>
+          <para>When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#minusYears(long)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.minusYears</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported date range</exception>
       </Docs>
     </Member>
     <Member MemberName="Minute">
@@ -1403,8 +1683,14 @@
         <summary>Obtains the current date-time from the system clock in the default time-zone.</summary>
         <returns>the current date-time using the system clock, not null</returns>
         <remarks>
-          <para>Obtains the current date-time from the system clock in the default time-zone. This will query the system clock in the default time-zone to obtain the current date-time. The zone and offset will be set based on the time-zone in the clock. Using this method will prevent the ability to use an alternate clock for testing because the clock is hard-coded.</para>
+          <para>Obtains the current date-time from the system clock in the default time-zone.</para>
+          <para>This will query the <see cref="M:Java.Time.Clock.SystemDefaultZone">system clock</see> in the default
+            time-zone to obtain the current date-time.
+            The zone and offset will be set based on the time-zone in the clock.</para>
+          <para>Using this method will prevent the ability to use an alternate clock for testing
+            because the clock is hard-coded.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#now()" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.now</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -1439,8 +1725,13 @@
         <summary>Obtains the current date-time from the specified clock.</summary>
         <returns>the current date-time, not null</returns>
         <remarks>
-          <para>Obtains the current date-time from the specified clock. This will query the specified clock to obtain the current date-time. The zone and offset will be set based on the time-zone in the clock. Using this method allows the use of an alternate clock for testing. The alternate clock may be introduced using dependency injection.</para>
+          <para>Obtains the current date-time from the specified clock.</para>
+          <para>This will query the specified clock to obtain the current date-time.
+            The zone and offset will be set based on the time-zone in the clock.</para>
+          <para>Using this method allows the use of an alternate clock for testing.
+            The alternate clock may be introduced using <see cref="T:Java.Time.Clock">dependency injection</see>.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#now(java.time.Clock)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.now</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -1474,8 +1765,15 @@
         <param name="zone">the zone ID to use, not null</param>
         <summary>Obtains the current date-time from the system clock in the specified time-zone.</summary>
         <returns>the current date-time using the system clock, not null</returns>
-        <remarks><para>Obtains the current date-time from the system clock in the specified time-zone. This will query the system clock to obtain the current date-time. Specifying the time-zone avoids dependence on the default time-zone. The offset will be calculated from the specified time-zone. Using this method will prevent the ability to use an alternate clock for testing because the clock is hard-coded.</para>
+        <remarks>
+          <para>Obtains the current date-time from the system clock in the specified time-zone.</para>
+          <para>This will query the <see cref="M:Java.Time.Clock.System(Java.Time.ZoneId)">system clock</see> to obtain the current date-time.
+            Specifying the time-zone avoids dependence on the default time-zone.
+            The offset will be calculated from the specified time-zone.</para>
+          <para>Using this method will prevent the ability to use an alternate clock for testing
+            because the clock is hard-coded.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#now(java.time.ZoneId)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.now</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -1512,8 +1810,22 @@
         <summary>Obtains an instance of ZonedDateTime from a local date-time.</summary>
         <returns>the zoned date-time, not null</returns>
         <remarks>
-          <para>Obtains an instance of ZonedDateTime from a local date-time. This creates a zoned date-time matching the input local date-time as closely as possible. Time-zone rules, such as daylight savings, mean that not every local date-time is valid for the specified zone, thus the local date-time may be adjusted. The local date-time is resolved to a single instant on the time-line. This is achieved by finding a valid offset from UTC/Greenwich for the local date-time as defined by the rules of the zone ID. In most cases, there is only one valid offset for a local date-time. In the case of an overlap, when clocks are set back, there are two valid offsets. This method uses the earlier offset typically corresponding to "summer". In the case of a gap, when clocks jump forward, there is no valid offset. Instead, the local date-time is adjusted to be later by the length of the gap. For a typical one hour daylight savings change, the local date-time will be moved one hour later into the offset typically corresponding to "summer".</para>
+          <para>Obtains an instance of <c>ZonedDateTime</c> from a local date-time.</para>
+          <para>This creates a zoned date-time matching the input local date-time as closely as possible.
+            Time-zone rules, such as daylight savings, mean that not every local date-time
+            is valid for the specified zone, thus the local date-time may be adjusted.</para>
+          <para>The local date-time is resolved to a single instant on the time-line.
+            This is achieved by finding a valid offset from UTC/Greenwich for the local
+            date-time as defined by the <see cref="T:Java.Time.Zone.ZoneRules">rules</see> of the zone ID.</para>
+          <para>In most cases, there is only one valid offset for a local date-time.
+            In the case of an overlap, when clocks are set back, there are two valid offsets.
+            This method uses the earlier offset typically corresponding to "summer".</para>
+          <para>In the case of a gap, when clocks jump forward, there is no valid offset.
+            Instead, the local date-time is adjusted to be later by the length of the gap.
+            For a typical one hour daylight savings change, the local date-time will be
+            moved one hour later into the offset typically corresponding to "summer".</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#of(java.time.LocalDateTime,java.time.ZoneId)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.of</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -1551,8 +1863,24 @@
         <param name="zone">the time-zone, not null</param>
         <summary>Obtains an instance of ZonedDateTime from a local date and time.</summary>
         <returns>the zoned date-time, not null</returns>
-        <remarks><para>Obtains an instance of ZonedDateTime from a local date and time. This creates a zoned date-time matching the input local date and time as closely as possible. Time-zone rules, such as daylight savings, mean that not every local date-time is valid for the specified zone, thus the local date-time may be adjusted. The local date and time are first combined to form a local date-time. The local date-time is then resolved to a single instant on the time-line. This is achieved by finding a valid offset from UTC/Greenwich for the local date-time as defined by the rules of the zone ID. In most cases, there is only one valid offset for a local date-time. In the case of an overlap, when clocks are set back, there are two valid offsets. This method uses the earlier offset typically corresponding to "summer". In the case of a gap, when clocks jump forward, there is no valid offset. Instead, the local date-time is adjusted to be later by the length of the gap. For a typical one hour daylight savings change, the local date-time will be moved one hour later into the offset typically corresponding to "summer".</para>
+        <remarks>
+          <para>Obtains an instance of <c>ZonedDateTime</c> from a local date and time.</para>
+          <para>This creates a zoned date-time matching the input local date and time as closely as possible.
+            Time-zone rules, such as daylight savings, mean that not every local date-time
+            is valid for the specified zone, thus the local date-time may be adjusted.</para>
+          <para>The local date time and first combined to form a local date-time.
+            The local date-time is then resolved to a single instant on the time-line.
+            This is achieved by finding a valid offset from UTC/Greenwich for the local
+            date-time as defined by the <see cref="T:Java.Time.Zone.ZoneRules">rules</see> of the zone ID.</para>
+          <para>In most cases, there is only one valid offset for a local date-time.
+            In the case of an overlap, when clocks are set back, there are two valid offsets.
+            This method uses the earlier offset typically corresponding to "summer".</para>
+          <para>In the case of a gap, when clocks jump forward, there is no valid offset.
+            Instead, the local date-time is adjusted to be later by the length of the gap.
+            For a typical one hour daylight savings change, the local date-time will be
+            moved one hour later into the offset typically corresponding to "summer".</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#of(java.time.LocalDate,java.time.LocalTime,java.time.ZoneId)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.of</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -1600,9 +1928,33 @@
         <param name="zone">the time-zone, not null</param>
         <summary>Obtains an instance of ZonedDateTime from a year, month, day, hour, minute, second, nanosecond and time-zone.</summary>
         <returns>the zoned date-time, not null</returns>
-        <remarks><para>Obtains an instance of ZonedDateTime from a year, month, day, hour, minute, second, nanosecond and time-zone. This creates a zoned date-time matching the local date-time of the seven specified fields as closely as possible. Time-zone rules, such as daylight savings, mean that not every local date-time is valid for the specified zone, thus the local date-time may be adjusted. The local date-time is resolved to a single instant on the time-line. This is achieved by finding a valid offset from UTC/Greenwich for the local date-time as defined by the rules of the zone ID. In most cases, there is only one valid offset for a local date-time. In the case of an overlap, when clocks are set back, there are two valid offsets. This method uses the earlier offset typically corresponding to "summer". In the case of a gap, when clocks jump forward, there is no valid offset. Instead, the local date-time is adjusted to be later by the length of the gap. For a typical one hour daylight savings change, the local date-time will be moved one hour later into the offset typically corresponding to "summer". This method exists primarily for writing test cases. Non-test code will typically use other methods to create a zoned date-time. LocalDateTime has five additional convenience variants of the equivalent factory method taking fewer arguments. They are not provided here to reduce the footprint of the API.</para>
+        <remarks>
+          <para>Obtains an instance of <c>ZonedDateTime</c> from a year, month, day,
+            hour, minute, second, nanosecond and time-zone.</para>
+          <para>This creates a zoned date-time matching the local date-time of the seven
+            specified fields as closely as possible.
+            Time-zone rules, such as daylight savings, mean that not every local date-time
+            is valid for the specified zone, thus the local date-time may be adjusted.</para>
+          <para>The local date-time is resolved to a single instant on the time-line.
+            This is achieved by finding a valid offset from UTC/Greenwich for the local
+            date-time as defined by the <see cref="T:Java.Time.Zone.ZoneRules">rules</see> of the zone ID.</para>
+          <para>In most cases, there is only one valid offset for a local date-time.
+            In the case of an overlap, when clocks are set back, there are two valid offsets.
+            This method uses the earlier offset typically corresponding to "summer".</para>
+          <para>In the case of a gap, when clocks jump forward, there is no valid offset.
+            Instead, the local date-time is adjusted to be later by the length of the gap.
+            For a typical one hour daylight savings change, the local date-time will be
+            moved one hour later into the offset typically corresponding to "summer".</para>
+          <para>This method exists primarily for writing test cases.
+            Non test-code will typically use other methods to create an offset time.
+            <c>LocalDateTime</c> has five additional convenience variants of the
+            equivalent factory method taking fewer arguments.
+            They are not provided here to reduce the footprint of the API.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#of(int,int,int,int,int,int,int,java.time.ZoneId)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.of</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the value of any field is out of range, or
+                if the day-of-month is invalid for the month-year</exception>
       </Docs>
     </Member>
     <Member MemberName="Offset">
@@ -1675,7 +2027,9 @@
         <remarks>
           <para>Obtains an instance of ZonedDateTime from an Instant. This creates a zoned date-time with the same instant as that specified. Calling <see cref="M:Java.Time.Chrono.IChronoZonedDateTime.ToInstant" /> will return an instant equal to the one used here. Converting an instant to a zoned date-time is simple as there is only one valid offset for each instant.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#ofInstant(java.time.Instant,java.time.ZoneId)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.ofInstant</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported range</exception>
       </Docs>
     </Member>
     <Member MemberName="OfInstant">
@@ -1713,8 +2067,19 @@
         <summary>Obtains an instance of ZonedDateTime from the instant formed by combining the local date-time and offset.</summary>
         <returns>the zoned date-time, not null</returns>
         <remarks>
-          <para>Obtains an instance of ZonedDateTime from the instant formed by combining the local date-time and offset. This creates a zoned date-time by combining the LocalDateTime and ZoneOffset. This combination uniquely specifies an instant without ambiguity. Converting an instant to a zoned date-time is simple as there is only one valid offset for each instant. If the valid offset is different to the offset specified, then the date-time and offset of the zoned date-time will differ from those specified. If the ZoneId is a ZoneOffset equal to the specified offset, this method is equivalent to <see cref="M:Java.Time.ZonedDateTime.Of(Java.Time.LocalDateTime,Java.Time.ZoneId)" />.</para>
+          <para>Obtains an instance of <c>ZonedDateTime</c> from the instant formed by combining
+            the local date-time and offset.</para>
+          <para>This creates a zoned date-time by <see cref="M:Java.Time.Chrono.IChronoLocalDateTime.ToInstant(Java.Time.ZoneOffset)">combining</see>
+            the <c>LocalDateTime</c> and <c>ZoneOffset</c>.
+            This combination uniquely specifies an instant without ambiguity.</para>
+          <para>Converting an instant to a zoned date-time is simple as there is only one valid
+            offset for each instant. If the valid offset is different to the offset specified,
+            then the date-time and offset of the zoned date-time will differ from those specified.</para>
+          <para>If the <c>ZoneId</c> to be used is a <c>ZoneOffset</c>, this method is equivalent
+            to <see cref="M:Java.Time.ZonedDateTime.Of(Java.Time.LocalDateTime,Java.Time.ZoneId)" />
+            only when the zone offset equals the supplied offset.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#ofInstant(java.time.LocalDateTime,java.time.ZoneOffset,java.time.ZoneId)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.ofInstant</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -1752,8 +2117,22 @@
         <param name="preferredOffset">the zone offset, null if no preference</param>
         <summary>Obtains an instance of ZonedDateTime from a local date-time using the preferred offset if possible.</summary>
         <returns>the zoned date-time, not null</returns>
-        <remarks><para>Obtains an instance of ZonedDateTime from a local date-time using the preferred offset if possible. The local date-time is resolved to a single instant on the time-line. This is achieved by finding a valid offset from UTC/Greenwich for the local date-time as defined by the rules of the zone ID. In most cases, there is only one valid offset for a local date-time. In the case of an overlap, where clocks are set back, there are two valid offsets. If the preferred offset is one of the valid offsets then it is used. Otherwise the earlier valid offset is used, typically corresponding to "summer". In the case of a gap, where clocks jump forward, there is no valid offset. Instead, the local date-time is adjusted to be later by the length of the gap. For a typical one hour daylight savings change, the local date-time will be moved one hour later into the offset typically corresponding to "summer".</para>
+        <remarks>
+          <para>Obtains an instance of <c>ZonedDateTime</c> from a local date-time
+            using the preferred offset if possible.</para>
+          <para>The local date-time is resolved to a single instant on the time-line.
+            This is achieved by finding a valid offset from UTC/Greenwich for the local
+            date-time as defined by the <see cref="T:Java.Time.Zone.ZoneRules">rules</see> of the zone ID.</para>
+          <para>In most cases, there is only one valid offset for a local date-time.
+            In the case of an overlap, where clocks are set back, there are two valid offsets.
+            If the preferred offset is one of the valid offsets then it is used.
+            Otherwise the earlier valid offset is used, typically corresponding to "summer".</para>
+          <para>In the case of a gap, where clocks jump forward, there is no valid offset.
+            Instead, the local date-time is adjusted to be later by the length of the gap.
+            For a typical one hour daylight savings change, the local date-time will be
+            moved one hour later into the offset typically corresponding to "summer".</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#ofLocal(java.time.LocalDateTime,java.time.ZoneId,java.time.ZoneOffset)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.ofLocal</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -1794,7 +2173,9 @@
         <remarks>
           <para>Obtains an instance of ZonedDateTime strictly validating the combination of local date-time, offset and zone ID. This creates a zoned date-time ensuring that the offset is valid for the local date-time according to the rules of the specified zone. If the offset is invalid, an exception is thrown.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#ofStrict(java.time.LocalDateTime,java.time.ZoneOffset,java.time.ZoneId)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.ofStrict</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the combination of arguments is invalid</exception>
       </Docs>
     </Member>
     <Member MemberName="Parse">
@@ -1827,9 +2208,15 @@
         <param name="text">the text to parse such as "2007-12-03T10:15:30+01:00[Europe/Paris]", not null</param>
         <summary>Obtains an instance of ZonedDateTime from a text string such as 2007-12-03T10:15:30+01:00[Europe/Paris].</summary>
         <returns>the parsed zoned date-time, not null</returns>
-        <remarks><para>Obtains an instance of ZonedDateTime from a text string such as 2007-12-03T10:15:30+01:00[Europe/Paris]. The string must represent a valid date-time and is parsed using DateTimeFormatter.ISO_ZONED_DATE_TIME.</para>
+        <remarks>
+          <para>Obtains an instance of <c>ZonedDateTime</c> from a text string such as
+            <c>2007-12-03T10:15:30+01:00[Europe/Paris]</c>.</para>
+          <para>The string must represent a valid date-time and is parsed using
+            <see cref="P:Java.Time.Format.DateTimeFormatter.IsoZonedDateTime" />.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#parse(java.lang.CharSequence)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.parse</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.Format.DateTimeParseException">if the text cannot be parsed</exception>
       </Docs>
     </Member>
     <Member MemberName="Parse">
@@ -1861,6 +2248,7 @@
         <remarks>
           <para>This string overload calls <see cref="M:Java.Time.ZonedDateTime.Parse(Java.Lang.ICharSequence)" /> and uses <see cref="P:Java.Time.Format.DateTimeFormatter.IsoZonedDateTime" />.</para>
         </remarks>
+        <exception cref="T:Java.Time.Format.DateTimeParseException">if the text cannot be parsed</exception>
       </Docs>
     </Member>
     <Member MemberName="Parse">
@@ -1898,7 +2286,9 @@
         <remarks>
           <para>Obtains an instance of ZonedDateTime from a text string using a specific formatter. The text is parsed using the formatter, returning a date-time.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#parse(java.lang.CharSequence,java.time.format.DateTimeFormatter)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.parse</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.Format.DateTimeParseException">if the text cannot be parsed</exception>
       </Docs>
     </Member>
     <Member MemberName="Parse">
@@ -1932,6 +2322,7 @@
         <remarks>
           <para>This string overload calls <see cref="M:Java.Time.ZonedDateTime.Parse(Java.Lang.ICharSequence,Java.Time.Format.DateTimeFormatter)" />. The supplied formatter determines the input format.</para>
         </remarks>
+        <exception cref="T:Java.Time.Format.DateTimeParseException">if the text cannot be parsed</exception>
       </Docs>
     </Member>
     <Member MemberName="Plus">
@@ -1965,9 +2356,23 @@
         <summary>Returns a copy of this date-time with the specified amount added.</summary>
         <returns>a ZonedDateTime based on this date-time with the addition made, not null</returns>
         <remarks>
-          <para>Returns a copy of this date-time with the specified amount added. This returns a ZonedDateTime, based on this one, with the specified amount added. The amount is typically Period or Duration but may be any other type implementing the TemporalAmount interface. For a Period, the local date-time is adjusted and then resolved using the zone and existing offset. For other amounts, the method calls <see cref="M:Java.Time.Temporal.ITemporalAmount.AddTo(Java.Time.Temporal.ITemporal)" />. The amount implementation determines how to perform the addition. Consult the documentation of the amount implementation to determine if it can be successfully added. This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this date-time with the specified amount added.</para>
+          <para>This returns a <c>ZonedDateTime</c>, based on this one, with the specified amount added.
+            The amount is typically <see cref="T:Java.Time.Period" /> or <see cref="T:Java.Time.Duration" /> but may be
+            any other type implementing the <see cref="T:Java.Time.Temporal.ITemporalAmount" /> interface.</para>
+          <para>For a <see cref="T:Java.Time.Period" />, the local date-time is adjusted and then resolved once, using the zone
+            and the existing offset if possible.
+            For other amounts, the calculation is delegated to the amount object by calling
+            <see cref="M:Java.Time.Temporal.ITemporalAmount.AddTo(Java.Time.Temporal.ITemporal)" />. The amount implementation is free
+            to implement the addition in any way it wishes, however it typically
+            calls back to <see cref="M:Java.Time.ZonedDateTime.Plus(System.Int64,Java.Time.Temporal.ITemporalUnit)" />. Consult the documentation
+            of the amount implementation to determine if it can be successfully added.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#plus(java.time.temporal.TemporalAmount)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.plus</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the addition cannot be made</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Plus">
@@ -2002,9 +2407,36 @@
         <param name="unit">the unit of the amount to add, not null</param>
         <summary>Returns a copy of this date-time with the specified amount added.</summary>
         <returns>a ZonedDateTime based on this date-time with the specified amount added, not null</returns>
-        <remarks><para>Returns a copy of this date-time with the specified amount added. This returns a ZonedDateTime, based on this one, with the amount in terms of the unit added. If it is not possible to add the amount, because the unit is not supported or for some other reason, an exception is thrown. If the unit is a ChronoUnit then the addition is implemented here. The zone will be unchanged in the result. The calculation for date and time units differs. Date units operate on the local time-line. The period is first added to the local date-time, then converted back to a zoned date-time using the zone ID. The conversion uses <see cref="M:Java.Time.ZonedDateTime.OfLocal(Java.Time.LocalDateTime,Java.Time.ZoneId,Java.Time.ZoneOffset)" /> with the offset before the addition. Time units operate on the instant time-line. The period is first added to the local date-time, then converted back to a zoned date-time using the zone ID. The conversion uses <see cref="M:Java.Time.ZonedDateTime.OfInstant(Java.Time.LocalDateTime,Java.Time.ZoneOffset,Java.Time.ZoneId)" /> with the offset before the addition. For the Android HALF_DAYS behavior, see <see cref="M:Java.Time.LocalDateTime.Plus(System.Int64,Java.Time.Temporal.ITemporalUnit)" />. If the unit is not a ChronoUnit, then the result of this method is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalUnit.AddTo(Java.Lang.Object,System.Int64)" /> passing this as the argument. In this case, the unit determines whether and how to perform the addition. This instance is immutable and unaffected by this method call.</para>
+        <remarks>
+          <para>Returns a copy of this date-time with the specified amount added.</para>
+          <para>This returns a <c>ZonedDateTime</c>, based on this one, with the amount
+            in terms of the unit added. If it is not possible to add the amount, because the
+            unit is not supported or for some other reason, an exception is thrown.</para>
+          <para>If the field is a <see cref="T:Java.Time.Temporal.ChronoUnit" /> then the addition is implemented here.
+            The zone is not part of the calculation and will be unchanged in the result.
+            The calculation for date and time units differ.</para>
+          <para>Date units operate on the local time-line.
+            The period is first added to the local date-time, then converted back
+            to a zoned date-time using the zone ID.
+            The conversion uses <see cref="M:Java.Time.ZonedDateTime.OfLocal(Java.Time.LocalDateTime,Java.Time.ZoneId,Java.Time.ZoneOffset)" />
+            with the offset before the addition.</para>
+          <para>Time units operate on the instant time-line.
+            The period is first added to the local date-time, then converted back to
+            a zoned date-time using the zone ID.
+            The conversion uses <see cref="M:Java.Time.ZonedDateTime.OfInstant(Java.Time.LocalDateTime,Java.Time.ZoneOffset,Java.Time.ZoneId)" />
+            with the offset before the addition.</para>
+          <para>On Android, <see cref="P:Java.Time.Temporal.ChronoUnit.HalfDays" /> is an exception to the usual overflow rule. Android first adds <c>amountToAdd / 256</c> days, then <c>(amountToAdd % 256) * 12</c> hours, to the local date-time. For example, <c>Plus(256, ChronoUnit.HalfDays)</c> adds one day to the local date-time. The result is then converted back to a zoned date-time as described above.</para>
+          <para>If the field is not a <c>ChronoUnit</c>, then the result of this method
+            is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalUnit.AddTo(Java.Lang.Object,System.Int64)" />
+            passing <c>this</c> as the argument. In this case, the unit determines
+            whether and how to perform the addition.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#plus(long,java.time.temporal.TemporalUnit)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.plus</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the addition cannot be made</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the unit is not supported</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="PlusDays">
@@ -2038,9 +2470,19 @@
         <summary>Returns a copy of this ZonedDateTime with the specified number of days added.</summary>
         <returns>a ZonedDateTime based on this date-time with the days added, not null</returns>
         <remarks>
-          <para>Returns a copy of this ZonedDateTime with the specified number of days added. This operates on the local time-line, adding days to the local date-time. This is then converted back to a ZonedDateTime, using the zone ID to obtain the offset. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the specified number of days added.</para>
+          <para>This operates on the local time-line,
+            <see cref="M:Java.Time.LocalDateTime.PlusDays(System.Int64)">adding days</see> to the local date-time.
+            This is then converted back to a <c>ZonedDateTime</c>, using the zone ID
+            to obtain the offset.</para>
+          <para>When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#plusDays(long)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.plusDays</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported date range</exception>
       </Docs>
     </Member>
     <Member MemberName="PlusHours">
@@ -2073,9 +2515,39 @@
         <param name="hours">the hours to add, may be negative</param>
         <summary>Returns a copy of this ZonedDateTime with the specified number of hours added.</summary>
         <returns>a ZonedDateTime based on this date-time with the hours added, not null</returns>
-        <remarks><para>Returns a copy of this ZonedDateTime with the specified number of hours added. This operates on the instant time-line, such that adding one hour will always be a duration of one hour later. This may cause the local date-time to change by an amount other than one hour. Note that this is a different approach to that used by days, months and years, thus adding one day is not always the same as adding 24 hours. For example, consider a time-zone, such as 'Europe/Paris', where the Autumn DST cutover means that the local times 02:00 to 02:59 occur twice changing from offset +02:00 in summer to +01:00 in winter. Adding one hour to 01:30+02:00 will result in 02:30+02:00 (both in summer time); adding one hour to 02:30+02:00 will result in 02:30+01:00 (moving from summer to winter time); adding one hour to 02:30+01:00 will result in 03:30+01:00 (both in winter time); adding three hours to 01:30+02:00 will result in 03:30+01:00 (moving from summer to winter time). This instance is immutable and unaffected by this method call.</para>
+        <remarks>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the specified number of hours added.</para>
+          <para>This operates on the instant time-line, such that adding one hour will
+            always be a duration of one hour later.
+            This may cause the local date-time to change by an amount other than one hour.
+            Note that this is a different approach to that used by days, months and years,
+            thus adding one day is not always the same as adding 24 hours.</para>
+          <para>For example, consider a time-zone, such as 'Europe/Paris', where the
+            Autumn DST cutover means that the local times 02:00 to 02:59 occur twice
+            changing from offset +02:00 in summer to +01:00 in winter.</para>
+          <list type="bullet">
+            <item>
+              <description>Adding one hour to 01:30+02:00 will result in 02:30+02:00
+                (both in summer time)</description>
+            </item>
+            <item>
+              <description>Adding one hour to 02:30+02:00 will result in 02:30+01:00
+                (moving from summer to winter time)</description>
+            </item>
+            <item>
+              <description>Adding one hour to 02:30+01:00 will result in 03:30+01:00
+                (both in winter time)</description>
+            </item>
+            <item>
+              <description>Adding three hours to 01:30+02:00 will result in 03:30+01:00
+                (moving from summer to winter time)</description>
+            </item>
+          </list>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#plusHours(long)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.plusHours</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported date range</exception>
       </Docs>
     </Member>
     <Member MemberName="PlusMinutes">
@@ -2111,7 +2583,9 @@
         <remarks>
           <para>Returns a copy of this ZonedDateTime with the specified number of minutes added. This operates on the instant time-line, such that adding one minute will always be a duration of one minute later. This may cause the local date-time to change by an amount other than one minute. Note that this is a different approach to that used by days, months and years. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#plusMinutes(long)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.plusMinutes</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported date range</exception>
       </Docs>
     </Member>
     <Member MemberName="PlusMonths">
@@ -2145,9 +2619,19 @@
         <summary>Returns a copy of this ZonedDateTime with the specified number of months added.</summary>
         <returns>a ZonedDateTime based on this date-time with the months added, not null</returns>
         <remarks>
-          <para>Returns a copy of this ZonedDateTime with the specified number of months added. This operates on the local time-line, adding months to the local date-time. This is then converted back to a ZonedDateTime, using the zone ID to obtain the offset. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the specified number of months added.</para>
+          <para>This operates on the local time-line,
+            <see cref="M:Java.Time.LocalDateTime.PlusMonths(System.Int64)">adding months</see> to the local date-time.
+            This is then converted back to a <c>ZonedDateTime</c>, using the zone ID
+            to obtain the offset.</para>
+          <para>When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#plusMonths(long)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.plusMonths</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported date range</exception>
       </Docs>
     </Member>
     <Member MemberName="PlusNanos">
@@ -2182,7 +2666,9 @@
         <returns>a ZonedDateTime based on this date-time with the nanoseconds added, not null</returns>
         <remarks><para>Returns a copy of this ZonedDateTime with the specified number of nanoseconds added. This operates on the instant time-line, such that adding one nano will always be a duration of one nano later. This may cause the local date-time to change by an amount other than one nano. Note that this is a different approach to that used by days, months and years. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#plusNanos(long)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.plusNanos</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported date range</exception>
       </Docs>
     </Member>
     <Member MemberName="PlusSeconds">
@@ -2218,7 +2704,9 @@
         <remarks>
           <para>Returns a copy of this ZonedDateTime with the specified number of seconds added. This operates on the instant time-line, such that adding one second will always be a duration of one second later. This may cause the local date-time to change by an amount other than one second. Note that this is a different approach to that used by days, months and years. This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#plusSeconds(long)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.plusSeconds</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported date range</exception>
       </Docs>
     </Member>
     <Member MemberName="PlusWeeks">
@@ -2252,9 +2740,19 @@
         <summary>Returns a copy of this ZonedDateTime with the specified number of weeks added.</summary>
         <returns>a ZonedDateTime based on this date-time with the weeks added, not null</returns>
         <remarks>
-          <para>Returns a copy of this ZonedDateTime with the specified number of weeks added. This operates on the local time-line, adding weeks to the local date-time. This is then converted back to a ZonedDateTime, using the zone ID to obtain the offset. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the specified number of weeks added.</para>
+          <para>This operates on the local time-line,
+            <see cref="M:Java.Time.LocalDateTime.PlusWeeks(System.Int64)">adding weeks</see> to the local date-time.
+            This is then converted back to a <c>ZonedDateTime</c>, using the zone ID
+            to obtain the offset.</para>
+          <para>When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#plusWeeks(long)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.plusWeeks</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported date range</exception>
       </Docs>
     </Member>
     <Member MemberName="PlusYears">
@@ -2287,9 +2785,20 @@
         <param name="years">the years to add, may be negative</param>
         <summary>Returns a copy of this ZonedDateTime with the specified number of years added.</summary>
         <returns>a ZonedDateTime based on this date-time with the years added, not null</returns>
-        <remarks><para>Returns a copy of this ZonedDateTime with the specified number of years added. This operates on the local time-line, adding years to the local date-time. This is then converted back to a ZonedDateTime, using the zone ID to obtain the offset. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. This instance is immutable and unaffected by this method call.</para>
+        <remarks>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the specified number of years added.</para>
+          <para>This operates on the local time-line,
+            <see cref="M:Java.Time.LocalDateTime.PlusYears(System.Int64)">adding years</see> to the local date-time.
+            This is then converted back to a <c>ZonedDateTime</c>, using the zone ID
+            to obtain the offset.</para>
+          <para>When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#plusYears(long)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.plusYears</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported date range</exception>
       </Docs>
     </Member>
     <Member MemberName="Query">
@@ -2330,9 +2839,19 @@
         <summary>Queries this date-time using the specified query.</summary>
         <returns>the query result, null may be returned (defined by the query)</returns>
         <remarks>
-          <para>Queries this date-time using the specified query. This queries this date-time using the specified query strategy object. The TemporalQuery object defines the logic to be used to obtain the result. Read the documentation of the query to understand what the result of this method will be. Depending on the query, the result may be obtained directly or by invoking <see cref="M:Java.Time.Temporal.ITemporalQuery.QueryFrom(Java.Time.Temporal.ITemporalAccessor)" /> on the query with this as the argument.</para>
+          <para>Queries this date-time using the specified query.</para>
+          <para>This queries this date-time using the specified query strategy object.
+            The <c>TemporalQuery</c> object defines the logic to be used to
+            obtain the result. Read the documentation of the query to understand
+            what the result of this method will be.</para>
+          <para>The result of this method is obtained by invoking the
+            <see cref="M:Java.Time.Temporal.ITemporalQuery.QueryFrom(Java.Time.Temporal.ITemporalAccessor)" /> method on the
+            specified query passing <c>this</c> as the argument.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#query(java.time.temporal.TemporalQuery)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.query</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to query (defined by the query)</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs (defined by the query)</exception>
       </Docs>
     </Member>
     <Member MemberName="Range">
@@ -2369,9 +2888,24 @@
         <summary>Gets the range of valid values for the specified field.</summary>
         <returns>the range of valid values for the field, not null</returns>
         <remarks>
-          <para>Gets the range of valid values for the specified field. The range object expresses the minimum and maximum valid values for a field. This date-time is used to enhance the accuracy of the returned range. If it is not possible to return the range, because the field is not supported or for some other reason, an exception is thrown. If the field is a ChronoField then the query is implemented here. The supported fields will return appropriate range instances. All other ChronoField instances will throw an UnsupportedTemporalTypeException. If the field is not a ChronoField, then the result of this method is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalField.RangeRefinedBy(Java.Time.Temporal.ITemporalAccessor)" /> passing this as the argument. Whether the range can be obtained is determined by the field.</para>
+          <para>Gets the range of valid values for the specified field.</para>
+          <para>The range object expresses the minimum and maximum valid values for a field.
+            This date-time is used to enhance the accuracy of the returned range.
+            If it is not possible to return the range, because the field is not supported
+            or for some other reason, an exception is thrown.</para>
+          <para>If the field is a <see cref="T:Java.Time.Temporal.ChronoField" /> then the query is implemented here.
+            The <see cref="M:Java.Time.ZonedDateTime.IsSupported(Java.Time.Temporal.ITemporalField)">supported fields</see> will return
+            appropriate range instances.
+            All other <c>ChronoField</c> instances will throw an <c>UnsupportedTemporalTypeException</c>.</para>
+          <para>If the field is not a <c>ChronoField</c>, then the result of this method
+            is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalField.RangeRefinedBy(Java.Time.Temporal.ITemporalAccessor)" />
+            passing <c>this</c> as the argument.
+            Whether the range can be obtained is determined by the field.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#range(java.time.temporal.TemporalField)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.range</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the range for the field cannot be obtained</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the field is not supported</exception>
       </Docs>
     </Member>
     <Member MemberName="Second">
@@ -2650,9 +3184,27 @@
         <summary>Returns a copy of this ZonedDateTime with the time truncated.</summary>
         <returns>a ZonedDateTime based on this date-time with the time truncated, not null</returns>
         <remarks>
-          <para>Returns a copy of this ZonedDateTime with the time truncated. Truncation rounds the underlying local time down to a multiple of the unit within a standard day. For example, truncating the local time with the minutes unit sets its second-of-minute and nano-of-second fields to zero. The unit must have a duration that divides into the length of a standard day without remainder. This includes all supplied time units on ChronoUnit and DAYS. Other ChronoUnit values throw an exception. This operates on the local time-line, truncating the underlying local date-time. This is then converted back to a ZonedDateTime, using the zone ID to obtain the offset. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the time truncated.</para>
+          <para>Truncation rounds the underlying local time down to a multiple of the unit within a standard day.
+            For example, truncating with the <see cref="P:Java.Time.Temporal.ChronoUnit.Minutes" /> unit
+            will set the second-of-minute and nano-of-second field of the local time to zero.</para>
+          <para>The unit must have a <see cref="P:Java.Time.Temporal.ITemporalUnit.Duration">duration</see>
+            that divides into the length of a standard day without remainder.
+            This includes all supplied time units on <see cref="T:Java.Time.Temporal.ChronoUnit" /> and
+            <see cref="P:Java.Time.Temporal.ChronoUnit.Days" />. Other <c>ChronoUnit</c> values throw an exception.</para>
+          <para>This operates on the local time-line,
+            <see cref="M:Java.Time.LocalDateTime.TruncatedTo(Java.Time.Temporal.ITemporalUnit)">truncating</see>
+            the underlying local date-time. This is then converted back to a
+            <c>ZonedDateTime</c>, using the zone ID to obtain the offset.</para>
+          <para>When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#truncatedTo(java.time.temporal.TemporalUnit)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.truncatedTo</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if unable to truncate</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the unit is not supported</exception>
       </Docs>
     </Member>
     <Member MemberName="Until">
@@ -2691,13 +3243,59 @@
         <summary>Calculates the amount of time until another date-time in terms of the specified unit.</summary>
         <returns>the amount of time between this date-time and the end date-time</returns>
         <remarks>
-          <para>Calculates the amount of time until another date-time in terms of the specified unit. This calculates the amount of time between two ZonedDateTime objects in terms of a single TemporalUnit. The start and end points are this and the specified date-time. The result can be negative if the end is before the start. For example, the amount in days between two date-times can be calculated using startDateTime.until(endDateTime, DAYS). The Temporal passed to this method is converted to a ZonedDateTime using <see cref="M:Java.Time.ZonedDateTime.From(Java.Time.Temporal.ITemporalAccessor)" />. For a ChronoUnit, if the zones differ, the end is normally converted to the start's zone. On Android 8.0 through 13, this conversion throws a DateTimeException if the resulting date-time is outside the supported range. On Android 14 through 17 and in the SDK 37.2 source, if this conversion fails, the method instead converts the start to the end's zone. This second conversion can also throw a DateTimeException if the resulting date-time is outside the supported range. For other units, the converted end is passed to the unit without this zone normalization. For a supported ChronoUnit, the calculation returns the number of complete units between the two date-times. For example, the amount in months between 2012-06-15T00:00Z and 2012-08-14T23:59Z will only be one month as it is one minute short of two months. For a supported ChronoUnit, these calls are equivalent:</para>
-<code lang="text/java">   // these two lines are equivalent
-   amount = start.until(end, MONTHS);
-   amount = MONTHS.between(start, end);</code>
-<para>The choice should be made based on which makes the code more readable. The calculation is implemented in this method for ChronoUnit. The units NANOS, MICROS, MILLIS, SECONDS, MINUTES, HOURS and HALF_DAYS, DAYS, WEEKS, MONTHS, YEARS, DECADES, CENTURIES, MILLENNIA and ERAS are supported. Other ChronoUnit values will throw an exception. The calculation for date and time units differs. Date units operate on the local time-line, using the local date-time. For example, the period from noon on day 1 to noon the following day in the same zone will always be counted as exactly one day, irrespective of whether there was a daylight savings change or not. Time units operate on the instant time-line. The calculation effectively converts both zoned date-times to instants and then calculates the period between the instants. For example, the period from noon on day 1 to noon the following day in the same zone may be 23, 24 or 25 hours (or some other amount) depending on whether there was a daylight savings change or not. If the unit is not a ChronoUnit, then the result of this method is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalUnit.Between(Java.Time.Temporal.ITemporal,Java.Time.Temporal.ITemporal)" /> passing this as the first argument and the converted input temporal as the second argument. This instance is immutable and unaffected by this method call.</para>
+          <para>Calculates the amount of time until another date-time in terms of the specified unit.</para>
+          <para>This calculates the amount of time between two <c>ZonedDateTime</c>
+            objects in terms of a single <c>TemporalUnit</c>.
+            The start and end points are <c>this</c> and the specified date-time.
+            The result is negative if the end is before the start and at least one complete unit
+            separates them. The result is zero if less than one complete unit separates them.
+            For example, the amount in days between two date-times can be calculated
+            using <c>startDateTime.until(endDateTime, DAYS)</c>.</para>
+          <para>The <c>Temporal</c> passed to this method is converted to a
+            <c>ZonedDateTime</c> using <see cref="M:Java.Time.ZonedDateTime.From(Java.Time.Temporal.ITemporalAccessor)" />.</para>
+          <para>For a <c>ChronoUnit</c>, if the zones differ, the end is normally converted to the start's zone. On Android 8.0 through 13, this conversion throws a DateTimeException if the resulting date-time is outside the supported range. On Android 14 through 17, if this conversion fails, the method instead converts the start to the end's zone. This second conversion can also throw a DateTimeException if the resulting date-time is outside the supported range.
+            For a unit that is not a <c>ChronoUnit</c>, the converted end is passed to the unit with its original zone,
+            without this normalization.</para>
+          <para>The calculation returns a whole number, representing the number of
+            complete units between the two date-times.
+            For example, the amount in months between 2012-06-15T00:00Z and 2012-08-14T23:59Z
+            will only be one month as it is one minute short of two months.</para>
+          <para>There are two equivalent ways of using this method.
+            The first is to invoke this method.
+            The second is to use <see cref="M:Java.Time.Temporal.ITemporalUnit.Between(Java.Time.Temporal.ITemporal,Java.Time.Temporal.ITemporal)" />:</para>
+          <code lang="text/java">// these two lines are equivalent
+amount = start.until(end, MONTHS);
+amount = MONTHS.between(start, end);</code>
+          <para>The choice should be made based on which makes the code more readable.</para>
+          <para>The calculation is implemented in this method for <see cref="T:Java.Time.Temporal.ChronoUnit" />.
+            The units <c>NANOS</c>, <c>MICROS</c>, <c>MILLIS</c>, <c>SECONDS</c>,
+            <c>MINUTES</c>, <c>HOURS</c> and <c>HALF_DAYS</c>, <c>DAYS</c>,
+            <c>WEEKS</c>, <c>MONTHS</c>, <c>YEARS</c>, <c>DECADES</c>,
+            <c>CENTURIES</c>, <c>MILLENNIA</c> and <c>ERAS</c> are supported.
+            Other <c>ChronoUnit</c> values will throw an exception.</para>
+          <para>The calculation for date and time units differ.</para>
+          <para>Date units operate on the local time-line, using the local date-time.
+            For example, the period from noon on day 1 to noon the following day
+            in the same zone in days will always be counted as exactly one day, irrespective of whether
+            there was a daylight savings change or not.</para>
+          <para>Time units operate on the instant time-line.
+            The calculation effectively converts both zoned date-times to instants
+            and then calculates the period between the instants.
+            For example, the period from noon on day 1 to noon the following day
+            in the same zone in hours may be 23, 24 or 25 hours (or some other amount) depending on
+            whether there was a daylight savings change or not.</para>
+          <para>If the unit is not a <c>ChronoUnit</c>, then the result of this method
+            is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalUnit.Between(Java.Time.Temporal.ITemporal,Java.Time.Temporal.ITemporal)" />
+            passing <c>this</c> as the first argument and the converted input temporal
+            as the second argument.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#until(java.time.temporal.Temporal,java.time.temporal.TemporalUnit)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.until</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the amount cannot be calculated, or the end
+                temporal cannot be converted to a <c>ZonedDateTime</c></exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the unit is not supported</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="With">
@@ -2731,17 +3329,45 @@
         <summary>Returns an adjusted copy of this date-time.</summary>
         <returns>a ZonedDateTime based on this with the adjustment made, not null</returns>
         <remarks>
-          <para>Returns an adjusted copy of this date-time. This returns a ZonedDateTime, based on this one, with the date-time adjusted. The adjustment takes place using the specified adjuster strategy object. Read the documentation of the adjuster to understand what adjustment will be made. A simple adjuster might set one of the fields, such as the year field. A more complex adjuster might set the date to the last day of the month. A selection of common adjustments is provided in TemporalAdjusters. These include finding the "last day of the month" and "next Wednesday". Key date-time classes also implement the TemporalAdjuster interface, such as Month and MonthDay. The adjuster is responsible for handling special cases, such as the varying lengths of month and leap years. For example this code returns a date on the last day of July:</para>
-<code lang="text/java">  import static java.time.Month.*;
-  import static java.time.temporal.TemporalAdjusters.*;
+          <para>Returns an adjusted copy of this date-time.</para>
+          <para>This returns a <c>ZonedDateTime</c>, based on this one, with the date-time adjusted.
+            The adjustment takes place using the specified adjuster strategy object.
+            Read the documentation of the adjuster to understand what adjustment will be made.</para>
+          <para>A simple adjuster might simply set the one of the fields, such as the year field.
+            A more complex adjuster might set the date to the last day of the month.
+            A selection of common adjustments is provided in
+            <see cref="T:Java.Time.Temporal.TemporalAdjusters" />.
+            These include finding the "last day of the month" and "next Wednesday".
+            Key date-time classes also implement the <c>TemporalAdjuster</c> interface,
+            such as <see cref="T:Java.Time.Month" /> and <see cref="T:Java.Time.MonthDay" />.
+            The adjuster is responsible for handling special cases, such as the varying
+            lengths of month and leap years.</para>
+          <para>For example this code returns a date on the last day of July:</para>
+          <code lang="text/java">import static java.time.Month.*;
+import static java.time.temporal.TemporalAdjusters.*;
 
-  result = zonedDateTime.with(JULY).with(lastDayOfMonth());</code>
-<para>The classes LocalDate and LocalTime implement TemporalAdjuster, thus this method can be used to change the date or time:</para>
-<code lang="text/java">  result = zonedDateTime.with(date);
-  result = zonedDateTime.with(time);</code>
-<para>ZoneOffset also implements TemporalAdjuster; however, using it as an argument typically has no effect. The offset of a ZonedDateTime is controlled primarily by the time-zone. As such, changing the offset does not generally make sense, because there is only one valid offset for the local date-time and zone. If the zoned date-time is in an overlap, a valid offset selects one of the two offsets. An offset not valid for the local date-time and zone is ignored. For adjusters other than LocalDate, LocalTime, LocalDateTime, OffsetDateTime, Instant and ZoneOffset, the result is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalAdjuster.AdjustInto(Java.Time.Temporal.ITemporal)" /> on the adjuster, passing this as the argument. This instance is immutable and unaffected by this method call.</para>
+result = zonedDateTime.with(JULY).with(lastDayOfMonth());</code>
+          <para>The classes <see cref="T:Java.Time.LocalDate" /> and <see cref="T:Java.Time.LocalTime" /> implement <c>TemporalAdjuster</c>,
+            thus this method can be used to change the date, time or offset:</para>
+          <code lang="text/java">result = zonedDateTime.with(date);
+result = zonedDateTime.with(time);</code>
+          <para><see cref="T:Java.Time.ZoneOffset" /> also implements <c>TemporalAdjuster</c> however using it
+            as an argument typically has no effect. The offset of a <c>ZonedDateTime</c> is
+            controlled primarily by the time-zone. As such, changing the offset does not generally
+            make sense, because there is only one valid offset for the local date-time and zone.
+            If the zoned date-time is in a daylight savings overlap, then an offset that is valid for the
+            local date-time and zone is used to switch between the two valid offsets.
+            An offset that is not valid for the local date-time and zone is ignored, as is the offset in all other cases.</para>
+          <para>For adjusters other than <c>LocalDate</c>, <c>LocalTime</c>, <c>LocalDateTime</c>, <c>OffsetDateTime</c>,
+            <c>Instant</c> and <c>ZoneOffset</c>, the result of this method is obtained by invoking the
+            <see cref="M:Java.Time.Temporal.ITemporalAdjuster.AdjustInto(Java.Time.Temporal.ITemporal)" /> method on the
+            specified adjuster passing <c>this</c> as the argument.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#with(java.time.temporal.TemporalAdjuster)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.with</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the adjustment cannot be made</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="With">
@@ -2777,9 +3403,47 @@
         <summary>Returns a copy of this date-time with the specified field set to a new value.</summary>
         <returns>a ZonedDateTime based on this with the specified field set, not null</returns>
         <remarks>
-          <para>Returns a copy of this date-time with the specified field set to a new value. This returns a ZonedDateTime, based on this one, with the value for the specified field changed. This can be used to change any supported field, such as the year, month or day-of-month. If it is not possible to set the value, because the field is not supported or for some other reason, an exception is thrown. In some cases, changing the specified field can cause the resulting date-time to become invalid, such as changing the month from 31st January to February would make the day-of-month invalid. In cases like this, the field is responsible for resolving the date. Typically it will choose the previous valid date, which would be the last valid day of February in this example. If the field is a ChronoField then the adjustment is implemented here. The INSTANT_SECONDS field will return a date-time with the specified instant. The zone and nano-of-second are unchanged. The result will have an offset derived from the new instant and original zone. If the new instant value is outside the valid range then a DateTimeException will be thrown. The OFFSET_SECONDS field will typically be ignored. The offset of a ZonedDateTime is controlled primarily by the time-zone. As such, changing the offset does not generally make sense, because there is only one valid offset for the local date-time and zone. If the zoned date-time is in an overlap, a valid offset selects one of the two offsets. An offset in the valid range that is not valid for the local date-time and zone is ignored. If the new offset value is outside the valid range then a DateTimeException will be thrown. The other supported fields will behave as per the matching method on LocalDateTime. The zone will be unchanged. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. All other ChronoField instances will throw an UnsupportedTemporalTypeException. If the field is not a ChronoField, then the result of this method is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalField.AdjustInto(Java.Lang.Object,System.Int64)" /> passing this as the argument. In this case, the field determines whether and how to adjust the date-time. This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this date-time with the specified field set to a new value.</para>
+          <para>This returns a <c>ZonedDateTime</c>, based on this one, with the value
+            for the specified field changed.
+            This can be used to change any supported field, such as the year, month or day-of-month.
+            If it is not possible to set the value, because the field is not supported or for
+            some other reason, an exception is thrown.</para>
+          <para>In some cases, changing the specified field can cause the resulting date-time to become invalid,
+            such as changing the month from 31st January to February would make the day-of-month invalid.
+            In cases like this, the field is responsible for resolving the date. Typically it will choose
+            the previous valid date, which would be the last valid day of February in this example.</para>
+          <para>If the field is a <see cref="T:Java.Time.Temporal.ChronoField" /> then the adjustment is implemented here.</para>
+          <para>The <c>INSTANT_SECONDS</c> field will return a date-time with the specified instant.
+            The zone and nano-of-second are unchanged.
+            The result will have an offset derived from the new instant and original zone.
+            If the new instant value is outside the valid range then a <c>DateTimeException</c> will be thrown.</para>
+          <para>The <c>OFFSET_SECONDS</c> field will typically be ignored.
+            The offset of a <c>ZonedDateTime</c> is controlled primarily by the time-zone.
+            As such, changing the offset does not generally make sense, because there is only
+            one valid offset for the local date-time and zone.
+            If the zoned date-time is in a daylight savings overlap, then an offset that is valid for the
+            local date-time and zone is used to switch between the two valid offsets.
+            An offset that is not valid for the local date-time and zone is ignored, as is the offset in all other cases.
+            If the new offset value is outside the valid range then a <c>DateTimeException</c> will be thrown.</para>
+          <para>The other <see cref="M:Java.Time.ZonedDateTime.IsSupported(Java.Time.Temporal.ITemporalField)">supported fields</see> will behave as per
+            the matching method on <see cref="M:Java.Time.LocalDateTime.With(Java.Time.Temporal.ITemporalField,System.Int64)">LocalDateTime</see>.
+            The zone is not part of the calculation and will be unchanged.
+            When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>All other <c>ChronoField</c> instances will throw an <c>UnsupportedTemporalTypeException</c>.</para>
+          <para>If the field is not a <c>ChronoField</c>, then the result of this method
+            is obtained by invoking <see cref="M:Java.Time.Temporal.ITemporalField.AdjustInto(Java.Lang.Object,System.Int64)" />
+            passing <c>this</c> as the argument. In this case, the field determines
+            whether and how to adjust the instant.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#with(java.time.temporal.TemporalField,long)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.with</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the field cannot be set</exception>
+        <exception cref="T:Java.Time.Temporal.UnsupportedTemporalTypeException">if the field is not supported</exception>
+        <exception cref="T:Java.Lang.ArithmeticException">if numeric overflow occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="WithDayOfMonth">
@@ -2812,9 +3476,21 @@
         <param name="dayOfMonth">the day-of-month to set in the result, from 1 to 28-31</param>
         <summary>Returns a copy of this ZonedDateTime with the day-of-month altered.</summary>
         <returns>a ZonedDateTime based on this date-time with the requested day, not null</returns>
-        <remarks><para>Returns a copy of this ZonedDateTime with the day-of-month altered. This operates on the local time-line, changing the day-of-month of the local date-time. This is then converted back to a ZonedDateTime, using the zone ID to obtain the offset. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. This instance is immutable and unaffected by this method call.</para>
+        <remarks>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the day-of-month altered.</para>
+          <para>This operates on the local time-line,
+            <see cref="M:Java.Time.LocalDateTime.WithDayOfMonth(System.Int32)">changing the day-of-month</see> of the local date-time.
+            This is then converted back to a <c>ZonedDateTime</c>, using the zone ID
+            to obtain the offset.</para>
+          <para>When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#withDayOfMonth(int)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.withDayOfMonth</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the day-of-month value is invalid,
+                or if the day-of-month is invalid for the month-year</exception>
       </Docs>
     </Member>
     <Member MemberName="WithDayOfYear">
@@ -2848,9 +3524,20 @@
         <summary>Returns a copy of this ZonedDateTime with the day-of-year altered.</summary>
         <returns>a ZonedDateTime based on this date with the requested day, not null</returns>
         <remarks>
-          <para>Returns a copy of this ZonedDateTime with the day-of-year altered. This operates on the local time-line, changing the day-of-year of the local date-time. This is then converted back to a ZonedDateTime, using the zone ID to obtain the offset. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the day-of-year altered.</para>
+          <para>This operates on the local time-line,
+            <see cref="M:Java.Time.LocalDateTime.WithDayOfYear(System.Int32)">changing the day-of-year</see> of the local date-time.
+            This is then converted back to a <c>ZonedDateTime</c>, using the zone ID
+            to obtain the offset.</para>
+          <para>When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#withDayOfYear(int)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.withDayOfYear</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the day-of-year value is invalid,
+                or if the day-of-year is invalid for the year</exception>
       </Docs>
     </Member>
     <Member MemberName="WithEarlierOffsetAtOverlap">
@@ -2949,9 +3636,19 @@
         <summary>Returns a copy of this ZonedDateTime with the hour-of-day altered.</summary>
         <returns>a ZonedDateTime based on this date-time with the requested hour, not null</returns>
         <remarks>
-          <para>Returns a copy of this ZonedDateTime with the hour-of-day altered. This operates on the local time-line, changing the time of the local date-time. This is then converted back to a ZonedDateTime, using the zone ID to obtain the offset. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the hour-of-day altered.</para>
+          <para>This operates on the local time-line,
+            <see cref="M:Java.Time.LocalDateTime.WithHour(System.Int32)">changing the time</see> of the local date-time.
+            This is then converted back to a <c>ZonedDateTime</c>, using the zone ID
+            to obtain the offset.</para>
+          <para>When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#withHour(int)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.withHour</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the hour value is invalid</exception>
       </Docs>
     </Member>
     <Member MemberName="WithLaterOffsetAtOverlap">
@@ -3017,9 +3714,20 @@
         <param name="minute">the minute-of-hour to set in the result, from 0 to 59</param>
         <summary>Returns a copy of this ZonedDateTime with the minute-of-hour altered.</summary>
         <returns>a ZonedDateTime based on this date-time with the requested minute, not null</returns>
-        <remarks><para>Returns a copy of this ZonedDateTime with the minute-of-hour altered. This operates on the local time-line, changing the time of the local date-time. This is then converted back to a ZonedDateTime, using the zone ID to obtain the offset. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. This instance is immutable and unaffected by this method call.</para>
+        <remarks>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the minute-of-hour altered.</para>
+          <para>This operates on the local time-line,
+            <see cref="M:Java.Time.LocalDateTime.WithMinute(System.Int32)">changing the time</see> of the local date-time.
+            This is then converted back to a <c>ZonedDateTime</c>, using the zone ID
+            to obtain the offset.</para>
+          <para>When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#withMinute(int)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.withMinute</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the minute value is invalid</exception>
       </Docs>
     </Member>
     <Member MemberName="WithMonth">
@@ -3053,9 +3761,19 @@
         <summary>Returns a copy of this ZonedDateTime with the month-of-year altered.</summary>
         <returns>a ZonedDateTime based on this date-time with the requested month, not null</returns>
         <remarks>
-          <para>Returns a copy of this ZonedDateTime with the month-of-year altered. This operates on the local time-line, changing the month of the local date-time. This is then converted back to a ZonedDateTime, using the zone ID to obtain the offset. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the month-of-year altered.</para>
+          <para>This operates on the local time-line,
+            <see cref="M:Java.Time.LocalDateTime.WithMonth(System.Int32)">changing the month</see> of the local date-time.
+            This is then converted back to a <c>ZonedDateTime</c>, using the zone ID
+            to obtain the offset.</para>
+          <para>When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#withMonth(int)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.withMonth</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the month-of-year value is invalid</exception>
       </Docs>
     </Member>
     <Member MemberName="WithNano">
@@ -3089,9 +3807,19 @@
         <summary>Returns a copy of this ZonedDateTime with the nano-of-second altered.</summary>
         <returns>a ZonedDateTime based on this date-time with the requested nanosecond, not null</returns>
         <remarks>
-          <para>Returns a copy of this ZonedDateTime with the nano-of-second altered. This operates on the local time-line, changing the time of the local date-time. This is then converted back to a ZonedDateTime, using the zone ID to obtain the offset. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the nano-of-second altered.</para>
+          <para>This operates on the local time-line,
+            <see cref="M:Java.Time.LocalDateTime.WithNano(System.Int32)">changing the time</see> of the local date-time.
+            This is then converted back to a <c>ZonedDateTime</c>, using the zone ID
+            to obtain the offset.</para>
+          <para>When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#withNano(int)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.withNano</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the nano value is invalid</exception>
       </Docs>
     </Member>
     <Member MemberName="WithSecond">
@@ -3124,9 +3852,20 @@
         <param name="second">the second-of-minute to set in the result, from 0 to 59</param>
         <summary>Returns a copy of this ZonedDateTime with the second-of-minute altered.</summary>
         <returns>a ZonedDateTime based on this date-time with the requested second, not null</returns>
-        <remarks><para>Returns a copy of this ZonedDateTime with the second-of-minute altered. This operates on the local time-line, changing the time of the local date-time. This is then converted back to a ZonedDateTime, using the zone ID to obtain the offset. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. This instance is immutable and unaffected by this method call.</para>
+        <remarks>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the second-of-minute altered.</para>
+          <para>This operates on the local time-line,
+            <see cref="M:Java.Time.LocalDateTime.WithSecond(System.Int32)">changing the time</see> of the local date-time.
+            This is then converted back to a <c>ZonedDateTime</c>, using the zone ID
+            to obtain the offset.</para>
+          <para>When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#withSecond(int)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.withSecond</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the second value is invalid</exception>
       </Docs>
     </Member>
     <Member MemberName="WithYear">
@@ -3160,9 +3899,19 @@
         <summary>Returns a copy of this ZonedDateTime with the year altered.</summary>
         <returns>a ZonedDateTime based on this date-time with the requested year, not null</returns>
         <remarks>
-          <para>Returns a copy of this ZonedDateTime with the year altered. This operates on the local time-line, changing the year of the local date-time. This is then converted back to a ZonedDateTime, using the zone ID to obtain the offset. When converting back to ZonedDateTime, if the local date-time is in an overlap, then the offset will be retained if possible, otherwise the earlier offset will be used. If in a gap, the local date-time will be adjusted forward by the length of the gap. This instance is immutable and unaffected by this method call.</para>
+          <para>Returns a copy of this <c>ZonedDateTime</c> with the year altered.</para>
+          <para>This operates on the local time-line,
+            <see cref="M:Java.Time.LocalDateTime.WithYear(System.Int32)">changing the year</see> of the local date-time.
+            This is then converted back to a <c>ZonedDateTime</c>, using the zone ID
+            to obtain the offset.</para>
+          <para>When converting back to <c>ZonedDateTime</c>, if the local date-time is in an overlap,
+            then the offset will be retained if possible, otherwise the earlier offset will be used.
+            If in a gap, the local date-time will be adjusted forward by the length of the gap.</para>
+          <para>This instance is immutable and unaffected by this method call.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#withYear(int)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.withYear</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the year value is invalid</exception>
       </Docs>
     </Member>
     <Member MemberName="WithZoneSameInstant">
@@ -3198,7 +3947,9 @@
         <remarks>
           <para>Returns a copy of this date-time with a different time-zone, retaining the instant. This method changes the time-zone and retains the instant. This normally results in a change to the local date-time. This method is based on retaining the same instant, thus gaps and overlaps in the local time-line have no effect on the result. To change the offset while keeping the local time, use <see cref="M:Java.Time.ZonedDateTime.WithZoneSameLocal(Java.Time.ZoneId)" />.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html#withZoneSameInstant(java.time.ZoneId)" title="Reference documentation">Java reference for <code>java.time.ZonedDateTime.withZoneSameInstant</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Time.DateTimeException">if the result exceeds the supported date range</exception>
       </Docs>
     </Member>
     <Member MemberName="WithZoneSameLocal">

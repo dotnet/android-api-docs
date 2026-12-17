@@ -47,8 +47,8 @@
     <remarks>
       <para>The rules defining how the zone offset varies for a single time-zone.</para>
       <para>The rules model all the historic and future transitions for a time-zone.
-            <c>ZoneOffsetTransition</c> is used for known transitions, typically historic.
-            <c>ZoneOffsetTransitionRule</c> is used for future transitions that are based
+            <see cref="T:Java.Time.Zone.ZoneOffsetTransition" /> is used for known transitions, typically historic.
+            <see cref="T:Java.Time.Zone.ZoneOffsetTransitionRule" /> is used for future transitions that are based
             on the result of an algorithm.</para>
       <para>The same rules may be shared internally between multiple zone IDs.</para>
       <para>Serializing an instance of <c>ZoneRules</c> will store the entire set of rules.
@@ -99,13 +99,23 @@
         <Parameter Name="instant" Type="Java.Time.Instant" />
       </Parameters>
       <Docs>
-        <param name="instant">The instant to find the daylight savings for. <see langword="null" /> may be ignored if the offsets can be determined without it.</param>
+        <param name="instant">the instant to find the daylight savings for, not null, but null
+                may be ignored if the rules have a single offset for all instants</param>
         <summary>Gets the amount of daylight savings in use for the specified instant in this zone.</summary>
-        <returns>The actual offset minus the standard offset at the specified instant.</returns>
+        <returns>the difference between the standard and actual offset, not null. This is the actual offset minus the standard offset.</returns>
         <remarks>
-          <para>Gets the amount of daylight savings in use for the specified instant in this zone. This provides access to historic information on how the amount of daylight savings has changed over time. This is the difference between the standard offset and the actual offset. Typically the amount is zero during winter and one hour during summer. Time-zones are second-based, so the nanosecond part of the duration will be zero. This default implementation calculates the duration from the actual and standard offsets.</para>
+          <para>Gets the amount of daylight savings in use for the specified instant in this zone.</para>
+          <para>This provides access to historic information on how the amount of daylight
+            savings has changed over time.
+            This is the difference between the standard offset and the actual offset.
+            Typically the amount is zero during winter and one hour during summer.
+            Time-zones are second-based, so the nanosecond part of the duration will be zero.</para>
           <para>When there are no fully defined wall-offset transitions, Android 8 through 13 return zero even if the base wall offset differs from the base standard offset. Android 14 through 17 return the difference between the wall and standard offsets. Runtime updates can change this behavior.</para>
+          <para>This default implementation calculates the duration from the
+            <see cref="M:Java.Time.Zone.ZoneRules.GetOffset(Java.Time.Instant)">actual</see> and
+            <see cref="M:Java.Time.Zone.ZoneRules.GetStandardOffset(Java.Time.Instant)">standard</see> offsets.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/zone/ZoneRules.html#getDaylightSavings(java.time.Instant)" title="Reference documentation">Java reference for <code>java.time.zone.ZoneRules.getDaylightSavings</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.NullPointerException">Thrown if <paramref name="instant" /> is <see langword="null" /> and the implementation requires it to determine the offsets.</exception>
         <exception cref="T:Java.Time.DateTimeException">May be thrown while applying recurring rules. For example, Android 8 through 13 throw for <see cref="P:Java.Time.Instant.Max" /> when they need recurring rules. Runtime updates can change this behavior.</exception>
@@ -138,13 +148,18 @@
         <Parameter Name="instant" Type="Java.Time.Instant" />
       </Parameters>
       <Docs>
-        <param name="instant">The instant to find the offset for. <see langword="null" /> may be ignored if the rules have no fully defined wall-offset transitions.</param>
+        <param name="instant">the instant to find the offset for, not null, but null
+                may be ignored if the rules have a single offset for all instants</param>
         <summary>Gets the offset applicable at the specified instant in these rules.</summary>
-        <returns>The offset applicable at the specified instant.</returns>
+        <returns>the offset, not null</returns>
         <remarks>
-          <para>Gets the offset applicable at the specified instant in these rules. The mapping from an instant to an offset is simple, there is only one valid offset for each instant. This method returns that offset.</para>
+          <para>Gets the offset applicable at the specified instant in these rules.</para>
+          <para>The mapping from an instant to an offset is simple, there is only
+            one valid offset for each instant.
+            This method returns that offset.</para>
           <para>When there are no fully defined wall-offset transitions, Android 8 through 13 return the initial standard offset. Android 14 through 17 return the initial wall offset. Runtime updates can change this behavior.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/zone/ZoneRules.html#getOffset(java.time.Instant)" title="Reference documentation">Java reference for <code>java.time.zone.ZoneRules.getOffset</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.NullPointerException">Thrown if <paramref name="instant" /> is <see langword="null" /> and the rules have fully defined wall-offset transitions.</exception>
         <exception cref="T:Java.Time.DateTimeException">May be thrown while applying recurring rules. For example, Android 8 through 13 throw for <see cref="P:Java.Time.Instant.Max" /> when they need recurring rules. Runtime updates can change this behavior.</exception>
@@ -177,13 +192,40 @@
         <Parameter Name="localDateTime" Type="Java.Time.LocalDateTime" />
       </Parameters>
       <Docs>
-        <param name="localDateTime">The local date-time to query. <see langword="null" /> may be ignored if the rules have no fully defined wall-offset transitions.</param>
+        <param name="localDateTime">the local date-time to query, not null, but null
+                may be ignored if the rules have a single offset for all instants</param>
         <summary>Gets a suitable offset for the specified local date-time in these rules.</summary>
-        <returns>The best available offset for the local date-time; for a gap or overlap, the offset before the transition.</returns>
+        <returns>the best available offset for the local date-time, not null</returns>
         <remarks>
-          <para>Gets a suitable offset for the specified local date-time in these rules. The mapping from a local date-time to an offset is not straightforward. There are three cases: Normal, with one valid offset. For the vast majority of the year, the normal case applies, where there is a single valid offset for the local date-time; Gap, with zero valid offsets. This is when clocks jump forward typically due to the spring daylight savings change from "winter" to "summer". In a gap there are local date-time values with no valid offset; Overlap, with two valid offsets. This is when clocks are set back typically due to the autumn daylight savings change from "summer" to "winter". In an overlap there are local date-time values with two valid offsets. In these cases, a local date-time has zero, one or two valid offsets. This method returns the single offset in the Normal case, and in the Gap or Overlap case it returns the offset before the transition. Since, in the case of Gap and Overlap, the offset returned is a "best" value, rather than the "correct" value, it should be treated with care. Applications that care about the correct offset should use a combination of this method, <see cref="M:Java.Time.Zone.ZoneRules.GetValidOffsets(Java.Time.LocalDateTime)" /> and <see cref="M:Java.Time.Zone.ZoneRules.GetTransition(Java.Time.LocalDateTime)" />.</para>
+          <para>Gets a suitable offset for the specified local date-time in these rules.</para>
+          <para>The mapping from a local date-time to an offset is not straightforward.
+            There are three cases:</para>
+          <list type="bullet">
+            <item>
+              <description>Normal, with one valid offset. For the vast majority of the year, the normal
+                case applies, where there is a single valid offset for the local date-time.</description>
+            </item>
+            <item>
+              <description>Gap, with zero valid offsets. This is when clocks jump forward typically
+                due to the spring daylight savings change from "winter" to "summer".
+                In a gap there are local date-time values with no valid offset.</description>
+            </item>
+            <item>
+              <description>Overlap, with two valid offsets. This is when clocks are set back typically
+                due to the autumn daylight savings change from "summer" to "winter".
+                In an overlap there are local date-time values with two valid offsets.</description>
+            </item>
+          </list>
           <para>When there are no fully defined wall-offset transitions, Android 8 through 13 return the initial standard offset. Android 14 through 17 return the initial wall offset. Runtime updates can change this behavior.</para>
+          <para>Thus, for any given local date-time there can be zero, one or two valid offsets.
+            This method returns the single offset in the Normal case, and in the Gap or Overlap
+            case it returns the offset before the transition.</para>
+          <para>Since, in the case of Gap and Overlap, the offset returned is a "best" value, rather
+            than the "correct" value, it should be treated with care. Applications that care
+            about the correct offset should use a combination of this method,
+            <see cref="M:Java.Time.Zone.ZoneRules.GetValidOffsets(Java.Time.LocalDateTime)" /> and <see cref="M:Java.Time.Zone.ZoneRules.GetTransition(Java.Time.LocalDateTime)" />.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/zone/ZoneRules.html#getOffset(java.time.LocalDateTime)" title="Reference documentation">Java reference for <code>java.time.zone.ZoneRules.getOffset</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.NullPointerException">Thrown if <paramref name="localDateTime" /> is <see langword="null" /> and the rules have fully defined wall-offset transitions.</exception>
       </Docs>
@@ -215,14 +257,20 @@
         <Parameter Name="instant" Type="Java.Time.Instant" />
       </Parameters>
       <Docs>
-        <param name="instant">The instant to find the standard offset for. A <see langword="null" /> value may be ignored; see Remarks.</param>
+        <param name="instant">the instant to find the offset information for, not null, but null
+                may be ignored if the rules have a single offset for all instants</param>
         <summary>Gets the standard offset for the specified instant in this zone.</summary>
-        <returns>The standard offset for the specified instant.</returns>
+        <returns>the standard offset, not null</returns>
         <remarks>
-          <para>Gets the standard offset for the specified instant in this zone. This provides access to historic information on how the standard offset has changed over time. The standard offset is the offset before any daylight saving time is applied. This is typically the offset applicable during winter.</para>
+          <para>Gets the standard offset for the specified instant in this zone.</para>
+          <para>This provides access to historic information on how the standard offset
+            has changed over time.
+            The standard offset is the offset before any daylight saving time is applied.
+            This is typically the offset applicable during winter.</para>
           <para>When there are no fully defined wall-offset transitions, Android 8 through 13 return the initial standard offset even if standard-offset transitions exist. Android 14 through 17 use the standard-offset transitions. Runtime updates can change this behavior.</para>
           <para>Android 8 through 13 ignore a <see langword="null" /> <paramref name="instant" /> if there are no fully defined wall-offset transitions. Android 14 through 17 ignore it if there are no standard-offset transitions. Runtime updates can change this behavior.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/zone/ZoneRules.html#getStandardOffset(java.time.Instant)" title="Reference documentation">Java reference for <code>java.time.zone.ZoneRules.getStandardOffset</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.NullPointerException">Thrown if <paramref name="instant" /> is <see langword="null" /> and the implementation requires it to find the standard offset.</exception>
       </Docs>
@@ -304,22 +352,51 @@
         <Parameter Name="localDateTime" Type="Java.Time.LocalDateTime" />
       </Parameters>
       <Docs>
-        <param name="localDateTime">The local date-time to query for valid offsets. <see langword="null" /> may be ignored if the rules have no fully defined wall-offset transitions.</param>
-        <summary>Gets the offsets applicable at the specified local date-time in these rules.</summary>
-        <returns>A potentially immutable list of valid offsets. For ordinary transitions, the list has zero entries for a gap, one for a normal local date-time, and two for an overlap; in an overlap, the earlier offset is first.</returns>
+        <param name="localDateTime">the local date-time to query for valid offsets, not null, but null
+                may be ignored if the rules have a single offset for all instants</param>
+        <summary>Gets the offset applicable at the specified local date-time in these rules.</summary>
+        <returns>the list of valid offsets, may be immutable, not null</returns>
         <remarks>
-          <para>Gets the offset applicable at the specified local date-time in these rules. The mapping from a local date-time to an offset is not straightforward. There are three cases: Normal, with one valid offset. For the vast majority of the year, the normal case applies, where there is a single valid offset for the local date-time; Gap, with zero valid offsets. This is when clocks jump forward typically due to the spring daylight savings change from "winter" to "summer". In a gap there are local date-time values with no valid offset; Overlap, with two valid offsets. This is when clocks are set back typically due to the autumn daylight savings change from "summer" to "winter". In an overlap there are local date-time values with two valid offsets. In these cases, a local date-time has zero, one or two valid offsets. This method returns that list of valid offsets, which is a list of size 0, 1 or 2. In the case where there are two offsets, the earlier offset is returned at index 0 and the later offset at index 1. There are various ways to handle the conversion from a LocalDateTime.</para>
-          <code lang="text/java">  List&lt;ZoneOffset&gt; validOffsets = rules.getValidOffsets(localDT);
-  if (validOffsets.size() == 1) {
-    // Normal case: only one valid offset
-    zoneOffset = validOffsets.get(0);
-  } else {
-    // Gap or Overlap: determine what to do from transition (which will be non-null)
-    ZoneOffsetTransition trans = rules.getTransition(localDT);
-  }</code>
-          <para>In theory, more than two offsets can be valid if clocks are put back more than once in quick succession. This implementation has no special handling for that case and returns at most two offsets.</para>
+          <para>Gets the offset applicable at the specified local date-time in these rules.</para>
+          <para>The mapping from a local date-time to an offset is not straightforward.
+            There are three cases:</para>
+          <list type="bullet">
+            <item>
+              <description>Normal, with one valid offset. For the vast majority of the year, the normal
+                case applies, where there is a single valid offset for the local date-time.</description>
+            </item>
+            <item>
+              <description>Gap, with zero valid offsets. This is when clocks jump forward typically
+                due to the spring daylight savings change from "winter" to "summer".
+                In a gap there are local date-time values with no valid offset.</description>
+            </item>
+            <item>
+              <description>Overlap, with two valid offsets. This is when clocks are set back typically
+                due to the autumn daylight savings change from "summer" to "winter".
+                In an overlap there are local date-time values with two valid offsets.</description>
+            </item>
+          </list>
+          <para>Thus, for any given local date-time there can be zero, one or two valid offsets.
+            This method returns that list of valid offsets, which is a list of size 0, 1 or 2.
+            In the case where there are two offsets, the earlier offset is returned at index 0
+            and the later offset at index 1.</para>
+          <para>There are various ways to handle the conversion from a <c>LocalDateTime</c>.
+            One technique, using this method, would be:</para>
+          <code lang="text/java">List&lt;ZoneOffset&gt; validOffsets = rules.getValidOffsets(localDT);
+if (validOffsets.size() == 1) {
+  // Normal case: only one valid offset
+  zoneOffset = validOffsets.get(0);
+} else {
+  // Gap or Overlap: determine what to do from transition (which will be non-null)
+  ZoneOffsetTransition trans = rules.getTransition(localDT);
+}</code>
+          <para>In theory, it is possible for there to be more than two valid offsets.
+            This would happen if clocks to be put back more than once in quick succession.
+            This has never happened in the history of time-zones and thus has no special handling.
+            This implementation returns at most two offsets.</para>
           <para>When there are no fully defined wall-offset transitions, Android 8 through 13 return a list containing the initial standard offset. Android 14 through 17 return a list containing the initial wall offset. Runtime updates can change this behavior.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/zone/ZoneRules.html#getValidOffsets(java.time.LocalDateTime)" title="Reference documentation">Java reference for <code>java.time.zone.ZoneRules.getValidOffsets</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.NullPointerException">Thrown if <paramref name="localDateTime" /> is <see langword="null" /> and the rules have fully defined wall-offset transitions.</exception>
       </Docs>
@@ -351,14 +428,21 @@
         <Parameter Name="instant" Type="Java.Time.Instant" />
       </Parameters>
       <Docs>
-        <param name="instant">The instant to check for daylight savings. <see langword="null" /> may be ignored if the offsets can be determined without it.</param>
-        <summary>Checks whether the specified instant is in daylight savings.</summary>
-        <returns><see langword="true" /> if the specified instant is in daylight savings; otherwise, <see langword="false" />.</returns>
+        <param name="instant">the instant to check the daylight savings for, not null, but null
+                may be ignored if the rules have a single offset for all instants</param>
+        <summary>Checks if the specified instant is in daylight savings.</summary>
+        <returns>true if the specified instant is in daylight savings, false otherwise.</returns>
 
         <remarks>
-          <para>Checks if the specified instant is in daylight savings. This checks if the standard offset and the actual offset are the same for the specified instant. If they are not, it is assumed that daylight savings is in operation. This default implementation compares the actual and standard offsets.</para>
+          <para>Checks if the specified instant is in daylight savings.</para>
+          <para>This checks if the standard offset and the actual offset are the same
+            for the specified instant.
+            If they are not, it is assumed that daylight savings is in operation.</para>
           <para>When there are no fully defined wall-offset transitions, Android 8 through 13 return <see langword="false" />. Android 14 through 17 compare the initial wall offset with the standard offset at the specified instant. Runtime updates can change this behavior.</para>
+          <para>This default implementation compares the <see cref="M:Java.Time.Zone.ZoneRules.GetOffset(Java.Time.Instant)">actual</see>
+            and <see cref="M:Java.Time.Zone.ZoneRules.GetStandardOffset(Java.Time.Instant)">standard</see> offsets.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/zone/ZoneRules.html#isDaylightSavings(java.time.Instant)" title="Reference documentation">Java reference for <code>java.time.zone.ZoneRules.isDaylightSavings</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.NullPointerException">Thrown if <paramref name="instant" /> is <see langword="null" /> and the implementation requires it to determine the offsets.</exception>
         <exception cref="T:Java.Time.DateTimeException">May be thrown while applying recurring rules. For example, Android 8 through 13 throw for <see cref="P:Java.Time.Instant.Max" /> when they need recurring rules. Runtime updates can change this behavior.</exception>
@@ -433,14 +517,16 @@
         <Parameter Name="offset" Type="Java.Time.ZoneOffset" />
       </Parameters>
       <Docs>
-        <param name="localDateTime">The local date-time to check. <see langword="null" /> may be ignored if the rules have no fully defined wall-offset transitions.</param>
+        <param name="localDateTime">the date-time to check, not null, but null
+                may be ignored if the rules have a single offset for all instants</param>
         <param name="offset">The offset to check. If it is <see langword="null" />, the method returns <see langword="false" /> or throws a <see cref="T:Java.Lang.NullPointerException" />.</param>
-        <summary>Checks whether the offset date-time is valid for these rules.</summary>
-        <returns><see langword="true" /> if the offset date-time is valid for these rules; otherwise, <see langword="false" />.</returns>
+        <summary>Checks if the offset date-time is valid for these rules.</summary>
+        <returns>true if the offset date-time is valid for these rules</returns>
 
         <remarks>
           <para>Checks if the offset date-time is valid for these rules. To be valid, the local date-time must not be in a gap and the offset must match one of the valid offsets. This default implementation checks if <see cref="M:Java.Time.Zone.ZoneRules.GetValidOffsets(Java.Time.LocalDateTime)" /> contains the specified offset.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/zone/ZoneRules.html#isValidOffset(java.time.LocalDateTime,java.time.ZoneOffset)" title="Reference documentation">Java reference for <code>java.time.zone.ZoneRules.isValidOffset</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.NullPointerException">Thrown if <paramref name="localDateTime" /> is <see langword="null" /> and the rules have fully defined wall-offset transitions. The Android 13 through 17 implementations also throw if <paramref name="offset" /> is <see langword="null" /> and the local date-time is in a gap or overlap. Runtime updates can change this behavior.</exception>
       </Docs>
@@ -537,12 +623,14 @@
         <Parameter Name="instant" Type="Java.Time.Instant" />
       </Parameters>
       <Docs>
-        <param name="instant">The instant after which to get the next transition. <see langword="null" /> may be ignored if the rules have no fully defined wall-offset transitions.</param>
+        <param name="instant">the instant to get the next transition after, not null, but null
+                may be ignored if the rules have a single offset for all instants</param>
         <summary>Gets the next transition after the specified instant.</summary>
-        <returns>The next transition after the specified instant, or <see langword="null" /> if there is none.</returns>
+        <returns>the next transition after the specified instant, null if this is after the last transition</returns>
         <remarks>
           <para>Gets the next transition after the specified instant. This returns details of the next transition after the specified instant. For example, if the instant represents a point where "Summer" daylight savings time applies, then the method will return the transition to the next "Winter" time.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/zone/ZoneRules.html#nextTransition(java.time.Instant)" title="Reference documentation">Java reference for <code>java.time.zone.ZoneRules.nextTransition</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.NullPointerException">Thrown if <paramref name="instant" /> is <see langword="null" /> and the rules have fully defined wall-offset transitions.</exception>
         <exception cref="T:Java.Time.DateTimeException">May be thrown while applying recurring rules. For example, Android 8 through 13 throw for <see cref="P:Java.Time.Instant.Max" /> when they need recurring rules. Runtime updates can change this behavior.</exception>
@@ -575,12 +663,13 @@
         <Parameter Name="offset" Type="Java.Time.ZoneOffset" />
       </Parameters>
       <Docs>
-        <param name="offset">The non-null offset to use for the rules.</param>
-        <summary>Obtains an instance of <see cref="T:Java.Time.Zone.ZoneRules" /> with a fixed offset.</summary>
-        <returns>The zone rules with the specified fixed offset.</returns>
+        <param name="offset">the offset this fixed zone rules is based on, not null</param>
+        <summary>Obtains an instance of ZoneRules that has fixed zone rules.</summary>
+        <returns>the zone rules, not null</returns>
         <remarks>
           <para>Obtains an instance of ZoneRules that has fixed zone rules.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/zone/ZoneRules.html#of(java.time.ZoneOffset)" title="Reference documentation">Java reference for <code>java.time.zone.ZoneRules.of</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.NullPointerException">Thrown if <paramref name="offset" /> is <see langword="null" />.</exception>
       </Docs>
@@ -637,17 +726,18 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="baseStandardOffset">The non-null standard offset to use before legal rules were set.</param>
-        <param name="baseWallOffset">The non-null wall offset to use before legal rules were set.</param>
-        <param name="standardOffsetTransitionList">The non-null list of changes to the standard offset.</param>
-        <param name="transitionList">The non-null list of transitions.</param>
-        <param name="lastRules">The non-null recurring last rules, with at most 16 entries.</param>
-        <summary>Obtains an instance of <see cref="T:Java.Time.Zone.ZoneRules" />.</summary>
-        <returns>The zone rules.</returns>
+        <param name="baseStandardOffset">the standard offset to use before legal rules were set, not null</param>
+        <param name="baseWallOffset">the wall offset to use before legal rules were set, not null</param>
+        <param name="standardOffsetTransitionList">the list of changes to the standard offset, not null</param>
+        <param name="transitionList">the list of transitions, not null</param>
+        <param name="lastRules">the recurring last rules, size 16 or less, not null</param>
+        <summary>Obtains an instance of a ZoneRules.</summary>
+        <returns>the zone rules, not null</returns>
         <remarks>
           <para>Obtains an instance of a ZoneRules.</para>
           <para>When <paramref name="transitionList" /> is empty, Android 8 through 13 ignore <paramref name="baseWallOffset" /> and the standard-offset transitions when they determine offsets and daylight savings. Android 14 through 17 use the base wall offset and the standard-offset transitions. In these implementations, <paramref name="lastRules" /> are not used to determine offsets or transitions when <paramref name="transitionList" /> is empty. Runtime updates can change this behavior.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/zone/ZoneRules.html#of(java.time.ZoneOffset,java.time.ZoneOffset,java.util.List,java.util.List,java.util.List)" title="Reference documentation">Java reference for <code>java.time.zone.ZoneRules.of</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.NullPointerException">Thrown if any argument is <see langword="null" />.</exception>
         <exception cref="T:Java.Lang.IllegalArgumentException">Thrown if <paramref name="lastRules" /> contains more than 16 rules.</exception>
@@ -680,12 +770,14 @@
         <Parameter Name="instant" Type="Java.Time.Instant" />
       </Parameters>
       <Docs>
-        <param name="instant">The instant before which to get the previous transition. <see langword="null" /> may be ignored if the rules have no fully defined wall-offset transitions.</param>
+        <param name="instant">the instant to get the previous transition before, not null, but null
+                may be ignored if the rules have a single offset for all instants</param>
         <summary>Gets the previous transition before the specified instant.</summary>
-        <returns>The previous transition before the specified instant, or <see langword="null" /> if there is none.</returns>
+        <returns>the previous transition before the specified instant, null if this is before the first transition</returns>
         <remarks>
           <para>Gets the previous transition before the specified instant. This returns details of the previous transition before the specified instant. For example, if the instant represents a point where "summer" daylight saving time applies, then the method will return the transition from the previous "winter" time.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/zone/ZoneRules.html#previousTransition(java.time.Instant)" title="Reference documentation">Java reference for <code>java.time.zone.ZoneRules.previousTransition</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.NullPointerException">Thrown if <paramref name="instant" /> is <see langword="null" /> and the rules have fully defined wall-offset transitions.</exception>
         <exception cref="T:Java.Time.DateTimeException">May be thrown while applying recurring rules. For example, Android 8 through 13 throw for <see cref="P:Java.Time.Instant.Max" /> when they need recurring rules. Runtime updates can change this behavior.</exception>

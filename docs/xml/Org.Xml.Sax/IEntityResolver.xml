@@ -38,8 +38,8 @@
       <para>If a SAX application needs to implement customized handling
             for external entities, it must implement this interface and
             register an instance with the SAX driver using the
-            <c>org.xml.sax.XMLReader#setEntityResolver setEntityResolver</c>
-            method.</para>
+            <see cref="P:Org.Xml.Sax.IXMLReader.EntityResolver" />
+            property.</para>
       <para>The XML reader will then allow the application to intercept any
             external entities (including the external DTD subset and external
             parameter entities, if any) before including them.</para>
@@ -50,23 +50,16 @@
       <para>The following resolver would provide the application
             with a special character stream for the entity with the system
             identifier "http://www.myhost.com/today":</para>
-      <code lang="text/java">import org.xml.sax.EntityResolver;
-            import org.xml.sax.InputSource;
-            
-            public class MyResolver implements EntityResolver {
-              public InputSource resolveEntity (String publicId, String systemId)
-              {
-                if (systemId.equals("http://www.myhost.com/today")) {
-                         // return a special input source
-                  MyReader reader = new MyReader();
-                  return new InputSource(reader);
-                } else {
-                         // use the default behaviour
-                  return null;
+      <code lang="csharp">sealed class MyResolver : Org.Xml.Sax.Helpers.DefaultHandler
+            {
+                public override Org.Xml.Sax.InputSource? ResolveEntity(string? publicId, string? systemId)
+                {
+                    if (systemId == "http://www.myhost.com/today")
+                        return new Org.Xml.Sax.InputSource(new Java.IO.StringReader("today"));
+
+                    return null;
                 }
-              }
-            }
-            </code>
+            }</code>
       <para>The application can also use this interface to redirect system
             identifiers to local URIs or to look up replacements in a catalog
             (possibly by using the public identifier).</para>
