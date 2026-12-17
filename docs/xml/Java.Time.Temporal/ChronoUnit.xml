@@ -47,7 +47,7 @@
     <remarks>
       <para>A standard set of date periods units.</para>
       <para>This set of units provide unit-based access to manipulate a date, time or date-time.
-            The standard set of units can be extended by implementing <c>TemporalUnit</c>.</para>
+            The standard set of units can be extended by implementing <see cref="T:Java.Time.Temporal.ITemporalUnit" />.</para>
       <para>These units are intended to be applicable in multiple calendar systems.
             For example, most non-ISO calendar systems define units of years, months and days,
             just with slightly different rules.
@@ -150,18 +150,51 @@ temporal = temporal.plus(amount, thisUnit);</code>
         <param name="temporal1Inclusive">the base temporal object, not null</param>
         <param name="temporal2Exclusive">the other temporal object, exclusive, not null</param>
         <summary>Calculates the amount of time between two temporal objects.</summary>
-        <returns>The number of complete units between the two objects. The result is zero if less than one complete unit separates them, and negative if the end is earlier and at least one complete unit separates them.</returns>
+        <returns>the number of complete units of this unit between temporal1Inclusive and temporal2Exclusive.
+                Normally, the result is zero if less than one complete unit separates them. It is positive if
+                temporal2Exclusive is later by at least one complete unit, and negative if it is earlier
+                by at least one complete unit. See the remarks for an Android exception.</returns>
         <remarks>
-          <para>Calculates the amount of time between two temporal objects. This calculates the amount in terms of this unit. The start and end points are supplied as temporal objects and must be of compatible types. The implementation will convert the second type to be an instance of the first type before the calculating the amount. The result is negative if the end is before the start and at least one complete unit separates them. For example, the amount in hours between two temporal objects can be calculated using HOURS.between(startTime, endTime). The calculation returns a whole number, representing the number of complete units between the two temporals. For example, the amount in hours between the times 11:30 and 13:29 will only be one hour as it is one minute short of two hours. There are two equivalent ways of using this method. The first is to invoke this method directly. The second is to use <see cref="M:Java.Time.Temporal.ITemporal.Until(Java.Time.Temporal.ITemporal,Java.Time.Temporal.ITemporalUnit)" />:</para>
-          <code lang="text/java">   // these two lines are equivalent
-   between = thisUnit.between(start, end);
-   between = start.until(end, thisUnit);</code>
-          <para>The choice should be made based on which makes the code more readable. For example, this method allows the number of days between two dates to be calculated:</para>
-          <code lang="text/java">  long daysBetween = DAYS.between(start, end);
-  // or alternatively
-  long daysBetween = start.until(end, DAYS);</code>
-          <para>Implementations should perform any queries or calculations using the units available in ChronoUnit or the fields available in ChronoField. If the unit is not supported an UnsupportedTemporalTypeException must be thrown. Implementations must not alter the specified temporal objects.</para>
+          <para>Calculates the amount of time between two temporal objects.</para>
+          <para>This calculates the amount in terms of this unit. The start and end
+            points are supplied as temporal objects and must be of compatible types.
+            The implementation will convert the second type to be an instance of the
+            first type before the calculating the amount.
+            Normally, the result is negative if the end is before the start and at least one complete unit
+            separates them, and zero if less than one complete unit separates them.
+            There is one known exception: from Android 8 through API 37.1, <see cref="M:Java.Time.Instant.Until(Java.Time.Temporal.ITemporal,Java.Time.Temporal.ITemporalUnit)">Instant.Until</see> with
+            <see cref="P:Java.Time.Temporal.ChronoUnit.Millis" /> subtracts the epoch-millisecond values of the two instants,
+            so it can return -1 or 1 when the instants are less than one millisecond apart.
+            For example, the amount in hours between two temporal objects can be
+            calculated using <c>HOURS.between(startTime, endTime)</c>.</para>
+          <para>The calculation returns a whole number, representing the number of
+            complete units between the two temporals. If there are smaller unit
+            fields, their values are considered when determining the final
+            whole number.
+
+            For example, the amount in hours between the times 11:30 and 13:29
+            will only be one hour as it is one minute short of two hours, or
+            the amount in months between the dates 2024-09-29 and 2025-02-28
+            (the last day in February) will be 4 months as it is one day short
+            of 5 months.</para>
+          <para>There are two equivalent ways of using this method.
+            The first is to invoke this method directly.
+            The second is to use <see cref="M:Java.Time.Temporal.ITemporal.Until(Java.Time.Temporal.ITemporal,Java.Time.Temporal.ITemporalUnit)" />:</para>
+          <code lang="text/java">// these two lines are equivalent
+between = thisUnit.between(start, end);
+between = start.until(end, thisUnit);</code>
+          <para>The choice should be made based on which makes the code more readable.</para>
+          <para>For example, this method allows the number of days between two dates to
+            be calculated:</para>
+          <code lang="text/java">long daysBetween = DAYS.between(start, end);
+// or alternatively
+long daysBetween = start.until(end, DAYS);</code>
+          <para>Implementations should perform any queries or calculations using the units
+            available in <see cref="T:Java.Time.Temporal.ChronoUnit" /> or the fields available in <see cref="T:Java.Time.Temporal.ChronoField" />.
+            If the unit is not supported an <c>UnsupportedTemporalTypeException</c> must be thrown.
+            Implementations must not alter the specified temporal objects.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/temporal/ChronoUnit.html#between(java.time.temporal.Temporal,java.time.temporal.Temporal)" title="Reference documentation">Java reference for <code>java.time.temporal.ChronoUnit.between</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
@@ -566,11 +599,17 @@ temporal = temporal.plus(amount, thisUnit);</code>
         <Parameter Name="temporal" Type="Java.Time.Temporal.ITemporal" />
       </Parameters>
       <Docs>
-        <param name="temporal">The date or time object to check. Must not be <see langword="null" />.</param>
-        <summary>Checks whether the specified date or time object supports this unit.</summary>
-        <returns><see langword="true" /> if the object supports this unit; otherwise, <see langword="false" />.</returns>
+        <param name="temporal">the temporal object to check, not null</param>
+        <summary>Checks if this unit is supported by the specified temporal object.</summary>
+        <returns>true if the unit is supported</returns>
         <remarks>
-          <para>Calls <see cref="M:Java.Time.Temporal.ITemporal.IsSupported(Java.Time.Temporal.ITemporalUnit)" /> on <paramref name="temporal" /> with this unit. The object determines which units it supports.</para>
+          <para>Checks if this unit is supported by the specified temporal object.</para>
+          <para>This checks that the implementing date-time can add/subtract this unit.
+            This can be used to avoid throwing an exception.</para>
+          <para>This implementation calls <see cref="M:Java.Time.Temporal.ITemporal.IsSupported(Java.Time.Temporal.ITemporalUnit)" />
+            on <paramref name="temporal" /> with this unit.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/java/time/temporal/ChronoUnit#isSupportedBy(java.time.temporal.Temporal)" title="Reference documentation">Java documentation for <code>java.time.temporal.ChronoUnit.isSupportedBy(java.time.temporal.Temporal)</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
     </Member>
