@@ -45,7 +45,7 @@
             <c>Transliterator</c>.</para>
       <para>&lt;b&gt;Transliterators are stateless&lt;/b&gt;</para>
       <para>
-        <c>Transliterator</c> objects are &lt;em&gt;stateless&lt;/em&gt;; they retain no information between calls to
+        <c>Transliterator</c> objects are <i>stateless</i>; they retain no information between calls to
             <c>transliterate()</c>. As a result, threads may share transliterators without synchronizing them. This might
             seem to limit the complexity of the transliteration operation. In practice, subclasses perform complex
             transliterations by delaying the replacement of text until it is known that no other replacements are possible. In
@@ -53,14 +53,11 @@
             needed information, and delayed operation allows arbitrary complexity.</para>
       <para>&lt;b&gt;Batch transliteration&lt;/b&gt;</para>
       <para>The simplest way to perform transliteration is all at once, on a string of existing text. This is referred to as
-            &lt;em&gt;batch&lt;/em&gt; transliteration. For example, given a string <c>input</c> and a transliterator <c>t</c>,
-            the call
-            
-            &lt;blockquote&gt;<c>String result = t.transliterate(input);
-            </c>&lt;/blockquote&gt;
-            
-            will transliterate it and return the result. Other methods allow the client to specify a substring to be
-            transliterated and to use <c>Replaceable</c> objects instead of strings, in order to preserve out-of-band
+            <i>batch</i> transliteration. For example, given a string <c>input</c> and a transliterator <c>t</c>,
+            the call</para>
+      <code lang="csharp">string? result = t.Transliterate(input);</code>
+      <para>will transliterate it and return the result. Other methods allow the client to specify a substring to be
+            transliterated and to use <see cref="T:Android.Icu.Text.IReplaceable" /> objects instead of strings, in order to preserve out-of-band
             information (such as text styles).</para>
       <para>&lt;b&gt;Keyboard transliteration&lt;/b&gt;</para>
       <para>Somewhat more involved is &lt;em&gt;keyboard&lt;/em&gt;, or incremental transliteration. This is the transliteration of text that
@@ -69,28 +66,20 @@
       <para>In keyboard transliteration, a <c>Replaceable</c> buffer stores the text. As text is inserted, as much as
             possible is transliterated on the fly. This means a GUI that displays the contents of the buffer may show text being
             modified as each new character arrives.</para>
-      <para>Consider the simple rule-based Transliterator:
-            
-            &lt;blockquote&gt;<c>
-            th&amp;gt;{theta}&lt;br&gt;
-            t&amp;gt;{tau}
-            </c>&lt;/blockquote&gt;
-            
-            When the user types 't', nothing will happen, since the transliterator is waiting to see if the next character is
-            'h'. To remedy this, we introduce the notion of a cursor, marked by a '|' in the output string:
-            
-            &lt;blockquote&gt;<c>
-            t&amp;gt;|{tau}&lt;br&gt;
-            {tau}h&amp;gt;{theta}
-            </c>&lt;/blockquote&gt;
-            
-            Now when the user types 't', tau appears, and if the next character is 'h', the tau changes to a theta. This is
+      <para>Consider the simple rule-based Transliterator:</para>
+      <code lang="text">th&gt;{theta}
+t&gt;{tau}</code>
+      <para>When the user types 't', nothing will happen, since the transliterator is waiting to see if the next character is
+            'h'. To remedy this, we introduce the notion of a cursor, marked by a '|' in the output string:</para>
+      <code lang="text">t&gt;|{tau}
+{tau}h&gt;{theta}</code>
+      <para>Now when the user types 't', tau appears, and if the next character is 'h', the tau changes to a theta. This is
             accomplished by maintaining a cursor position (independent of the insertion point, and invisible in the GUI) across
             calls to <c>transliterate()</c>. Typically, the cursor will be coincident with the insertion point, but in a
             case like the one above, it will precede the insertion point.</para>
       <para>Keyboard transliteration methods maintain a set of three indices that are updated with each call to
             <c>transliterate()</c>, including the cursor, start, and limit. These indices are changed by the method, and
-            they are passed in and out via a Position object. The <c>start</c> index marks the beginning of the substring
+            they are passed in and out via a <see cref="T:Android.Icu.Text.Transliterator.Position" /> object. The <c>start</c> index marks the beginning of the substring
             that the transliterator will look at. It is advanced as text becomes committed (but it is not the committed index;
             that's the <c>cursor</c>). The <c>cursor</c> index, described above, marks the point at which the
             transliterator last stopped, either because it reached the end, or because it required more characters to
@@ -101,7 +90,7 @@
       <para>Because keyboard transliteration assumes that more characters are to arrive, it is conservative in its operation. It
             only transliterates when it can do so unambiguously. Otherwise it waits for more characters to arrive. When the
             client code knows that no more characters are forthcoming, perhaps because the user has performed some input
-            termination operation, then it should call <c>finishTransliteration()</c> to complete any pending
+            termination operation, then it should call <see cref="M:Android.Icu.Text.Transliterator.FinishTransliteration(Android.Icu.Text.IReplaceable,Android.Icu.Text.Transliterator.Position)" /> to complete any pending
             transliterations.</para>
       <para>&lt;b&gt;Inverses&lt;/b&gt;</para>
       <para>Pairs of transliterators may be inverses of one another. For example, if transliterator &lt;b&gt;A&lt;/b&gt; transliterates
@@ -131,12 +120,11 @@
       <para>Each transliterator has a filter, which restricts changes to those characters selected by the filter. The
             filter affects just the characters that are changed -- the characters outside of the filter are still part of the
             context for the filter. For example, in the following even though 'x' is filtered out, and doesn't convert to y, it does affect the conversion of 'a'.</para>
-      <code lang="text/java">String rules = &amp;quot;x &amp;gt; y; x{a} &amp;gt; b; &amp;quot;;
-            Transliterator tempTrans = Transliterator.createFromRules(&amp;quot;temp&amp;quot;, rules, Transliterator.FORWARD);
-            tempTrans.setFilter(new UnicodeSet(&amp;quot;[a]&amp;quot;));
-            String tempResult = tempTrans.transform(&amp;quot;xa&amp;quot;);
-            // results in &amp;quot;xb&amp;quot;
-            </code>
+      <code lang="csharp">string rules = "x &gt; y; x{a} &gt; b; ";
+using var tempTrans = Android.Icu.Text.Transliterator.CreateFromRules("temp", rules, Android.Icu.Text.DirectionOptions.Forward)!;
+tempTrans.Filter = new Android.Icu.Text.UnicodeSet("[a]");
+string? tempResult = tempTrans.Transliterate("xa");
+// results in "xb"</code>
       <para>&lt;b&gt;IDs and display names&lt;/b&gt;</para>
       <para>A transliterator is designated by a short identifier string or &lt;em&gt;ID&lt;/em&gt;. IDs follow the format
             &lt;em&gt;source-destination&lt;/em&gt;, where &lt;em&gt;source&lt;/em&gt; describes the entity being replaced, and &lt;em&gt;destination&lt;/em&gt;
@@ -146,7 +134,7 @@
             characters might be named "KeyboardEscape-Latin1". By convention, system entity names are in English, with the
             initial letters of words capitalized; user entity names may follow any format so long as they do not contain dashes.</para>
       <para>In addition to programmatic IDs, transliterator objects have display names for presentation in user interfaces,
-            returned by <c>#getDisplayName</c>.</para>
+            returned by <c>GetDisplayName</c>.</para>
       <para>&lt;b&gt;Composed transliterators&lt;/b&gt;</para>
       <para>In addition to built-in system transliterators like "Latin-Greek", there are also built-in &lt;em&gt;composed&lt;/em&gt;
             transliterators. These are implemented by composing two or more component transliterators. For example, if we have
@@ -178,67 +166,200 @@
             <see href="https://www.unicode.org/reports/tr35/tr35-general.html#Transform_Rules_Syntax">section
             Transform Rules Syntax of UTS #35: Unicode LDML</see>.
             The rules are shown there using arrow symbols ← and → and ↔.
-            ICU supports both those and the equivalent ASCII symbols &amp;lt; and &amp;gt; and &amp;lt;&amp;gt;.</para>
-      <para>Rule statements take one of the following forms:
-            
-            &lt;dl&gt;
-                &lt;dt&gt;<c>$alefmadda=\\u0622;</c>&lt;/dt&gt;
-                &lt;dd&gt;&lt;strong&gt;Variable definition.&lt;/strong&gt; The name on the
+            ICU supports both those and the equivalent ASCII symbols &lt; and &gt; and &lt;&gt;.</para>
+      <para>Rule statements take one of the following forms:</para>
+      <list type="table">
+        <item>
+          <term><c>$alefmadda=\\u0622;</c></term>
+          <description><b>Variable definition.</b> The name on the
                     left is assigned the text on the right. In this example,
                     after this statement, instances of the left hand name,
-                    &amp;quot;<c>$alefmadda</c>&amp;quot;, will be replaced by
+                    "<c>$alefmadda</c>", will be replaced by
                     the Unicode character U+0622. Variable names must begin
                     with a letter and consist only of letters, digits, and
                     underscores. Case is significant. Duplicate names cause
                     an exception to be thrown, that is, variables cannot be
                     redefined. The right hand side may contain well-formed
-                    text of any length, including no text at all (&amp;quot;<c>$empty=;</c>&amp;quot;).
+                    text of any length, including no text at all ("<c>$empty=;</c>").
                     The right hand side may contain embedded <c>UnicodeSet</c>
-                    patterns, for example, &amp;quot;<c>$softvowel=[eiyEIY]</c>&amp;quot;.&lt;/dd&gt;
-                &lt;dt&gt;<c>ai&amp;gt;$alefmadda;</c>&lt;/dt&gt;
-                &lt;dd&gt;&lt;strong&gt;Forward translation rule.&lt;/strong&gt; This rule
+                    patterns, for example, "<c>$softvowel=[eiyEIY]</c>".</description>
+        </item>
+        <item>
+          <term><c>ai&gt;$alefmadda;</c></term>
+          <description><b>Forward translation rule.</b> This rule
                     states that the string on the left will be changed to the
                     string on the right when performing forward
-                    transliteration.&lt;/dd&gt;
-                &lt;dt&gt;<c>ai&amp;lt;$alefmadda;</c>&lt;/dt&gt;
-                &lt;dd&gt;&lt;strong&gt;Reverse translation rule.&lt;/strong&gt; This rule
+                    transliteration.</description>
+        </item>
+        <item>
+          <term><c>ai&lt;$alefmadda;</c></term>
+          <description><b>Reverse translation rule.</b> This rule
                     states that the string on the right will be changed to
                     the string on the left when performing reverse
-                    transliteration.&lt;/dd&gt;
-            &lt;/dl&gt;
-            
-            &lt;dl&gt;
-                &lt;dt&gt;<c>ai&amp;lt;&amp;gt;$alefmadda;</c>&lt;/dt&gt;
-                &lt;dd&gt;&lt;strong&gt;Bidirectional translation rule.&lt;/strong&gt; This
+                    transliteration.</description>
+        </item>
+        <item>
+          <term><c>ai&lt;&gt;$alefmadda;</c></term>
+          <description><b>Bidirectional translation rule.</b> This
                     rule states that the string on the right will be changed
                     to the string on the left when performing forward
                     transliteration, and vice versa when performing reverse
-                    transliteration.&lt;/dd&gt;
-            &lt;/dl&gt;</para>
-      <para>Translation rules consist of a &lt;em&gt;match pattern&lt;/em&gt; and an &lt;em&gt;output
-            string&lt;/em&gt;. The match pattern consists of literal characters,
+                    transliteration.</description>
+        </item>
+      </list>
+      <para>Translation rules consist of a <i>match pattern</i> and an <i>output
+            string</i>. The match pattern consists of literal characters,
             optionally preceded by context, and optionally followed by
             context. Context characters, like literal pattern characters,
             must be matched in the text being transliterated. However, unlike
             literal pattern characters, they are not replaced by the output
-            text. For example, the pattern &amp;quot;<c>abc{def}</c>&amp;quot;
-            indicates the characters &amp;quot;<c>def</c>&amp;quot; must be
-            preceded by &amp;quot;<c>abc</c>&amp;quot; for a successful match.
-            If there is a successful match, &amp;quot;<c>def</c>&amp;quot; will
-            be replaced, but not &amp;quot;<c>abc</c>&amp;quot;. The final '<c>}</c>'
-            is optional, so &amp;quot;<c>abc{def</c>&amp;quot; is equivalent to
-            &amp;quot;<c>abc{def}</c>&amp;quot;. Another example is &amp;quot;<c>{123}456</c>&amp;quot;
-            (or &amp;quot;<c>123}456</c>&amp;quot;) in which the literal
-            pattern &amp;quot;<c>123</c>&amp;quot; must be followed by &amp;quot;<c>456</c>&amp;quot;.</para>
+            text. For example, the pattern "<c>abc{def}</c>"
+            indicates the characters "<c>def</c>" must be
+            preceded by "<c>abc</c>" for a successful match.
+            If there is a successful match, "<c>def</c>" will
+            be replaced, but not "<c>abc</c>". The final '<c>}</c>'
+            is optional, so "<c>abc{def</c>" is equivalent to
+            "<c>abc{def}</c>". Another example is "<c>{123}456</c>"
+            (or "<c>123}456</c>") in which the literal
+            pattern "<c>123</c>" must be followed by "<c>456</c>".</para>
       <para>The output string of a forward or reverse rule consists of
             characters to replace the literal pattern characters. If the
             output string contains the character '<c>|</c>', this is
-            taken to indicate the location of the &lt;em&gt;cursor&lt;/em&gt; after
+            taken to indicate the location of the <i>cursor</i> after
             replacement. The cursor is the point in the text at which the
             next replacement, if any, will be applied. The cursor is usually
             placed within the replacement text; however, it can actually be
             placed into the precending or following context by using the
-            special character '</para>
+            special character '@'. Examples:</para>
+      <code lang="text">a {foo} z &gt; | @ bar; # foo -&gt; bar, move cursor before a
+{foo} xyz &gt; bar @@|; # foo -&gt; bar, cursor between y and z</code>
+      <para><b>UnicodeSet</b></para>
+      <para><c>UnicodeSet</c> patterns may appear anywhere that
+            makes sense. They may appear in variable definitions.
+            Contrariwise, <c>UnicodeSet</c> patterns may themselves
+            contain variable references, such as "<c>$a=[a-z];$not_a=[^$a]</c>",
+            or "<c>$range=a-z;$ll=[$range]</c>".</para>
+      <para><c>UnicodeSet</c> patterns may also be embedded directly
+            into rule strings. Thus, the following two rules are equivalent:</para>
+      <code lang="text">$vowel=[aeiou]; $vowel&gt;'*'; # One way to do this
+[aeiou]&gt;'*'; # Another way</code>
+      <para>See <see cref="T:Android.Icu.Text.UnicodeSet" /> for more documentation and examples.</para>
+      <para><b>Segments</b></para>
+      <para>Segments of the input string can be matched and copied to the
+            output string. This makes certain sets of rules simpler and more
+            general, and makes reordering possible. For example:</para>
+      <code lang="text">([a-z]) &gt; $1 $1; # double lowercase letters
+([:Lu:]) ([:Ll:]) &gt; $2 $1; # reverse order of Lu-Ll pairs</code>
+      <para>The segment of the input string to be copied is delimited by
+            "<c>(</c>" and "<c>)</c>". Up to
+            nine segments may be defined. Segments may not overlap. In the
+            output string, "<c>$1</c>" through "<c>$9</c>"
+            represent the input string segments, in left-to-right order of
+            definition.</para>
+      <para><b>Anchors</b></para>
+      <para>Patterns can be anchored to the beginning or the end of the text. This is done with the
+            special characters '<c>^</c>' and '<c>$</c>'. For example:</para>
+      <code lang="text">^ a   &gt; 'BEG_A';   # match 'a' at start of text
+  a   &gt; 'A'; # match other instances of 'a'
+  z $ &gt; 'END_Z';   # match 'z' at end of text
+  z   &gt; 'Z';       # match other instances of 'z'</code>
+      <para>It is also possible to match the beginning or the end of the text using a <c>UnicodeSet</c>.
+            This is done by including a virtual anchor character '<c>$</c>' at the end of the
+            set pattern. Although this is usually the match character for the end anchor, the set will
+            match either the beginning or the end of the text, depending on its placement. For
+            example:</para>
+      <code lang="text">$x = [a-z$];   # match 'a' through 'z' OR anchor
+$x 1    &gt; 2;   # match '1' after a-z or at the start
+   3 $x &gt; 4;   # match '3' before a-z or at the end</code>
+      <para><b>Example</b></para>
+      <para>The following example rules illustrate many of the features of
+            the rule language.</para>
+      <list type="table">
+        <item>
+          <term>Rule 1.</term>
+          <description><c>abc{def}&gt;x|y</c></description>
+        </item>
+        <item>
+          <term>Rule 2.</term>
+          <description><c>xyz&gt;r</c></description>
+        </item>
+        <item>
+          <term>Rule 3.</term>
+          <description><c>yz&gt;q</c></description>
+        </item>
+      </list>
+      <para>Applying these rules to the string "<c>adefabcdefz</c>"
+            yields the following results:</para>
+      <list type="table">
+        <item>
+          <term><c>|adefabcdefz</c></term>
+          <description>Initial state, no rules match. Advance
+            cursor.</description>
+        </item>
+        <item>
+          <term><c>a|defabcdefz</c></term>
+          <description>Still no match. Rule 1 does not match
+            because the preceding context is not present.</description>
+        </item>
+        <item>
+          <term><c>ad|efabcdefz</c></term>
+          <description>Still no match. Keep advancing until
+            there is a match...</description>
+        </item>
+        <item>
+          <term><c>ade|fabcdefz</c></term>
+          <description>...</description>
+        </item>
+        <item>
+          <term><c>adef|abcdefz</c></term>
+          <description>...</description>
+        </item>
+        <item>
+          <term><c>adefa|bcdefz</c></term>
+          <description>...</description>
+        </item>
+        <item>
+          <term><c>adefab|cdefz</c></term>
+          <description>...</description>
+        </item>
+        <item>
+          <term><c>adefabc|defz</c></term>
+          <description>Rule 1 matches; replace "<c>def</c>"
+            with "<c>xy</c>" and back up the cursor
+            to before the '<c>y</c>'.</description>
+        </item>
+        <item>
+          <term><c>adefabcx|yz</c></term>
+          <description>Although "<c>xyz</c>" is
+            present, rule 2 does not match because the cursor is
+            before the '<c>y</c>', not before the '<c>x</c>'.
+            Rule 3 does match. Replace "<c>yz</c>"
+            with "<c>q</c>".</description>
+        </item>
+        <item>
+          <term><c>adefabcxq|</c></term>
+          <description>The cursor is at the end;
+            transliteration is complete.</description>
+        </item>
+      </list>
+      <para>The order of rules is significant. If multiple rules may match
+            at some point, the first matching rule is applied.</para>
+      <para>Forward and reverse rules may have an empty output string.
+            Otherwise, an empty left or right hand side of any statement is a
+            syntax error.</para>
+      <para>Single quotes are used to quote any character other than a
+            digit or letter. To specify a single quote itself, inside or
+            outside of quotes, use two single quotes in a row. For example,
+            the rule "<c>'&gt;'&gt;o''clock</c>" changes the
+            string "<c>&gt;</c>" to the string "<c>o'clock</c>".</para>
+      <para><b>Notes</b></para>
+      <para>While a Transliterator is being built from rules, it checks that
+            the rules are added in proper order. For example, if the rule
+            "a&gt;x" is followed by the rule "ab&gt;y",
+            then the second rule will throw an exception. The reason is that
+            the second rule can never be triggered, since the first rule
+            always matches anything it matches. In other words, the first
+            rule <i>masks</i> the second rule.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/icu/text/Transliterator" title="Reference documentation">Java documentation for <code>android.icu.text.Transliterator</code>.</a>
@@ -651,7 +772,7 @@
         <remarks>
           <para>Returns an enumeration over the target names of registered
             transliterators having a given source name.  Target names may
-            be passed to getAvailableVariants() to obtain available
+            be passed to <see cref="M:Android.Icu.Text.Transliterator.GetAvailableVariants(System.String,System.String)" /> to obtain available
             variants for each source and target pair.</para>
           <para>
             <format type="text/html">
