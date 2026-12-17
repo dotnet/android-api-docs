@@ -153,7 +153,7 @@
       <para>Since ICU 70, "[^...]", "[:^foo]", "\P{foo}", and "[:binaryProperty=No:]"
             perform a “code point complement” (all code points minus the original set),
             removing all multicharacter strings,
-            equivalent to .<c>#complement()</c>.<c>#removeAllStrings()</c> .
+            equivalent to calling <see cref="M:Android.Icu.Text.UnicodeSet.Complement" /> followed by <see cref="M:Android.Icu.Text.UnicodeSet.RemoveAllStrings" />.
             The <see cref="M:Android.Icu.Text.UnicodeSet.Complement" /> API function continues to perform a
             symmetric difference with all code points and thus retains all multicharacter strings.</para>
       <para>Ranges are indicated by placing two a '-' between two
@@ -274,20 +274,16 @@
                 &lt;/tr&gt;
               &lt;/table&gt;
             &lt;/blockquote&gt;</para>
-      <para>To iterate over contents of <c>UnicodeSet</c>, the following are available:
-            &lt;ul&gt;
-              &lt;li&gt;to iterate over the ranges: <see cref="M:Android.Icu.Text.UnicodeSet.Ranges" />, <c>#rangeStream()</c>&lt;/li&gt;
-              &lt;li&gt;to iterate over the strings: <see cref="M:Android.Icu.Text.UnicodeSet.Strings" />, <c>#stringStream()</c>&lt;/li&gt;
-              &lt;li&gt;to iterate over the code points: <see cref="M:Android.Icu.Text.UnicodeSet.CodePoints" />, <c>#codePointStream()</c>&lt;/li&gt;
-              &lt;li&gt;to iterate over the entire contents in a single loop: this class itself is <c>Iterable</c>,
-                  or use <c>#stream()</c>.&lt;br&gt;
-                  All of these method are, however, not particularly efficient,
-                  since they convert each individual code point to a <c>String</c>.
-            &lt;/ul&gt;</para>
-      <para>The iterators and streams methods work as expected in idiomatic Java usage.</para>
-      <para>The <c>UnicodeSetIterator</c> cannot be used in &lt;b&gt;for&lt;/b&gt; loops, and it is not very Java-idiomatic, because it is old.
+      <para>Use <see cref="M:Android.Icu.Text.UnicodeSet.Ranges" /> for code point ranges,
+            <see cref="M:Android.Icu.Text.UnicodeSet.Strings" /> for multicharacter strings, or
+            <see cref="M:Android.Icu.Text.UnicodeSet.CodePoints" /> for individual code points on Android API level 37 and later.
+            To iterate over all elements in one loop, use <see cref="M:Android.Icu.Text.UnicodeSet.Iterator" />.
+            It converts each code point to a string.</para>
+      <para>The Java <c>rangeStream</c>, <c>stringStream</c>, <c>codePointStream</c>, and <c>stream</c> methods are not exposed by this .NET binding.</para>
+      <para>To use <see cref="T:Android.Icu.Text.UnicodeSetIterator" />, call
+            <see cref="M:Android.Icu.Text.UnicodeSetIterator.Next" /> or <see cref="M:Android.Icu.Text.UnicodeSetIterator.NextRange" /> explicitly instead of using <c>foreach</c>.
             But it might be faster in certain use cases. We recommend that you measure in performance sensitive code.</para>
-      <para>To replace, count elements, or delete spans, see <c>android.icu.text.UnicodeSetSpanner UnicodeSetSpanner</c>.</para>
+      <para>To replace, count elements, or delete spans, see <see cref="T:Android.Icu.Text.UnicodeSetSpanner" />.</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/icu/text/UnicodeSet" title="Reference documentation">Java documentation for <code>android.icu.text.UnicodeSet</code>.</a>
@@ -2504,7 +2500,7 @@
           <para><b>Note:</b> This performs a symmetric difference with all code points
             <i>and thus retains all multicharacter strings</i>.
             In order to achieve a “code point complement” (all code points minus this set),
-            the easiest is to .<c>#complement()</c>.<c>#removeAllStrings()</c> .</para>
+            call this method followed by <see cref="M:Android.Icu.Text.UnicodeSet.RemoveAllStrings" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/text/UnicodeSet#complement()" title="Reference documentation">Java documentation for <code>android.icu.text.UnicodeSet.complement()</code>.</a>
