@@ -34,30 +34,28 @@
     <remarks>
       <para>A helper class used to count, replace, and trim CharSequences based on UnicodeSet matches.
             An instance is immutable (and thus thread-safe) iff the source UnicodeSet is frozen.</para>
-      <para><b>Note:</b> The counting, deletion, and replacement depend on alternating a <c>SpanCondition</c> with
+      <para><b>Note:</b> The counting, deletion, and replacement depend on alternating a <see cref="T:Android.Icu.Text.UnicodeSet.SpanCondition" /> with
             its inverse. That is, the code spans, then spans for the inverse, then spans, and so on.
-            For the inverse, the following mapping is used:
-            &lt;ul&gt;
-            &lt;li&gt;<see cref="P:Android.Icu.Text.UnicodeSet.SpanCondition.Simple" /> → <see cref="P:Android.Icu.Text.UnicodeSet.SpanCondition.NotContained" />&lt;/li&gt;
-            &lt;li&gt;<see cref="P:Android.Icu.Text.UnicodeSet.SpanCondition.Contained" /> → <see cref="P:Android.Icu.Text.UnicodeSet.SpanCondition.NotContained" />&lt;/li&gt;
-            &lt;li&gt;<see cref="P:Android.Icu.Text.UnicodeSet.SpanCondition.NotContained" /> → <see cref="P:Android.Icu.Text.UnicodeSet.SpanCondition.Simple" />&lt;/li&gt;
-            &lt;/ul&gt;
-            These are actually not complete inverses. However, the alternating works because there are no gaps.
-            For example, with [a{ab}{bc}], you get the following behavior when scanning forward:
-            
-            &lt;table border="1"&gt;
-            &lt;tr&gt;&lt;th&gt;SIMPLE&lt;/th&gt;&lt;td&gt;xxx[ab]cyyy&lt;/td&gt;&lt;/tr&gt;
-            &lt;tr&gt;&lt;th&gt;CONTAINED&lt;/th&gt;&lt;td&gt;xxx[abc]yyy&lt;/td&gt;&lt;/tr&gt;
-            &lt;tr&gt;&lt;th&gt;NOT_CONTAINED&lt;/th&gt;&lt;td&gt;[xxx]ab[cyyy]&lt;/td&gt;&lt;/tr&gt;
-            &lt;/table&gt;</para>
-      <para>So here is what happens when you alternate:
-            
-            &lt;table border="1"&gt;
-            &lt;tr&gt;&lt;th&gt;start&lt;/th&gt;&lt;td&gt;|xxxabcyyy&lt;/td&gt;&lt;/tr&gt;
-            &lt;tr&gt;&lt;th&gt;NOT_CONTAINED&lt;/th&gt;&lt;td&gt;xxx|abcyyy&lt;/td&gt;&lt;/tr&gt;
-            &lt;tr&gt;&lt;th&gt;CONTAINED&lt;/th&gt;&lt;td&gt;xxxabc|yyy&lt;/td&gt;&lt;/tr&gt;
-            &lt;tr&gt;&lt;th&gt;NOT_CONTAINED&lt;/th&gt;&lt;td&gt;xxxabcyyy|&lt;/td&gt;&lt;/tr&gt;
-            &lt;/table&gt;</para>
+            For the inverse, the following mapping is used:</para>
+      <list type="bullet">
+        <item><description><see cref="P:Android.Icu.Text.UnicodeSet.SpanCondition.Simple" /> → <see cref="P:Android.Icu.Text.UnicodeSet.SpanCondition.NotContained" /></description></item>
+        <item><description><see cref="P:Android.Icu.Text.UnicodeSet.SpanCondition.Contained" /> → <see cref="P:Android.Icu.Text.UnicodeSet.SpanCondition.NotContained" /></description></item>
+        <item><description><see cref="P:Android.Icu.Text.UnicodeSet.SpanCondition.NotContained" /> → <see cref="P:Android.Icu.Text.UnicodeSet.SpanCondition.Simple" /></description></item>
+      </list>
+      <para>These are actually not complete inverses. However, the alternating works because there are no gaps.
+            For example, with [a{ab}{bc}], you get the following behavior when scanning forward:</para>
+      <list type="table">
+        <item><term>SIMPLE</term><description>xxx[ab]cyyy</description></item>
+        <item><term>CONTAINED</term><description>xxx[abc]yyy</description></item>
+        <item><term>NOT_CONTAINED</term><description>[xxx]ab[cyyy]</description></item>
+      </list>
+      <para>So here is what happens when you alternate:</para>
+      <list type="table">
+        <item><term>start</term><description>|xxxabcyyy</description></item>
+        <item><term>NOT_CONTAINED</term><description>xxx|abcyyy</description></item>
+        <item><term>CONTAINED</term><description>xxxabc|yyy</description></item>
+        <item><term>NOT_CONTAINED</term><description>xxxabcyyy|</description></item>
+      </list>
       <para>The entire string is traversed.</para>
       <para>
         <format type="text/html">
