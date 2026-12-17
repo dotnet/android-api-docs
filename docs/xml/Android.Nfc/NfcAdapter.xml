@@ -962,6 +962,10 @@
         <param name="extras">Additional extras for configuring reader mode.</param>
         <summary>Limit the NFC controller to reader mode while this Activity is in the foreground.</summary>
         <remarks>
+          <para>Limit the NFC controller to reader mode while this Activity is in the foreground.</para>
+          <para>In this mode the NFC controller will only act as an NFC tag reader/writer, thus disabling any peer-to-peer (Android Beam) and card-emulation modes of the NFC adapter on this device.</para>
+          <para>Use <see cref="F:Android.Nfc.NfcReaderFlags.SkipNdefCheck" /> to prevent the platform from performing any NDEF checks in reader mode. Note that this will prevent the <see cref="T:Android.Nfc.Tech.Ndef" /> tag technology from being enumerated on the tag, and that NDEF-based tag dispatch will not be functional.</para>
+          <para>For interacting with tags that are emulated on another Android device using Android's host-based card-emulation, the recommended flags are <see cref="F:Android.Nfc.NfcReaderFlags.NfcA" /> and <see cref="F:Android.Nfc.NfcReaderFlags.SkipNdefCheck" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/nfc/NfcAdapter#enableReaderMode(android.app.Activity,%20android.nfc.NfcAdapter.ReaderCallback,%20int,%20android.os.Bundle)" title="Reference documentation">Java documentation for <code>android.nfc.NfcAdapter.enableReaderMode(android.app.Activity, android.nfc.NfcAdapter.ReaderCallback, int, android.os.Bundle)</code>.</a>
@@ -2140,6 +2144,7 @@
             for as long as it remains in range.</summary>
         <returns>false if the tag couldn't be found (or has already gone out of range), true otherwise</returns>
         <remarks>
+          <para>Signals that you are no longer interested in communicating with an NFC tag for as long as it remains in range. All future attempted communication to this tag will fail with <see cref="T:Java.IO.IOException" />. The NFC controller will be put in a low-power polling mode, allowing the device to save power in cases where it's "attached" to a tag all the time (e.g. a tag in car dock). Additionally the debounceMs parameter allows you to specify for how long the tag needs to have gone out of range, before it will be dispatched again. Note: the NFC controller typically polls at a pretty slow interval (100 - 500 ms). This means that if the tag repeatedly goes in and out of range (for example, in case of a flaky connection), and the controller happens to poll every time the tag is out of range, it *will* re-dispatch the tag after debounceMs, despite the tag having been "in range" during the interval. Note 2: if a tag with another UID is detected after this API is called, its effect will be cancelled; if this tag shows up before the amount of time specified in debounceMs, it will be dispatched again. Note 3: some tags have a random UID, in which case this API won't work reliably.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/nfc/NfcAdapter#ignore(android.nfc.Tag,%20int,%20android.nfc.NfcAdapter.OnTagRemovedListener,%20android.os.Handler)" title="Reference documentation">Java documentation for <code>android.nfc.NfcAdapter.ignore(android.nfc.Tag, int, android.nfc.NfcAdapter.OnTagRemovedListener, android.os.Handler)</code>.</a>
