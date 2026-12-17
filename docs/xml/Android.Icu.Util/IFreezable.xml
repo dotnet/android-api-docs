@@ -90,25 +90,38 @@
              }
             </code>
       <para>There are a few different techniques for having safe classes.</para>
-      <para>&lt;ol&gt;
-            &lt;li&gt;Const objects. In C++, you can declare parameters const.&lt;/li&gt;
-            &lt;li&gt;Immutable wrappers. For example, you can put a collection in an
-            immutable wrapper.&lt;/li&gt;
-            &lt;li&gt;Always-Immutable objects. Java uses this approach, with a few
+      <list type="number">
+        <item>
+          <description>Const objects. In C++, you can declare parameters const.</description>
+        </item>
+        <item>
+          <description>Immutable wrappers. For example, you can put a collection in an
+            immutable wrapper.</description>
+        </item>
+        <item>
+          <description>Always-Immutable objects. Java uses this approach, with a few
             variations. Examples:
-            &lt;ol&gt;
-            &lt;li&gt;Simple. Once a Color is created (eg from R, G, and B integers) it is
-            immutable.&lt;/li&gt;
-            &lt;li&gt;Builder Class. There is a separate 'builder' class. For example,
+            <list type="number">
+              <item>
+                <description>Simple. Once a Color is created (eg from R, G, and B integers) it is
+            immutable.</description>
+              </item>
+              <item>
+                <description>Builder Class. There is a separate 'builder' class. For example,
             modifiable Strings are created using StringBuffer (which doesn't have the
             full String API available). Once you want an immutable form, you create one
-            with toString().&lt;/li&gt;
-            &lt;li&gt;Primitives. These are always safe, since they are copied on input/output
-            from methods.&lt;/li&gt;
-            &lt;/ol&gt;
-            &lt;/li&gt;
-            &lt;li&gt;Cloning. Where you need an object to be safe, you clone it.&lt;/li&gt;
-            &lt;/ol&gt;</para>
+            with toString().</description>
+              </item>
+              <item>
+                <description>Primitives. These are always safe, since they are copied on input/output
+            from methods.</description>
+              </item>
+            </list></description>
+        </item>
+        <item>
+          <description>Cloning. Where you need an object to be safe, you clone it.</description>
+        </item>
+      </list>
       <para>There are advantages and disadvantages of each of these.</para>
       <list type="number">
         <item>
@@ -148,7 +161,7 @@
             other objects).)</para>
       <para>Here is what needs to be done to implement this interface, depending on the
             type of the object.</para>
-      <para>&lt;h3&gt;&lt;b&gt;Immutable Objects&lt;/b&gt;&lt;/h3&gt;</para>
+      <para><b>Immutable Objects</b></para>
       <para>These are the easiest. You just use the interface to reflect that, by adding
             the following:</para>
       <code lang="text/java">public class A implements Freezable&lt;A&gt; {
@@ -161,7 +174,7 @@
       <para>These can be final methods because subclasses of immutable objects must
             themselves be immutable. (Note: <c>freeze</c> is returning
             <c>this</c> for chaining.)</para>
-      <para>&lt;h3&gt;&lt;b&gt;Mutable Objects&lt;/b&gt;&lt;/h3&gt;</para>
+      <para><b>Mutable Objects</b></para>
       <para>Add a protected 'flagging' field:</para>
       <code lang="text/java">protected volatile boolean frozen; // WARNING: must be volatile
             </code>
@@ -184,13 +197,13 @@
                  throw new UnsupportedOperationException(&quot;Attempt to modify frozen object&quot;);
             }
             </code>
-      <para>&lt;h4&gt;&lt;b&gt;Subclassing&lt;/b&gt;&lt;/h4&gt;</para>
+      <para><b>Subclassing</b></para>
       <para>Any subclass of a <c>Freezable</c> will just use its superclass's
             flagging field. It must override <see cref="M:Android.Icu.Util.IFreezable.Freeze" /> and
             <see cref="M:Android.Icu.Util.IFreezable.CloneAsThawed" /> to call the superclass, but normally does not
             override <see cref="P:Android.Icu.Util.IFreezable.IsFrozen" />. It must then just pay attention to its
             own getters, setters and fields.</para>
-      <para>&lt;h4&gt;&lt;b&gt;Internal Caches&lt;/b&gt;&lt;/h4&gt;</para>
+      <para><b>Internal Caches</b></para>
       <para>Internal caches are cases where the object is logically unmodified, but
             internal state of the object changes. For example, there are const C++
             functions that cast away the const on the &quot;this&quot; pointer in order
@@ -249,14 +262,12 @@
             to make the entire collection immutable. The recursing code should pick the
             most specific collection available, to avoid the necessity of later
             downcasing.</para>
-      <para>&lt;blockquote&gt;</para>
       <para>&lt;b&gt;Note: &lt;/b&gt;An annoying flaw in Java is that the generic collections, like
             <c>Map</c> or <c>Set</c>, don't have a <c>clone()</c>
             operation. When you don't know the type of the collection, the simplest
             course is to just create a new collection:</para>
       <code lang="text/java">zone_to_country = Collections.unmodifiableMap(new HashMap(zone_to_country));
             </code>
-      <para>&lt;/blockquote&gt;</para>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/icu/util/Freezable" title="Reference documentation">Java documentation for <code>android.icu.util.Freezable</code>.</a>
