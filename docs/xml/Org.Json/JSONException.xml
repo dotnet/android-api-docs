@@ -46,15 +46,18 @@
           <description>Type mismatches on lookups</description>
         </item>
       </list>
-      <para>Although this is a checked exception, it is rarely recoverable. Most
-            callers should simply wrap this exception in an unchecked exception and
-            rethrow:</para>
-      <code lang="text/java">public JSONArray toJSONObject() {
-                try {
-                    JSONObject result = new JSONObject();
-                    ...
-                } catch (JSONException e) {
-                    throw new RuntimeException(e);
+      <para>This is a checked exception in Java. C# does not require callers to
+            catch it. It is rarely recoverable. The following example wraps the
+            exception to add context:</para>
+      <code lang="csharp">static Org.Json.JSONObject ParseObject(string json)
+            {
+                try
+                {
+                    return new Org.Json.JSONObject(json);
+                }
+                catch (Org.Json.JSONException ex)
+                {
+                    throw new System.InvalidOperationException("Could not parse a JSON object.", ex);
                 }
             }</code>
       <para>
