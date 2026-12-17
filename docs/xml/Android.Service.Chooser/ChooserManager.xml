@@ -37,30 +37,29 @@
             covering app UI. Users may interact with both the app and Chooser, while bidirectional
             communication between the two ensures a consistent state.</para>
       <para><b>Usage Example:</b></para>
-      <code lang="text/java">
-            ChooserManager chooserManager = context.getSystemService(ChooserManager.class);
-            if (chooserManager == null) {
-                // handle the case when the interactive chooser session functionality is not supported.
-            }
+      <code lang="text/java">ChooserManager chooserManager = context.getSystemService(ChooserManager.class);
+if (chooserManager == null) {
+    // handle the case when the interactive chooser session functionality is not supported.
+}
 
-            // Construct the sharing intent
-            Intent targetIntent = new Intent(Intent.ACTION_SEND);
-            targetIntent.setType("text/plain");
-            targetIntent.putExtra(Intent.EXTRA_TEXT, "This is a message that will be shared.");
+// Construct the sharing intent
+Intent targetIntent = new Intent(Intent.ACTION_SEND);
+targetIntent.setType("text/plain");
+targetIntent.putExtra(Intent.EXTRA_TEXT, "This is a message that will be shared.");
 
-            Intent chooserIntent = Intent.createChooser(targetIntent, null);
+Intent chooserIntent = Intent.createChooser(targetIntent, null);
 
-            // Start a new chooser session
-            ChooserSession session = chooserManager.startSession(context, chooserIntent);
-            ChooserSessionToken token = session.getToken();
-            // Optionally, store the token in an activity's saved state to re-associate with the session later
+// Start a new chooser session
+ChooserSession session = chooserManager.startSession(context, chooserIntent);
+ChooserSessionToken token = session.getToken();
+// Optionally, store the token int an activity saved state to re-associate with the session later
 
-            // Later, to retrieve a session using a token:
-            ChooserSessionToken retrievedToken = ... // obtain the stored token
-            ChooserSession existingSession = chooserManager.getSession(retrievedToken);
-            if (existingSession != null) {
-            // Interact with the existing session
-            }</code>
+// Later, to retrieve a session using a token:
+ChooserSessionToken retrievedToken = ... // obtain the stored token
+ChooserSession existingSession = chooserManager.getSession(retrievedToken);
+if (existingSession != null) {
+// Interact with the existing session
+}</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/service/chooser/ChooserManager" title="Reference documentation">Java documentation for <code>android.service.chooser.ChooserManager</code>.</a>
@@ -212,24 +211,12 @@
       <Docs>
         <param name="context">The context used to launch the chooser activity. An activity context supplies the activity from which to launch the chooser.</param>
         <param name="chooserIntent">an <see cref="F:Android.Content.Intent.ActionChooser" /> intent that will be used as a base
-            for the new Chooser session.
-            &lt;p&gt;An interactive Chooser session also supports the following chooser parameters:
-            &lt;ul&gt;
-            &lt;li&gt;<see cref="F:Android.Content.Intent.ExtraAlternateIntents" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Content.Intent.ExtraInitialIntents" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Content.Intent.ExtraExcludeComponents" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Content.Intent.ExtraReplacementExtras" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Content.Intent.ExtraChooserTargets" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Content.Intent.ExtraChooserRefinementIntentSender" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Content.Intent.ExtraChooserResultIntentSender" />&lt;/li&gt;
-            &lt;li&gt;<see cref="F:Android.Content.Intent.ExtraChosenComponentIntentSender" />&lt;/li&gt;
-            &lt;/ul&gt;
-            &lt;/p&gt;
-            &lt;p&gt;See also <see cref="M:Android.Content.Intent.CreateChooser(Android.Content.Intent,Java.Lang.ICharSequence)" />.&lt;/p&gt;</param>
+                for the new Chooser session.<para>An interactive Chooser session also supports the following chooser parameters:</para><list type="bullet"><item><description><see cref="F:Android.Content.Intent.ExtraAlternateIntents" /></description></item><item><description><see cref="F:Android.Content.Intent.ExtraInitialIntents" /></description></item><item><description><see cref="F:Android.Content.Intent.ExtraExcludeComponents" /></description></item><item><description><see cref="F:Android.Content.Intent.ExtraReplacementExtras" /></description></item><item><description><see cref="F:Android.Content.Intent.ExtraChooserTargets" /></description></item><item><description><see cref="F:Android.Content.Intent.ExtraChooserRefinementIntentSender" /></description></item><item><description><see cref="F:Android.Content.Intent.ExtraChooserResultIntentSender" /></description></item><item><description><see cref="F:Android.Content.Intent.ExtraChosenComponentIntentSender" /></description></item></list><para>See also <see cref="M:Android.Content.Intent.CreateChooser(Android.Content.Intent,Java.Lang.ICharSequence)" />.</para> This value cannot be null.</param>
         <summary>Starts a new interactive Chooser session.</summary>
         <returns>The new session tracked by this manager. A session begins in the <see cref="F:Android.Service.Chooser.ChooserSessionState.Initialized" /> state and becomes started when the chooser connects.</returns>
         <remarks>
-          <para>Starts a new interactive Chooser session.</para>
+          <para>Starts a new interactive Chooser session. The method is idempotent and will start Chooser
+            only once.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/chooser/ChooserManager#startSession(android.content.Context,%20android.content.Intent)" title="Reference documentation">Java documentation for <code>android.service.chooser.ChooserManager.startSession(android.content.Context, android.content.Intent)</code>.</a>

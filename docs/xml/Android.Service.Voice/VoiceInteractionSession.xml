@@ -791,6 +791,10 @@
             <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnRequestPickOption(Android.Service.Voice.VoiceInteractionSession.PickOptionRequest)" />, <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnRequestCompleteVoice(Android.Service.Voice.VoiceInteractionSession.CompleteVoiceRequest)" />, <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnRequestAbortVoice(Android.Service.Voice.VoiceInteractionSession.AbortVoiceRequest)" />,
             or <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnRequestCommand(Android.Service.Voice.VoiceInteractionSession.CommandRequest)" />.</summary>
         <remarks>
+          <para>Called when the <see cref="T:Android.App.VoiceInteractor" /> has asked to cancel a <see cref="T:Android.Service.Voice.VoiceInteractionSession.Request" />
+            that was previously delivered to <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnRequestConfirmation(Android.Service.Voice.VoiceInteractionSession.ConfirmationRequest)" />,
+            <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnRequestPickOption(Android.Service.Voice.VoiceInteractionSession.PickOptionRequest)" />, <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnRequestCompleteVoice(Android.Service.Voice.VoiceInteractionSession.CompleteVoiceRequest)" />, <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnRequestAbortVoice(Android.Service.Voice.VoiceInteractionSession.AbortVoiceRequest)" />,
+            or <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnRequestCommand(Android.Service.Voice.VoiceInteractionSession.CommandRequest)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#onCancelRequest(android.service.voice.VoiceInteractionSession.Request)" title="Reference documentation">Java documentation for <code>android.service.voice.VoiceInteractionSession.onCancelRequest(android.service.voice.VoiceInteractionSession.Request)</code>.</a>
@@ -874,6 +878,11 @@
         <param name="outInsets">Fill in with the current UI insets.</param>
         <summary>Compute the interesting insets into your UI.</summary>
         <remarks>
+          <para>Compute the interesting insets into your UI.  The default implementation
+            sets <see cref="P:Android.Service.Voice.VoiceInteractionSession.Insets.ContentInsets">outInsets.contentInsets.top</see> to the height
+            of the window, meaning it should not adjust content underneath.  The default touchable
+            insets are <c>Insets.TOUCHABLE_INSETS_FRAME</c>, meaning it consumes all touch
+            events within its window frame.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#onComputeInsets(android.service.voice.VoiceInteractionSession.Insets)" title="Reference documentation">Java documentation for <code>android.service.voice.VoiceInteractionSession.onComputeInsets(android.service.voice.VoiceInteractionSession.Insets)</code>.</a>
@@ -920,6 +929,15 @@
         <param name="newConfig">The new device configuration. This value cannot be null.</param>
         <summary>Called by the system when the device configuration changes while your component is running.</summary>
         <remarks>
+          <para>Called by the system when the device configuration changes while your
+            component is running.  Note that, unlike activities, other components
+            are never restarted when a configuration changes: they must always deal
+            with the results of the change, such as by re-retrieving resources.</para>
+          <para>At the time that this function has been called, your Resources
+            object will have been updated to return resource values matching the
+            new configuration.</para>
+          <para>For more information, read <see href="https://developer.android.com/guide/topics/resources/runtime-changes.html">Handling Runtime Changes</see>.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#onConfigurationChanged(android.content.res.Configuration)" title="Reference documentation">Android reference for <code>android.service.voice.VoiceInteractionSession.onConfigurationChanged</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -1120,6 +1138,7 @@
         <param name="activityId">The identifier of the activity whose direct actions have changed.</param>
         <summary>Called when the direct actions are invalidated.</summary>
         <remarks>
+          <para>Called when the direct actions are invalidated.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#onDirectActionsInvalidated(android.service.voice.VoiceInteractionSession.ActivityId)" title="Reference documentation">Java documentation for <code>android.service.voice.VoiceInteractionSession.onDirectActionsInvalidated(android.service.voice.VoiceInteractionSession.ActivityId)</code>.</a>
@@ -1221,8 +1240,20 @@
       <Docs>
         <param name="state">The state object capturing the state of an activity. This value cannot be null.</param>
         <summary>Called to receive data from the application that the user was currently viewing when
-            -     * an assist session is started.</summary>
+            an assist session is started.</summary>
         <remarks>
+          <para>Called to receive data from the application that the user was currently viewing when
+            an assist session is started. If the original show request did not specify
+            <see cref="F:Android.Service.Voice.ShowFlags.WithAssist" />, <see cref="T:Android.Service.Voice.VoiceInteractionSession.AssistState" /> parameter will only provide
+            <see cref="T:Android.Service.Voice.VoiceInteractionSession.ActivityId" />. If there was a failure to write the assist data to
+            <see cref="T:Android.App.Assist.AssistStructure" />, the <see cref="P:Android.Service.Voice.VoiceInteractionSession.AssistState.AssistStructure" /> will return null.</para>
+          <para>This method is called for all activities along with an index and count that indicates
+            which activity the data is for. <c>index</c> will be between 0 and <c>count</c>-1 and
+            this method is called once for each activity in no particular order. The <c>count</c>
+            indicates how many activities to expect assist data for, including the top focused one.
+            The focused activity can be determined by calling <see cref="P:Android.Service.Voice.VoiceInteractionSession.AssistState.IsFocused" />.</para>
+          <para>To be responsive to assist requests, process assist data as soon as it is received,
+            without waiting for all queued activities to return assist data.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#onHandleAssist(android.service.voice.VoiceInteractionSession.AssistState)" title="Reference documentation">Java documentation for <code>android.service.voice.VoiceInteractionSession.onHandleAssist(android.service.voice.VoiceInteractionSession.AssistState)</code>.</a>
@@ -1270,17 +1301,17 @@
       </Parameters>
       <Docs>
         <param name="data">Arbitrary data supplied by the app through
-            <c>android.app.Activity#onProvideAssistData Activity.onProvideAssistData</c>.
-            May be null if assist data has been disabled by the user or device policy.</param>
+                <see cref="M:Android.App.Activity.OnProvideAssistData(Android.OS.Bundle)" />.
+                May be null if assist data has been disabled by the user or device policy. This value may be null.</param>
         <param name="structure">If available, the structure definition of all windows currently
             displayed by the app.  May be null if assist data has been disabled by the user
             or device policy; will be an empty stub if the application has disabled assist
             by marking its window as secure.</param>
         <param name="content">Additional content data supplied by the app through
-            <c>android.app.Activity#onProvideAssistContent Activity.onProvideAssistContent</c>.
-            May be null if assist data has been disabled by the user or device policy; will
-            not be automatically filled in with data from the app if the app has marked its
-            window as secure.</param>
+                <see cref="M:Android.App.Activity.OnProvideAssistContent(Android.App.Assist.AssistContent)" />.
+                May be null if assist data has been disabled by the user or device policy; will
+                not be automatically filled in with data from the app if the app has marked its
+                window as secure. This value may be null.</param>
         <summary>Called to receive data from the application that the user was currently viewing when
             -     * an assist session is started.</summary>
         <remarks>
@@ -1337,17 +1368,17 @@
       </Parameters>
       <Docs>
         <param name="data">Arbitrary data supplied by the app through
-            <c>android.app.Activity#onProvideAssistData Activity.onProvideAssistData</c>.
-            May be null if assist data has been disabled by the user or device policy.</param>
+                <see cref="M:Android.App.Activity.OnProvideAssistData(Android.OS.Bundle)" />.
+                May be null if assist data has been disabled by the user or device policy. This value may be null.</param>
         <param name="structure">If available, the structure definition of all windows currently
             displayed by the app.  May be null if assist data has been disabled by the user
             or device policy; will be an empty stub if the application has disabled assist
             by marking its window as secure.</param>
         <param name="content">Additional content data supplied by the app through
-            <c>android.app.Activity#onProvideAssistContent Activity.onProvideAssistContent</c>.
-            May be null if assist data has been disabled by the user or device policy; will
-            not be automatically filled in with data from the app if the app has marked its
-            window as secure.</param>
+                <see cref="M:Android.App.Activity.OnProvideAssistContent(Android.App.Assist.AssistContent)" />.
+                May be null if assist data has been disabled by the user or device policy; will
+                not be automatically filled in with data from the app if the app has marked its
+                window as secure. This value may be null.</param>
         <param name="index">the index of the additional activity that this data
                    is for.</param>
         <param name="count">the total number of additional activities for which the assist data is being
@@ -1362,12 +1393,12 @@
             currently focused activity. This could be
             a free-form window, a picture-in-picture window, or another window in a split-screen display.</para>
           <para>This method is very similar to
-            <c>#onHandleAssist</c> except that it is called
+            <c>onHandleAssist</c> except that it is called
             for additional non-focused activities along with an index and count that indicates
             which additional activity the data is for. <c>index</c> will be between 1 and
             <c>count</c>-1 and this method is called once for each additional window, in no particular
             order. The <c>count</c> indicates how many windows to expect assist data for, including the
-            top focused activity, which continues to be returned via <c>#onHandleAssist</c>.</para>
+            top focused activity, which continues to be returned via <c>onHandleAssist</c>.</para>
           <para>To be responsive to assist requests, process assist data as soon as it is received,
             without waiting for all queued activities to return assist data.</para>
           <para>This member is deprecated. use <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnHandleAssist(Android.Service.Voice.VoiceInteractionSession.AssistState)" /></para>
@@ -1512,6 +1543,11 @@
         <summary>Called when a key down event has occurred.</summary>
         <returns>If you handled the event, return true. If you want to allow the event to be handled by the next receiver, return false.</returns>
         <remarks>
+          <para>Called when a key down event has occurred.  If you return true,
+            you can first call <see cref="M:Android.Views.KeyEvent.StartTracking" /> to have the framework track the event
+            through its <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnKeyUp(Android.Views.Keycode,Android.Views.KeyEvent)" /> and also call your
+            <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnKeyLongPress(Android.Views.Keycode,Android.Views.KeyEvent)" /> if it occurs.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#onKeyDown(int,%20android.view.KeyEvent)" title="Reference documentation">Android reference for <code>android.service.voice.VoiceInteractionSession.onKeyDown</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -1555,6 +1591,13 @@
         <summary>Called when a long press has occurred.</summary>
         <returns>If you handled the event, return true. If you want to allow the event to be handled by the next receiver, return false.</returns>
         <remarks>
+          <para>Called when a long press has occurred.  If you return true,
+            the final key up will have <see cref="F:Android.Views.KeyEventFlags.Canceled" /> and
+            <see cref="F:Android.Views.KeyEventFlags.CanceledLongPress" /> set.  Note that in
+            order to receive this callback, someone in the event change
+            <i>must</i> return true from <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnKeyDown(Android.Views.Keycode,Android.Views.KeyEvent)" /> <i>and</i>
+            call <see cref="M:Android.Views.KeyEvent.StartTracking" /> on the event.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#onKeyLongPress(int,%20android.view.KeyEvent)" title="Reference documentation">Android reference for <code>android.service.voice.VoiceInteractionSession.onKeyLongPress</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -1597,10 +1640,15 @@
         <param name="keyCode">The value in <see cref="P:Android.Views.KeyEvent.KeyCode" />.</param>
         <param name="count">Number of pairs as returned by <see cref="P:Android.Views.KeyEvent.RepeatCount" />.</param>
         <param name="e">The key event. The default implementation does not handle it and returns <c>false</c>.</param>
-        <summary>Called when multiple down/up pairs of the same key have occurred
- in a row.</summary>
+        <summary>Called when a user's interaction with an analog control, such as
+            flinging a trackball, generates simulated down/up events for the same
+            key multiple times in quick succession.</summary>
         <returns>If you handled the event, return true. If you want to allow the event to be handled by the next receiver, return false.</returns>
         <remarks>
+          <para>Called when a user's interaction with an analog control, such as
+            flinging a trackball, generates simulated down/up events for the same
+            key multiple times in quick succession.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#onKeyMultiple(int,%20int,%20android.view.KeyEvent)" title="Reference documentation">Android reference for <code>android.service.voice.VoiceInteractionSession.onKeyMultiple</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -1644,6 +1692,8 @@
         <summary>Called when a key up event has occurred.</summary>
         <returns>If you handled the event, return true. If you want to allow the event to be handled by the next receiver, return false.</returns>
         <remarks>
+          <para>Called when a key up event has occurred.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#onKeyUp(int,%20android.view.KeyEvent)" title="Reference documentation">Android reference for <code>android.service.voice.VoiceInteractionSession.onKeyUp</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -1719,6 +1769,19 @@
       <Docs>
         <summary>This is called when the overall system is running low on memory, and actively running processes should trim their memory usage.</summary>
         <remarks>
+          <para>This is called when the overall system is running low on memory, and
+            actively running processes should trim their memory usage.  While
+            the exact point at which this will be called is not defined, generally
+            it will happen when all background process have been killed.
+            That is, before reaching the point of killing processes hosting
+            service and foreground UI that we would like to avoid killing.</para>
+          <para>This member is deprecated. Since API level 14 this is superseded by
+            <see cref="M:Android.Content.IComponentCallbacks2.OnTrimMemory(Android.Content.TrimMemory)" />.
+            Since API level 34 this is never called.
+            If you're overriding ComponentCallbacks2#onTrimMemory and
+            your minSdkVersion is greater than API 14, you can provide
+            an empty implementation for this method.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#onLowMemory()" title="Reference documentation">Android reference for <code>android.service.voice.VoiceInteractionSession.onLowMemory</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -1759,9 +1822,9 @@
       </Parameters>
       <Docs>
         <param name="args">The arguments that were supplied to
-            <c>VoiceInteractionService#showSession VoiceInteractionService.showSession</c>.</param>
+                <see cref="M:Android.Service.Voice.VoiceInteractionService.ShowSession(Android.OS.Bundle,Android.Service.Voice.ShowFlags)" />.</param>
         <param name="showFlags">The show flags originally provided to
-            <c>VoiceInteractionService#showSession VoiceInteractionService.showSession</c>.</param>
+                <see cref="M:Android.Service.Voice.VoiceInteractionService.ShowSession(Android.OS.Bundle,Android.Service.Voice.ShowFlags)" />.</param>
         <summary>Called prior to <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnShow(Android.OS.Bundle,Android.Service.Voice.ShowFlags)" /> before any UI setup has occurred.</summary>
         <remarks>
           <para>Called prior to <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnShow(Android.OS.Bundle,Android.Service.Voice.ShowFlags)" /> before any UI setup has occurred.  Not generally useful.</para>
@@ -1809,6 +1872,10 @@
         <summary>Request to abort the voice interaction session because the voice activity can not
             complete its interaction using voice.</summary>
         <remarks>
+          <para>Request to abort the voice interaction session because the voice activity can not
+            complete its interaction using voice.  Corresponds to
+            <see cref="T:Android.App.VoiceInteractor.AbortVoiceRequest">VoiceInteractor.AbortVoiceRequest</see>.  The default implementation just sends an empty
+            confirmation back to allow the activity to exit.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#onRequestAbortVoice(android.service.voice.VoiceInteractionSession.AbortVoiceRequest)" title="Reference documentation">Java documentation for <code>android.service.voice.VoiceInteractionSession.onRequestAbortVoice(android.service.voice.VoiceInteractionSession.AbortVoiceRequest)</code>.</a>
@@ -1851,9 +1918,10 @@
       <Docs>
         <param name="request">The active request.</param>
         <summary>Process an arbitrary extended command from the caller,
-            corresponding to a <c>android.app.VoiceInteractor.CommandRequest
-            VoiceInteractor.CommandRequest</c>.</summary>
+            corresponding to a <see cref="T:Android.App.VoiceInteractor.CommandRequest">VoiceInteractor.CommandRequest</see>.</summary>
         <remarks>
+          <para>Process an arbitrary extended command from the caller,
+            corresponding to a <see cref="T:Android.App.VoiceInteractor.CommandRequest">VoiceInteractor.CommandRequest</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#onRequestCommand(android.service.voice.VoiceInteractionSession.CommandRequest)" title="Reference documentation">Java documentation for <code>android.service.voice.VoiceInteractionSession.onRequestCommand(android.service.voice.VoiceInteractionSession.CommandRequest)</code>.</a>
@@ -1898,6 +1966,10 @@
         <summary>Request to complete the voice interaction session because the voice activity successfully
             completed its interaction using voice.</summary>
         <remarks>
+          <para>Request to complete the voice interaction session because the voice activity successfully
+            completed its interaction using voice.  Corresponds to
+            <see cref="T:Android.App.VoiceInteractor.CompleteVoiceRequest">VoiceInteractor.CompleteVoiceRequest</see>.  The default implementation just sends an empty
+            confirmation back to allow the activity to exit.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#onRequestCompleteVoice(android.service.voice.VoiceInteractionSession.CompleteVoiceRequest)" title="Reference documentation">Java documentation for <code>android.service.voice.VoiceInteractionSession.onRequestCompleteVoice(android.service.voice.VoiceInteractionSession.CompleteVoiceRequest)</code>.</a>
@@ -1940,9 +2012,10 @@
       <Docs>
         <param name="request">The active request.</param>
         <summary>Request to confirm with the user before proceeding with an unrecoverable operation,
-            corresponding to a <c>android.app.VoiceInteractor.ConfirmationRequest
-            VoiceInteractor.ConfirmationRequest</c>.</summary>
+            corresponding to a <see cref="T:Android.App.VoiceInteractor.ConfirmationRequest">VoiceInteractor.ConfirmationRequest</see>.</summary>
         <remarks>
+          <para>Request to confirm with the user before proceeding with an unrecoverable operation,
+            corresponding to a <see cref="T:Android.App.VoiceInteractor.ConfirmationRequest">VoiceInteractor.ConfirmationRequest</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#onRequestConfirmation(android.service.voice.VoiceInteractionSession.ConfirmationRequest)" title="Reference documentation">Java documentation for <code>android.service.voice.VoiceInteractionSession.onRequestConfirmation(android.service.voice.VoiceInteractionSession.ConfirmationRequest)</code>.</a>
@@ -1985,8 +2058,10 @@
       <Docs>
         <param name="request">The active request.</param>
         <summary>Request for the user to pick one of N options, corresponding to a
-            <c>android.app.VoiceInteractor.PickOptionRequest VoiceInteractor.PickOptionRequest</c>.</summary>
+            <see cref="T:Android.App.VoiceInteractor.PickOptionRequest">VoiceInteractor.PickOptionRequest</see>.</summary>
         <remarks>
+          <para>Request for the user to pick one of N options, corresponding to a
+            <see cref="T:Android.App.VoiceInteractor.PickOptionRequest">VoiceInteractor.PickOptionRequest</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#onRequestPickOption(android.service.voice.VoiceInteractionSession.PickOptionRequest)" title="Reference documentation">Java documentation for <code>android.service.voice.VoiceInteractionSession.onRequestPickOption(android.service.voice.VoiceInteractionSession.PickOptionRequest)</code>.</a>
@@ -2036,40 +2111,15 @@
       </Parameters>
       <Docs>
         <param name="args">The arguments that were supplied to
-            <c>VoiceInteractionService#showSession VoiceInteractionService.showSession</c>.
-            Some example keys include :
-            &lt;ul&gt;
-                &lt;li&gt;
-                    invocation_type
-                &lt;/li&gt;
-                &lt;li&gt;
-                    invocation_phone_state
-                &lt;/li&gt;
-                &lt;li&gt;
-                    <see cref="F:Android.Service.Voice.VoiceInteractionSession.KeyShowSessionId" />&lt;/li&gt;
-                &lt;li&gt;
-                    invocation_time_ms
-                &lt;/li&gt;
-                &lt;li&gt;
-                    Intent.EXTRA_TIME ("android.intent.extra.TIME") indicating timing in milliseconds of
-                    the KeyEvent that triggered Assistant
-                &lt;/li&gt;
-                &lt;li&gt;
-                    Intent.EXTRA_ASSIST_INPUT_DEVICE_ID (android.intent.extra.ASSIST_INPUT_DEVICE_ID)
-                    referring to the device that sent the request
-                &lt;/li&gt;
-                &lt;li&gt;
-                    <see cref="F:Android.Service.Voice.VoiceInteractionSession.KeyForegroundActivities" /> provides foreground activities of up coming
-                    onHandleAssist/onHandleScreenshot calls earlier. This is only populated if session
-                    was requested with <see cref="F:Android.Service.Voice.ShowFlags.WithAssist" /> show flag.
-                &lt;/li&gt;
-                &lt;li&gt;
-                    Starting from Android 14, the system will add <see cref="F:Android.Service.Voice.VoiceInteractionSession.KeyShowSessionId" />, the
-                    Bundle is not null. But the application should handle null case before Android 14.
-                &lt;/li&gt;
-            &lt;/ul&gt;</param>
+                <see cref="M:Android.Service.Voice.VoiceInteractionService.ShowSession(Android.OS.Bundle,Android.Service.Voice.ShowFlags)" />.
+                Some example keys include :<list type="bullet"><item><description>invocation_type</description></item><item><description>invocation_phone_state</description></item><item><description><see cref="F:Android.Service.Voice.VoiceInteractionSession.KeyShowSessionId" /></description></item><item><description>invocation_time_ms</description></item><item><description>Intent.EXTRA_TIME ("android.intent.extra.TIME") indicating timing in milliseconds of
+                the KeyEvent that triggered Assistant</description></item><item><description>Intent.EXTRA_ASSIST_INPUT_DEVICE_ID (android.intent.extra.ASSIST_INPUT_DEVICE_ID)
+                referring to the device that sent the request</description></item><item><description><see cref="F:Android.Service.Voice.VoiceInteractionSession.KeyForegroundActivities" /> provides foreground activities of up coming
+                onHandleAssist/onHandleScreenshot calls earlier. This is only populated if session
+                was requested with <see cref="F:Android.Service.Voice.ShowFlags.WithAssist" /> show flag.</description></item><item><description>Starting from Android 14, the system will add <see cref="F:Android.Service.Voice.VoiceInteractionSession.KeyShowSessionId" />, the
+                Bundle is not null. But the application should handle null case before Android 14.</description></item></list> This value may be null.</param>
         <param name="showFlags">The show flags originally provided to
-            <c>VoiceInteractionService#showSession VoiceInteractionService.showSession</c>.</param>
+                <see cref="M:Android.Service.Voice.VoiceInteractionService.ShowSession(Android.OS.Bundle,Android.Service.Voice.ShowFlags)" />.</param>
         <summary>Called when the session UI is going to be shown.</summary>
         <remarks>
           <para>Called when the session UI is going to be shown.  This is called after
@@ -2231,6 +2281,14 @@
         <param name="level">The context of the trim, giving a hint of the amount of trimming the application may like to perform. Value is one of the following: <see cref="F:Android.Content.TrimMemory.Complete" />; <see cref="F:Android.Content.TrimMemory.Moderate" />; <see cref="F:Android.Content.TrimMemory.Background" />; <see cref="F:Android.Content.TrimMemory.UiHidden" />; <see cref="F:Android.Content.TrimMemory.RunningCritical" />; <see cref="F:Android.Content.TrimMemory.RunningLow" />; <see cref="F:Android.Content.TrimMemory.RunningModerate" /></param>
         <summary>Called when the operating system has determined that it is a good time for a process to trim unneeded memory from its process.</summary>
         <remarks>
+          <para>Called when the operating system has determined that it is a good
+            time for a process to trim unneeded memory from its process.
+            You should never compare to exact values of the level, since new
+            intermediate values may be added -- you will typically want to compare if
+            the value is greater or equal to a level you are interested in.</para>
+          <para>To retrieve the processes current trim level at any point, you can
+            use <see cref="M:Android.App.ActivityManager.GetMyMemoryState(Android.App.ActivityManager.RunningAppProcessInfo)">ActivityManager.getMyMemoryState(RunningAppProcessInfo)</see>.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#onTrimMemory(int)" title="Reference documentation">Android reference for <code>android.service.voice.VoiceInteractionSession.onTrimMemory</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -2343,15 +2401,18 @@
         <Parameter Name="callback" Type="Android.Service.Voice.VoiceInteractionSession+IVisibleActivityCallback" />
       </Parameters>
       <Docs>
-        <param name="executor">The executor which will be used to invoke the callback. This value cannot be null. Callback and listener events are dispatched through this Executor, providing an easy way to control which thread is used. To dispatch events through the main thread of your application, you can use <see cref="P:Android.Content.Context.MainExecutor" />. Otherwise, provide an Executor that dispatches to an appropriate thread.</param>
+        <param name="executor">The executor which will be used to invoke the callback. This value cannot be null.</param>
         <param name="callback">The callback to receive the response. This value cannot be null.</param>
         <summary>Registers a callback that will be notified when visible activities have been changed.</summary>
         <remarks>
-          <para>Registration is posted to the session's handler, and notifications run on the supplied executor. A newly registered callback receives information about currently visible activities. Registering the same callback again does not change its executor or register it twice.</para>
-          <para>Call after <c>OnCreate</c>, when the session token is available. The executor and callback must not be <c>null</c>.</para>
+          <para>Registers a callback that will be notified when visible activities have been changed.
+            Note: The <see cref="M:Android.Service.Voice.VoiceInteractionSession.IVisibleActivityCallback.OnVisible(Android.Service.Voice.VisibleActivityInfo)" /> will be called
+            immediately with current visible activities when the callback is registered for the first
+            time. If the callback is already registered, this method does nothing.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#registerVisibleActivityCallback(java.util.concurrent.Executor,%20android.service.voice.VoiceInteractionSession.VisibleActivityCallback)" title="Reference documentation">Android reference for <code>android.service.voice.VoiceInteractionSession.registerVisibleActivityCallback</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if calling this method before onCreate().</exception>
       </Docs>
     </Member>
     <Member MemberName="RequestDirectActions">
@@ -2402,6 +2463,7 @@
         <param name="callback">The callback to receive the response</param>
         <summary>Requests a list of supported actions from an app.</summary>
         <remarks>
+          <para>Requests a list of supported actions from an app.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#requestDirectActions(android.service.voice.ActivityId,%20android.os.CancellationSignal,%20java.util.concurrent.Executor,%20java.util.function.Consumer)" title="Reference documentation">Java documentation for <code>android.service.voice.VoiceInteractionSession.requestDirectActions(android.service.voice.ActivityId, android.os.CancellationSignal, java.util.concurrent.Executor, java.util.function.Consumer)</code>.</a>
@@ -2530,7 +2592,7 @@
         <summary>You can call this to customize the theme used by the session's window.</summary>
         <remarks>
           <para>You can call this to customize the theme used by the session's window.
-            This must be set before <c>#onCreate</c>, so you
+            This must be set before <c>onCreate</c>, so you
             will typically call it in your constructor with the resource ID
             of your custom theme.</para>
           <para>
@@ -2628,17 +2690,16 @@
       <Docs>
         <param name="args">Arbitrary arguments that will be propagated <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnShow(Android.OS.Bundle,Android.Service.Voice.ShowFlags)" />.</param>
         <param name="flags">Indicates additional optional behavior that should be performed. May
-            be any combination of
-            <see cref="F:Android.Service.Voice.ShowFlags.WithAssist" /> and
-            <c>VoiceInteractionSession#SHOW_WITH_SCREENSHOT
-            VoiceInteractionSession.SHOW_WITH_SCREENSHOT</c>
-            to request that the system generate and deliver assist data on the current foreground
-            app as part of showing the session UI.</param>
+                be any combination of
+                <see cref="F:Android.Service.Voice.ShowFlags.WithAssist" /> and
+                <see cref="F:Android.Service.Voice.ShowFlags.WithScreenshot" />
+                to request that the system generate and deliver assist data on the current foreground
+                app as part of showing the session UI.</param>
         <summary>Show the UI for this session.</summary>
         <remarks>
           <para>Show the UI for this session.  This asks the system to go through the process of showing
             your UI, which will eventually culminate in <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnShow(Android.OS.Bundle,Android.Service.Voice.ShowFlags)" />.  This is similar to calling
-            <c>VoiceInteractionService#showSession VoiceInteractionService.showSession</c>.</para>
+            <see cref="M:Android.Service.Voice.VoiceInteractionService.ShowSession(Android.OS.Bundle,Android.Service.Voice.ShowFlags)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#show(android.os.Bundle,%20int)" title="Reference documentation">Java documentation for <code>android.service.voice.VoiceInteractionSession.show(android.os.Bundle, int)</code>.</a>
@@ -2833,8 +2894,8 @@
       </Parameters>
       <Docs>
         <param name="intent">The Intent to start this voice interaction.  The given Intent will
-            always have <see cref="F:Android.Content.Intent.CategoryVoice" /> added to it, since
-            this is part of a voice interaction.</param>
+                always have <see cref="F:Android.Content.Intent.CategoryVoice" /> added to it, since
+                this is part of a voice interaction.</param>
         <summary>Ask that a new activity be started for voice interaction.</summary>
         <remarks>
           <para>Ask that a new activity be started for voice interaction.  This will create a
@@ -2843,7 +2904,7 @@
             will be set for you to make it a new task.</para>
           <para>The newly started activity will be displayed to the user in a special way, as
             a layer under the voice interaction UI.</para>
-          <para>As the voice activity runs, it can retrieve a <c>android.app.VoiceInteractor</c>
+          <para>As the voice activity runs, it can retrieve a <see cref="T:Android.App.VoiceInteractor" />
             through which it can perform voice interactions through your session.  These requests
             for voice interactions will appear as callbacks on <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnGetSupportedCommands(System.String[])" />,
             <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnRequestConfirmation(Android.Service.Voice.VoiceInteractionSession.ConfirmationRequest)" />, <see cref="M:Android.Service.Voice.VoiceInteractionSession.OnRequestPickOption(Android.Service.Voice.VoiceInteractionSession.PickOptionRequest)" />,
@@ -2966,7 +3027,7 @@
         <param name="callback">The callback to receive the response. This value cannot be null.</param>
         <summary>Unregisters the callback.</summary>
         <remarks>
-          <para>Removal of the callback is posted to the session's handler. When no callbacks remain, the session clears its visible activity list and asks the system to stop sending visible activity changes.</para>
+          <para>Unregisters the callback.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionSession#unregisterVisibleActivityCallback(android.service.voice.VoiceInteractionSession.VisibleActivityCallback)" title="Reference documentation">Android reference for <code>android.service.voice.VoiceInteractionSession.unregisterVisibleActivityCallback</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>

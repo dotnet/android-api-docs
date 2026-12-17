@@ -134,10 +134,31 @@
         <param name="locale">The locale for which the enrollment needs to be performed.</param>
         <param name="callback">The callback to notify of detection events.</param>
         <summary>Creates an <see cref="T:Android.Service.Voice.AlwaysOnHotwordDetector" /> for the given keyphrase and locale.</summary>
-        <returns>A detector for the specified keyphrase and locale that reports events to the supplied callback.</returns>
+        <returns>An always-on hotword detector for the given keyphrase and locale. This value cannot be null.</returns>
         <remarks>
+          <para>Creates an <see cref="T:Android.Service.Voice.AlwaysOnHotwordDetector" /> for the given keyphrase and locale.
+            This instance must be retained and used by the client.
+            Calling this a second time invalidates the previously created hotword detector
+            which can no longer be used to manage recognition.</para>
+          <para>Note: If there are any active detectors that are created by using
+            <c>createAlwaysOnHotwordDetector(String, Locale, PersistableBundle, SharedMemory,
+            AlwaysOnHotwordDetector.Callback)</c> or <c>createAlwaysOnHotwordDetector(String, Locale,
+            PersistableBundle, SharedMemory, Executor, AlwaysOnHotwordDetector.Callback)</c> or
+            <c>createHotwordDetector(PersistableBundle, SharedMemory, HotwordDetector.Callback)</c> or
+            <c>createHotwordDetector(PersistableBundle, SharedMemory, Executor,
+            HotwordDetector.Callback)</c>, call this will throw an <see cref="T:Java.Lang.IllegalStateException" />.</para>
+          <para>Note that the callback will be executed on the current thread. If the current thread
+            doesn't have a looper, it will throw a <see cref="T:Java.Lang.RuntimeException" />. To specify the execution
+            thread, use <c>createAlwaysOnHotwordDetector(String, Locale, Executor,
+            AlwaysOnHotwordDetector.Callback)</c>.</para>
+          <para>This member is deprecated. Use <c>createAlwaysOnHotwordDetector(String, Locale, Executor,
+            AlwaysOnHotwordDetector.Callback)</c> instead.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionService#createAlwaysOnHotwordDetector(java.lang.String,%20java.util.Locale,%20android.service.voice.AlwaysOnHotwordDetector.Callback)" title="Reference documentation">Android reference for <code>android.service.voice.VoiceInteractionService.createAlwaysOnHotwordDetector</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">if the caller does not hold required permissions</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if there is no DSP hardware support when a caller has a
+                target SDK of API level 34 or above.</exception>
       </Docs>
     </Member>
     <Member MemberName="DisabledShowContext">
@@ -309,11 +330,23 @@
       </Parameters>
       <Docs>
         <param name="intent">The Intent that was used to bind to this service,
- as given to <see cref="M:Android.Content.Context.BindService(Android.Content.Intent,Android.Content.IServiceConnection,Android.Content.Bind)" />.  Note that any extras that were included with
- the Intent at that point will <i>not</i> be seen here.</param>
+                as given to <c>Context.bindService</c>.  Note that any extras that were included with
+                the Intent at that point will <i>not</i> be seen here.</param>
         <summary>Return the communication channel to the service.</summary>
-        <returns>The service's communication interface if the intent action matches <c>ServiceInterface</c>; otherwise, <c>null</c>.</returns>
+        <returns>Return an IBinder through which clients can call on to the
+                service.</returns>
         <remarks>
+          <para>Return the communication channel to the service.  May return null if
+            clients can not bind to the service.  The returned
+            <see cref="T:Android.OS.IBinder" /> is usually for a complex interface
+            that has been <see href="https://developer.android.com/guide/components/aidl.html">described using
+            aidl</see>.</para>
+          <para><i>Note that unlike other application components, calls on to the
+            IBinder interface returned here may not happen on the main thread
+            of the process</i>.  More information about the main thread can be found in
+            <see href="https://developer.android.com/guide/topics/fundamentals/processes-and-threads.html">Processes and
+            Threads</see>.</para>
+          <para><format type="text/html"><a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionService#onBind(android.content.Intent)" title="Reference documentation">Android reference for <code>android.service.voice.VoiceInteractionService.onBind</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
       </Docs>
@@ -497,6 +530,12 @@
             to receive interaction from it. You should generally do initialization here
             rather than in <see cref="M:Android.App.Service.OnCreate" />. Methods such as <see cref="M:Android.Service.Voice.VoiceInteractionService.ShowSession(Android.OS.Bundle,Android.Service.Voice.ShowFlags)" /> will
             not be operational until this point.</para>
+          <para>Note: Under some circumstances, it is possible for <see cref="M:Android.Service.Voice.VoiceInteractionService.OnReady" /> to be called after
+            <see cref="M:Android.App.Service.OnDestroy" /> has been called. This can happen in cases where the system is in the
+            process of shutting down the service, but the <c>IVoiceInteractionManagerService</c>
+            still sends a final "ready" signal. Therefore, implementations must be prepared for
+            <see cref="M:Android.Service.Voice.VoiceInteractionService.OnReady" /> to be called even after <see cref="M:Android.App.Service.OnDestroy" />, and should not rely on a
+            fixed lifecycle order.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionService#onReady()" title="Reference documentation">Java documentation for <code>android.service.voice.VoiceInteractionService.onReady()</code>.</a>
@@ -581,7 +620,10 @@
         <remarks>
           <para>Called during service de-initialization to tell you when the system is shutting the
             service down.
-            At this point this service may no longer be the active <c>VoiceInteractionService</c>.</para>
+            At this point this service may no longer be the active <see cref="T:Android.Service.Voice.VoiceInteractionService" />.</para>
+          <para>Note: After this method is called, it is possible for other methods on this service
+            to be called, including <see cref="M:Android.Service.Voice.VoiceInteractionService.OnReady" />. Implementations should be prepared to handle
+            this case gracefully.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionService#onShutdown()" title="Reference documentation">Java documentation for <code>android.service.voice.VoiceInteractionService.onShutdown()</code>.</a>
@@ -758,6 +800,8 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">if the caller is not the current active
+                <see cref="T:Android.Service.Voice.VoiceInteractionService" />.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetUiHints">
@@ -845,12 +889,11 @@
       <Docs>
         <param name="args">Arbitrary arguments that will be propagated to the session.</param>
         <param name="flags">Indicates additional optional behavior that should be performed.  May
-            be any combination of
-            <see cref="F:Android.Service.Voice.ShowFlags.WithAssist" /> and
-            <c>VoiceInteractionSession#SHOW_WITH_SCREENSHOT
-            VoiceInteractionSession.SHOW_WITH_SCREENSHOT</c>
-            to request that the system generate and deliver assist data on the current foreground
-            app as part of showing the session UI.</param>
+                be any combination of
+                <see cref="F:Android.Service.Voice.ShowFlags.WithAssist" /> and
+                <see cref="F:Android.Service.Voice.ShowFlags.WithScreenshot" />
+                to request that the system generate and deliver assist data on the current foreground
+                app as part of showing the session UI.</param>
         <summary>Request that the associated <c>android.service.voice.VoiceInteractionSession</c> be
             shown to the user, starting it if necessary.</summary>
         <remarks>
